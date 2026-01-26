@@ -3,18 +3,6 @@
 #include "../../Resource/Model/Model.h"
 #include "../../Resource/Texture/Texture.h"
 
-namespace Resource
-{
-	using DataIndex = uint16_t;
-	using DataGeneration = uint16_t;
-	using ID = uint32_t;
-
-	namespace Limits
-	{
-		constexpr ID MAX_STORAGE = 0xFFFFFFFF;
-	}
-}
-
 template<typename T>
 class ResourceSlotStorage
 {
