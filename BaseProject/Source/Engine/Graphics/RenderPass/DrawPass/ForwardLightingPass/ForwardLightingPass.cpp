@@ -48,24 +48,15 @@ void ForwardLightingPass::CreatePass()
 	m_passDesc.rootSigID = _rootSigID;
 	m_passDesc.psoID = _psoID;
 
-	Resource::ID _shadowMap = m_pRenderGraph->CreateResource(
-		{
-			.name = "Shadow",
-			.format = DXGI_FORMAT_R32_FLOAT,
-			.usage = ResourceUsage::ShaderRead
-		}
+	// 入力元
+	m_passDesc.readResource.push_back(
+		m_pRenderGraph->GetID("Depth")
 	);
-	Resource::ID _backBuffer = m_pRenderGraph->CreateResource(
-		{
-			.name = "BackBuffer",
-			.format = DXGI_FORMAT_R32G32B32A32_FLOAT,
-			.usage = ResourceUsage::RenderTarget
-		}
-	);
-
-	m_passDesc.readResource.push_back(_shadowMap);
 	
-	m_passDesc.writeResource.push_back(_backBuffer);
+	// 出力先
+	m_passDesc.writeResource.push_back(
+		m_pRenderGraph->GetID("OffScreenColor")
+	);
 
 	m_passDesc.queueType = RenderQueueType::Opaque;
 
