@@ -17,7 +17,19 @@ void ForwardLightingPass::Excute(RenderContext* a_pCtx)
 
 void ForwardLightingPass::CreatePass()
 {
-	Resource::ID _vsID = m_pShaderMana->Register({ "Asset/Shader/Compiled/SimpleShader/SimpleVS.cso", ShaderStage::Vertex });
+	D3D12_INPUT_ELEMENT_DESC _layout[5] =
+	{
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		{ "NORMAL",   0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		{ "TANGENT",  0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+	};
+	D3D12_INPUT_LAYOUT_DESC _desc = {
+		.pInputElementDescs = _layout,
+		.NumElements = 5
+	};
+	Resource::ID _vsID = m_pShaderMana->Register({ "Asset/Shader/Compiled/SimpleShader/SimpleVS.cso", ShaderStage::Vertex,&_desc });
 	Resource::ID _psID = m_pShaderMana->Register({ "Asset/Shader/Compiled/SimpleShader/SimplePS.cso", ShaderStage::Pixel });
 
 	Resource::ID _rootSigID = m_pRootSigMana->GetID("BaseRootSig");
@@ -52,6 +64,7 @@ void ForwardLightingPass::CreatePass()
 	auto _mainColorID = m_pRenderGraph->GetID("MainColor");
 
 	// 入力元
+	m_passDesc.readResource.push_back(_depth);
 	m_passDesc.readResource.push_back(_mainColorID);
 	
 	// 出力先
@@ -59,10 +72,9 @@ void ForwardLightingPass::CreatePass()
 
 	m_passDesc.queueType = RenderQueueType::Opaque;
 
-	m_passDesc.colorAttachements = {
-		{_mainColorID,LoadOp::Clear,StoreOp::Store}
-	};
-	m_passDesc.depthAttachement = {
-		{_depth,LoadOp::Clear,StoreOp::DontCare}
+	// リソース
+	m_passDesc.resourceAccessVec = {
+		{_mainColorID,AccessType::RTV,LoadOp::Clear,StoreOp::Store},
+		{_depth,AccessType::Depth_Read,LoadOp::Load,StoreOp::DontCare}
 	};
 }
