@@ -16,7 +16,9 @@ private:
 		m_sceneType = SceneType::Game;
 	}
 
-	void Init() override;
+	void Event() override;
+
+	void Release() override;
 
 	void RegistryComponent() override;
 	void RegistrySystem() override;
