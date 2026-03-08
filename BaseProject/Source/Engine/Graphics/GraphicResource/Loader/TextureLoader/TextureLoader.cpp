@@ -1,7 +1,5 @@
 ﻿#include "TextureLoader.h"
 
-#include "../../Resource/Texture/Texture.h"
-
 #include "Engine/D3D12/D3D12Wrapper/D3D12Wrapper.h"
 
 void CopyTexRegion(ID3D12Resource* a_pResource, const UploadBuffer& a_uploadBuffer)
