@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-namespace BroadPhase
+namespace Engine::Collision::BroadPhase
 {
 	
 }
