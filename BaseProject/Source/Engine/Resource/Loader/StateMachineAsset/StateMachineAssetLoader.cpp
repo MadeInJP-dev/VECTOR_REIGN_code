@@ -5,15 +5,12 @@
 #include "../../Manager/ResourceManager/ResourceManager.h"
 namespace Engine::Resource
 {
-	std::unordered_map<Engine::GUID, Engine::Handle<Engine::Resource::StateMachineAsset>> Engine::Resource::StateMachineAssetLoader::m_cache;
-
 	Handle<StateMachineAsset> StateMachineAssetLoader::Load(const Engine::GUID& a_guid)
 	{
 		// 読み込みチェック
-		auto _it = m_cache.find(a_guid);
-		if (_it != m_cache.end())
+		if (Has(a_guid))
 		{
-			return _it->second;
+			return m_cache[a_guid];
 		}
 
 		// なければロード
@@ -67,18 +64,5 @@ namespace Engine::Resource
 		_res.first = _guid;
 		_res.second = _handle;
 		return _res;
-	}
-	const std::unordered_map<Engine::GUID, Handle<StateMachineAsset>>& StateMachineAssetLoader::GetAllCache()
-	{
-		return m_cache;
-	}
-	bool StateMachineAssetLoader::Has(const Engine::GUID& a_guid)
-	{
-		auto _it = m_cache.find(a_guid);
-		if (_it != m_cache.end())
-		{
-			return true;
-		}
-		return false;
 	}
 }
