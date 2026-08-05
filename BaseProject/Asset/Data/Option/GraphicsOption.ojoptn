@@ -12,6 +12,9 @@
         "phiDepth": 0.009999999776482582,
         "phiNormal": 32.0
     },
+    "InputOption": {
+        "isCursorLockedToCenter": true
+    },
     "LightingOption": {
         "dielectricF0": 0.04500000178813934,
         "directionalIntensity": 1.0,
