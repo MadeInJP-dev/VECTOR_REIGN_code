@@ -14,10 +14,13 @@
 #include "Application/Components/Combat/DefenseRatioComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
+#include "Application/Components/Physics/Collider.h"
 
 #include "Application/InstanceResource/SwarmMissileResource.h"
 #include "Application/InstanceResource/SwarmContactDamageResource.h"
 #include "Application/InstanceResource/HitEventResource.h"
+
+#include "Engine/Physics/PhysicsWorld.h"
 
 namespace App::System
 {
@@ -48,6 +51,10 @@ namespace App::System
 	//   自爆(Update / メインスレッド)
 	//     プレイヤーのカプセルに explodeRadius まで近づいたら、プレイヤーへダメージを積み、
 	//     自分にも体力ぶんのダメージを積んで落とす。lifeTime を過ぎた(外れた)ものも落とす。
+	//     地面・建造物(StaticObject)にぶつかったものも、その面で落とす。
+	//       このフレームに進むぶん(速さ × dt)+ groundHitRadius だけ進む向きへレイを撃ち、
+	//       当たったら面の手前へ寄せて速度を止める(積分で壁の向こうへ抜けないように)。
+	//       面の裏から当たったもの(地中・建物の中から飛び出すとき)は無視する。
 	//     落とすのは HealthSystem で、死亡エフェクトもボイドの EffectEventsComponent(OnDeath)のまま出る。
 	//     ヒットを積むのは PreUpdate のクリアより後・HealthSystem(PostUpdate)より前なので
 	//     Update 帯(BoidContactDamageSystem と同じ)。
@@ -345,7 +352,7 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		// 自爆 : プレイヤーに近づいたら(か時間切れで)ダメージを積み、自分も落とす
 		//--------------------------------------------------------------------------
-		a_world.ActiveTask<Component::SwarmMissileComponent, const Component::LocalTransformComponent, const Component::HealthComponent>(
+		a_world.ActiveTask<Component::SwarmMissileComponent, Component::LocalTransformComponent, Component::DesiredVelocityComponent, const Component::HealthComponent>(
 			Engine::ECS::ESystemType::Update,
 			"SwarmMissileExplodeSystem",
 			[](
@@ -354,11 +361,13 @@ namespace App::System
 				const Engine::ECS::SystemContext& a_ctx,
 				Component::ActiveTag*,
 				Component::SwarmMissileComponent*            a_missileArray,
-				const Component::LocalTransformComponent*    a_trsArray,
+				Component::LocalTransformComponent*          a_trsArray,
+				Component::DesiredVelocityComponent*         a_velArray,
 				const Component::HealthComponent*            a_healthArray
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
+				if (!_world.HasResource<Engine::Physics::PhysicsWorld>()) return;
 				if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
 				if (!_world.HasResource<InstanceResource::SwarmContactDamageResource>()) return;
 				if (!_world.HasResource<InstanceResource::HitEventResource>()) return;
@@ -366,6 +375,11 @@ namespace App::System
 				const InstanceResource::SwarmMissileResource& _res = _world.GetResource<InstanceResource::SwarmMissileResource>();
 				const InstanceResource::SwarmContactDamageResource& _player = _world.GetResource<InstanceResource::SwarmContactDamageResource>();
 				InstanceResource::HitEventResource& _hitEvents = _world.RefResource<InstanceResource::HitEventResource>();
+				const Engine::Physics::PhysicsWorld& _physicsWorld = _world.GetResource<Engine::Physics::PhysicsWorld>();
+
+				// 地面と建造物だけに当たる(他のボイド・機体・弾は見ない)
+				const uint32_t _groundMask = static_cast<uint32_t>(Component::ECollisionLayer::StaticObject);
+				const float _groundHitRadius = std::max(_res.groundHitRadius, 0.0f);
 
 				const bool _isFoundPlayer = _player.isActive && _player.player != Engine::ECS::Limits::INVALID_ENTITY;
 				const float _hitDistance   = std::max(_res.explodeRadius, 0.0f) + _player.playerRadius;
@@ -378,7 +392,7 @@ namespace App::System
 					if (_missile.isExploded || _health.isDead) continue;
 
 					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-					const Math::Vector3 _pos = a_trsArray[_i].pos;
+					Math::Vector3 _pos = a_trsArray[_i].pos;
 
 					//--------------------------------------------------------------
 					// プレイヤーに届いたか
@@ -411,6 +425,30 @@ namespace App::System
 						}
 					}
 
+					//--------------------------------------------------------------
+					// 地面・建造物にぶつかったか
+					//--------------------------------------------------------------
+					if (!_isHit && _res.isExplodeOnGround && _missile.speed > 0.0f)
+					{
+						Math::Ray _ray;
+						_ray.origin      = _pos;
+						_ray.direction   = _missile.dir;
+						_ray.maxDistance = _missile.speed * a_ctx.dt + _groundHitRadius;
+
+						Engine::Physics::RayHit _groundHit = {};
+						if (_physicsWorld.CastRay(_ray, _groundMask, _self, _groundHit) &&
+							_groundHit.normal.Dot(_missile.dir) < 0.0f)
+						{
+							_isHit = true;
+
+							// 面の手前へ寄せて止める(死亡エフェクトもここに出る)
+							_pos = _groundHit.position + _groundHit.normal * _groundHitRadius;
+							a_trsArray[_i].pos     = _pos;
+							a_trsArray[_i].isDirty = true;
+							a_velArray[_i].value   = Math::Vector3(0.0f, 0.0f, 0.0f);
+						}
+					}
+
 					// 届かず、時間も残っているなら飛び続ける
 					if (!_isHit && _missile.time < _res.lifeTime) continue;
 
@@ -432,7 +470,7 @@ namespace App::System
 				}
 			}
 		)
-		.ReadsResource<InstanceResource::SwarmMissileResource, InstanceResource::SwarmContactDamageResource>()
+		.ReadsResource<InstanceResource::SwarmMissileResource, InstanceResource::SwarmContactDamageResource, Engine::Physics::PhysicsWorld>()
 		.WritesResource<InstanceResource::HitEventResource>();
 	}
 }
