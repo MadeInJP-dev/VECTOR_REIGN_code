@@ -8,7 +8,6 @@
 #include "Engine/Common/Color.h"
 
 #include "Application/Components/Core/SpawnerComponent.h"
-#include "Application/Components/Boss/BossParamsComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 #include "Application/InstanceResource/WaveAnnounceResource.h"
@@ -29,11 +28,9 @@
 //   1) 生存数を数える      … 出したエンティティに付けた SpawnerComponent を毎フレーム集計
 //   2) 全滅判定を進める    … 生存数が 0 になった瞬間の時刻を覚えておく
 //   3) 条件を満たしたウェーブを出す
-//   4) 条件を満たした戦闘開始命令をボスへ送る
 //
-// ボスはウェーブで「出す」だけでは動かない。BossOrder が届いてから戦い始める。
-// 出現と戦闘開始を分けておくと、湧いた直後に演出を挟んでから戦わせる、といった
-// 組み立てがシーケンス側の設定だけでできる。
+// 人型ボスは HumanoidBossController(SequenceActor)をウェーブに載せる。戦い始めるのは
+// 出てからコントローラーの設定の秒数後(以前ここが送っていた BossOrder の代わり)。
 //
 // 「出した直後は生存数 0」問題に注意。プレハブの実体化は遅延生成(次の BeginFrame)なので、
 // 出した次の瞬間に数えると 0 になり、全滅扱いで次のウェーブが即座に走ってしまう。
@@ -131,8 +128,6 @@ namespace App::Object
 
 			Spawn(a_context, _i);
 		}
-
-		SendBossOrders(a_context);
 
 		// 勝ち負けの判定と、決まっていればリザルトへ
 		UpdateResultState(a_context);
@@ -663,105 +658,6 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 戦闘開始命令の送信条件
-	//--------------------------------------------------------------------------------------
-	//   afterWaveIndex < 0  : シーン開始から timing 秒
-	//   afterWaveIndex >= 0 : そのウェーブが全滅してから timing 秒
-	//                         (全滅していなければまだ送らない)
-	//======================================================================================
-	bool SceneSequence::CanSendOrder(size_t a_index) const
-	{
-		if (a_index >= m_bossOrders.size()) return false;
-
-		const BossOrder& _order = m_bossOrders[a_index];
-
-		if (_order.afterWaveIndex < 0)
-		{
-			return m_time >= _order.timing;
-		}
-
-		const size_t _waveIndex = static_cast<size_t>(_order.afterWaveIndex);
-		if (_waveIndex >= m_waves.size()) return false;
-
-		const Wave& _wave = m_waves[_waveIndex];
-		if (!_wave.isCleared) return false;
-
-		return (m_time - _wave.clearedTime) >= _order.timing;
-	}
-
-	//======================================================================================
-	// 戦闘開始命令の送信
-	//--------------------------------------------------------------------------------------
-	// BossParamsComponent を持つエンティティの isCombatStarted を立てる。あとは
-	// BossCombatIntentSystem が勝手に動き出すので、ここは合図を送るだけでよい。
-	//
-	// targetWaveIndex で相手を絞るときは、ウェーブの全滅判定と同じ SpawnerComponent の
-	// 印を見る。絞らない(-1)ときはシーンに直接置いたボスにも届く。
-	//
-	// 1体も居なければ「送った」ことにせず、次のフレームでもう一度試す。プレハブの
-	// 実体化は遅延生成なので、出した直後のフレームはまだ相手が居ないため。
-	//======================================================================================
-	void SceneSequence::SendBossOrders(Engine::GameObject::ObjectContext& a_context)
-	{
-		if (!a_context.pWorld) return;
-		if (m_bossOrders.empty()) return;
-
-		const Core::GUID _selfGUID = GetGUID();
-
-		for (size_t _i = 0; _i < m_bossOrders.size(); ++_i)
-		{
-			BossOrder& _order = m_bossOrders[_i];
-
-			if (_order.isSent) continue;
-			if (!CanSendOrder(_i)) continue;
-
-			// 印で絞るのに自分のGUIDが無効だと誰にも当たらない。設定ミスで
-			// 全ボスへ送ってしまうより、送らないほうが分かりやすい
-			if (_order.targetWaveIndex >= 0 && !_selfGUID.IsValid()) continue;
-
-			int _sentCount = 0;
-
-			a_context.pWorld->ForEach<const Component::ActiveTag, Component::BossCommandComponent>(
-				[&](
-					Engine::ECS::Chunk* a_pChunk,
-					uint32_t a_count,
-					const Component::ActiveTag* /*a_activeTagArray*/,
-					Component::BossCommandComponent* a_bossArray
-				)
-				{
-					for (uint32_t _b = 0; _b < a_count; ++_b)
-					{
-						// ウェーブで絞る場合は、自分が出した個体かどうかを印で確かめる
-						if (_order.targetWaveIndex >= 0)
-						{
-							const Engine::ECS::Entity _entity = a_pChunk->entityData[_b];
-
-							if (!a_context.pWorld->HasComponent<Component::SpawnerComponent>(_entity)) continue;
-
-							const auto* _pSpawner =
-								a_context.pWorld->RefData<Component::SpawnerComponent>(_entity);
-							if (!_pSpawner) continue;
-
-							if (!(_pSpawner->spawnerGUID == _selfGUID)) continue;
-							if (_pSpawner->waveIndex != _order.targetWaveIndex) continue;
-						}
-
-						a_bossArray[_b].isCombatStarted = true;
-						++_sentCount;
-					}
-				}
-			);
-
-			// まだ相手が居ない。次のフレームで送り直す
-			if (_sentCount <= 0) continue;
-
-			_order.isSent    = true;
-			_order.sentCount = _sentCount;
-			_order.sentTime  = m_time;
-		}
-	}
-
-	//======================================================================================
 	// 進行状況のリセット(エディターから何度も試せるように)
 	//======================================================================================
 	void SceneSequence::ResetProgress()
@@ -784,15 +680,6 @@ namespace App::Object
 			_wave.isCleared   = false;
 			_wave.spawnTime   = 0.0f;
 			_wave.clearedTime = 0.0f;
-		}
-
-		// 命令は送り直させる。すでに戦闘に入っているボスまでは止められない
-		// (相手のIDを持っていないため)ので、必要なら個体のインスペクタから戻すこと
-		for (BossOrder& _order : m_bossOrders)
-		{
-			_order.isSent    = false;
-			_order.sentCount = 0;
-			_order.sentTime  = 0.0f;
 		}
 	}
 
@@ -985,24 +872,25 @@ namespace App::Object
 		}
 
 		//----------------------------------------------------------------------
-		// ボスへの戦闘開始命令
+		// 以前のボスへの戦闘開始命令(BossOrder)の置き場
 		//----------------------------------------------------------------------
-		// 既存のシーンにはこのキーが無い。読み込み時は BeginArray が false を返すので、
-		// 命令なし(＝今までどおり)として読み込まれる。
+		// 命令は人型ボスの持ち主(HumanoidBossController)へ移したので使わない。
+		// バイナリ(.obscene)は並び順で読むので、古いデータの命令は読み捨て、
+		// 書くときは空の配列を残して後ろのフィールドの位置をそろえる。
 		//----------------------------------------------------------------------
-		size_t _orderCount = m_bossOrders.size();
-		if (a_ar.BeginArray("BossOrders", _orderCount))
+		size_t _legacyOrderCount = 0;
+		if (a_ar.BeginArray("BossOrders", _legacyOrderCount))
 		{
-			m_bossOrders.resize(_orderCount);
-
-			for (size_t _i = 0; _i < _orderCount; ++_i)
+			for (size_t _i = 0; _i < _legacyOrderCount; ++_i)
 			{
 				if (!a_ar.BeginObject(_i)) continue;
 
-				BossOrder& _order = m_bossOrders[_i];
-				a_ar.Field("timing", _order.timing);
-				a_ar.Field("afterWaveIndex", _order.afterWaveIndex);
-				a_ar.Field("targetWaveIndex", _order.targetWaveIndex);
+				float _timing = 0.0f;
+				int   _afterWaveIndex = -1;
+				int   _targetWaveIndex = -1;
+				a_ar.Field("timing", _timing);
+				a_ar.Field("afterWaveIndex", _afterWaveIndex);
+				a_ar.Field("targetWaveIndex", _targetWaveIndex);
 
 				a_ar.EndObject();
 			}
@@ -1249,55 +1137,6 @@ namespace App::Object
 			// ウェーブ番号がずれるので、出し済みの個体との対応も作り直す
 			ResetProgress();
 			ClearGizmoTarget();
-		}
-
-		//==================================================================================
-		// ボスへの戦闘開始命令
-		//==================================================================================
-		Engine::EditorField::Header("Boss Orders");
-		Engine::EditorField::HelpText("Bosses stand by until an order reaches them");
-
-		if (Engine::EditorField::CreateButton("Add Boss Order")) m_bossOrders.emplace_back();
-
-		int _removeOrderIndex = -1;
-
-		for (size_t _i = 0; _i < m_bossOrders.size(); ++_i)
-		{
-			BossOrder& _order = m_bossOrders[_i];
-
-			// ウェーブ側と添え字が衝突しないように別の基点でIDを振る
-			Engine::EditorField::IDScope _id(static_cast<int>(_i) + 10000);
-
-			const std::string _label = "Boss Order " + std::to_string(_i);
-			if (Engine::EditorField::CollapsingHeader(_label.c_str(), true))
-			{
-				// ---- 送る条件 ----
-				Engine::EditorField::Field("AfterWaveIndex", _order.afterWaveIndex, 0.1f, -1, static_cast<int>(m_waves.size()) - 1);
-				Engine::EditorField::Tooltip(_order.afterWaveIndex < 0
-					? "from scene start"
-					: "after that wave cleared");
-
-				Engine::EditorField::Field("Timing", _order.timing, 0.1f, 0.0f, 3600.0f);
-
-				// ---- 送る相手 ----
-				Engine::EditorField::Field("TargetWaveIndex", _order.targetWaveIndex, 0.1f, -1, static_cast<int>(m_waves.size()) - 1);
-				Engine::EditorField::Tooltip(_order.targetWaveIndex < 0
-					? "all bosses"
-					: "bosses spawned by that wave");
-
-				// ---- 進行状況 ----
-				Engine::EditorField::HelpText("Sent : %s / Count : %d", _order.isSent ? "yes" : "no", _order.sentCount);
-
-				if (Engine::EditorField::DeleteButton("Remove Boss Order"))
-				{
-					_removeOrderIndex = static_cast<int>(_i);
-				}
-			}
-		}
-
-		if (_removeOrderIndex >= 0)
-		{
-			m_bossOrders.erase(m_bossOrders.begin() + _removeOrderIndex);
 		}
 	}
 }

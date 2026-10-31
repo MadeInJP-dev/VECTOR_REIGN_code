@@ -11,7 +11,7 @@ namespace App::Component
 	// 実際に撃つのは MissileFireSystem(この武器の側)。
 	//
 	//   要求を出す側 : プレイヤー … MissileSalvoSystem(レティクルで溜めて、離した瞬間)
-	//                  ボス       … BossMissileSalvoSystem(間隔で立つ命令)
+	//                  ボス       … HumanoidBossController(間隔で頼む)
 	//   撃つ側       : MissileFireSystem … 要求を受けたら burstTime 間隔で1発ずつ(isBurst が false なら全弾同時)
 	//                                       撃ち切ったら waitTime たつまで次の要求を受けない
 	//

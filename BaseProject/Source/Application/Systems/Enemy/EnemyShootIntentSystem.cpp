@@ -4,7 +4,7 @@
 
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
-#include "Application/Components/Boss/BossParamsComponent.h"
+#include "Application/Components/Input/ControllerDrivenTag.h"
 #include "Application/Components/Enemy/CloseCombatComponent.h"
 #include "Application/Components/Combat/ActionIntentComponent.h"
 
@@ -28,8 +28,8 @@ namespace App::System
 	//   SelfWeaponTriggerSystem が自分の WeaponTriggerComponent へ渡す。
 	// ・左右の区別は付けず両方に同じ値を入れる。片手しか持たない敵に
 	//   「どちらの手で撃つか」を決めさせても意味が無いため。
-	// ・ボスは除外する。ボスは距離ではなく戦闘開始命令で撃ち始め、撃つ/休むのリズムも
-	//   自分で持つので、BossCombatIntentSystem が同じ ActionIntentComponent を書く。
+	// ・人型ボスは除外する。ボスは距離ではなく戦闘開始で撃ち始め、撃つ/休むのリズムも
+	//   自分で持つので、持ち主の HumanoidBossController が同じ ActionIntentComponent を書く(ControllerDrivenTag で除く)。
 	//   どちらも書き手になると実行順が登録順頼みになり、撃つ/撃たないが安定しない。
 	// ・近距離型(CloseCombatComponent 保持者)も除外する。
 	//   あちらは撃つ/動くを交互に切り替えるので、撃つかどうかは間合いだけでは決まらない。
@@ -65,7 +65,7 @@ namespace App::System
 					_intent.isRightWeaponShoot = _shoot;
 				}
 			},
-			Engine::ECS::Exclude<Component::BossParamsComponent, Component::CloseCombatComponent>{}
+			Engine::ECS::Exclude<Component::ControllerDrivenTag, Component::CloseCombatComponent>{}
 		);
 	}
 }

@@ -1200,7 +1200,7 @@ namespace App::Object
 	// 点光源の影は、球にまとまった体の隙間から光をこぼすためのもの。
 	// ボイドのプレハブには RayTag を付けていない(普段は載せない)ので、点けている間だけここで載せる。
 	// ワールドは毎フレーム描画の初めに空になるので、描画の中(Draw)で毎フレーム載せ直す。
-	// RayTag を持つものは RegisterRayWorldSystem が載せるので、二重にしない
+	// RayTag を持つものは ModelDrawSystem が載せるので、二重にしない
 	//======================================================================================
 	void SwarmBossController::RegisterBodyToRayWorld(Engine::GameObject::ObjectContext& a_context)
 	{

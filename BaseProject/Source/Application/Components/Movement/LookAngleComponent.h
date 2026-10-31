@@ -36,7 +36,7 @@ namespace App::Component
 	//==========================================================================================
 	// この角度が向いている方向(単位ベクトル)
 	//
-	// 左手系 +Z 前方 / Pitch は上向きが正(BossCombatIntentSystem と同じ規約)。
+	// 左手系 +Z 前方 / Pitch は上向きが正(HumanoidBossBrain と同じ規約)。
 	// 「前を向いている向き」を欲しがる側が毎回同じ式を書かなくて済むように置いてある。
 	//
 	// ※ 体の向き(LocalTransform.quat)は RotationSystem が Yaw だけを使って作る。

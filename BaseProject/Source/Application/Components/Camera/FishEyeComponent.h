@@ -15,7 +15,7 @@ namespace App::Component
 	//   strength < 0 … 糸巻き型。外側が伸びて絵が画面外へはみ出す
 	//
 	// ラジアルブラー(RadialBlurComponent)と同じで、値の置き場所はカメラ。
-	// CamSetShaderSystem がアクティブカメラのぶんを GraphicsEngine へ送り、
+	// CameraSubmitSystem がアクティブカメラのぶんを GraphicsEngine へ送り、
 	// FishEyePass が定数バッファとして受け取る。
 	//
 	// 掛かるのはシーンの絵だけで、UI には掛からない

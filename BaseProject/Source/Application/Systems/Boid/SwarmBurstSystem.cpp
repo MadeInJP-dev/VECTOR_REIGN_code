@@ -22,10 +22,12 @@ namespace App::System
 	//     MovementIntegrationSystem(爆散させるときに加減速を 0 にしてあるので、目標速度がそのまま乗る)。
 	//     HomingSystem と同じ理由で PreUpdate 帯に置く。
 	//
-	//   落下(Update / メインスレッド)
+	//   落下(Physics / メインスレッド)
 	//     残り時間が切れたら、自分に体力ぶんのダメージを積んで落とす。死亡状態へ入れるのも
 	//     死亡エフェクトを出すのも HealthSystem 側(撃ち落とされたときと同じ流れ)。
-	//     ヒットを積むのは PreUpdate のクリアより後・HealthSystem(PostUpdate)より前なので Update 帯。
+	//     ヒットを積むのは PreUpdate のクリアより後・HealthSystem(PostUpdate)より前で、当たり判定と同じ Physics 帯。
+	//     以前は Update 帯で、位置を読むことで向き(SwarmLookSystem_Burst)→ 旋回 → 位置 → ここ と依存が一周していた。
+	//     Physics 帯なら位置は積分・押し出しの後の値を読むだけになる。
 	//==============================================================================
 	void SwarmBurstSystem::Init(App::ECS::APPWorld& a_world)
 	{
@@ -72,7 +74,7 @@ namespace App::System
 		// 落下 : 時間が来たら自分を落とす
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<Component::SwarmBurstComponent, const Component::LocalTransformComponent, const Component::HealthComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemType::Physics,
 			"SwarmBurstExplodeSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,

@@ -26,7 +26,7 @@ namespace App::Component
 	//   currentStrength → baseStrength + strengthAtSpeed * t へ responseRate でなまして寄る
 	//
 	// 実際に currentStrength を書くのは RadialBlurSpeedSystem。
-	// アクティブカメラの値を CamSetShaderSystem が GraphicsEngine へ送り、
+	// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
 	// RadialBlurPass が定数バッファとして受け取る。
 	//==========================================================================================
 	struct RadialBlurComponent

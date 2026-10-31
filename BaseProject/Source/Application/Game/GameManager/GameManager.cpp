@@ -45,6 +45,7 @@
 #include "Application/Object/Scene/Boundary/Boundary.h"
 #include "Application/Object/Sequence/SceneSequence/SceneSequence.h"
 #include "Application/Object/Controller/SwarmBossController/SwarmBossController.h"
+#include "Application/Object/Controller/HumanoidBossController/HumanoidBossController.h"
 
 // App
 #include "../UserData/UserData.h"
@@ -148,6 +149,7 @@ namespace App::Game
 			_objRegistry.RegisterType<App::Object::UIGauge>("UIGauge");							// ゲージ(HP / オーバーヒート / ブーストなど)。値は SetValue で外から入れる
 			_objRegistry.RegisterType<App::Object::WaveAnnounceHUD>("WaveAnnounceHUD");			// ウェーブが出た合図(何番目かの表示と音)
 			_objRegistry.RegisterType<App::Object::SwarmBossController>("SwarmBossController");	// 群れのボス。リーダー→小隊長→ボイドを生成して束ねる
+			_objRegistry.RegisterType<App::Object::HumanoidBossController>("HumanoidBossController");	// 人型ボス。プレハブを出し、プレイヤーの入力と同じ形で動かす(ミサイルは肩の武器へ頼む)
 			_objRegistry.RegisterType<App::Object::LoadingSequence>("LoadingSequence");			// ロード画面の進行役。読み込みの進み具合をゲージへ流す
 			_objRegistry.RegisterType<App::Object::PlayerSpawner>("PlayerSpawner");				// プレイヤーのスポナー。シーンの始まりにプレハブから出し、カメラの追従先へつなぐ
 			_objRegistry.RegisterType<App::Object::OptionHUD>("OptionHUD");						// 設定画面。専用シーンに置き、開く側が Push する。パネル(ゲーム・グラフィック・サウンド・入力)を抱え、選んだ1つをスクロールして出す

@@ -10,7 +10,7 @@ namespace App::Component
 	// 銃はこの座標へ向けて弾を発射する(WeaponMuzzleSystem)。
 	//
 	// ・銃側(子エンティティ)にも付けておくと、AttachmentDispatchSystem が親から狙点をコピーする。
-	// ・ボスは BossCombatIntentSystem が偏差撃ちの狙点を書く。
+	// ・人型ボスは HumanoidBossController が偏差撃ちの狙点を書く。
 	// ・以前は AimTargetPosComponent として、レイの設定(AimConfigComponent)と同じ型に入っていた。
 	//   AimConfigComponent の必須コンポーネントなので、設定を持つものには自動で付く。保存しない。
 	//==========================================================================================

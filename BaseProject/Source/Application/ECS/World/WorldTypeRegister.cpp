@@ -91,7 +91,7 @@
 #include "Application/Components/Weapon/Projectile/AlignToVelocityComponent.h"
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
 #include "Application/Components/Weapon/Shoulder/MissileLockComponent.h"
-#include "Application/Components/Boss/BossParamsComponent.h"
+#include "Application/Components/Input/ControllerDrivenTag.h"
 #include "Application/Components/Boid/BoidSteeringParamsComponent.h"
 #include "Application/Components/Boid/BoidLeaderComponent.h"
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
@@ -143,20 +143,15 @@
 #include "Application/Systems/Transform/JointSwaySystem.h"
 #include "Application/Systems/Combat/LockOnTargetSystem.h"
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
-#include "Application/Systems/Boss/BossMissileSalvoSystem.h"
 #include "Application/Systems/Animation/AnimationSystem.h"
 #include "Application/Systems/Animation/SkinningSystem.h"
 #include "Application/Systems/Animation/CalcNodeSystem.h"
 #include "Application/Systems/Transform/FollowAnimationNodeSystem.h"
-#include "Application/Systems/Camera/CamSetShaderSystem.h"
-#include "Application/Systems/Camera/CameraPipelineSubmitSystem.h"
-#include "Application/Systems/Camera/CameraPipelineFixupSystem.h"
+#include "Application/Systems/Camera/CameraSubmitSystem.h"
 #include "Application/Systems/Render/PointLightSystem.h"
 #include "Application/Systems/Render/ApplyEmissiveOverrideSystem.h"
-#include "Application/Systems/Render/StaticObjectDrawSystem.h"
-#include "Application/Systems/Render/DynamicObjectDrawSystem.h"
-#include "Application/Systems/Render/AnimationOptionalDraw.h"
-#include "Application/Systems/Render/RegisterRayWorldSystem.h"
+#include "Application/Systems/Render/ModelDrawSystem.h"
+#include "Application/Systems/Render/AnimatedModelDrawSystem.h"
 #include "Application/Systems/Animation/AnimationMatrixFreeSystem.h"
 #include "Application/Systems/Animation/AnimatorFreeSystem.h"
 #include "Application/Systems/Render/RegisterPrevWorldMatSystem.h"
@@ -171,8 +166,6 @@
 #include "Application/Systems/Effect/EffectDrawSystem.h"
 #include "Application/Systems/Transform/UpdateHierarchyDepthSystem.h"
 #include "Application/Systems/Transform/CommitHierarchyWorldMatrixSystem.h"
-#include "Application/Systems/Render/SkinningRegisterSystem.h"
-#include "Application/Systems/Render/RegisterAnimatedRayWorldSystem.h"
 #include "Application/Systems/Physics/CapsuleCollisionSystem.h"
 #include "Application/Systems/Physics/SphereCollisionSystem.h"
 #include "Application/Systems/Physics/BoundaryClampSystem.h"
@@ -212,7 +205,6 @@
 #include "Application/Systems/Combat/DeathEventClearSystem.h"
 #include "Application/Systems/Enemy/EnemyShootIntentSystem.h"
 #include "Application/Systems/Enemy/CloseCombatIntentSystem.h"
-#include "Application/Systems/Boss/BossCombatIntentSystem.h"
 #include "Application/Systems/Weapon/HomingSystem.h"
 #include "Application/Systems/Weapon/AlignToVelocitySystem.h"
 #include "Application/Systems/Audio/AudioListenerSystem.h"
@@ -386,11 +378,8 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::AimPointComponent>("AimPointComponent");
 		// ミサイルの溜め(持ち主側)。コンバットレティクル内の敵を溜めて、肩の武器へ一斉射を要求する
 		a_world.RegisterComponent<Component::MissileLockComponent>("MissileLockComponent");
-		// 人型ボスの戦闘設定と機動状態。シーケンスからの戦闘開始命令もここに立つ
-		// ボスの設定(保存)と、思考の状態・命令(設定の必須コンポーネント)
-		a_world.RegisterComponent<Component::BossParamsComponent>("BossParamsComponent");
-		a_world.RegisterComponent<Component::BossBrainStateComponent>("BossBrainStateComponent");
-		a_world.RegisterComponent<Component::BossCommandComponent>("BossCommandComponent");
+		// 入力を作るのがシーンの持ち主のオブジェクト(HumanoidBossController など)である印。付けるのは出した持ち主
+		a_world.RegisterComponent<Component::ControllerDrivenTag>("ControllerDrivenTag");
 		// 始動/継続/終了の音をまとめた AudioBehavior アセットを鳴らす
 		a_world.RegisterComponent<Component::AudioListenerComponent>("AudioListenerComponent");
 		a_world.RegisterComponent<Component::ChargeDashSoundComponent>("ChargeDashSoundComponent");
@@ -498,8 +487,6 @@ namespace App::ECS
 		a_world.RegisterSystem<System::SearchPlayerSystem>();
 		// 索敵結果(isFind)を敵の発射入力へ。銃が子なら AttachmentDispatchSystem が配信する
 		a_world.RegisterSystem<System::EnemyShootIntentSystem>();
-		// ボスの行動決定。プレイヤーの入力と同じ形(視点角/移動/ブースト/発射/狙点)を作る
-		a_world.RegisterSystem<System::BossCombatIntentSystem>();
 		// 誘導弾の進行方向決め。速度を書くだけなので Physics の積分より前に置く
 		a_world.RegisterSystem<System::HomingSystem>();
 		// 細長い弾の見た目を進む向きへ合わせる(誘導で曲がった後の速度を読む)
@@ -516,11 +503,8 @@ namespace App::ECS
 		a_world.RegisterSystem<System::AnimationModelStartSystem>();
 		a_world.RegisterSystem<System::AttachmentNodeLinkSystem>();
 		a_world.RegisterSystem<System::AdditivePoseLinkSystem>();
-		a_world.RegisterSystem<System::CamSetShaderSystem>();
-		// 描画構成を持つカメラを全部 GraphicsEngine へ送る(新レンダーグラフ)。
-		// メインカメラ1台ぶんを送る CamSetShaderSystem とは別で、こちらは並走する経路
-		a_world.RegisterSystem<System::CameraPipelineSubmitSystem>();
-		a_world.RegisterSystem<System::CameraPipelineFixupSystem>();
+		// カメラを GraphicsEngine へ送る : メインカメラ1台(SceneView)と、描画構成を持つカメラ全部(新レンダーグラフ)
+		a_world.RegisterSystem<System::CameraSubmitSystem>();
 		// 点光源の位置と設定値を LightManager へ送る。
 		// GPUバッファへ詰め直されるのは描画フェーズの後なので、この帯で間に合う
 		a_world.RegisterSystem<System::PointLightSystem>();
@@ -572,9 +556,7 @@ namespace App::ECS
 		// それを書く CalcMatrix / CommitHierarchyWorldMatrix より後ろに回る
 		a_world.RegisterSystem<System::LockOnTargetSystem>();
 		a_world.RegisterSystem<System::MissileSalvoSystem>();
-		// ボスのミサイル。溜め方だけが違い、要求を出す先(肩の武器)は同じ
-		a_world.RegisterSystem<System::BossMissileSalvoSystem>();
-		// 肩の武器が受けた一斉射の要求を撃ち出す(上の2つの後ろ)
+		// 肩の武器が受けた一斉射の要求を撃ち出す(要求を出すのは上と、人型ボスは HumanoidBossController)
 		a_world.RegisterSystem<System::MissileFireSystem>();
 		a_world.RegisterSystem<System::RobotBoostSystem>();
 		// チャージダッシュ。速度を書く仲間(重力・ブースト)より後に登録して、
@@ -582,10 +564,10 @@ namespace App::ECS
 		a_world.RegisterSystem<System::ChargeDashSystem>();
 		a_world.RegisterSystem<System::FollowAnimationNodeSystem>();
 		a_world.RegisterSystem<System::RayCollisionSystem>();
-		a_world.RegisterSystem<System::StaticObjectDrawSystem>();
-		a_world.RegisterSystem<System::DynamicObjectDrawSystem>();
-		a_world.RegisterSystem<System::AnimationOptionalDrawSystem>();
-		a_world.RegisterSystem<System::RegisterRayWorldSystem>();
+		// モデルを描画へ積む(ラスタライズと、RayTag を持つものはレイトレのワールドへ)。
+		// アニメーションするものはスキニングも一緒に積む
+		a_world.RegisterSystem<System::ModelDrawSystem>();
+		a_world.RegisterSystem<System::AnimatedModelDrawSystem>();
 		// エフェクト : 時間を進めるのは Update、出すのは Draw
 		a_world.RegisterSystem<System::EffectUpdateSystem>();
 		// ブースターの噴射の置き方と、吹かした瞬間の膨らみをエフェクトへ渡す
@@ -599,8 +581,6 @@ namespace App::ECS
 		a_world.RegisterSystem<System::RegisterPrevWorldMatSystem>();
 		a_world.RegisterSystem<System::UpdateHierarchyDepthSystem>();
 		a_world.RegisterSystem<System::CommitHierarchyWorldMatrixSystem>();
-		a_world.RegisterSystem<System::SkinningRegisterSystem>();
-		a_world.RegisterSystem<System::RegisterAnimatedRayWorldSystem>();
 		a_world.RegisterSystem<System::CapsuleCollisionSystem>();
 		a_world.RegisterSystem<System::SphereCollisionSystem>();
 		// プレイヤーを行ける範囲(Boundary)の内側へ挟む。押し出しの後ろ(タスク側の After で決めている)

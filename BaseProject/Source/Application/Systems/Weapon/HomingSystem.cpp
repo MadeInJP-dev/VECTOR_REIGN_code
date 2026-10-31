@@ -172,6 +172,10 @@ namespace App::System
 				}
 			}
 		)
+		// 順序 : 狙う点の書き手(小隊長の点を群れの中心へ寄せる PlatoonAimPointSystem)の後で読む。
+		// 書いていないと、群れの写し(BoidSnapshotSystem)が目標速度を読むことと型の上でつながり、
+		// 写し → 操舵 → 狙点 → 誘導 → 写し と依存が一周する(対象のエンティティは重ならない)
+		.After("PlatoonAimPointSystem")
 		// 絞り込みに使わない読み : 追う相手の位置と狙う点を RefData で読む
 		.Reads<Component::WorldMatrixComponent, Component::AimPointComponent>();
 	}

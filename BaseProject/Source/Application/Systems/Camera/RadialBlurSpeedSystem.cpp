@@ -83,7 +83,7 @@ namespace App::System
 						: 0.0f;
 
 					// 目標の引きずり量。baseStrength は速度に関係なく常に乗るので、
-					// ここでは速度ぶんだけを作る(送るときに CamSetShaderSystem が足す)
+					// ここでは速度ぶんだけを作る(送るときに CameraSubmitSystem が足す)
 					const float _goalStrength = _radialComp.strengthAtSpeed * _t;
 
 					_radialComp.currentStrength +=

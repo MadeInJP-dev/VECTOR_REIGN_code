@@ -28,7 +28,7 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		// 調整値の出どころ
 		//
-		// カメラが FocusParamComponent を持っていれば、CamSetShaderSystem が
+		// カメラが FocusParamComponent を持っていれば、CameraSubmitSystem が
 		// 毎フレーム値を送ってくる(速度に応じて動くのはこちら)。
 		// 送られてこないフレームは、このパスがアセットに保存している自分の値を使う。
 		//

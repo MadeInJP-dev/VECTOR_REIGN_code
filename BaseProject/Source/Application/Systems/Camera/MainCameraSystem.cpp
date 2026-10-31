@@ -23,7 +23,7 @@ namespace App::System
 	//
 	// ・PreUpdate に置く理由
 	//     使う側は Camera(AimTargetSystem)・PostUpdate(LockOn / MissileSalvo)・
-	//     PreDraw(CamSetShaderSystem)と後ろの帯に散っている。
+	//     PreDraw(CameraSubmitSystem)と後ろの帯に散っている。
 	//     リソースの読み書きはシステムのソートに出ない(依存の辺にならない)ので、
 	//     順番は帯そのもので作るしかない。いちばん手前の帯へ置いておけば、
 	//     どの使い手も「今フレームの答え」を読める。

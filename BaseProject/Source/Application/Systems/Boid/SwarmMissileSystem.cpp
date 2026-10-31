@@ -48,16 +48,18 @@ namespace App::System
 	//     速度は目標速度(DesiredVelocity)へ書くだけで、座標を進めるのは MovementIntegrationSystem。
 	//     HomingSystem と同じ理由で PreUpdate 帯に置く。
 	//
-	//   自爆(Update / メインスレッド)
+	//   自爆(Physics / メインスレッド)
 	//     プレイヤーのカプセルに explodeRadius まで近づいたら、プレイヤーへダメージを積み、
 	//     自分にも体力ぶんのダメージを積んで落とす。lifeTime を過ぎた(外れた)ものも落とす。
 	//     地面・建造物(StaticObject)にぶつかったものも、その面で落とす。
-	//       このフレームに進むぶん(速さ × dt)+ groundHitRadius だけ進む向きへレイを撃ち、
-	//       当たったら面の手前へ寄せて速度を止める(積分で壁の向こうへ抜けないように)。
+	//       次に進むぶん(速さ × dt)+ groundHitRadius だけ進む向きへレイを撃ち、
+	//       当たったら面の手前へ寄せる(次の積分で壁の向こうへ抜けないように。速度は次のフレームの飛行が 0 にする)。
 	//       面の裏から当たったもの(地中・建物の中から飛び出すとき)は無視する。
 	//     落とすのは HealthSystem で、死亡エフェクトもボイドの EffectEventsComponent(OnDeath)のまま出る。
 	//     ヒットを積むのは PreUpdate のクリアより後・HealthSystem(PostUpdate)より前なので
-	//     Update 帯(BoidContactDamageSystem と同じ)。
+	//     当たり判定と同じ Physics 帯で、積分・押し出しの後に回す。
+	//     以前は Update 帯で、物理空間(SyncPhysicsBodySystem が書く)を読みつつ位置を書くので、
+	//     旋回・向き・ボディの同期と依存が一周していた。
 	//==============================================================================
 	namespace
 	{
@@ -352,8 +354,8 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		// 自爆 : プレイヤーに近づいたら(か時間切れで)ダメージを積み、自分も落とす
 		//--------------------------------------------------------------------------
-		a_world.ActiveTask<Component::SwarmMissileComponent, Component::LocalTransformComponent, Component::DesiredVelocityComponent, const Component::HealthComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::SwarmMissileComponent, Component::LocalTransformComponent, const Component::HealthComponent>(
+			Engine::ECS::ESystemType::Physics,
 			"SwarmMissileExplodeSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
@@ -362,7 +364,6 @@ namespace App::System
 				Component::ActiveTag*,
 				Component::SwarmMissileComponent*            a_missileArray,
 				Component::LocalTransformComponent*          a_trsArray,
-				Component::DesiredVelocityComponent*         a_velArray,
 				const Component::HealthComponent*            a_healthArray
 			)
 			{
@@ -441,11 +442,11 @@ namespace App::System
 						{
 							_isHit = true;
 
-							// 面の手前へ寄せて止める(死亡エフェクトもここに出る)
+							// 面の手前へ寄せる(死亡エフェクトもここに出る)。
+							// 速度は次のフレームの飛行(SwarmMissileFlightSystem)が自爆を見て 0 にする
 							_pos = _groundHit.position + _groundHit.normal * _groundHitRadius;
 							a_trsArray[_i].pos     = _pos;
 							a_trsArray[_i].isDirty = true;
-							a_velArray[_i].value   = Math::Vector3(0.0f, 0.0f, 0.0f);
 						}
 					}
 
@@ -471,6 +472,9 @@ namespace App::System
 			}
 		)
 		.ReadsResource<InstanceResource::SwarmMissileResource, InstanceResource::SwarmContactDamageResource, Engine::Physics::PhysicsWorld>()
-		.WritesResource<InstanceResource::HitEventResource>();
+		.WritesResource<InstanceResource::HitEventResource>()
+		// 順序 : 位置(LocalTransform)の書き手同士。積分と押し出しの後で調べ、死亡モーション・行ける範囲より前で寄せる
+		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
+		.Before({ "DeathMotionSystem", "BoundaryClampSystem" });
 	}
 }

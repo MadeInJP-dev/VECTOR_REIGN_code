@@ -641,6 +641,31 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\ModelDrawSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\AnimatedModelDrawSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraSubmitSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossController.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain\HumanoidBossBrain.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Boid\SwarmBurstSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -906,57 +931,12 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\AnimationOptionalDraw.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\DynamicObjectDrawSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\RegisterAnimatedRayWorldSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\RegisterRayWorldSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\SkinningRegisterSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\StaticObjectDrawSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\ModelFadeSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CamSetShaderSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraPipelineSubmitSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraPipelineFixupSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1192,16 +1172,6 @@
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\MissileFireSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Boss\BossCombatIntentSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Boss\BossMissileSalvoSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -2233,6 +2203,12 @@
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Death\Death.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\FormationAttack\FormationAttack.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase\SwarmBossPhase.h" />
+    <ClInclude Include="Source\Application\Systems\Render\ModelDrawSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\AnimatedModelDrawSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraSubmitSystem.h" />
+    <ClInclude Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossController.h" />
+    <ClInclude Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain\HumanoidBossBrain.h" />
+    <ClInclude Include="Source\Application\Components\Input\ControllerDrivenTag.h" />
     <ClInclude Include="Source\Application\Components\Boid\PlatoonFormationComponent.h" />
     <ClInclude Include="Source\Application\Systems\Boid\SwarmBurstSystem.h" />
     <ClInclude Include="Source\Application\Components\Boid\SwarmBurstComponent.h" />
@@ -2359,17 +2335,8 @@
     <ClInclude Include="Source\Application\Object\Scene\Boundary\Boundary.h" />
     <ClInclude Include="Source\Application\Object\Scene\PlayerSpawner\PlayerSpawner.h" />
     <ClInclude Include="Source\Application\Object\Scene\TitleRunBackdrop\TitleRunBackdrop.h" />
-    <ClInclude Include="Source\Application\Systems\Render\AnimationOptionalDraw.h" />
-    <ClInclude Include="Source\Application\Systems\Render\DynamicObjectDrawSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Render\RegisterAnimatedRayWorldSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Render\RegisterRayWorldSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Render\SkinningRegisterSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Render\StaticObjectDrawSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelFadeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\CamSetShaderSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\CameraPipelineSubmitSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\CameraPipelineFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\PointLightSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\ApplyEmissiveOverrideSystem.h" />
     <ClInclude Include="Source\Application\Components\Render\PointLightComponent.h" />
@@ -2418,8 +2385,6 @@
     <ClInclude Include="Source\Application\Systems\Weapon\ProjectileSpawn.h" />
     <ClInclude Include="Source\Application\Systems\Transform\HierarchyTransform.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\MissileFireSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Boss\BossCombatIntentSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Boss\BossMissileSalvoSystem.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidLeaderComponent.h" />
     <ClInclude Include="Source\Application\Systems\Combat\ExplodeOnHitSystem.h" />
     <ClInclude Include="Source\Application\Systems\Combat\ExplosionDamageSystem.h" />
@@ -2915,9 +2880,6 @@
     <ClInclude Include="Source\Application\Components\Effect\EffectOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\AimResultComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\AimConfigComponent.h" />
-    <ClInclude Include="Source\Application\Components\Boss\BossParamsComponent.h" />
-    <ClInclude Include="Source\Application\Components\Boss\BossBrainStateComponent.h" />
-    <ClInclude Include="Source\Application\Components\Boss\BossCommandComponent.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorFreeSystem.h" />
     <ClInclude Include="Source\Application\Components\Render\DynamicRaytracingComponent.h" />
   </ItemGroup>

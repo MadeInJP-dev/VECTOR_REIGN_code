@@ -24,7 +24,7 @@ namespace Engine::Graphics
 	//   ・カメラ発の画面効果(被写界深度 / ラジアルブラー / 魚眼レンズ)
 	//   ・シーンの環境設定(環境光 / フォグ / ボリュメトリックフォグ / 空)
 	//
-	// 値を入れるのはカメラのシステム(CamSetShaderSystem)とシーン(SceneManager が
+	// 値を入れるのはカメラのシステム(CameraSubmitSystem)とシーン(SceneManager が
 	// Engine::Scene::SceneAmbient から流し込む)、読むのはレンダーパス。GPUへ送る形を作るのは GraphicsEngine::Execute の中(UpdateGPUCameraData)
 	//==========================================================================================
 	class SceneView
@@ -43,7 +43,7 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		// カメラ
 		//
-		// SetCameraMat / SetProjMat は ECS のカメラ(CamSetShaderSystem)を控えるだけ。
+		// SetCameraMat / SetProjMat は ECS のカメラ(CameraSubmitSystem)を控えるだけ。
 		// 描くカメラへ当てるのは UpdateGPUCameraData で、割り込みがあればそちらが勝つ
 		//--------------------------------------------------------------------------------------------
 		void SetCameraMat(const Math::Matrix& a_worldMat);
@@ -78,7 +78,7 @@ namespace Engine::Graphics
 		// カメラ発の画面効果(被写界深度 / ラジアルブラー / 魚眼レンズ)
 		//
 		// どれもカメラの持ち物で、アクティブカメラのコンポーネントから
-		// CamSetShaderSystem が毎フレーム詰める。速度に応じて動く値がここに乗る。
+		// CameraSubmitSystem が毎フレーム詰める。速度に応じて動く値がここに乗る。
 		//
 		// パス側はアセットに保存した自分の値を既定として持っているので、
 		// 「今フレーム、カメラから送られてきたか」を Is～Override() で見て、

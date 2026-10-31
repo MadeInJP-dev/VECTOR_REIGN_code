@@ -14,7 +14,7 @@ namespace App::System
 	//
 	// 頼むのは RadialBlurShakeResource(今は SwarmBossController が咆哮の間だけ書く)。
 	// ここはカメラの RadialBlurComponent の実行中の値(shakeStrength / shakeCenterOffset)を書くだけで、
-	// 速度ぶん(currentStrength)と足し合わせてシェーダーへ送るのは CamSetShaderSystem。
+	// 速度ぶん(currentStrength)と足し合わせてシェーダーへ送るのは CameraSubmitSystem。
 	//
 	//   揺れ   = 周波数の違う3本の正弦波の和(-1〜1)。周期が揃わないので規則的に見えない
 	//   引きずり量 = strength × (1 + strengthJitter × 揺れ) × weight

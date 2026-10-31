@@ -45,6 +45,10 @@ namespace App::System
 					_trs.isDirty = true;
 				}
 			}
-		);
+		)
+		// 順序 : 目標速度を書く小隊長の追従(PlatoonFollowSystem)の後で読む。
+		// あちらは位置(LocalTransform)を読むので、書いていないと型の上で依存が一周する
+		// (弾と小隊長でエンティティは重ならない)
+		.After("PlatoonFollowSystem");
 	}
 }

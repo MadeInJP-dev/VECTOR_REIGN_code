@@ -67,8 +67,9 @@ namespace App::System
 				_pDebug->killReservedVec.clear();
 			}
 		)
-		// 順序 : 死亡を積む側同士の並び
+		// 順序 : 死亡を積む側同士の並び。死亡にした後で、消えるまでの時間を進める(DeathReleaseSystem)
 		.After("HealthSystem")
+		.Before("DeathReleaseSystem")
 		.WritesResource<InstanceResource::DebugCommandResource>()
 		.WritesResource<InstanceResource::DeathEventResource>();
 	}

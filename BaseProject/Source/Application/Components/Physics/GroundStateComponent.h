@@ -10,10 +10,10 @@ namespace App::Component
 	// ・以前は StateMachineComponent::isGround に置いていた。
 	//   ステートマシンはアセットの参照と現在ステートを持つもので、物理の結果が同居していると
 	//   「ステートを読みたいだけ」の側まで接地判定の書き手とぶつかり、読みの宣言ができなかった
-	//   (BossCombatIntentSystem が読みを宣言すると依存が循環していた)。
+	//   (人型ボスの行動決定のシステムが読みを宣言すると依存が循環していた)。
 	// ・付けるのは RayCollisionSystem の Start タスク(RayColliderComponent を持つものへ自動で足す)。
 	//   プレハブに入れなくてよい。
-	// ・読むのは PlayerIntentSystem(アニメーターの IsGround)と BossCombatIntentSystem(降下の抑制)。
+	// ・読むのは PlayerIntentSystem(アニメーターの IsGround)と HumanoidBossController(降下の抑制)。
 	// ・実行中の値だけなので保存しない。
 	//==========================================================================================
 	struct GroundStateComponent

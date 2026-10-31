@@ -9,7 +9,7 @@ namespace App::Component
 	//   そこから奥へ   farRange  進むと最大ボケ(CoC = +1)
 	//   最大ボケのときの半径が maxBlurRadius(ピクセル)
 	//
-	// アクティブカメラの値を CamSetShaderSystem が GraphicsEngine へ送り、
+	// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
 	// CoCパス/DoFパスが定数バッファとして受け取る。
 	// (以前は全体設定の DoFOption が持っていたが、ピントはカメラの持ち物なので移した)
 	struct FocusParamComponent

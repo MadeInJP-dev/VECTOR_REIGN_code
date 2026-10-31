@@ -260,7 +260,7 @@ namespace App::System
 			}
 		)
 		// 順序 : 要求を出す側(プレイヤー・ボス)の後で受け取る(どちらも MissileFire を書く)
-		.After({ "MissileSalvoSystem", "BossMissileSalvoSystem" })
+		.After("MissileSalvoSystem")
 		// 絞り込みに使わない読み : 自分のモデル(銃口ノード)・狙う相手の位置・発射元(ProjectileSpawn)
 		.Reads<Component::ModelComponent, Component::WorldMatrixComponent, Component::ColliderComponent, Component::HierarchyComponent, Component::EnemyTag, Component::AimPointComponent>()
 		// 持ち主の生死(IsDeadSelfOrOwner)

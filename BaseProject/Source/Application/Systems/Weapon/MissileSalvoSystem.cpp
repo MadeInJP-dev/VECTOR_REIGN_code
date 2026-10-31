@@ -19,7 +19,7 @@
 
 #include "Application/InstanceResource/SingletonEntityResource.h"
 
-#include "Application/Components/Boss/BossParamsComponent.h"
+#include "Application/Components/Input/ControllerDrivenTag.h"
 
 
 //==========================================================================================
@@ -378,7 +378,7 @@ namespace App::System
 					}
 				}
 			},
-			Engine::ECS::Exclude<Component::BossParamsComponent>{}
+			Engine::ECS::Exclude<Component::ControllerDrivenTag>{}
 		)
 		// 絞り込みに使わない読み書き : カメラ・敵と小隊長の一覧と位置・狙点を読み、肩の武器へ要求を書く
 		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag, Component::PlatoonLeaderComponent, Component::AimPointComponent, Component::AimResultComponent>()

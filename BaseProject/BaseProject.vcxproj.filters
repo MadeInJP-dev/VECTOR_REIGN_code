@@ -307,9 +307,6 @@
     <Filter Include="Source\Application\Systems\Boid">
       <UniqueIdentifier>{4bc78b54-9409-43c2-89c6-92033b15e67b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Application\Systems\Boss">
-      <UniqueIdentifier>{106753da-c938-4b8b-9b9e-cd3d5506eaf5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Application\Systems\Camera">
       <UniqueIdentifier>{06dc85fe-398d-4093-aa1f-4aedbd4a4f7d}</UniqueIdentifier>
     </Filter>
@@ -1576,6 +1573,12 @@
     <Filter Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase">
       <UniqueIdentifier>{eb8d3e52-fee4-4816-b60f-d43abb61bb8f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Application\Object\Controller\HumanoidBossController">
+      <UniqueIdentifier>{590251c0-954f-468f-b101-4bcd665af2b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain">
+      <UniqueIdentifier>{892669c5-3bfa-4c21-a5b8-909e37bf9f30}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Editor\Panel\BuildPanel\Converter">
       <UniqueIdentifier>{7b3c1a52-4d6e-4f08-9a21-5e8d0c6b2f41}</UniqueIdentifier>
     </Filter>
@@ -1884,41 +1887,14 @@
     <ClCompile Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.cpp">
       <Filter>Source\Application\Object\UI\HUD\WaveAnnounceHUD</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\AnimationOptionalDraw.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\DynamicObjectDrawSystem.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Effect\EffectDrawSystem.cpp">
       <Filter>Source\Application\Systems\Effect</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\RegisterAnimatedRayWorldSystem.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\RegisterRayWorldSystem.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\SkinningRegisterSystem.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\StaticObjectDrawSystem.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\ModelFadeSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CamSetShaderSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraPipelineSubmitSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraPipelineFixupSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\PointLightSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
@@ -2052,9 +2028,6 @@
     <ClCompile Include="Source\Application\Systems\Audio\AudioListenerSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Boss\BossMissileSalvoSystem.cpp">
-      <Filter>Source\Application\Systems\Boss</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\CalcNodeSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
@@ -2117,9 +2090,6 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Boss\BossCombatIntentSystem.cpp">
-      <Filter>Source\Application\Systems\Boss</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Enemy\CloseCombatIntentSystem.cpp">
       <Filter>Source\Application\Systems\Enemy</Filter>
@@ -3075,6 +3045,21 @@
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase\SwarmBossPhase.cpp">
       <Filter>Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\ModelDrawSystem.cpp">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\AnimatedModelDrawSystem.cpp">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraSubmitSystem.cpp">
+      <Filter>Source\Application\Systems\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossController.cpp">
+      <Filter>Source\Application\Object\Controller\HumanoidBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain\HumanoidBossBrain.cpp">
+      <Filter>Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Boid\SwarmBurstSystem.cpp">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClCompile>
@@ -3824,41 +3809,14 @@
     <ClInclude Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.h">
       <Filter>Source\Application\Object\UI\HUD\WaveAnnounceHUD</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\AnimationOptionalDraw.h">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\DynamicObjectDrawSystem.h">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Systems\Effect\EffectDrawSystem.h">
       <Filter>Source\Application\Systems\Effect</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\RegisterAnimatedRayWorldSystem.h">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\RegisterRayWorldSystem.h">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\SkinningRegisterSystem.h">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\StaticObjectDrawSystem.h">
-      <Filter>Source\Application\Systems\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\ModelFadeSystem.h">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.h">
       <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CamSetShaderSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraPipelineSubmitSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraPipelineFixupSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\PointLightSystem.h">
       <Filter>Source\Application\Systems\Render</Filter>
@@ -3995,9 +3953,6 @@
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Boss\BossMissileSalvoSystem.h">
-      <Filter>Source\Application\Systems\Boss</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\CalcNodeSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
@@ -4060,9 +4015,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.h">
       <Filter>Source\Application\Systems\Audio</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Boss\BossCombatIntentSystem.h">
-      <Filter>Source\Application\Systems\Boss</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Enemy\CloseCombatIntentSystem.h">
       <Filter>Source\Application\Systems\Enemy</Filter>
@@ -5351,6 +5303,24 @@
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase\SwarmBossPhase.h">
       <Filter>Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Render\ModelDrawSystem.h">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Render\AnimatedModelDrawSystem.h">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraSubmitSystem.h">
+      <Filter>Source\Application\Systems\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossController.h">
+      <Filter>Source\Application\Object\Controller\HumanoidBossController</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain\HumanoidBossBrain.h">
+      <Filter>Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Input\ControllerDrivenTag.h">
+      <Filter>Source\Application\Components\Input</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Application\Systems\Boid\SwarmBurstSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClInclude>
@@ -5470,15 +5440,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Combat\AimConfigComponent.h">
       <Filter>Source\Application\Components\Combat</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Boss\BossParamsComponent.h">
-      <Filter>Source\Application\Components\Boss</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Boss\BossBrainStateComponent.h">
-      <Filter>Source\Application\Components\Boss</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Boss\BossCommandComponent.h">
-      <Filter>Source\Application\Components\Boss</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorFreeSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>

@@ -11,7 +11,7 @@ namespace App::Component
 	//
 	// ・localPos は持ち主のローカル空間の点。ワールド行列を掛けて使うので、
 	//   持ち主の拡大・回転にそのまま付いていく(プレイヤーは scale 3 なので、ワールドでは 3 倍の高さ)。
-	// ・読むのは誘導(HomingSystem)と、撃つ瞬間の向きを決める MissileFireSystem / BossMissileSalvoSystem。
+	// ・読むのは誘導(HomingSystem)と、撃つ瞬間の向きを決める MissileFireSystem / HumanoidBossController(人型ボスの一斉射)。
 	//   持っていない相手は今までどおり原点を狙う(GetAimPointPos)。
 	// ・撃つ側の targetOffsetY(MissileLockComponent)はこの点からさらに上へずらす量になる。
 	// ・持ち主の形で決まらない点(ボイドボスの小隊長 = 率いる群れの中の1体)は、

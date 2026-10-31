@@ -3,7 +3,6 @@
 #include "Application/ECS/World/APPWorld.h"
 
 #include "Application/Components/Combat/HealthComponent.h"
-#include "Application/Components/Boss/BossParamsComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Combat/ActionIntentComponent.h"
@@ -24,9 +23,9 @@ namespace App::System
 	// タスクは分かれているが、どれも「死んでいるか」しか見ていない。
 	//
 	//   [Update] 入力/AIの結果を握りつぶす
-	//       意図を作るのは Input 帯(プレイヤー)と PreUpdate 帯(敵・ボス)なので、
-	//       Update 帯で消せば作り手がどれでも後から潰せる。
-	//       消費側(CharacterMovementSystem / RobotBoostSystem / BossMissileSalvoSystem)は
+	//       意図を作るのは Input 帯(プレイヤー)・PreUpdate 帯(敵)・前のフレームのオブジェクトの更新
+	//       (人型ボスの HumanoidBossController)なので、Update 帯で消せば作り手がどれでも後から潰せる。
+	//       消費側(CharacterMovementSystem / RobotBoostSystem)は
 	//       ここが書いたものを読む側になるため、依存の向きだけで自動的に後ろへ並ぶ。
 	//       ただし攻撃入力だけは PreUpdate 帯で消す(銃へ配られるのが PreUpdate 帯のため)。
 	//       移動系は「移動入力 × 速度」で水平速度を毎フレーム上書きするので、
@@ -76,7 +75,7 @@ namespace App::System
 		// 攻撃入力は同じ PreUpdate 帯で武器の引き金(WeaponTriggerComponent)へ配られ、
 		// 銃(撃ち方のシステム)はそちらを読む。Update 帯で消していた頃は配った後だったので、
 		// 死んでいる間も銃を撃ち続けていた。
-		// 入力を作る側(敵・ボス・近距離型)の後、配る側(AttachmentDispatch / SelfWeaponTrigger)の前で消す。
+		// 入力を作る側(敵・近距離型)の後、配る側(AttachmentDispatch / SelfWeaponTrigger)の前で消す。
 		// 配る側はここが書いた ActionIntent を読むので、読み書きで自動的に後ろへ並ぶ
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HealthComponent, Component::ActionIntentComponent>(
@@ -104,7 +103,7 @@ namespace App::System
 			}
 		)
 		// 順序 : 攻撃入力(ActionIntent)の書き手同士。入力を作る側の後に消す
-		.After({ "EnemyShootIntentSystem", "CloseCombatIntentSystem", "BossCombatIntentSystem" });
+		.After({ "EnemyShootIntentSystem", "CloseCombatIntentSystem" });
 
 		//--------------------------------------------------------------------------
 		// [Update] 死んでいるあいだのブーストを止める
@@ -135,34 +134,7 @@ namespace App::System
 			}
 		);
 
-		//--------------------------------------------------------------------------
-		// [Update] 死んでいるあいだのボスの一斉射要求を消す
-		//
-		// ボスのミサイルは ActionIntent ではなく BossParamsComponent 側の要求フラグで飛ぶ。
-		// 消費するのは PostUpdate の BossMissileSalvoSystem
-		//--------------------------------------------------------------------------
-		a_world.ActiveTask<const Component::HealthComponent, Component::BossBrainStateComponent, Component::BossCommandComponent>(
-			Engine::ECS::ESystemType::Update,
-			"DeathBossOrderGateSystem",
-			[](
-				Engine::ECS::Chunk*      /*a_pChunk*/,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
-				const Component::HealthComponent*            a_healthArray,
-				Component::BossBrainStateComponent*          a_brainArray,
-				Component::BossCommandComponent*             a_commandArray
-			)
-			{
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					if (!a_healthArray[_i].isDead) continue;
-
-					a_commandArray[_i].isMissileRequest = false;
-					a_brainArray[_i].isGunActive        = false;
-				}
-			}
-		);
+		// 人型ボスのミサイルの一斉射は、持ち主の HumanoidBossController が死亡を見て頼まなくなる
 
 		//--------------------------------------------------------------------------
 		// [PostUpdate] 死亡してからの時間を進め、尽きたら解放予約する

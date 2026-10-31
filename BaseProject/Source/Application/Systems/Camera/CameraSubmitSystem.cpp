@@ -1,12 +1,11 @@
-﻿#include "CamSetShaderSystem.h"
+﻿#include "CameraSubmitSystem.h"
 
 #include "Application/ECS/World/APPWorld.h"
 #include "Engine/MainEngine.h"
 
+#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Camera/CameraTag.h"
-
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-
 #include "Application/Components/Camera/CameraParamComponent.h"
 #include "Application/Components/Camera/FocusParamComponent.h"
 #include "Application/Components/Camera/RadialBlurComponent.h"
@@ -21,19 +20,47 @@
 
 namespace App::System
 {
-	//==========================================================================================
-	// CamSetShaderSystem
-	//
-	// メインカメラのビュー/射影行列(と被写界深度の設定)を GraphicsEngine へ送る。
-	//
-	// どのカメラで映すかは MainCameraSystem が決めて
-	// SingletonEntityResource.mainCamera に置いてあるので、ここでは探さずに引くだけ。
-	//==========================================================================================
-	void CamSetShaderSystem::Init(App::ECS::APPWorld& a_world)
+	void CameraSubmitSystem::Init(App::ECS::APPWorld& a_world)
 	{
+		//--------------------------------------------------------------------------
+		// 読み込んだカメラの描画構成のハンドルを取り直す
+		//
+		// 保存されるのは GUID だけなので、ハンドルはここで確保する。
+		// (エディターのインスペクターから選んだ場合は、その場でハンドルまで入るのでここは通らない)
+		//--------------------------------------------------------------------------
+		a_world.PostDeserializeTask<Component::CameraParamComponent>(
+			Engine::ECS::ESystemType::PostDeserialize,
+			"CameraSubmitSystem_Fixup",
+			[]
+			(
+				Engine::ECS::Chunk* /*a_pChunk*/,
+				uint32_t a_count,
+				const Engine::ECS::SystemContext& a_ctx,
+				Component::PostDeserializeTag* /*a_tag*/,
+				Component::CameraParamComponent* a_array
+				)
+			{
+				for (uint32_t _i = 0; _i < a_count; ++_i)
+				{
+					Component::CameraParamComponent& _comp = a_array[_i];
+
+					// 描画構成を指していないカメラは従来経路のまま
+					if (_comp.pipelineGUID == Core::DEFAULT_GUID) continue;
+
+					a_ctx.pServices->pResourceManager->AcquireImmediate(_comp.pipelineHandle, _comp.pipelineGUID);
+				}
+			}
+		);
+
+		//--------------------------------------------------------------------------
+		// メインカメラ : ビュー/射影行列と画面効果を SceneView へ
+		//
+		// どのカメラで映すかは MainCameraSystem が決めて
+		// SingletonEntityResource.mainCamera に置いてあるので、ここでは探さずに引くだけ。
+		//--------------------------------------------------------------------------
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PreDraw,
-			"CamSetShaderSystem",
+			"CameraSubmitSystem_Main",
 			Engine::ECS::ReadList<Component::CameraTag, Component::ProjMatComponent, Component::WorldMatrixComponent, Component::FocusParamComponent, Component::RadialBlurComponent, Component::FishEyeComponent>{},
 			Engine::ECS::WriteList<>{},
 			[](const Engine::ECS::SystemContext& a_ctx)
@@ -121,6 +148,72 @@ namespace App::System
 						_pGE->RefSceneView()->SetFishEyeData(_fishEyeCB);
 					}
 				}
+			}
+		)
+		.ReadsResource<InstanceResource::SingletonEntityResource>();
+
+		//--------------------------------------------------------------------------
+		// 描画構成を持つカメラ全部 : CameraPipelines へ
+		//
+		// 積まれなかったカメラは GraphicsEngine 側でフレームの終わりに捨てられるので、
+		// 毎フレーム送り直すこと。
+		//--------------------------------------------------------------------------
+		a_world.ActiveCustomTask(
+			Engine::ECS::ESystemType::PreDraw,
+			"CameraSubmitSystem_Pipeline",
+			Engine::ECS::ReadList<Component::CameraTag, Component::CameraParamComponent, Component::ProjMatComponent, Component::WorldMatrixComponent>{},
+			Engine::ECS::WriteList<>{},
+			[](const Engine::ECS::SystemContext& a_ctx)
+			{
+				if (!a_ctx.pWorld) return;
+				if (!a_ctx.pServices || !a_ctx.pServices->pMainEngine) return;
+
+				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				if (!_pGE) return;
+
+				// 画面に出るカメラがどれかは MainCameraSystem が決めてある
+				Engine::ECS::Entity _mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
+				if (a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>())
+				{
+					_mainCamera = a_ctx.pWorld->RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
+				}
+
+				a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::CameraTag, const Component::CameraParamComponent, const Component::ProjMatComponent, const Component::WorldMatrixComponent>(
+					[&](
+						Engine::ECS::Chunk*		a_pChunk,
+						uint32_t							a_count,
+						const Component::ActiveTag*					/*a_tags*/,
+						const Component::CameraTag*					/*a_camTagArray*/,
+						const Component::CameraParamComponent*			a_camParamArray,
+						const Component::ProjMatComponent*				a_projMatArray,
+						const Component::WorldMatrixComponent*			a_worldMatArray
+					)
+					{
+						for (uint32_t _i = 0; _i < a_count; ++_i)
+						{
+							const Component::CameraParamComponent& _param = a_camParamArray[_i];
+
+							// 描画構成を持たないカメラは新経路に乗らない。
+							// 従来のレンダーグラフだけが動く
+							if (!_param.pipelineHandle.IsValid()) continue;
+
+							const Engine::ECS::Entity _entity = a_pChunk->entityData[_i];
+
+							Engine::Graphics::CameraSubmitDesc _desc = {};
+							_desc.pWorld			= a_ctx.pWorld;
+							_desc.entity			= static_cast<uint32_t>(_entity);
+							_desc.pipelineHandle	= _param.pipelineHandle;
+							_desc.worldMat			= a_worldMatArray[_i].worldMat;
+							_desc.projMat			= a_projMatArray[_i].projMat;
+							_desc.viewportWidth		= _param.viewportWidth;
+							_desc.viewportHeight	= _param.viewportHeight;
+							_desc.order				= _param.renderOrder;
+							_desc.isMain			= (_entity == _mainCamera);
+
+							_pGE->RefCameraPipelines()->SubmitCamera(_desc);
+						}
+					}
+				);
 			}
 		)
 		.ReadsResource<InstanceResource::SingletonEntityResource>();
