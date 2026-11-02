@@ -7,6 +7,7 @@
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
+#include "Application/Components/Physics/GroundStateComponent.h"
 
 #include "Application/Components/Animation/AnimatorComponent.h"
 
@@ -17,7 +18,8 @@ namespace App::System
 	//
 	// プレイヤーの移動入力(MoveIntent ＝ カメラ相対)を目標速度へ変換する。
 	//
-	// ・移動速度は MovementParamsComponent.moveSpeed。加速度/減速度で実速度へ均すのは
+	// ・移動速度は MovementParamsComponent.moveSpeed(接地中は groundSpeed が 0 より大きければそちら)。
+	//   加速度/減速度で実速度へ均すのは
 	//   MovementIntegrationSystem(Physics 帯)の担当なので、ここは目標値を作るだけ。
 	// ・AnimatorComponent は中身を使わず、対象の絞り込みにだけ使っている
 	//   (群れのリーダーのように、視点角と移動入力を持つがアニメーターを持たないものを外すため)。
@@ -32,9 +34,9 @@ namespace App::System
 			"CharacterMovementSystem",
 			[]
 			(
-				Engine::ECS::Chunk* /*a_pChunk*/,
+				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const Engine::ECS::SystemContext& /*a_ctx*/,
+				const Engine::ECS::SystemContext& a_ctx,
 				Component::ActiveTag* /*a_tags*/,
 				const Component::LookAngleComponent* a_lookArray,
 				const Component::MoveIntentComponent* a_intentArray,
@@ -54,7 +56,17 @@ namespace App::System
 					float _sinY = sinf(_rad);
 					float _cosY = cosf(_rad);
 
-					const float _speed = _moveComp.moveSpeed;
+					// 接地中で地上の速さ(groundSpeed)が決めてあればそちらを使う。
+					// 接地判定は足元のレイを持つものにしか付かないので、クエリに入れず持っているものから拾う
+					float _speed = _moveComp.moveSpeed;
+					if (_moveComp.groundSpeed > 0.0f)
+					{
+						const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+						if (const auto* _pGround = a_ctx.pWorld->RefData<Component::GroundStateComponent>(_self))
+						{
+							if (_pGround->isGround) _speed = _moveComp.groundSpeed;
+						}
+					}
 
 					_velComp.value.x = (_moveIntent.value.x * _cosY + _moveIntent.value.z * _sinY) * _speed;
 					_velComp.value.y = _moveIntent.value.y * _moveIntent.jumpPow;
@@ -63,6 +75,8 @@ namespace App::System
 			}
 		)
 		// 順序 : 目標速度(Velocity)の書き手同士の並び
-		.After("SwarmLeaderMoveSystem");
+		.After("SwarmLeaderMoveSystem")
+		// 絞り込みに使わない読み : 接地(地上では groundSpeed を使う)
+		.Reads<Component::GroundStateComponent>();
 	}
 }

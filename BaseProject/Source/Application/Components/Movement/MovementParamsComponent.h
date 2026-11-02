@@ -11,6 +11,8 @@ namespace App::Component
 	// 「移動そのもの」の設定。保存される。システムは読むだけ。
 	//
 	//   moveSpeed    … 移動入力(MoveIntent)を速度へ変換するときの最大速度
+	//   groundSpeed  … 接地して歩いているときの最大速度。0 以下なら moveSpeed のまま
+	//                  (使うのは CharacterMovementSystem だけ。接地判定を持たないものは moveSpeed)
 	//   acceleration … 目標速度へ近づくときの加速度
 	//   deceleration … 目標速度が今より遅いとき(離したとき/止まるとき)の減速度
 	//
@@ -29,6 +31,7 @@ namespace App::Component
 		float moveSpeed    = 5.0f;		// 最大移動速度(units/sec)
 		float acceleration = 30.0f;		// 加速度(units/sec^2)
 		float deceleration = 30.0f;		// 減速度(units/sec^2)
+		float groundSpeed  = 0.0f;		// 地上の最大移動速度(units/sec)。0 以下なら moveSpeed
 	};
 }
 
@@ -44,12 +47,20 @@ struct Engine::ECS::ComponentTraits<App::Component::MovementParamsComponent>
 		a_ar.Field("moveSpeed", _comp.moveSpeed);
 		a_ar.Field("acceleration", _comp.acceleration);
 		a_ar.Field("deceleration", _comp.deceleration);
+
+		// 後から足したもの : 古いバイナリには無いので読まない(既定の 0 = moveSpeed のまま)
+		if (!a_ar.IsLegacyLayout())
+		{
+			a_ar.Field("groundSpeed", _comp.groundSpeed);
+		}
 	}
 
 	static void Edit(CompEditContext& a_context)
 	{
 		App::Component::MovementParamsComponent& _comp = Engine::EditorField::RefValue<App::Component::MovementParamsComponent>(a_context.pData);
 		Engine::EditorField::Field("MoveSpeed", _comp.moveSpeed, 0.1f, 0.0f, FLT_MAX);
+		Engine::EditorField::Field("GroundSpeed", _comp.groundSpeed, 0.1f, 0.0f, FLT_MAX);
+		Engine::EditorField::Tooltip("Max speed while grounded (0 = MoveSpeed)");
 		Engine::EditorField::Field("Acceleration", _comp.acceleration, 0.1f, 0.0f, FLT_MAX);
 		Engine::EditorField::Field("Deceleration", _comp.deceleration, 0.1f, 0.0f, FLT_MAX);
 	}
