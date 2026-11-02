@@ -20,7 +20,7 @@ namespace App::Component
 	// キャラクターにつける死亡時モーションのコンポーネント
 	//
 	// これがついたキャラクターは死亡時
-	// 爆発
+	// 爆発(爆風でランダムな水平の向きへ押し出される)
 	// ↓
 	// モデルが黒くなって煙と破片を出しながら、回転しつつ自由落下
 	// ↓
@@ -69,6 +69,12 @@ namespace App::Component
 		float groundOffset = 0.5f;		// 中心から接地面までの距離(m)
 		float maxFallTime = 10.0f;		// 地面が見つからないときに、地面についた扱いにするまでの秒数
 
+		// ---- 吹き飛び(保存) ----
+		// 死んだ瞬間の爆風で押し出されたように、ランダムな水平の向きへ初速を与える
+		float blastSpeed = 6.0f;		// 水平に押し出す速さ(m/秒)。0 で押し出さない
+		float blastSpeedJitter = 0.3f;	// 速さを個体ごとにばらす幅(±割合。0.3 で ±30%)
+		float blastUpSpeed = 3.0f;		// 上向きに足す速さ(m/秒)
+
 		// ---- 消え方(保存) ----
 		// 地面についたのちモデルが消えるまでの時間 : マイナス値なら消えない 0なら即時に消える
 		float destroyTime = 0.0f;
@@ -84,11 +90,11 @@ namespace App::Component
 		Math::Vector3 velocity = { 0.0f, 0.0f, 0.0f };			// 落ちる速さ
 		Math::Vector3 spinAxis = { 0.0f, 1.0f, 0.0f };			// 回転の軸(単位ベクトル)
 		float spinSpeedDeg = 0.0f;								// 回転の速さ(度/秒)
-		// 向きと着地した位置は自分で持ち、毎フレーム書き込む。
-		// 向きを毎フレーム書き戻すもの(LookAngle → RotationSystem)や、惰性で動かし続けるものがあっても、
-		// 回転と着地点がそれに上書きされないようにするため
+		// 向きと位置は落ち始めてから自分で持ち、毎フレーム書き込む。
+		// 向きを毎フレーム書き戻すもの(LookAngle → RotationSystem)や、惰性で動かし続けるもの、
+		// 接地へ吸い付ける当たり判定(プレイヤー)があっても、回転・吹き飛び・着地点がそれに上書きされないようにするため
 		Math::Quaternion rotation = { 0.0f, 0.0f, 0.0f, 1.0f };	// 今の向き
-		Math::Vector3 landedPos = { 0.0f, 0.0f, 0.0f };			// 着地した位置
+		Math::Vector3 motionPos = { 0.0f, 0.0f, 0.0f };			// 今の位置(落ちているあいだは落ちていく位置、着地後は着地した位置)
 		Math::Color baseColor = { 1.0f, 1.0f, 1.0f, 1.0f };		// 黒くする前の色
 		float baseEmissiveIntensity = 0.0f;						// 黒くする前の発光の強さ
 		Math::Vector3 baseScale = { 1.0f, 1.0f, 1.0f };			// 縮める前の大きさ
@@ -131,6 +137,9 @@ struct Engine::ECS::ComponentTraits<App::Component::DeathMotionComponent>
 		{
 			a_ar.Field("landExplosionGUID", _comp.landExplosionGUID);
 			a_ar.Field("landExplosionScale", _comp.landExplosionScale);
+			a_ar.Field("blastSpeed", _comp.blastSpeed);
+			a_ar.Field("blastSpeedJitter", _comp.blastSpeedJitter);
+			a_ar.Field("blastUpSpeed", _comp.blastUpSpeed);
 		}
 	}
 
@@ -177,6 +186,14 @@ struct Engine::ECS::ComponentTraits<App::Component::DeathMotionComponent>
 		Engine::EditorField::Tooltip("(中心から接地面までの距離)");
 		Engine::EditorField::Field("MaxFallTime", _comp.maxFallTime, 0.1f, 0.0f);
 		Engine::EditorField::Tooltip("(地面が見つからないとき、この秒数でその場に着地した扱いにする)");
+
+		Engine::EditorField::Header("Blast");
+		Engine::EditorField::Field("Speed", _comp.blastSpeed, 0.1f, 0.0f);
+		Engine::EditorField::Tooltip("(死んだ瞬間にランダムな水平の向きへ押し出す速さ m/秒。0 で押し出さない)");
+		Engine::EditorField::Field("SpeedJitter", _comp.blastSpeedJitter, 0.01f, 0.0f, 1.0f);
+		Engine::EditorField::Tooltip("(速さを個体ごとにばらす幅。0.3 で ±30%)");
+		Engine::EditorField::Field("UpSpeed", _comp.blastUpSpeed, 0.1f);
+		Engine::EditorField::Tooltip("(上向きに足す速さ m/秒)");
 
 		Engine::EditorField::Header("Destroy");
 		Engine::EditorField::Field("DestroyTime", _comp.destroyTime, 0.05f, -1.0f, 60.0f);

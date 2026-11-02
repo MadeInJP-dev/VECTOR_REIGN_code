@@ -12,6 +12,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/HierarchyComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
+#include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
@@ -24,7 +25,7 @@ namespace App::System
 	//
 	// DeathMotionComponent を持つキャラクターが死んだら(HealthComponent.isDead)、
 	//
-	//   Alive   → 死んだ瞬間に爆発を積み、煙を子として出して Falling へ
+	//   Alive   → 死んだ瞬間に爆発を積み、爆風でランダムな水平の向きへ押し出し、煙を子として出して Falling へ
 	//   Falling → 黒くしながら回して落とす。進む向きへレイを打ち、地面についたら爆発(地面用があればそちら)を積んで Landed へ
 	//   Landed  → 着地した位置と向きに留め、destroyTime たったら解放予約(isDestroyFade なら縮めながら)
 	//
@@ -32,7 +33,9 @@ namespace App::System
 	// ・煙は落下中ずっと付いて来てほしいので、単発エフェクトではなく子のエフェクトとして出す
 	//   (DeathSmokeTag)。止めるのは煙の側(DeathSmokeSystem)が親の段を見て行う。
 	// ・落とすのは Physics 帯の移動の後。死んでいるあいだ移動入力は DeathStateSystem が消すので、
-	//   移動系が動かすのは水平の惰性だけになり、その上から落下を足す形になる。
+	//   落ち始めてからの位置はここが自分で持ち、毎フレーム書き込む(DeathMotionComponent.motionPos)。
+	//   移動系や当たり判定(プレイヤーの接地の吸着など)が動かした分は捨て、押し出しと落下だけで動かす。
+	//   重力を持つもの(プレイヤー)は目標速度の上下も消しておく(溜まり続けて着地の判定などに出ないように)。
 	// ・重力はシーンの設定(ScenePhysics)。PhysicsWorld::GetGravity で引く。
 	//   重力が 0 のシーンでは地面につかないので、maxFallTime でその場に着地した扱いになる。
 	// ・位置は LocalTransform をワールドとして扱う(親を持たないキャラクター前提)。
@@ -62,6 +65,31 @@ namespace App::System
 			if (_axis.LengthSquared() < 1e-6f) _axis = Math::Vector3(1.0f, 0.0f, 0.0f);
 			_axis.Normalize();
 			return _axis;
+		}
+
+		// 爆風の初速 : ランダムな水平(上の向きに垂直な面)の向きへ押し出し、上へも少し足す
+		Math::Vector3 BlastVelocity(const Component::DeathMotionComponent& a_motion, const Math::Vector3& a_upDir)
+		{
+			// 重力が 0 のシーンでは上が決まらないので、Y を上とみなす
+			const Math::Vector3 _up = (a_upDir.LengthSquared() > 1e-8f) ? a_upDir : Math::Vector3(0.0f, 1.0f, 0.0f);
+
+			Math::Vector3 _velocity = _up * a_motion.blastUpSpeed;
+			if (a_motion.blastSpeed <= 0.0f) return _velocity;
+
+			// 上に垂直な面へ落としたランダムな向き(たまたま上と平行なら引き直す)
+			Math::Vector3 _dir = {};
+			for (int _attempt = 0; _attempt < 4; ++_attempt)
+			{
+				_dir = RandomAxis();
+				_dir -= _up * _dir.Dot(_up);
+				if (_dir.LengthSquared() > 1e-4f) break;
+			}
+			if (_dir.LengthSquared() <= 1e-4f) return _velocity;
+			_dir.Normalize();
+
+			const float _jitter = std::clamp(a_motion.blastSpeedJitter, 0.0f, 1.0f);
+			_velocity += _dir * (a_motion.blastSpeed * Math::Random::Float(1.0f - _jitter, 1.0f + _jitter));
+			return _velocity;
 		}
 
 		// 爆発を積む(出すのは OneShotEffectSystem)
@@ -94,12 +122,16 @@ namespace App::System
 			Engine::ECS::Entity a_self,
 			Component::DeathMotionComponent& a_motion,
 			const Component::LocalTransformComponent& a_trans,
-			const Component::ModelComponent& a_model)
+			const Component::ModelComponent& a_model,
+			const Math::Vector3& a_upDir)
 		{
 			a_motion.phase = Component::EDeathMotionPhase::Falling;
 			a_motion.timer = 0.0f;
-			a_motion.velocity = Math::Vector3(0.0f, 0.0f, 0.0f);
 			a_motion.rotation = a_trans.quat;
+			a_motion.motionPos = a_trans.pos;
+
+			// 爆風で押し出す
+			a_motion.velocity = BlastVelocity(a_motion, a_upDir);
 
 			// 回転は軸をランダムに、速さは個体ごとに少しばらす
 			a_motion.spinAxis = RandomAxis();
@@ -138,7 +170,7 @@ namespace App::System
 			a_motion.phase = Component::EDeathMotionPhase::Landed;
 			a_motion.timer = 0.0f;
 			a_motion.velocity = Math::Vector3(0.0f, 0.0f, 0.0f);
-			a_motion.landedPos = a_trans.pos;
+			a_motion.motionPos = a_trans.pos;
 
 			// 煙は落ちているあいだだけ。枠を返す
 			if (a_motion.hasSmoke)
@@ -251,6 +283,13 @@ namespace App::System
 					Component::ModelComponent&          _model  = a_modelArray[_i];
 					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
 
+					// 死んでからの上下はここが受け持つ。重力を持つもの(プレイヤー)の上下の目標速度を消し、
+					// GravitySystem の重力と二重に落ちたり、着地後に溜まり続けたりしないようにする
+					if (_motion.phase != Component::EDeathMotionPhase::Alive && _world.HasComponent<Component::DesiredVelocityComponent>(_self))
+					{
+						_world.RefData<Component::DesiredVelocityComponent>(_self)->value.y = 0.0f;
+					}
+
 					switch (_motion.phase)
 					{
 					//------------------------------------------------------
@@ -260,7 +299,7 @@ namespace App::System
 					{
 						if (!a_healthArray[_i].isDead) break;
 
-						BeginFalling(_world, _self, _motion, _trans, _model);
+						BeginFalling(_world, _self, _motion, _trans, _model, _upDir);
 						if (_motion.blackenTime <= 0.0f) ApplyBlacken(_model, _motion, 1.0f);
 						break;
 					}
@@ -284,6 +323,9 @@ namespace App::System
 							_motion.rotation.Normalize();
 						}
 						_trans.quat = _motion.rotation;
+
+						// 位置も自分で持っているものから進める(移動系・当たり判定が動かした分は捨てる)
+						_trans.pos = _motion.motionPos;
 						_trans.isDirty = true;
 
 						// 落ちる : 進む向きへ「進む量 + 接地面までの距離」のレイを打つ
@@ -320,8 +362,8 @@ namespace App::System
 						if (!_isBlocked)
 						{
 							_trans.pos += _move;
-							_trans.isDirty = true;
 						}
+						_motion.motionPos = _trans.pos;
 
 						// 地面が見つからないまま時間が過ぎたら、その場で着地した扱いにする
 						if (_motion.maxFallTime > 0.0f && _motion.timer >= _motion.maxFallTime)
@@ -337,7 +379,7 @@ namespace App::System
 					case Component::EDeathMotionPhase::Landed:
 					{
 						// 着地した位置と向きに留める(惰性や向きを書き戻す側に動かされない)
-						_trans.pos = _motion.landedPos;
+						_trans.pos = _motion.motionPos;
 						_trans.quat = _motion.rotation;
 						_trans.isDirty = true;
 
@@ -373,6 +415,8 @@ namespace App::System
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
 		// 爆発を積む(出すのは OneShotEffectSystem)
 		.WritesResource<ECS::OneShotEffectEventResource>()
+		// 絞り込みに使わない書き : 死んでからは上下の目標速度を消す
+		.Writes<Component::DesiredVelocityComponent>()
 		// 順序 : 姿勢(LocalTransform)の書き手同士。移動と押し出しの後に落とし、闘技場の外へは境界面で押し戻す
 		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
 		.Before("BoundaryClampSystem");
