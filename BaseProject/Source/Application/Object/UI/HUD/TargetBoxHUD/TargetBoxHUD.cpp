@@ -19,6 +19,11 @@ namespace App::Object
 
 		// 新規追加時の既定表示サイズ(px)
 		constexpr float DEFAULT_BOX_SIZE = 96.0f;
+
+		// 新規追加時のロック枠 : 通常枠の内側で 45° 回した菱形にする。
+		// 枠の絵は四隅に余白があるので、回しても通常枠の内側へ収まる倍率にしてある
+		constexpr float DEFAULT_LOCK_ROTATION = 45.0f;
+		constexpr float DEFAULT_LOCK_SCALE = 0.6f;
 	}
 
 	void TargetBoxHUD::PostDeserialize(Engine::GameObject::ObjectContext& a_context)
@@ -35,18 +40,28 @@ namespace App::Object
 		}
 
 		//--------------------------------------------------------------
-		// 既定の枠を1つ用意する
+		// 既定の枠(通常枠と、その内側の菱形のロック枠)を用意する
 		//
 		// 作るのは飾りを1つも持っていないときだけなので、
 		// 保存された飾りを持つシーンでは何もしない
 		//--------------------------------------------------------------
 		if (m_decoration.GetElementCount() == 0)
 		{
+			const Core::GUID _texGUID = a_context.pServices->pAssetDatabase->GetGUIDFromFilePath(TARGET_BOX_TEXTURE_PATH);
+
 			auto& _box = AddDecoration<Decoration::UISpriteElement>();
 			_box.SetName("TargetBox");
 			_box.SetGroup(GROUP_NORMAL);
 			_box.SetPixelSize(m_anchor.pixelSize);
-			_box.RefImage().emplace().texGUID = a_context.pServices->pAssetDatabase->GetGUIDFromFilePath(TARGET_BOX_TEXTURE_PATH);
+			_box.RefImage().emplace().texGUID = _texGUID;
+
+			auto& _lock = AddDecoration<Decoration::UISpriteElement>();
+			_lock.SetName("LockBox");
+			_lock.SetGroup(GROUP_LOCK);
+			_lock.SetPixelSize(m_anchor.pixelSize);
+			_lock.SetRotation(DEFAULT_LOCK_ROTATION);
+			_lock.SetScale(DEFAULT_LOCK_SCALE);
+			_lock.RefImage().emplace().texGUID = _texGUID;
 		}
 	}
 
@@ -105,6 +120,11 @@ namespace App::Object
 		{
 			m_lockedScreenPos = _hud.lockedScreenPos;
 			m_isLocked = true;
+
+			// 自分のアンカーをロック中の相手へ寄せる。
+			// 枠の絵は Draw で位置を差し替えて出すのでこの値は使わないが、
+			// 子に置いた UI(相手の HP ゲージなど)はこれに追従して枠の脇へ付いてくる
+			SetWorldPixelPos(m_lockedScreenPos);
 		}
 	}
 
@@ -131,10 +151,17 @@ namespace App::Object
 		//--------------------------------------------------------------
 		// ロック中の相手
 		//
-		// 専用の飾り(群 1)があればそれを、無ければ通常枠を LockColor で染めて代用する。
+		// 専用の飾り(群 1)があれば、通常枠を出したうえでその内側へ重ねる(白い枠の中の赤い菱形)。
+		// 無ければ通常枠を LockColor で染めて代用する。
 		// 枠が消えてしまうより、色が変わったほうがロックされたことが分かるため
 		//--------------------------------------------------------------
 		const bool _hasLockDecoration = HasDecorationGroup(GROUP_LOCK);
+
+		if (_hasLockDecoration)
+		{
+			_normal.pixelPos = m_lockedScreenPos;
+			DrawDecorations(a_context, _normal);
+		}
 
 		Decoration::DrawOverride _lock = {};
 		_lock.isUsePos = true;
@@ -172,7 +199,8 @@ namespace App::Object
 		Engine::EditorField::Field("LockColor", m_lockColor);
 		Engine::EditorField::Field("LockSizeScale", m_lockSizeScale, 0.01f, 0.0f, 8.0f);
 
-		Engine::EditorField::HelpText("飾りの Group : 0 = 通常枠 / 1 = ロック枠");
+		Engine::EditorField::HelpText("飾りの Group : 0 = 通常枠 / 1 = ロック枠(通常枠の上へ重ねる)");
+		Engine::EditorField::HelpText("Children follow the locked enemy (e.g. its HP gauge)");
 		Engine::EditorField::Value("Lock decoration", "%s", HasDecorationGroup(GROUP_LOCK) ? "yes" : "no (通常枠を LockColor で代用)");
 
 		// 枠は画面内の敵すべてに出る。
