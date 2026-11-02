@@ -381,7 +381,7 @@ namespace App::Object
 		Engine::EditorField::Field("Clamp Player", m_isClampPlayer);
 		Engine::EditorField::Tooltip("プレイヤーを範囲の内側へ押し戻すか。切ると見た目だけの壁(背景)になる");
 		Engine::EditorField::Field("Wall Margin", m_wallMargin, 0.1f, 0.0f, 1000.0f);
-		Engine::EditorField::Tooltip("プレイヤーの位置(足元)を壁からこれだけ内側に留める。機体の半径くらいにすると体が面にめり込まない");
+		Engine::EditorField::Tooltip("プレイヤーの位置(足元)を壁からこれだけ内側に留める。機体の半径くらいにすると体が面にめり込まない。天井はカプセルの高さの分も空く");
 
 		for (size_t _i = 0; _i < m_isDrawFace.size(); ++_i)
 		{

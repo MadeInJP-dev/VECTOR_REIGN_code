@@ -91,10 +91,30 @@ namespace App::System
 					_info.direction = { 0.0f, -1.0f, 0.0f };
 					_info.maxDistance = _ray.stepUp + _ray.snapDown;	// 上下をまとめて1本
 
-					// 静的・動くもの(敵・弾・ボイド)のどれにも当たる。自分自身は除く
+					// 下降中は、このフレームに通ってきた区間にも地面が無かったか調べる。
+					// 上のレイが届くのは足元の前後だけなので、1フレームの移動がそれを超えると
+					// (ブーストの急降下など)足元がレイの届かない地面の下まで抜ける。
+					// 敵や弾の上へ吸い付かないよう、見るのは地面(StaticObject)だけ
 					Engine::Physics::RayHit _hit = {};
-					const bool _isHit = _physicsWorld.CastRay(
-						_info, Engine::Physics::QUERY_ALL_LAYERS, a_pChunk->entityData[_i], _hit);
+					bool _isHit = false;
+
+					const float _descent = -_vel.value.y * a_ctx.dt;
+					if (_descent > 0.0f)
+					{
+						Math::Ray _sweep = _info;
+						_sweep.origin.y += _descent;
+						_sweep.maxDistance = _descent;
+
+						_isHit = _physicsWorld.CastRay(
+							_sweep, static_cast<uint32_t>(Component::ECollisionLayer::StaticObject), a_pChunk->entityData[_i], _hit);
+					}
+
+					// 静的・動くもの(敵・弾・ボイド)のどれにも当たる。自分自身は除く
+					if (!_isHit)
+					{
+						_isHit = _physicsWorld.CastRay(
+							_info, Engine::Physics::QUERY_ALL_LAYERS, a_pChunk->entityData[_i], _hit);
+					}
 
 					// プローブのデバッグ表示（緑=接地, 赤=空中。終点に球）
 					a_ctx.pServices->pDebugDraw->DrawRay(

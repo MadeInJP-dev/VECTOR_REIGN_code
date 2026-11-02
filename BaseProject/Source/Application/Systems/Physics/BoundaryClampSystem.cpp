@@ -5,6 +5,7 @@
 #include "Application/InstanceResource/BoundaryResource.h"
 #include "Application/Components/Input/PlayerControllTag.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
+#include "Application/Components/Physics/CapsuleCollider.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
 namespace App::System
@@ -47,15 +48,25 @@ namespace App::System
 				{
 					Component::LocalTransformComponent& _trans = a_transArray[_i];
 
+					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+
+					// 足元から頭の球の中心までの高さ。天井はこの分も余分に空ける。
+					// 余白(margin)はカプセルの軸から壁までの距離なので、球の中心で測ると
+					// 横の壁と同じだけの隙間が頭の上にも残る
+					float _bodyAbove = 0.0f;
+					if (const auto* _pCapsule = _world.RefData<Component::CapsuleColliderComponent>(_self))
+					{
+						_bodyAbove = _pCapsule->offset.y + _pCapsule->height * 0.5f;
+					}
+
 					const Math::Vector3 _pos = _trans.pos;
-					const Math::Vector3 _clamped = _boundary.ClampInside(_pos);
+					const Math::Vector3 _clamped = _boundary.ClampInside(_pos, _bodyAbove);
 					if (_clamped == _pos) continue;
 
 					_trans.pos = _clamped;
 					_trans.isDirty = true;
 
 					// 外向きの実速度を捨てる(押し戻した向き = 外へ出ようとしていた向きの逆)
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
 					if (!_world.HasComponent<Component::ActualVelocityComponent>(_self)) continue;
 
 					auto* _pVelocity = _world.RefData<Component::ActualVelocityComponent>(_self);
@@ -72,6 +83,8 @@ namespace App::System
 		// 順序 : 座標の書き手(積分・地面のレイ・押し出し)の一番後ろで挟む
 		.ReadsResource<InstanceResource::BoundaryResource>()
 		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
+		// 絞り込みに使わない読み : 天井で空ける高さ(カプセルを持たないものは足元で挟む)
+		.Reads<Component::CapsuleColliderComponent>()
 		// 絞り込みに使わない書き : 外向きの実速度を捨てる
 		.Writes<Component::ActualVelocityComponent>();
 	}
