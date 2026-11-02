@@ -210,6 +210,13 @@ namespace App::Object
 		bool IsHitTarget() const { return m_isHitTarget; }
 		void SetHitTarget(bool a_isHitTarget) { m_isHitTarget = a_isHitTarget; }
 
+		// 当たり判定のボディを持つか(判定を受けて、飾りにボディがある)
+		bool HasHitBody() const;
+
+		// UIのピクセル座標が自分の当たり判定(飾りのボディ)の内側にあるか。
+		// 判定を受けない UI(IsHitTarget が切れている)・切り抜きの外では false
+		bool IsPointInsideSelf(const Math::Vector2& a_uiPos) const;
+
 		// 触れるかどうか。切ると乗っても押しても反応しない(Disabled 扱い)
 		bool IsInteractable() const { return m_opInteraction && m_opInteraction->isInteractable; }
 		void SetInteractable(bool a_isInteractable);
@@ -500,10 +507,6 @@ namespace App::Object
 
 		// 飾りの一覧をインスペクターへ出す(組の切り替え・追加・削除・並べ替え)
 		void DrawDecorationListInspector(Engine::GameObject::ObjectContext& a_context);
-
-		// UIのピクセル座標が自分の当たり判定(飾りのボディ)の内側にあるか。
-		// 判定を受けない UI(IsHitTarget が切れている)・切り抜きの外では false
-		bool IsPointInsideSelf(const Math::Vector2& a_uiPos) const;
 
 		/// <summary>
 		/// 矩形の飾りが占めている範囲(アンカーからの相対, px)を求める

@@ -388,6 +388,11 @@ namespace App::Object
 		return GetDecoration().IsHit(a_uiPos, MakeParentTransform(), MakeParentOption());
 	}
 
+	bool UIBase::HasHitBody() const
+	{
+		return m_isHitTarget && GetDecoration().HasHitBody();
+	}
+
 	//======================================================================================
 	// エディターのシーンビューで選ぶか
 	//======================================================================================
@@ -396,7 +401,7 @@ namespace App::Object
 		if (!IsDrawnInHierarchy(a_context)) return false;
 
 		// 判定を受ける UI は、押したときと同じ範囲で選ぶ(切り抜きもそこで見る)
-		if (m_isHitTarget && GetDecoration().HasHitBody()) return IsPointInsideSelf(a_uiPos);
+		if (HasHitBody()) return IsPointInsideSelf(a_uiPos);
 
 		// 見えていないところでは選ばない
 		if (m_opClipRect)

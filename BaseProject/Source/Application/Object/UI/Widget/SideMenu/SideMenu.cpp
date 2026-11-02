@@ -84,6 +84,9 @@ namespace App::Object
 		if (!a_pUI) return false;
 		if (!a_pUI->IsVisibleInHierarchy(a_context)) return false;
 
+		// 当たり判定を持つものは、押したときと同じ範囲(余白込み)で見る
+		if (a_pUI->HasHitBody()) return a_pUI->IsPointInsideSelf(a_cursorPos);
+
 		// 画面での置き場所(実行中だけのずらし・親の行列込み)
 		const UIAnchor _anchor = a_pUI->CalcWorldAnchor();
 		if (!_anchor.HasSize()) return false;
