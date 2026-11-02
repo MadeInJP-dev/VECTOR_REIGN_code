@@ -400,6 +400,7 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::HitFlashComponent>("HitFlashComponent");
 		// 体力の残りに応じて機体から火花・雷・黒煙を出す。動かすのは HPScaleEffectSystem
 		a_world.RegisterComponent<Component::HPScaleEffectComponent>("HPScaleEffectComponent");
+		a_world.RegisterComponent<Component::HPScaleSmokeTrailTag>("HPScaleSmokeTrailTag");
 		// 被弾したときの画面効果(DamageEffectPass)の設定。動かして送るのは HitDamageEffectSystem
 		a_world.RegisterComponent<Component::HitDamageEffectComponent>("HitDamageEffectComponent");
 		a_world.RegisterComponent<Component::EffectComponent>("EffectComponent");

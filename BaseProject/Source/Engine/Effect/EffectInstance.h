@@ -50,6 +50,12 @@ namespace Engine::Effect
 		int   pendingEmit[Resource::EFFECT_PARTICLE_MAX] = {};	// このフレームの発生数(Update が積み、Draw が消費)
 		bool  wasEmitting[Resource::EFFECT_PARTICLE_MAX] = {};	// バーストの立ち上がり検出用
 
+		// 動いた距離で出すパーツ用(EffectParticlePart::emitPerMeter / maxEmitSpeed)。EffectDrawSystem が使う
+		Math::Vector3 lastEmitPos[Resource::EFFECT_PARTICLE_MAX] = {};	// 前のフレームの発生位置
+		bool  hasLastEmitPos[Resource::EFFECT_PARTICLE_MAX] = {};		// 前のフレームの発生位置があるか
+		float meterAccum[Resource::EFFECT_PARTICLE_MAX] = {};			// 出す数の端数繰り越し
+		float lastDeltaTime = 0.0f;										// 前の Update の経過時間
+
 		//------------------------------------------------------------------
 		// サウンドパーツごとの進行状態
 		//
@@ -96,6 +102,8 @@ namespace Engine::Effect
 				rateAccum[_i] = 0.0f;
 				pendingEmit[_i] = 0;
 				wasEmitting[_i] = false;
+				hasLastEmitPos[_i] = false;
+				meterAccum[_i] = 0.0f;
 			}
 			for (size_t _i = 0; _i < Resource::EFFECT_SOUND_MAX; ++_i)
 			{

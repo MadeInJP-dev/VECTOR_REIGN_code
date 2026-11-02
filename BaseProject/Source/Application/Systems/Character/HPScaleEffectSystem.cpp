@@ -9,6 +9,7 @@
 #include "Application/Components/Animation/NodePoseComponent.h"
 #include "Application/Components/Transform/HierarchyComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
+#include "Application/Components/Effect/EffectPlayRequestComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
 namespace App::System
@@ -87,6 +88,7 @@ namespace App::System
 				Component::HPScaleEffectPoint& _point = a_comp.points[a_comp.pointCount];
 				_point.nodeIdx = _candidates[_pick];
 				_point.offsetDir = RandomDir();
+				_point.hasSmokeTrail = false;
 				++a_comp.pointCount;
 
 				_candidates[_pick] = _candidates.back();
@@ -136,6 +138,9 @@ namespace App::System
 	//   煙の粒はワールド空間なので、機体が動けば後ろへたなびく。
 	// ・出す位置はそのフレームのノードの位置に固定する(ノードには追従しない)。
 	//   どれも短いエフェクトなので、動きのずれは目立たない。
+	// ・止まっているときの黒煙は Damage_Smoke(立ち上る柱)。アセット側の MaxEmitSpeed で動くと止まる。
+	//   動いているときは Damage_SmokeTrail(動いた距離で粒を出すのでミサイルのように線で残る)。
+	//   軌道は箇所に1つずつ付けっぱなしにする。何度も出し直すと、重なった所だけ濃くなって縞になるため。
 	// ・死んだら止める。死亡の演出は DeathMotionComponent の仕事。
 	//==========================================================================================
 	void HPScaleEffectSystem::Init(App::ECS::APPWorld& a_world)
@@ -178,6 +183,7 @@ namespace App::System
 					_effect.pointCount = 0;
 
 					_acquire(_effect.smokeHandle, _effect.smokeGUID);
+					_acquire(_effect.smokeTrailHandle, _effect.smokeTrailGUID);
 					_acquire(_effect.sparkHandle, _effect.sparkGUID);
 					_acquire(_effect.electricityHandle, _effect.electricityGUID);
 				}
@@ -268,7 +274,8 @@ namespace App::System
 						const bool _isSpark = TickTimer(_point.sparkTimer, _pParam->sparkInterval, _effect.intervalJitter, a_ctx.dt);
 						const bool _isElectricity = TickTimer(_point.electricityTimer, _pParam->electricityInterval, _effect.intervalJitter, a_ctx.dt);
 						const bool _isSmoke = TickTimer(_point.smokeTimer, _pParam->smokeInterval, _effect.intervalJitter, a_ctx.dt);
-						if (!_isSpark && !_isElectricity && !_isSmoke) continue;
+						const bool _isSmokeTrail = !_point.hasSmokeTrail && _p < _pParam->smokePointCount;
+						if (!_isSpark && !_isElectricity && !_isSmoke && !_isSmokeTrail) continue;
 
 						if (_point.nodeIdx < 0 || _point.nodeIdx >= static_cast<int>(_nodePoseVec.size())) continue;
 
@@ -285,9 +292,16 @@ namespace App::System
 						{
 							App::Utility::ReserveSpawnAttachedEffect(_world, _effect.electricityGUID, _self, _localPos, {}, _effect.effectScale);
 						}
-						if (_isSmoke)
+						if (_isSmoke && _p < _pParam->smokePointCount)
 						{
 							App::Utility::ReserveSpawnAttachedEffect(_world, _effect.smokeGUID, _self, _localPos, {}, _effect.effectScale);
+						}
+						if (_isSmokeTrail)
+						{
+							_point.hasSmokeTrail = true;
+							App::Utility::ReserveSpawnAttachedEffect(
+								_world, _effect.smokeTrailGUID, _self, _localPos, {}, _effect.effectScale,
+								{ _world.GetCompTypeID<Component::HPScaleSmokeTrailTag>() });
 						}
 					}
 				}
@@ -297,5 +311,46 @@ namespace App::System
 		.After({ "HealthSystem" })
 		// 絞り込みに使わない読み : 親子の深さ(付けて出すエフェクトの親として)
 		.Reads<Component::HierarchyComponent>();
+
+		//--------------------------------------------------------------------------
+		// [PostUpdate] 煙の軌道の片付け
+		//
+		// 軌道は出しっぱなしで自分からは終わらない。親が死んだ・居なくなったら止めて消す
+		// (出した粒はワールド空間なので、消しても寿命まで残る)
+		//--------------------------------------------------------------------------
+		a_world.ActiveTask<const Component::HPScaleSmokeTrailTag, const Component::HierarchyComponent, Component::EffectPlayRequestComponent>(
+			Engine::ECS::ESystemType::PostUpdate,
+			"HPScaleSmokeTrailSystem",
+			[](
+				Engine::ECS::Chunk*               a_pChunk,
+				uint32_t                          a_count,
+				const Engine::ECS::SystemContext& a_ctx,
+				Component::ActiveTag*                        /*a_tags*/,
+				const Component::HPScaleSmokeTrailTag*       /*a_tagArray*/,
+				const Component::HierarchyComponent*         a_hierarchyArray,
+				Component::EffectPlayRequestComponent*       a_requestArray
+			)
+			{
+				auto& _world = *a_ctx.pWorld;
+
+				for (size_t _i = 0; _i < a_count; ++_i)
+				{
+					const Engine::ECS::Entity _parent = a_hierarchyArray[_i].parentID;
+
+					const bool _isParentAlive =
+						_parent != Engine::ECS::Limits::INVALID_ENTITY &&
+						_world.IsAliveEntity(_parent) &&
+						!Component::IsDeadEntity(_world, _parent);
+					if (_isParentAlive) continue;
+
+					a_requestArray[_i].isPlay = false;
+					_world.ReserveReleaseEntity(a_pChunk->entityData[_i]);
+				}
+			}
+		)
+		// 順序 : 死亡は HealthSystem が書く
+		.After({ "HealthSystem" })
+		// 絞り込みに使わない読み : 親の体力
+		.Reads<Component::HealthComponent>();
 	}
 }

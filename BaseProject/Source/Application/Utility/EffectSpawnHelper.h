@@ -104,6 +104,7 @@ namespace App::Utility
 	/// ・粒を持ち主と一緒に動かしたいときは、パーツのシミュレーション空間を Local にしておくこと。
 	/// </remarks>
 	/// <param name="a_parent">付いて行く相手。生きていなければ何もしない</param>
+	/// <param name="a_extraTagIDs">一緒に付ける印(データを持たない型)のタイプID</param>
 	/// <returns>生成コマンドを積めたら true</returns>
 	bool ReserveSpawnAttachedEffect(
 		Engine::ECS::World& a_world,
@@ -111,7 +112,8 @@ namespace App::Utility
 		Engine::ECS::Entity a_parent,
 		const Math::Vector3& a_localPos,
 		const Math::Vector3& a_localEmitDir = {},
-		float a_scale = 1.0f);
+		float a_scale = 1.0f,
+		std::initializer_list<Engine::ECS::ComponentTypeID> a_extraTagIDs = {});
 
 	/// <summary>
 	/// エフェクトアセットを指定座標で再生し、作ったエンティティを返す(即時生成)

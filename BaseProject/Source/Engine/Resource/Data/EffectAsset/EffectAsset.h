@@ -212,6 +212,16 @@ namespace Engine::Resource
 		// 半径と両方あるときは、箱の中の点からさらに半径ぶん散らす
 		Math::Vector3 positionExtents = { 0.0f, 0.0f, 0.0f };
 
+		// ---- 動きに合わせて出す ----
+		// 発生源の動いた距離 1m あたりに出す数。0 なら使わない。
+		// 動いた区間の上へ均等に散らすので、どれだけ速くても途切れない(止まっていれば出ない)。
+		// 飛行機雲のような軌道向き。粒はワールド空間で回すこと
+		float emitPerMeter = 0.0f;
+
+		// 発生源がこの速さ(m/秒)を超えている間は、EmitRate とバーストを出さない。0 なら制限しない。
+		// 連続発生は1フレームぶん同じ位置に出るので、速く動くと粒が点々と離れて見えるため
+		float maxEmitSpeed = 0.0f;
+
 		// ---- 出したあと、どの座標系で回すか ----
 		EEffectSimulationSpace simulationSpace = EEffectSimulationSpace::Inherit;
 

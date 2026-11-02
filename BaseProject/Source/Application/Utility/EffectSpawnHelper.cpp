@@ -270,7 +270,8 @@ namespace App::Utility
 		Engine::ECS::Entity a_parent,
 		const Math::Vector3& a_localPos,
 		const Math::Vector3& a_localEmitDir,
-		float a_scale)
+		float a_scale,
+		std::initializer_list<Engine::ECS::ComponentTypeID> a_extraTagIDs)
 	{
 		if (a_effectGUID == Core::DEFAULT_GUID) return false;
 		if (a_parent == Engine::ECS::Limits::INVALID_ENTITY || !a_world.IsAliveEntity(a_parent)) return false;
@@ -330,6 +331,17 @@ namespace App::Utility
 
 		// ---- 保存しない ----
 		PushComponent(a_world, _sig, _data, Engine::ECS::TransientTag{});
+
+		// ---- 呼んだ側の印 ----
+		for (const Engine::ECS::ComponentTypeID _tagID : a_extraTagIDs)
+		{
+			if (_tagID == Engine::ECS::Limits::INVALID_COMPONENTTYPEID) continue;
+
+			_sig.set(_tagID);
+			auto& _buf = _data[_tagID];
+			_buf.assign(a_world.GetComponentMetaData(_tagID).compAlignSize, 0);
+			if (auto _ctor = a_world.GetCompFunc(_tagID).construct; _ctor && !_buf.empty()) _ctor(_buf.data());
+		}
 
 		a_world.ReserveCreateEntityWithData(_sig, std::move(_data));
 		return true;

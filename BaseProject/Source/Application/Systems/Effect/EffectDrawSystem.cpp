@@ -16,6 +16,15 @@
 
 namespace App::System
 {
+	namespace
+	{
+		// 動いた距離で出すパーツ : 1フレームにこれより動いたら瞬間移動として埋めない(m)
+		constexpr float MAX_EMIT_MOVE_PER_FRAME = 30.0f;
+
+		// 動いた距離で出すパーツ : 1フレームに出す数の上限
+		constexpr int MAX_EMIT_PER_MOVE = 128;
+	}
+
 	//==========================================================================================
 	// EffectDrawSystem
 	//
@@ -192,9 +201,10 @@ namespace App::System
 							const float* _pParams = _override.params;
 							const float _countScale = _pEffect->EvaluateParamScale(
 								Engine::Resource::EEffectParamTarget::ParticleEmitCount, _p, _pParams);
-							const int _emitCount = static_cast<int>(
+							int _emitCount = static_cast<int>(
 								std::lround(static_cast<float>(_runtime.instance.pendingEmit[_p]) * (std::max)(_countScale, 0.0f)));
-							if (_emitCount <= 0) continue;
+							const bool _isMoveEmit = _part.emitPerMeter > 0.0f || _part.maxEmitSpeed > 0.0f;
+							if (_emitCount <= 0 && !_isMoveEmit) continue;
 
 							// パーティクルアセットが引けなければ出しようがない
 							auto* _pParticle = _pResourceManager->Get(_part.particleHandle);
@@ -287,6 +297,51 @@ namespace App::System
 							}
 
 							//--------------------------------------------------
+							// 動きに合わせて出す
+							//
+							// 前のフレームからの移動を見て、速すぎるなら通常の発生を止め、
+							// 距離ぶんの粒を動いた区間へ均等に散らす(+Z を区間の向きにして箱で散らす)。
+							// 連続発生は1フレームぶんが同じ位置に出るので、高速だと点々と離れてしまう
+							//--------------------------------------------------
+							float _moveLength = 0.0f;
+							if (_isMoveEmit)
+							{
+								auto& _instance = _runtime.instance;
+
+								// 動きはワールドで測る。ローカルで回す粒の発生位置は席の中なので動かない
+								const Math::Vector3 _worldPos = (_emitterIndex != 0) ? Math::Vector3::Transform(_pos, _ownerRT) : _pos;
+								const Math::Vector3 _move = _worldPos - _instance.lastEmitPos[_p];
+								float _moveDist = _instance.hasLastEmitPos[_p] ? _move.Length() : 0.0f;
+								_instance.lastEmitPos[_p] = _worldPos;
+								_instance.hasLastEmitPos[_p] = true;
+
+								// 瞬間移動(出現位置への移動など)の間は埋めない
+								if (_moveDist > MAX_EMIT_MOVE_PER_FRAME) _moveDist = 0.0f;
+
+								if (_part.maxEmitSpeed > 0.0f && _moveDist > _part.maxEmitSpeed * _instance.lastDeltaTime)
+								{
+									_emitCount = 0;
+								}
+
+								if (_part.emitPerMeter > 0.0f && _instance.wasEmitting[_p] && _emitterIndex == 0)
+								{
+									_instance.meterAccum[_p] += _moveDist * _part.emitPerMeter;
+									const int _moveCount = (std::min)(static_cast<int>(_instance.meterAccum[_p]), MAX_EMIT_PER_MOVE);
+									_instance.meterAccum[_p] -= static_cast<float>(static_cast<int>(_instance.meterAccum[_p]));
+
+									if (_moveCount > 0)
+									{
+										_emitCount += _moveCount;
+										_moveLength = _moveDist;
+										_dir = _move;
+										_pos -= _move * 0.5f;
+									}
+								}
+
+								if (_emitCount <= 0) continue;
+							}
+
+							//--------------------------------------------------
 							// エミットデータ構築
 							// 散らばり方はエフェクト側、速度と寿命と板の回転はパーティクルアセット側
 							//--------------------------------------------------
@@ -304,6 +359,7 @@ namespace App::System
 								_pEffect->EvaluateParamScale(Engine::Resource::EEffectParamTarget::ParticleSize, _p, _pParams);
 							_emitData.positionRadius = _part.positionRadius * _effectScale;
 							_emitData.positionExtents = _part.positionExtents * _effectScale;
+							_emitData.positionExtents.z += _moveLength * 0.5f;
 							_emitData.directionAngle = DirectX::XMConvertToRadians(_part.directionAngle);
 							_emitData.emitShape      = static_cast<UINT>(_part.emitShape);
 							_emitData.emitterIndex   = _emitterIndex;

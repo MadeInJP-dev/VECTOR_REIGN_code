@@ -506,6 +506,29 @@ namespace Engine::Resource
 				m_trailParts.resize(EFFECT_TRAIL_MAX);
 			}
 		}
+
+		//------------------------------------------------------------------
+		// パーティクルパーツの、動きに合わせて出す設定
+		//
+		// パーツの中へ足すとバイナリの順次読みで次のパーツがずれるので、別の並びとして末尾に置く。
+		// 無いファイルは既定値(使わない)のまま読まれる
+		//------------------------------------------------------------------
+		size_t _moveEmitCount = m_particleParts.size();
+		if (a_ar.BeginArray("ParticleMoveEmit", _moveEmitCount))
+		{
+			for (size_t _i = 0; _i < _moveEmitCount; ++_i)
+			{
+				if (!a_ar.BeginObject(_i)) continue;
+
+				EffectParticlePart _dummy = {};
+				auto& _part = (_i < m_particleParts.size()) ? m_particleParts[_i] : _dummy;
+				a_ar.Field("EmitPerMeter", _part.emitPerMeter);
+				a_ar.Field("MaxEmitSpeed", _part.maxEmitSpeed);
+
+				a_ar.EndObject();
+			}
+			a_ar.EndArray();
+		}
 	}
 
 	void EffectAsset::Save(const std::string& a_baseFilePath)

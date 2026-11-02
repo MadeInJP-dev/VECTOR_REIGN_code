@@ -169,6 +169,10 @@ namespace Editor::Inspector
 			Engine::EditorField::Field("PositionRadius", a_part.positionRadius, 0.05f, 0.0f);
 			Engine::EditorField::Field("PositionExtents", a_part.positionExtents, 0.05f, 0.0f);
 			Engine::EditorField::Tooltip("発生位置を散らす箱の半分の大きさ(X = 横、Y = 上、Z = EmitDir)。0 で箱なし");
+			Engine::EditorField::Field("EmitPerMeter", a_part.emitPerMeter, 0.1f, 0.0f);
+			Engine::EditorField::Tooltip("動いた距離 1m あたりに出す数。動いた区間へ均等に出すので速くても途切れない(ワールド空間の粒向き)。0 で使わない");
+			Engine::EditorField::Field("MaxEmitSpeed", a_part.maxEmitSpeed, 0.1f, 0.0f);
+			Engine::EditorField::Tooltip("この速さ(m/秒)を超えて動いている間は EmitRate とバーストを出さない。0 で制限なし");
 
 			// 円錐のときしか効かない値なので、それ以外では触らせない
 			ImGui::BeginDisabled(a_part.emitShape != Graphics::Particle::EParticleEmitShape::Cone);

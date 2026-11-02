@@ -29,6 +29,10 @@ namespace App::Component
 		float sparkInterval = 0.0f;			// 火花
 		float electricityInterval = 0.0f;	// 雷
 		float smokeInterval = 0.0f;			// 黒煙
+
+		// 黒煙を出す箇所の数(pointCount のうちの先頭から)。
+		// 煙は全箇所から少しずつ出すより、少ない箇所から途切れず出す方が煙の柱に見える
+		int smokePointCount = 0;
 	};
 
 	// エフェクトを出している箇所1つ分(実行中の値)
@@ -41,6 +45,17 @@ namespace App::Component
 		float sparkTimer = 0.0f;
 		float electricityTimer = 0.0f;
 		float smokeTimer = 0.0f;
+
+		bool hasSmokeTrail = false;				// 煙の軌道をもう出したか
+	};
+
+	//==========================================================================================
+	// 煙の軌道(HPScaleEffectComponent::smokeTrailGUID)のエフェクトに付ける印
+	//
+	// 遅延生成で ID が取れないので、軌道の側が親の死亡を見て自分で消える(HPScaleEffectSystem)。
+	//==========================================================================================
+	struct HPScaleSmokeTrailTag
+	{
 	};
 
 	//==========================================================================================
@@ -63,6 +78,11 @@ namespace App::Component
 		Core::GUID smokeGUID = Core::DEFAULT_GUID;
 		Engine::Handle<Engine::Resource::EffectAsset> smokeHandle = {};
 
+		// 黒煙の軌道 : 動いている間だけ、ミサイルのように線で残る(動いた距離で粒を出す)。
+		// 黒煙を出す箇所に1つずつ付けっぱなしにする。止まっていれば何も出ない
+		Core::GUID smokeTrailGUID = Core::DEFAULT_GUID;
+		Engine::Handle<Engine::Resource::EffectAsset> smokeTrailHandle = {};
+
 		// 火花
 		Core::GUID sparkGUID = Core::DEFAULT_GUID;
 		Engine::Handle<Engine::Resource::EffectAsset> sparkHandle = {};
@@ -74,9 +94,9 @@ namespace App::Component
 		//--------------------------------------------------------------------
 		// パラメター
 		//--------------------------------------------------------------------
-		HPScaleEffectLevelParam damagedParam = { 2, 2.5f, 3.0f, 0.0f };
-		HPScaleEffectLevelParam criticalParam = { 3, 1.5f, 2.0f, 3.0f };
-		HPScaleEffectLevelParam severeParam = { 6, 0.5f, 0.8f, 0.6f };
+		HPScaleEffectLevelParam damagedParam = { 2, 2.5f, 3.0f, 0.0f, 0 };
+		HPScaleEffectLevelParam criticalParam = { 3, 1.5f, 2.0f, 2.6f, 1 };
+		HPScaleEffectLevelParam severeParam = { 6, 0.5f, 0.8f, 1.2f, 3 };
 
 		float intervalJitter = 0.4f;		// 間隔をばらす幅(±割合)
 		float pointOffset = 0.5f;			// ノードからずらす距離(m)。ボーンは機体の中にあるので、表面の近くまで出す
@@ -105,6 +125,7 @@ struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 		auto& _resourceManager = *a_services.pResourceManager;
 
 		_resourceManager.ReleaseHandle(_comp.smokeHandle);
+		_resourceManager.ReleaseHandle(_comp.smokeTrailHandle);
 		_resourceManager.ReleaseHandle(_comp.sparkHandle);
 		_resourceManager.ReleaseHandle(_comp.electricityHandle);
 	}
@@ -117,6 +138,7 @@ struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 		a_ar.Field("sparkInterval", a_param.sparkInterval);
 		a_ar.Field("electricityInterval", a_param.electricityInterval);
 		a_ar.Field("smokeInterval", a_param.smokeInterval);
+		a_ar.Field("smokePointCount", a_param.smokePointCount);
 
 		a_ar.EndGroup();
 	}
@@ -135,6 +157,7 @@ struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 		a_ar.Field("intervalJitter", _comp.intervalJitter);
 		a_ar.Field("pointOffset", _comp.pointOffset);
 		a_ar.Field("effectScale", _comp.effectScale);
+		a_ar.Field("smokeTrailGUID", _comp.smokeTrailGUID);
 	}
 
 	static void EditLevelParam(const char* a_label, App::Component::HPScaleEffectLevelParam& a_param)
@@ -148,6 +171,8 @@ struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 		Engine::EditorField::Field("ElectricityInterval", a_param.electricityInterval, 0.05f, 0.0f);
 		Engine::EditorField::Field("SmokeInterval", a_param.smokeInterval, 0.05f, 0.0f);
 		Engine::EditorField::Tooltip("(煙の出している時間より短くすると途切れずに出続ける)");
+		Engine::EditorField::Field("SmokePointCount", a_param.smokePointCount, 1.0f, 0, App::Component::MAX_HP_SCALE_EFFECT_POINTS);
+		Engine::EditorField::Tooltip("(黒煙を出す箇所の数。PointCount のうちの先頭から)");
 	}
 
 	static void Edit(CompEditContext& a_context)
@@ -164,6 +189,9 @@ struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 			_services, "Electricity", "EffectAsset", _comp.electricityGUID, _comp.electricityHandle);
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
 			_services, "Smoke", "EffectAsset", _comp.smokeGUID, _comp.smokeHandle);
+		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
+			_services, "SmokeTrail", "EffectAsset", _comp.smokeTrailGUID, _comp.smokeTrailHandle);
+		Engine::EditorField::Tooltip("(動いている間だけ線で残る黒煙。EmitPerMeter で出すエフェクト)");
 
 		EditLevelParam("Damaged (75%)", _comp.damagedParam);
 		EditLevelParam("Critical (50%)", _comp.criticalParam);

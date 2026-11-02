@@ -221,6 +221,8 @@ namespace Engine::Effect
 
 		if (!a_inst.IsActive()) return;
 
+		a_inst.lastDeltaTime = a_dt;
+
 		// 時間を進める(再生中は再生してから、止めている最中は止めてからの時間)
 		if (a_inst.isPlaying)
 		{
