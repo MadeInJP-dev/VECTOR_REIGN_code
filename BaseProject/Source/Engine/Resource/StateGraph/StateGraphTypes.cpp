@@ -95,7 +95,8 @@ namespace Engine::StateGraph
 		const std::unordered_map<UINT, std::vector<TransitionArrow>>& a_arrowMap,
 		const std::unordered_map<UINT, StateParameter>& a_parameters,
 		UINT a_currentHash,
-		ParamSet& a_instance)
+		ParamSet& a_instance,
+		float* a_pOutBlendDuration)
 	{
 		// 現在ステートから伸びる矢印のリスト
 		auto _it = a_arrowMap.find(a_currentHash);
@@ -186,6 +187,7 @@ namespace Engine::StateGraph
 						a_instance.boolParams[_cond.paramHash] = false;
 					}
 				}
+				if (a_pOutBlendDuration) *a_pOutBlendDuration = _arrow.blendDuration;
 				return _arrow.dstStartHash;
 			}
 		}

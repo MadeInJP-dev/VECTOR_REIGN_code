@@ -10,6 +10,37 @@ namespace App::System
 {
 	namespace
 	{
+		//----------------------------------------------------------------------------------
+		// 今のステートを消えていく側へ積み、次のステートへ入るブレンドを始める
+		// (今のステートと再生位置を書き換える前に呼ぶ)
+		//----------------------------------------------------------------------------------
+		void BeginTransition(Component::AnimatorLayer& a_layer, float a_blendDuration)
+		{
+			if (a_blendDuration <= 0.0f)
+			{
+				a_layer.fadeCount = 0;
+				a_layer.transitionTime = 0.0f;
+				a_layer.maxTransitionTime = 0.0f;
+				return;
+			}
+
+			// 積みきれないときは一番古いものを捨てる(一番下なので見た目への影響は小さい)
+			if (a_layer.fadeCount >= Component::AnimatorLayer::FADE_MAX)
+			{
+				std::move(a_layer.fades.begin() + 1, a_layer.fades.end(), a_layer.fades.begin());
+				--a_layer.fadeCount;
+			}
+
+			Component::AnimatorFade& _fade = a_layer.fades[a_layer.fadeCount++];
+			_fade.stateHash = a_layer.currentStateHash;
+			_fade.clipTime = a_layer.clipTime;
+			_fade.transitionTime = a_layer.transitionTime;
+			_fade.maxTransitionTime = a_layer.maxTransitionTime;
+
+			a_layer.transitionTime = 0.0f;
+			a_layer.maxTransitionTime = a_blendDuration;
+		}
+
 		// レイヤー1枚ぶんのステートの更新 : 遷移を評価し、遷移したら時間を戻す
 		void CommitLayer(const Engine::ECS::SystemContext& a_ctx, Component::AnimatorLayer& a_layer)
 		{
@@ -39,11 +70,14 @@ namespace App::System
 			a_layer.stateTime += a_ctx.dt;
 
 			// 遷移の評価
-			UINT _nextStateHash = _pStateMacihne->EvaluateNextState(a_layer.currentStateHash, *_pInstanceData);
+			float _blendDuration = 0.0f;
+			UINT _nextStateHash = _pStateMacihne->EvaluateNextState(a_layer.currentStateHash, *_pInstanceData, &_blendDuration);
 
 			// 遷移が発生したときの処理
 			if (_nextStateHash != a_layer.currentStateHash)
 			{
+				BeginTransition(a_layer, _blendDuration);
+
 				a_layer.prevStateHash = a_layer.currentStateHash;
 				a_layer.currentStateHash = _nextStateHash;
 

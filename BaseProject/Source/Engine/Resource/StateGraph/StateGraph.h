@@ -154,9 +154,9 @@ namespace Engine::StateGraph
 		//----------------------------------------------------------------------------------
 		// 遷移評価(共有アルゴリズムへ委譲)
 		//----------------------------------------------------------------------------------
-		UINT Evaluate(UINT a_currentHash, ParamSet& a_instance) const
+		UINT Evaluate(UINT a_currentHash, ParamSet& a_instance, float* a_pOutBlendDuration = nullptr) const
 		{
-			return EvaluateTransition(m_arrowMap, m_parameters, a_currentHash, a_instance);
+			return EvaluateTransition(m_arrowMap, m_parameters, a_currentHash, a_instance, a_pOutBlendDuration);
 		}
 
 		//----------------------------------------------------------------------------------

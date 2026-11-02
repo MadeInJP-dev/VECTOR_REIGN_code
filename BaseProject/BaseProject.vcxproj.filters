@@ -808,6 +808,9 @@
     <Filter Include="Source\Engine\Graphics\Animation\AnimationEvaluator">
       <UniqueIdentifier>{92203f8b-16d4-4ea8-a1cc-eda91ae7c482}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Graphics\Animation\BlendBuffer">
+      <UniqueIdentifier>{6f0c2e4a-8b1d-4d57-9a36-2c7e51d08b94}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Graphics\Animation\Common">
       <UniqueIdentifier>{3cd79525-6ce3-4c2d-b896-acb8017a076e}</UniqueIdentifier>
     </Filter>
@@ -2201,6 +2204,9 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.cpp">
       <Filter>Source\Engine\Graphics\Animation\AnimationEvaluator</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.cpp">
+      <Filter>Source\Engine\Graphics\Animation\BlendBuffer</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Audio\AudioManager.cpp">
       <Filter>Source\Engine\Audio</Filter>
@@ -4159,6 +4165,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.h">
       <Filter>Source\Engine\Graphics\Animation\AnimationEvaluator</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.h">
+      <Filter>Source\Engine\Graphics\Animation\BlendBuffer</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Common\AnimatedMeshVertex.h">
       <Filter>Source\Engine\Graphics\Animation\Common</Filter>

@@ -695,12 +695,16 @@ namespace App::ECS
 		// 読むだけで、書くのは自分のリソースだけなので、書く側の後ろへ自動で回る
 		a_world.RegisterSystem<System::HUDGatherSystem>();
 
+		//-----------------------------------------------------------------------------------------------------
 		// インスタンスデータの登録
-		a_world.AddResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();
+		//-----------------------------------------------------------------------------------------------------
+		a_world.AddResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();				// アニメーターインスタンスプール
 
-		a_world.AddResource<Engine::Pool::RangePool<Engine::Resource::BoneMatrix>>();
-		a_world.AddResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
-		a_world.AddResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>();
+		// アニメーション用バッファ
+		a_world.AddResource<Engine::Pool::RangePool<Engine::Resource::BoneMatrix>>();				// ボーン行列バッファ
+		a_world.AddResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();			// ノードポーズ行列バッファ
+		a_world.AddResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>();		// 加算行列用バッファ
+
 
 		a_world.AddResource<Engine::Pool::ItemPool<Engine::Graphics::Raytracing::DynamicRaytracingData>>();
 		a_world.AddResource<std::vector<Engine::Graphics::Raytracing::DynamicRaytracingInitRequest>>();

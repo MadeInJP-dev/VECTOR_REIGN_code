@@ -92,9 +92,10 @@ namespace Engine::Resource
 		UINT GetDefaultStartHash() const { return m_graph.GetDefaultStartHash(); }
 
 		// ステート遷移判定を行い、次ステートのハッシュを返す
-		UINT EvaluateNextState(UINT a_currentStateHash, StateMachineInstance& a_instance) const
+		// a_pOutBlendDuration : 渡すと、遷移したときのブレンド時間(秒)を書く
+		UINT EvaluateNextState(UINT a_currentStateHash, StateMachineInstance& a_instance, float* a_pOutBlendDuration = nullptr) const
 		{
-			return m_graph.Evaluate(a_currentStateHash, a_instance);
+			return m_graph.Evaluate(a_currentStateHash, a_instance, a_pOutBlendDuration);
 		}
 
 		//----------------------------------------------------------------------------------

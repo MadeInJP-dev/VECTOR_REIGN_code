@@ -124,10 +124,12 @@ namespace Engine::StateGraph
 	// どれも満たさなければ a_currentHash をそのまま返す(=現状維持)。
 	// 満たした矢印が使った Trigger パラメータは消費(false化)する。
 	// 未設定パラメータは定義のデフォルト値で a_instance に補完される。
+	// a_pOutBlendDuration : 渡すと、遷移したときに満たした矢印のブレンド時間を書く
 	//--------------------------------------------------------------------------------------
 	UINT EvaluateTransition(
 		const std::unordered_map<UINT, std::vector<TransitionArrow>>& a_arrowMap,
 		const std::unordered_map<UINT, StateParameter>& a_parameters,
 		UINT a_currentHash,
-		ParamSet& a_instance);
+		ParamSet& a_instance,
+		float* a_pOutBlendDuration = nullptr);
 }

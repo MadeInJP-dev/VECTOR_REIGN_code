@@ -470,6 +470,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneView.cpp" />
@@ -2149,6 +2150,7 @@
     <ClInclude Include="Source\Application\Systems\Render\GroundEffectSetSystem.h" />
     <ClInclude Include="Source\Editor\EditorPCH.h" />
     <ClInclude Include="Source\Engine\EditorField\EditorField.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\FontSubmitDesc.h" />

@@ -17,12 +17,36 @@ namespace Engine::Resource
 
 namespace App::Component
 {
+	//----------------------------------------------------------------------------------
+	// 遷移のブレンドで消えていくステート1つぶん
+	//----------------------------------------------------------------------------------
+	struct AnimatorFade
+	{
+		UINT  stateHash = 0;
+		float clipTime = 0.0f;			// このクリップの再生位置(消えきるまで進める)
+
+		// このステート自身が入ってくる途中で次へ遷移したときの、入り具合
+		float transitionTime = 0.0f;
+		float maxTransitionTime = 0.0f;
+	};
+
+	//----------------------------------------------------------------------------------
+	// 遷移の進み具合(0〜1)。遷移時間が 0 なら入りきっている
+	//----------------------------------------------------------------------------------
+	inline float CalcTransitionRate(float a_transitionTime, float a_maxTransitionTime)
+	{
+		if (a_maxTransitionTime <= 0.0f) return 1.0f;
+		return std::clamp(a_transitionTime / a_maxTransitionTime, 0.0f, 1.0f);
+	}
+
 	//==========================================================================================
 	// AnimatorLayer
 	//
 	// アニメーター(設計図 = AnimatorAsset)1枚ぶんの実行中の状態。
 	//
 	// ・ステートの遷移は StateMachineCommitSystem、クリップの再生は AnimationSystem が進める。
+	// ・遷移の矢印にブレンド時間があれば、消えていくステートを fades に積んでクロスフェードする。
+	//   遷移の途中でまた遷移しても、積んだものを順に重ねるのでポーズは飛ばない。
 	// ・再生するクリップ・速さ・ループ・加算ポーズの効きは、今のステートのノード
 	//   (AnimatorAsset::GetStateNode(currentStateHash))から使う側がその都度引く。
 	//   以前は AnimationStateSystem が毎フレーム AnimatorComponent へ写していたが、
@@ -42,6 +66,16 @@ namespace App::Component
 		UINT  prevStateHash    = 0;		// 前回のステート
 		UINT  currentStateHash = 0;		// 現在のステート
 		float stateTime        = 0.0f;	// 現在のステートに入ってからの経過時間(秒)
+
+		// ---- 遷移(ステートへ入ってくるブレンド) ----
+		static constexpr uint32_t FADE_MAX = 3;
+
+		float maxTransitionTime = 0.0f;	// 今のステートへ遷移するための必要時間
+		float transitionTime = 0.0f;	// 今のステートへ遷移中の経過時間
+
+		// 消えていくステート。古い順に並ぶ。0 個なら遷移中ではない
+		std::array<AnimatorFade, FADE_MAX> fades = {};
+		uint32_t fadeCount = 0;
 
 		// ---- クリップ ----
 		float clipTime = 0.0f;

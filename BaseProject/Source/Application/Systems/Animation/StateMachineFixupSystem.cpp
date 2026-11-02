@@ -21,6 +21,9 @@ namespace App::System
 			a_layer.currentStateHash = 0;
 			a_layer.stateTime = 0.0f;
 			a_layer.clipTime = 0.0f;
+			a_layer.fadeCount = 0;
+			a_layer.transitionTime = 0.0f;
+			a_layer.maxTransitionTime = 0.0f;
 
 			// 設計図をGUIDから取得してロードした結果のハンドルを取得
 			if (a_layer.animatorGUID != Core::DEFAULT_GUID)
