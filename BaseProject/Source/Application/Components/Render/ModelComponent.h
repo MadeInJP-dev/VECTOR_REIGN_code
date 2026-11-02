@@ -43,17 +43,25 @@ namespace App::Component
 		//--------------------------------------------------------------------------
 		float fade = 1.0f;
 
+		//--------------------------------------------------------------------------
+		// 被弾の光(実行中の値。保存しない)
+		//
+		// 自己発光へそのまま足す。書くのは HitFlashSystem だけで、
+		// 光っていない間は 0。プレハブの発光を書き換えないので元に戻す必要が無い。
+		//--------------------------------------------------------------------------
+		Math::Vector3 flashEmissive = { 0.0f, 0.0f, 0.0f };
+
 		// モデル参照用
 		Engine::Handle<Engine::Resource::Model> handle = {};	// ランタイム用
 		Core::GUID modelGUID = {};									// 記録用
 
-		// シェーダーへ送る実効的な自己発光
+		// シェーダーへ送る実効的な自己発光(被弾の光を含む)
 		Math::Vector3 GetEmissiveAdd() const
 		{
 			return {
-				emissiveColor.x * emissiveIntensity,
-				emissiveColor.y * emissiveIntensity,
-				emissiveColor.z * emissiveIntensity
+				emissiveColor.x * emissiveIntensity + flashEmissive.x,
+				emissiveColor.y * emissiveIntensity + flashEmissive.y,
+				emissiveColor.z * emissiveIntensity + flashEmissive.z
 			};
 		}
 	};

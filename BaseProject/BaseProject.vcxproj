@@ -1196,6 +1196,21 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraShakeSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\HitFlashSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Core\LifeTimeSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2424,6 +2439,12 @@
     <ClInclude Include="Source\Application\Components\Combat\HealthComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\HitDamageEffectComponent.h" />
     <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraShakeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponRecoilComponent.h" />
+    <ClInclude Include="Source\Application\Components\Render\HitFlashComponent.h" />
+    <ClInclude Include="Source\Application\InstanceResource\CameraShakeResource.h" />
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h" />
     <ClInclude Include="Source\Application\Components\Audio\AudioListenerComponent.h" />
     <ClInclude Include="Source\Application\Components\Audio\ChargeDashSoundComponent.h" />

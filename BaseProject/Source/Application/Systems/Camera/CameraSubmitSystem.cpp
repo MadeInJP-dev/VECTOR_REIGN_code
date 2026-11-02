@@ -13,6 +13,7 @@
 #include "Application/Components/Camera/ProjMatComponent.h"
 
 #include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/InstanceResource/CameraShakeResource.h"
 
 #include "Engine/Graphics/Frame/RenderContext/RenderContext.h"
 #include "Engine/Graphics/GraphicsEngine.h"
@@ -84,7 +85,9 @@ namespace App::System
 
 				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
 
-				_pGE->RefSceneView()->SetCameraMat(_pWorldMat->worldMat);
+				// 撃った反動などの揺れ(CameraShakeSystem)は描画へ送る行列にだけ掛ける
+				const auto& _shake = a_ctx.pWorld->GetResource<InstanceResource::CameraShakeResource>();
+				_pGE->RefSceneView()->SetCameraMat(_shake.Apply(_pWorldMat->worldMat));
 				_pGE->RefSceneView()->SetProjMat(_pProjMat->projMat);
 
 				//============================================================
@@ -150,7 +153,7 @@ namespace App::System
 				}
 			}
 		)
-		.ReadsResource<InstanceResource::SingletonEntityResource>();
+		.ReadsResource<InstanceResource::SingletonEntityResource, InstanceResource::CameraShakeResource>();
 
 		//--------------------------------------------------------------------------
 		// 描画構成を持つカメラ全部 : CameraPipelines へ
@@ -170,6 +173,8 @@ namespace App::System
 
 				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
 				if (!_pGE) return;
+
+				const auto& _shake = a_ctx.pWorld->GetResource<InstanceResource::CameraShakeResource>();
 
 				// 画面に出るカメラがどれかは MainCameraSystem が決めてある
 				Engine::ECS::Entity _mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
@@ -210,12 +215,15 @@ namespace App::System
 							_desc.order				= _param.renderOrder;
 							_desc.isMain			= (_entity == _mainCamera);
 
+							// 揺れ(CameraShakeSystem)は映しているカメラにだけ掛ける
+							if (_desc.isMain) _desc.worldMat = _shake.Apply(_desc.worldMat);
+
 							_pGE->RefCameraPipelines()->SubmitCamera(_desc);
 						}
 					}
 				);
 			}
 		)
-		.ReadsResource<InstanceResource::SingletonEntityResource>();
+		.ReadsResource<InstanceResource::SingletonEntityResource, InstanceResource::CameraShakeResource>();
 	}
 }

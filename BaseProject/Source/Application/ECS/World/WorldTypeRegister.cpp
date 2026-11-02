@@ -66,6 +66,7 @@
 #include "Application/Components/Attachment/WeaponMountComponent.h"
 #include "Application/Components/Weapon/WeaponFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/MuzzleComponent.h"
+#include "Application/Components/Weapon/WeaponConfig/WeaponRecoilComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/AutoFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/BurstFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/SemiAutoFireComponent.h"
@@ -136,6 +137,7 @@
 #include "Application/Systems/Camera/CameraProjUpdateSystem.h"
 #include "Application/Systems/Camera/RadialBlurSpeedSystem.h"
 #include "Application/Systems/Camera/RadialBlurShakeSystem.h"
+#include "Application/Systems/Camera/CameraShakeSystem.h"
 #include "Application/Systems/Camera/SpeedLineSystem.h"
 #include "Application/Systems/Camera/AimTargetSystem.h"
 #include "Application/Systems/Render/ModelFadeSystem.h"
@@ -150,6 +152,7 @@
 #include "Application/Systems/Camera/CameraSubmitSystem.h"
 #include "Application/Systems/Render/PointLightSystem.h"
 #include "Application/Systems/Render/ApplyEmissiveOverrideSystem.h"
+#include "Application/Systems/Render/HitFlashSystem.h"
 #include "Application/Systems/Render/ModelDrawSystem.h"
 #include "Application/Systems/Render/AnimatedModelDrawSystem.h"
 #include "Application/Systems/Animation/AnimationMatrixFreeSystem.h"
@@ -175,6 +178,7 @@
 #include "Application/Systems/Weapon/WeaponMuzzleSystem.h"
 #include "Application/Systems/Weapon/WeaponProjectileSpawnSystem.h"
 #include "Application/Systems/Weapon/MuzzleFlashSystem.h"
+#include "Application/Systems/Weapon/WeaponRecoilSystem.h"
 #include "Application/Systems/Weapon/MissileFireSystem.h"
 #include "Application/Systems/Physics/CollisionEventClearSystem.h"
 #include "Application/Systems/Physics/HitDetectSystem.h"
@@ -211,6 +215,7 @@
 #include "Application/Components/Audio/AudioListenerComponent.h"
 #include "Application/Components/Audio/ChargeDashSoundComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
+#include "Application/Components/Render/HitFlashComponent.h"
 #include "Application/Systems/Combat/HealthFixupSystem.h"
 #include "Application/Systems/Combat/HealthSystem.h"
 #include "Application/Components/Combat/HitDamageEffectComponent.h"
@@ -267,6 +272,7 @@
 #include "Application/InstanceResource/UINavigationResource.h"
 #include "Application/InstanceResource/BoundaryResource.h"
 #include "Application/InstanceResource/RadialBlurShakeResource.h"
+#include "Application/InstanceResource/CameraShakeResource.h"
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
 
 namespace App::ECS
@@ -346,6 +352,8 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::WeaponFireComponent>("WeaponFireComponent");
 		// 部品(WeaponConfig) : 銃口・撃ち方・熱・弾倉。手持ちにも肩にも付けられる
 		a_world.RegisterComponent<Component::MuzzleComponent>("MuzzleComponent");
+		// 撃ったときのカメラへの反動。撃ち方のコンポーネントの必須。揺らすのは WeaponRecoilSystem → CameraShakeSystem
+		a_world.RegisterComponent<Component::WeaponRecoilComponent>("WeaponRecoilComponent");
 		a_world.RegisterComponent<Component::AutoFireComponent>("AutoFireComponent");
 		a_world.RegisterComponent<Component::BurstFireComponent>("BurstFireComponent");
 		a_world.RegisterComponent<Component::SemiAutoFireComponent>("SemiAutoFireComponent");
@@ -384,6 +392,8 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::AudioListenerComponent>("AudioListenerComponent");
 		a_world.RegisterComponent<Component::ChargeDashSoundComponent>("ChargeDashSoundComponent");
 		a_world.RegisterComponent<Component::HealthComponent>("HealthComponent");
+		// 被弾で一瞬光らせる設定。体力の必須。光らせるのは HitFlashSystem
+		a_world.RegisterComponent<Component::HitFlashComponent>("HitFlashComponent");
 		// 被弾したときの画面効果(DamageEffectPass)の設定。動かして送るのは HitDamageEffectSystem
 		a_world.RegisterComponent<Component::HitDamageEffectComponent>("HitDamageEffectComponent");
 		a_world.RegisterComponent<Component::EffectComponent>("EffectComponent");
@@ -540,6 +550,8 @@ namespace App::ECS
 		a_world.RegisterSystem<System::RadialBlurSpeedSystem>();
 		// ボスの咆哮などで画面のラジアルブラーを震わせる(速度ぶんとは別に持ち、送るときに足す)
 		a_world.RegisterSystem<System::RadialBlurShakeSystem>();
+		// 撃った反動などでメインカメラを揺らす行列を作る(掛けるのは CameraSubmitSystem)
+		a_world.RegisterSystem<System::CameraShakeSystem>();
 		// スピードラインの量(カメラのエフェクトの params[0])。
 		// 画角・ブラーと同じ speed01 を読むので、それを書く TPSSystem より後に回る
 		a_world.RegisterSystem<System::SpeedLineSystem>();
@@ -592,6 +604,8 @@ namespace App::ECS
 		a_world.RegisterSystem<System::WeaponMuzzleSystem>();
 		a_world.RegisterSystem<System::WeaponProjectileSpawnSystem>();
 		a_world.RegisterSystem<System::MuzzleFlashSystem>();
+		// プレイヤーの武器が撃ったら反動をカメラの揺れへ足す(弾が出たかを見るので弾の生成の後)
+		a_world.RegisterSystem<System::WeaponRecoilSystem>();
 		// 動くコライダーのボディを今の姿勢へ合わせる
 		a_world.RegisterSystem<System::SyncPhysicsBodySystem>();
 		a_world.RegisterSystem<System::CollisionEventClearSystem>();
@@ -607,6 +621,8 @@ namespace App::ECS
 		a_world.RegisterSystem<System::HealthSystem>();
 		// 体力が減ったら画面と HUD を乱す(DamageEffectPass へ送る)。HealthSystem の後ろ
 		a_world.RegisterSystem<System::HitDamageEffectSystem>();
+		// 体力が減った敵のモデルを一瞬白く光らせる。HealthSystem の後ろ
+		a_world.RegisterSystem<System::HitFlashSystem>();
 		// デバッグキーで倒すと予約されたものを死亡させる(Development まで。入口が無ければ何もしない)
 		a_world.RegisterSystem<System::DebugKillSystem>();
 		// 死亡状態のあいだ入力/AIを止め、指定秒たったら解放予約する。
@@ -707,6 +723,8 @@ namespace App::ECS
 		a_world.AddResource<InstanceResource::BoundaryResource>();
 		// 画面のラジアルブラーの震え(ボスの咆哮が書き、RadialBlurShakeSystem が読む)
 		a_world.AddResource<InstanceResource::RadialBlurShakeResource>();
+		// メインカメラの揺れ(撃った反動が足し、CameraShakeSystem が減らしながら行列を作る)
+		a_world.AddResource<InstanceResource::CameraShakeResource>();
 		// 単発エフェクトのイベント(DeathMotionSystem などが積み、OneShotEffectSystem が出す)
 		a_world.AddResource<ECS::OneShotEffectEventResource>();
 

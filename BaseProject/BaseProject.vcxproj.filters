@@ -2064,6 +2064,15 @@
     <ClCompile Include="Source\Application\Systems\Combat\HitDamageEffectSystem.cpp">
       <Filter>Source\Application\Systems\Combat</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraShakeSystem.cpp">
+      <Filter>Source\Application\Systems\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.cpp">
+      <Filter>Source\Application\Systems\Weapon</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\HitFlashSystem.cpp">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Core\LifeTimeSystem.cpp">
       <Filter>Source\Application\Systems\Core</Filter>
     </ClCompile>
@@ -3988,6 +3997,24 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h">
       <Filter>Source\Application\Systems\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraShakeSystem.h">
+      <Filter>Source\Application\Systems\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h">
+      <Filter>Source\Application\Systems\Weapon</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponRecoilComponent.h">
+      <Filter>Source\Application\Components\Weapon\WeaponConfig</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Render\HitFlashComponent.h">
+      <Filter>Source\Application\Components\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\InstanceResource\CameraShakeResource.h">
+      <Filter>Source\Application\InstanceResource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Core\LifeTimeSystem.h">
       <Filter>Source\Application\Systems\Core</Filter>

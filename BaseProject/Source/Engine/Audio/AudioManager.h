@@ -158,6 +158,15 @@ namespace Engine::Audio
 		/// <param name="a_handle">CreateSoundInstance が返したハンドル : 無効なら何もしない</param>
 		void ReleaseSoundInstance(const Handle<Resource::SoundInstance>& a_handle);
 
+		/// <summary>
+		/// 発行したサウンドインスタンスを手放す。止めずに鳴りきらせ、鳴り終わったら Update で破棄する
+		/// </summary>
+		/// <remarks>
+		/// 連射の発砲音のように、同じ持ち主が前の音を鳴らしたまま次を鳴らしたいときに使う。
+		/// 手放した後のハンドルは持ち主の側では使わないこと
+		/// </remarks>
+		void ReleaseSoundInstanceOnFinish(const Handle<Resource::SoundInstance>& a_handle);
+
 		//----------------------------------------------------------------------------------
 		// 同じ音を鳴らしすぎないための関所
 		//
@@ -221,6 +230,9 @@ namespace Engine::Audio
 			std::vector<Handle<Resource::SoundInstance>> playingHandles;	// 鳴らした声(鳴り終わったものは見るときに外す)
 		};
 		std::unordered_map<Core::GUID, SoundPlayGate> m_playGates;
+
+		// 手放されて鳴り終わりを待っている声(ReleaseSoundInstanceOnFinish)
+		std::vector<Handle<Resource::SoundInstance>> m_releaseOnFinishHandles;
 	};
 
 	//======================================================================================

@@ -372,6 +372,25 @@ namespace Engine::Effect
 					continue;
 				}
 
+				//----------------------------------------------------------
+				// 単発音で、前の再生で鳴らした声がまだ鳴っているなら手放して鳴りきらせる。
+				//
+				// 同じ声を鳴らし直すと頭から出し直す(止めてから鳴らす)ので、
+				// 連射の発砲音のように Play を重ねると、前の音の余韻が毎回切られていた。
+				// 手放した声は AudioManager が鳴り終わってから返す
+				//----------------------------------------------------------
+				if (!_part.isLoop)
+				{
+					auto* _pPrev = a_pAudioManager->RefInstance(a_inst.soundHandles[_i]);
+					if (_pPrev && _pPrev->IsPlay())
+					{
+						a_pAudioManager->ReleaseSoundInstanceOnFinish(a_inst.soundHandles[_i]);
+						a_inst.soundHandles[_i] = {};
+						a_inst.soundSourceGUID[_i] = Core::DEFAULT_GUID;
+						a_inst.soundSource3D[_i] = false;
+					}
+				}
+
 				// 鳴らす直前に声を借りる
 				auto* _pInstance = BorrowVoice(*a_pAudioManager, a_inst, _i, _part);
 				if (!_pInstance) continue;

@@ -1,8 +1,9 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Transform/HierarchyComponent.h"
+#include "Application/Components/Render/HitFlashComponent.h"
 
 namespace App::Component
 {
@@ -84,6 +85,9 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::HealthComponent>
 {
+	// 被弾で一瞬光らせる(HitFlashSystem)。殴られて減るものには必ず要るので自動で付ける
+	using Requires = Engine::ECS::RequireComponents<App::Component::HitFlashComponent>;
+
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::HealthComponent& _comp = Engine::EditorField::RefValue<App::Component::HealthComponent>(a_pData);

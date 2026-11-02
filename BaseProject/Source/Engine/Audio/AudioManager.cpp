@@ -120,8 +120,9 @@ namespace Engine::Audio
 		}
 		m_soundInstancePool.Release();
 
-		// 関所が覚えている声も、もう無いので忘れる
+		// 関所が覚えている声と、鳴り終わりを待っている声も、もう無いので忘れる
 		m_playGates.clear();
+		m_releaseOnFinishHandles.clear();
 	}
 	void AudioManager::Release()
 	{
@@ -179,6 +180,17 @@ namespace Engine::Audio
 	void AudioManager::Update()
 	{
 		if (!m_upAudioEngine) return;
+
+		// 手放された声(ReleaseSoundInstanceOnFinish)のうち、鳴り終わったものを返す
+		std::erase_if(m_releaseOnFinishHandles, [this](const Handle<Resource::SoundInstance>& a_handle)
+			{
+				auto* _pInstance = m_soundInstancePool.Ref(a_handle);
+				if (!_pInstance) return true;
+				if (_pInstance->IsPlay()) return false;
+
+				m_soundInstancePool.Remove(a_handle);
+				return true;
+			});
 
 		// Update() が false を返すのは「無音」か「デバイスロスト」のどちらか
 		if (m_upAudioEngine->Update()) return;
@@ -272,6 +284,11 @@ namespace Engine::Audio
 			_pInstance->Stop();
 		}
 		m_soundInstancePool.Remove(a_handle);
+	}
+	void AudioManager::ReleaseSoundInstanceOnFinish(const Handle<Resource::SoundInstance>& a_handle)
+	{
+		if (!m_soundInstancePool.Ref(a_handle)) return;
+		m_releaseOnFinishHandles.push_back(a_handle);
 	}
 	AudioManager::AudioManager()
 	{

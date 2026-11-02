@@ -3,6 +3,7 @@
 #include "Application/Components/Weapon/WeaponTriggerComponent.h"
 #include "Application/Components/Weapon/WeaponFireComponent.h"
 #include "MuzzleComponent.h"
+#include "WeaponRecoilComponent.h"
 
 namespace App::Component
 {
@@ -33,7 +34,8 @@ struct Engine::ECS::ComponentTraits<App::Component::AutoFireComponent>
 {
 	// 引き金の受け口・発射の結果・銃口は撃ち方があれば必ず要るので自動で付ける
 	using Requires = Engine::ECS::RequireComponents<
-		App::Component::WeaponTriggerComponent, App::Component::WeaponFireComponent, App::Component::MuzzleComponent>;
+		App::Component::WeaponTriggerComponent, App::Component::WeaponFireComponent, App::Component::MuzzleComponent,
+		App::Component::WeaponRecoilComponent>;
 
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
