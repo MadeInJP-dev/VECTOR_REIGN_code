@@ -9,6 +9,9 @@ namespace Engine::Resource
 {
 	class ResourceManager;
 
+	//=============================================================================
+	// モデルの元データ(GTLF,FBXなど)からとれる情報で構成できるモデルデータ
+	//=============================================================================
 	struct ModelData
 	{
 		// モデル名
@@ -28,23 +31,28 @@ namespace Engine::Resource
 		std::vector<int>							drawMeshNodeIndices;		// 描画するノード
 	};
 
+	//=============================================================================
+	// エディターで設定するモデルにあとから追加できる項目
+	//=============================================================================
+	struct ModelOptionData
+	{
+		std::vector<int>							effectMeshNodeIndices;		// ダメージエフェクトを炊かせるノード
+	};
+
+	/// 追加設定の保存・読込(.mdl の末尾。LOD の後ろ)
+	/// 読込時は、設定が何も無ければ無効のまま
+	void ArchiveModelOption(Persistence::Archive& a_ar, std::optional<ModelOptionData>& a_option);
+
+	//=============================================================================
 	// モデル描画時用キャッシュデータ
-	//
-	// メッシュ・マテリアルの実体はリソースマネージャーに置いたままにして、
-	// ここではハンドルだけを持つ。
-	// 実体のポインタを持たせると、スイープでスロットが解放・再利用されたときに
-	// 行き先を失ったポインタがモデル側に残る。
-	// 添え字だけを持つのも同様に危険で、
-	// スロットが再利用されていた場合に別のリソースを黙って掴んでしまう。
-	// ハンドルなら世代が食い違った時点で取得が nullptr になる。
-	// 描画時に ResourceManager から引き直すこと
+	//=============================================================================
 	struct ModelDrawCommand
 	{
-		uint16_t nodeIndex;					// モデル内のローカルノード番号
-		Handle<Mesh> meshHandle;			// 描画するメッシュ
-		Handle<Material> materialHandle;	// 使用するマテリアル
-		uint8_t  subIdx;
-		Engine::Resource::EAlpha alphaMode;
+		uint16_t nodeIndex;						// モデル内のローカルノード番号
+		Handle<Mesh> meshHandle;				// 描画するメッシュ
+		Handle<Material> materialHandle;		// 使用するマテリアル
+		uint8_t  subIdx;						// サブセット番号
+		Engine::Resource::EAlpha alphaMode;		// アルファモード
 	};
 
 	// ボーンレイヤー1つ分の、ノード1つへの効き
@@ -139,8 +147,8 @@ namespace Engine::Resource
 	public:
 
 		Model() = default;
-		Model(ModelAssetData&& a_asset, ModelRuntimeData&& a_runtimeData) 
-			: m_AssetData(std::move(a_asset)), m_runtimeData(std::move(a_runtimeData))
+		Model(ModelAssetData&& a_asset, ModelRuntimeData&& a_runtimeData, std::optional<ModelOptionData>&& a_option = std::nullopt)
+			: m_AssetData(std::move(a_asset)), m_runtimeData(std::move(a_runtimeData)), m_opData(std::move(a_option))
 		{}
 		~Model() = default;
 		NON_COPYABLE_MOVABLE(Model);
@@ -192,6 +200,10 @@ namespace Engine::Resource
 		// モデル全体を囲む球(ローカル空間)
 		const DirectX::BoundingSphere& GetLocalBounds() const { return m_runtimeData.localBounds; }
 
+		// 追加設定
+		const std::optional<ModelOptionData>& GetOptionData() const { return m_opData; }
+		std::optional<ModelOptionData>& RefOptionData() { return m_opData; }		// エディターでの編集用
+
 		// モデルの全データ取得
 		const ModelAssetData& GetAssestData() const { return m_AssetData; }
 		const ModelRuntimeData& GetRuntimeData() const { return m_runtimeData; }
@@ -203,5 +215,8 @@ namespace Engine::Resource
 
 		// ランタイムデータ
 		ModelRuntimeData m_runtimeData = {};
+
+		// 追加設定
+		std::optional<ModelOptionData> m_opData = {};
 	};
 }

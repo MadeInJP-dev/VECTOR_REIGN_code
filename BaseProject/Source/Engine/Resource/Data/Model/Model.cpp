@@ -96,6 +96,7 @@ namespace Engine::Resource
 
 		ArchiveBoneMasks(_ar, m_AssetData.boneMasks);
 		ArchiveLodLevels(_ar, m_AssetData.lodLevels);
+		ArchiveModelOption(_ar, m_opData);
 
 	}
 	void Model::Release()
@@ -177,6 +178,19 @@ namespace Engine::Resource
 			a_ar.EndObject();
 		}
 		a_ar.EndArray();
+	}
+
+	void ArchiveModelOption(Persistence::Archive& a_ar, std::optional<ModelOptionData>& a_option)
+	{
+		// 追加前に書き出された .mdl は末尾にこのデータが無い。
+		// そのときは要素数が読めず 0 のままなので、設定無しとして読まれる
+		ModelOptionData _data = (a_ar.IsSaving() && a_option) ? *a_option : ModelOptionData{};
+		a_ar.VectorField("EffectMeshNodeIndices", _data.effectMeshNodeIndices);
+
+		if (a_ar.IsLoading() && !_data.effectMeshNodeIndices.empty())
+		{
+			a_option = std::move(_data);
+		}
 	}
 
 	void ArchiveLodLevels(Persistence::Archive& a_ar, std::vector<ModelLodLevel>& a_levels)

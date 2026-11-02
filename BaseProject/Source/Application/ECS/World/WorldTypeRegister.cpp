@@ -219,6 +219,8 @@
 #include "Application/Components/Render/HitFlashComponent.h"
 #include "Application/Systems/Combat/HealthFixupSystem.h"
 #include "Application/Systems/Combat/HealthSystem.h"
+#include "Application/Components/Character/HPScaleEffect.h"
+#include "Application/Systems/Character/HPScaleEffectSystem.h"
 #include "Application/Components/Combat/HitDamageEffectComponent.h"
 #include "Application/Systems/Combat/HitDamageEffectSystem.h"
 #include "Application/Systems/Combat/DebugKillSystem.h"
@@ -396,6 +398,8 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::HealthComponent>("HealthComponent");
 		// 被弾で一瞬光らせる設定。体力の必須。光らせるのは HitFlashSystem
 		a_world.RegisterComponent<Component::HitFlashComponent>("HitFlashComponent");
+		// 体力の残りに応じて機体から火花・雷・黒煙を出す。動かすのは HPScaleEffectSystem
+		a_world.RegisterComponent<Component::HPScaleEffectComponent>("HPScaleEffectComponent");
 		// 被弾したときの画面効果(DamageEffectPass)の設定。動かして送るのは HitDamageEffectSystem
 		a_world.RegisterComponent<Component::HitDamageEffectComponent>("HitDamageEffectComponent");
 		a_world.RegisterComponent<Component::EffectComponent>("EffectComponent");
@@ -623,6 +627,8 @@ namespace App::ECS
 		a_world.RegisterSystem<System::ExplosionDamageSystem>();
 		// 被弾で体力を削り、尽きたら死亡状態にする(体力持ちは ExplodeOnHit の対象外)
 		a_world.RegisterSystem<System::HealthSystem>();
+		// 体力の残りに応じて機体から火花・雷・黒煙を出す。HealthSystem の後ろ
+		a_world.RegisterSystem<System::HPScaleEffectSystem>();
 		// 体力が減ったら画面と HUD を乱す(DamageEffectPass へ送る)。HealthSystem の後ろ
 		a_world.RegisterSystem<System::HitDamageEffectSystem>();
 		// 体力が減った敵のモデルを一瞬白く光らせる。HealthSystem の後ろ

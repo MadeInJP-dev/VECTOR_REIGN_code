@@ -45,7 +45,7 @@ namespace Engine::Resource::Converter
 	private:
 
 		// .mdl の書き出し : 並びは ModelIO::Load と揃えること
-		static void WriteModelFile(const std::string& a_filePath, ModelAssetData& a_asset);
+		static void WriteModelFile(const std::string& a_filePath, ModelAssetData& a_asset, std::optional<ModelOptionData> a_option);
 
 		// binaryにコンバート
 		static void ConvertMaterialToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath,ModelAssetData& a_asset,const ModelRuntimeData& a_runtime);

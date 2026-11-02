@@ -98,6 +98,14 @@ namespace Engine::Resource
 		// LOD : ボーンレイヤーの後ろ
 		ArchiveLodLevels(_ar, _assetData.lodLevels);
 
+		// 追加設定 : LOD の後ろ。ノードの範囲外を指すものは捨てる
+		std::optional<ModelOptionData> _option = std::nullopt;
+		ArchiveModelOption(_ar, _option);
+		if (_option)
+		{
+			std::erase_if(_option->effectMeshNodeIndices, [&](int a_nodeIdx) { return a_nodeIdx < 0 || a_nodeIdx >= static_cast<int>(_nodeCount); });
+		}
+
 		ModelRuntimeData _runtimeData = {};
 
 		// ---- 参照しているデータの復元 ----
@@ -132,7 +140,7 @@ namespace Engine::Resource
 		// LOD モデル
 		LoadLodModels(a_ctx, a_filePath, _assetData, _runtimeData);
 
-		return Model(std::move(_assetData), std::move(_runtimeData));
+		return Model(std::move(_assetData), std::move(_runtimeData), std::move(_option));
 	}
 	Model ModelIO::GLTFLoad(const ResourceBuildContext& a_ctx, const std::string& a_filePath)
 	{

@@ -251,6 +251,81 @@ namespace Editor::Inspector
 		}
 
 		//-----------------------------------------------------------------------------------------
+		// ノード階層を、ダメージエフェクトを炊かせるかのチェック付きで再帰表示
+		//-----------------------------------------------------------------------------------------
+		bool DrawEffectNodeTree(const std::vector<Resource::Node>& a_nodeVec, std::vector<int>& a_effectNodes, int a_nodeIdx)
+		{
+			if (a_nodeIdx < 0 || a_nodeIdx >= static_cast<int>(a_nodeVec.size())) { return false; }
+
+			const auto& _node = a_nodeVec[a_nodeIdx];
+			bool _isChanged = false;
+
+			ImGui::PushID(a_nodeIdx);
+
+			ImGuiTreeNodeFlags _flags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_AllowOverlap;
+			if (_node.children.empty()) { _flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen; }
+			const bool _isOpen = ImGui::TreeNodeEx("##EffectNode", _flags);
+
+			ImGui::SameLine();
+			const auto _itr = std::ranges::find(a_effectNodes, a_nodeIdx);
+			bool _isInclude = (_itr != a_effectNodes.end());
+			if (ImGui::Checkbox(_node.name.c_str(), &_isInclude))
+			{
+				if (_isInclude) { a_effectNodes.push_back(a_nodeIdx); }
+				else            { a_effectNodes.erase(_itr); }
+				_isChanged = true;
+			}
+
+			// 子ノード
+			if (_isOpen && !_node.children.empty())
+			{
+				for (auto _childIdx : _node.children)
+				{
+					_isChanged |= DrawEffectNodeTree(a_nodeVec, a_effectNodes, _childIdx);
+				}
+				ImGui::TreePop();
+			}
+
+			ImGui::PopID();
+			return _isChanged;
+		}
+
+		//-----------------------------------------------------------------------------------------
+		// ダメージエフェクトを炊かせるノードの選択・保存
+		//-----------------------------------------------------------------------------------------
+		void DrawDamageEffectNodes(EditorContext& a_editContext, Resource::Model& a_model)
+		{
+			auto& _option = a_model.RefOptionData();
+			if (!_option) { _option.emplace(); }
+			auto& _effectNodes = _option->effectMeshNodeIndices;
+
+			Engine::EditorField::HelpText("(HPScaleEffectComponent がここからランダムに選んでエフェクトを出します)");
+			Engine::EditorField::Value("Selected", "%zu", _effectNodes.size());
+
+			// 保存 : .mdl へ書き出す(gltf のままのモデルはコンバートされる)
+			if (Engine::EditorField::Button("Save##DamageEffect") && a_editContext.pAssetProp)
+			{
+				if (Resource::Converter::ModelConverter::SaveModelAsset(*a_editContext.pServices->pResourceManager, a_editContext.pAssetProp->guid))
+				{
+					s_dirtyModelSet.erase(&a_model);
+					ENGINE_LOG("ダメージエフェクトのノードを保存 : %s", a_model.GetName().c_str());
+				}
+			}
+			if (s_dirtyModelSet.contains(&a_model))
+			{
+				Engine::EditorField::SameLine();
+				Engine::EditorField::WarningText("(unsaved)");
+			}
+
+			bool _isChanged = false;
+			for (auto _rootIdx : a_model.GetRootNodeVec())
+			{
+				_isChanged |= DrawEffectNodeTree(a_model.GetOriginalNodeVec(), _effectNodes, _rootIdx);
+			}
+			if (_isChanged) { s_dirtyModelSet.insert(&a_model); }
+		}
+
+		//-----------------------------------------------------------------------------------------
 		// ボーンレイヤーの一覧・追加・削除・保存
 		//-----------------------------------------------------------------------------------------
 		void DrawBoneMasks(EditorContext& a_editContext, Resource::Model& a_model)
@@ -521,6 +596,13 @@ namespace Editor::Inspector
 		if (ImGui::CollapsingHeader("LOD"))
 		{
 			DrawLodLevels(a_editContext, *a_pModel);
+		}
+
+		// ---- ダメージエフェクト ----
+		// HP が減ったときに火花や煙を出すノード
+		if (ImGui::CollapsingHeader("Damage Effect Nodes"))
+		{
+			DrawDamageEffectNodes(a_editContext, *a_pModel);
 		}
 
 		// ---- アニメーション ----

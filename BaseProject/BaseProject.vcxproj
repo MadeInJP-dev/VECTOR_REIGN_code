@@ -566,6 +566,11 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Character\HPScaleEffectSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Character\DeathMotionSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2170,6 +2175,8 @@
     <ClInclude Include="Source\Application\Components\Character\DeathSmokeTag.h" />
     <ClInclude Include="Source\Application\ECS\Event\EffectEvent\EffectEvent.h" />
     <ClInclude Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.h" />
+    <ClInclude Include="Source\Application\Components\Character\HPScaleEffect.h" />
+    <ClInclude Include="Source\Application\Systems\Character\HPScaleEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Character\DeathMotionSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidDeathLeaveSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\OneShotEffectSystem.h" />

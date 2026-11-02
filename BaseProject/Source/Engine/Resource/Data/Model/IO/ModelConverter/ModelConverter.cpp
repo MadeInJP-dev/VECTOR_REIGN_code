@@ -297,7 +297,7 @@ namespace Engine::Resource::Converter
 		auto _guid = a_resourceManager.GetCache(a_modelHandle.GetRaw());
 		auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
 
-		WriteModelFile(_filePath, _saveAssetData);
+		WriteModelFile(_filePath, _saveAssetData, _pModel->GetOptionData());
 
 		return true;
 	}
@@ -326,10 +326,10 @@ namespace Engine::Resource::Converter
 
 		auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(a_guid);
 		auto _saveAssetData = _assetData;
-		WriteModelFile(_filePath, _saveAssetData);
+		WriteModelFile(_filePath, _saveAssetData, _pModel->GetOptionData());
 		return true;
 	}
-	void ModelConverter::WriteModelFile(const std::string& a_filePath, ModelAssetData& a_asset)
+	void ModelConverter::WriteModelFile(const std::string& a_filePath, ModelAssetData& a_asset, std::optional<ModelOptionData> a_option)
 	{
 		auto _dir = Core::File::GetDirFromPath(a_filePath);
 		auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
@@ -356,6 +356,7 @@ namespace Engine::Resource::Converter
 		// ModelIO::Load と同じ順で、末尾に書く
 		ArchiveBoneMasks(_ar, a_asset.boneMasks);
 		ArchiveLodLevels(_ar, a_asset.lodLevels);
+		ArchiveModelOption(_ar, a_option);
 	}
 	void ModelConverter::ConvertMaterialToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath, ModelAssetData& a_asset,const ModelRuntimeData& a_runtime)
 	{
