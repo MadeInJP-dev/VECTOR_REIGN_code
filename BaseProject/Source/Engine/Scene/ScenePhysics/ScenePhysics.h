@@ -14,7 +14,7 @@ namespace Engine::Scene
 	// シーンと一緒に保存される(シーンファイルの "Physics" グループ)。
 	//
 	// ・流し込む先は、そのシーンのワールドの PhysicsWorld(ECS のリソース)。
-	//   自前で落下を解くシステム(DeathMotion / Ballistic など)は PhysicsWorld::GetGravity で引く。
+	//   自前で落下を解くシステム(SimpleDeathMotion / Ballistic など)は PhysicsWorld::GetGravity で引く。
 	// ・値の実体は保存側(ここ)。読み込んだ後とエディターで動かした後に流し込む。
 	//   保存されていないシーンは既定値(下向き 9.81 m/秒^2)のまま流し込まれる
 	//======================================================================================

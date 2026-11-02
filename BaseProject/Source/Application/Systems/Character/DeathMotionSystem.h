@@ -5,7 +5,7 @@
 namespace App::System
 {
 	// 死亡モーション(DeathMotionComponent)を動かすシステム。
-	// 死んだら爆発して、黒くなりながら回って落ち、地面で爆発して消える
+	// 死んだらモデルを消して、部位のプレハブの子をばらばらに吹き飛ばす
 	class DeathMotionSystem : public App::ECS::APPISystem
 	{
 	public:

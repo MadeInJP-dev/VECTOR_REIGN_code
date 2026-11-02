@@ -6,6 +6,7 @@
 #include "Application/Components/Movement/BoostIntentComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Combat/ActionIntentComponent.h"
+#include "Application/Components/Character/SimpleDeathMotionComponent.h"
 #include "Application/Components/Character/DeathMotionComponent.h"
 
 namespace App::System
@@ -164,9 +165,10 @@ namespace App::System
 					a_ctx.pWorld->ReserveReleaseEntity(a_pChunk->entityData[_i]);
 				}
 			},
-			// 死亡モーションを持つものは、落ちて地面についてから DeathMotionSystem が消す
+			// 死亡モーションを持つものは、落ちて地面についてから SimpleDeathMotionSystem が消す
 			// (releaseDelay で消すと、落ちている途中で消えてしまう)
-			Engine::ECS::Exclude<Component::DeathMotionComponent>()
+			// ばらばらになるもの(DeathMotionComponent)の本体は消さず、カメラのためにシーンの終わりまで残す
+			Engine::ECS::Exclude<Component::SimpleDeathMotionComponent, Component::DeathMotionComponent>()
 		)
 		// 順序 : 体力(HealthComponent)の書き手同士。死亡状態にする HealthSystem の後で時間を進める
 		// (以前は登録順で後ろに並ぶ想定だったが、実際には段の都合で先に走っていた)

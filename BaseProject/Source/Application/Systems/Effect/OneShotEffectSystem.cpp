@@ -91,7 +91,7 @@ namespace App::System
 				_effectEvents.Clear();
 			}
 		)
-		// 単発エフェクトの一覧を読んで空にする(積むのは DeathMotionSystem など)
+		// 単発エフェクトの一覧を読んで空にする(積むのは SimpleDeathMotionSystem など)
 		.WritesResource<ECS::OneShotEffectEventResource>();
 	}
 }

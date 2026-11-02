@@ -475,6 +475,6 @@ namespace App::System
 		.WritesResource<InstanceResource::HitEventResource>()
 		// 順序 : 位置(LocalTransform)の書き手同士。積分と押し出しの後で調べ、死亡モーション・行ける範囲より前で寄せる
 		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
-		.Before({ "DeathMotionSystem", "BoundaryClampSystem" });
+		.Before({ "SimpleDeathMotionSystem", "BoundaryClampSystem" });
 	}
 }

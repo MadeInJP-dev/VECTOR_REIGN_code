@@ -6,7 +6,7 @@
 #include "Application/Components/Boid/BoidWaveStateComponent.h"
 #include "Application/Components/Boid/BoidContactDamageComponent.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
-#include "Application/Components/Character/DeathMotionComponent.h"
+#include "Application/Components/Character/SimpleDeathMotionComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Render/EmissiveOverrideComponent.h"
@@ -16,7 +16,7 @@ namespace App::System
 	//==============================================================================
 	// BoidDeathLeaveSystem
 	//
-	// 死亡モーション(DeathMotionComponent)を持つボイドが死んだら、群れの部品を外して群れから離す。
+	// 死亡モーション(SimpleDeathMotionComponent)を持つボイドが死んだら、群れの部品を外して群れから離す。
 	// 落ちていく死体が仲間の操舵(分離・整列・結合)に混ざったり、
 	// 小隊長を追いかけ続けたりしないようにするため。
 	//
@@ -35,7 +35,7 @@ namespace App::System
 	//==============================================================================
 	void BoidDeathLeaveSystem::Init(App::ECS::APPWorld& a_world)
 	{
-		a_world.ActiveTask<const Component::HealthComponent, const Component::DeathMotionComponent, const Component::BoidSteeringParamsComponent>(
+		a_world.ActiveTask<const Component::HealthComponent, const Component::SimpleDeathMotionComponent, const Component::BoidSteeringParamsComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
 			"BoidDeathLeaveSystem",
 			[](
@@ -44,7 +44,7 @@ namespace App::System
 				const Engine::ECS::SystemContext& a_ctx,
 				Component::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
-				const Component::DeathMotionComponent*       /*a_motionArray*/,
+				const Component::SimpleDeathMotionComponent*       /*a_motionArray*/,
 				const Component::BoidSteeringParamsComponent* /*a_steeringArray*/
 			)
 			{

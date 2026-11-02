@@ -104,6 +104,7 @@
 #include "Application/Components/Boid/WarmGroundEffectComponent.h"
 #include "Application/Components/Effect/DebrisEmitterComponent.h"
 #include "Application/Components/Effect/BallisticComponent.h"
+#include "Application/Components/Character/SimpleDeathMotionComponent.h"
 #include "Application/Components/Character/DeathMotionComponent.h"
 #include "Application/Components/Character/DeathSmokeTag.h"
 #include "Application/Components/Boid/BoidContactDamageComponent.h"
@@ -243,6 +244,7 @@
 #include "Application/Systems/Boid/BoidGroundEffectSystem.h"
 #include "Application/Systems/Effect/DebrisEmitterSystem.h"
 #include "Application/Systems/Effect/BallisticSystem.h"
+#include "Application/Systems/Character/SimpleDeathMotionSystem.h"
 #include "Application/Systems/Character/DeathMotionSystem.h"
 #include "Application/Systems/Boid/BoidDeathLeaveSystem.h"
 #include "Application/Systems/Effect/OneShotEffectSystem.h"
@@ -438,9 +440,11 @@ namespace App::ECS
 		// エフェクトプレハブ : 破片を撒く / 撒かれた破片を放物線で飛ばして着地させる
 		a_world.RegisterComponent<Component::DebrisEmitterComponent>("DebrisEmitterComponent");
 		a_world.RegisterComponent<Component::BallisticComponent>("BallisticComponent");
-		// 死んだら爆発 → 黒くなって回りながら落下 → 地面で爆発 / 落下中の煙の印(DeathMotionSystem が付ける)
-		a_world.RegisterComponent<Component::DeathMotionComponent>("DeathMotionComponent");
+		// 死んだら爆発 → 黒くなって回りながら落下 → 地面で爆発 / 落下中の煙の印(SimpleDeathMotionSystem が付ける)
+		a_world.RegisterComponent<Component::SimpleDeathMotionComponent>("SimpleDeathMotionComponent");
 		a_world.RegisterComponent<Component::DeathSmokeTag>("DeathSmokeTag");
+		// 死んだらモデルを消し、部位のプレハブの子をばらばらに吹き飛ばす(プレイヤー)
+		a_world.RegisterComponent<Component::DeathMotionComponent>("DeathMotionComponent");
 		// ワームの体(ボイド)の体当たり。持つのは次に判定するまでの待ち時間だけ
 		a_world.RegisterComponent<Component::BoidContactDamageComponent>("BoidContactDamageComponent");
 		// 足元の接地判定。書くのは RayCollisionSystem(StateMachineComponent から分けた)
@@ -665,6 +669,7 @@ namespace App::ECS
 		// 撒かれた破片を放物線で飛ばし、地面で跳ねて止める
 		a_world.RegisterSystem<System::BallisticSystem>();
 		// 死亡モーション : 死んだら落とし、地面で止めて時間で消す(爆発は単発エフェクトのイベントへ積む)
+		a_world.RegisterSystem<System::SimpleDeathMotionSystem>();
 		a_world.RegisterSystem<System::DeathMotionSystem>();
 		// 死亡モーションへ移るボイドを群れから外す(操舵・追従・ウェーブ・体当たりを外す)
 		a_world.RegisterSystem<System::BoidDeathLeaveSystem>();
@@ -725,7 +730,7 @@ namespace App::ECS
 		a_world.AddResource<InstanceResource::RadialBlurShakeResource>();
 		// メインカメラの揺れ(撃った反動が足し、CameraShakeSystem が減らしながら行列を作る)
 		a_world.AddResource<InstanceResource::CameraShakeResource>();
-		// 単発エフェクトのイベント(DeathMotionSystem などが積み、OneShotEffectSystem が出す)
+		// 単発エフェクトのイベント(SimpleDeathMotionSystem などが積み、OneShotEffectSystem が出す)
 		a_world.AddResource<ECS::OneShotEffectEventResource>();
 
 		// 初期化

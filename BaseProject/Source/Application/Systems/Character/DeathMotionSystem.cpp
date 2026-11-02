@@ -1,20 +1,20 @@
 ﻿#include "DeathMotionSystem.h"
 
+#include <cstring>
+
 #include "Application/ECS/World/APPWorld.h"
 #include "Application/ECS/Event/EffectEvent/EffectEvent.h"
 
 #include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
 
 #include "Application/Components/Character/DeathMotionComponent.h"
-#include "Application/Components/Character/DeathSmokeTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
-#include "Application/Components/Render/ModelComponent.h"
+#include "Application/Components/Effect/BallisticComponent.h"
+#include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/HierarchyComponent.h"
-#include "Application/Components/Effect/EffectPlayRequestComponent.h"
-#include "Application/Components/Movement/DesiredVelocityComponent.h"
-#include "Application/Components/Physics/Collider.h"
 #include "Application/Utility/EffectSpawnHelper.h"
+#include "Application/Utility/PrefabSpawnHelper.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
 
@@ -23,73 +23,34 @@ namespace App::System
 	//==============================================================================
 	// DeathMotionSystem
 	//
-	// DeathMotionComponent を持つキャラクターが死んだら(HealthComponent.isDead)、
+	// DeathMotionComponent を持つキャラクターが死んだら(HealthComponent.isDead)、1 度だけ
 	//
-	//   Alive   → 死んだ瞬間に爆発を積み、爆風でランダムな水平の向きへ押し出し、煙を子として出して Falling へ
-	//   Falling → 黒くしながら回して落とす。進む向きへレイを打ち、地面についたら爆発(地面用があればそちら)を積んで Landed へ
-	//   Landed  → 着地した位置と向きに留め、destroyTime たったら解放予約(isDestroyFade なら縮めながら)
+	//   爆発を積む → 部位のプレハブの材料を作る → 子を親子から切り離して飛ばす → 本体を消す
 	//
-	// ・爆発は OneShotEffectEventResource へ積むだけ。出すのは OneShotEffectSystem。
-	// ・煙は落下中ずっと付いて来てほしいので、単発エフェクトではなく子のエフェクトとして出す
-	//   (DeathSmokeTag)。止めるのは煙の側(DeathSmokeSystem)が親の段を見て行う。
-	// ・落とすのは Physics 帯の移動の後。死んでいるあいだ移動入力は DeathStateSystem が消すので、
-	//   落ち始めてからの位置はここが自分で持ち、毎フレーム書き込む(DeathMotionComponent.motionPos)。
-	//   移動系や当たり判定(プレイヤーの接地の吸着など)が動かした分は捨て、押し出しと落下だけで動かす。
-	//   重力を持つもの(プレイヤー)は目標速度の上下も消しておく(溜まり続けて着地の判定などに出ないように)。
-	// ・重力はシーンの設定(ScenePhysics)。PhysicsWorld::GetGravity で引く。
-	//   重力が 0 のシーンでは地面につかないので、maxFallTime でその場に着地した扱いになる。
-	// ・位置は LocalTransform をワールドとして扱う(親を持たないキャラクター前提)。
-	// ・HealthComponent の releaseDelay では消えない(DeathReleaseSystem が除外している)。
+	// ・プレハブのルートは生成しない。子のローカルの姿勢を、本体の姿勢を親としたワールドへ直し、
+	//   親子の部品(HierarchyComponent)を外して、独立したエンティティとして遅延生成する。
+	//   エンティティ同士の親子にしないので、飛んだ後は互いに影響しない。
+	// ・飛んだ後は BallisticSystem に任せる。ここで書くのは初速と回転だけ。
+	// ・本体は消さずに小さくする(子の武器なども親の行列で一緒に小さくなる)。
+	//   カメラや音の聞き手が追っているので、リザルトへ移るまで死んだ位置に留める。
+	//   残した本体の重力が溜まり続けないよう、目標速度の上下も消す。
+	// ・反復中なので生成は遅延(ReserveCreateEntityWithData)。切り離すので GUID のつながりは要らない。
 	//==============================================================================
 	namespace
 	{
-		// 重力の逆向きとの内積がこれ以上の面を地面として扱う(これより寝ている面は壁)
-		constexpr float GROUND_NORMAL_DOT = 0.3f;
+		// 消すときに本体の大きさへ掛ける倍率(0 にすると行列の逆が取れなくなるものがあるので小さな値)
+		constexpr float HIDDEN_SCALE_RATE = 0.001f;
 
-		// rotStrength = 1 のときの回転の速さ(度/秒)
-		constexpr float BASE_SPIN_DEG = 180.0f;
-
-		// 回転の速さを個体ごとにばらす幅(±)
-		constexpr float SPIN_JITTER = 0.25f;
-
-		// 落下中の煙を同時に出す数の上限(ボスの爆散で千体が一気に落ちても重くならないように)
-		constexpr uint32_t MAX_DEATH_SMOKE = 48;
-
-		// 向きがそろわない回転軸(単位ベクトル)
-		Math::Vector3 RandomAxis()
+		// 向きがそろわない単位ベクトル
+		Math::Vector3 RandomDir()
 		{
-			Math::Vector3 _axis(
+			Math::Vector3 _dir(
 				Math::Random::Float(-1.0f, 1.0f),
 				Math::Random::Float(-1.0f, 1.0f),
 				Math::Random::Float(-1.0f, 1.0f));
-			if (_axis.LengthSquared() < 1e-6f) _axis = Math::Vector3(1.0f, 0.0f, 0.0f);
-			_axis.Normalize();
-			return _axis;
-		}
-
-		// 爆風の初速 : ランダムな水平(上の向きに垂直な面)の向きへ押し出し、上へも少し足す
-		Math::Vector3 BlastVelocity(const Component::DeathMotionComponent& a_motion, const Math::Vector3& a_upDir)
-		{
-			// 重力が 0 のシーンでは上が決まらないので、Y を上とみなす
-			const Math::Vector3 _up = (a_upDir.LengthSquared() > 1e-8f) ? a_upDir : Math::Vector3(0.0f, 1.0f, 0.0f);
-
-			Math::Vector3 _velocity = _up * a_motion.blastUpSpeed;
-			if (a_motion.blastSpeed <= 0.0f) return _velocity;
-
-			// 上に垂直な面へ落としたランダムな向き(たまたま上と平行なら引き直す)
-			Math::Vector3 _dir = {};
-			for (int _attempt = 0; _attempt < 4; ++_attempt)
-			{
-				_dir = RandomAxis();
-				_dir -= _up * _dir.Dot(_up);
-				if (_dir.LengthSquared() > 1e-4f) break;
-			}
-			if (_dir.LengthSquared() <= 1e-4f) return _velocity;
+			if (_dir.LengthSquared() < 1e-6f) _dir = Math::Vector3(1.0f, 0.0f, 0.0f);
 			_dir.Normalize();
-
-			const float _jitter = std::clamp(a_motion.blastSpeedJitter, 0.0f, 1.0f);
-			_velocity += _dir * (a_motion.blastSpeed * Math::Random::Float(1.0f - _jitter, 1.0f + _jitter));
-			return _velocity;
+			return _dir;
 		}
 
 		// 爆発を積む(出すのは OneShotEffectSystem)
@@ -105,103 +66,110 @@ namespace App::System
 			a_world.RefResource<ECS::OneShotEffectEventResource>().Push(_event);
 		}
 
-		// 黒くする : 0 で元の色、1 で真っ黒(アルファと発光の色はそのまま)
-		void ApplyBlacken(Component::ModelComponent& a_model, const Component::DeathMotionComponent& a_motion, float a_rate)
-		{
-			const float _keep = 1.0f - std::clamp(a_rate, 0.0f, 1.0f);
-
-			a_model.colorScale.r = a_motion.baseColor.r * _keep;
-			a_model.colorScale.g = a_motion.baseColor.g * _keep;
-			a_model.colorScale.b = a_motion.baseColor.b * _keep;
-			a_model.emissiveIntensity = a_motion.baseEmissiveIntensity * _keep;
-		}
-
-		// 死んだ瞬間 : 爆発して落ち始める
-		void BeginFalling(
+		// 部位を切り離して飛ばす。戻り値は部位全体の中心(爆発の位置に使う)
+		Math::Vector3 SpawnDebris(
 			Engine::ECS::World& a_world,
-			Engine::ECS::Entity a_self,
-			Component::DeathMotionComponent& a_motion,
+			const Engine::Resource::Prefab& a_prefab,
+			const Component::DeathMotionComponent& a_motion,
 			const Component::LocalTransformComponent& a_trans,
-			const Component::ModelComponent& a_model,
 			const Math::Vector3& a_upDir)
 		{
-			a_motion.phase = Component::EDeathMotionPhase::Falling;
-			a_motion.timer = 0.0f;
-			a_motion.rotation = a_trans.quat;
-			a_motion.motionPos = a_trans.pos;
+			std::vector<Engine::Resource::PrefabInstanceData> _instanceVec = {};
+			if (!App::Utility::BuildSpawnInstanceData(a_world, a_prefab, {}, _instanceVec)) return a_trans.pos;
+			if (_instanceVec.size() < 2) return a_trans.pos;
 
-			// 爆風で押し出す
-			a_motion.velocity = BlastVelocity(a_motion, a_upDir);
+			const auto _transTypeID     = a_world.GetCompTypeID<Component::LocalTransformComponent>();
+			const auto _ballisticTypeID = a_world.GetCompTypeID<Component::BallisticComponent>();
+			const auto _hierarchyTypeID = a_world.GetCompTypeID<Component::HierarchyComponent>();
 
-			// 回転は軸をランダムに、速さは個体ごとに少しばらす
-			a_motion.spinAxis = RandomAxis();
-			a_motion.spinSpeedDeg = BASE_SPIN_DEG * a_motion.rotStrength
-				* Math::Random::Float(1.0f - SPIN_JITTER, 1.0f + SPIN_JITTER);
+			//------------------------------------------------------------------
+			// 姿勢をワールドへ直す : ルートの代わりは本体。親が子より前に並んでいる
+			//------------------------------------------------------------------
+			std::vector<Math::Matrix> _worldVec(_instanceVec.size());
+			_worldVec[0] = Math::Matrix::CreateScale(a_trans.scale)
+				* Math::Matrix::CreateFromQuaternion(a_trans.quat)
+				* Math::Matrix::CreateTranslation(a_trans.pos);
 
-			// 黒くする・縮める前の見た目を覚えておく
-			a_motion.baseColor = a_model.colorScale;
-			a_motion.baseEmissiveIntensity = a_model.emissiveIntensity;
-			a_motion.baseScale = a_trans.scale;
-
-			PushExplosion(a_world, a_motion.explosionGUID, a_motion.explosionScale, a_trans.pos);
-
-			// 煙は子として出す(位置だけ付いて行く)。止めるのは DeathSmokeSystem。
-			// 千体が一気に落ちても重くならないよう、同時に出す数には上限がある
-			auto& _events = a_world.RefResource<ECS::OneShotEffectEventResource>();
-			a_motion.hasSmoke = false;
-			if (a_motion.smokeGUID != Core::DEFAULT_GUID && _events.activeDeathSmoke < MAX_DEATH_SMOKE)
+			Math::Vector3 _center = {};
+			for (size_t _i = 1; _i < _instanceVec.size(); ++_i)
 			{
-				a_motion.hasSmoke = true;
-				++_events.activeDeathSmoke;
-				App::Utility::ReserveSpawnChildEffect(
-					a_world, a_motion.smokeGUID, a_self, a_motion.smokeScale,
-					{ a_world.GetCompTypeID<Component::DeathSmokeTag>() });
+				Component::LocalTransformComponent _local = {};
+				if (uint8_t* _pBuf = App::Utility::EnsureInstanceComponent(a_world, _instanceVec[_i], _transTypeID))
+				{
+					std::memcpy(&_local, _pBuf, sizeof(_local));
+				}
+
+				const int _parent = (std::max)(_instanceVec[_i].parentIndex, 0);
+				_worldVec[_i] = Math::Matrix::CreateScale(_local.scale)
+					* Math::Matrix::CreateFromQuaternion(_local.quat)
+					* Math::Matrix::CreateTranslation(_local.pos)
+					* _worldVec[static_cast<size_t>(_parent)];
+				_center += _worldVec[_i].Translation();
 			}
-		}
+			_center /= static_cast<float>(_instanceVec.size() - 1);
 
-		// 地面についた : もう一度爆発して止まる。止まる位置は今の本体の位置
-		void Land(
-			Engine::ECS::World& a_world,
-			Component::DeathMotionComponent& a_motion,
-			Component::ModelComponent& a_model,
-			const Component::LocalTransformComponent& a_trans,
-			const Math::Vector3& a_explosionPos)
-		{
-			a_motion.phase = Component::EDeathMotionPhase::Landed;
-			a_motion.timer = 0.0f;
-			a_motion.velocity = Math::Vector3(0.0f, 0.0f, 0.0f);
-			a_motion.motionPos = a_trans.pos;
+			//------------------------------------------------------------------
+			// 子を切り離して、初速と回転を入れて出す
+			//------------------------------------------------------------------
+			const float _jitter = std::clamp(a_motion.blastSpeedJitter, 0.0f, 1.0f);
+			const float _spinMin = (std::min)(a_motion.spinMinDeg, a_motion.spinMaxDeg);
+			const float _spinMax = (std::max)(a_motion.spinMinDeg, a_motion.spinMaxDeg);
 
-			// 煙は落ちているあいだだけ。枠を返す
-			if (a_motion.hasSmoke)
+			for (size_t _i = 1; _i < _instanceVec.size(); ++_i)
 			{
-				a_motion.hasSmoke = false;
-				auto& _events = a_world.RefResource<ECS::OneShotEffectEventResource>();
-				if (_events.activeDeathSmoke > 0) --_events.activeDeathSmoke;
-			}
+				Engine::Resource::PrefabInstanceData& _data = _instanceVec[_i];
 
-			// 黒くなりきる前に落ちきっても、着地した時点で真っ黒にする
-			ApplyBlacken(a_model, a_motion, 1.0f);
+				// 親子を外す
+				_data.sig.reset(_hierarchyTypeID);
+				_data.dataMap.erase(_hierarchyTypeID);
 
-			// 地面用の爆発があればそれ、無ければ空中と同じ爆発
-			if (a_motion.landExplosionGUID != Core::DEFAULT_GUID)
-			{
-				PushExplosion(a_world, a_motion.landExplosionGUID, a_motion.landExplosionScale, a_explosionPos);
+				// ローカルだった姿勢をワールドの値にする
+				Math::Vector3 _pos = {};
+				Math::Vector3 _scale = {};
+				Math::Quaternion _quat = {};
+				_worldVec[_i].Decompose(_scale, _quat, _pos);
+				if (uint8_t* _pBuf = App::Utility::EnsureInstanceComponent(a_world, _data, _transTypeID))
+				{
+					Component::LocalTransformComponent _local = {};
+					std::memcpy(&_local, _pBuf, sizeof(_local));
+					_local.pos     = _pos;
+					_local.quat    = _quat;
+					_local.scale   = _scale;
+					_local.isDirty = true;
+					std::memcpy(_pBuf, &_local, sizeof(_local));
+				}
+
+				// 向き = 中心から部位へ + ランダム。真ん中の部位はほぼランダムになる
+				Math::Vector3 _outDir = _pos - _center;
+				if (_outDir.LengthSquared() > 1e-6f) _outDir.Normalize();
+				Math::Vector3 _dir = _outDir + RandomDir() * a_motion.blastRandom;
+				if (_dir.LengthSquared() < 1e-6f) _dir = RandomDir();
+				_dir.Normalize();
+
+				if (uint8_t* _pBuf = App::Utility::EnsureInstanceComponent(a_world, _data, _ballisticTypeID))
+				{
+					Component::BallisticComponent _ballistic = {};
+					std::memcpy(&_ballistic, _pBuf, sizeof(_ballistic));
+					_ballistic.velocity = _dir * (a_motion.blastSpeed * Math::Random::Float(1.0f - _jitter, 1.0f + _jitter))
+						+ a_upDir * a_motion.blastUpSpeed;
+					_ballistic.spinAxis     = RandomDir();
+					_ballistic.spinSpeedDeg = Math::Random::Float(_spinMin, _spinMax);
+					std::memcpy(_pBuf, &_ballistic, sizeof(_ballistic));
+				}
+
+				a_world.ReserveCreateEntityWithData(_data.sig, std::move(_data.dataMap));
 			}
-			else
-			{
-				PushExplosion(a_world, a_motion.explosionGUID, a_motion.explosionScale, a_explosionPos);
-			}
+			return _center;
 		}
 	}
 
 	void DeathMotionSystem::Init(App::ECS::APPWorld& a_world)
 	{
 		//--------------------------------------------------------------------------
-		// [PostDeserialize] エフェクトのハンドルを取り、段を生きているところへ戻す
+		// [PostDeserialize] プレハブとエフェクトのハンドルを取り、生きている状態へ戻す
 		//
 		// プレハブから写した値は持ち主ではないので、必ず取り直す。
-		// 死んだ瞬間に読み込みが走って最初の爆発が遅れないよう、ここで読み切って先読みもしておく
+		// 死んだ瞬間に読み込みが走らないよう、ここで読み切って先読みもしておく
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::DeathMotionComponent>(
 			Engine::ECS::ESystemType::PostDeserialize,
@@ -217,39 +185,33 @@ namespace App::System
 				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
 				if (!_pResourceManager) return;
 
-				// 未設定ならハンドルを空に、設定されていれば取り直して先読みする
-				auto _acquire = [&](const Core::GUID& a_guid, Engine::Handle<Engine::Resource::EffectAsset>& a_handle)
-				{
-					if (a_guid == Core::DEFAULT_GUID)
-					{
-						a_handle = {};
-						return;
-					}
-					_pResourceManager->AcquireImmediate(a_handle, a_guid);
-					App::Utility::WarmupEffectParticles(*a_ctx.pServices, a_handle);
-				};
-
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
 					Component::DeathMotionComponent& _motion = a_motionArray[_i];
+					_motion.isDone = false;
 
-					_motion.phase = Component::EDeathMotionPhase::Alive;
-					_motion.timer = 0.0f;
-					_motion.velocity = Math::Vector3(0.0f, 0.0f, 0.0f);
+					if (_motion.debrisGUID == Core::DEFAULT_GUID) _motion.debrisHandle = {};
+					else _pResourceManager->AcquireImmediate(_motion.debrisHandle, _motion.debrisGUID);
 
-					_acquire(_motion.explosionGUID, _motion.explosionHandle);
-					_acquire(_motion.landExplosionGUID, _motion.landExplosionHandle);
-					_acquire(_motion.smokeGUID, _motion.smokeHandle);
+					if (_motion.explosionGUID == Core::DEFAULT_GUID)
+					{
+						_motion.explosionHandle = {};
+					}
+					else
+					{
+						_pResourceManager->AcquireImmediate(_motion.explosionHandle, _motion.explosionGUID);
+						App::Utility::WarmupEffectParticles(*a_ctx.pServices, _motion.explosionHandle);
+					}
 				}
 			}
 		);
 
 		//--------------------------------------------------------------------------
-		// [Physics] 死んだら落とし、地面についたら止めて、時間で消す
+		// [Physics] 死んだら吹き飛ばし、残った本体を消して留める
 		//
-		// 爆発の積み込み・煙の生成・解放予約をするのでメインスレッドで回す
+		// 爆発の積み込み・生成の予約をするのでメインスレッドで回す
 		//--------------------------------------------------------------------------
-		a_world.ActiveTask<const Component::HealthComponent, Component::DeathMotionComponent, Component::LocalTransformComponent, Component::ModelComponent>(
+		a_world.ActiveTask<const Component::HealthComponent, Component::DeathMotionComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Physics,
 			"DeathMotionSystem",
 			[](
@@ -259,212 +221,68 @@ namespace App::System
 				Component::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::DeathMotionComponent*             a_motionArray,
-				Component::LocalTransformComponent*          a_transArray,
-				Component::ModelComponent*                   a_modelArray
+				Component::LocalTransformComponent*          a_transArray
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
 				if (!_world.HasResource<ECS::OneShotEffectEventResource>()) return;
 
-				const auto& _physicsWorld = _world.GetResource<Engine::Physics::PhysicsWorld>();
-				const uint32_t _queryMask = static_cast<uint32_t>(Component::ECollisionLayer::StaticObject);
-				const float _dt = a_ctx.dt;
+				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
+				if (!_pResourceManager) return;
 
-				// 重力はシーンの設定(ScenePhysics)が物理空間へ流し込んだもの。
-				// 地面かどうかは、重力の逆向き(上)に面が向いているかで見る
-				const Math::Vector3 _gravity = _physicsWorld.GetGravity();
-				Math::Vector3 _upDir = -_gravity;
+				// 上は重力の逆向き。重力が 0 のシーンでは Y を上とみなす
+				Math::Vector3 _upDir = -_world.GetResource<Engine::Physics::PhysicsWorld>().GetGravity();
 				if (_upDir.LengthSquared() > 1e-8f) _upDir.Normalize();
+				else _upDir = Math::Vector3(0.0f, 1.0f, 0.0f);
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
 					Component::DeathMotionComponent&    _motion = a_motionArray[_i];
 					Component::LocalTransformComponent& _trans  = a_transArray[_i];
-					Component::ModelComponent&          _model  = a_modelArray[_i];
 					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
 
-					// 死んでからの上下はここが受け持つ。重力を持つもの(プレイヤー)の上下の目標速度を消し、
-					// GravitySystem の重力と二重に落ちたり、着地後に溜まり続けたりしないようにする
-					if (_motion.phase != Component::EDeathMotionPhase::Alive && _world.HasComponent<Component::DesiredVelocityComponent>(_self))
+					if (!a_healthArray[_i].isDead) continue;
+
+					//------------------------------------------------------
+					// 死んだ瞬間 : 爆発して、部位を飛ばして、本体を消す
+					//------------------------------------------------------
+					if (!_motion.isDone)
+					{
+						_motion.isDone      = true;
+						_motion.deathPos    = _trans.pos;
+						_motion.hiddenScale = _trans.scale * HIDDEN_SCALE_RATE;
+
+						Math::Vector3 _center = _trans.pos;
+						if (const auto* _pPrefab = _pResourceManager->Get(_motion.debrisHandle))
+						{
+							_center = SpawnDebris(_world, *_pPrefab, _motion, _trans, _upDir);
+						}
+						PushExplosion(_world, _motion.explosionGUID, _motion.explosionScale, _center);
+					}
+
+					//------------------------------------------------------
+					// 残った本体 : 見えないまま死んだ位置に留める
+					// (移動系・当たり判定が動かした分は捨てる)
+					//------------------------------------------------------
+					_trans.pos     = _motion.deathPos;
+					_trans.scale   = _motion.hiddenScale;
+					_trans.isDirty = true;
+
+					if (_world.HasComponent<Component::DesiredVelocityComponent>(_self))
 					{
 						_world.RefData<Component::DesiredVelocityComponent>(_self)->value.y = 0.0f;
 					}
-
-					switch (_motion.phase)
-					{
-					//------------------------------------------------------
-					// 生きている : 死んだら落ち始める
-					//------------------------------------------------------
-					case Component::EDeathMotionPhase::Alive:
-					{
-						if (!a_healthArray[_i].isDead) break;
-
-						BeginFalling(_world, _self, _motion, _trans, _model, _upDir);
-						if (_motion.blackenTime <= 0.0f) ApplyBlacken(_model, _motion, 1.0f);
-						break;
-					}
-
-					//------------------------------------------------------
-					// 落ちている : 黒くしながら回して落とす
-					//------------------------------------------------------
-					case Component::EDeathMotionPhase::Falling:
-					{
-						_motion.timer += _dt;
-
-						const float _blackenRate = (_motion.blackenTime > 0.0f) ? (_motion.timer / _motion.blackenTime) : 1.0f;
-						ApplyBlacken(_model, _motion, _blackenRate);
-
-						// 回る : 自分で持っている向きを回して書き込む(向きを書き戻す側に上書きされない)
-						if (_motion.spinSpeedDeg != 0.0f)
-						{
-							const Math::Quaternion _spin = Math::Quaternion::CreateFromAxisAngle(
-								_motion.spinAxis, DirectX::XMConvertToRadians(_motion.spinSpeedDeg) * _dt);
-							_motion.rotation = _spin * _motion.rotation;
-							_motion.rotation.Normalize();
-						}
-						_trans.quat = _motion.rotation;
-
-						// 位置も自分で持っているものから進める(移動系・当たり判定が動かした分は捨てる)
-						_trans.pos = _motion.motionPos;
-						_trans.isDirty = true;
-
-						// 落ちる : 進む向きへ「進む量 + 接地面までの距離」のレイを打つ
-						_motion.velocity += _gravity * _motion.gravityScale * _dt;
-						const Math::Vector3 _move = _motion.velocity * _dt;
-						const float _moveLen = _move.Length();
-
-						bool _isBlocked = false;
-						if (_moveLen > 1e-5f)
-						{
-							Math::Ray _ray;
-							_ray.origin      = _trans.pos;
-							_ray.direction   = _move / _moveLen;
-							_ray.maxDistance = _moveLen + _motion.groundOffset;
-
-							Engine::Physics::RayHit _hit = {};
-							if (_physicsWorld.CastRay(_ray, _queryMask, _self, _hit) && _motion.velocity.Dot(_hit.normal) < 0.0f)
-							{
-								// 重力に向かい合う面なら地面。そこで止める
-								if (_hit.normal.Dot(_upDir) >= GROUND_NORMAL_DOT)
-								{
-									_trans.pos = _hit.position + _hit.normal * _motion.groundOffset;
-									_trans.isDirty = true;
-									Land(_world, _motion, _model, _trans, _hit.position);
-									break;
-								}
-
-								// 壁は抜けないよう、面に向かう速さだけ捨ててこのフレームは動かない
-								_motion.velocity -= _hit.normal * _motion.velocity.Dot(_hit.normal);
-								_isBlocked = true;
-							}
-						}
-
-						if (!_isBlocked)
-						{
-							_trans.pos += _move;
-						}
-						_motion.motionPos = _trans.pos;
-
-						// 地面が見つからないまま時間が過ぎたら、その場で着地した扱いにする
-						if (_motion.maxFallTime > 0.0f && _motion.timer >= _motion.maxFallTime)
-						{
-							Land(_world, _motion, _model, _trans, _trans.pos);
-						}
-						break;
-					}
-
-					//------------------------------------------------------
-					// 地面についた : 時間で消える
-					//------------------------------------------------------
-					case Component::EDeathMotionPhase::Landed:
-					{
-						// 着地した位置と向きに留める(惰性や向きを書き戻す側に動かされない)
-						_trans.pos = _motion.motionPos;
-						_trans.quat = _motion.rotation;
-						_trans.isDirty = true;
-
-						// マイナスは消えない
-						if (_motion.destroyTime < 0.0f) break;
-
-						_motion.timer += _dt;
-
-						// だんだん縮めて消す
-						if (_motion.isDestroyFade && _motion.destroyTime > 0.0f)
-						{
-							const float _rate = std::clamp(1.0f - _motion.timer / _motion.destroyTime, 0.0f, 1.0f);
-							_trans.scale = _motion.baseScale * _rate;
-							_trans.isDirty = true;
-						}
-
-						// 0 なら着地した次のフレームで消える。
-						// 解放予約したものは次の BeginFrame で ActiveTag が外れるので、二度は当たらない
-						if (_motion.timer >= _motion.destroyTime)
-						{
-							_world.ReserveReleaseEntity(_self);
-						}
-						break;
-					}
-
-					default:
-						break;
-					}
 				}
 			}
 		)
-		// 物理空間へレイを撃つ
+		// 物理空間の重力を読む
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
 		// 爆発を積む(出すのは OneShotEffectSystem)
 		.WritesResource<ECS::OneShotEffectEventResource>()
-		// 絞り込みに使わない書き : 死んでからは上下の目標速度を消す
+		// 絞り込みに使わない書き : 残った本体の上下の目標速度を消す
 		.Writes<Component::DesiredVelocityComponent>()
-		// 順序 : 姿勢(LocalTransform)の書き手同士。移動と押し出しの後に落とし、闘技場の外へは境界面で押し戻す
+		// 順序 : 姿勢(LocalTransform)の書き手同士。移動と押し出しの後に留め、闘技場の外へは境界面で押し戻す
 		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
 		.Before("BoundaryClampSystem");
-
-		//--------------------------------------------------------------------------
-		// [Physics] 落下中の煙 : 親が落ちているあいだだけ出す
-		//
-		// 煙は遅延生成なので、出した側(DeathMotionSystem)は煙の ID を知らない。
-		// そこで煙の側から親の段を見て、再生の要求を書く。
-		// 親が居なくなっていたら(煙が出る前に親が消えた)自分も消える
-		//--------------------------------------------------------------------------
-		a_world.ActiveTask<const Component::DeathSmokeTag, const Component::HierarchyComponent, Component::EffectPlayRequestComponent>(
-			Engine::ECS::ESystemType::Physics,
-			"DeathSmokeSystem",
-			[](
-				Engine::ECS::Chunk*               a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
-				const Component::DeathSmokeTag*              /*a_tagArray*/,
-				const Component::HierarchyComponent*         a_hierarchyArray,
-				Component::EffectPlayRequestComponent*       a_requestArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Engine::ECS::Entity _parent = a_hierarchyArray[_i].parentID;
-
-					if (_parent == Engine::ECS::Limits::INVALID_ENTITY || !_world.IsAliveEntity(_parent))
-					{
-						a_requestArray[_i].isPlay = false;
-						_world.ReserveReleaseEntity(a_pChunk->entityData[_i]);
-						continue;
-					}
-
-					const auto* _pMotion = _world.HasComponent<Component::DeathMotionComponent>(_parent)
-						? _world.RefData<Component::DeathMotionComponent>(_parent)
-						: nullptr;
-
-					a_requestArray[_i].isPlay = _pMotion && _pMotion->phase == Component::EDeathMotionPhase::Falling;
-				}
-			}
-		)
-		// 順序 : 親の段は DeathMotionSystem が書くので、その後で読む
-		.After("DeathMotionSystem")
-		// 絞り込みに使わない読み : 親の死亡モーション
-		.Reads<Component::DeathMotionComponent>();
 	}
 }

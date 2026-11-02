@@ -182,7 +182,7 @@ namespace Engine::Physics
 		// 重力
 		//
 		// 値の持ち主はシーン(Engine::Scene::ScenePhysics)。読み込んだときと編集したときに流し込まれる。
-		// 自前で落下を解くシステム(DeathMotion / Ballistic など)もここから引く。
+		// 自前で落下を解くシステム(SimpleDeathMotion / Ballistic など)もここから引く。
 		// 書くのはメインスレッドのシステムの外だけなので、システムからは読むだけでよい
 		//----------------------------------------------------------------------------------
 		void SetGravity(const Math::Vector3& a_gravity);

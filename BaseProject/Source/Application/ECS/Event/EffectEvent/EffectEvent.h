@@ -19,7 +19,7 @@
 //   同じ所で爆発が重なり続けると、大きな煙の板が何百枚も重なって塗りが詰まるため。
 //   直近に出したものは recent に残し、出す側(OneShotEffectSystem)だけが読み書きする。
 //
-// 積む : 単発のエフェクトを出したい側(DeathMotionSystem など)
+// 積む : 単発のエフェクトを出したい側(SimpleDeathMotionSystem など)
 // 出す・消す : OneShotEffectSystem(PostUpdate)
 //
 //==========================================================================================
@@ -52,7 +52,7 @@ namespace App::ECS
 		std::vector<OneShotEffectRecent> recent = {};	// 間引く時間のあいだに出したもの
 		float time = 0.0f;								// 出す側が毎フレーム進める時刻(秒)
 
-		// ---- 煙の同時数(DeathMotionSystem が増減する) ----
+		// ---- 煙の同時数(SimpleDeathMotionSystem が増減する) ----
 		// ボスの爆散で千体が一気に死ぬと、落下中の煙(ループするエフェクト)が千個並ぶため、
 		// 同時に出せる数に上限を設ける(上限を超えた個体は煙なしで落ちる)
 		uint32_t activeDeathSmoke = 0;

@@ -1653,6 +1653,9 @@
     <ClCompile Include="Source\Application\Systems\Effect\BallisticSystem.cpp">
       <Filter>Source\Application\Systems\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.cpp">
+      <Filter>Source\Application\Systems\Character</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Character\DeathMotionSystem.cpp">
       <Filter>Source\Application\Systems\Character</Filter>
     </ClCompile>
@@ -3272,6 +3275,9 @@
     <ClInclude Include="Source\Application\Systems\Effect\BallisticSystem.h">
       <Filter>Source\Application\Systems\Effect</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Application\Components\Character\SimpleDeathMotionComponent.h">
+      <Filter>Source\Application\Components\Character</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Application\Components\Character\DeathMotionComponent.h">
       <Filter>Source\Application\Components\Character</Filter>
     </ClInclude>
@@ -3280,6 +3286,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\ECS\Event\EffectEvent\EffectEvent.h">
       <Filter>Source\Application\ECS\Event\EffectEvent</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.h">
+      <Filter>Source\Application\Systems\Character</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Character\DeathMotionSystem.h">
       <Filter>Source\Application\Systems\Character</Filter>
