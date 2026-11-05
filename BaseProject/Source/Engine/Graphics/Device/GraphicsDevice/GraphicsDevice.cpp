@@ -88,7 +88,7 @@ namespace Engine::Graphics
 				m_cpAdapter = _pAdapters[_i];
 				break;
 			}
-			else if (std::wstring(_adapterDescs[_i].Description).find(L"Amd") != std::wstring::npos)
+			else if (std::wstring(_adapterDescs[_i].Description).find(L"AMD") != std::wstring::npos)
 			{
 				// 選択中のGPUがAmdより低優先度なら入れ替え
 				if (_guiTier > EGPUTier::Amd)

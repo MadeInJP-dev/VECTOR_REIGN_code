@@ -7,6 +7,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
+#include "Application/Components/Enemy/DroneFlightComponent.h"
 
 namespace App::System
 {
@@ -26,6 +27,7 @@ namespace App::System
 	//   逆に LookAngleComponent を持つ側(ボスなど)は、視線角を自分で更新して姿勢の
 	//   書き込みは RotationSystem に任せる作りになっているので、ここでは除外する。
 	//   除外しないと同じ quat を2つのシステムが書き、実行順が登録順頼みになってしまう。
+	//   ドローン(DroneFlightComponent)も傾きと一緒に DroneFlightSystem が書くので除外する。
 	// ・死亡中は旋回しない(LockOnRotationSystem と同じ)。
 	//   HealthComponent を持たない敵は死なないので、常に旋回する。
 	// ・Update 帯に置く。書いた quat は PostUpdate の行列計算で反映される。
@@ -86,7 +88,7 @@ namespace App::System
 					_trs.isDirty = true;	// 停止中でも行列を再構築させる
 				}
 			},
-			Engine::ECS::Exclude<Component::LookAngleComponent>{}
+			Engine::ECS::Exclude<Component::LookAngleComponent, Component::DroneFlightComponent>{}
 		)
 		// 絞り込みに使わない読み : 死亡判定(IsDeadEntity)とターゲットの位置
 		.Reads<Component::HealthComponent, Component::WorldMatrixComponent>();

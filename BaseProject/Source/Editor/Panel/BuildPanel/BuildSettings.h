@@ -36,8 +36,11 @@ namespace Editor::Build
 		//-------------------------------------------------------------------------------------------
 
 		std::string sourceDirectory = "Source";
-		// ソースフォルダの直下へ置くファイル
-		std::vector<std::string> projectFileVec = { "BaseProject.sln", "BaseProject.vcxproj", "BaseProject.vcxproj.filters", ".editorconfig" };
+		// Source の外で vcxproj が持っているファイル : 作業ディレクトリからの相対位置のまま置く
+		std::vector<std::string> projectFileVec = {
+			"BaseProject.sln", "BaseProject.vcxproj", "BaseProject.vcxproj.filters", ".editorconfig",
+			"Resource/resource.h", "Resource/SystemResource.rc", "Resource/Vector_Regine.ico"
+		};
 		// シェーダーのソース : vcxproj が FxCompile で持っているので、ソースフォルダにも要る
 		std::string shaderDirectory = "Asset/Shader";
 		std::vector<std::string> shaderSourceExtensionVec = { ".hlsl", ".hlsli" };

@@ -19,7 +19,7 @@ namespace App::System
 	// ・PatrolComponent を持つ = 敵、というクエリで対象を絞る。
 	// ・移動速度は MovementParamsComponent.moveSpeed(プレイヤーと同じ置き場)。
 	//   加速度/減速度で実速度へ均すのは MovementIntegrationSystem の担当。
-	// ・y(重力/ジャンプ)は触らない。GravitySystem に任せる。
+	// ・y(重力/ジャンプ)は触らない。GravitySystem に任せる。ドローンの上下は DroneFlightSystem が書く。
 	// ・死亡中は DeathStateSystem が移動入力を消すので、ここで水平速度が 0 になる。
 	//==============================================================================
 	void EnemyMovementSystem::Init(App::ECS::APPWorld& a_world)

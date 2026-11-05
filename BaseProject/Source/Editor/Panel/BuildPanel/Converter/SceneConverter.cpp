@@ -12,6 +12,9 @@ namespace Editor::Build
 			const char* GetType() const override { return "Scene"; }
 			std::string GetOutputExtension() const override { return ".obscene"; }
 
+			// シーンの設定(先読み一覧・フェード・後ろのぼかし)は別のファイル
+			std::vector<std::string> GetCompanionExtensions() const override { return { ".obscncfg" }; }
+
 			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override
 			{
 				(void)a_context;

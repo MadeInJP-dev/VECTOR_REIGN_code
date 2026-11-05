@@ -10,7 +10,7 @@ namespace Editor::Build
 	//============================================================================
 	// "ソース" フォルダ : 受け取った側がビルドできる一式
 	//
-	// <名前>/ソース/   Source/・ソリューションとプロジェクト・.editorconfig・シェーダーのソース
+	// <名前>/ソース/   Source/・ソリューションとプロジェクト・.editorconfig・Resource/・シェーダーのソース
 	// <名前>/Library/ ライブラリ(vcxproj は ..\Library を見る)
 	//
 	// 書き出す予定を BuildPlan に積むだけ。実際に写すのは BuildPlan::Execute
@@ -24,7 +24,7 @@ namespace Editor::Build
 
 	private:
 
-		// Source 以下と、直下に置くプロジェクトのファイル
+		// Source 以下と、プロジェクトのファイル
 		bool CopySource(const BuildContext& a_context, BuildPlan& a_plan);
 
 		// ライブラリ

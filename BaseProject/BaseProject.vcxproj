@@ -1352,6 +1352,11 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Audio\MissileSoundSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -1938,6 +1943,11 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Enemy\DroneFlightSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Enemy\EnemyMovementSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2463,6 +2473,8 @@
     <ClInclude Include="Source\Application\InstanceResource\CameraShakeResource.h" />
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h" />
     <ClInclude Include="Source\Application\Components\Audio\AudioListenerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Audio\MissileLockSoundComponent.h" />
+    <ClInclude Include="Source\Application\Components\Audio\MissileLaunchSoundComponent.h" />
     <ClInclude Include="Source\Application\Components\Audio\ChargeDashSoundComponent.h" />
     <ClInclude Include="Source\Application\Systems\Animation\SkinningSystem.h" />
     <ClInclude Include="Source\Application\Systems\Physics\CollisionEventClearSystem.h" />
@@ -2471,6 +2483,7 @@
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentDispatchSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\SelfWeaponTriggerSystem.h" />
     <ClInclude Include="Source\Application\Systems\Audio\BoostSoundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Audio\MissileSoundSystem.h" />
     <ClInclude Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\ThrusterEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\UpdateHierarchyDepthSystem.h" />
@@ -2806,6 +2819,8 @@
     <ClInclude Include="Source\Application\Systems\Enemy\EnemyShootIntentSystem.h" />
     <ClInclude Include="Source\Application\Systems\Enemy\EnemyMoveIntentSystem.h" />
     <ClInclude Include="Source\Application\Systems\Movement\LookAroundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\DroneFlightSystem.h" />
+    <ClInclude Include="Source\Application\Components\Enemy\DroneFlightComponent.h" />
     <ClInclude Include="Source\Application\Systems\Enemy\EnemyMovementSystem.h" />
     <ClInclude Include="Source\Application\Components\Enemy\CloseCombatComponent.h" />
     <ClInclude Include="Source\Application\Components\Enemy\PatrolComponent.h" />
@@ -2907,6 +2922,7 @@
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\AutoFireComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\BurstFireComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\SemiAutoFireComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponAccuracyComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponOverHeatComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponReloadComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileFireComponent.h" />

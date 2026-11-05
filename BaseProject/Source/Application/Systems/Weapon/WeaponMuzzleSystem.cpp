@@ -6,6 +6,9 @@
 
 #include "Application/Components/Weapon/WeaponFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/MuzzleComponent.h"
+#include "Application/Components/Weapon/WeaponConfig/WeaponAccuracyComponent.h"
+#include "Application/Components/Weapon/Hand/WeaponStateComponent.h"
+#include "Application/Components/Movement/ActualVelocityComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Combat/AimResultComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
@@ -50,9 +53,9 @@ namespace App::System
 		// 敵は狙点(AimResultComponent)を持たないので、銃口の向きのまま撃つと
 		// 機体の向き(左右だけ回る)で水平に飛び、上下にいる相手へ向かない。
 		// 自分 → 親 と辿って TargetEntityComponent を探し、捉えている相手の
-		// AimPointComponent の点(無ければ原点)を返す。見失っている間は使わない。
+		// AimPointComponent の点(無ければ原点)と相手を返す。見失っている間は使わない。
 		//======================================================================================
-		bool FindTargetAimPos(Engine::ECS::World& a_world, Engine::ECS::Entity a_self, Math::Vector3& a_outPos)
+		bool FindTargetAimPos(Engine::ECS::World& a_world, Engine::ECS::Entity a_self, Math::Vector3& a_outPos, Engine::ECS::Entity& a_outEntity)
 		{
 			// 親を辿る深さの上限。親子が循環していても止まるように付けておく
 			constexpr int MAX_DEPTH = 8;
@@ -72,6 +75,7 @@ namespace App::System
 					if (!_pTargetWorld) return false;
 
 					a_outPos = Component::GetAimPointPos(a_world, _targetEntity, Math::Matrix(_pTargetWorld->worldMat));
+					a_outEntity = _targetEntity;
 					return true;
 				}
 
@@ -82,6 +86,53 @@ namespace App::System
 			}
 
 			return false;
+		}
+
+		//======================================================================================
+		// 相手が今の速さで動いたとき、弾が届く頃にいる所
+		//
+		// 相手が止まっていれば今の位置のまま。a_leadRatio で手前に寄せる(1 で当たる所)
+		//======================================================================================
+		Math::Vector3 CalcLeadPos(
+			Engine::ECS::World&  a_world,
+			Engine::ECS::Entity  a_self,
+			Engine::ECS::Entity  a_target,
+			const Math::Vector3& a_targetPos,
+			const Math::Vector3& a_spawnPos,
+			float                a_leadRatio)
+		{
+			if (a_leadRatio <= 0.0f) return a_targetPos;
+
+			const auto* _pState = a_world.RefData<Component::WeaponStateComponent>(a_self);
+			if (!_pState || _pState->bulletSpeed <= 1e-3f) return a_targetPos;
+
+			if (!a_world.HasComponent<Component::ActualVelocityComponent>(a_target)) return a_targetPos;
+			const auto* _pVelocity = a_world.RefData<Component::ActualVelocityComponent>(a_target);
+			if (!_pVelocity) return a_targetPos;
+
+			const float _flightTime = (a_targetPos - a_spawnPos).Length() / _pState->bulletSpeed;
+			return a_targetPos + Math::Vector3(_pVelocity->value) * (_flightTime * a_leadRatio);
+		}
+
+		//======================================================================================
+		// 向きを円錐の中へ散らす(円錐の底の円に一様に落とす)
+		//======================================================================================
+		Math::Vector3 ApplySpread(const Math::Vector3& a_dir, float a_spreadDeg)
+		{
+			if (a_spreadDeg <= 0.0f) return a_dir;
+
+			// 向きに垂直な2軸。真上を向いているときは別の軸から作る
+			const Math::Vector3 _helper = (std::abs(a_dir.y) < 0.99f) ? Math::Vector3(0.0f, 1.0f, 0.0f) : Math::Vector3(1.0f, 0.0f, 0.0f);
+			Math::Vector3 _right = _helper.Cross(a_dir);
+			_right.Normalize();
+			const Math::Vector3 _up = a_dir.Cross(_right);
+
+			const float _radius = std::tan(DirectX::XMConvertToRadians(a_spreadDeg)) * std::sqrt(Math::Random::Float());
+			const float _angle  = Math::Random::Float(0.0f, DirectX::XM_2PI);
+
+			Math::Vector3 _result = a_dir + (_right * std::cos(_angle) + _up * std::sin(_angle)) * _radius;
+			_result.Normalize();
+			return _result;
 		}
 	}
 
@@ -145,6 +196,8 @@ namespace App::System
 					//======================================================================
 					// 射出方向 : 銃口から狙点へ向ける
 					//======================================================================
+					const auto* _pAccuracy = a_ctx.pWorld->RefData<Component::WeaponAccuracyComponent>(_self);
+
 					Math::Vector3 _shootDir = _baseDir;
 					if (_pAim)
 					{
@@ -168,8 +221,12 @@ namespace App::System
 					{
 						// 狙点の無い撃ち手(敵)は、索敵で捉えている相手へ上下も含めて向ける
 						Math::Vector3 _targetPos;
-						if (FindTargetAimPos(*a_ctx.pWorld, _self, _targetPos))
+						Engine::ECS::Entity _targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
+						if (FindTargetAimPos(*a_ctx.pWorld, _self, _targetPos, _targetEntity))
 						{
+							const float _leadRatio = _pAccuracy ? _pAccuracy->leadRatio : 0.0f;
+							_targetPos = CalcLeadPos(*a_ctx.pWorld, _self, _targetEntity, _targetPos, _spawnPos, _leadRatio);
+
 							Math::Vector3 _toTarget = _targetPos - _spawnPos;
 							if (_toTarget.LengthSquared() > 1e-6f)
 							{
@@ -178,6 +235,8 @@ namespace App::System
 							}
 						}
 					}
+
+					if (_pAccuracy) _shootDir = ApplySpread(_shootDir, _pAccuracy->spreadDeg);
 
 					_fire.spawnPos       = _spawnPos;
 					_fire.shootDir       = _shootDir;
@@ -188,8 +247,10 @@ namespace App::System
 		// 順序 : 撃つと決まった武器(撃ち方のシステムが書く)だけを埋める
 		.After({ "AutoFireSystem", "BurstFireSystem", "SemiAutoFireSystem" })
 		// 絞り込みに使わない読み : 自分の狙点(AttachmentDispatchSystem が配る)とモデル
-		.Reads<Component::AimResultComponent, Component::ModelComponent>()
+		.Reads<Component::AimResultComponent, Component::ModelComponent, Component::WeaponAccuracyComponent>()
 		// 狙点の無い撃ち手 : 親を辿った索敵結果と、捉えている相手の位置・狙われる点
-		.Reads<Component::TargetEntityComponent, Component::HierarchyComponent, Component::AimPointComponent>();
+		.Reads<Component::TargetEntityComponent, Component::HierarchyComponent, Component::AimPointComponent>()
+		// 敵の先読み : 自分の弾の速さと相手の実速度
+		.Reads<Component::WeaponStateComponent, Component::ActualVelocityComponent>();
 	}
 }

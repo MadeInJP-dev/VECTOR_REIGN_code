@@ -379,7 +379,7 @@ namespace Editor
 		{
 			ImGui::Indent();
 			_isChanged |= DrawStringField("ソース", _settings.sourceDirectory, EValueKind::DirectoryPath);
-			_isChanged |= DrawStringList("直下に置くファイル", _settings.projectFileVec);
+			_isChanged |= DrawStringList("プロジェクトのファイル", _settings.projectFileVec);
 			_isChanged |= DrawStringField("シェーダー", _settings.shaderDirectory, EValueKind::DirectoryPath);
 			_isChanged |= DrawStringList("シェーダーのソースの拡張子", _settings.shaderSourceExtensionVec);
 			_isChanged |= DrawStringField("ライブラリ", _settings.libraryDirectory, EValueKind::DirectoryPath);

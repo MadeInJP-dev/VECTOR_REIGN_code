@@ -61,6 +61,19 @@ namespace Editor::Build
 			return "[" + a_prop.type + "] " + Core::File::ToUTF8(std::filesystem::path(a_prop.filePath));
 		}
 
+		// バイナリと対になる JSON の方が新しいか : バイナリへ反映されていない
+		bool IsJsonNewerThanBinary(const std::filesystem::path& a_binaryPath)
+		{
+			std::filesystem::path _jsonPath = a_binaryPath;
+			_jsonPath.replace_extension(".oj" + ToLower(a_binaryPath.extension().string()).substr(3));
+
+			std::error_code _ec;
+			std::error_code _jsonEc;
+			const auto _binaryTime = std::filesystem::last_write_time(a_binaryPath, _ec);
+			const auto _jsonTime = std::filesystem::last_write_time(_jsonPath, _jsonEc);
+			return !_ec && !_jsonEc && _jsonTime > _binaryTime + SAVE_TOLERANCE;
+		}
+
 		// ディレクトリ以下のソースコードで一番新しい更新時刻
 		std::filesystem::file_time_type GetNewestSourceTime(const std::filesystem::path& a_dir)
 		{
@@ -178,6 +191,27 @@ namespace Editor::Build
 				a_plan.AddCopyFile(_path, a_context.executeDirectory / _path);
 			}
 
+			// 横に置く別のファイル : 無くても既定値で動くが、JSON だけあるなら保存し直しが要る。
+			// アセットデータベースの一覧には載らないものなので .assetmeta へは書かない
+			for (const auto& _ext : _pConverter->GetCompanionExtensions())
+			{
+				const std::filesystem::path _path = _pProp->filePath + _ext;
+				if (a_plan.AddCopyFile(_path, a_context.executeDirectory / _path))
+				{
+					if (IsJsonNewerThanBinary(_path))
+					{
+						a_plan.AddWarning(ToLabel(*_pProp) + " : " + _ext + " より JSON の方が新しいです(バイナリが古い)。保存し直してください");
+					}
+					continue;
+				}
+
+				std::error_code _ec;
+				if (std::filesystem::is_regular_file(_pProp->filePath + ".oj" + _ext.substr(3), _ec))
+				{
+					a_plan.AddWarning(ToLabel(*_pProp) + " : " + _ext + " が無いので入れません。保存し直してください");
+				}
+			}
+
 			WriteMetaFile(a_context, *_pProp, _extVec, a_plan);
 		}
 	}
@@ -224,18 +258,9 @@ namespace Editor::Build
 				a_plan.AddCopyFile(_path, a_context.executeDirectory / _path);
 
 				// 対になる JSON の方が新しければ、バイナリへ反映されていない
-				if (_isBinary)
+				if (_isBinary && IsJsonNewerThanBinary(_path))
 				{
-					std::filesystem::path _jsonPath = _path;
-					_jsonPath.replace_extension(".oj" + _ext.substr(3));
-
-					std::error_code _timeEc;
-					const auto _jsonTime = std::filesystem::last_write_time(_jsonPath, _timeEc);
-					const auto _binaryTime = _entry.last_write_time(_ec);
-					if (!_timeEc && !_ec && _jsonTime > _binaryTime + SAVE_TOLERANCE)
-					{
-						a_plan.AddWarning("JSON の方が新しいです(バイナリが古い)。保存し直してください : " + Core::File::ToUTF8(_path));
-					}
+					a_plan.AddWarning("JSON の方が新しいです(バイナリが古い)。保存し直してください : " + Core::File::ToUTF8(_path));
 				}
 			}
 		}

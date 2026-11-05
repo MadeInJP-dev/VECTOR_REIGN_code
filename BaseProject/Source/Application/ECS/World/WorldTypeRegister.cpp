@@ -71,6 +71,7 @@
 #include "Application/Components/Weapon/WeaponConfig/BurstFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/SemiAutoFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponOverHeatComponent.h"
+#include "Application/Components/Weapon/WeaponConfig/WeaponAccuracyComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponReloadComponent.h"
 #include "Application/Components/Weapon/Hand/WeaponStateComponent.h"
 #include "Application/Components/Weapon/Shoulder/MissileStateComponent.h"
@@ -88,6 +89,7 @@
 #include "Application/Components/Combat/AimPointComponent.h"
 #include "Application/Components/Enemy/PatrolComponent.h"
 #include "Application/Components/Enemy/CloseCombatComponent.h"
+#include "Application/Components/Enemy/DroneFlightComponent.h"
 #include "Application/Components/Weapon/Projectile/HomingComponent.h"
 #include "Application/Components/Weapon/Projectile/AlignToVelocityComponent.h"
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
@@ -201,8 +203,10 @@
 #include "Application/Systems/Enemy/EnemyMoveIntentSystem.h"
 #include "Application/Systems/Movement/LookAroundSystem.h"
 #include "Application/Systems/Enemy/EnemyMovementSystem.h"
+#include "Application/Systems/Enemy/DroneFlightSystem.h"
 #include "Application/Systems/Audio/BoostSoundSystem.h"
 #include "Application/Systems/Audio/ChargeDashSoundSystem.h"
+#include "Application/Systems/Audio/MissileSoundSystem.h"
 #include "Application/Systems/Audio/SoundFreeSystem.h"
 #include "Application/Systems/Physics/PhysicsBodyFreeSystem.h"
 #include "Application/Systems/Weapon/MuzzleStartSystem.h"
@@ -215,6 +219,8 @@
 #include "Application/Systems/Audio/AudioListenerSystem.h"
 #include "Application/Components/Audio/AudioListenerComponent.h"
 #include "Application/Components/Audio/ChargeDashSoundComponent.h"
+#include "Application/Components/Audio/MissileLockSoundComponent.h"
+#include "Application/Components/Audio/MissileLaunchSoundComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/HitFlashComponent.h"
 #include "Application/Systems/Combat/HealthFixupSystem.h"
@@ -362,6 +368,7 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::BurstFireComponent>("BurstFireComponent");
 		a_world.RegisterComponent<Component::SemiAutoFireComponent>("SemiAutoFireComponent");
 		a_world.RegisterComponent<Component::WeaponOverHeatComponent>("WeaponOverHeatComponent");
+		a_world.RegisterComponent<Component::WeaponAccuracyComponent>("WeaponAccuracyComponent");
 		a_world.RegisterComponent<Component::WeaponReloadComponent>("WeaponReloadComponent");
 		// 手に持つ武器(Hand) : 何を・どれくらいの速さと威力で撃つか
 		a_world.RegisterComponent<Component::WeaponStateComponent>("WeaponStateComponent");
@@ -384,6 +391,7 @@ namespace App::ECS
 		// 近距離型の敵の「足を止めて撃つ / 撃たずに動き直す」のリズム
 		a_world.RegisterComponent<Component::CloseCombatComponent>("CloseCombatComponent");
 		a_world.RegisterComponent<Component::PatrolComponent>("PatrolComponent");
+		a_world.RegisterComponent<Component::DroneFlightComponent>("DroneFlightComponent");
 		a_world.RegisterComponent<Component::TargetEntityComponent>("TargetEntityComponent");
 		// プレイヤーのレティクル内の敵とロック対象。HUDと旋回が読む
 		a_world.RegisterComponent<Component::LockOnTargetComponent>("LockOnTargetComponent");
@@ -395,6 +403,8 @@ namespace App::ECS
 		// 始動/継続/終了の音をまとめた AudioBehavior アセットを鳴らす
 		a_world.RegisterComponent<Component::AudioListenerComponent>("AudioListenerComponent");
 		a_world.RegisterComponent<Component::ChargeDashSoundComponent>("ChargeDashSoundComponent");
+		a_world.RegisterComponent<Component::MissileLockSoundComponent>("MissileLockSoundComponent");
+		a_world.RegisterComponent<Component::MissileLaunchSoundComponent>("MissileLaunchSoundComponent");
 		a_world.RegisterComponent<Component::HealthComponent>("HealthComponent");
 		// 被弾で一瞬光らせる設定。体力の必須。光らせるのは HitFlashSystem
 		a_world.RegisterComponent<Component::HitFlashComponent>("HitFlashComponent");
@@ -503,6 +513,8 @@ namespace App::ECS
 		a_world.RegisterSystem<System::BoostSoundSystem>();
 		// チャージダッシュの溜めの音(溜めを進める ChargeDashSystem より後ろの PostUpdate で回る)
 		a_world.RegisterSystem<System::ChargeDashSoundSystem>();
+		// ミサイルのロック音と発射音(ロックと発射の数の増え方だけを見る)
+		a_world.RegisterSystem<System::MissileSoundSystem>();
 		a_world.RegisterSystem<System::SearchPlayerSystem>();
 		// 索敵結果(isFind)を敵の発射入力へ。銃が子なら AttachmentDispatchSystem が配信する
 		a_world.RegisterSystem<System::EnemyShootIntentSystem>();
@@ -549,6 +561,7 @@ namespace App::ECS
 		a_world.RegisterSystem<System::PositionIntegrationSystem>();
 		a_world.RegisterSystem<System::MovementIntegrationSystem>();
 		a_world.RegisterSystem<System::CharacterMovementSystem>();
+		a_world.RegisterSystem<System::DroneFlightSystem>();
 		a_world.RegisterSystem<System::EnemyMovementSystem>();
 		a_world.RegisterSystem<System::TPSSystem>();
 		// スピードで動く画角(TPSSystem が fovBoost を書く)を射影行列へ反映する。

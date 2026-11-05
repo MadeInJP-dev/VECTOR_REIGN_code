@@ -2106,6 +2106,9 @@
     <ClCompile Include="Source\Application\Systems\Audio\BoostSoundSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Audio\MissileSoundSystem.cpp">
+      <Filter>Source\Application\Systems\Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClCompile>
@@ -2174,6 +2177,9 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Movement\ChargeDashSystem.cpp">
       <Filter>Source\Application\Systems\Movement</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Enemy\DroneFlightSystem.cpp">
+      <Filter>Source\Application\Systems\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Enemy\EnemyMovementSystem.cpp">
       <Filter>Source\Application\Systems\Enemy</Filter>
@@ -3542,6 +3548,12 @@
     <ClInclude Include="Source\Application\Components\Audio\AudioListenerComponent.h">
       <Filter>Source\Application\Components\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Application\Components\Audio\MissileLockSoundComponent.h">
+      <Filter>Source\Application\Components\Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Audio\MissileLaunchSoundComponent.h">
+      <Filter>Source\Application\Components\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Application\Components\Audio\ChargeDashSoundComponent.h">
       <Filter>Source\Application\Components\Audio</Filter>
     </ClInclude>
@@ -4064,6 +4076,9 @@
     <ClInclude Include="Source\Application\Systems\Audio\BoostSoundSystem.h">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Audio\MissileSoundSystem.h">
+      <Filter>Source\Application\Systems\Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.h">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClInclude>
@@ -4132,6 +4147,12 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Movement\ChargeDashSystem.h">
       <Filter>Source\Application\Systems\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Enemy\DroneFlightSystem.h">
+      <Filter>Source\Application\Systems\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Enemy\DroneFlightComponent.h">
+      <Filter>Source\Application\Components\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Enemy\EnemyMovementSystem.h">
       <Filter>Source\Application\Systems\Enemy</Filter>
@@ -5463,6 +5484,9 @@
       <Filter>Source\Application\Components\Weapon\WeaponConfig</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\SemiAutoFireComponent.h">
+      <Filter>Source\Application\Components\Weapon\WeaponConfig</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponAccuracyComponent.h">
       <Filter>Source\Application\Components\Weapon\WeaponConfig</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponOverHeatComponent.h">

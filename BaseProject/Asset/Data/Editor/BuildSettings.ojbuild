@@ -20,6 +20,7 @@
         "isD3DDebugLayer": false,
         "isDebugKeys": false,
         "isEditorEnabled": false,
+        "isHitchLog": false,
         "isLoadJsonData": false,
         "isRecordUsedAssets": false,
         "isWatchAssetFolder": false
@@ -51,6 +52,9 @@
         "BaseProject.vcxproj",
         "BaseProject.vcxproj.filters",
         ".editorconfig",
+        "Resource/resource.h",
+        "Resource/SystemResource.rc",
+        "Resource/Vector_Regine.ico",
         ""
     ],
     "shaderDirectory": "Asset/Shader",

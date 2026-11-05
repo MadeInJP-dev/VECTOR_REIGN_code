@@ -196,6 +196,17 @@ namespace Editor::Build
 	{
 		if (std::find(NON_REFERENCE_TYPES.begin(), NON_REFERENCE_TYPES.end(), a_prop.type) != NON_REFERENCE_TYPES.end()) return;
 
+		// 横に置く別のファイルも読む(シーンの先読み一覧はここにある)
+		if (const auto* _pConverter = AssetConverterRegistry::Find(a_prop.type))
+		{
+			for (const auto& _ext : _pConverter->GetCompanionExtensions())
+			{
+				std::error_code _ec;
+				const std::filesystem::path _jsonPath = a_prop.filePath + ".oj" + _ext.substr(3);
+				ScanFile(std::filesystem::is_regular_file(_jsonPath, _ec) ? _jsonPath : std::filesystem::path(a_prop.filePath + _ext));
+			}
+		}
+
 		//------------------------------------------------------------------
 		// 読むファイルの候補
 		//

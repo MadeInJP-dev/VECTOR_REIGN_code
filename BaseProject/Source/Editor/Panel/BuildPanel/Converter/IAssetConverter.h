@@ -51,6 +51,10 @@ namespace Editor::Build
 		// 変換後に残るファイルの拡張子(".obmesh" など)。変換が要らない種別は空
 		virtual std::string GetOutputExtension() const = 0;
 
+		// 本体と同じ名前で横に置く別のファイル(バイナリ側の拡張子)。対になる JSON は ".oj" + 残り。
+		// アセットデータベースの拡張子一覧に載らないので、書き出しのときはここで引く
+		virtual std::vector<std::string> GetCompanionExtensions() const { return {}; }
+
 		// 変換する。失敗したら false にして a_outError に理由を入れる
 		virtual bool Convert(AssetConvertContext& a_context, std::string& a_outError) const = 0;
 

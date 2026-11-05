@@ -7,6 +7,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Combat/AimPointComponent.h"
+#include "Application/Components/Combat/HealthComponent.h"
 
 namespace App::System
 {
@@ -71,11 +72,12 @@ namespace App::System
 
 					//------------------------------------------------------
 					// ターゲットの解決
-					//   消滅していれば無効値へ戻して以降は直進させる
+					//   消滅または撃破済みなら無効値へ戻して以降は直進させる
 					//------------------------------------------------------
 					if (_homing.targetEntity == Engine::ECS::Limits::INVALID_ENTITY) continue;
 
-					if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_homing.targetEntity))
+					if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_homing.targetEntity) ||
+						Component::IsDeadEntity(*a_ctx.pWorld, _homing.targetEntity))
 					{
 						_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
 						continue;
@@ -176,7 +178,7 @@ namespace App::System
 		// 書いていないと、群れの写し(BoidSnapshotSystem)が目標速度を読むことと型の上でつながり、
 		// 写し → 操舵 → 狙点 → 誘導 → 写し と依存が一周する(対象のエンティティは重ならない)
 		.After("PlatoonAimPointSystem")
-		// 絞り込みに使わない読み : 追う相手の位置と狙う点を RefData で読む
-		.Reads<Component::WorldMatrixComponent, Component::AimPointComponent>();
+		// 絞り込みに使わない読み : 追う相手の位置・狙う点・死亡判定を RefData で読む
+		.Reads<Component::WorldMatrixComponent, Component::AimPointComponent, Component::HealthComponent>();
 	}
 }

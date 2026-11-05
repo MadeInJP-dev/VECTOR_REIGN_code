@@ -6,6 +6,7 @@
 #include "Application/Components/Enemy/PatrolComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
+#include "Application/Components/Enemy/DroneFlightComponent.h"
 
 namespace App::System
 {
@@ -22,6 +23,7 @@ namespace App::System
 	// ・戦闘モード中(isFind == true)は何もしない。そちらは FaceTargetSystem が
 	//   プレイヤーの方向へ旋回させる。条件が排他なので同じ quat を奪い合わない。
 	// ・死亡中も何もしない。
+	// ・ドローン(DroneFlightComponent)は DroneFlightSystem が向きを書くので除外する。
 	// ・旋回は Y 軸まわり(Yaw)のみ。左手系 +Z 前方なので Yaw = atan2(x, z)。
 	// ・首振りは sin 波そのものが滑らかな軌道なので目標角を直接入れる。
 	//   基準が「止まった瞬間の向き」なので切り替わった瞬間も飛ばない。
@@ -144,7 +146,8 @@ namespace App::System
 					_trs.quat = _targetQuat;
 					_trs.isDirty = true;	// 停止中でも行列を再構築させる
 				}
-			}
+			},
+			Engine::ECS::Exclude<Component::DroneFlightComponent>{}
 		)
 		// 順序 : 姿勢(LocalTransform)の書き手を FaceTarget → LookAround → Ballistic → Rotation → LockOnRotation の順に並べる
 		.After("FaceTargetSystem")

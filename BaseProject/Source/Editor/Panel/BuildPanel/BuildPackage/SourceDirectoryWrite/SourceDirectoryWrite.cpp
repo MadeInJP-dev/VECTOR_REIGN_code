@@ -37,11 +37,21 @@ namespace Editor::Build
 		const std::filesystem::path _dstSource = a_context.sourceDirectory / a_context.srcSourceDirectory.filename();
 		if (!a_plan.AddCopyDirectory(a_context.srcSourceDirectory, _dstSource)) return false;
 
-		// ソリューションとプロジェクト設定 : 作業ディレクトリ(プロジェクトのフォルダ)の直下にあるもの
+		// ソリューションとプロジェクト設定・アイコンなど : 作業ディレクトリ(プロジェクトのフォルダ)からの
+		// 相対位置のまま置く(vcxproj が Resource\〜 のように持っている)
 		for (const auto& _file : a_context.pSettings->projectFileVec)
 		{
 			const std::filesystem::path _path = Core::File::FromUTF8(_file);
-			if (!a_plan.AddCopyFile(_path, a_context.sourceDirectory / _path.filename()))
+
+			// ソースフォルダの外へ出るものは受けない
+			const std::filesystem::path _normal = _path.lexically_normal();
+			if (_path.is_absolute() || (!_normal.empty() && *_normal.begin() == ".."))
+			{
+				a_plan.AddWarning("プロジェクトのファイルは作業ディレクトリの中の相対パスで書いてください : " + _file);
+				continue;
+			}
+
+			if (!a_plan.AddCopyFile(_path, a_context.sourceDirectory / _path))
 			{
 				a_plan.AddWarning("プロジェクトのファイルが見つかりません : " + _file);
 			}

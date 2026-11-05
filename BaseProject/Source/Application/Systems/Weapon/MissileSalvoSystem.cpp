@@ -8,6 +8,7 @@
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
 #include "Application/Components/Combat/AimPointComponent.h"
+#include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
 #include "Application/Components/Combat/ActionIntentComponent.h"
 #include "Application/Components/Combat/AimResultComponent.h"
@@ -174,7 +175,7 @@ namespace App::System
 							const int   _lockMax       = _pPodFire->GetActiveBurstNum();
 
 							//----------------------------------------------------------
-							// 消滅した敵をロックから外す(前へ詰める)
+							// 消滅した敵と撃破済みの敵をロックから外す(前へ詰める)
 							//----------------------------------------------------------
 							{
 								int _write = 0;
@@ -183,6 +184,7 @@ namespace App::System
 									const Engine::ECS::Entity _e = _side.locks[_r];
 									if (_e == Engine::ECS::Limits::INVALID_ENTITY) continue;
 									if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_e)) continue;
+									if (Component::IsDeadEntity(*a_ctx.pWorld, _e)) continue;
 
 									_side.locks[_write]         = _e;
 									_side.lockScreenPos[_write] = _side.lockScreenPos[_r];
@@ -204,6 +206,9 @@ namespace App::System
 							_candidateVec.clear();
 							auto _tryLock = [&](Engine::ECS::Entity a_entity, const Math::Vector3& a_lockPos)
 							{
+								// 撃破済み(死亡モーションで落ちている途中)はロックしない
+								if (Component::IsDeadEntity(*a_ctx.pWorld, a_entity)) return;
+
 								Math::Vector3 _worldPos = a_lockPos;
 								_worldPos.y += _missile.targetOffsetY;
 
@@ -380,8 +385,8 @@ namespace App::System
 			},
 			Engine::ECS::Exclude<Component::ControllerDrivenTag>{}
 		)
-		// 絞り込みに使わない読み書き : カメラ・敵と小隊長の一覧と位置・狙点を読み、肩の武器へ要求を書く
-		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag, Component::PlatoonLeaderComponent, Component::AimPointComponent, Component::AimResultComponent>()
+		// 絞り込みに使わない読み書き : カメラ・敵と小隊長の一覧と位置・狙点・死亡判定を読み、肩の武器へ要求を書く
+		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag, Component::PlatoonLeaderComponent, Component::AimPointComponent, Component::AimResultComponent, Component::HealthComponent>()
 		.Writes<Component::MissileFireComponent>()
 		.ReadsResource<InstanceResource::SingletonEntityResource>()
 		// 地形に隠れているかを見るレイ

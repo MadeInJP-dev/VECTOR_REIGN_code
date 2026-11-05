@@ -8,6 +8,7 @@
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
 #include "Application/Components/Combat/LockOnTargetComponent.h"
+#include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 
 #include "Application/InstanceResource/SingletonEntityResource.h"
@@ -136,6 +137,9 @@ namespace App::System
 						{
 							for (uint32_t _e = 0; _e < a_enemyCount; ++_e)
 							{
+								// 撃破済み(死亡モーションで落ちている途中)は枠もロックも出さない
+								if (Component::IsDeadEntity(*a_ctx.pWorld, a_pEnemyChunk->entityData[_e])) continue;
+
 								// ワールド行列の平行移動成分がその敵の位置
 								const Math::Matrix& _em = a_enemyWorldMatArray[_e].worldMat;
 								Math::Vector3 _worldPos = { _em._41, _em._42, _em._43 };
@@ -240,8 +244,8 @@ namespace App::System
 				}
 			}
 		)
-		// 絞り込みに使わない読み : カメラの射影と位置、敵の一覧(別の ForEach)
-		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag>()
+		// 絞り込みに使わない読み : カメラの射影と位置、敵の一覧(別の ForEach)と死亡判定
+		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag, Component::HealthComponent>()
 		.ReadsResource<InstanceResource::SingletonEntityResource>();
 	}
 }
