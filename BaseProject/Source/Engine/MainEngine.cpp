@@ -146,7 +146,7 @@ namespace Engine
 		m_upJobSystem = std::make_unique<Thread::JobSystem>();
 		{
 			// スレッド数の少ない CPU でも最低1本は動かす(符号なしのまま引くと桁あふれする)
-			const int _hardwareThreads = 4; // TEMP_THREAD_TEST
+			const int _hardwareThreads = static_cast<int>(std::thread::hardware_concurrency());
 			m_upJobSystem->Init(static_cast<uint32_t>((std::max)(1, _hardwareThreads - 5)));
 		}
 
@@ -390,16 +390,6 @@ namespace Engine
 
 	void MainEngine::EndFrame()
 	{
-		// TEMP_THREAD_TEST
-		{
-			static int s_tempFrame = 0;
-			if (++s_tempFrame == 1200)
-			{
-				std::ofstream _tempOut("TempThreadTest.txt");
-				_tempOut << "frames=" << s_tempFrame << " workers=" << m_upJobSystem->GetWorkerCount() << "\n";
-				ReserveQuit();
-			}
-		}
 		// フレーム終了 : ここまでが処理の時間(この後は FPS 制限の待ち)
 		m_upHitchMonitor->MarkWorkEnd();
 		m_upTimeManager->EndFrame(GetFPSRate());
