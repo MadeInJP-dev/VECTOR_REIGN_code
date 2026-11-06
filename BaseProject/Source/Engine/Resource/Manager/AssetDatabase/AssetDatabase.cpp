@@ -129,6 +129,7 @@ namespace Engine::Resource
 	{
 		// 初期化
 		m_assetsFilePath = a_assetFilePath;
+		m_mainThreadId = std::this_thread::get_id();
 
 		m_dirHandle = INVALID_HANDLE_VALUE;
 
@@ -178,7 +179,7 @@ namespace Engine::Resource
 	}
 	Core::GUID AssetDatabase::AddMetaData(const std::string& a_baseFilePath, EAssetType a_type)
 	{
-		std::unique_lock _gard(m_mutex);
+		CheckMainThread("AddMetaData");
 
 		// 拡張子なしの論理パス
 		const std::filesystem::path _basePath(a_baseFilePath);
@@ -229,20 +230,21 @@ namespace Engine::Resource
 		UpsertPropertyInternal(_prop);
 
 		// -----------------------------------------------------
-		// ツリー階層構造の再構築
+		// ツリー階層構造の再構築と、読み取り用の写しの差し替え
+		// (書き出す中身へすぐ GUID を書くので、ほかのスレッドからもすぐ引けるようにする)
 		// -----------------------------------------------------
 		RefreshAssetTree();
+		PublishSnapshot();
 
 		return _prop.guid;
 	}
 	bool AssetDatabase::IsValid(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
-		return m_assetMap.contains(a_guid);
+		return LoadSnapshot()->assetMap.contains(a_guid);
 	}
 	void AssetDatabase::CreateMetaFileForAllAssets()
 	{
-		std::unique_lock _gard(m_mutex);
+		CheckMainThread("CreateMetaFileForAllAssets");
 		CreateMetaFileForAllAssetsInternal();
 	}
 	void AssetDatabase::CreateMetaFileForAllAssetsInternal()
@@ -360,11 +362,27 @@ namespace Engine::Resource
 
 	void AssetDatabase::Update()
 	{
-		std::unique_lock _gard(m_mutex);
+		CheckMainThread("Update");
 
-		// 変更が検知されていればランタイムデータを書き換える : メインスレッド
-		if (!m_isDirtyDir) return;
-		m_isDirtyDir = false;
+		//----------------------------------------------------------------------
+		// 監視スレッドが積んだ通知を受け取る
+		//
+		// 受け取ったら監視スレッドとはもう何も分け合わない。
+		// 読み解き(どのアセットのどの拡張子か)から反映までを、ここで続けて行う
+		//----------------------------------------------------------------------
+		std::vector<AssetWatchEvent> _eventVec = {};
+		{
+			std::lock_guard _lock(m_eventMutex);
+			_eventVec.swap(m_eventQueue);
+		}
+
+		// 届いたものも、消すのを待っているものも無ければ何もしない
+		if (_eventVec.empty() && !m_hasPendingWork) return;
+
+		for (const AssetWatchEvent& _event : _eventVec)
+		{
+			HandleWatchEvent(_event);
+		}
 
 		//----------------------------------------------------------------------
 		// 全体の読み直し
@@ -376,6 +394,7 @@ namespace Engine::Resource
 		if (m_isRescanRequested)
 		{
 			m_isRescanRequested = false;
+			m_hasPendingWork = false;
 			m_typeAssetGroupTemp.clear();
 			m_changedAssetPropMap.clear();
 			m_movedAssetVec.clear();
@@ -391,10 +410,11 @@ namespace Engine::Resource
 			{
 				ENGINE_WARNING("[AssetDatabase] 読み直しに失敗しました。次のフレームでやり直します : %s", _e.what());
 				m_isRescanRequested = true;
-				m_isDirtyDir = true;
+				m_hasPendingWork = true;
 				return;
 			}
 
+			PublishSnapshot();
 			ENGINE_LOG("[AssetDatabase] アセットフォルダを読み直しました(%zu 件)", m_assetMap.size());
 			return;
 		}
@@ -406,14 +426,72 @@ namespace Engine::Resource
 		ApplyAddedGroups();
 
 		// -----------------------------------------------------
-		// ツリー階層構造の再構築
+		// ツリー階層構造の再構築と、読み取り用の写しの差し替え
 		// -----------------------------------------------------
 		RefreshAssetTree();
+		PublishSnapshot();
 
 		m_typeAssetGroupTemp.clear();
 
 		// 消すのを待っているものがあれば、次のフレームもここを通す
-		if (_isWaiting) m_isDirtyDir = true;
+		m_hasPendingWork = _isWaiting;
+	}
+
+	void AssetDatabase::HandleWatchEvent(const AssetWatchEvent& a_event)
+	{
+		switch (a_event.action)
+		{
+		case AssetWatchEvent::EAction::Added:
+		{
+			//------------------------------------------------------------------
+			// フォルダを持ち込んだときは中身の通知が来ないことがある。
+			// 扱えるファイルが入っているときだけ全体を読み直す
+			// (空のフォルダを作っただけなら、後から中身の通知が届く)
+			//------------------------------------------------------------------
+			std::error_code _ec;
+			if (std::filesystem::is_directory(a_event.path, _ec))
+			{
+				bool _hasAsset = false;
+				for (auto _it = std::filesystem::recursive_directory_iterator(a_event.path, _ec);
+					!_ec && _it != std::filesystem::recursive_directory_iterator(); _it.increment(_ec))
+				{
+					if (_it->is_regular_file(_ec) && IsSupported(_it->path()))
+					{
+						_hasAsset = true;
+						break;
+					}
+				}
+				if (_hasAsset) RequestRescan("アセットの入ったフォルダが追加されました");
+				break;
+			}
+
+			AddFileProperty(a_event.path);
+			break;
+		}
+		case AssetWatchEvent::EAction::Removed:
+		{
+			// フォルダを消したときは中身の通知が来ない。
+			// もう無いので種類は引けないため、アセットを含むフォルダだったかで見分ける
+			if (GetAssetType(a_event.path) == EAssetType::Unknown && IsKnownDirectory(a_event.path))
+			{
+				RequestRescan("フォルダが削除されました");
+				break;
+			}
+
+			RemoveFileProperty(a_event.path);
+			break;
+		}
+		case AssetWatchEvent::EAction::Renamed:
+		{
+			RenameFileProperty(a_event.oldPath, a_event.path);
+			break;
+		}
+		case AssetWatchEvent::EAction::Rescan:
+		{
+			RequestRescan("変更の通知があふれました");
+			break;
+		}
+		}
 	}
 
 	void AssetDatabase::ApplyMovedAssets()
@@ -604,8 +682,9 @@ namespace Engine::Resource
 
 	void AssetDatabase::CreateRuntimeData()
 	{
-		std::unique_lock _gard(m_mutex);
+		CheckMainThread("CreateRuntimeData");
 		CreateRuntimeDataInternal();
+		PublishSnapshot();
 	}
 	void AssetDatabase::CreateRuntimeDataInternal(bool a_isListSkipped)
 	{
@@ -692,110 +771,118 @@ namespace Engine::Resource
 
 	std::string AssetDatabase::GetFilePathFromGUID(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
-		return GetFilePathFromGUIDInternal(a_guid);
+		const auto _snapshot = LoadSnapshot();
+		auto _it = _snapshot->assetMap.find(a_guid);
+		return _it != _snapshot->assetMap.end() ? MakeFilePath(_it->second) : "";
 	}
 
-	std::string AssetDatabase::GetFilePathFromGUIDInternal(const Core::GUID& a_guid) const
+	std::string AssetDatabase::MakeFilePath(const AssetProperty& a_prop)
 	{
-		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
-		if (!_pProp) return "";
-
-		const AssetProperty& _prop = *_pProp;
-
 		// 最適な拡張子を探して結合する (.ob > .oj > 元データの順)
-		const AssetTypeInfo& _typeInfo = GetAssetTypeInfo(_prop.type);
+		const AssetTypeInfo& _typeInfo = GetAssetTypeInfo(a_prop.type);
 
 		// 1. 優先する独自形式 (.ob系, .oj系) があれば、表の並びの順に返す
 		for (std::string_view _priorExt : _typeInfo.priorExtensions)
 		{
-			for (const auto& _ext : _prop.extensionsVec)
+			for (const auto& _ext : a_prop.extensionsVec)
 			{
-				if (std::string_view(_ext).starts_with(_priorExt)) return _prop.filePath + _ext;
+				if (std::string_view(_ext).starts_with(_priorExt)) return a_prop.filePath + _ext;
 			}
 		}
 
 		// 2. なければそのほかの拡張子 (.gltf等) を、持っている順に返す
-		for (const auto& _ext : _prop.extensionsVec)
+		for (const auto& _ext : a_prop.extensionsVec)
 		{
 			for (std::string_view _otherExt : _typeInfo.extensions)
 			{
-				if (_ext == _otherExt) return _prop.filePath + _ext;
+				if (_ext == _otherExt) return a_prop.filePath + _ext;
 			}
 		}
 
 		// 万が一解決できなかった場合は、持っている最初の拡張子をとりあえず付ける
-		if (!_prop.extensionsVec.empty())
+		if (!a_prop.extensionsVec.empty())
 		{
-			return _prop.filePath + _prop.extensionsVec[0];
+			return a_prop.filePath + a_prop.extensionsVec[0];
 		}
 
-		return _prop.filePath; // 最終手段
+		return a_prop.filePath; // 最終手段
 	}
 
 	std::string AssetDatabase::GetBaseFilePathFromGUID(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
-		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
-		return _pProp ? _pProp->filePath : "";
+		const auto _snapshot = LoadSnapshot();
+		auto _it = _snapshot->assetMap.find(a_guid);
+		return _it != _snapshot->assetMap.end() ? _it->second.filePath : "";
 	}
 
 	std::string AssetDatabase::GetFileNameFromGUID(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
-		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
-		return _pProp ? _pProp->fileName : "";
+		const auto _snapshot = LoadSnapshot();
+		auto _it = _snapshot->assetMap.find(a_guid);
+		return _it != _snapshot->assetMap.end() ? _it->second.fileName : "";
 	}
 
 	EAssetType AssetDatabase::GetTypeFromGUID(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
-		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
-		return _pProp ? _pProp->type : EAssetType::Unknown;
+		const auto _snapshot = LoadSnapshot();
+		auto _it = _snapshot->assetMap.find(a_guid);
+		return _it != _snapshot->assetMap.end() ? _it->second.type : EAssetType::Unknown;
 	}
 
 	Core::GUID AssetDatabase::GetGUIDFromFilePath(const std::string& a_path) const
 	{
-		std::shared_lock _gard(m_mutex);
-		return GetGUIDFromFilePathInternal(a_path);
+		return FindGUIDByPath(*LoadSnapshot(), a_path);
 	}
 
-	Core::GUID AssetDatabase::GetGUIDFromFilePathInternal(const std::string& a_path) const
+	Core::GUID AssetDatabase::FindGUIDByPath(const AssetSnapshot& a_snapshot, const std::string& a_path)
 	{
 		// 入力されたパスから拡張子を取り除き、ベースパスとして正規化する
-		const std::string _normBasePath = MakeBasePath(a_path);
+		const std::filesystem::path _path(a_path);
+		auto _it = a_snapshot.pathIndex.find(ToLowerPath(MakeBasePath(_path)));
+		if (_it == a_snapshot.pathIndex.end() || _it->second.empty()) return Core::DEFAULT_GUID;
 
-		for (auto& [_guid, _assetProp] : m_assetMap)
+		//----------------------------------------------------------------------
+		// 同じ名前に別種のアセットがある(Sand.gltf と sand.png)ときは拡張子の種別で選ぶ。
+		// マテリアルがテクスチャを "…/sand.png" で引いたときに、モデルを掴まないため
+		//----------------------------------------------------------------------
+		const EAssetType _extType = GetAssetType(_path);
+		if (_extType != EAssetType::Unknown)
 		{
-			// 登録されているベースパスと比較
-			if (_assetProp.filePath == _normBasePath)
+			for (const Core::GUID& _guid : _it->second)
 			{
-				return _guid;
+				auto _propIt = a_snapshot.assetMap.find(_guid);
+				if (_propIt != a_snapshot.assetMap.end() && _propIt->second.type == _extType) return _guid;
 			}
 		}
 
-		return Core::DEFAULT_GUID;
+		return _it->second.front();
 	}
 
 	std::optional<AssetProperty> AssetDatabase::GetAssetPropertyCopy(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
-		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
-		if (!_pProp) return std::nullopt;
-		return *_pProp;
+		const auto _snapshot = LoadSnapshot();
+		auto _it = _snapshot->assetMap.find(a_guid);
+		if (_it == _snapshot->assetMap.end()) return std::nullopt;
+		return _it->second;
 	}
 
 	std::optional<AssetProperty> AssetDatabase::GetAssetPropertyCopy(const std::string& a_filePath) const
 	{
-		std::shared_lock _gard(m_mutex);
-		const AssetProperty* _pProp = FindPropertyInternal(GetGUIDFromFilePathInternal(a_filePath));
-		if (!_pProp) return std::nullopt;
-		return *_pProp;
+		const auto _snapshot = LoadSnapshot();
+		auto _it = _snapshot->assetMap.find(FindGUIDByPath(*_snapshot, a_filePath));
+		if (_it == _snapshot->assetMap.end()) return std::nullopt;
+		return _it->second;
+	}
+
+	const AssetNode& AssetDatabase::GetAssetRootNode() const
+	{
+		CheckMainThread("GetAssetRootNode");
+		return m_assetRootNode;
 	}
 
 	std::span<const AssetProperty> AssetDatabase::GetTypeMetaVec(EAssetType a_type) const
 	{
-		std::shared_lock _gard(m_mutex);
+		CheckMainThread("GetTypeMetaVec");
 		const size_t _index = TypeIndex(a_type);
 		if (_index >= m_typeMetaMap.size()) return std::span<const AssetProperty>();
 		return m_typeMetaMap[_index];
@@ -803,7 +890,7 @@ namespace Engine::Resource
 
 	const AssetProperty* AssetDatabase::GetAssetProperty(const Core::GUID& a_guid) const
 	{
-		std::shared_lock _gard(m_mutex);
+		CheckMainThread("GetAssetProperty");
 		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
 		if (_pProp) return _pProp;
 
@@ -817,13 +904,15 @@ namespace Engine::Resource
 
 	const AssetProperty* AssetDatabase::GetAssetProperty(const std::string& a_filePath) const
 	{
-		std::shared_lock _gard(m_mutex);
-		return FindPropertyInternal(GetGUIDFromFilePathInternal(a_filePath));
+		CheckMainThread("GetAssetProperty");
+
+		// 写しは本体と同じ中身(本体を変えたら必ず差し替えている)なので、GUID は写しで引く
+		return FindPropertyInternal(FindGUIDByPath(*LoadSnapshot(), a_filePath));
 	}
 
 	AssetProperty* AssetDatabase::FindAssetProperty(const Core::GUID& a_guid)
 	{
-		std::shared_lock _gard(m_mutex);
+		CheckMainThread("FindAssetProperty");
 		auto _it = m_assetMap.find(a_guid);
 		if (_it == m_assetMap.end()) return nullptr;
 
@@ -836,6 +925,43 @@ namespace Engine::Resource
 		if (_it == m_assetMap.end()) return nullptr;
 
 		return &_it->second;
+	}
+
+	void AssetDatabase::PublishSnapshot()
+	{
+		//----------------------------------------------------------------------
+		// 本体を写して新しい写しを作り、まとめて差し替える。
+		// 読んでいる途中のスレッドは前の写しを持ったままなので、足元が崩れない
+		// (前の写しは、最後に持っていた人が手放したところで消える)
+		//----------------------------------------------------------------------
+		auto _snapshot = std::make_shared<AssetSnapshot>();
+		_snapshot->assetMap = m_assetMap;
+		_snapshot->pathIndex.reserve(m_assetMap.size());
+		for (const auto& [_guid, _prop] : m_assetMap)
+		{
+			_snapshot->pathIndex[ToLowerPath(_prop.filePath)].push_back(_guid);
+		}
+
+		m_snapshot.store(std::move(_snapshot), std::memory_order_release);
+	}
+
+	std::shared_ptr<const AssetSnapshot> AssetDatabase::LoadSnapshot() const
+	{
+		auto _snapshot = m_snapshot.load(std::memory_order_acquire);
+		if (_snapshot) return _snapshot;
+
+		// まだ作られていない(起動の途中) : 空の写しを返す
+		static const auto s_emptySnapshot = std::make_shared<const AssetSnapshot>();
+		return s_emptySnapshot;
+	}
+
+	void AssetDatabase::CheckMainThread(const char* a_funcName) const
+	{
+		if (std::this_thread::get_id() == m_mainThreadId) return;
+		if (m_isThreadWarned.exchange(true)) return;
+
+		ENGINE_WARNING("[AssetDatabase] メインスレッド専用の関数がほかのスレッドから呼ばれました : %s"
+			"(ワーカーからは値で返す関数を使うこと)", a_funcName);
 	}
 
 	void AssetDatabase::UpsertPropertyInternal(const AssetProperty& a_prop)
@@ -880,9 +1006,13 @@ namespace Engine::Resource
 
 	void AssetDatabase::FileWatch()
 	{
+		//----------------------------------------------------------------------
+		// 届いた通知をそのままキューへ積むだけ。
+		// どのアセットのものかを調べるのは Update(メインスレッド)の仕事で、
+		// ここからデータベースの本体や保留には触らない
+		//----------------------------------------------------------------------
 		while (m_isWatching)
 		{
-
 			// ディレクトリ以下の更新を調べる
 			DWORD _bytesReturned = 0;
 
@@ -907,114 +1037,80 @@ namespace Engine::Resource
 
 			if (!m_isWatching) break;
 
+			//------------------------------------------------------------------
+			// 通知があふれた
+			//
+			// 一度に届く変更がバッファに入りきらないと、0 バイトで返ってくる。
+			// このときバッファの中身は前回のままなので、読まずに全体を読み直してもらう
+			//------------------------------------------------------------------
+			if (_bytesReturned == 0)
 			{
-				std::unique_lock _gard(m_mutex);
+				AssetWatchEvent _event = {};
+				_event.action = AssetWatchEvent::EAction::Rescan;
+				PushWatchEvent(std::move(_event));
+				continue;
+			}
 
-				//------------------------------------------------------------------
-				// 通知があふれた
-				//
-				// 一度に届く変更がバッファに入りきらないと、0 バイトで返ってくる。
-				// このときバッファの中身は前回のままなので、読まずに全体を読み直す
-				//------------------------------------------------------------------
-				if (_bytesReturned == 0)
+			// 変更内容を取得
+			auto* _info = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(m_buffer.data());
+
+			while (true)
+			{
+				// ファイルパス : UTF-16 -> std::wstring
+				std::filesystem::path _fileName(_info->FileName, _info->FileName + _info->FileNameLength / sizeof(wchar_t));
+				std::filesystem::path _filePath = m_assetsFilePath / _fileName;			// Assetを含めたパスになる
+
+				AssetWatchEvent _event = {};
+				bool _isPush = true;
+
+				// 変更内容
+				switch (_info->Action)
 				{
-					RequestRescan("変更の通知があふれました");
-					continue;
+				case FILE_ACTION_ADDED:
+					_event.action = AssetWatchEvent::EAction::Added;
+					_event.path = _filePath;
+					break;
+
+				case FILE_ACTION_REMOVED:
+					_event.action = AssetWatchEvent::EAction::Removed;
+					_event.path = _filePath;
+					break;
+
+				case FILE_ACTION_RENAMED_OLD_NAME:
+					// 名前変更前 : 次に届く新しい名前と対にする
+					m_renameOldPath = _filePath;
+					_isPush = false;
+					break;
+
+				case FILE_ACTION_RENAMED_NEW_NAME:
+					// 名前変更後。対になる前の名前が無い(監視の外から入ってきた)なら追加と同じ
+					_event.action = m_renameOldPath.empty() ? AssetWatchEvent::EAction::Added : AssetWatchEvent::EAction::Renamed;
+					_event.path = _filePath;
+					_event.oldPath = m_renameOldPath;
+					m_renameOldPath.clear();
+					break;
+
+				default:
+					// 変更 : GUIDとファイルの位置だけを見ているので、内容が変わっても処理しない
+					_isPush = false;
+					break;
 				}
 
-				// 変更内容を取得
-				auto* _info = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(m_buffer.data());
+				if (_isPush) PushWatchEvent(std::move(_event));
 
-				while (true)
-				{
-					// ファイルパス : UTF-16 -> std::wstring
-					std::filesystem::path _fileName(_info->FileName, _info->FileName + _info->FileNameLength / sizeof(wchar_t));
-					std::filesystem::path _filePath = m_assetsFilePath / _fileName;			// Assetを含めたパスになる
+				// 次がなければ抜ける
+				if (_info->NextEntryOffset == 0) break;
 
-					// 変更内容
-					switch (_info->Action)
-					{
-					case FILE_ACTION_ADDED:
-					{
-						//----------------------------------------------------------
-						// フォルダを持ち込んだときは中身の通知が来ないことがある。
-						// 扱えるファイルが入っているときだけ全体を読み直す
-						// (空のフォルダを作っただけなら、後から中身の通知が届く)
-						//----------------------------------------------------------
-						std::error_code _ec;
-						if (std::filesystem::is_directory(_filePath, _ec))
-						{
-							bool _hasAsset = false;
-							for (auto _it = std::filesystem::recursive_directory_iterator(_filePath, _ec);
-								!_ec && _it != std::filesystem::recursive_directory_iterator(); _it.increment(_ec))
-							{
-								if (_it->is_regular_file(_ec) && IsSupported(_it->path()))
-								{
-									_hasAsset = true;
-									break;
-								}
-							}
-							if (_hasAsset) RequestRescan("アセットの入ったフォルダが追加されました");
-							break;
-						}
-
-						// 追加
-						AddFileProperty(_filePath);
-						break;
-					}
-					case FILE_ACTION_REMOVED:
-					{
-						// フォルダを消したときは中身の通知が来ない。
-						// もう無いので種類は引けないため、アセットを含むフォルダだったかで見分ける
-						if (GetAssetType(_filePath) == EAssetType::Unknown && IsKnownDirectory(_filePath))
-						{
-							RequestRescan("フォルダが削除されました");
-							break;
-						}
-
-						// 削除
-						RemoveFileProperty(_filePath);
-						break;
-					}
-					case FILE_ACTION_MODIFIED:
-					{
-						// 変更 : GUIDとファイルの位置だけを見ているので、内容が変わっても処理しない
-						break;
-					}
-					case FILE_ACTION_RENAMED_OLD_NAME:
-					{
-						// 名前変更前 : 次に届く新しい名前と対にする
-						m_renameOldPath = _filePath;
-						break;
-					}
-					case FILE_ACTION_RENAMED_NEW_NAME:
-					{
-						// 名前変更後
-						if (m_renameOldPath.empty())
-						{
-							// 対になる前の名前が無い(監視の外から入ってきた)なら追加と同じ
-							AddFileProperty(_filePath);
-						}
-						else
-						{
-							RenameFileProperty(m_renameOldPath, _filePath);
-						}
-						m_renameOldPath.clear();
-						break;
-					}
-					}
-
-
-					// 次がなければ抜ける
-					if (_info->NextEntryOffset == 0) break;
-
-					// 次の通知へオフセット分進める
-					_info = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(reinterpret_cast<std::byte*>(_info) + _info->NextEntryOffset);
-				}
-
-				m_isDirtyDir = true;
+				// 次の通知へオフセット分進める
+				_info = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(reinterpret_cast<std::byte*>(_info) + _info->NextEntryOffset);
 			}
 		}
+	}
+
+	void AssetDatabase::PushWatchEvent(AssetWatchEvent&& a_event)
+	{
+		std::lock_guard _lock(m_eventMutex);
+		m_eventQueue.push_back(std::move(a_event));
 	}
 
 	bool AssetDatabase::IsSupported(const std::filesystem::path& a_filepath)
@@ -1325,7 +1421,6 @@ namespace Engine::Resource
 			ENGINE_LOG("[AssetDatabase] 全体を読み直します : %s", a_reason);
 		}
 		m_isRescanRequested = true;
-		m_isDirtyDir = true;
 	}
 	EAssetType AssetDatabase::GetAssetType(const std::filesystem::path& a_filePath)
 	{

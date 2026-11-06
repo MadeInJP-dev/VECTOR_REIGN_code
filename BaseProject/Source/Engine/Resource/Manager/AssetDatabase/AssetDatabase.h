@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-// CreateMetaData() の戻り値の型を名乗るだけなので前方宣言で足りる
-#include "Core/JSONHelper/JSONForward.h"
 #include "AssetTypes.h"
 namespace Engine::Resource
 {
@@ -23,19 +21,49 @@ namespace Engine::Resource
 		std::string	newFileName = "";			// 移し先のファイル名
 	};
 
+	// 監視スレッドが積む通知 1 件 : ファイルシステムから届いたものをそのまま運ぶ
+	struct AssetWatchEvent
+	{
+		enum class EAction : uint8_t
+		{
+			Added,				// 置かれた(path)
+			Removed,			// 消された(path)
+			Renamed,			// 名前が変わった(oldPath → path)
+			Rescan,				// 個別に追えない(通知があふれた) : 全体を読み直す
+		};
+
+		EAction					action = EAction::Added;
+		std::filesystem::path	path = {};			// 対象(名前変更なら新しい名前)
+		std::filesystem::path	oldPath = {};		// 名前変更の前の名前
+	};
+
+	//==========================================================================================
+	// 読み取り用の写し
+	//
+	// 本体(メインスレッドだけが書き換える)を写して作り、作ったあとは書き換えない。
+	// 値で返す関数は、これを shared_ptr で受け取ってから読むので、ロック無しで
+	// どのスレッドから引いてもよい。本体が変わるたびに新しく作って差し替える
+	//==========================================================================================
+	struct AssetSnapshot
+	{
+		std::unordered_map<Core::GUID, AssetProperty>				assetMap = {};		// GUID → アセット
+		std::unordered_map<std::string, std::vector<Core::GUID>>	pathIndex = {};		// 小文字のベースパス → GUID(種別違いで複数ありうる)
+	};
+
 	//==========================================================================================
 	// ゲームに使用する外部アセットを管理する
 	//
 	// ---- スレッドについて ----
-	// ・ディレクトリの監視は別スレッドで回り、届いた変更を「保留」に積むだけ。
-	//   保留をデータベース本体へ反映するのは Update()(メインスレッド)だけ。
-	// ・本体(m_assetMap / m_typeMetaMap / m_assetRootNode)を書き換えるのはメインスレッドだけ。
+	// ・ディレクトリの監視は別スレッドで回り、届いた通知をキュー(m_eventQueue)へ積むだけ。
+	//   通知を読み解いてデータベースへ反映するのは Update()(メインスレッド)だけ。
+	// ・本体(m_assetMap / m_typeMetaMap / m_assetRootNode)と保留を書き換えるのはメインスレッドだけ。
 	//   Init / CreateMetaFileForAllAssets / CreateRuntimeData / AddMetaData / Update がそれに当たる。
-	// ・文字列・GUID・写しを返す関数は、共有ロックを取るのでどのスレッドから呼んでもよい
-	//   (ロード中のワーカーはこちらを使う)。
+	// ・文字列・GUID・写しを返す関数は、読み取り用の写し(AssetSnapshot)から引くので、
+	//   ロック無しでどのスレッドから呼んでもよい(ロード中のワーカーはこちらを使う)。
+	//   反映が終わるまでは、前の写しの内容が返る。
 	// ・ポインタや参照を返す関数(GetAssetProperty / FindAssetProperty / GetTypeMetaVec /
 	//   GetAssetRootNode)はメインスレッド専用。返った先は次の Update で書き換わりうるので、
-	//   フレームをまたいで持たないこと。
+	//   フレームをまたいで持たないこと。ほかのスレッドから呼ぶと一度だけ警告を出す
 	//==========================================================================================
 	class AssetDatabase
 	{
@@ -50,8 +78,9 @@ namespace Engine::Resource
 		//-----------------------------------------------------------------------------------------------------
 
 		/// <summary>
-		/// アセットの上位フォルダと作成拡張子を指定し、必要なら監視スレッドを立てる
+		/// アセットの上位フォルダを指定し、必要なら監視スレッドを立てる(メインスレッド)
 		/// </summary>
+		/// <remarks>呼んだスレッドをメインスレッドとして覚える</remarks>
 		/// <param name="a_assetFilePath">アセットが入っているフォルダ</param>
 		/// <param name="a_isWatch">起動中のファイルの出し入れを監視するか(しなければ起動時のものだけ)</param>
 		void Init(
@@ -65,7 +94,7 @@ namespace Engine::Resource
 		void Release();
 
 		/// <summary>
-		/// アセットフォルダ以下を検索して、すべてのアセットにメタファイルを作る
+		/// アセットフォルダ以下を検索して、すべてのアセットにメタファイルを作る(メインスレッド)
 		/// </summary>
 		/// <remarks>
 		/// メタファイルは元ファイル1つに1つ(Sand.gltf.assetmeta。名前と中身は AssetMetaIO)。
@@ -74,7 +103,7 @@ namespace Engine::Resource
 		void CreateMetaFileForAllAssets();
 
 		/// <summary>
-		/// メタファイルを読み、ランタイム用の情報へ変換する
+		/// メタファイルを読み、ランタイム用の情報へ変換する(メインスレッド)
 		/// </summary>
 		void CreateRuntimeData();
 
@@ -83,7 +112,7 @@ namespace Engine::Resource
 		//-----------------------------------------------------------------------------------------------------
 
 		/// <summary>
-		/// 監視スレッドが積んだ変更を反映する(メインスレッド)
+		/// 監視スレッドが積んだ通知を読み解いて反映し、読み取り用の写しを差し替える(メインスレッド)
 		/// </summary>
 		void Update();
 
@@ -96,7 +125,7 @@ namespace Engine::Resource
 		// ここを通すのは「書き出す中身にGUIDが要る」ものだけ。
 		//   ・モデル変換 : サブアセット(マテリアル/メッシュ/アニメ)のGUIDを .mdl 本体へ書く
 		//   ・シーン新規作成 : 発行したGUIDでそのまま開く
-		// 監視は別スレッドなのでGUIDが決まるのが翌フレームになり、これらには間に合わない
+		// 監視の通知は翌フレームの Update で反映されるので、これらには間に合わない
 		//-------------------------------------------------------------------------------------------------
 
 		/// <summary>
@@ -107,6 +136,8 @@ namespace Engine::Resource
 		/// <returns>発行した(またはすでにあった)GUID</returns>
 		Core::GUID AddMetaData(const std::string& a_newFilePath, EAssetType a_type);
 
+		// ---- 値で返すアクセサ : 読み取り用の写しから引く。どのスレッドからでもよい ----
+
 		/// <summary>
 		/// データベース内に GUID が存在するか
 		/// </summary>
@@ -114,13 +145,22 @@ namespace Engine::Resource
 		/// <returns>登録されていれば true</returns>
 		bool IsValid(const Core::GUID& a_guid) const;
 
-		// ---- 値で返すアクセサ : どのスレッドからでもよい ----
 		std::string GetFilePathFromGUID(const std::string& a_guid) const;		// GUIDから現在のファイルパスを取得
 		std::string GetFilePathFromGUID(const Core::GUID& a_guid) const;		// GUIDから現在のファイルパスを取得
 		std::string GetBaseFilePathFromGUID(const Core::GUID& a_guid) const;	// ベースファイルパスの取得
 		std::string GetFileNameFromGUID(const Core::GUID& a_guid) const;		// ファイルネームの取得
 		EAssetType GetTypeFromGUID(const Core::GUID& a_guid) const;			// 種別の取得(見つからなければ Unknown)
-		Core::GUID GetGUIDFromFilePath(const std::string& a_path) const;		// ファイルパスからGUIDを取得
+
+		/// <summary>
+		/// ファイルパスから GUID を引く
+		/// </summary>
+		/// <remarks>
+		/// 同じ名前に別種のアセットがある(Sand.gltf と sand.png)ときは、
+		/// 渡したパスの拡張子の種別で選ぶ。拡張子が無ければ最初に見つかったもの
+		/// </remarks>
+		/// <param name="a_path">アセットのパス(拡張子は付いていてもいなくてもよい)</param>
+		/// <returns>見つからなければ DEFAULT_GUID</returns>
+		Core::GUID GetGUIDFromFilePath(const std::string& a_path) const;
 
 		/// <summary>
 		/// GUID からメタ情報の写しを引く。見つからなくてもログを出さない
@@ -130,14 +170,14 @@ namespace Engine::Resource
 		std::optional<AssetProperty> GetAssetPropertyCopy(const Core::GUID& a_guid) const;
 
 		/// <summary>
-		/// ファイルパスからメタ情報の写しを引く(拡張子は無視する)
+		/// ファイルパスからメタ情報の写しを引く(選び方は GetGUIDFromFilePath と同じ)
 		/// </summary>
 		/// <param name="a_filePath">アセットのパス</param>
 		/// <returns>見つからなければ空</returns>
 		std::optional<AssetProperty> GetAssetPropertyCopy(const std::string& a_filePath) const;
 
 		// ---- ポインタ・参照で返すアクセサ : メインスレッド専用 ----
-		const AssetNode& GetAssetRootNode() const { return m_assetRootNode; }		// アセット構造取得
+		const AssetNode& GetAssetRootNode() const;										// アセット構造取得
 		std::span<const AssetProperty> GetTypeMetaVec(EAssetType a_type) const;		// 指定したタイプのメタ配列取得
 
 		const AssetProperty* GetAssetProperty(const Core::GUID& a_guid) const;
@@ -156,12 +196,7 @@ namespace Engine::Resource
 	private:
 
 		//-----------------------------------------------------------------------------------------------------
-		// ロックを取らない実装
-		//
-		// m_mutex は std::shared_mutex なので同じスレッドから二重に取れない(共有ロックでも不可)。
-		// ロック済みの関数から公開関数を呼ぶと固まるか未定義動作になるため、
-		// 処理をまたぐときは公開関数ではなくこちらを呼ぶこと。
-		// 呼ぶ側が m_mutex を取っていることが前提。
+		// 本体の操作(メインスレッド)
 		//-----------------------------------------------------------------------------------------------------
 
 		// アセットフォルダ以下を検索して、すべてのアセットにメタファイルを作る
@@ -174,33 +209,31 @@ namespace Engine::Resource
 		// GUID から実体を引く(無ければ nullptr)
 		const AssetProperty* FindPropertyInternal(const Core::GUID& a_guid) const;
 
-		// ファイルパスから GUID を引く(拡張子は無視する)
-		Core::GUID GetGUIDFromFilePathInternal(const std::string& a_path) const;
-
-		// GUID から、優先する拡張子を付けたファイルパスを作る
-		std::string GetFilePathFromGUIDInternal(const Core::GUID& a_guid) const;
-
 		// 本体へ登録・上書きする(種別ごとの一覧も一緒にそろえる)
 		void UpsertPropertyInternal(const AssetProperty& a_prop);
 
 		// 本体から取り除く(種別ごとの一覧からも)
 		void ErasePropertyInternal(const Core::GUID& a_guid);
 
+		// 本体から読み取り用の写しを作り直して差し替える
+		void PublishSnapshot();
+
+		// 今の読み取り用の写し(まだ作られていなければ空の写し)
+		std::shared_ptr<const AssetSnapshot> LoadSnapshot() const;
+
+		// メインスレッド専用の関数がほかのスレッドから呼ばれていないか(呼ばれていたら一度だけ警告)
+		void CheckMainThread(const char* a_funcName) const;
+
 		// ---- Update の中身 ----
+		void HandleWatchEvent(const AssetWatchEvent& a_event);	// 通知を1件読み解いて保留へ積む
 		void ApplyMovedAssets();			// 名前を変えたアセットのメタファイルを動かす
 		bool ApplyChangedAssets();			// 既存アセットの拡張子の増減を反映する。消すのを待っているものがあれば true
 		void ApplyAddedGroups();			// 新しく見つかったアセットを登録する
 
-		// 別スレッドでファイルの変更を監視する関数
-		void FileWatch();
-
-		// 管理対象拡張子かどうか調べる
-		static bool IsSupported(const std::filesystem::path& a_filepath);
-
 		// アセットツリーの更新
 		void RefreshAssetTree();
 
-		// ---- ファイル単体でのプロパティ操作(監視スレッドから呼ぶ) ----
+		// ---- ファイル単体でのプロパティ操作(Update の中から呼ぶ) ----
 		void AddFileProperty(const std::filesystem::path& a_filePath);
 		void RemoveFileProperty(const std::filesystem::path& a_filePath);
 		void RenameFileProperty(const std::filesystem::path& a_oldPath, const std::filesystem::path& a_newPath);
@@ -217,8 +250,31 @@ namespace Engine::Resource
 		// フォルダごとの変更・通知のあふれなど、個別に追えないときは全体を読み直す
 		void RequestRescan(const char* a_reason);
 
+		//-----------------------------------------------------------------------------------------------------
+		// 監視スレッド
+		//-----------------------------------------------------------------------------------------------------
+
+		// 別スレッドでファイルの変更を監視する関数 : 通知をキューへ積むだけで、データベースには触らない
+		void FileWatch();
+
+		// 通知をキューへ積む(監視スレッドから)
+		void PushWatchEvent(AssetWatchEvent&& a_event);
+
+		//-----------------------------------------------------------------------------------------------------
+		// どこから呼んでもよいもの(本体に触らない)
+		//-----------------------------------------------------------------------------------------------------
+
+		// 管理対象拡張子かどうか調べる
+		static bool IsSupported(const std::filesystem::path& a_filepath);
+
 		// ファイルパスの拡張子からアセットのタイプを検出(扱えなければ Unknown)
 		static EAssetType GetAssetType(const std::filesystem::path& a_filePath);
+
+		// 写しからファイルパスで GUID を引く(選び方は GetGUIDFromFilePath)
+		static Core::GUID FindGUIDByPath(const AssetSnapshot& a_snapshot, const std::string& a_path);
+
+		// GUID から、優先する拡張子を付けたファイルパスを作る
+		static std::string MakeFilePath(const AssetProperty& a_prop);
 
 	private:
 
@@ -231,36 +287,42 @@ namespace Engine::Resource
 		//----------------------------------------------------------------------------------------------
 		static constexpr double EMPTY_ASSET_GRACE_SECONDS = 1.0;
 
-		// ファイルパス
+		// ファイルパス(Init のあとは変えない。監視スレッドも読む)
 		std::string m_assetsFilePath = {};		// アセットが入っているフォルダ
 
+		// ---- 本体 : メインスレッドだけが触る ----
 		// 種別ごとのメタデータ(添え字は EAssetType)。扱う種別と拡張子は種別の表 ASSET_TYPE_INFOS が持つ
 		std::array<std::vector<AssetProperty>, static_cast<size_t>(EAssetType::Count)> m_typeMetaMap = {};
 		// 管理しているすべてのアセットメタデータ
 		std::unordered_map<Core::GUID, AssetProperty> m_assetMap;
-
 		// 階層構造
 		AssetNode m_assetRootNode = {};
 
-		// ランタイム中のディレクトリ管理
-		std::thread m_fileWatcherThread;
-		std::atomic_bool m_isWatching = false;
-		mutable std::shared_mutex m_mutex;		// 読むだけなら共有、書き換えと保留の操作は排他
+		// ---- 読み取り用の写し : 差し替えはメインスレッド、読むのはどのスレッドからでも ----
+		std::atomic<std::shared_ptr<const AssetSnapshot>> m_snapshot = {};
 
-		std::atomic_bool m_isDirtyDir = false;		// ディレクトリ以下で変更があったかどうか
-		HANDLE m_dirHandle;				// ディレクトリハンドル
-
-		// 中間バッファ(監視スレッドだけが触る)
-		std::array<std::byte, 64 * 1024> m_buffer;											// 変更点
-		std::filesystem::path m_renameOldPath = {};											// 名前変更の前の名前(次の通知で対になる)
-
-		// 保留 : 監視スレッドが積み、Update が反映する(m_mutex で守る)
-		std::unordered_map<EAssetType, std::vector<AssetGroup>> m_typeAssetGroupTemp = {};	// 変更をためるバッファ
+		// ---- 保留 : Update が通知から積み、同じ Update の中で反映する(メインスレッドだけ) ----
+		std::unordered_map<EAssetType, std::vector<AssetGroup>> m_typeAssetGroupTemp = {};	// 新しく見つかったアセット
 		std::unordered_map<Core::GUID, AssetProperty> m_changedAssetPropMap = { };		// 既存に対しての変更点
 		std::vector<AssetMove> m_movedAssetVec = {};										// 名前を変えたアセット
+		std::unordered_map<Core::GUID, std::chrono::steady_clock::time_point> m_emptiedTimeMap = {};	// 拡張子が全部消えた時刻
 		bool m_isRescanRequested = false;													// 全体の読み直しが要るか
+		bool m_hasPendingWork = false;														// 消すのを待っているものがあるか(次のフレームも反映する)
 
-		// 拡張子が全部消えた時刻(Update だけが触る)
-		std::unordered_map<Core::GUID, std::chrono::steady_clock::time_point> m_emptiedTimeMap = {};
+		// ---- メインスレッド ----
+		std::thread::id m_mainThreadId = {};				// Init を呼んだスレッド
+		mutable std::atomic_bool m_isThreadWarned = false;	// ほかのスレッドからの呼び出しを警告したか
+
+		// ---- 監視スレッドとの受け渡し ----
+		std::thread m_fileWatcherThread;
+		std::atomic_bool m_isWatching = false;
+		HANDLE m_dirHandle = INVALID_HANDLE_VALUE;			// ディレクトリハンドル
+
+		std::mutex m_eventMutex;							// m_eventQueue を守る
+		std::vector<AssetWatchEvent> m_eventQueue = {};		// 監視スレッドが積んだ通知
+
+		// 監視スレッドだけが触る
+		std::array<std::byte, 64 * 1024> m_buffer;			// 変更点
+		std::filesystem::path m_renameOldPath = {};			// 名前変更の前の名前(次の通知で対になる)
 	};
 }
