@@ -1,8 +1,114 @@
 ﻿#include "ResourceManager.h"
+#include "Internal/ResourceReaders.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 
 namespace Engine::Resource
 {
+	//======================================================================================
+	// 実体のビルドと流し込み
+	//
+	// 種別ごとの読み方(Internal/ResourceReaders.h)を使う側へ見せないよう、本体はここに置き、
+	// 持つ型(ResourceTypeList.h の ManagedResourceTypes)の分だけ下で実体化する
+	//======================================================================================
+	template<typename T>
+	void ResourceManager::BuildIntoSlot(const Core::GUID& a_guid, const Handle<T>& a_handle, const ResourceBuildContext* a_pBuildContext)
+	{
+		auto& _data = RefData<T>();
+
+		// ここから先の要求はローダーの中からのもの(読み込み要求の記録で外す)。
+		// 例外は下で受け止めるので、抜けるところで必ず戻る
+		++BuildDepth();
+		BuildStack().push_back(MakeResourceKey(a_handle));
+
+		// 途中で何が起きても Loading のまま放置しない。
+		// 放置すると、このリソースを待っているスレッドが永久に起きてこない
+		try
+		{
+			std::string _filePath = m_upAssetDatabase->GetFilePathFromGUID(a_guid);	// パス取得
+
+			// アセットの読み込みをログ出力する(実際に読み込む時=キャッシュミス時のみ)。
+			// テクスチャやモデルなど Archive を通らないアセットもここで拾えるようにする。
+			// ワーカーから通るので、データベースの実体ではなく写しを引く
+			if (const auto _prop = m_upAssetDatabase->GetAssetPropertyCopy(a_guid))
+			{
+				ENGINE_LOG("[Resource] ロード : %s \"%s\"", GetAssetTypeName(_prop->type), _prop->fileName.c_str());
+			}
+			else
+			{
+				ENGINE_LOG("[Resource] ロード : %s", _filePath.c_str());
+			}
+
+			//----------------------------------------------------------------------------------
+			// ローダーへは必ずコンテキストを渡す
+			//
+			// 呼び出し元がバッチを持っていない(非同期ロードなど)ときも、
+			// 登録先のマネージャー(自分)とアセットデータベースだけは載せておく。
+			// ローダーの中で他のリソースを読む(パーティクル→テクスチャなど)ときの行き先になる
+			//----------------------------------------------------------------------------------
+			ResourceBuildContext _context = a_pBuildContext ? *a_pBuildContext : ResourceBuildContext{};
+			if (!_context.pResourceManager) _context.pResourceManager = this;
+			if (!_context.pAssetDatabase) _context.pAssetDatabase = m_upAssetDatabase.get();
+			if (!_context.pAudioEngine) _context.pAudioEngine = m_pAudioEngine.load(std::memory_order_acquire);
+			if (!_context.pSceneManager) _context.pSceneManager = m_pSceneManager.load(std::memory_order_acquire);
+
+			T _resourceData = Internal::ReadResource<T>(_filePath, _context);	// リソースのビルド
+
+			// 押さえておいたスロットへ流し込む
+			_data.pool.Write(a_handle, [&_resourceData](T& a_dst) { a_dst = std::move(_resourceData); });
+
+			// パスを引けなかった場合、ビルドされたのは空のリソース。
+			// 実体は登録したまま使用不可の印だけ付けておく
+			// (毎フレーム読み直しに行かないよう、キャッシュには残す)
+			if (_filePath.empty())
+			{
+				ENGINE_WARNING("[Resource] パスを解決できませんでした : %s", a_guid.String().c_str());
+				SetState(a_handle, EResourceState::Failed);
+			}
+			else
+			{
+				SetState(a_handle, EResourceState::Ready);
+			}
+		}
+		catch (const std::exception& _e)
+		{
+			ENGINE_WARNING("[Resource] ビルド中に例外が発生しました : %s", _e.what());
+			SetState(a_handle, EResourceState::Failed);
+		}
+		catch (...)
+		{
+			ENGINE_WARNING("[Resource] ビルド中に不明な例外が発生しました");
+			SetState(a_handle, EResourceState::Failed);
+		}
+
+		BuildStack().pop_back();
+		--BuildDepth();
+
+		// 完了を待っているスレッドを起こす。
+		// 待機側と同じロックを一度通してから通知しないと、起こし損ねる
+		{
+			std::lock_guard _lock(_data.cacheMutex);
+		}
+		_data.loadingCondition.notify_all();
+	}
+
+	// 持つ型の分だけ実体化する(型を足したらここにも足す。足し忘れはリンクで止まる)
+	template void ResourceManager::BuildIntoSlot<EffectAsset>(const Core::GUID&, const Handle<EffectAsset>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Prefab>(const Core::GUID&, const Handle<Prefab>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<EffectPrefab>(const Core::GUID&, const Handle<EffectPrefab>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<ParticlesAsset>(const Core::GUID&, const Handle<ParticlesAsset>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<AnimatorAsset>(const Core::GUID&, const Handle<AnimatorAsset>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Font>(const Core::GUID&, const Handle<Font>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<UIMaterial>(const Core::GUID&, const Handle<UIMaterial>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<UIPreset>(const Core::GUID&, const Handle<UIPreset>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Model>(const Core::GUID&, const Handle<Model>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Material>(const Core::GUID&, const Handle<Material>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Mesh>(const Core::GUID&, const Handle<Mesh>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<AnimationData>(const Core::GUID&, const Handle<AnimationData>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Texture>(const Core::GUID&, const Handle<Texture>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Shader>(const Core::GUID&, const Handle<Shader>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Sound>(const Core::GUID&, const Handle<Sound>&, const ResourceBuildContext*);
+	template void ResourceManager::BuildIntoSlot<Graphics::Pipeline::RenderingPipelineAsset>(const Core::GUID&, const Handle<Graphics::Pipeline::RenderingPipelineAsset>&, const ResourceBuildContext*);
+
 	void ResourceManager::Release()
 	{
 		SweepUnusedAll();

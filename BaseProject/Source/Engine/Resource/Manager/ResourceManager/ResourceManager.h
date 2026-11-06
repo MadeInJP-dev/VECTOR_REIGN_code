@@ -9,8 +9,11 @@
 #include "../../Data/AnimatorAsset/AnimatorAsset.h"
 #include "../../Data/Particles/ParticlesAsset.h"
 
-// ローダー
-#include "../../Loader/DefaultLoader.h"
+// 読み込みの文脈(読み方の表 Internal/ResourceReaders.h は ResourceManager.cpp だけが読む)
+#include "Engine/Resource/Common/ResourceBuildContext.h"
+
+// 持つ型のうち、Engine::Resource の外に居るもの
+#include "Engine/Graphics/RenderingPipeline/RenderingPipelineAsset/RenderingPipelineAsset.h"
 
 // 持つ型の一覧と、型からアセットの種別を引く表(各リソースの型が見えている必要がある)
 #include "ResourceTypeList.h"
@@ -550,6 +553,7 @@ namespace Engine::Resource
 		/// 押さえておいたスロットへ実体をビルドして流し込む
 		/// 終わったところで Ready / Failed に切り替え、待っているスレッドを起こす
 		/// </summary>
+		/// <remarks>本体は ResourceManager.cpp(持つ型の分だけ実体化する。種別ごとの読み方をここに見せないため)</remarks>
 		template<typename T>
 		void BuildIntoSlot(const Core::GUID& a_guid, const Handle<T>& a_handle, const ResourceBuildContext* a_pBuildContext);
 
@@ -765,88 +769,6 @@ namespace Engine::Resource
 
 		a_outIsOwner = true;
 		return _handle;
-	}
-
-	// 実体のビルドと流し込み
-	template<typename T>
-	inline void ResourceManager::BuildIntoSlot(const Core::GUID& a_guid, const Handle<T>& a_handle, const ResourceBuildContext* a_pBuildContext)
-	{
-		auto& _data = RefData<T>();
-
-		// ここから先の要求はローダーの中からのもの(読み込み要求の記録で外す)。
-		// 例外は下で受け止めるので、抜けるところで必ず戻る
-		++BuildDepth();
-		BuildStack().push_back(MakeResourceKey(a_handle));
-
-		// 途中で何が起きても Loading のまま放置しない。
-		// 放置すると、このリソースを待っているスレッドが永久に起きてこない
-		try
-		{
-			std::string _filePath = m_upAssetDatabase->GetFilePathFromGUID(a_guid);	// パス取得
-
-			// アセットの読み込みをログ出力する(実際に読み込む時=キャッシュミス時のみ)。
-			// テクスチャやモデルなど Archive を通らないアセットもここで拾えるようにする。
-			// ワーカーから通るので、データベースの実体ではなく写しを引く
-			if (const auto _prop = m_upAssetDatabase->GetAssetPropertyCopy(a_guid))
-			{
-				ENGINE_LOG("[Resource] ロード : %s \"%s\"", GetAssetTypeName(_prop->type), _prop->fileName.c_str());
-			}
-			else
-			{
-				ENGINE_LOG("[Resource] ロード : %s", _filePath.c_str());
-			}
-
-			//----------------------------------------------------------------------------------
-			// ローダーへは必ずコンテキストを渡す
-			//
-			// 呼び出し元がバッチを持っていない(非同期ロードなど)ときも、
-			// 登録先のマネージャー(自分)とアセットデータベースだけは載せておく。
-			// ローダーの中で他のリソースを読む(パーティクル→テクスチャなど)ときの行き先になる
-			//----------------------------------------------------------------------------------
-			ResourceBuildContext _context = a_pBuildContext ? *a_pBuildContext : ResourceBuildContext{};
-			if (!_context.pResourceManager) _context.pResourceManager = this;
-			if (!_context.pAssetDatabase) _context.pAssetDatabase = m_upAssetDatabase.get();
-			if (!_context.pAudioEngine) _context.pAudioEngine = m_pAudioEngine.load(std::memory_order_acquire);
-			if (!_context.pSceneManager) _context.pSceneManager = m_pSceneManager.load(std::memory_order_acquire);
-
-			T _resourceData = DefaultLoader<T>::LoadFromFile(_filePath, _context);	// リソースのビルド
-
-			// 押さえておいたスロットへ流し込む
-			_data.pool.Write(a_handle, [&_resourceData](T& a_dst) { a_dst = std::move(_resourceData); });
-
-			// パスを引けなかった場合、ビルドされたのは空のリソース。
-			// 実体は登録したまま使用不可の印だけ付けておく
-			// (毎フレーム読み直しに行かないよう、キャッシュには残す)
-			if (_filePath.empty())
-			{
-				ENGINE_WARNING("[Resource] パスを解決できませんでした : %s", a_guid.String().c_str());
-				SetState(a_handle, EResourceState::Failed);
-			}
-			else
-			{
-				SetState(a_handle, EResourceState::Ready);
-			}
-		}
-		catch (const std::exception& _e)
-		{
-			ENGINE_WARNING("[Resource] ビルド中に例外が発生しました : %s", _e.what());
-			SetState(a_handle, EResourceState::Failed);
-		}
-		catch (...)
-		{
-			ENGINE_WARNING("[Resource] ビルド中に不明な例外が発生しました");
-			SetState(a_handle, EResourceState::Failed);
-		}
-
-		BuildStack().pop_back();
-		--BuildDepth();
-
-		// 完了を待っているスレッドを起こす。
-		// 待機側と同じロックを一度通してから通知しないと、起こし損ねる
-		{
-			std::lock_guard _lock(_data.cacheMutex);
-		}
-		_data.loadingCondition.notify_all();
 	}
 
 	// 読み込み完了待ち

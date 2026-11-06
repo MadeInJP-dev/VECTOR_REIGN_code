@@ -1231,7 +1231,7 @@
     <Filter Include="Source\Engine\Resource\Data\Vertex">
       <UniqueIdentifier>{e2390e37-8811-4dd8-87b3-fa1275936ff5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Engine\Resource\Loader">
+    <Filter Include="Source\Engine\Resource\Manager\ResourceManager\Internal">
       <UniqueIdentifier>{119a11fc-3fe1-4252-aab5-af670debc2ab}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Engine\Resource\Manager">
@@ -4814,8 +4814,8 @@
     <ClInclude Include="Source\Engine\Resource\Data\Vertex\Vertex.h">
       <Filter>Source\Engine\Resource\Data\Vertex</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Loader\DefaultLoader.h">
-      <Filter>Source\Engine\Resource\Loader</Filter>
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\Internal\ResourceReaders.h">
+      <Filter>Source\Engine\Resource\Manager\ResourceManager\Internal</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.h">
       <Filter>Source\Engine\Resource\Manager\AssetDatabase</Filter>

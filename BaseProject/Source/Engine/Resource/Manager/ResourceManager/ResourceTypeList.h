@@ -4,7 +4,8 @@
 // ResourceManager が持つリソースの型の一覧と、型からアセットの種別を引く表
 //
 // 型を足すときは、ここの AssetTraits と ManagedResourceTypes に足す
-// (種別の表 ASSET_TYPE_INFOS と DefaultLoader.h の ResourceReader の特殊化も要る)。
+// (種別の表 ASSET_TYPE_INFOS、Internal/ResourceReaders.h の ResourceReader の特殊化、
+// ResourceManager.cpp の BuildIntoSlot の実体化も要る)。
 // ResourceManager の管理データ・解放・片付け・型を知らないままの読み込みは、
 // どれもこの一覧から作られるので、ほかを直す必要はない
 //

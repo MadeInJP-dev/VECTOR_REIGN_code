@@ -1,9 +1,9 @@
 ﻿#pragma once
 //==========================================================================================
 //
-// DefaultLoader
+// ResourceReaders(ResourceManager の内部用。ResourceManager.cpp だけが読む)
 //
-// ResourceManager がファイルからリソースを作るときの入口。どの種別も同じ3段で読む。
+// ResourceManager がファイルからリソースを作るときの、種別ごとの読み方の表。どの種別も同じ3段で読む。
 //
 //   1. Read               : ファイル → データ(各種別の XxxIO::Read。ファイルに触るのはここだけ)
 //   2. Upload             : GPU に置く種別(Texture / Font、モデルの中のメッシュなど)だけ、Read の中で
@@ -12,28 +12,29 @@
 //                           (データ型が ResolveReferences を持っていれば呼ぶ)
 //
 // 種別ごとに書くのは 1〜2 の ResourceReader<T>::Read だけ。3 は持っているかどうかで自動で決まる。
+// 呼ぶのは ResourceManager::BuildIntoSlot だけなので、使う側はこのファイルも各 IO も読まなくてよい。
 //
 //==========================================================================================
-#include "../Data/Model/IO/ModelIO.h"
-#include "../Data/Texture/IO/TextureIO.h"
-#include "../Data/AnimatorAsset/IO/AnimatorAssetIO.h"
-#include "../Data/Shader/IO/ShaderIO.h"
-#include "../Data/Particles/IO/ParticlesIO.h"
-#include "../Data/Material/IO/MaterialIO.h"
-#include "../Data/Prefab/Prefab.h"
-#include "../Data/Prefab/IO/PrefabIO.h"
-#include "../Data/EffectPrefab/EffectPrefab.h"
-#include "../Data/EffectPrefab/IO/EffectPrefabIO.h"
-#include "../Data/Sound/IO/SoundIO.h"
-#include "../Data/EffectAsset/IO/EffectAssetIO.h"
-#include "../Data/Font/IO/FontIO.h"
-#include "../Data/UIMaterial/IO/UIMaterialIO.h"
-#include "../Data/UIPreset/IO/UIPresetIO.h"
+#include "Engine/Resource/Data/Model/IO/ModelIO.h"
+#include "Engine/Resource/Data/Texture/IO/TextureIO.h"
+#include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
+#include "Engine/Resource/Data/Shader/IO/ShaderIO.h"
+#include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
+#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
+#include "Engine/Resource/Data/Prefab/Prefab.h"
+#include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
+#include "Engine/Resource/Data/EffectPrefab/EffectPrefab.h"
+#include "Engine/Resource/Data/EffectPrefab/IO/EffectPrefabIO.h"
+#include "Engine/Resource/Data/Sound/IO/SoundIO.h"
+#include "Engine/Resource/Data/EffectAsset/IO/EffectAssetIO.h"
+#include "Engine/Resource/Data/Font/IO/FontIO.h"
+#include "Engine/Resource/Data/UIMaterial/IO/UIMaterialIO.h"
+#include "Engine/Resource/Data/UIPreset/IO/UIPresetIO.h"
 
 // レンダリングパイプライン : Engine::Resource ではなく Engine::Graphics::Pipeline に居る
 #include "Engine/Graphics/RenderingPipeline/IO/RenderingPipelineAssetIO.h"
 
-#include "../Common/ScopedResourceBuild.h"
+#include "Engine/Resource/Common/ScopedResourceBuild.h"
 
 namespace Engine::Resource
 {
@@ -202,10 +203,9 @@ namespace Engine::Resource
 	}
 
 	//======================================================================================
-	// ResourceManager から呼ぶ入口
+	// ResourceManager::BuildIntoSlot から呼ぶ入口
 	//======================================================================================
-	template<typename T>
-	struct DefaultLoader
+	namespace Internal
 	{
 		/// <summary>
 		/// ファイルからリソースを作る : Read(→ Upload)→ ResolveReferences
@@ -213,11 +213,12 @@ namespace Engine::Resource
 		/// <param name="a_path">ファイルパス</param>
 		/// <param name="a_ctx">読み込みの文脈(登録先のマネージャーが必ず載っている)</param>
 		/// <returns>作ったリソース</returns>
-		static T LoadFromFile(const std::string& a_path, const ResourceBuildContext& a_ctx)
+		template<typename T>
+		T ReadResource(const std::string& a_path, const ResourceBuildContext& a_ctx)
 		{
 			T _data = ResourceReader<T>::Read(a_path, a_ctx);
-			Internal::ResolveReferences(_data, a_ctx);
+			ResolveReferences(_data, a_ctx);
 			return _data;
 		}
-	};
+	}
 }
