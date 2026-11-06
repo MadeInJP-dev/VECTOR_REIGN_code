@@ -416,14 +416,6 @@ namespace Engine::EditorField
 		Handle<Resource::AnimationData>& a_inoutHandle
 	);
 
-	/// モデルが持つアニメーションを選択する(参照カウント付きハンドル版)
-	bool ModelAnimationField(
-		const ECS::EngineServices& a_services,
-		const char* a_label,
-		const Resource::Model* a_pModel,
-		ResourceRef<Resource::AnimationData>& a_inoutRef
-	);
-
 	//======================================================================================
 	// 名前の衝突対策 (文字列を組むだけで、UIは出さない)
 	//======================================================================================

@@ -62,24 +62,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::EffectEventsComponent>
 {
-	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
-	//
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事。
-	// ECS がエンティティを消すとき・コンポーネントを外すとき・
-	// PostDeserialize へ入り直すとき(fixup が取り直す)に必ず呼ぶ。
-	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::EffectEventsComponent& _comp = Engine::EditorField::RefValue<App::Component::EffectEventsComponent>(a_pData);
-		auto& _resourceManager = *a_services.pResourceManager;
-
-		for (App::Component::EffectEventEntry& _entry : _comp.entries)
-		{
-			_resourceManager.ReleaseHandle(_entry.effectHandle);
-		}
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::EffectEventsComponent& _comp = Engine::EditorField::RefValue<App::Component::EffectEventsComponent>(a_pData);

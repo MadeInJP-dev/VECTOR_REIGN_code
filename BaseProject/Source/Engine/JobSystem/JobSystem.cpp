@@ -144,6 +144,7 @@ namespace Engine::Thread
 
 		// キューへ積む(ほかのスレッドから見える)前に決める
 		_pJob->isHelpable = a_isHelpable;
+		_pJob->loadScope = Resource::GetCurrentLoadScope();
 
 		//--------------------------------------------------------------------------------------
 		// 依存の登録
@@ -251,6 +252,8 @@ namespace Engine::Thread
 
 		try
 		{
+			// 積んだときの読み込みの場で走らせる
+			Resource::ScopedLoadScope _loadScope(a_pJob->loadScope);
 			if (a_pJob->task) a_pJob->task();
 		}
 		catch (const std::exception& _e)

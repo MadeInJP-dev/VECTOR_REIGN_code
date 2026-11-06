@@ -277,7 +277,7 @@ namespace App::Object
 		{
 			m_dast.m_effectAsset = (m_dast.effectGUID != Core::DEFAULT_GUID)
 				? a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_dast.effectGUID)
-				: Engine::ResourceRef<Engine::Resource::EffectAsset>{};
+				: Engine::Handle<Engine::Resource::EffectAsset>{};
 
 			// 置き直す : 別のエフェクトはカメラの位置から出し始めたい
 			m_isDastCentered = false;

@@ -1,4 +1,8 @@
 #pragma once
+
+// 積んだときの読み込みの場を、走らせるスレッドへ受け渡す
+#include "Engine/Resource/Common/LoadScope.h"
+
 namespace Engine::Thread
 {
 	class JobWorker;
@@ -83,6 +87,10 @@ namespace Engine::Thread
 		// ロードのような長いジョブを待ち側が拾うと、そのスレッドが長く戻れなくなるので、
 		// JobSystem::PushFrameJob で積んだものだけに立てる。キューへ積む前に決め、以降は変えない
 		bool isHelpable = false;
+
+		// 積んだスレッドで立っていた読み込みの場。走らせる間だけ、走らせるスレッドの「今の場」にする。
+		// ジョブの中で読んだリソースが、積んだシーン(など)のものとして数えられるようにするため
+		Resource::LoadScopeID loadScope = Resource::PERSISTENT_LOAD_SCOPE;
 
 	private:
 

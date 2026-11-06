@@ -266,7 +266,7 @@ namespace Engine::Resource::Converter
 		auto _refHandle = a_resourceManager.LoadImmediate<Model>(a_guid);
 		return ConvertModelDataToBinary(a_resourceManager, _refHandle);
 	}
-	bool ModelConverter::ConvertModelDataToBinary(ResourceManager& a_resourceManager, const ResourceRef<Model>& a_modelHandle)
+	bool ModelConverter::ConvertModelDataToBinary(ResourceManager& a_resourceManager, const Handle<Model>& a_modelHandle)
 	{
 		// モデル取得
 		const auto* _pModel = a_resourceManager.Get(a_modelHandle);
@@ -294,7 +294,7 @@ namespace Engine::Resource::Converter
 		// モデルデータのコンバート処理
 
 		// コンバートパスの取得
-		auto _guid = a_resourceManager.GetCache(a_modelHandle.GetRaw());
+		auto _guid = a_resourceManager.GetCache(a_modelHandle);
 		auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
 
 		WriteModelFile(_filePath, _saveAssetData, _pModel->GetOptionData());
@@ -434,19 +434,19 @@ namespace Engine::Resource::Converter
 			_pAnim->Save(_convertDir, _fileName);
 		}
 	}
-	void ModelConverter::ConvertTexture(ResourceManager& a_resourceManager, const ResourceRef<Texture>& a_ref)
+	void ModelConverter::ConvertTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref)
 	{
 		auto* _pTex = RefTexture(a_resourceManager, a_ref);
 		if (!_pTex) return;
 
-		auto _guid = a_resourceManager.GetCache(a_ref.GetRaw());
+		auto _guid = a_resourceManager.GetCache(a_ref);
 		if (_guid == Core::DEFAULT_GUID) return;
 
 		auto _path = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
 
 		_pTex->Save(_path);
 	}
-	Texture* ModelConverter::RefTexture(ResourceManager& a_resourceManager, const ResourceRef<Texture>& a_ref)
+	Texture* ModelConverter::RefTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref)
 	{
 		return a_resourceManager.Ref(a_ref);
 	}

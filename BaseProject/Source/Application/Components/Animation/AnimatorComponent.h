@@ -146,15 +146,6 @@ struct Engine::ECS::ComponentTraits<App::Component::AnimatorComponent>
 	// ポーズの置き場・レイトレ用インスタンスは実行中の値なので、プレハブに書かずに自動で付ける
 	using Requires = Engine::ECS::RequireComponents<App::Component::NodePoseComponent, App::Component::SkeletonPoseComponent, App::Component::DynamicRaytracingComponent>;
 
-	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
-	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::AnimatorComponent& _comp = Engine::EditorField::RefValue<App::Component::AnimatorComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.baseLayer.animatorHandle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::AnimatorComponent& _comp = Engine::EditorField::RefValue<App::Component::AnimatorComponent>(a_pData);

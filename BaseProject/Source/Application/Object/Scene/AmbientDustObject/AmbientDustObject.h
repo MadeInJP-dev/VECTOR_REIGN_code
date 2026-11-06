@@ -22,7 +22,7 @@ namespace App::Object
 		// 出すエフェクト。未設定ならチリは出ない
 		Core::GUID effectGUID = Core::DEFAULT_GUID;
 
-		Engine::ResourceRef<Engine::Resource::EffectAsset> m_effectAsset = {};		// エフェクト
+		Engine::Handle<Engine::Resource::EffectAsset> m_effectAsset = {};		// エフェクト
 		Math::Color m_colorScale = { 1.0f, 1.0f, 1.0f, 1.0f };						// 色スケール
 
 		// 座標ボリューム

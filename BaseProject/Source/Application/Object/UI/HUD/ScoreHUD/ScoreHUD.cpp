@@ -164,7 +164,7 @@ namespace App::Object
 		if (!_resourceManager.IsReady(a_text.GetFontRef())) return false;
 
 		// グリフは要求された時点で焼くので、参照は書き込み可能で引く(描く側と同じ)
-		Engine::Resource::Font* _pFont = _resourceManager.Ref(a_text.GetFontRef().GetRaw());
+		Engine::Resource::Font* _pFont = _resourceManager.Ref(a_text.GetFontRef());
 		if (_pFont == nullptr || !_pFont->IsValid()) return false;
 
 		const float _fontScale = _pFont->GetScaleForSize(a_text.GetFontPixelSize());

@@ -104,17 +104,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::SimpleDeathMotionComponent>
 {
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::SimpleDeathMotionComponent& _comp = Engine::EditorField::RefValue<App::Component::SimpleDeathMotionComponent>(a_pData);
-		auto& _resourceManager = *a_services.pResourceManager;
-
-		_resourceManager.ReleaseHandle(_comp.explosionHandle);
-		_resourceManager.ReleaseHandle(_comp.landExplosionHandle);
-		_resourceManager.ReleaseHandle(_comp.smokeHandle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::SimpleDeathMotionComponent& _comp = Engine::EditorField::RefValue<App::Component::SimpleDeathMotionComponent>(a_pData);

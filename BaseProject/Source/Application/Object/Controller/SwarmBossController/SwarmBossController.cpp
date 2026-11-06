@@ -233,7 +233,7 @@ namespace App::Object
 		const Engine::Resource::Prefab* LoadPrefab(
 			Engine::GameObject::ObjectContext& a_context,
 			const Core::GUID& a_guid,
-			Engine::ResourceRef<Engine::Resource::Prefab>& a_inoutRef)
+			Engine::Handle<Engine::Resource::Prefab>& a_inoutRef)
 		{
 			if (!a_guid.IsValid()) return nullptr;
 
@@ -946,7 +946,7 @@ namespace App::Object
 
 	void SwarmBossController::RequestLoadBurstEffect(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_burstEffectRef || m_burstEffectGUID == Core::DEFAULT_GUID) return;
+		if (m_burstEffectRef.IsValid() || m_burstEffectGUID == Core::DEFAULT_GUID) return;
 		if (!a_context.pServices || !a_context.pServices->pResourceManager) return;
 
 		m_burstEffectRef = a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_burstEffectGUID);
@@ -1595,7 +1595,7 @@ namespace App::Object
 
 		// 初めて炊くときに読み込む(以降は握ったまま)。
 		// 中身を読むのにワールドのコンポーネント情報が要るので、同期で読む
-		if (!m_burrowEffectRef)
+		if (!m_burrowEffectRef.IsValid())
 		{
 			m_burrowEffectRef = _rm.LoadImmediate<Engine::Resource::EffectPrefab>(m_burrowEffectGUID);
 		}
@@ -1639,14 +1639,14 @@ namespace App::Object
 		m_isGroundEffectOneShot = false;
 
 		// 既定値のまま置いた直後など、まだ読み込みを始めていなければここで始める
-		if (!m_groundEffectRef && m_groundEffectGUID != Core::DEFAULT_GUID &&
+		if (!m_groundEffectRef.IsValid() && m_groundEffectGUID != Core::DEFAULT_GUID &&
 			a_context.pServices && a_context.pServices->pResourceManager)
 		{
 			m_groundEffectRef =
 				a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_groundEffectGUID);
 		}
 
-		if (m_groundEffectRef && a_context.pServices && a_context.pServices->pResourceManager)
+		if (m_groundEffectRef.IsValid() && a_context.pServices && a_context.pServices->pResourceManager)
 		{
 			if (const auto* _pEffect = a_context.pServices->pResourceManager->Get(m_groundEffectRef))
 			{
@@ -1979,7 +1979,7 @@ namespace App::Object
 
 			// 参照は小隊長のコンポーネントが持つ(返すのはその解放フック)。
 			// 生成したばかりで入っている値は持ち主ではない(プレハブの保存値)ので、必ず1つ取る
-			_rm.AcquireImmediate(_pSpowner->prefab, _pSpowner->boidPrefabGUID);
+			_rm.LoadImmediate(_pSpowner->prefab, _pSpowner->boidPrefabGUID);
 
 			_pBoidPrefab = _rm.Get(_pSpowner->prefab);
 			_radius = _pSpowner->spawnRadius;
@@ -2224,7 +2224,7 @@ namespace App::Object
 		{
 			m_groundEffectRef = (m_groundEffectGUID != Core::DEFAULT_GUID)
 				? a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_groundEffectGUID)
-				: Engine::ResourceRef<Engine::Resource::EffectAsset>{};
+				: Engine::Handle<Engine::Resource::EffectAsset>{};
 		}
 
 		//----------------------------------------------------------------------
@@ -2383,7 +2383,7 @@ namespace App::Object
 		{
 			Engine::EditorField::HelpText("(未設定 : 中心の爆発は出ない)");
 		}
-		else if (m_burstEffectRef)
+		else if (m_burstEffectRef.IsValid())
 		{
 			// 出しっぱなしのパーツがあると destroyOnFinish で消えずに残り続ける
 			const auto* _pEffect = _services.pResourceManager->Get(m_burstEffectRef);
@@ -2514,7 +2514,7 @@ namespace App::Object
 		{
 			m_groundEffectRef = (m_groundEffectGUID != Core::DEFAULT_GUID)
 				? _services.pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_groundEffectGUID)
-				: Engine::ResourceRef<Engine::Resource::EffectAsset>{};
+				: Engine::Handle<Engine::Resource::EffectAsset>{};
 		}
 		if (m_groundEffectGUID == Core::DEFAULT_GUID)
 		{

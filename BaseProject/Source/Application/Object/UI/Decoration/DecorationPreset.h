@@ -53,7 +53,7 @@ namespace App::Object::Decoration
 		//---------------------------------------
 		// ランタイム(保存しない)
 		//---------------------------------------
-		Engine::ResourceRef<Engine::Resource::UIPreset> presetRef = {};
+		Engine::Handle<Engine::Resource::UIPreset> presetRef = {};
 		uint32_t appliedRevision = 0;	// 最後に写したときのプリセットの番号
 		bool isApplied = false;			// 写したか。付いていく部分を変えたら下ろして写し直す
 		bool isRequested = false;		// 読み込みを頼んだか(見つからないプリセットを毎フレーム頼み直さないため)

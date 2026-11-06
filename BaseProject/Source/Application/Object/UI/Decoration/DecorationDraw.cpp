@@ -109,7 +109,7 @@ namespace App::Object::Decoration
 		{
 			Engine::Graphics::UIEffectDesc& _effect = _out.effect;
 			_effect.effect = static_cast<uint32_t>(_pMaterial->effect);
-			_effect.noiseTexHandle = _pMaterial->noiseTexRef.GetRaw();
+			_effect.noiseTexHandle = _pMaterial->noiseTexRef;
 			_effect.progress = std::clamp(a_override.dissolve, 0.0f, 1.0f);
 			_effect.noisePixel = _pMaterial->noisePixel;
 			_effect.edgeWidth = _pMaterial->edgeWidth;
@@ -323,7 +323,7 @@ namespace App::Object::Decoration
 		if (const TextData* _pText = a_decoration.GetText())
 		{
 			Internal::TextLayout _layout = {};
-			_layout.fontHandle = _pText->fontRef.GetRaw();
+			_layout.fontHandle = _pText->fontRef;
 			_layout.text = _pText->text;
 			_layout.fontPixelSize = _pText->fontPixelSize;
 			_layout.lineSpacing = _pText->lineSpacing;
@@ -353,7 +353,7 @@ namespace App::Object::Decoration
 			{
 				if (a_pResourceManager->IsReady(_pImage->texRef))
 				{
-					_texHandle = _pImage->texRef.GetRaw();
+					_texHandle = _pImage->texRef;
 				}
 			}
 			else
@@ -390,14 +390,14 @@ namespace App::Object::Decoration
 		{
 			_pImage->texRef = _pImage->texGUID.IsValid()
 				? a_pResourceManager->RequestLoad<Engine::Resource::Texture>(_pImage->texGUID)
-				: Engine::ResourceRef<Engine::Resource::Texture>();
+				: Engine::Handle<Engine::Resource::Texture>();
 		}
 
 		if (TextData* _pText = a_decoration.RefText())
 		{
 			_pText->fontRef = _pText->fontGUID.IsValid()
 				? a_pResourceManager->RequestLoad<Engine::Resource::Font>(_pText->fontGUID)
-				: Engine::ResourceRef<Engine::Resource::Font>();
+				: Engine::Handle<Engine::Resource::Font>();
 		}
 	}
 }

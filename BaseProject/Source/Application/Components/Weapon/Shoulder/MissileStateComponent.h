@@ -29,12 +29,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::MissileStateComponent>
 {
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::MissileStateComponent& _comp = Engine::EditorField::RefValue<App::Component::MissileStateComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.missilePrefabHandle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::MissileStateComponent& _comp = Engine::EditorField::RefValue<App::Component::MissileStateComponent>(a_pData);
@@ -53,7 +47,7 @@ struct Engine::ECS::ComponentTraits<App::Component::MissileStateComponent>
 
 		if (Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Missile Prefab", Engine::Resource::EAssetType::Prefab, _comp.missilePrefabGUID))
 		{
-			a_context.pWorld->RefEngineServices()->pResourceManager->ReleaseHandle(_comp.missilePrefabHandle);
+			_comp.missilePrefabHandle = {};
 			_comp.missilePrefabHandle = {};
 		}
 	}

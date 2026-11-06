@@ -70,21 +70,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::ModelComponent>
 {
-	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
-	//
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事。
-	// ECS がエンティティを消すとき・コンポーネントを外すとき・
-	// PostDeserialize へ入り直すとき(fixup が取り直す)に必ず呼ぶ。
-	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::ModelComponent& _comp = Engine::EditorField::RefValue<App::Component::ModelComponent>(a_pData);
-		auto& _resourceManager = *a_services.pResourceManager;
-
-		_resourceManager.ReleaseHandle(_comp.handle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::ModelComponent& _comp = Engine::EditorField::RefValue<App::Component::ModelComponent>(a_pData);

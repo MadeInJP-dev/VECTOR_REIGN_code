@@ -130,7 +130,7 @@ namespace App::Object
 			const Math::Matrix _faceMat = CalcFaceMatrix(static_cast<EBoundaryFace>(_i), _faceSize);
 
 			Engine::Graphics::BoundarySubmitDesc _desc = {};
-			_desc.texHandle = m_look.texRef.GetRaw();
+			_desc.texHandle = m_look.texRef;
 			_desc.worldMat = _faceMat;
 			_desc.revealPos = _revealPos;
 			_desc.revealStartDistance = m_look.revealStartDistance;
@@ -228,7 +228,7 @@ namespace App::Object
 
 		m_look.texRef = (m_look.texGUID != Core::DEFAULT_GUID)
 			? a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::Texture>(m_look.texGUID)
-			: Engine::ResourceRef<Engine::Resource::Texture>{};
+			: Engine::Handle<Engine::Resource::Texture>{};
 	}
 
 	//======================================================================================

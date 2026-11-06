@@ -108,7 +108,7 @@ namespace Engine::Resource
 		Math::Color& RefEmissiveColor() { return m_emissiveColor; }
 
 		// テクスチャの差し替え : GUIDとハンドルを同時に更新する
-		void SetTexture(const Core::GUID& a_guid, const ResourceRef<Texture>& a_handle)
+		void SetTexture(const Core::GUID& a_guid, const Handle<Texture>& a_handle)
 		{
 			m_texGUID = a_guid;
 			m_texHandle = a_handle;
@@ -267,6 +267,6 @@ namespace Engine::Resource
 		Math::Color m_emissiveColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 		// ---- ランタイム用データ ----
-		ResourceRef<Texture> m_texHandle;
+		Handle<Texture> m_texHandle;
 	};
 }

@@ -144,7 +144,7 @@ namespace Engine::Scene
 		// 状態(保存しない)
 		//-------------------------------------------------------------------
 		// テクスチャの実体はこちらが握る。GraphicsEngine へはハンドルだけ貸す
-		ResourceRef<Resource::Texture> m_skyTexRef = {};
-		ResourceRef<Resource::Texture> m_fogNoiseTexRef = {};
+		Handle<Resource::Texture> m_skyTexRef = {};
+		Handle<Resource::Texture> m_fogNoiseTexRef = {};
 	};
 }

@@ -10,7 +10,7 @@ namespace Engine::Scene
 	namespace
 	{
 		// GUID からテクスチャの読み込みを始める。未設定なら空のハンドル
-		ResourceRef<Resource::Texture> RequestTexture(Resource::ResourceManager& a_resourceManager, const Core::GUID& a_guid)
+		Handle<Resource::Texture> RequestTexture(Resource::ResourceManager& a_resourceManager, const Core::GUID& a_guid)
 		{
 			if (!a_guid.IsValid()) return {};
 			return a_resourceManager.RequestLoad<Resource::Texture>(a_guid);

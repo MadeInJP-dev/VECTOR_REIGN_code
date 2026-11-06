@@ -31,13 +31,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::WeaponStateComponent>
 {
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::WeaponStateComponent& _comp = Engine::EditorField::RefValue<App::Component::WeaponStateComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.bulletPrefabHandle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::WeaponStateComponent& _comp = Engine::EditorField::RefValue<App::Component::WeaponStateComponent>(a_pData);
@@ -57,7 +50,7 @@ struct Engine::ECS::ComponentTraits<App::Component::WeaponStateComponent>
 		if (Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Bullet Prefab", Engine::Resource::EAssetType::Prefab, _comp.bulletPrefabGUID))
 		{
 			// GUIDが変わったらハンドルは作り直す(発射時に再解決)
-			a_context.pWorld->RefEngineServices()->pResourceManager->ReleaseHandle(_comp.bulletPrefabHandle);
+			_comp.bulletPrefabHandle = {};
 			_comp.bulletPrefabHandle = {};
 		}
 	}

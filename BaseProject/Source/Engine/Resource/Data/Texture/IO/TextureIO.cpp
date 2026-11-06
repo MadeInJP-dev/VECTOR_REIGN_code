@@ -106,7 +106,12 @@ namespace Engine::Resource
 			ResourceBuildScope _scope(a_pContext);
 			Texture _newTex = CreateColorTexture(a_defaultColor, _scope.GetContext());
 
-			// 生成した実体を、色専用のGUIDと一緒にResourceManagerに登録する
+			//------------------------------------------------------------------
+			// 生成した実体を、色専用のGUIDと一緒にResourceManagerに登録する。
+			// 色のテクスチャは小さく、どのシーンのマテリアルも使い回すので、エンジンの場の持ち物にする
+			// (2回目からはキャッシュを返すだけで、読み込みの場を通らないため)
+			//------------------------------------------------------------------
+			Resource::ScopedLoadScope _loadScope(Resource::PERSISTENT_LOAD_SCOPE);
 			_handle = _resourceManager.AddResourceAndGUID(std::move(_newTex), _colorGuid);
 		}
 

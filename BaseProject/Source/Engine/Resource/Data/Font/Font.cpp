@@ -41,7 +41,7 @@ namespace Engine::Resource
 	//==========================================================================================
 	void FontAtlas::Release()
 	{
-		// 参照を返すだけ。実体の破棄はスイープに任せる
+		// ハンドルを手放すだけ。実体の破棄は片付け(読み込みの場)に任せる
 		m_texRef = {};
 		m_texHandle = {};
 		m_pTexResource = nullptr;
@@ -109,7 +109,7 @@ namespace Engine::Resource
 		// GPUリソース自体はムーブしても同じものなので、預ける前に転送先として覚えておく
 		m_pTexResource = _tex.GetResource();
 		m_texRef = PickResourceManager(a_pContext).Add<Texture>(std::move(_tex));
-		m_texHandle = m_texRef.GetRaw();
+		m_texHandle = m_texRef;
 
 		// 0(=透明)で初期化
 		m_atlasData.assign(static_cast<size_t>(m_size) * m_size, 0);

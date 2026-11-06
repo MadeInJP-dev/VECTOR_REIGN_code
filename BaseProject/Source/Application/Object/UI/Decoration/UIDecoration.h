@@ -283,7 +283,7 @@ namespace App::Object::Decoration
 
 		// 飾り全体に掛ける演出
 		Core::GUID m_materialGUID = {};
-		Engine::ResourceRef<Engine::Resource::UIMaterial> m_materialRef = {};
+		Engine::Handle<Engine::Resource::UIMaterial> m_materialRef = {};
 
 		//-----------------------------------------------------------------------
 		// エディター(保存しない)

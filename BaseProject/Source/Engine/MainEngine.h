@@ -261,7 +261,7 @@ namespace Engine
 		// クラス
 		//
 		// リソースマネージャーは先頭に置く : メンバは宣言の逆順に壊れるので、これが最後になる。
-		// 後ろのメンバ(オーディオのサウンドインスタンス・シーンなど)が持つ ResourceRef は、破棄のときに参照を返しに来る
+		// 後ろのメンバが壊れるときにハンドルや読み込みの場に触っても、まだ生きている
 		std::unique_ptr<Resource::ResourceManager> m_upResourceManager = nullptr;		// リソース(とアセットデータベース)の持ち主
 
 		// エンジン設定の読み書き : 何よりも先に読む(起動設定やウィンドウの大きさがここで決まる)。
@@ -271,7 +271,7 @@ namespace Engine
 		// 入力 : ウィンドウのフォーカス通知を受けるので、ウィンドウより前に作る
 		std::unique_ptr<Input::InputManager> m_upInputManager = nullptr;
 
-		// オーディオ : 再生中のインスタンスが ResourceRef<Sound> を持っているので、
+		// オーディオ : 再生中のインスタンスが Handle<Sound> を持っているので、
 		// リソースマネージャーより後ろに置き、先に壊れるようにする
 		std::unique_ptr<Audio::AudioManager> m_upAudioManager = nullptr;
 

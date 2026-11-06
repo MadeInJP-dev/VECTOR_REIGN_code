@@ -448,10 +448,10 @@ namespace Editor::Inspector
 			auto& _assetDB = _resManager.RefAssetDatabase();
 			const Core::GUID _selfGUID = a_editContext.pAssetProp ? a_editContext.pAssetProp->guid : Core::GUID();
 
-			std::vector<Engine::ResourceRef<Resource::Model>> _lodModels = {};
+			std::vector<Engine::Handle<Resource::Model>> _lodModels = {};
 			for (const auto& _level : a_model.GetLodLevelVec())
 			{
-				Engine::ResourceRef<Resource::Model> _lodModel = {};
+				Engine::Handle<Resource::Model> _lodModel = {};
 
 				const auto* _pProp = _level.modelGUID.IsValid() ? _assetDB.FindAssetProperty(_level.modelGUID) : nullptr;
 				if (_pProp && _pProp->type == Engine::Resource::EAssetType::Model && !(_level.modelGUID == _selfGUID))

@@ -30,16 +30,6 @@ struct Engine::ECS::ComponentTraits<App::Component::UpperAnimatorComponent>
 	// 重ねる土台が要る(ポーズの置き場なども AnimatorComponent から推移的に付く)
 	using Requires = Engine::ECS::RequireComponents<App::Component::AnimatorComponent>;
 
-	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
-	// (パラメータの実体はワールドのプールにあるので、ここではなく AnimatorFreeSystem が返す)
-	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::UpperAnimatorComponent& _comp = Engine::EditorField::RefValue<App::Component::UpperAnimatorComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.layer.animatorHandle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::UpperAnimatorComponent& _comp = Engine::EditorField::RefValue<App::Component::UpperAnimatorComponent>(a_pData);

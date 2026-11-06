@@ -29,7 +29,7 @@ namespace App::System
 			if (a_layer.animatorGUID != Core::DEFAULT_GUID)
 			{
 				// 設計図ロード
-				a_ctx.pServices->pResourceManager->AcquireImmediate(
+				a_ctx.pServices->pResourceManager->LoadImmediate(
 					a_layer.animatorHandle, a_layer.animatorGUID);
 
 				// パラメータの実体。

@@ -18,6 +18,9 @@
 // 非同期ロードの実行先
 #include "Engine/JobSystem/JobSystem.h"
 
+// 読み込みの場(リソースの寿命を決めるまとまり)
+#include "Engine/Resource/Common/LoadScope.h"
+
 namespace Engine::Resource
 {
 	//==========================================================================================
@@ -33,8 +36,8 @@ namespace Engine::Resource
 	// 2) があるため、ハンドルを持っていても中身が使えるとは限らない。
 	// 触る前に必ず IsReady() を見ること。
 	//
-	// スイープ(GC)は Loading のスロットを触らないので、
-	// 参照カウントが立つ前にビルド先を引き抜かれることはない。
+	// 片付け(SweepUnusedAll)は Loading のスロットを触らないので、
+	// 組み立ての途中でビルド先を引き抜かれることはない。
 	//==========================================================================================
 	enum class EResourceState
 	{
@@ -53,13 +56,59 @@ namespace Engine::Resource
 	// こうしておくと本数を増やしても既存スロットのアドレスが動かないため、
 	// 一度取り出したスロットへのポインタが他スレッドの追加で無効にならない
 	//==========================================================================================
+	//==========================================================================================
+	// リソース1件を型を問わずに指す鍵(種別・添え字・世代)
+	//
+	// 依存の記録に使う。世代まで持つので、捨てたあとに同じ添え字が別のリソースへ
+	// 使い回されても取り違えない
+	//==========================================================================================
+	struct ResourceKey
+	{
+		EAssetType	type = EAssetType::Unknown;
+		uint16_t	index = 0;
+		uint16_t	generation = 0;
+
+		bool operator==(const ResourceKey&) const = default;
+
+		/// <summary>
+		/// 1つの整数にまとめる(集合に入れるため)
+		/// </summary>
+		/// <returns>種別・添え字・世代を詰めた値</returns>
+		uint64_t Pack() const
+		{
+			return (static_cast<uint64_t>(type) << 32) | (static_cast<uint64_t>(index) << 16) | generation;
+		}
+	};
+
 	struct ResourceSlot
 	{
 		std::atomic<EResourceState>	state = EResourceState::Empty;	// リソースの状態
-		// 参照カウント : 持ち主の数。
-		// ECS が取る参照はエンティティの数だけ増えるので、16bit では上限を超えて 0 に戻りうる
-		// (0 に戻ると使用中のものがスイープで捨てられる)
-		std::atomic<uint32_t>		refCount = 0;
+
+		// このリソースを読んだ場(LoadScope.h)。読み込みを頼まれるたびに、そのときの場が足される。
+		// 片付けでは、生きている場に1つも属さないものを捨てる
+		std::atomic<LoadScopeMask>	scopeMask = 0;
+
+		//------------------------------------------------------------------------------------------
+		// このリソースを組み立てる間に読んだもの(依存)
+		//
+		// モデルの中のメッシュ・マテリアル、マテリアルのテクスチャ、フォントのアトラスなど。
+		// 片付けでは、生きているものから依存をたどった先も生きているとみなす。
+		// 別の場が後から同じモデルを読んでも、記録されるのはモデルの場だけなので、
+		// 中身を残すにはここをたどる必要がある
+		//------------------------------------------------------------------------------------------
+		std::mutex					dependencyMutex;
+		std::vector<ResourceKey>	dependencies = {};
+	};
+
+	//==========================================================================================
+	// 片付け1回ぶんの手がかり
+	//
+	// 先に全部の型を見て「生きているもの」の集合を作り、それに入っていないものを型ごとに捨てる
+	//==========================================================================================
+	struct SweepContext
+	{
+		std::unordered_set<uint64_t> aliveKeySet = {};		// 場と依存で生きているとされたもの(ResourceKey::Pack)
+		size_t freedCount = 0;								// 捨てた数(ログに出す)
 	};
 
 	//==========================================================================================
@@ -158,7 +207,19 @@ namespace Engine::Resource
 		/// </summary>
 		/// <param name="a_guid">アセットのGUID</param>
 		template<typename T>
-		inline ResourceRef<T> RequestLoad(const Core::GUID& a_guid);
+		inline Handle<T> RequestLoad(const Core::GUID& a_guid);
+
+		/// <summary>
+		/// 読み込みを要求して、ハンドルを書き込む : 実体の到着は待たない
+		/// </summary>
+		/// <remarks>
+		/// GUID が空・読めなかったときは空のハンドルになる。
+		/// コンポーネントのように「GUID を持ち、ハンドルは引き直せる覚え書き」の側が使う
+		/// </remarks>
+		/// <param name="a_outHandle">書き込み先</param>
+		/// <param name="a_guid">アセットのGUID</param>
+		template<typename T>
+		inline void RequestLoad(Handle<T>& a_outHandle, const Core::GUID& a_guid);
 
 		/// <summary>
 		/// リソースの読み込み : 実体ができるまで呼び出しスレッドを待たせる
@@ -178,14 +239,24 @@ namespace Engine::Resource
 		/// 省略した場合はロード側がその場でバッチを開くため、リソース1個ごとにキューへの実行が走る。
 		/// </param>
 		template<typename T>
-		inline ResourceRef<T> LoadImmediate(const Core::GUID& a_guid, const ResourceBuildContext* a_pBuildContext = nullptr);
+		inline Handle<T> LoadImmediate(const Core::GUID& a_guid, const ResourceBuildContext* a_pBuildContext = nullptr);
+
+		/// <summary>
+		/// 読み込んで、ハンドルを書き込む : 実体ができるまで待つ
+		/// </summary>
+		/// <remarks>GUID が空・読めなかったときは空のハンドルになる</remarks>
+		/// <param name="a_outHandle">書き込み先</param>
+		/// <param name="a_guid">アセットのGUID</param>
+		/// <param name="a_pBuildContext">ビルドコンテキスト(省略可)</param>
+		template<typename T>
+		inline void LoadImmediate(Handle<T>& a_outHandle, const Core::GUID& a_guid, const ResourceBuildContext* a_pBuildContext = nullptr);
 
 		/// <summary>
 		/// 型を知らないまま読み込みを要求する : 型はアセットデータベースの種別から引く
 		/// </summary>
 		/// <remarks>
 		/// シーンの先読みのように、GUIDの並びだけを持っている側のための入口。
-		/// 返る参照は持たないので、読んだものはキャッシュに残るだけ(次のスイープまで)。
+		/// 読んだものは今の場(LoadScope.h)の持ち物になる。
 		///
 		/// 待つかどうかは種別で決まる。ほかの場所で非同期に読まれている種別
 		/// (Model / Texture / EffectAsset / Font)だけジョブへ流し、残りはその場で読み切る。
@@ -229,12 +300,9 @@ namespace Engine::Resource
 		void BeginRecordRequests();							// 記録を始める(前回の残りは捨てる)
 		std::vector<Core::GUID> EndRecordRequests();		// 記録を止めて、溜まったGUIDを受け取る
 
-		// リソースの追加
+		// リソースの追加 : 出来上がったものを預かる(今の場の持ち物になる)
 		template<typename T>
-		ResourceRef<T> Add(T&& a_resource);
-
-		template<typename T>
-		void AddRef(const Handle<T>& a_handle);
+		Handle<T> Add(T&& a_resource);
 
 		/// <summary>
 		/// キャッシュにも追加されるアセットのデータ追加用関数
@@ -250,51 +318,14 @@ namespace Engine::Resource
 		template<typename T>
 		void Remove(const Handle<T>& a_handle);
 
-		template<typename T>
-		void ReleaseRef(const Handle<T>& a_handle);
-
 		//------------------------------------------------------------------------------------------
-		// 生ハンドルの取得と返却 (ECSコンポーネント用)
+		// 寿命について
+		//
+		// 持ち主はハンドルだけを持ち、返さなくてよい。寿命は読み込みの場(LoadScope.h)で決まる :
+		// 読み込みを頼んだときの場に記録され、片付け(SweepUnusedAll)で生きている場から
+		// たどれないものが捨てられる。捨てられたあとの古いハンドルで引いても nullptr が返るだけなので、
+		// 持ち主は GUID から引き直せばよい
 		//------------------------------------------------------------------------------------------
-		//
-		// ECSのコンポーネントは trivially copyable でなければならない(チャンク間を memcpy で
-		// 動かすため)ので、RAIIの ResourceRef を持てない。代わりに
-		//
-		//   取るとき : Acquire〜 を通す(参照カウントを1つ取り、ハンドルを書き込む)
-		//   返すとき : ComponentTraits<T>::Release から ReleaseHandle を呼ぶ
-		//
-		// という決まりで数える。ECSは
-		//   ・エンティティを消すとき
-		//   ・コンポーネントを外すとき
-		//   ・PostDeserialize へ入り直すとき(直後に fixup が取り直す)
-		// に必ず解放フックを呼ぶので、取りっぱなしにはならない。
-		//
-		// Acquire〜 は「今入っているハンドルは持ち主ではない」前提で必ず1つ取る。
-		// 上の決まりで、取り直す前には必ず返してあるため。
-		//------------------------------------------------------------------------------------------
-
-		/// <summary>
-		/// 参照を1つ取って、ハンドルを書き込む : 実体の到着は待たない
-		/// </summary>
-		template<typename T>
-		void AcquireRequest(Handle<T>& a_inoutHandle, const Core::GUID& a_guid);
-
-		/// <summary>
-		/// 参照を1つ取って、ハンドルを書き込む : 実体ができるまで待つ
-		/// </summary>
-		template<typename T>
-		void AcquireImmediate(Handle<T>& a_inoutHandle, const Core::GUID& a_guid,
-			const ResourceBuildContext* a_pBuildContext = nullptr);
-
-		/// <summary>
-		/// 取った参照を返して、ハンドルを空にする
-		/// </summary>
-		/// <remarks>
-		/// ハンドルを空にするのは、返した後のものを持ち主のふりで持ち続けないため。
-		/// 使う側は無効ハンドルを見て取り直せばよい。
-		/// </remarks>
-		template<typename T>
-		void ReleaseHandle(Handle<T>& a_inoutHandle);
 
 		// リソースの取得
 		//
@@ -308,11 +339,7 @@ namespace Engine::Resource
 		template<typename T>
 		const T* Get(const Handle<T>& a_handle)const;
 		template<typename T>
-		const T* Get(const ResourceRef<T>& a_handle)const;
-		template<typename T>
 		T* Ref(const Handle<T>& a_handle);
-		template<typename T>
-		T* Ref(const ResourceRef<T>& a_handle);
 
 		//------------------------------------------------------------------------------------------
 		// リソースの状態
@@ -344,8 +371,6 @@ namespace Engine::Resource
 		/// </summary>
 		template<typename T>
 		bool IsReady(const Handle<T>& a_handle);
-		template<typename T>
-		bool IsReady(const ResourceRef<T>& a_ref);
 
 		/// <summary>
 		/// リソースの解放
@@ -356,7 +381,7 @@ namespace Engine::Resource
 
 		/// <summary>
 		/// 型ごとの管理データを丸ごと破棄する
-		/// プールを空にしただけだとキャッシュと参照カウントが残り、
+		/// プールを空にしただけだとキャッシュとスロットの記録が残り、
 		/// 同じインデックス・世代が再利用されたときに別リソースを掴んでしまうため、
 		/// 必ずまとめて捨てる
 		/// </summary>
@@ -367,11 +392,29 @@ namespace Engine::Resource
 		/// 使われなくなったリソースを全プールから片付ける
 		/// </summary>
 		/// <remarks>
-		/// 参照カウントが 0 のものだけを破棄する。呼ぶのはシーンの切れ目。
-		/// 参照が 0 になった瞬間に捨てないのは、同じシーンの中で出し直すたびに
-		/// 読み直しが走るのを避けるため。
+		/// 生きている読み込みの場からたどれないものだけを破棄する。呼ぶのはシーンの切れ目。
+		/// 場が終わった瞬間に捨てないのは、重ねたシーンを外すたびに読み直しが走るのを避けるため。
 		/// </remarks>
 		void SweepUnusedAll();
+
+		//------------------------------------------------------------------------------------------
+		// 読み込みの場(LoadScope.h)
+		//
+		// 場を作るのも外すのもメインスレッド。場の番号は 1〜63 を使い回す(0 はエンジンの場)
+		//------------------------------------------------------------------------------------------
+
+		/// <summary>
+		/// 場を作る
+		/// </summary>
+		/// <param name="a_name">ログに出す名前</param>
+		/// <returns>場の番号(空きが無ければエンジンの場を返し、警告を出す)</returns>
+		LoadScopeID CreateLoadScope(const std::string& a_name);
+
+		/// <summary>
+		/// 場を外す : その場だけが読んだものは、次の片付けで捨てられる
+		/// </summary>
+		/// <param name="a_id">CreateLoadScope で受け取った番号(エンジンの場は外せない)</param>
+		void ReleaseLoadScope(LoadScopeID a_id);
 
 		// キャッシュアクセス
 		//
@@ -396,25 +439,7 @@ namespace Engine::Resource
 		template<typename T>
 		bool IsValid(const Handle<T>& a_handle);
 
-		/// <summary>
-		/// 実体が生存しているか
-		/// 持ち主(MainEngine)より後に壊れるもの・破棄の途中で参照を返しに来るもの
-		/// (ResourceRef のデストラクタなど) は、必ずこれで生存確認してからアクセスすること。
-		/// 自分のプールの中身が ResourceRef を持っているので、自分の破棄中にも呼ばれる
-		/// </summary>
-		static bool IsAlive() noexcept { return AliveFlag(); }
-
 	private:
-
-		/// <summary>
-		/// 生存フラグ : bool は自明なデストラクタを持つためデストラクタが登録されず、
-		/// プロセス終了までこの参照自体は安全に読める
-		/// </summary>
-		static bool& AliveFlag() noexcept
-		{
-			static bool _alive = false;
-			return _alive;
-		}
 
 		/// <summary>
 		/// このスレッドでいま入っているビルド(BuildIntoSlot)の深さ
@@ -454,6 +479,44 @@ namespace Engine::Resource
 
 		// 読み込み要求をシーンマネージャーの「使ったアセットの記録」へ流す(ローダーの中の要求も含む)
 		void ReportAssetUsage(const Core::GUID& a_guid);
+
+		/// <summary>
+		/// 今の場をスロットへ記録する(読み込みを頼まれたとき・出来上がったものを預かったとき)
+		/// </summary>
+		template<typename T>
+		void MarkLoadScope(const Handle<T>& a_handle);
+
+		/// <summary>
+		/// このスレッドで組み立て中のリソースがあれば、その依存として記録する
+		/// </summary>
+		template<typename T>
+		void RecordDependency(const Handle<T>& a_handle);
+
+		/// <summary>
+		/// ハンドルから鍵を作る
+		/// </summary>
+		template<typename T>
+		static ResourceKey MakeResourceKey(const Handle<T>& a_handle);
+
+		/// <summary>
+		/// このスレッドで組み立て中のリソース(入れ子になるので積む)
+		/// </summary>
+		static std::vector<ResourceKey>& BuildStack() noexcept
+		{
+			thread_local std::vector<ResourceKey> _stack = {};
+			return _stack;
+		}
+
+		/// <summary>
+		/// 生きているものに印を付ける : 生きている場に属すもの・読込中のもの・片付けない種別から、依存をたどる
+		/// </summary>
+		void CollectAliveKeys(SweepContext& a_context);
+
+		/// <summary>
+		/// 1つの型の片付け : a_context の生きているものの集合に入っていないものを捨てる
+		/// </summary>
+		template<typename T>
+		void SweepUnusedInContext(SweepContext& a_context);
 
 		/// <summary>
 		/// スロットを、指定の添え字まで伸ばす
@@ -539,6 +602,11 @@ namespace Engine::Resource
 		// ジョブへ流して読み終わっていない数(RequestLoad で増え、ジョブの終わりで減る)
 		std::atomic<uint32_t> m_inFlightLoadCount = 0;
 
+		// 生きている場 : エンジンの場(0)はずっと立っている
+		std::atomic<LoadScopeMask> m_liveScopeMask = ToLoadScopeMask(PERSISTENT_LOAD_SCOPE);
+		std::array<std::string, MAX_LOAD_SCOPE_COUNT> m_scopeNameArray = {};		// ログに出す名前
+		LoadScopeID m_nextScopeID = 1;												// 次に探し始める番号(使い回しを遅らせる)
+
 		// 読み込み要求の記録 : 記録中かどうかだけはロック無しで見る(記録していない間の要求を遅くしない)
 		std::atomic<bool>				m_isRecordingRequests = false;
 		std::mutex						m_recordMutex;							// 下の2つを守る
@@ -552,53 +620,34 @@ namespace Engine::Resource
 	//------------------------------------------------------------------------------------------
 	// 生成と所有
 	//
-	// 持ち主は MainEngine(unique_ptr)。1プロセスに1つだけ作る。
-	//
-	// Instance() は「MainEngine が作った実体」を指す静的な入口で、自分では作らない。
-	// 残してあるのは ResourceRef<T> のため : 値として資産の中に埋まっていて、
-	// コピーや破棄のたびに参照カウントを触るので、引数でマネージャーを渡せない。
-	// それ以外の場所はコンテキスト(EngineServices / PassContext / ResourceBuildContext)
-	// のポインタから引くこと
+	// 持ち主は MainEngine(unique_ptr)。使う側はコンテキスト
+	// (EngineServices / PassContext / ResourceBuildContext)のポインタから引くこと
 	//------------------------------------------------------------------------------------------
 	public:
 
 		ResourceManager();
 		~ResourceManager();
 		NON_COPYABLE_NON_MOVABLE(ResourceManager);
-
-		static ResourceManager& Instance()
-		{
-			ENGINE_ERRLOG(s_pInstance, "ResourceManager がまだ作られていないか、すでに壊れています");
-			return *s_pInstance;
-		}
-
-	private:
-
-		// MainEngine が作った実体 : コンストラクタで入り、デストラクタで外れる
-		static inline ResourceManager* s_pInstance = nullptr;
 	};
 	// リソースの読み込み要求 : 待たない
 	template<typename T>
-	inline ResourceRef<T> ResourceManager::RequestLoad(const Core::GUID& a_guid)
+	inline Handle<T> ResourceManager::RequestLoad(const Core::GUID& a_guid)
 	{
 		bool _isOwner = false;
 		const Handle<T> _handle = RequestSlot<T>(a_guid, _isOwner);
 
 		// 既に読込中 / 読込済み : 何もしない
-		if (!_isOwner) return ResourceRef<T>(_handle);
+		if (!_isOwner) return _handle;
 
 		auto* _pJobSystem = m_pJobSystem.load(std::memory_order_acquire);
 		if (_pJobSystem == nullptr)
 		{
 			// ジョブシステムが未登録(起動直後・ツール実行など)ならその場で読む
 			BuildIntoSlot<T>(a_guid, _handle, nullptr);
-			return ResourceRef<T>(_handle);
+			return _handle;
 		}
 
-		// ジョブが持つ分の参照を先に立てておく。
-		// 呼び出し元がすぐ参照を捨てても、ビルド中にGCで実体を引き抜かれないようにする
-		AddRef(_handle);
-
+		// 組み立て中は Loading なので、片付けに引き抜かれることはない。
 		// 読み終わるまで数えておく : 積めなかったときは下で戻す
 		m_inFlightLoadCount.fetch_add(1, std::memory_order_acq_rel);
 
@@ -606,7 +655,6 @@ namespace Engine::Resource
 			[this, a_guid, _handle]()
 			{
 				BuildIntoSlot<T>(a_guid, _handle, nullptr);
-				ReleaseRef(_handle);
 				m_inFlightLoadCount.fetch_sub(1, std::memory_order_acq_rel);
 			}
 		);
@@ -616,16 +664,22 @@ namespace Engine::Resource
 		if (_pJob == nullptr)
 		{
 			BuildIntoSlot<T>(a_guid, _handle, nullptr);
-			ReleaseRef(_handle);
 			m_inFlightLoadCount.fetch_sub(1, std::memory_order_acq_rel);
 		}
 
-		return ResourceRef<T>(_handle);
+		return _handle;
+	}
+
+	template<typename T>
+	inline void ResourceManager::RequestLoad(Handle<T>& a_outHandle, const Core::GUID& a_guid)
+	{
+		a_outHandle = a_guid.IsValid() ? RequestLoad<T>(a_guid) : Handle<T>();
+		if (!IsValid(a_outHandle)) a_outHandle = {};
 	}
 
 	// リソースのロード : 実体ができるまで待つ
 	template<typename T>
-	inline ResourceRef<T> ResourceManager::LoadImmediate(const Core::GUID& a_guid, const ResourceBuildContext* a_pBuildContext)
+	inline Handle<T> ResourceManager::LoadImmediate(const Core::GUID& a_guid, const ResourceBuildContext* a_pBuildContext)
 	{
 		bool _isOwner = false;
 		const Handle<T> _handle = RequestSlot<T>(a_guid, _isOwner);
@@ -645,7 +699,14 @@ namespace Engine::Resource
 			WaitUntilLoaded<T>(_handle);
 		}
 
-		return ResourceRef<T>(_handle);
+		return _handle;
+	}
+
+	template<typename T>
+	inline void ResourceManager::LoadImmediate(Handle<T>& a_outHandle, const Core::GUID& a_guid, const ResourceBuildContext* a_pBuildContext)
+	{
+		a_outHandle = a_guid.IsValid() ? LoadImmediate<T>(a_guid, a_pBuildContext) : Handle<T>();
+		if (!IsValid(a_outHandle)) a_outHandle = {};
 	}
 
 	// スロットの確保
@@ -669,8 +730,14 @@ namespace Engine::Resource
 		auto _it = _data.cache.find(a_guid);
 		if (_it != _data.cache.end())
 		{
-			// 実体が生きているならそれを使う(読込中でも同じハンドルを返す)
-			if (_data.pool.IsValid(_it->second)) return _it->second;
+			// 実体が生きているならそれを使う(読込中でも同じハンドルを返す)。
+			// 読んである物でも、頼んだ場はこのリソースを使うので記録する
+			if (_data.pool.IsValid(_it->second))
+			{
+				MarkLoadScope<T>(_it->second);
+				RecordDependency<T>(_it->second);
+				return _it->second;
+			}
 
 			// 実体だけ消えた古い登録が残っている : 捨てて取り直す
 			_data.cache.erase(_it);
@@ -685,8 +752,14 @@ namespace Engine::Resource
 		EnsureSlot<T>(_handle.GetIndex());
 		if (auto* _pSlot = RefSlot<T>(_handle.GetIndex()))
 		{
+			_pSlot->scopeMask.store(ToLoadScopeMask(GetCurrentLoadScope()), std::memory_order_release);
+			{
+				std::lock_guard _depLock(_pSlot->dependencyMutex);
+				_pSlot->dependencies.clear();
+			}
 			_pSlot->state.store(EResourceState::Loading, std::memory_order_release);
 		}
+		RecordDependency<T>(_handle);
 
 		_data.cache[a_guid] = _handle;
 
@@ -703,6 +776,7 @@ namespace Engine::Resource
 		// ここから先の要求はローダーの中からのもの(読み込み要求の記録で外す)。
 		// 例外は下で受け止めるので、抜けるところで必ず戻る
 		++BuildDepth();
+		BuildStack().push_back(MakeResourceKey(a_handle));
 
 		// 途中で何が起きても Loading のまま放置しない。
 		// 放置すると、このリソースを待っているスレッドが永久に起きてこない
@@ -764,6 +838,7 @@ namespace Engine::Resource
 			SetState(a_handle, EResourceState::Failed);
 		}
 
+		BuildStack().pop_back();
 		--BuildDepth();
 
 		// 完了を待っているスレッドを起こす。
@@ -795,98 +870,35 @@ namespace Engine::Resource
 	}
 	// リソースの追加
 	template<typename T>
-	inline ResourceRef<T> ResourceManager::Add(T&& a_resource)
+	inline Handle<T> ResourceManager::Add(T&& a_resource)
 	{
 		auto _handle = RefPool<T>().Add(std::move(a_resource));
 
-		// 出来上がったものを渡されているので、登録した時点で使用可能
+		// 出来上がったものを渡されているので、登録した時点で使用可能。預けた場も記録する
 		EnsureSlot<T>(_handle.GetIndex());
 		if (auto* _pSlot = RefSlot<T>(_handle.GetIndex()))
 		{
+			_pSlot->scopeMask.store(ToLoadScopeMask(GetCurrentLoadScope()), std::memory_order_release);
 			_pSlot->state.store(EResourceState::Ready, std::memory_order_release);
 		}
+		RecordDependency<T>(_handle);
 
-		return ResourceRef<T>(_handle);
+		return _handle;
 	}
-	template<typename T>
-	inline void ResourceManager::AddRef(const Handle<T>& a_handle)
-	{
-		EnsureSlot<T>(a_handle.GetIndex());
-
-		if (auto* _pSlot = RefSlot<T>(a_handle.GetIndex()))
-		{
-			_pSlot->refCount.fetch_add(1, std::memory_order_acq_rel);
-		}
-	}
-	//======================================================================================
-	// 生ハンドルの取得と返却
-	//======================================================================================
-	template<typename T>
-	inline void ResourceManager::AcquireRequest(Handle<T>& a_inoutHandle, const Core::GUID& a_guid)
-	{
-		if (!a_guid.IsValid())
-		{
-			a_inoutHandle = {};
-			return;
-		}
-
-		// ResourceRef は寿命が尽きると参照を返してしまうので、
-		// ハンドルだけ取り出してから自前で1つ取る
-		Handle<T> _handle = RequestLoad<T>(a_guid).GetRaw();
-		if (!IsValid(_handle))
-		{
-			a_inoutHandle = {};
-			return;
-		}
-
-		AddRef(_handle);
-		a_inoutHandle = _handle;
-	}
-
-	template<typename T>
-	inline void ResourceManager::AcquireImmediate(Handle<T>& a_inoutHandle, const Core::GUID& a_guid,
-		const ResourceBuildContext* a_pBuildContext)
-	{
-		if (!a_guid.IsValid())
-		{
-			a_inoutHandle = {};
-			return;
-		}
-
-		Handle<T> _handle = LoadImmediate<T>(a_guid, a_pBuildContext).GetRaw();
-		if (!IsValid(_handle))
-		{
-			a_inoutHandle = {};
-			return;
-		}
-
-		AddRef(_handle);
-		a_inoutHandle = _handle;
-	}
-
-	template<typename T>
-	inline void ResourceManager::ReleaseHandle(Handle<T>& a_inoutHandle)
-	{
-		if (IsValid(a_inoutHandle))
-		{
-			ReleaseRef(a_inoutHandle);
-		}
-
-		a_inoutHandle = {};
-	}
-
 	template<typename T>
 	inline Handle<T> ResourceManager::AddResourceAndGUID(T&& a_resource, const Core::GUID& a_guid)
 	{
 		auto _handle = RefPool<T>().Add(std::move(a_resource));
 		RegisterCache<T>(_handle, a_guid); // キャッシュにも登録
 
-		// 出来上がったものを渡されているので、登録した時点で使用可能
+		// 出来上がったものを渡されているので、登録した時点で使用可能。預けた場も記録する
 		EnsureSlot<T>(_handle.GetIndex());
 		if (auto* _pSlot = RefSlot<T>(_handle.GetIndex()))
 		{
+			_pSlot->scopeMask.store(ToLoadScopeMask(GetCurrentLoadScope()), std::memory_order_release);
 			_pSlot->state.store(EResourceState::Ready, std::memory_order_release);
 		}
+		RecordDependency<T>(_handle);
 
 		return _handle;                    // ハンドルを返す
 	}
@@ -900,33 +912,9 @@ namespace Engine::Resource
 		RefPool<T>().Remove(a_handle);
 	}
 	template<typename T>
-	inline void ResourceManager::ReleaseRef(const Handle<T>& a_handle)
-	{
-		auto* _pSlot = RefSlot<T>(a_handle.GetIndex());
-		if (!_pSlot) return;
-
-		// 0 を下回らせない。
-		// 単純な fetch_sub だと、同時に呼ばれたときに 0 を通り越して巻き上がる
-		uint32_t _current = _pSlot->refCount.load(std::memory_order_acquire);
-		while (_current > 0)
-		{
-			if (_pSlot->refCount.compare_exchange_weak(
-					_current, _current - 1,
-					std::memory_order_acq_rel, std::memory_order_acquire))
-			{
-				break;
-			}
-		}
-	}
-	template<typename T>
 	inline const T* ResourceManager::Get(const Handle<T>&a_handle) const
 	{
 		return GetPool<T>().Get(a_handle);
-	}
-	template<typename T>
-	inline const T* ResourceManager::Get(const ResourceRef<T>& a_handle) const
-	{
-		return Get(a_handle.GetRaw());
 	}
 	template<typename T>
 	inline T* ResourceManager::Ref(const Handle<T>& a_handle)
@@ -935,13 +923,15 @@ namespace Engine::Resource
 	}
 
 	template<typename T>
-	inline T* ResourceManager::Ref(const ResourceRef<T>& a_handle)
+	inline void ResourceManager::SweepUnused()
 	{
-		return Ref(a_handle.GetRaw());
+		SweepContext _context = {};
+		CollectAliveKeys(_context);
+		SweepUnusedInContext<T>(_context);
 	}
 
 	template<typename T>
-	inline void ResourceManager::SweepUnused()
+	inline void ResourceManager::SweepUnusedInContext(SweepContext& a_context)
 	{
 		auto& _data = RefData<T>();
 		const size_t _poolSize = _data.pool.Size();
@@ -960,16 +950,16 @@ namespace Engine::Resource
 			auto* _pSlot = RefSlot<T>(_index);
 			if (_pSlot == nullptr) continue;
 
-			// 読込中のスロットは参照カウントが立つ前なので、
-			// ここで消すとビルド中の書き込み先を引き抜いてしまう
+			// 読込中のスロットを消すと、ビルド中の書き込み先を引き抜いてしまう
 			if (_pSlot->state.load(std::memory_order_acquire) == EResourceState::Loading) continue;
-
-			// 誰も持っていないものだけ片付ける
-			if (_pSlot->refCount.load(std::memory_order_acquire) != 0) continue;
 
 			// インデックスと世代から正しいハンドルを復元する
 			const uint16_t _generation = _data.pool.GetGeneration(_index);
 			Handle<T> _targetHandle(_index, _generation);
+
+			// 生きている場からたどれるものは残す
+			if (a_context.aliveKeySet.contains(MakeResourceKey(_targetHandle).Pack())) continue;
+			++a_context.freedCount;
 
 			// キャッシュ (GUIDマップ) から削除
 			{
@@ -996,7 +986,55 @@ namespace Engine::Resource
 			_data.pool.Remove(_targetHandle);
 
 			// 空いたスロットとして状態を戻す
+			_pSlot->scopeMask.store(0, std::memory_order_release);
+			{
+				std::lock_guard _depLock(_pSlot->dependencyMutex);
+				_pSlot->dependencies.clear();
+			}
 			_pSlot->state.store(EResourceState::Empty, std::memory_order_release);
+		}
+	}
+
+	template<typename T>
+	inline ResourceKey ResourceManager::MakeResourceKey(const Handle<T>& a_handle)
+	{
+		return ResourceKey{ AssetTraits<T>::TYPE, a_handle.GetIndex(), a_handle.GetGeneration() };
+	}
+
+	template<typename T>
+	inline void ResourceManager::RecordDependency(const Handle<T>& a_handle)
+	{
+		auto& _stack = BuildStack();
+		if (_stack.empty()) return;
+
+		const ResourceKey _parentKey = _stack.back();
+		const ResourceKey _childKey = MakeResourceKey(a_handle);
+		if (_parentKey == _childKey) return;
+
+		// 組み立て中の親のスロットへ足す(親の型はここでは分からないので、型の一覧から探す)
+		ForEachResourceType([this, &_parentKey, &_childKey](auto a_tag)
+			{
+				using P = typename decltype(a_tag)::type;
+				if (AssetTraits<P>::TYPE != _parentKey.type) return;
+
+				auto* _pSlot = RefSlot<P>(_parentKey.index);
+				if (!_pSlot) return;
+
+				std::lock_guard _lock(_pSlot->dependencyMutex);
+				if (std::find(_pSlot->dependencies.begin(), _pSlot->dependencies.end(), _childKey) == _pSlot->dependencies.end())
+				{
+					_pSlot->dependencies.push_back(_childKey);
+				}
+			});
+	}
+
+	template<typename T>
+	inline void ResourceManager::MarkLoadScope(const Handle<T>& a_handle)
+	{
+		EnsureSlot<T>(a_handle.GetIndex());
+		if (auto* _pSlot = RefSlot<T>(a_handle.GetIndex()))
+		{
+			_pSlot->scopeMask.fetch_or(ToLoadScopeMask(GetCurrentLoadScope()), std::memory_order_acq_rel);
 		}
 	}
 
@@ -1081,11 +1119,6 @@ namespace Engine::Resource
 		return GetState<T>(a_handle) == EResourceState::Ready;
 	}
 
-	template<typename T>
-	inline bool ResourceManager::IsReady(const ResourceRef<T>& a_ref)
-	{
-		return IsReady<T>(a_ref.GetRaw());
-	}
 
 	// スロットを必要な本数まで伸ばす
 	template<typename T>
@@ -1231,89 +1264,5 @@ namespace Engine::Resource
 	inline const ResourceData<T>& ResourceManager::GetData() const
 	{
 		return std::get<ResourceData<T>>(m_resourceDataTuple);
-	}
-}
-
-namespace Engine
-{
-	// =========================================================
-	// ResourceRef の中身を実装
-	// リソースマネージャーの実装が見えている必要があるため
-	// =========================================================
-
-	// コンストラクタ
-	template<typename T>
-	inline ResourceRef<T>::ResourceRef(Handle<T> a_h) : m_handle(a_h)
-	{
-		if (Resource::ResourceManager::Instance().IsValid(m_handle))
-		{
-			Resource::ResourceManager::Instance().AddRef(m_handle);
-		}
-	}
-
-	// デストラクタ
-	template<typename T>
-	inline ResourceRef<T>::~ResourceRef() {
-		// ResourceRef が MainEngine の持ち物(AudioManager のサウンドインスタンスなど)に
-		// 保持されている場合、このデストラクタは MainEngine の破棄(静的変数の破棄フェーズ)で走ることがある。
-		// そのとき ResourceManager が先に壊されていると Instance() は
-		// 破棄済みオブジェクトへの参照を返すため、必ず生存確認する
-		if (!Resource::ResourceManager::IsAlive()) return;
-
-		if (Resource::ResourceManager::Instance().IsValid(m_handle))
-		{
-			Resource::ResourceManager::Instance().ReleaseRef(m_handle);
-		}
-	}
-
-	// コピーコンストラクタ
-	template<typename T>
-	inline ResourceRef<T>::ResourceRef(const ResourceRef& a_other) : m_handle(a_other.m_handle)
-	{
-		if (Resource::ResourceManager::Instance().IsValid(m_handle))
-		{
-			Resource::ResourceManager::Instance().AddRef(m_handle);
-		}
-	}
-
-	// コピー代入演算子
-	template<typename T>
-	inline ResourceRef<T>& ResourceRef<T>::operator=(const ResourceRef& a_other)
-	{
-		if (this != &a_other) {
-			// 古いもののカウントを減らし、新しいものを増やす
-			if (Resource::ResourceManager::Instance().IsValid(m_handle))
-			{
-				Resource::ResourceManager::Instance().ReleaseRef(m_handle);
-			}
-			m_handle = a_other.m_handle;
-			if (Resource::ResourceManager::Instance().IsValid(m_handle))
-			{
-				Resource::ResourceManager::Instance().AddRef(m_handle);
-			}
-		}
-		return *this;
-	}
-
-	// ムーブコンストラクタ
-	template<typename T>
-	inline ResourceRef<T>::ResourceRef(ResourceRef&& a_other) noexcept : m_handle(a_other.m_handle)
-	{
-		a_other.m_handle = {}; // 元のハンドルを空にする
-	}
-
-	// ムーブ代入演算子
-	template<typename T>
-	inline ResourceRef<T>& ResourceRef<T>::operator=(ResourceRef&& a_other) noexcept
-	{
-		if (this != &a_other) {
-			if (Resource::ResourceManager::Instance().IsValid(m_handle))
-			{
-				Resource::ResourceManager::Instance().ReleaseRef(m_handle);
-			}
-			m_handle = a_other.m_handle;
-			a_other.m_handle = {};
-		}
-		return *this;
 	}
 }

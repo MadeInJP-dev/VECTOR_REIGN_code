@@ -49,13 +49,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::DebrisEmitterComponent>
 {
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::DebrisEmitterComponent& _comp = Engine::EditorField::RefValue<App::Component::DebrisEmitterComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.debrisHandle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::DebrisEmitterComponent& _comp = Engine::EditorField::RefValue<App::Component::DebrisEmitterComponent>(a_pData);

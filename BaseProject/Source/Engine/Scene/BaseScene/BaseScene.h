@@ -4,6 +4,7 @@
 #include "../SceneAudio/SceneAudio.h"
 #include "../ScenePhysics/ScenePhysics.h"
 #include "../SceneConfig/SceneConfig.h"
+#include "Engine/Resource/Common/LoadScope.h"
 
 namespace Engine
 {
@@ -81,7 +82,7 @@ namespace Engine::Scene
 		//------------------------------------------------------------------------------------
 		// 解放
 		//------------------------------------------------------------------------------------
-		void Exit();				// エンティティを消すところまで,アセットの返却はコンポーネントのフック関数が処理
+		void Exit();				// エンティティを消して読み込みの場を外す。読んだアセットは次の片付けで捨てられる
 
 		//------------------------------------------------------------------------------------
 		// 更新
@@ -155,6 +156,11 @@ namespace Engine::Scene
 		// シーンの情報
 		//-------------------------------------------------------------------
 		EState m_state = EState::PreLoad;		// 現在の状態
+
+		// 読み込みの場 : このシーンが読んだリソースは、シーンが終わるまで残る(LoadScope.h)。
+		// Enter で作り、Exit で外す。読み込み・更新・描画・保存の間はこの場を立てる
+		Resource::ResourceManager* m_pResourceManager = nullptr;
+		Resource::LoadScopeID m_loadScope = Resource::PERSISTENT_LOAD_SCOPE;
 		
 		// データ
 		Core::GUID m_guid;						// 自身のデータの所在

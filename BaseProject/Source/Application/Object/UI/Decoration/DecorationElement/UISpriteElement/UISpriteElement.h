@@ -19,7 +19,7 @@ namespace App::Object::Decoration
 		struct Image
 		{
 			Core::GUID texGUID = {};											// 保存用
-			Engine::ResourceRef<Engine::Resource::Texture> texRef = {};		// ランタイム用
+			Engine::Handle<Engine::Resource::Texture> texRef = {};		// ランタイム用
 
 			Math::Vector2	uvOffset = {};				// UVスクロール・コマ送り
 			Math::Vector2	uvScale = { 1.0f, 1.0f };	// 1枚に並べた絵から1コマ切り出すときの倍率

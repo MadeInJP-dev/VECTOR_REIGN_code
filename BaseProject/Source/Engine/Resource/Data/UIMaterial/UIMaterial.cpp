@@ -29,6 +29,6 @@ namespace Engine::Resource
 		// 届くまでの間はシェーダー内のノイズで代わりにするので待たない
 		noiseTexRef = noiseTexGUID.IsValid()
 			? a_resourceManager.RequestLoad<Texture>(noiseTexGUID)
-			: ResourceRef<Texture>();
+			: Handle<Texture>();
 	}
 }

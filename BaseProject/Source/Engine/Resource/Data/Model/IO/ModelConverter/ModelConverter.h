@@ -34,7 +34,7 @@ namespace Engine::Resource::Converter
 		// a_resourceManager : 変換元の実体を引く先。保存先のパス解決とサブアセットのGUID発行は、この中のアセットデータベースで行う
 		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const std::string& a_filePath);		// ファイルパスから
 		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const Core::GUID& a_guid);			// guidから
-		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const ResourceRef<Model>& a_modelHandle);	// ハンドルから
+		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const Handle<Model>& a_modelHandle);	// ハンドルから
 
 		/// <summary>
 		/// 読み込み済みのモデルの .mdl だけを書き直す(ボーンレイヤーの編集結果など)。
@@ -53,8 +53,8 @@ namespace Engine::Resource::Converter
 		static void ConvertAnimationToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath,ModelAssetData& a_asset,const ModelRuntimeData& a_runtime);
 
 
-		static void ConvertTexture(ResourceManager& a_resourceManager, const ResourceRef<Texture>& a_ref);
-		static Texture* RefTexture(ResourceManager& a_resourceManager, const ResourceRef<Texture>& a_ref);
+		static void ConvertTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref);
+		static Texture* RefTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref);
 
 	};
 }

@@ -54,7 +54,7 @@ namespace App::Object
 		// 手に付くか肩に付くか。プレハブの中身(WeaponState / MissileState)から引く
 		bool isHand = false;
 		bool isShoulder = false;
-		Engine::ResourceRef<Engine::Resource::Prefab> prefabRef = {};
+		Engine::Handle<Engine::Resource::Prefab> prefabRef = {};
 		GarageWeaponStats stats = {};
 	};
 

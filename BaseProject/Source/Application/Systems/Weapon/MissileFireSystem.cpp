@@ -179,7 +179,7 @@ namespace App::System
 					// 取った参照は武器が消えるときに返す(MissileStateComponent の解放フック)
 					if (!_rm.IsValid(_state.missilePrefabHandle))
 					{
-						_rm.AcquireImmediate(_state.missilePrefabHandle, _state.missilePrefabGUID);
+						_rm.LoadImmediate(_state.missilePrefabHandle, _state.missilePrefabGUID);
 					}
 					auto* _pPrefab = _rm.Ref(_state.missilePrefabHandle);
 					if (!_pPrefab) continue;

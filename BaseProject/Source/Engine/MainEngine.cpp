@@ -62,7 +62,7 @@ namespace Engine
 	void MainEngine::Init()
 	{
 		// リソースマネージャー(とアセットデータベース)。
-		// 誰よりも先に作る : ResourceRef は作られた時点からこれを見に来る
+		// 誰よりも先に作る : ほかのマネージャーやシーンは作られた時点からこれを使う
 		m_upResourceManager = std::make_unique<Resource::ResourceManager>();
 
 		// エンジン設定の読み込み。
@@ -257,8 +257,8 @@ namespace Engine
 		m_upAudioManager->ReleaseInstances();
 
 		// リソースの解放（Sound = DirectX::SoundEffect もここで解放される）。
-		// 実体(m_upResourceManager)はここでは捨てない : MainEngine が壊れるまで残し、
-		// それより後に壊れるものが持つ ResourceRef の返却先にする
+		// 実体(m_upResourceManager)はここでは捨てない : MainEngine が壊れるまで残す
+		// (後から壊れるもの(エディターのプレビューなど)が場を外しに来る)
 		m_upResourceManager->Release();
 
 		m_upResourceManager->RefAssetDatabase().Release();

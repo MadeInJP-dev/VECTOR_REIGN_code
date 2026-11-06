@@ -191,7 +191,7 @@ namespace App::System
 					_motion.isDone = false;
 
 					if (_motion.debrisGUID == Core::DEFAULT_GUID) _motion.debrisHandle = {};
-					else _pResourceManager->AcquireImmediate(_motion.debrisHandle, _motion.debrisGUID);
+					else _pResourceManager->LoadImmediate(_motion.debrisHandle, _motion.debrisGUID);
 
 					if (_motion.explosionGUID == Core::DEFAULT_GUID)
 					{
@@ -199,7 +199,7 @@ namespace App::System
 					}
 					else
 					{
-						_pResourceManager->AcquireImmediate(_motion.explosionHandle, _motion.explosionGUID);
+						_pResourceManager->LoadImmediate(_motion.explosionHandle, _motion.explosionGUID);
 						App::Utility::WarmupEffectParticles(*a_ctx.pServices, _motion.explosionHandle);
 					}
 				}

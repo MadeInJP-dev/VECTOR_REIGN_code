@@ -29,7 +29,7 @@ namespace Engine::Resource
 	struct AnimatorNode : Engine::StateGraph::StateNodeBase
 	{
 		Core::GUID			animGUID;					// セーブ用(アニメのGUID)
-		ResourceRef<AnimationData> playAnimData;			// 実行時に解決される再生アニメ参照
+		Handle<AnimationData> playAnimData;			// 実行時に解決される再生アニメ参照
 		float					speed = 0.0f;
 		bool					isLoop = false;
 

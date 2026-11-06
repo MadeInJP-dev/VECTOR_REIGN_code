@@ -96,7 +96,7 @@ namespace App::Object::Decoration
 		QuadStyle quad = {};
 
 		Core::GUID texGUID = {};										// 保存用
-		Engine::ResourceRef<Engine::Resource::Texture> texRef = {};		// ランタイム用
+		Engine::Handle<Engine::Resource::Texture> texRef = {};		// ランタイム用
 	};
 
 	// 文字
@@ -104,7 +104,7 @@ namespace App::Object::Decoration
 	{
 		std::string	text = "Text";
 		Core::GUID fontGUID = {};
-		Engine::ResourceRef<Engine::Resource::Font> fontRef = {};
+		Engine::Handle<Engine::Resource::Font> fontRef = {};
 
 		float		fontPixelSize	= 32.0f;				// 出したい文字の高さ(px)
 		float		lineSpacing		= 1.0f;					// 行送りの倍率(1.0 でフォントの既定)

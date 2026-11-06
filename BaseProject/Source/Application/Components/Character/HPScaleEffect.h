@@ -118,18 +118,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 {
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::HPScaleEffectComponent& _comp = Engine::EditorField::RefValue<App::Component::HPScaleEffectComponent>(a_pData);
-		auto& _resourceManager = *a_services.pResourceManager;
-
-		_resourceManager.ReleaseHandle(_comp.smokeHandle);
-		_resourceManager.ReleaseHandle(_comp.smokeTrailHandle);
-		_resourceManager.ReleaseHandle(_comp.sparkHandle);
-		_resourceManager.ReleaseHandle(_comp.electricityHandle);
-	}
-
 	static void ArchiveLevelParam(Engine::Persistence::Archive& a_ar, const char* a_name, App::Component::HPScaleEffectLevelParam& a_param)
 	{
 		if (!a_ar.BeginGroup(a_name)) return;

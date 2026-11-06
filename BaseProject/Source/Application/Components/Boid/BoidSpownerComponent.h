@@ -27,15 +27,6 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::BoidSpownerComponent>
 {
-	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
-	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::BoidSpownerComponent& _comp = Engine::EditorField::RefValue<App::Component::BoidSpownerComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.prefab);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::BoidSpownerComponent& _comp = Engine::EditorField::RefValue<App::Component::BoidSpownerComponent>(a_pData);
@@ -51,7 +42,7 @@ struct Engine::ECS::ComponentTraits<App::Component::BoidSpownerComponent>
 		if (Engine::EditorField::AssetField(_services, "Boid Prefab", Engine::Resource::EAssetType::Prefab, _comp.boidPrefabGUID))
 		{
 			// GUIDが変わったら作り直し。借りていたぶんは返す
-			_services.pResourceManager->ReleaseHandle(_comp.prefab);
+			_comp.prefab = {};
 		}
 		Engine::EditorField::Field("SpawnRadius", _comp.spawnRadius, 0.1f, 0.0f);
 		Engine::EditorField::Tooltip("(spawn count is decided by the controller)");

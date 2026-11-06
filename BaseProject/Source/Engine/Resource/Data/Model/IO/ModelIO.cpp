@@ -302,7 +302,7 @@ namespace Engine::Resource
 		++t_lodLoadDepth;
 		for (const auto& _level : a_modelAssetData.lodLevels)
 		{
-			ResourceRef<Model> _lodModel = {};
+			Handle<Model> _lodModel = {};
 
 			const bool _isModel = _level.modelGUID.IsValid() && _assetDB.GetTypeFromGUID(_level.modelGUID) == EAssetType::Model;
 			if (_isModel && !(_level.modelGUID == _selfGUID))

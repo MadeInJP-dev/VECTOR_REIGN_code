@@ -225,7 +225,7 @@ namespace App::System
 						a_handle = {};
 						return;
 					}
-					_pResourceManager->AcquireImmediate(a_handle, a_guid);
+					_pResourceManager->LoadImmediate(a_handle, a_guid);
 					App::Utility::WarmupEffectParticles(*a_ctx.pServices, a_handle);
 				};
 

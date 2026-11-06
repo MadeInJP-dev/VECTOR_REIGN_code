@@ -48,7 +48,7 @@ namespace App::System
 					// 描画構成を指していないカメラは従来経路のまま
 					if (_comp.pipelineGUID == Core::DEFAULT_GUID) continue;
 
-					a_ctx.pServices->pResourceManager->AcquireImmediate(_comp.pipelineHandle, _comp.pipelineGUID);
+					a_ctx.pServices->pResourceManager->LoadImmediate(_comp.pipelineHandle, _comp.pipelineGUID);
 				}
 			}
 		);

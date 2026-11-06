@@ -4652,6 +4652,9 @@
     <ClInclude Include="Source\Engine\Resource\Common\Common.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Common\LoadScope.h">
+      <Filter>Source\Engine\Resource\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Common\AssetType.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
@@ -4659,9 +4662,6 @@
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h">
-      <Filter>Source\Engine\Resource\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Common\ResourceRef.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h">

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Editor/EditorCommon.h"
+#include "Engine/Resource/Common/LoadScope.h"
 
 namespace Engine
 {
@@ -131,9 +132,16 @@ namespace Editor
 		ECS::EngineServices* m_pServices = nullptr;
 
 		// 確認用のワールド。
-		// 閉じても捨てずに使い回す。World::Release() はリソースのGC掃除まで走るので、
-		// ゲームのシーンが生きている間に呼ぶとゲーム側のモデルまで解放してしまう
+		// 閉じても捨てずに使い回す(開くたびに組み立て直すと重い)。
+		// 読んだリソースはこのプレビューの読み込みの場が持つ(下の m_loadScope)
 		std::unique_ptr<Engine::ECS::World> m_upWorld = nullptr;
+
+		// 読み込みの場 : このワールドで出したものが読んだリソースの持ち主(LoadScope.h)。
+		// ワールドを作るときに作り、中身を全部消したら作り直す(それまでに読んだものを手放す)
+		Engine::Resource::LoadScopeID m_loadScope = Engine::Resource::PERSISTENT_LOAD_SCOPE;
+
+		// 読み込みの場を作り直す : 前の場は外し、新しい場を作る
+		void ResetLoadScope();
 
 		// シーンビューと同じフリーカメラ。
 		// プレビュー専用の実体を持つ(シーンビュー側の位置を動かさないため)

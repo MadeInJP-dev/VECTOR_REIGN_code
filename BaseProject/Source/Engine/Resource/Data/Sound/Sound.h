@@ -30,7 +30,7 @@ namespace Engine::Resource
 		/// </param>
 		// a_audioManager    : 発行元。リスナーと音量(シーン・プレイヤー)をここから引く
 		// a_resourceManager : 元データ(Sound)の実体を引く先
-		bool Init(Audio::AudioManager& a_audioManager, ResourceManager& a_resourceManager, const ResourceRef<Sound>& a_resourceRef, bool a_is3D = false);
+		bool Init(Audio::AudioManager& a_audioManager, ResourceManager& a_resourceManager, const Handle<Sound>& a_resourceRef, bool a_is3D = false);
 
 		//==================================================================
 		// 操作
@@ -89,7 +89,7 @@ namespace Engine::Resource
 		std::unique_ptr<DirectX::SoundEffectInstance> m_upSoundInstance = nullptr;
 
 		// 自分の元データ
-		ResourceRef<Sound> m_soundRef = {};
+		Handle<Sound> m_soundRef = {};
 
 		// エミッター : 3Dサウンドリソースの定義など
 		DirectX::AudioEmitter m_emitter;

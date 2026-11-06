@@ -128,14 +128,14 @@ namespace Engine::Resource
 
 	struct ModelRuntimeData
 	{
-		std::vector<ResourceRef<Material>> materials;
-		std::vector<ResourceRef<Mesh>> meshes;
-		std::vector<ResourceRef<AnimationData>> animations;
+		std::vector<Handle<Material>> materials;
+		std::vector<Handle<Mesh>> meshes;
+		std::vector<Handle<AnimationData>> animations;
 
 		std::vector<ModelDrawCommand> drawCommands;
 
 		// LODモデル(lodLevels と同じ並び)。読めなかった段は無効なハンドルのまま
-		std::vector<ResourceRef<Model>> lodModels;
+		std::vector<Handle<Model>> lodModels;
 
 		// モデル全体を囲む球(モデルのローカル空間。描画ノードの変換を掛けたもの)。
 		// LOD を選ぶときに、画面にどれだけの大きさで映るかを測るのに使う
@@ -166,9 +166,9 @@ namespace Engine::Resource
 
 		// ---- アクセサ ----
 		// データのハンドル
-		const std::vector<ResourceRef<Material>>&		GetMaterialHandles()	const { return m_runtimeData.materials; }
-		const std::vector<ResourceRef<Mesh>>&			GetMeshHandles()		const { return m_runtimeData.meshes; }
-		const std::vector<ResourceRef<AnimationData>>&	GetAnimationHandles()	const { return m_runtimeData.animations; }
+		const std::vector<Handle<Material>>&		GetMaterialHandles()	const { return m_runtimeData.materials; }
+		const std::vector<Handle<Mesh>>&			GetMeshHandles()		const { return m_runtimeData.meshes; }
+		const std::vector<Handle<AnimationData>>&	GetAnimationHandles()	const { return m_runtimeData.animations; }
 
 		// モデルが管理する実データ
 		const std::string& GetName() const { return m_AssetData.name; }
@@ -194,8 +194,8 @@ namespace Engine::Resource
 		// LOD
 		const std::vector<ModelLodLevel>& GetLodLevelVec() const { return m_AssetData.lodLevels; }
 		std::vector<ModelLodLevel>& RefLodLevelVec() { return m_AssetData.lodLevels; }		// エディターでの編集用
-		const std::vector<ResourceRef<Model>>& GetLodModels() const { return m_runtimeData.lodModels; }
-		void SetLodModels(std::vector<ResourceRef<Model>>&& a_lodModels) { m_runtimeData.lodModels = std::move(a_lodModels); }		// エディターでの編集用
+		const std::vector<Handle<Model>>& GetLodModels() const { return m_runtimeData.lodModels; }
+		void SetLodModels(std::vector<Handle<Model>>&& a_lodModels) { m_runtimeData.lodModels = std::move(a_lodModels); }		// エディターでの編集用
 
 		// モデル全体を囲む球(ローカル空間)
 		const DirectX::BoundingSphere& GetLocalBounds() const { return m_runtimeData.localBounds; }

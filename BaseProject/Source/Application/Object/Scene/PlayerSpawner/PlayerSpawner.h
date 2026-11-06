@@ -146,7 +146,7 @@ namespace App::Object
 		//-------------------------------------------------------------------
 		// 状態(保存しない)
 		//-------------------------------------------------------------------
-		Engine::ResourceRef<Engine::Resource::Prefab> m_prefabRef = {};
+		Engine::Handle<Engine::Resource::Prefab> m_prefabRef = {};
 
 		// 付けた武器のプレハブ・取り付け口・付けた武器(取り付け口の種類ごと。EWeaponMount の順)
 		static constexpr size_t WEAPON_MOUNT_COUNT = 4;
@@ -158,7 +158,7 @@ namespace App::Object
 			_array.fill(Engine::ECS::Limits::INVALID_ENTITY);
 			return _array;
 		}
-		std::array<Engine::ResourceRef<Engine::Resource::Prefab>, WEAPON_MOUNT_COUNT> m_weaponPrefabRefArray = {};
+		std::array<Engine::Handle<Engine::Resource::Prefab>, WEAPON_MOUNT_COUNT> m_weaponPrefabRefArray = {};
 		std::array<Engine::ECS::Entity, WEAPON_MOUNT_COUNT> m_mountEntityArray = MakeInvalidEntityArray();
 		std::array<Engine::ECS::Entity, WEAPON_MOUNT_COUNT> m_weaponEntityArray = MakeInvalidEntityArray();
 

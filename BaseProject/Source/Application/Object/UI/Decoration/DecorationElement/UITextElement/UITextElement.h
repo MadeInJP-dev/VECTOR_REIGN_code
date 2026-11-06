@@ -43,7 +43,7 @@ namespace App::Object::Decoration
 
 		// フォント : 差し替えたら RequestResources で参照を引き直す
 		const Core::GUID& GetFontGUID() const { return m_fontGUID; }
-		const Engine::ResourceRef<Engine::Resource::Font>& GetFontRef() const { return m_fontRef; }
+		const Engine::Handle<Engine::Resource::Font>& GetFontRef() const { return m_fontRef; }
 		void SetFontGUID(const Core::GUID& a_fontGUID) { m_fontGUID = a_fontGUID; }
 
 		// 文字の組み方
@@ -69,7 +69,7 @@ namespace App::Object::Decoration
 		//------------------------------------------------------------------------------------
 		std::string m_value = "Text";
 		Core::GUID m_fontGUID = {};
-		Engine::ResourceRef<Engine::Resource::Font> m_fontRef = {};
+		Engine::Handle<Engine::Resource::Font> m_fontRef = {};
 
 		//------------------------------------------------------------------------------------
 		// 文字の組み方

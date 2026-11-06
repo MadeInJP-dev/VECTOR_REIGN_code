@@ -15,7 +15,7 @@
 
 #include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
-#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"	// 飾りを写すときの ResourceRef の複製
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"	// 飾りを写すときのテクスチャ・フォントのハンドル
 
 #include "Application/Object/UI/Widget/UIElement/UIElement.h"
 

@@ -378,7 +378,7 @@ namespace App::Object::Decoration
 
 		m_materialRef = m_materialGUID.IsValid()
 			? a_pResourceManager->RequestLoad<Engine::Resource::UIMaterial>(m_materialGUID)
-			: Engine::ResourceRef<Engine::Resource::UIMaterial>();
+			: Engine::Handle<Engine::Resource::UIMaterial>();
 	}
 
 	//======================================================================================

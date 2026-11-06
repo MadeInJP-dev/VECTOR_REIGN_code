@@ -20,7 +20,7 @@ namespace App::Object::Decoration
 			UISpriteElement::Image& _image = *a_opImage;
 			_image.texRef = _image.texGUID.IsValid()
 				? a_resourceManager.RequestLoad<Engine::Resource::Texture>(_image.texGUID)
-				: Engine::ResourceRef<Engine::Resource::Texture>();
+				: Engine::Handle<Engine::Resource::Texture>();
 		}
 
 		// 画像1枚ぶんの保存 : 「持っているか」を先に書いてから中身を書く
@@ -80,12 +80,12 @@ namespace App::Object::Decoration
 					{
 						_image.texRef = _image.texGUID.IsValid()
 							? a_services.pResourceManager->RequestLoad<Engine::Resource::Texture>(_image.texGUID)
-							: Engine::ResourceRef<Engine::Resource::Texture>();
+							: Engine::Handle<Engine::Resource::Texture>();
 					}
 					_isChanged = true;
 				}
 			}
-			if (_image.texRef.IsValid()) Engine::EditorField::Image(a_services, _image.texRef.GetRaw(), 128, 128);
+			if (_image.texRef.IsValid()) Engine::EditorField::Image(a_services, _image.texRef, 128, 128);
 
 			if (a_isShowUV)
 			{
@@ -119,7 +119,7 @@ namespace App::Object::Decoration
 		// 届いていなければマテリアルのノイズのまま
 		if (m_noiseImage && _resourceManager.IsReady(m_noiseImage->texRef))
 		{
-			_resolved.effect.noiseTexHandle = m_noiseImage->texRef.GetRaw();
+			_resolved.effect.noiseTexHandle = m_noiseImage->texRef;
 		}
 
 		// 矩形の左上(アンカーからのずれ)
@@ -136,7 +136,7 @@ namespace App::Object::Decoration
 			{
 				if (_resourceManager.IsReady(m_image->texRef))
 				{
-					_texHandle = m_image->texRef.GetRaw();
+					_texHandle = m_image->texRef;
 				}
 			}
 			else

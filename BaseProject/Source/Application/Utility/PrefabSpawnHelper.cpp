@@ -131,7 +131,7 @@ namespace App::Utility
 		// 返すのはこのハンドルを持っているコンポーネントの解放フック
 		if (!a_resourceManager.IsValid(a_refHandle))
 		{
-			a_resourceManager.AcquireImmediate(a_refHandle, a_prefabGUID);
+			a_resourceManager.LoadImmediate(a_refHandle, a_prefabGUID);
 		}
 
 		auto* _pPrefab = a_resourceManager.Ref(a_refHandle);

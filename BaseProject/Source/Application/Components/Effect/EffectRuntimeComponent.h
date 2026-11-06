@@ -48,9 +48,9 @@ template<>
 struct Engine::ECS::ComponentTraits<App::Component::EffectRuntimeComponent>
 {
 	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
+	// 借りているものを返す(エミッターの席・ライト・軌跡)
 	//
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事。
+	// コンポーネントはデストラクタが走らないので、返すのはここの仕事。
 	// ECS がエンティティを消すとき・コンポーネントを外すとき・
 	// PostDeserialize へ入り直すとき(fixup が取り直す)に必ず呼ぶ。
 	//----------------------------------------------------------------------------------
@@ -68,7 +68,7 @@ struct Engine::ECS::ComponentTraits<App::Component::EffectRuntimeComponent>
 		// 引いている途中のトレイルも手放す(残りの点は消えきるまで描かれる)
 		App::Utility::ReleaseEffectTrails(a_services, _comp.instance);
 
-		a_services.pResourceManager->ReleaseHandle(_comp.effectHandle);
+		_comp.effectHandle = {};
 	}
 
 	static void Edit(CompEditContext& a_context)

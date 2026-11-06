@@ -86,7 +86,7 @@ namespace App::System
 						continue;
 					}
 
-					_pResourceManager->AcquireImmediate(_runtime.effectHandle, _effectComp.effectGUID);
+					_pResourceManager->LoadImmediate(_runtime.effectHandle, _effectComp.effectGUID);
 					App::Utility::WarmupEffectParticles(*a_ctx.pServices, _runtime.effectHandle);
 
 					// 声は空の状態から始める(借りるのは鳴らす直前、返すのは鳴り終わったとき)。
@@ -138,7 +138,7 @@ namespace App::System
 					}
 					else
 					{
-						_pResourceManager->AcquireImmediate(_boosterComp.sparkHandle, _boosterComp.sparkEffectGUID);
+						_pResourceManager->LoadImmediate(_boosterComp.sparkHandle, _boosterComp.sparkEffectGUID);
 						App::Utility::WarmupEffectParticles(*a_ctx.pServices, _boosterComp.sparkHandle);
 					}
 
@@ -149,7 +149,7 @@ namespace App::System
 					}
 					else
 					{
-						_pResourceManager->AcquireImmediate(_boosterComp.blazeHandle, _boosterComp.blazeEffectGUID);
+						_pResourceManager->LoadImmediate(_boosterComp.blazeHandle, _boosterComp.blazeEffectGUID);
 						App::Utility::WarmupEffectParticles(*a_ctx.pServices, _boosterComp.blazeHandle);
 					}
 				}
@@ -206,7 +206,7 @@ namespace App::System
 							"マズルフラッシュを設定できません");
 					}
 
-					_pResourceManager->AcquireImmediate(_effect.handle, _effect.guid);
+					_pResourceManager->LoadImmediate(_effect.handle, _effect.guid);
 					App::Utility::WarmupEffectParticles(*a_ctx.pServices, _effect.handle);
 				}
 			}
@@ -243,7 +243,7 @@ namespace App::System
 						continue;
 					}
 
-					_pResourceManager->AcquireImmediate(_effect.handle, _effect.guid);
+					_pResourceManager->LoadImmediate(_effect.handle, _effect.guid);
 					App::Utility::WarmupEffectParticles(*a_ctx.pServices, _effect.handle);
 				}
 			}

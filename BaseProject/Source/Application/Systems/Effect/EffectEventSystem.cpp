@@ -84,7 +84,7 @@ namespace App::System
 							continue;
 						}
 
-						_pResourceManager->AcquireImmediate(_entry.effectHandle, _entry.effectGUID);
+						_pResourceManager->LoadImmediate(_entry.effectHandle, _entry.effectGUID);
 						App::Utility::WarmupEffectParticles(*a_ctx.pServices, _entry.effectHandle);
 					}
 				}

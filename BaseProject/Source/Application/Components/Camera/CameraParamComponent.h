@@ -94,17 +94,6 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraParamComponent>
 		a_ar.Field("renderOrder",_comp.renderOrder);
 	}
 
-	//----------------------------------------------------------------------------------
-	// 借りているリソースを返す
-	//
-	// コンポーネントはデストラクタが走らないので、参照を返すのはここの仕事
-	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::CameraParamComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraParamComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.pipelineHandle);
-	}
-
 	static void Edit(CompEditContext& a_context)
 	{
 		App::Component::CameraParamComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraParamComponent>(a_context.pData);

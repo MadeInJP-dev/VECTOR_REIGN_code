@@ -98,7 +98,7 @@ namespace App::Object
 		HumanoidBossBrain m_brain = {};						// 調整値と思考の状態
 
 		// ---- 実行中(保存しない) ----
-		Engine::ResourceRef<Engine::Resource::Prefab> m_prefabRef = {};
+		Engine::Handle<Engine::Resource::Prefab> m_prefabRef = {};
 		Engine::ECS::Entity m_entity = Engine::ECS::Limits::INVALID_ENTITY;	// 出したボス
 		bool  m_isHoldAppear    = false;	// ウェーブに載っている : 呼ばれるまで出ない
 		bool  m_isSpawned       = false;	// 出し済み

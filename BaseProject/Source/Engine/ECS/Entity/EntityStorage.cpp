@@ -45,7 +45,8 @@ namespace Engine::ECS
 
 		// 消える前に、コンポーネントが借りているものを返させる。
 		// コンポーネントはデストラクタが走らない(trivially copyable 縛り)ので、
-		// リソースの参照カウントはここで返さないと戻らない
+		// 音のインスタンスやライトのように返す必要があるものはここで返す
+		// (リソースは読み込みの場が寿命を決めるので返さなくてよい)
 		ReleaseComponents(a_entity, m_entityManager.GetSignature(a_entity));
 
 		DetachFromChunk(_loca);

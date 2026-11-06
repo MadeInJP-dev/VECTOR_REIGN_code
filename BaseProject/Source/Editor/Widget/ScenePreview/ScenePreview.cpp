@@ -1,4 +1,5 @@
 ﻿#include "ScenePreview.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "../../EditorCamera/EditorCamera.h"
 
@@ -44,6 +45,8 @@ namespace Editor
 		// 見え方と動き方を本番と揃えるのが目的なので、ここで簡易版を組んではいけない
 		if (!m_upWorld)
 		{
+			ResetLoadScope();
+			Resource::ScopedLoadScope _loadScope(m_loadScope);
 			m_upWorld = Scene::CreateSceneWorld(*m_pServices->pMainEngine, true);
 		}
 
@@ -76,14 +79,23 @@ namespace Editor
 
 	void ScenePreview::Release()
 	{
-		// World::Release() は呼ばない。
-		// あちらは「ECS参照カウントを全部リセット → GCで数え直し → 未参照を解放」まで走るので、
-		// 数えられるのはこのワールドの中身だけになり、ゲームのシーンが使っている
-		// モデルやテクスチャまで巻き添えで解放されてしまう。
 		// ここが呼ばれるのはアプリ終了時(ResourceManager::Release のあと)なので、
-		// 持ち物を捨てるだけでよい。
+		// 持ち物を捨てるだけでよい。リソースはもう解放し終わっている。
 		m_upWorld.reset();
 		m_upCamera.reset();
+
+		// 読み込みの場を外す
+		if (m_pServices && m_pServices->pResourceManager) m_pServices->pResourceManager->ReleaseLoadScope(m_loadScope);
+		m_loadScope = Resource::PERSISTENT_LOAD_SCOPE;
+	}
+
+	void ScenePreview::ResetLoadScope()
+	{
+		auto* _pResourceManager = m_pServices ? m_pServices->pResourceManager : nullptr;
+		if (!_pResourceManager) return;
+
+		_pResourceManager->ReleaseLoadScope(m_loadScope);
+		m_loadScope = _pResourceManager->CreateLoadScope("ScenePreview");
 	}
 
 	//======================================================================================
@@ -92,6 +104,9 @@ namespace Editor
 	void ScenePreview::RunUpdate(float a_dt)
 	{
 		if (!m_upWorld) return;
+
+		// ここで読んだもの(出したものの Fixup など)は、このプレビューの持ち物
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
 		// ---- ゲームのシーンと同じ順でフェーズを回す(BaseScene::Update と同じ) ----
 		// 当たり判定の空間もこのワールドの持ち物(CreateSceneWorld が足している)なので、
@@ -114,6 +129,8 @@ namespace Editor
 	void ScenePreview::RunDraw()
 	{
 		if (!m_upWorld) return;
+
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
 		if (auto* _pGE = m_pServices->pMainEngine->RefGraphicsEngine())
 		{
@@ -141,6 +158,8 @@ namespace Editor
 	{
 		if (!m_upWorld || a_entityVec.empty()) return;
 
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
+
 		for (const ECS::Entity& _entity : a_entityVec)
 		{
 			m_upWorld->ReserveReleaseEntity(_entity);
@@ -165,6 +184,9 @@ namespace Editor
 		}
 
 		DestroyEntities(_targets);
+
+		// 中身が無くなったので、それまでに読んだものを手放す(次の片付けで、ほかに持ち主が無ければ捨てられる)
+		ResetLoadScope();
 	}
 
 	//======================================================================================

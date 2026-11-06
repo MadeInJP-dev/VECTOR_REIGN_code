@@ -38,7 +38,7 @@ namespace App::Game
 
 	void MouseCursor::Release()
 	{
-		// ResourceRef のデストラクタが参照を返すので、空を入れて手放す
+		// ハンドルを空にして手放す(実体はエンジンの場の持ち物なので、終了時の解放で消える)
 		m_texRef = {};
 		m_loadedGUID = {};
 		m_isHideOSCursor = false;

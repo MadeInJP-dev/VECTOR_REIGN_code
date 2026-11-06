@@ -35,12 +35,12 @@ namespace Engine::Resource
 	//======================================================================================
 	// 使われなくなったリソースを片付ける
 	//--------------------------------------------------------------------------------------
-	// 参照カウントが 0 のものだけを破棄する。数えているのは実際の持ち主
-	// (ResourceRef と、ECS側が Acquire で取った参照)だけで、走査で数え直すことはしない。
+	// 生きている読み込みの場(LoadScope.h)からたどれないものだけを破棄する。
+	// 持ち主はハンドルを返さないので、数えるのは「どの場が読んだか」と「組み立てのときの依存」だけ。
 	//
 	// 呼ぶのはシーンの切れ目(SceneManager::PopScene でシーンが1つも残らなくなったとき)。
-	// 参照が 0 になった瞬間に捨てないのは、同じシーンの中で出し直すたびに
-	// 読み直しが走るのを避けるため(実質シーン内のキャッシュとして残す)。
+	// 場が終わった瞬間に捨てないのは、重ねたシーンを外すたびに読み直しが走るのを避けるため
+	// (実質シーン内のキャッシュとして残す)。
 	//======================================================================================
 	void ResourceManager::SweepUnusedAll()
 	{
@@ -52,14 +52,126 @@ namespace Engine::Resource
 		// 片付けない種別は種別の表(isSweepable)で決まる。
 		// シェーダーは使い回すので片付けない(パスの構築時に引くだけで、持ち主が居ない時間帯がある)
 		//----------------------------------------------------------------------------------
-		ForEachResourceType([this](auto a_tag)
+		SweepContext _context = {};
+		CollectAliveKeys(_context);
+		ForEachResourceType([this, &_context](auto a_tag)
 			{
 				using T = typename decltype(a_tag)::type;
 				if constexpr (GetAssetTypeInfo(AssetTraits<T>::TYPE).isSweepable)
 				{
-					SweepUnused<T>();
+					SweepUnusedInContext<T>(_context);
 				}
 			});
+
+		ENGINE_LOG("[Resource] 片付け : %zu 件を捨て、%zu 件を残しました", _context.freedCount, _context.aliveKeySet.size());
+	}
+
+	//======================================================================================
+	// 生きているものの印付け
+	//--------------------------------------------------------------------------------------
+	// 起点 : 生きている場に属すもの・読込中のもの・片付けない種別(シェーダーなど)。
+	// そこから組み立てのときに記録した依存をたどり、届いたものも生きているとみなす。
+	// (後から別の場が同じモデルを読んでも、場が足されるのはモデルだけなので、
+	//  中身のメッシュやテクスチャはここでたどらないと捨てられてしまう)
+	//======================================================================================
+	void ResourceManager::CollectAliveKeys(SweepContext& a_context)
+	{
+		const LoadScopeMask _liveMask = m_liveScopeMask.load(std::memory_order_acquire);
+
+		std::vector<ResourceKey> _stack = {};
+		std::unordered_map<uint64_t, std::vector<ResourceKey>> _dependencyMap = {};
+
+		// 起点を集め、ついでに依存を写しておく(たどる間にスロットのロックを取り直さないため)
+		ForEachResourceType([this, _liveMask, &_stack, &_dependencyMap](auto a_tag)
+			{
+				using T = typename decltype(a_tag)::type;
+				auto& _data = RefData<T>();
+				const size_t _poolSize = _data.pool.Size();
+				if (_poolSize == 0) return;
+				EnsureSlot<T>(static_cast<uint16_t>(_poolSize - 1));
+
+				constexpr bool IS_SWEEPABLE = GetAssetTypeInfo(AssetTraits<T>::TYPE).isSweepable;
+				for (size_t _i = 0; _i < _poolSize; ++_i)
+				{
+					const uint16_t _index = static_cast<uint16_t>(_i);
+					if (!_data.pool.IsOccupied(_index)) continue;
+
+					auto* _pSlot = RefSlot<T>(_index);
+					if (!_pSlot) continue;
+
+					const ResourceKey _key{ AssetTraits<T>::TYPE, _index, _data.pool.GetGeneration(_index) };
+					{
+						std::lock_guard _lock(_pSlot->dependencyMutex);
+						if (!_pSlot->dependencies.empty()) _dependencyMap[_key.Pack()] = _pSlot->dependencies;
+					}
+
+					const bool _isLoading = _pSlot->state.load(std::memory_order_acquire) == EResourceState::Loading;
+					const bool _isInLiveScope = (_pSlot->scopeMask.load(std::memory_order_acquire) & _liveMask) != 0;
+					if (!IS_SWEEPABLE || _isLoading || _isInLiveScope) _stack.push_back(_key);
+				}
+			});
+
+		// 依存をたどる
+		while (!_stack.empty())
+		{
+			const ResourceKey _key = _stack.back();
+			_stack.pop_back();
+			if (!a_context.aliveKeySet.insert(_key.Pack()).second) continue;
+
+			auto _it = _dependencyMap.find(_key.Pack());
+			if (_it == _dependencyMap.end()) continue;
+			for (const ResourceKey& _child : _it->second) _stack.push_back(_child);
+		}
+	}
+
+	//======================================================================================
+	// 読み込みの場
+	//======================================================================================
+	LoadScopeID ResourceManager::CreateLoadScope(const std::string& a_name)
+	{
+		const LoadScopeMask _liveMask = m_liveScopeMask.load(std::memory_order_acquire);
+
+		// 空いている番号を探す : 直前に外したものはなるべく使わない(古い記録が残っている間に混ざらないよう)
+		for (size_t _n = 0; _n < MAX_LOAD_SCOPE_COUNT - 1; ++_n)
+		{
+			const LoadScopeID _id = static_cast<LoadScopeID>(1 + (m_nextScopeID - 1 + _n) % (MAX_LOAD_SCOPE_COUNT - 1));
+			const LoadScopeMask _bit = ToLoadScopeMask(_id);
+			if ((_liveMask & _bit) != 0) continue;
+
+			//------------------------------------------------------------------------------
+			// 前にこの番号を使っていた場の記録を消す
+			//
+			// 外した場の記録は片付けまで残っている。消さずに使い回すと、
+			// 前の場だけが読んだものまで新しい場の持ち物に見えてしまう
+			//------------------------------------------------------------------------------
+			ForEachResourceType([this, _bit](auto a_tag)
+				{
+					using T = typename decltype(a_tag)::type;
+					auto& _data = RefData<T>();
+					std::shared_lock _lock(_data.slotMutex);
+					for (auto& _upSlot : _data.slots)
+					{
+						_upSlot->scopeMask.fetch_and(~_bit, std::memory_order_acq_rel);
+					}
+				});
+
+			m_scopeNameArray[_id] = a_name;
+			m_liveScopeMask.fetch_or(_bit, std::memory_order_acq_rel);
+			m_nextScopeID = static_cast<LoadScopeID>(1 + _id % (MAX_LOAD_SCOPE_COUNT - 1));
+			return _id;
+		}
+
+		ENGINE_WARNING("[Resource] 読み込みの場が足りません(%zu 個)。エンジンの場として扱います : %s",
+			MAX_LOAD_SCOPE_COUNT - 1, a_name.c_str());
+		return PERSISTENT_LOAD_SCOPE;
+	}
+
+	void ResourceManager::ReleaseLoadScope(LoadScopeID a_id)
+	{
+		if (a_id == PERSISTENT_LOAD_SCOPE || a_id >= MAX_LOAD_SCOPE_COUNT) return;
+
+		m_liveScopeMask.fetch_and(~ToLoadScopeMask(a_id), std::memory_order_acq_rel);
+		m_scopeNameArray[a_id].clear();
 	}
 
 	//======================================================================================
@@ -188,17 +300,6 @@ namespace Engine::Resource
 
 	ResourceManager::ResourceManager()
 		: m_upAssetDatabase(std::make_unique<AssetDatabase>())
-	{
-		ENGINE_ERRLOG(s_pInstance == nullptr, "ResourceManager は1つだけ作ること");
-		s_pInstance = this;
-		AliveFlag() = true;
-	}
-	ResourceManager::~ResourceManager()
-	{
-		// 以降 ResourceRef のデストラクタなどからアクセスされないようにする。
-		// メンバ(プール)が壊れるのはこの本体を抜けた後で、そこで中身の ResourceRef が
-		// 参照を返しに来るが、生存フラグを見て引き返す
-		AliveFlag() = false;
-		s_pInstance = nullptr;
-	}
+	{}
+	ResourceManager::~ResourceManager() = default;
 }

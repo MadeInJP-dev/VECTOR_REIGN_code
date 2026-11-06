@@ -31,7 +31,7 @@ namespace App::System
 					// Start フェーズへ進めないので、Start 系は揃ってから1回だけ走る
 					if(_modelComp.modelGUID != Core::DEFAULT_GUID)
 					{
-						a_ctx.pServices->pResourceManager->AcquireRequest(_modelComp.handle, _modelComp.modelGUID);
+						a_ctx.pServices->pResourceManager->RequestLoad(_modelComp.handle, _modelComp.modelGUID);
 					}
 				}
 			}

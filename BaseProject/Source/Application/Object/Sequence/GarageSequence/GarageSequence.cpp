@@ -515,7 +515,7 @@ namespace App::Object
 		_opImage->texGUID = a_texGUID;
 		_opImage->texRef = (a_texGUID.IsValid() && a_context.pServices && a_context.pServices->pResourceManager)
 			? a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::Texture>(a_texGUID)
-			: Engine::ResourceRef<Engine::Resource::Texture>();
+			: Engine::Handle<Engine::Resource::Texture>();
 	}
 
 	void GarageSequence::SetDecorationText(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_uiGUID, const char* a_decoName, const std::string& a_text)

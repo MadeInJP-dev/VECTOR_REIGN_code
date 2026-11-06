@@ -80,7 +80,7 @@ namespace App::System
 					}
 
 					// 撒く瞬間に読み込みが走らないよう、ここで読み切っておく
-					_pResourceManager->AcquireImmediate(_emitter.debrisHandle, _emitter.debrisGUID);
+					_pResourceManager->LoadImmediate(_emitter.debrisHandle, _emitter.debrisGUID);
 				}
 			}
 		);

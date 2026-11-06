@@ -54,7 +54,7 @@ namespace App::Object::Decoration
 		virtual EElementType GetType() const = 0;
 		virtual const char* GetTypeName() const = 0;		// 名前の既定値・エディターの見出し用
 
-		// 複製 : 参照(ResourceRef)も写すので、複製した側もそのまま描ける
+		// 複製 : テクスチャ・フォントのハンドルも写すので、複製した側もそのまま描ける
 		virtual std::unique_ptr<UIDecorationElementBase> Clone() const = 0;
 
 		//----------------------------------------------------------------------------------

@@ -25,9 +25,9 @@ namespace Editor::Inspector
 
 		EditingPreset s_editing = {};
 
-		// テクスチャ・フォントの参照を外す。
-		// 静的な寿命の飾りが握ったままだと、リソースマネージャーより後まで残ってしまう
-		void ReleaseResourceRefs(App::Object::Decoration::Decoration& a_decoration)
+		// テクスチャ・フォントのハンドルを外す。
+		// 静的な寿命の飾りが握ったままだと、捨てられたあとの古いハンドルを持ち続けてしまう
+		void ReleaseResourceHandles(App::Object::Decoration::Decoration& a_decoration)
 		{
 			if (auto* _pImage = a_decoration.RefImage()) _pImage->texRef = {};
 			if (auto* _pText = a_decoration.RefText()) _pText->fontRef = {};
@@ -71,6 +71,6 @@ namespace Editor::Inspector
 			s_editing.revision = a_pPreset->revision;
 		}
 
-		ReleaseResourceRefs(s_editing.decoration);
+		ReleaseResourceHandles(s_editing.decoration);
 	}
 }

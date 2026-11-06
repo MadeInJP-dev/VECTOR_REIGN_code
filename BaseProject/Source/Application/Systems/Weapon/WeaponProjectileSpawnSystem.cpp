@@ -114,7 +114,7 @@ namespace App::System
 					auto& _rm = *a_ctx.pServices->pResourceManager;
 					if (!_rm.IsValid(_state.bulletPrefabHandle))
 					{
-						_rm.AcquireImmediate(_state.bulletPrefabHandle, _state.bulletPrefabGUID);
+						_rm.LoadImmediate(_state.bulletPrefabHandle, _state.bulletPrefabGUID);
 					}
 					auto* _pPrefab = _rm.Ref(_state.bulletPrefabHandle);
 					if (!_pPrefab)

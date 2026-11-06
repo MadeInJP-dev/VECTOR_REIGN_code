@@ -66,12 +66,6 @@ struct Engine::ECS::ComponentTraits<App::Component::MuzzleComponent>
 	//--------------------------------------------------------------------------
 	using Requires = Engine::ECS::RequireComponents<App::Component::EffectAssetComponent>;
 
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
-	{
-		App::Component::MuzzleComponent& _comp = Engine::EditorField::RefValue<App::Component::MuzzleComponent>(a_pData);
-		a_services.pResourceManager->ReleaseHandle(_comp.muzzleEffect.handle);
-	}
-
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::MuzzleComponent& _comp = Engine::EditorField::RefValue<App::Component::MuzzleComponent>(a_pData);

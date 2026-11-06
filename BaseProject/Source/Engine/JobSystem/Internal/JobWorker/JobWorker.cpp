@@ -124,6 +124,8 @@ namespace Engine::Thread
 		// ここで受け止めてジョブ1件の失敗に閉じ込める
 		try
 		{
+			// 積んだときの読み込みの場で走らせる
+			Resource::ScopedLoadScope _loadScope(a_pJob->loadScope);
 			if (a_pJob->task) a_pJob->task();
 		}
 		catch (const std::exception& _e)

@@ -27,7 +27,7 @@ namespace App::Object::Decoration
 		const Internal::Resolved _resolved = Resolve(a_context);
 
 		Internal::TextLayout _layout = {};
-		_layout.fontHandle = m_fontRef.GetRaw();
+		_layout.fontHandle = m_fontRef;
 		_layout.text = m_value;
 		_layout.fontPixelSize = m_fontPixelSize;
 		_layout.lineSpacing = m_lineSpacing;
@@ -46,7 +46,7 @@ namespace App::Object::Decoration
 		// 実体の到着は待たない。描画側が IsReady を見てスキップする
 		m_fontRef = m_fontGUID.IsValid()
 			? a_pResourceManager->RequestLoad<Engine::Resource::Font>(m_fontGUID)
-			: Engine::ResourceRef<Engine::Resource::Font>();
+			: Engine::Handle<Engine::Resource::Font>();
 	}
 
 	//----------------------------------------------------------------------------------

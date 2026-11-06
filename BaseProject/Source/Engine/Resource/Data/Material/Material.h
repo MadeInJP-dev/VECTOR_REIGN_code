@@ -60,18 +60,18 @@ namespace Engine::Resource
 
 		// 基本色
 		Math::Color				baseColor = { 1,1,1,1 };
-		ResourceRef<Engine::Resource::Texture> baseColorTex = {};
+		Handle<Engine::Resource::Texture> baseColorTex = {};
 
 		// メタリック・ラフネス
 		float						metallic = 0.0f;						// B : 金属製
 		float						roughness = 1.0f;						// G : 粗さ
-		ResourceRef<Engine::Resource::Texture> metaRoughTex = {};
+		Handle<Engine::Resource::Texture> metaRoughTex = {};
 
 		// エミッシブ
 		Math::Vector3			emissive = { 1.0f,1.0f,1.0f };
-		ResourceRef<Engine::Resource::Texture> emissiveTex = {};
+		Handle<Engine::Resource::Texture> emissiveTex = {};
 
 		// 法線マップ
-		ResourceRef<Engine::Resource::Texture> normalTex = {};
+		Handle<Engine::Resource::Texture> normalTex = {};
 	};
 }

@@ -1249,7 +1249,7 @@ namespace Engine::EditorField
 	namespace
 	{
 		// アニメーション選択コンボの本体
-		// ハンドルの持ち方(生ハンドル / 参照カウント付き)だけが違うので、選択結果だけを返す
+		// 選択結果だけを返す(書き込むかどうかは呼ぶ側が決める)
 		bool ModelAnimationFieldImpl(
 			const ECS::EngineServices& a_services,
 			const char* a_label,
@@ -1342,24 +1342,6 @@ namespace Engine::EditorField
 		}
 
 		a_inoutHandle = _selected;
-		return true;
-	}
-
-	bool ModelAnimationField(
-		const ECS::EngineServices& a_services,
-		const char* a_label,
-		const Resource::Model* a_pModel,
-		ResourceRef<Resource::AnimationData>& a_inoutRef
-	)
-	{
-		Handle<Resource::AnimationData> _selected = {};
-		if (!ModelAnimationFieldImpl(a_services, a_label, a_pModel, a_inoutRef.GetRaw(), _selected))
-		{
-			return false;
-		}
-
-		// 参照カウントの付け替えはResourceRef側に任せる
-		a_inoutRef = ResourceRef<Resource::AnimationData>(_selected);
 		return true;
 	}
 

@@ -9,7 +9,7 @@ namespace Engine::Resource
 	{
 		Stop();
 	}
-	bool SoundInstance::Init(Audio::AudioManager& a_audioManager, ResourceManager& a_resourceManager, const ResourceRef<Sound>& a_resourceRef,bool a_is3D)
+	bool SoundInstance::Init(Audio::AudioManager& a_audioManager, ResourceManager& a_resourceManager, const Handle<Sound>& a_resourceRef,bool a_is3D)
 	{
 		m_pAudioManager = &a_audioManager;
 

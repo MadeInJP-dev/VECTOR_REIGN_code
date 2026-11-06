@@ -49,7 +49,7 @@ namespace Engine::Resource
 		//---------------------------------------
 		// ランタイム(保存しない)
 		//---------------------------------------
-		ResourceRef<Texture> noiseTexRef = {};
+		Handle<Texture> noiseTexRef = {};
 
 		//---------------------------------------
 		// 操作

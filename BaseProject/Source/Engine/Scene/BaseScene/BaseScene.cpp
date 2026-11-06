@@ -126,6 +126,16 @@ namespace Engine::Scene
 		// 初期化中
 		m_state = EState::PreLoad;
 
+		//----------------------------------------------------------------------
+		// 読み込みの場を作る
+		//
+		// ここから Exit までにこのシーンが読んだものは、このシーンの持ち物として数える。
+		// ほかのシーンやロード画面が同じものを読めば、そちらの持ち物にもなる
+		//----------------------------------------------------------------------
+		m_pResourceManager = a_engine.RefResourceManager();
+		if (m_pResourceManager) m_loadScope = m_pResourceManager->CreateLoadScope("Scene");
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
+
 		// ワールド作成
 		m_upWorld = CreateSceneWorld(a_engine);
 
@@ -178,6 +188,8 @@ namespace Engine::Scene
 
 	void BaseScene::BeginLoad(const std::string& a_fileDir, const std::string& a_fileName, bool a_isPreLoad)
 	{
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
+
 		m_fileDir = a_fileDir;
 		m_fileName = a_fileName;
 
@@ -204,6 +216,9 @@ namespace Engine::Scene
 	void BaseScene::UpdateLoad(Resource::ResourceManager& a_resourceManager)
 	{
 		if (m_state == EState::Ready) return;
+
+		// 先読み・組み立て・落ち着き待ちで読むものは、このシーンの持ち物
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
 		// 落ち着き待ちの間に動き出したもの(BGMの進行役など)が鳴らす音も、このシーンの音量で鳴らす
 		Audio::VolumeScopeGuard _volumeScope(m_audio.RefAudioManager(), m_audio.GetVolumeScopeID());
@@ -396,19 +411,29 @@ namespace Engine::Scene
 	//======================================================================================
 	void BaseScene::Exit()
 	{
-		m_upWorld->Release();
+		{
+			Resource::ScopedLoadScope _loadScope(m_loadScope);
+			m_upWorld->Release();
+		}
 
 		// 音量の席を返す。音を借りていたものは上の Release で返し終わっている
 		m_audio.Unregister();
 
 		// 物理空間はワールドの持ち物なので、ワールドより先に手を離す
 		m_physics.Unregister();
+
+		// 読み込みの場を外す : このシーンだけが読んだものは、次の片付けで捨てられる
+		if (m_pResourceManager) m_pResourceManager->ReleaseLoadScope(m_loadScope);
+		m_loadScope = Resource::PERSISTENT_LOAD_SCOPE;
 	}
 
 	void BaseScene::Update(float a_dt)
 	{
 		// 読み込み中は UpdateLoad だけが回す
 		if (!IsReady()) return;
+
+		// ここで読んだもの(出したプレハブ・エフェクトなど)は、このシーンの持ち物
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
 		// ここで発行された音には、このシーンの音量の札が付く
 		Audio::VolumeScopeGuard _volumeScope(m_audio.RefAudioManager(), m_audio.GetVolumeScopeID());
@@ -459,6 +484,9 @@ namespace Engine::Scene
 		// 組み立て途中のワールドは描かない
 		if (!IsReady()) return;
 
+		// 描くときに読むもの(飾りのテクスチャ・フォントなど)も、このシーンの持ち物
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
+
 		// 描画のフェーズで鳴らすもの(エフェクトの再生など)もこのシーンの音量で鳴らす
 		Audio::VolumeScopeGuard _volumeScope(m_audio.RefAudioManager(), m_audio.GetVolumeScopeID());
 
@@ -489,6 +517,9 @@ namespace Engine::Scene
 
 	void BaseScene::Archive(Persistence::Archive& a_ar)
 	{
+		// 読み込み(エディターでの開き直しなど)で読むものも、このシーンの持ち物
+		Resource::ScopedLoadScope _loadScope(m_loadScope);
+
 		size_t _entityCount = 0;
 		std::vector<ECS::Entity> _entityVec = {};
 

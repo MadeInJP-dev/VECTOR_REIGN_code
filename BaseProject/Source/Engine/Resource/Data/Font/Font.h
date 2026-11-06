@@ -61,7 +61,7 @@ namespace Engine::Resource
 		~FontAtlas() = default;
 		NON_COPYABLE_MOVABLE(FontAtlas);
 
-		// 解放 : テクスチャの参照を返して、詰め位置を巻き戻す
+		// 解放 : テクスチャのハンドルを手放して、詰め位置を巻き戻す
 		void Release();
 
 		/// <summary>
@@ -106,7 +106,7 @@ namespace Engine::Resource
 		//
 		// 実体を直接抱えないのは、UIの描画命令(SubmitUI)がハンドル受け取りだから。
 		// 参照は m_texRef が握っているので、シーンの切れ目のスイープでは消えない
-		ResourceRef<Texture> m_texRef = {};
+		Handle<Texture> m_texRef = {};
 		Handle<Texture> m_texHandle = {};
 
 		// 転送先のGPUリソース(非所有) : 生かしているのは m_texRef

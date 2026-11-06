@@ -25,7 +25,7 @@ namespace App::Object
 	{
 		// 面に貼る画像。未設定なら何も描かない
 		Core::GUID texGUID = Core::DEFAULT_GUID;
-		Engine::ResourceRef<Engine::Resource::Texture> texRef = {};		// ランタイム用
+		Engine::Handle<Engine::Resource::Texture> texRef = {};		// ランタイム用
 
 		Math::Color color = { 0.3f, 0.8f, 1.0f, 0.8f };		// 画像に掛ける色(a は一番濃いときの濃さ)
 
