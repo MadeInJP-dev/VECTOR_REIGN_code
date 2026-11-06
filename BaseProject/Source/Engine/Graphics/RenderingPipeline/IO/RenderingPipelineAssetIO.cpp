@@ -3,14 +3,27 @@
 #include "Engine/Graphics/RenderingPipeline/PassMetaRegistry/PassMetaRegistry.h"
 #include "Engine/Graphics/RenderingPipeline/StandardPipeline/StandardPipeline.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-namespace Engine::Graphics::Pipeline
+namespace Engine::Graphics::Pipeline::RenderingPipelineAssetIO
 {
-	// アセットの置き場所 : 他のアセットと同じく Asset/ 以下に種類ごとのフォルダを掘る
-	static const std::string ASSET_DIR = "Asset/RenderingPipeline/";
+	namespace
+	{
+		/// <summary>
+		/// パスのアーカイブを JSON で開いて、パイプラインの Archive を通す
+		/// </summary>
+		/// <param name="a_mode">読むか書くか</param>
+		/// <param name="a_path">ファイルパス(拡張子は無視する)</param>
+		/// <param name="a_asset">読み書きするパイプライン</param>
+		void ArchiveJson(Persistence::Archive::EMode a_mode, const std::string& a_path, RenderingPipelineAsset& a_asset)
+		{
+			Persistence::Archive _arch(
+				a_mode, Core::File::GetDirFromPath(a_path), Core::File::GetFileNameWithoutExtension(a_path),
+				RenderingPipelineAsset::EXTENSION, Persistence::Archive::EArchiveFormat::Json);
+			a_asset.Archive(_arch);
+		}
+	}
 
-	RenderingPipelineAsset RenderingPipelineAssetIO::LoadFromFile(const std::string& a_path, PassMetaRegistry* a_pRegistry)
+	RenderingPipelineAsset Read(const std::string& a_path, PassMetaRegistry* a_pRegistry)
 	{
 		RenderingPipelineAsset _asset = {};
 
@@ -22,33 +35,23 @@ namespace Engine::Graphics::Pipeline
 			return _asset;
 		}
 
-		auto _fileDir = Core::File::GetDirFromPath(a_path);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_path);
-
 		_asset.SetMetaRegistry(a_pRegistry);
-		_asset.SetName(_fileName);
-
-		// 形式はJSON固定。
-		//
-		// バイナリは「書いた順にそのまま並べるだけ」でキーを持たないので、
-		// パスにパラメータを1つ足しただけで、それ以降の読み出しが全部ずれる。
-		// パスの種類ぶんだけ増改築が起きる構成データなので、この形式とは相性が悪い。
-		// (Auto にすると .ob が残っている間そちらを読みに行くことがある)
-		Persistence::Archive _arch(
-			Persistence::Archive::EMode::Load, _fileDir, _fileName, RenderingPipelineAsset::EXTENSION,
-			Persistence::Archive::EArchiveFormat::Json);
-		_asset.Archive(_arch);
-
+		_asset.SetName(Core::File::GetFileNameWithoutExtension(a_path));
+		ArchiveJson(Persistence::Archive::EMode::Load, a_path, _asset);
 		return _asset;
 	}
 
-	void RenderingPipelineAssetIO::Create(Resource::AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name, PassMetaRegistry* a_pRegistry)
+	void Write(const std::string& a_path, RenderingPipelineAsset& a_asset)
 	{
-		auto _basePath = ASSET_DIR + a_path + "/" + a_name;
+		ArchiveJson(Persistence::Archive::EMode::Save, a_path, a_asset);
+	}
+
+	void Create(Resource::AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name, PassMetaRegistry* a_pRegistry)
+	{
+		const std::string _basePath = std::string(ASSET_DIR) + a_path + "/" + a_name;
 
 		// すでにないかチェック
-		Core::GUID _checkGUID = a_assetDB.GetGUIDFromFilePath(_basePath);
-		if (_checkGUID != Core::DEFAULT_GUID)
+		if (a_assetDB.GetGUIDFromFilePath(_basePath) != Core::DEFAULT_GUID)
 		{
 			ENGINE_LOG("すでに作成済みのパイプラインです : %s", _basePath.c_str());
 			return;
@@ -65,6 +68,6 @@ namespace Engine::Graphics::Pipeline
 		// そこから要らないパスを外していく形にしている
 		if (a_pRegistry) BuildStandardPipeline(_asset, *a_pRegistry);
 
-		_asset.Save(_basePath);
+		Write(_basePath, _asset);
 	}
 }

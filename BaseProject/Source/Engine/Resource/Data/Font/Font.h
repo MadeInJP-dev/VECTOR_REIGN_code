@@ -168,17 +168,21 @@ namespace Engine::Resource
 		Font& operator=(Font&&) noexcept;
 
 		/// <summary>
-		/// フォントファイルを読み込む
+		/// フォントファイルの中身を解釈する(CPU だけ)。ファイルを読むのは FontIO::Read
 		/// </summary>
-		/// <param name="a_path">.ttf / .otf / .ttc のパス</param>
-		/// <param name="a_pContext">ビルドコンテキスト : 無ければその場でバッチを開く</param>
+		/// <param name="a_fontData">.ttf / .otf / .ttc の中身(持ち主はこのフォントになる)</param>
+		/// <param name="a_name">ログに出す名前(ファイルパスなど)</param>
 		/// <param name="a_fontSize">焼き付ける基準サイズ(px)</param>
+		/// <returns>解釈できたら true</returns>
+		bool InitFromData(std::vector<uint8_t>&& a_fontData, const std::string& a_name, float a_fontSize = DEFAULT_FONT_SIZE);
+
+		/// <summary>
+		/// アトラステクスチャを作る(GPU)。InitFromData のあとに呼ぶ
+		/// </summary>
+		/// <param name="a_pContext">ビルドコンテキスト : 無ければその場でバッチを開く</param>
 		/// <param name="a_atlasSize">アトラス1辺のサイズ(px)</param>
-		bool Load(
-			const std::string& a_path,
-			const ResourceBuildContext* a_pContext = nullptr,
-			float a_fontSize = DEFAULT_FONT_SIZE,
-			uint32_t a_atlasSize = DEFAULT_ATLAS_SIZE);
+		/// <returns>作れたら true(作れなければ中身を捨てる)</returns>
+		bool Upload(const ResourceBuildContext* a_pContext = nullptr, uint32_t a_atlasSize = DEFAULT_ATLAS_SIZE);
 
 		// 中身を捨てる
 		void Clear();

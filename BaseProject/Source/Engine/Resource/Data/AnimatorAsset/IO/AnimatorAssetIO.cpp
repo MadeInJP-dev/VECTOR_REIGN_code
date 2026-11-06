@@ -1,19 +1,30 @@
-#include "AnimatorAssetIO.h"
+﻿#include "AnimatorAssetIO.h"
 #include "../../../Data/AnimatorAsset/AnimatorAsset.h"
-
 #include "../../../Manager/AssetDatabase/AssetDatabase.h"
 #include "../../../Manager/ResourceManager/ResourceManager.h"
-namespace Engine::Resource
+#include "../../../Common/ArchiveIO.h"
+
+namespace Engine::Resource::AnimatorAssetIO
 {
-	AnimatorAsset AnimatorAssetIO::LoadFromFile(const std::string& a_path, ResourceManager& a_resourceManager)
+	namespace
 	{
-		AnimatorAsset _asset = {};
-		_asset.Load(a_path, a_resourceManager);
-		return _asset;
+		// 種別の拡張子の残り(.ojstet / .obstet)
+		constexpr const char* EXTENSION = "stet";
 	}
-	void AnimatorAssetIO::Create(ResourceManager& a_resourceManager, const std::string& a_path, const std::string& a_name)
+
+	AnimatorAsset Read(const std::string& a_path)
 	{
-		// ディレクトリ(既存資産の場所はそのまま)
+		return ArchiveIO::Read<AnimatorAsset>(a_path, EXTENSION);
+	}
+
+	void Write(const std::string& a_path, AnimatorAsset& a_animator, const ResourceManager& a_resourceManager)
+	{
+		a_animator.SyncAnimationGUIDs(a_resourceManager);
+		ArchiveIO::Write(a_path, EXTENSION, a_animator);
+	}
+
+	void Create(ResourceManager& a_resourceManager, const std::string& a_path, const std::string& a_name)
+	{
 		static const std::string ASSET_DIR = "Asset/StateMachine/";
 		auto _basePath = ASSET_DIR + a_path + "/" + a_name;
 
@@ -25,10 +36,8 @@ namespace Engine::Resource
 			return;
 		}
 
-		// 書き出すだけでよい。
-		// メタファイルとGUIDは、AssetDatabase の監視が新しいファイルを見つけて用意する
-		AnimatorAsset _asset = {};
-		_asset.SetName(a_name);
-		_asset.Save(_basePath, a_resourceManager);
+		AnimatorAsset _animator = {};
+		_animator.SetName(a_name);
+		Write(_basePath, _animator, a_resourceManager);
 	}
 }

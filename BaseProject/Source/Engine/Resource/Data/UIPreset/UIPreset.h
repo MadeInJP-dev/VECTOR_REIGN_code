@@ -46,8 +46,6 @@ namespace Engine::Resource
 		// アーカイブ。フィールドを足すときは必ず末尾へ(.ob* は並び順で読むため)
 		void Archive(Persistence::Archive& a_ar);
 
-		// 拡張子なしのベースパスへ保存する
-		void Save(const std::string& a_baseFilePath);
 
 		// 中身を差し替える : 番号を進め、未保存にする
 		void SetDecorationJson(const std::string& a_json);

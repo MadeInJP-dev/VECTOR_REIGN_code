@@ -22,6 +22,7 @@
 #include "Application/Components/Core/LifeTimeComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 #include "Application/Utility/EffectPrefabSpawnHelper.h"
+#include "Engine/Resource/Data/EffectPrefab/IO/EffectPrefabIO.h"
 
 namespace Editor
 {
@@ -587,7 +588,7 @@ namespace Editor
 		if (ImGui::Button("Save"))
 		{
 			auto _path = m_pServices->pAssetDatabase->GetFilePathFromGUID(m_effectGUID);
-			_pEffectPrefab->Save(_pWorld, _path);
+			Resource::EffectPrefabIO::Write(_path, *_pEffectPrefab, _pWorld);
 			ENGINE_LOG("Save EffectPrefab : %s", _path.c_str());
 		}
 		Engine::EditorField::Tooltip("変更は次に炊いたときから効く(Restart)");

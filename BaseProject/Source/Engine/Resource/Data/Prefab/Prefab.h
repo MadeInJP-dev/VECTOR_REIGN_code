@@ -69,20 +69,8 @@ namespace Engine::Resource
 		NON_COPYABLE_MOVABLE(Prefab);
 
 		//----------------------------------------------------------------------------------
-		// リソースローダー / 生成(他リソースと同じ入口)
+		// 読み書きは PrefabIO(Read / Write / Create)。Archive はそこから呼ぶ
 		//----------------------------------------------------------------------------------
-		// ファイルパスから読み込んで実体を返す(ResourceManager の Load から使用)
-		// a_pContext : 型を引くワールドの持ち主(pSceneManager)をここから受け取る
-		static Prefab LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext);
-		// 空のプレハブアセットを新規作成(AssetDataBasePanel から使用)
-		// a_pWorld : 保存に使うワールド(コンポーネントの型を引く)
-		static void   Create(AssetDatabase& a_assetDB, ECS::World* a_pWorld, const std::string& a_path, const std::string& a_name);
-
-		//----------------------------------------------------------------------------------
-		// 保存 / 読み込み(コンポーネントのメタ情報が必要なので World を受け取る)
-		//----------------------------------------------------------------------------------
-		void Save(ECS::World* a_pWorld, const std::string& a_savePath);
-		void Load(ECS::World* a_pWorld, const std::string& a_filePath);
 
 		/// <summary>
 		/// 実体化に使う材料を組み立てる(まだ生成はしない)。

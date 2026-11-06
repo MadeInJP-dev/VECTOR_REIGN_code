@@ -68,9 +68,15 @@ namespace Engine::Resource
 		//=================================================
 		// 保存
 		//=================================================
-		void Save(const std::string& a_fileDir, const std::string& a_name);
-		void Load(const ResourceBuildContext& a_ctx, const std::string& a_fileDir, const std::string& a_name);
-		void Load(const ResourceBuildContext& a_ctx, const std::string& a_filePath);
+		// アーカイブ(読み書きは MeshIO) : 頂点・面・サブセットだけを持つ。GPU のデータは Upload で作る
+		void Archive(Persistence::Archive& a_ar);
+
+		/// <summary>
+		/// 読み込んだ頂点・面・サブセットから GPU のデータ(ラスタ・レイトレ・メッシュシェーダー)を作る
+		/// </summary>
+		/// <remarks>転送と BLAS の構築はコンテキストのコマンドリストへ積むだけ(実行はバッチを開いた側)</remarks>
+		/// <param name="a_ctx">ビルドコンテキスト</param>
+		void Upload(const ResourceBuildContext& a_ctx);
 
 		//=================================================
 		// アクセサ

@@ -1,7 +1,8 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 #include "ResourceSaveConverter.h"
 
 #include "Engine/Resource/Data/EffectAsset/EffectAsset.h"
+#include "Engine/Resource/Data/EffectAsset/IO/EffectAssetIO.h"
 
 namespace Editor::Build
 {
@@ -16,7 +17,7 @@ namespace Editor::Build
 			bool Save(Engine::Resource::EffectAsset& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
 			{
 				(void)a_outError;
-				a_resource.Save(a_context.filePath);
+				Engine::Resource::EffectAssetIO::Write(a_context.filePath, a_resource);
 				return true;
 			}
 		};

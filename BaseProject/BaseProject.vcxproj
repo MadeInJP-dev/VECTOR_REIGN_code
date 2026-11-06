@@ -542,6 +542,7 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ZPrePass\GroundDepth.cpp" />
     <ClCompile Include="Source\Engine\Input\InputDeviceManager.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\EffectPrefab\EffectPrefab.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\EffectPrefab\IO\EffectPrefabIO.cpp" />
     <ClCompile Include="Source\Application\Utility\EffectPrefabSpawnHelper.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -1876,6 +1877,7 @@
     <ClCompile Include="Source\Engine\Resource\Data\Particles\IO\ParticlesIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Prefab\Prefab.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Prefab\IO\PrefabIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\QuadPolygon\QuadPolygon.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\DXCCompiler\DXCCompiler.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\Importer\Rasterizer\RasterizerImport.cpp" />
@@ -2156,6 +2158,7 @@
     <ClInclude Include="Source\Engine\Input\Core\GamepadKey.h" />
     <ClInclude Include="Source\Engine\Input\InputDeviceManager.h" />
     <ClInclude Include="Source\Engine\Resource\Data\EffectPrefab\EffectPrefab.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\EffectPrefab\IO\EffectPrefabIO.h" />
     <ClInclude Include="Source\Application\Components\Effect\DebrisEmitterComponent.h" />
     <ClInclude Include="Source\Application\Components\Effect\BallisticComponent.h" />
     <ClInclude Include="Source\Application\Utility\EffectPrefabSpawnHelper.h" />
@@ -2755,6 +2758,7 @@
     <ClInclude Include="Source\Engine\Graphics\Raytracing\DynamicRaytracingData.h" />
     <ClInclude Include="Source\Engine\Resource\Common\Common.h" />
     <ClInclude Include="Source\Engine\Resource\Common\LoadScope.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\ArchiveIO.h" />
     <ClInclude Include="Source\Engine\Resource\Common\AssetType.h" />
     <ClInclude Include="Source\Engine\Resource\Common\AssetMeta.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h" />
@@ -2780,6 +2784,7 @@
     <ClInclude Include="Source\Engine\Resource\Data\Particles\IO\ParticlesIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Prefab\Prefab.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Prefab\IO\PrefabIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\QuadPolygon\QuadPolygon.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\DXCCompiler\DXCCompiler.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\Importer\Rasterizer\RasterizerImport.h" />

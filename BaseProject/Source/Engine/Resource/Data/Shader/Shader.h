@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace Engine::Resource
 {
@@ -32,21 +32,13 @@ namespace Engine::Resource
 		~Shader() = default;
 		NON_COPYABLE_MOVABLE(Shader);
 
-		// 読み込み
-		// プロファイルとエントリはファイル名のサフィックス(VS/PS/CS/MS/AS/LB)から推論する
-		void Load(
-			const std::string& a_path,
-			std::vector<LPCWSTR> a_setting = {},
-			const wchar_t* a_version = L"6_6"
-		);
-
-		// DXILライブラリとして読み込む
-		// ファイル名から推論できないレイトレ用シェーダーはこちらを使う
-		void LoadLibrary(
-			const std::string& a_path,
-			std::vector<LPCWSTR> a_setting = {},
-			const wchar_t* a_version = L"6_6"
-		);
+		/// <summary>
+		/// 出来上がった中身(.cso を読んだもの・コンパイルしたもの)を預かる。読むのは ShaderIO
+		/// </summary>
+		/// <param name="a_path">元のファイルパス(ログ用)</param>
+		/// <param name="a_cpBlob">中身</param>
+		/// <param name="a_stage">シェーダーの段(分からなければ Unknown)</param>
+		void SetCompiled(const std::string& a_path, const ComPtr<ID3DBlob>& a_cpBlob, EShaderStage a_stage);
 
 		// 解放
 		void Release();
@@ -56,16 +48,6 @@ namespace Engine::Resource
 
 		ID3DBlob* Get() const;
 		EShaderStage GetStage() const { return m_stage; }
-	private:
-
-		// 読み込み本体
-		void LoadInternal(
-			const std::string& a_path,
-			std::vector<LPCWSTR> a_setting,
-			const wchar_t* a_version,
-			EShaderStage a_forceStage
-		);
-
 	private:
 
 		// パス

@@ -6,6 +6,7 @@
 #include "../../../../../EffectEditor/EffectEditor.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Data/EffectAsset/IO/EffectAssetIO.h"
 
 namespace Editor::Inspector
 {
@@ -437,7 +438,7 @@ namespace Editor::Inspector
 		if (ImGui::Button("Save Asset") && a_services.pAssetDatabase)
 		{
 			auto _filePath = a_services.pAssetDatabase->GetFilePathFromGUID(_guid);
-			a_pEffect->Save(_filePath);
+			Resource::EffectAssetIO::Write(_filePath, *a_pEffect);
 			ENGINE_LOG("Save EffectAsset : %s", _filePath.c_str());
 		}
 

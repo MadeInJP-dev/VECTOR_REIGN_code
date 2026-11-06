@@ -391,6 +391,9 @@
     <Filter Include="Source\Engine\Resource\Data\EffectPrefab">
       <UniqueIdentifier>{b77035d4-594a-44b7-b204-475c915e653d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Resource\Data\EffectPrefab\IO">
+      <UniqueIdentifier>{97d0de99-9675-4abe-9f4e-aa0797fc0313}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Diagnostics">
       <UniqueIdentifier>{a7f3c9d2-4b81-4e6a-9c15-8d2e7f0b3a64}</UniqueIdentifier>
     </Filter>
@@ -1186,6 +1189,9 @@
     <Filter Include="Source\Engine\Resource\Data\Prefab">
       <UniqueIdentifier>{06cd5aa6-96b5-4427-97d3-398901006612}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Resource\Data\Prefab\IO">
+      <UniqueIdentifier>{7064e066-288c-4168-9462-329b3408cdd3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Resource\Data\QuadPolygon">
       <UniqueIdentifier>{7683df0e-a1b6-4bf0-a1b3-b7f5f25af163}</UniqueIdentifier>
     </Filter>
@@ -1631,6 +1637,9 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\EffectPrefab\EffectPrefab.cpp">
       <Filter>Source\Engine\Resource\Data\EffectPrefab</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Resource\Data\EffectPrefab\IO\EffectPrefabIO.cpp">
+      <Filter>Source\Engine\Resource\Data\EffectPrefab\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Utility\EffectPrefabSpawnHelper.cpp">
       <Filter>Source\Application\Utility</Filter>
@@ -2649,6 +2658,9 @@
     <ClCompile Include="Source\Engine\Resource\Data\Prefab\Prefab.cpp">
       <Filter>Source\Engine\Resource\Data\Prefab</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Resource\Data\Prefab\IO\PrefabIO.cpp">
+      <Filter>Source\Engine\Resource\Data\Prefab\IO</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\QuadPolygon\QuadPolygon.cpp">
       <Filter>Source\Engine\Resource\Data\QuadPolygon</Filter>
     </ClCompile>
@@ -3244,6 +3256,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\EffectPrefab\EffectPrefab.h">
       <Filter>Source\Engine\Resource\Data\EffectPrefab</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Data\EffectPrefab\IO\EffectPrefabIO.h">
+      <Filter>Source\Engine\Resource\Data\EffectPrefab\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Effect\DebrisEmitterComponent.h">
       <Filter>Source\Application\Components\Effect</Filter>
@@ -4655,6 +4670,9 @@
     <ClInclude Include="Source\Engine\Resource\Common\LoadScope.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Common\ArchiveIO.h">
+      <Filter>Source\Engine\Resource\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Common\AssetType.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
@@ -4759,6 +4777,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Prefab\Prefab.h">
       <Filter>Source\Engine\Resource\Data\Prefab</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Data\Prefab\IO\PrefabIO.h">
+      <Filter>Source\Engine\Resource\Data\Prefab\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\QuadPolygon\QuadPolygon.h">
       <Filter>Source\Engine\Resource\Data\QuadPolygon</Filter>

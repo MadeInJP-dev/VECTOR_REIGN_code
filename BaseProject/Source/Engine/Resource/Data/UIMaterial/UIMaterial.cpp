@@ -15,15 +15,6 @@ namespace Engine::Resource
 		a_ar.Field("IsScanLine", isScanLine);
 	}
 
-	void UIMaterial::Save(const std::string& a_baseFilePath)
-	{
-		auto _fileDir = Core::File::GetDirFromPath(a_baseFilePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_baseFilePath);
-
-		Persistence::Archive _ar(Persistence::Archive::EMode::Save, _fileDir, _fileName, "uimat");
-		Archive(_ar);
-	}
-
 	void UIMaterial::ResolveReferences(ResourceManager& a_resourceManager)
 	{
 		// 届くまでの間はシェーダー内のノイズで代わりにするので待たない

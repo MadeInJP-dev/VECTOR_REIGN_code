@@ -62,13 +62,14 @@ namespace Engine::Resource
 		// 加算ポーズのボーン定義(AdditivePoseLinkSystem が nodeIdx へ解決する)
 		const std::vector<AdditiveBoneDef>& GetAdditiveBones() const { return m_additiveBones; }
 
-		// 保存と読み込み
-		// a_resourceManager : 参照モデルからアニメのGUIDを引く
-		// ノードの座標は保存しない側(エディター)が、呼ぶ前にグラフへ書き戻しておくこと
-		void Save(const std::string& a_savePath, const ResourceManager& a_resourceManager);
-		// a_resourceManager : 参照モデルを読み込む先
-		void Load(const std::string& a_fileDir, const std::string& a_fileName, ResourceManager& a_resourceManager);
-		void Load(const std::string& a_filePath, ResourceManager& a_resourceManager);
+		// アーカイブ(読み書きは AnimatorAssetIO)。読み込みでは読み込んだ回数を増やす
+		void Archive(Persistence::Archive& a_arch);
+
+		// 保存されている GUID から、参照モデルと再生するアニメのハンドルを引き直す(実体ができるまで待つ)
+		void ResolveReferences(ResourceManager& a_resourceManager);
+
+		// 再生するアニメのハンドルから、保存する GUID を書き戻す(書き出しの前に呼ぶ)
+		void SyncAnimationGUIDs(const ResourceManager& a_resourceManager);
 
 		// 解放
 		void Release();
@@ -118,11 +119,8 @@ namespace Engine::Resource
 		}
 
 	private:
-		// 加算ポーズのボーン定義のシリアライズ(Save/Load共通)
+		// 加算ポーズのボーン定義のシリアライズ(保存・読み込み共通)
 		void ArchiveAdditiveBones(Persistence::Archive& a_arch);
-
-		// 共通のロード処理
-		void LoadInternal(const std::string& a_fileDir, const std::string& a_fileName, ResourceManager& a_resourceManager);
 
 	private:
 		// 参照モデル(アニメ選択用)

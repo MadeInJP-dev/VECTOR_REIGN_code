@@ -38,6 +38,14 @@ void Engine::Resource::Material::SetTexture2D(
 	normalTex		= TextureIO::LoadTexture(normalTexGUID, TexColor::NORMAL, &a_ctx);
 }
 
+void Engine::Resource::Material::ResolveReferences(const ResourceBuildContext& a_ctx)
+{
+	baseColorTex	= TextureIO::LoadTexture(baseColorTexGUID, TexColor::WHITE, &a_ctx);
+	metaRoughTex	= TextureIO::LoadTexture(metaRoughTexGUID, TexColor::ORM, &a_ctx);
+	emissiveTex		= TextureIO::LoadTexture(emissiveTexGUID, TexColor::BLACK, &a_ctx);
+	normalTex		= TextureIO::LoadTexture(normalTexGUID, TexColor::NORMAL, &a_ctx);
+}
+
 void Engine::Resource::Material::Archive(Persistence::Archive& a_ar)
 {
 	a_ar.StringField("MaterialName", name);

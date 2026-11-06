@@ -21,18 +21,6 @@ namespace Engine::Resource
 		}
 	}
 
-	void UIPreset::Save(const std::string& a_baseFilePath)
-	{
-		auto _fileDir = Core::File::GetDirFromPath(a_baseFilePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_baseFilePath);
-
-		{
-			Persistence::Archive _ar(Persistence::Archive::EMode::Save, _fileDir, _fileName, "uipreset");
-			Archive(_ar);
-		}
-		isDirty = false;
-	}
-
 	void UIPreset::SetDecorationJson(const std::string& a_json)
 	{
 		if (decorationJson == a_json) return;

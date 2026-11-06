@@ -3,6 +3,7 @@
 #include "Engine/Graphics/Raytracing/RayPSO/BuildSubObjectHelper.h"
 
 #include "Engine/Graphics/PipelineState/PipelineStateManager/PipelineStateManager.h"
+#include "Engine/Resource/Data/Shader/IO/ShaderIO.h"
 
 namespace Engine::Graphics::Raytracing
 {
@@ -31,7 +32,7 @@ namespace Engine::Graphics::Raytracing
 		_subObjects.reserve(14);
 
 		// DXILライブラリを用いてシェーダーをロード
-		m_shader.LoadLibrary(a_desc.shaderPass);
+		m_shader = Resource::ShaderIO::ReadLibrary(a_desc.shaderPass);
 
 		// DXIL Libraryを登録
 		BuildSubObjectHelper::DXILLibrarySubObject _dxilLibSO;

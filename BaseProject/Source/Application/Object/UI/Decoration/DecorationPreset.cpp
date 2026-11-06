@@ -214,7 +214,7 @@ namespace App::Object::Decoration
 				{
 					if (auto* _pMutable = a_services.pResourceManager->Ref(_link.presetRef))
 					{
-						_pMutable->Save(a_services.pAssetDatabase->GetFilePathFromGUID(_link.presetGUID));
+						Engine::Resource::UIPresetIO::Write(a_services.pAssetDatabase->GetFilePathFromGUID(_link.presetGUID), *_pMutable);
 					}
 				}
 			}

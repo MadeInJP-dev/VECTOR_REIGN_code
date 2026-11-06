@@ -4,6 +4,11 @@
 #include "../../../Manager/ResourceManager/ResourceManager.h"
 
 #include "../../../Common/ScopedResourceBuild.h"
+#include "Importer/TextureImporter.h"
+
+#pragma warning(push, 0)
+#include <DirectXTex.h>
+#pragma warning(pop)
 
 namespace Engine::Resource
 {
@@ -24,13 +29,74 @@ namespace Engine::Resource
 		return _handle;
 	}
 
-	Texture TextureIO::LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
+	Texture TextureIO::Read(const std::string& a_path, const ResourceBuildContext* a_pContext)
 	{
 		ResourceBuildScope _scope(a_pContext);
+		const ResourceBuildContext& _ctx = _scope.GetContext();
 
 		Texture _tex = {};
-		_tex.Import(_scope.GetContext(), a_path);
+
+		// テクスチャの読み込み
+		ComPtr<ID3D12Resource> _cpRes = ImportTexture(_ctx, a_path);
+		if (_cpRes)
+		{
+			_tex.CreateFromResource(_ctx.pHeapManager, _cpRes, a_path);
+			return _tex;
+		}
+
+		// 読み込み失敗時は白のテクスチャを作る
+		_cpRes = DefaultTexture(_ctx, TexColor::WHITE);
+		_tex.CreateFromResource(_ctx.pHeapManager, _cpRes, a_path + "Default");
 		return _tex;
+	}
+
+	void TextureIO::ConvertToDDS(const std::string& a_srcPath)
+	{
+		ENGINE_LOG("[Texture] DDS へ変換 : %s", a_srcPath.c_str());
+
+		std::wstring _wSrcPath = Core::String::ToWideString(a_srcPath);
+
+		DirectX::TexMetadata _metaData;
+		DirectX::ScratchImage _image;
+
+		// 元の画像の読み込み
+		DirectX::LoadFromWICFile(
+			_wSrcPath.c_str(),
+			DirectX::WIC_FLAGS_NONE,
+			&_metaData,
+			_image
+		);
+
+		// ミップマップ作成
+		DirectX::ScratchImage _mipChain;
+		DirectX::GenerateMipMaps(
+			_image.GetImages(),_image.GetImageCount(),_image.GetMetadata(),
+			DirectX::TEX_FILTER_DEFAULT,
+			0,
+			_mipChain
+		);
+
+		// GPU用フォーマットにブロック圧縮 : BC7
+		DirectX::ScratchImage _compressedImage;
+		DirectX::Compress(
+			_mipChain.GetImages(),_mipChain.GetImageCount(),_mipChain.GetMetadata(),
+			DXGI_FORMAT_BC7_UNORM, // アルファあり・なし両対応の高画質圧縮形式
+			DirectX::TEX_COMPRESS_PARALLEL | DirectX::TEX_COMPRESS_BC7_QUICK,
+			1.0f,
+			_compressedImage
+		);
+
+		// 保存先パスの作成
+		std::string _dir = Core::File::GetDirFromPath(a_srcPath);
+		std::string _name = Core::File::GetFileNameWithoutExtension(a_srcPath);
+		std::string _fullDestPath = _dir + "/" + _name + ".dds";
+		std::wstring _wDstPath = Core::String::ToWideString(_fullDestPath);
+
+		// DDSとして保存
+		DirectX::SaveToDDSFile(
+			_compressedImage.GetImages(),_compressedImage.GetImageCount(),_compressedImage.GetMetadata(),
+			DirectX::DDS_FLAGS_NONE,_wDstPath.c_str()
+		);
 	}
 	Texture TextureIO::CreateColorTexture(const Math::Color& a_color, const ResourceBuildContext& a_ctx)
 	{

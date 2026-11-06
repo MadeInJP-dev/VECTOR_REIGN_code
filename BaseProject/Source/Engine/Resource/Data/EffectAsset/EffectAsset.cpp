@@ -531,15 +531,6 @@ namespace Engine::Resource
 		}
 	}
 
-	void EffectAsset::Save(const std::string& a_baseFilePath)
-	{
-		auto _fileDir = Core::File::GetDirFromPath(a_baseFilePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_baseFilePath);
-
-		Persistence::Archive _ar(Persistence::Archive::EMode::Save, _fileDir, _fileName, "effect");
-		Archive(_ar);
-	}
-
 	bool EffectAsset::HasStopParts() const
 	{
 		for (const auto& _part : m_particleParts) { if (_part.IsValid() && _part.timing.IsStopTrigger()) return true; }

@@ -2,9 +2,7 @@
 
 
 #include "../../../ECS/World/World.h"
-#include "../../../Scene/SceneManager/SceneManager.h"
 
-#include "../../Manager/AssetDatabase/AssetDatabase.h"
 #include "../../Manager/ResourceManager/ResourceManager.h"
 
 // 実体化のたびにGUIDを振り直すために触る。
@@ -206,60 +204,6 @@ namespace Engine::Resource
 	}
 
 	//======================================================================================
-	// 保存 / 読み込み
-	//======================================================================================
-	void Prefab::Save(ECS::World* a_pWorld, const std::string& a_savePath)
-	{
-		//------------------------------------------------------------------------------
-		// ワールドが無いと何も書けない
-		//
-		// コンポーネント名はワールドのメタ情報から引くので、ワールドが無いと
-		// 名前が1つも出ず「コンポーネントを持たないプレハブ」を書き出してしまう。
-		// 書き出し先は既存のアセットなので、それは中身の消去になる。
-		//------------------------------------------------------------------------------
-		if (!a_pWorld)
-		{
-			ENGINE_WARNING("[Prefab] ワールドが無いので保存しません(中身が消えるため) : %s", a_savePath.c_str());
-			return;
-		}
-
-		auto _dir = Core::File::GetDirFromPath(a_savePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_savePath);
-
-		// 保存先ディレクトリが無ければ作成しておく
-		if (!_dir.empty())
-		{
-			std::error_code _ec;
-			std::filesystem::create_directories(_dir, _ec);
-		}
-
-		Persistence::Archive _arch(Persistence::Archive::EMode::Save, _dir, _fileName, "prfb");
-		Archive(_arch, a_pWorld);
-	}
-
-	void Prefab::Load(ECS::World* a_pWorld, const std::string& a_filePath)
-	{
-		// 一旦クリアしてから読み込む。
-		// 子と鍵も空にする : 子を持たないファイルは Children を読まないので、
-		// 読み直し(エディターの Revert)で前の子が残ってしまう
-		m_sigunature = {};
-		m_dataMap.clear();
-		m_savedGUID = {};
-		m_children.clear();
-
-		auto _dir = Core::File::GetDirFromPath(a_filePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
-
-		// 形式は起動設定任せ(Auto)。
-		// JSON を読む設定なら .ojprfb があればそちらを読むので、コンポーネントに
-		// フィールドを足しても保存済みのプレハブが壊れない。読まない設定(提出用)は .obprfb のみ
-		Persistence::Archive _arch(
-			Persistence::Archive::EMode::Load, _dir, _fileName, "prfb");
-
-		Archive(_arch, a_pWorld);
-	}
-
-	//======================================================================================
 	// 実体化の材料を組み立てる
 	//--------------------------------------------------------------------------------------
 	// ノードごとに新しいGUIDを振り、保存時GUIDへの参照を全部そちらへ張り替える。
@@ -378,55 +322,6 @@ namespace Engine::Resource
 
 			std::memcpy(a_pData + _offset, &_it->second, sizeof(_it->second));
 		}
-	}
-
-	//======================================================================================
-	// ローダー / 生成
-	//======================================================================================
-	Prefab Prefab::LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-	{
-		Prefab _prefab;
-
-		// コンポーネントのメタ情報が必要なので World を取得する
-		auto* _pSceneManager = a_pContext ? a_pContext->pSceneManager : nullptr;
-		ECS::World* _pWorld = _pSceneManager ? _pSceneManager->RefWorld() : nullptr;
-		if (_pWorld && _pWorld->IsInit())
-		{
-			_prefab.Load(_pWorld, a_path);
-			return _prefab;
-		}
-
-		//----------------------------------------------------------------------------------
-		// ワールドが引けないと中身を読めない(空のプレハブが返る)
-		//
-		// 返した空の実体はキャッシュに残るので、そのままだと
-		//   ・実体化しても何も乗っていないエンティティが出る
-		//   ・エディターのインスペクターにも空のまま出るので、保存するとアセットが消える
-		// 黙って空を返すのがいちばん危ないため、必ず知らせる。
-		//----------------------------------------------------------------------------------
-		ENGINE_WARNING("[Prefab] ワールドが無いので読み込めませんでした : %s", a_path.c_str());
-
-		return _prefab;
-	}
-
-	void Prefab::Create(AssetDatabase& a_assetDB, ECS::World* a_pWorld, const std::string& a_path, const std::string& a_name)
-	{
-		static const std::string ASSET_DIR = "Asset/Prefab/";
-		auto _basePath = ASSET_DIR + a_path + "/" + a_name;
-
-		// すでに存在するなら作らない
-		Core::GUID _checkGUID = a_assetDB.GetGUIDFromFilePath(_basePath);
-		if (_checkGUID != Core::DEFAULT_GUID)
-		{
-			ENGINE_LOG("すでに作成されたプレハブです : %s", _basePath.c_str());
-			return;
-		}
-
-		// 書き出すだけでよい。
-		// メタファイルとGUIDは、AssetDatabase の監視が新しいファイルを見つけて用意する
-		// 空のプレハブを保存する
-		Prefab _prefab;
-		_prefab.Save(a_pWorld, _basePath);
 	}
 
 	//======================================================================================

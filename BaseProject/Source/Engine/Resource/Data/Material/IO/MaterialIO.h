@@ -1,24 +1,27 @@
 ﻿#pragma once
+//==========================================================================================
+// ファイルの読み書きは IO の関数だけが受け持つ(データ型にはファイルを触る処理を置かない)。
+//   Read  : ファイル → データ(テクスチャは GUID まで。引くのは Material::ResolveReferences)
+//   Write : データ → ファイル(.ojmtrl と .obmtrl の両方)
+//==========================================================================================
 namespace Engine::Resource
 {
-	class MaterialIO
+	struct Material;
+
+	namespace MaterialIO
 	{
-	public:
+		/// <summary>
+		/// 読み込み
+		/// </summary>
+		/// <param name="a_path">ファイルパス(拡張子は無視する)</param>
+		/// <returns>読んだマテリアル</returns>
+		Material Read(const std::string& a_path);
 
 		/// <summary>
-		/// ファイルパスからのマテリアル生成
+		/// 書き出し
 		/// </summary>
-		/// <param name="a_path">パス</param>
-		/// <returns>マテリアルの実体</returns>
-		// a_pContext : 参照テクスチャを読み込むときに使う
-		static Material LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext);
-
-		/// <summary>
-		/// アセットデータベースに登録
-		/// </summary>
-		/// <param name="a_path">保存するパス</param>
-		/// <param name="a_data">std::move使用 実体</param>
-		/// <returns>リソースマネージャーに登録されたハンドル</returns>
-		//static Handle<Material> Register(const std::string& a_path,Material&& a_data);
-	};
+		/// <param name="a_path">ファイルパス(拡張子は無視する)</param>
+		/// <param name="a_material">書くマテリアル</param>
+		void Write(const std::string& a_path, Material& a_material);
+	}
 }

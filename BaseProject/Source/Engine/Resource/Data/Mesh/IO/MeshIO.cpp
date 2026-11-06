@@ -1,17 +1,21 @@
-#include "MeshIO.h"
+﻿#include "MeshIO.h"
+#include "../../../Common/ArchiveIO.h"
 
-#include "../../../Common/ScopedResourceBuild.h"
-
-namespace Engine::Resource
+namespace Engine::Resource::MeshIO
 {
-	Mesh MeshIO::LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
+	namespace
 	{
-		// コンテキストを渡されていればそれに積み、なければその場でバッチを開く
-		ResourceBuildScope _scope(a_pContext);
+		// 種別の拡張子の残り(.ojmesh / .obmesh)
+		constexpr const char* EXTENSION = "mesh";
+	}
 
-		Mesh _mesh = {};
-		_mesh.Load(_scope.GetContext(), a_path);
+	Mesh Read(const std::string& a_path)
+	{
+		return ArchiveIO::Read<Mesh>(a_path, EXTENSION);
+	}
 
-		return _mesh;
+	void Write(const std::string& a_path, Mesh& a_mesh)
+	{
+		ArchiveIO::Write(a_path, EXTENSION, a_mesh);
 	}
 }

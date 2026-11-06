@@ -1,20 +1,30 @@
 ﻿#include "ParticlesIO.h"
-
 #include "../../../Data/Particles/ParticlesAsset.h"
-
 #include "../../../Manager/AssetDatabase/AssetDatabase.h"
+#include "../../../Common/ArchiveIO.h"
 
-namespace Engine::Resource
+namespace Engine::Resource::ParticlesAssetIO
 {
-	ParticlesAsset ParticlesAssetIO::LoadFromFile(const std::string& a_path, ResourceManager& a_resourceManager)
+	namespace
 	{
-		ParticlesAsset _pa = {};
-		_pa.Load(a_path, a_resourceManager);
-		return _pa;
+		// 種別の拡張子の残り(.ojptic / .obptic)
+		constexpr const char* EXTENSION = "ptic";
 	}
-	void ParticlesAssetIO::Create(AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name)
+
+	ParticlesAsset Read(const std::string& a_path)
 	{
-		// ディレクトリ
+		ParticlesAsset _particles = ArchiveIO::Read<ParticlesAsset>(a_path, EXTENSION);
+		_particles.Validate();
+		return _particles;
+	}
+
+	void Write(const std::string& a_path, ParticlesAsset& a_particles)
+	{
+		ArchiveIO::Write(a_path, EXTENSION, a_particles);
+	}
+
+	void Create(AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name)
+	{
 		static const std::string ASSET_DIR = "Asset/ParticlesAsset/";
 		auto _basePath = ASSET_DIR + a_path +"/" + a_name;
 
@@ -22,17 +32,12 @@ namespace Engine::Resource
 		Core::GUID _checkGUID = a_assetDB.GetGUIDFromFilePath(_basePath);
 		if (_checkGUID != Core::DEFAULT_GUID)
 		{
-			// すでに作成されていた場合
 			ENGINE_LOG("すでに作成済みのパーティクルです : %s",_basePath.c_str());
 			return;
 		}
 
-
-		// 書き出すだけでよい。
-		// メタファイルとGUIDは、AssetDatabase の監視が新しいファイルを見つけて用意する。
-		// 自分のGUIDは空のまま書き出すが、読み込み時に引き直すので問題ない
-		ParticlesAsset _sma = {};
-		_sma.Create(a_name);
-		_sma.Save(_basePath);
+		ParticlesAsset _particles = {};
+		_particles.Create(a_name);
+		Write(_basePath, _particles);
 	}
 }

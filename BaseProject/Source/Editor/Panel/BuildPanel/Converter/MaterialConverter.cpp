@@ -1,7 +1,8 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 #include "ResourceSaveConverter.h"
 
 #include "Engine/Resource/Data/Material/Material.h"
+#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
 
 namespace Editor::Build
 {
@@ -16,8 +17,7 @@ namespace Editor::Build
 			bool Save(Engine::Resource::Material& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
 			{
 				(void)a_outError;
-				Engine::Persistence::Archive _ar(Engine::Persistence::Archive::EMode::Save, a_context.fileDir, a_context.fileName, "mtrl");
-				a_resource.Archive(_ar);
+				Engine::Resource::MaterialIO::Write(a_context.filePath, a_resource);
 				return true;
 			}
 		};

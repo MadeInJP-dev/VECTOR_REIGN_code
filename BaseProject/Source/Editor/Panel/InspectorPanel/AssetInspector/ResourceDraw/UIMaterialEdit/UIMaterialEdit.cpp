@@ -1,7 +1,8 @@
-#include "UIMaterialEdit.h"
+﻿#include "UIMaterialEdit.h"
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Data/UIMaterial/IO/UIMaterialIO.h"
 
 namespace Editor::Inspector
 {
@@ -25,7 +26,7 @@ namespace Editor::Inspector
 		if (Engine::EditorField::Button("Save Asset"))
 		{
 			auto _filePath = _services.pAssetDatabase->GetFilePathFromGUID(_guid);
-			a_pMaterial->Save(_filePath);
+			Resource::UIMaterialIO::Write(_filePath, *a_pMaterial);
 			ENGINE_LOG("Save UIMaterial : %s", _filePath.c_str());
 		}
 

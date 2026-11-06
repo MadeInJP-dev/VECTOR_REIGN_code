@@ -153,9 +153,6 @@ namespace Engine::Resource
 		~Model() = default;
 		NON_COPYABLE_MOVABLE(Model);
 
-		// サブアセットの実体を引き、メタファイルを先に作ってGUIDを埋める
-		void Save(ResourceManager& a_resourceManager, const std::string& a_filePath);
-
 		// 解放
 		void Release();
 

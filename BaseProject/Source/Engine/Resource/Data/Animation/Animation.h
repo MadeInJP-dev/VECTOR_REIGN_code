@@ -54,9 +54,7 @@ namespace Engine
 			// 解放
 			void Release();
 
-			void Save(const std::string& a_fileDir, const std::string& a_name);
-			void Load(const std::string& a_fileDir, const std::string& a_name);
-			void Load(const std::string& a_filePath);
+			// 読み書きは AnimationIO
 			void Archive(Persistence::Archive& a_ar);
 
 			std::string						name = "none";			// アニメーション名

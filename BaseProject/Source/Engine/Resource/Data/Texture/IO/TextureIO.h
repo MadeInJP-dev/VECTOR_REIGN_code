@@ -2,9 +2,15 @@
 
 namespace Engine::Resource
 {
-	class TextureIO
+	//======================================================================================
+	// テクスチャの読み込み・作成
+	//
+	// Texture は GPU のリソースそのものなので、読み込みは CPU だけでは終わらない
+	// (アセット用と GPU 用に分けるのは Step 6)。ファイルを読むのはここだけで、
+	// Texture は作ったリソースを預かるだけにしてある
+	//======================================================================================
+	namespace TextureIO
 	{
-	public:
 		
 		/// <summary>
 		/// テクスチャの作成 : フライウェイトではないので呼び出し回数に注意
@@ -12,21 +18,27 @@ namespace Engine::Resource
 		/// <param name="a_initData">作成用構造体</param>
 		/// <param name="a_pContext">ビルドコンテキスト : ビューの置き場はここから引く</param>
 		/// <returns>リソースマネージャーに登録されたハンドル</returns>
-		static Handle<Texture> Create(
+		Handle<Texture> Create(
 			const TextureCreateDesc& a_initData,
 			const ResourceBuildContext* a_pContext = nullptr
 		);
 
 		/// <summary>
-		/// デフォルトロード
+		/// ファイルを読んでテクスチャを作る。読めなければ白のテクスチャにする
 		/// </summary>
 		/// <param name="a_path">ファイルパス</param>
 		/// <param name="a_pContext">ビルドコンテキスト : ビューの置き場はここから引く</param>
 		/// <returns>テクスチャの実体</returns>
-		static Texture LoadFromFile(
+		Texture Read(
 			const std::string& a_path,
 			const ResourceBuildContext* a_pContext = nullptr
 		);
+
+		/// <summary>
+		/// 元の画像(PNG など)から、ミップを作って BC7 に圧縮した DDS を横に書き出す
+		/// </summary>
+		/// <param name="a_srcPath">元の画像のパス(書き出し先は同じ名前の .dds)</param>
+		void ConvertToDDS(const std::string& a_srcPath);
 
 		/// <summary>
 		/// デフォルトカラーを指定してテクスチャを読み込める
@@ -35,18 +47,16 @@ namespace Engine::Resource
 		/// <param name="a_defaultColor">読み込めなかったときのためのテクスチャカラー</param>
 		/// <param name="a_pContext">ビルドコンテキスト : 参照するマネージャーはここから引く</param>
 		/// <returns>リソースマネージャーに登録されたハンドル</returns>
-		static Handle<Texture> LoadTexture(
+		Handle<Texture> LoadTexture(
 			const Core::GUID& a_guid,
 			const Math::Color& a_defaultColor,
 			const ResourceBuildContext* a_pContext = nullptr
 		);
 
-	private:
-
+		// ---- 内部用 ----
 		// 色からGUIDを返す
-		static Core::GUID GetColorGUID(const Math::Color& a_color);
-
-		// 単色テクスチャ作成 
-		static Texture CreateColorTexture(const Math::Color& a_color, const ResourceBuildContext& a_ctx);
-	};
+		Core::GUID GetColorGUID(const Math::Color& a_color);
+		// 単色テクスチャ作成
+		Texture CreateColorTexture(const Math::Color& a_color, const ResourceBuildContext& a_ctx);
+	}
 }

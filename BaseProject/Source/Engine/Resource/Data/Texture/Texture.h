@@ -58,7 +58,8 @@ namespace Engine::Resource
 		//--------------------------------------------------------------------------------------------
 		// 読み込みと既定色の生成は GPU への転送を伴うので、ビルドコンテキストを受け取る
 		// (転送の依頼先とビューの置き場はコンテキストが持っている)
-		void Import(const ResourceBuildContext& a_ctx,const std::string& a_filePath,const Math::Color& a_defoltData = { 255,255,255,255 });
+		// 作ったリソースを預かる(ファイルを読んで作るのは TextureIO::Read)
+		void CreateFromResource(Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, const ComPtr<ID3D12Resource>& a_cpResource, const std::string& a_name);
 		void Create(const ResourceBuildContext& a_ctx,const std::string& a_name, const Math::Color& a_defoltData);
 		void Create(Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,const TextureCreateDesc& a_desc);
 		void Create(Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,IDXGISwapChain* a_pSwapChain,UINT a_backBufferIndex,ETextureUsage a_texUsage = ETextureUsage::RTV);
@@ -73,11 +74,6 @@ namespace Engine::Resource
 		/// GetResourceAllocationInfo へ渡して求める : 同じ仕様書でないと席に収まらない
 		/// </remarks>
 		void Create(Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,ID3D12Heap* a_pHeap,UINT64 a_heapOffset,const TextureCreateDesc& a_desc);
-
-		/// <summary>
-		/// 元のPNGなどのパスを基準に横にDDSテクスチャを作成する
-		/// </summary>
-		void Save(const std::string& a_srcPath);
 
 		// 解放
 		void Release();

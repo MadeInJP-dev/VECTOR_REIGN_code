@@ -27,6 +27,8 @@
 #include "Engine/ECS/World/World.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Editor/Helper/EditorHelper.h"
+#include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
+#include "Engine/Resource/Data/EffectPrefab/IO/EffectPrefabIO.h"
 
 namespace Editor::Inspector
 {
@@ -247,7 +249,7 @@ namespace Editor::Inspector
 		if (ImGui::Button("Save"))
 		{
 			auto _path = a_editContext.pServices->pAssetDatabase->GetFilePathFromGUID(_guid);
-			_pEffectPrefab->Save(_pWorld, _path);
+			Resource::EffectPrefabIO::Write(_path, *_pEffectPrefab, _pWorld);
 			ENGINE_LOG("Save EffectPrefab : %s", _path.c_str());
 		}
 
@@ -301,7 +303,7 @@ namespace Editor::Inspector
 		if (ImGui::Button("Save"))
 		{
 			auto _path = a_editContext.pServices->pAssetDatabase->GetFilePathFromGUID(_guid);
-			_pPrefab->Save(_pWorld, _path);
+			Resource::PrefabIO::Write(_path, *_pPrefab, _pWorld);
 			ENGINE_LOG("Save Prefab : %s", _path.c_str());
 		}
 

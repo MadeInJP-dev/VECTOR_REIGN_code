@@ -1,12 +1,21 @@
 ﻿#include "AnimationIO.h"
+#include "../../../Common/ArchiveIO.h"
 
-namespace Engine::Resource
+namespace Engine::Resource::AnimationIO
 {
-
-	AnimationData AnimationIO::LoadFromFile(const std::string& a_path)
+	namespace
 	{
-		AnimationData _animData = {};
-		_animData.Load(a_path);
-		return _animData;
+		// 種別の拡張子の残り(.ojanim / .obanim)
+		constexpr const char* EXTENSION = "anim";
+	}
+
+	AnimationData Read(const std::string& a_path)
+	{
+		return ArchiveIO::Read<AnimationData>(a_path, EXTENSION);
+	}
+
+	void Write(const std::string& a_path, AnimationData& a_animation)
+	{
+		ArchiveIO::Write(a_path, EXTENSION, a_animation);
 	}
 }

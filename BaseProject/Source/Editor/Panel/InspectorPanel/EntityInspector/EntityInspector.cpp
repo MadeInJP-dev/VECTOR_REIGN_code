@@ -18,6 +18,7 @@
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
 #include "Application/Components/Animation/SkeletonPoseComponent.h"
+#include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 
 namespace Editor::Inspector
 {
@@ -421,7 +422,7 @@ namespace Editor::Inspector
 
 		// 書き出すだけでよい。
 		// メタファイルとGUIDは、AssetDatabase の監視が新しいファイルを見つけて用意する
-		_prefab.Save(a_pWorld, _basePath);
+		Resource::PrefabIO::Write(_basePath, _prefab, a_pWorld);
 
 		ENGINE_LOG("プレハブを作成しました : %s", _basePath.c_str());
 	}

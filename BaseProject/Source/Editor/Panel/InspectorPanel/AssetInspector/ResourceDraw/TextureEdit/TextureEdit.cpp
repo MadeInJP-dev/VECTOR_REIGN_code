@@ -4,6 +4,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 #include "../../../../../../Editor/Helper/EditorHelper.h"
+#include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 namespace Editor::Inspector
 {
@@ -45,7 +46,7 @@ namespace Editor::Inspector
 		if (ImGui::Button("Save to DDS"))
 		{
 			auto _filePath = a_editContext.pServices->pAssetDatabase->GetFilePathFromGUID(_guid);
-			a_pTexture->Save(_filePath);
+			Resource::TextureIO::ConvertToDDS(_filePath);
 			ENGINE_LOG("テクスチャの保存が完了 : %s", _filePath.c_str());
 		}
 

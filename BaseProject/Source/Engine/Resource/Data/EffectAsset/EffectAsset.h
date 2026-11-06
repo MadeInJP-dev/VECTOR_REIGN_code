@@ -465,8 +465,8 @@ namespace Engine::Resource
 		//--------------------------------------------------------------------
 		// 保存・読み込み
 		//--------------------------------------------------------------------
+		// 読み書きは EffectAssetIO
 		void Archive(Persistence::Archive& a_ar);
-		void Save(const std::string& a_baseFilePath);
 
 		/// <summary>
 		/// GUIDから参照アセット(パーティクル・モデル・サウンド)のハンドルを解決する

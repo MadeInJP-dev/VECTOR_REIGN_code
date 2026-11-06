@@ -1,22 +1,27 @@
 ﻿#include "UIPresetIO.h"
-
 #include "../../../Manager/AssetDatabase/AssetDatabase.h"
+#include "../../../Common/ArchiveIO.h"
 
-namespace Engine::Resource
+namespace Engine::Resource::UIPresetIO
 {
-	UIPreset UIPresetIO::LoadFromFile(const std::string& a_path)
+	namespace
 	{
-		auto _fileDir = Core::File::GetDirFromPath(a_path);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_path);
-
-		Persistence::Archive _ar(Persistence::Archive::EMode::Load, _fileDir, _fileName, "uipreset");
-
-		UIPreset _preset = {};
-		_preset.Archive(_ar);
-		return _preset;
+		// 種別の拡張子の残り(.ojuipreset / .obuipreset)
+		constexpr const char* EXTENSION = "uipreset";
 	}
 
-	Core::GUID UIPresetIO::Create(
+	UIPreset Read(const std::string& a_path)
+	{
+		return ArchiveIO::Read<UIPreset>(a_path, EXTENSION);
+	}
+
+	void Write(const std::string& a_path, UIPreset& a_preset)
+	{
+		ArchiveIO::Write(a_path, EXTENSION, a_preset);
+		a_preset.isDirty = false;
+	}
+
+	Core::GUID Create(
 		AssetDatabase& a_assetDB,
 		const std::string& a_path,
 		const std::string& a_name,
@@ -34,14 +39,12 @@ namespace Engine::Resource
 			return _checkGUID;
 		}
 
-		// 先にメタファイルを作って GUID を決めてから書き出す
-		// (後から監視が見つけたときは、このメタファイルをそのまま使う)
-		const Core::GUID _guid = a_assetDB.AddMetaData(_basePath, Engine::Resource::EAssetType::UIPreset);
+		// 飾りから作るときは、作ったその場で GUID を飾りへ書くので先に発行する
+		const Core::GUID _guid = a_assetDB.AddMetaData(_basePath, EAssetType::UIPreset);
 
 		UIPreset _preset(a_name);
 		_preset.decorationJson = a_decorationJson;
-		_preset.Save(_basePath);
-
+		Write(_basePath, _preset);
 		return _guid;
 	}
 }

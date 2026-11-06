@@ -12,34 +12,20 @@
 #pragma warning(pop)
 namespace Engine::Resource
 {
-	void Engine::Resource::Texture::Import(
-		const ResourceBuildContext& a_ctx,
-		const std::string& a_filePath,
-		const Math::Color& a_defoltData
+	void Texture::CreateFromResource(
+		Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,
+		const ComPtr<ID3D12Resource>& a_cpResource,
+		const std::string& a_name
 	)
 	{
 		// SRVとして使用
 		m_usage = ETextureUsage::SRV;
-		// テクスチャの読み込み
-		ComPtr<ID3D12Resource> _cpRes = Engine::Resource::ImportTexture(a_ctx, a_filePath);
-		if (_cpRes)
-		{
-			// 読み込み成功時
-			m_cpResource = _cpRes;
-			m_desc = _cpRes.Get()->GetDesc();
-			m_name = a_filePath;
-		}
-		else
-		{
-			// 読み込み失敗時はデフォルトデータを指定してテクスチャを生成する
-			_cpRes = Engine::Resource::DefaultTexture(a_ctx, a_defoltData);
-			m_cpResource = _cpRes;
-			m_desc = _cpRes.Get()->GetDesc();
-			m_name = a_filePath + "Default";
-		}
+		m_cpResource = a_cpResource;
+		m_desc = a_cpResource.Get()->GetDesc();
+		m_name = a_name;
 
 		// ビューの登録
-		CreateView(a_ctx.pHeapManager);
+		CreateView(a_pHeapManager);
 	}
 
 	void Texture::Create(const ResourceBuildContext& a_ctx, const std::string& a_name, const Math::Color& a_defoltData)
@@ -163,56 +149,6 @@ namespace Engine::Resource
 
 		// ビューの登録
 		CreateView(a_pHeapManager);
-	}
-
-	void Texture::Save(const std::string& a_srcPath)
-	{
-		// テクスチャの保存(圧縮DDS化)は Archive を通らないため、ここで個別にログを出す
-		ENGINE_LOG("[Texture] セーブ : %s", a_srcPath.c_str());
-
-		std::wstring _wSrcPath = Core::String::ToWideString(a_srcPath);
-
-		DirectX::TexMetadata _metaData;
-		DirectX::ScratchImage _image;
-
-		// PNGの読込
-		DirectX::LoadFromWICFile(
-			_wSrcPath.c_str(),
-			DirectX::WIC_FLAGS_NONE,
-			&_metaData,
-			_image
-		);
-
-		// ミップマップの生成
-		DirectX::ScratchImage _mipChain;
-		DirectX::GenerateMipMaps(
-			_image.GetImages(),_image.GetImageCount(),_image.GetMetadata(),
-			DirectX::TEX_FILTER_DEFAULT,
-			0,
-			_mipChain
-		);
-
-		// GPU用フォーマットにブロック圧縮 : BC7
-		DirectX::ScratchImage _compressedImage;
-		DirectX::Compress(
-			_mipChain.GetImages(),_mipChain.GetImageCount(),_mipChain.GetMetadata(),
-			DXGI_FORMAT_BC7_UNORM, // アルファあり・なし両対応の高画質圧縮形式
-			DirectX::TEX_COMPRESS_PARALLEL | DirectX::TEX_COMPRESS_BC7_QUICK,
-			1.0f,
-			_compressedImage
-		);
-
-		// 保存先パスの作成
-		std::string _dir = Core::File::GetDirFromPath(a_srcPath);
-		std::string _name = Core::File::GetFileNameWithoutExtension(a_srcPath);
-		std::string _fullDestPath = _dir + "/" + _name + ".dds";
-		std::wstring _wDstPath = Core::String::ToWideString(_fullDestPath);
-
-		// DDSとして保存
-		DirectX::SaveToDDSFile(
-			_compressedImage.GetImages(),_compressedImage.GetImageCount(),_compressedImage.GetMetadata(),
-			DirectX::DDS_FLAGS_NONE,_wDstPath.c_str()
-		);
 	}
 
 	void Texture::Release()

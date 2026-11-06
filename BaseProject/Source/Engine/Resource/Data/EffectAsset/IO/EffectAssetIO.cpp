@@ -1,28 +1,27 @@
-#include "EffectAssetIO.h"
-
+﻿#include "EffectAssetIO.h"
 #include "../../../Manager/AssetDatabase/AssetDatabase.h"
+#include "../../../Common/ArchiveIO.h"
 
-namespace Engine::Resource
+namespace Engine::Resource::EffectAssetIO
 {
-	EffectAsset EffectAssetIO::LoadFromFile(const std::string& a_path, ResourceManager& a_resourceManager)
+	namespace
 	{
-		auto _fileDir = Core::File::GetDirFromPath(a_path);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_path);
-
-		Persistence::Archive _ar(Persistence::Archive::EMode::Load, _fileDir, _fileName, "effect");
-
-		EffectAsset _effect = {};
-		_effect.Archive(_ar);
-
-		// GUID しか入っていないので、参照アセットをここで引き当てる
-		_effect.ResolveReferences(a_resourceManager);
-
-		return _effect;
+		// 種別の拡張子の残り(.ojeffect / .obeffect)
+		constexpr const char* EXTENSION = "effect";
 	}
 
-	void EffectAssetIO::Create(AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name)
+	EffectAsset Read(const std::string& a_path)
 	{
-		// ディレクトリ
+		return ArchiveIO::Read<EffectAsset>(a_path, EXTENSION);
+	}
+
+	void Write(const std::string& a_path, EffectAsset& a_effect)
+	{
+		ArchiveIO::Write(a_path, EXTENSION, a_effect);
+	}
+
+	void Create(AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name)
+	{
 		static const std::string ASSET_DIR = "Asset/Effect/";
 		auto _basePath = ASSET_DIR + a_path + "/" + a_name;
 
@@ -34,10 +33,7 @@ namespace Engine::Resource
 			return;
 		}
 
-		// 書き出すだけでよい。
-		// メタファイルとGUIDは、AssetDatabase の監視が新しいファイルを見つけて用意する
-		// 空の状態で書き出す(パーツは後からインスペクターで足す)
 		EffectAsset _effect(a_name);
-		_effect.Save(_basePath);
+		Write(_basePath, _effect);
 	}
 }

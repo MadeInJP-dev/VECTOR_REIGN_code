@@ -1,7 +1,8 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 #include "ResourceSaveConverter.h"
 
 #include "Engine/Resource/Data/Animation/Animation.h"
+#include "Engine/Resource/Data/Animation/IO/AnimationIO.h"
 
 namespace Editor::Build
 {
@@ -16,7 +17,7 @@ namespace Editor::Build
 			bool Save(Engine::Resource::AnimationData& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
 			{
 				(void)a_outError;
-				a_resource.Save(a_context.fileDir, a_context.fileName);
+				Engine::Resource::AnimationIO::Write(a_context.filePath, a_resource);
 				return true;
 			}
 		};

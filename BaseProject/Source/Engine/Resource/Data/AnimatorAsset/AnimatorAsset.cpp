@@ -38,33 +38,41 @@ namespace Engine::Resource
 	}
 
 	//======================================================================================
-	// 保存
+	// 保存・読み込み(読み書きは AnimatorAssetIO)
 	//======================================================================================
-	void AnimatorAsset::Save(const std::string& a_savePath, const ResourceManager& a_resourceManager)
+	void AnimatorAsset::Archive(Persistence::Archive& a_arch)
 	{
-		// 保存直前: 各ノードの再生アニメ参照(playAnimData)からGUIDを取り出しておく
-		auto* _pModel = a_resourceManager.Get(m_modelHandle);
-		if (_pModel)
-		{
-			for (auto& [_hash, _node] : m_graph.Nodes())
-			{
-				_node.animGUID = _pModel->GetAnimationGUIDFromHandle(_node.playAnimData);
-			}
-		}
-
-		auto _dir = Core::File::GetDirFromPath(a_savePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_savePath);
-		Persistence::Archive _arch(Persistence::Archive::EMode::Save, _dir, _fileName, "stet");
-
 		// Animator固有ヘッダ
-		_arch.Field("m_name", m_name);
-		_arch.Field("m_modelGUID", m_modelGUID);
+		a_arch.Field("m_name", m_name);
+		a_arch.Field("m_modelGUID", m_modelGUID);
 
 		// グラフ本体(ノード・矢印・パラメータ・既定開始)
-		m_graph.SaveGraph(_arch);
+		if (a_arch.IsLoading())
+		{
+			m_graph.LoadGraph(a_arch);
+		}
+		else
+		{
+			m_graph.SaveGraph(a_arch);
+		}
 
 		// 加算ポーズのボーン定義
-		ArchiveAdditiveBones(_arch);
+		ArchiveAdditiveBones(a_arch);
+
+		// 復元した座標はエディターが読み込み回数の変化を見て反映する
+		if (a_arch.IsLoading()) ++m_loadCount;
+	}
+
+	void AnimatorAsset::SyncAnimationGUIDs(const ResourceManager& a_resourceManager)
+	{
+		// 各ノードの再生アニメ参照(playAnimData)からGUIDを取り出しておく
+		auto* _pModel = a_resourceManager.Get(m_modelHandle);
+		if (!_pModel) return;
+
+		for (auto& [_hash, _node] : m_graph.Nodes())
+		{
+			_node.animGUID = _pModel->GetAnimationGUIDFromHandle(_node.playAnimData);
+		}
 	}
 
 	//======================================================================================
@@ -96,51 +104,20 @@ namespace Engine::Resource
 	}
 
 	//======================================================================================
-	// 読み込み
+	// 参照の解決
 	//======================================================================================
-	void AnimatorAsset::Load(const std::string& a_fileDir, const std::string& a_fileName, ResourceManager& a_resourceManager)
+	void AnimatorAsset::ResolveReferences(ResourceManager& a_resourceManager)
 	{
-		LoadInternal(a_fileDir, a_fileName, a_resourceManager);
-	}
-
-	void AnimatorAsset::Load(const std::string& a_filePath, ResourceManager& a_resourceManager)
-	{
-		auto _dir = Core::File::GetDirFromPath(a_filePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
-		LoadInternal(_dir, _fileName, a_resourceManager);
-	}
-
-	void AnimatorAsset::LoadInternal(const std::string& a_fileDir, const std::string& a_fileName, ResourceManager& a_resourceManager)
-	{
-		Release();
-
-		// 形式は起動設定任せ(Auto)。JSON を読む設定なら .ojstet 優先、読まない設定(提出用)は .obstet のみ
-		Persistence::Archive _arch(
-			Persistence::Archive::EMode::Load, a_fileDir, a_fileName, "stet");
-
-		// Animator固有ヘッダ
-		_arch.Field("m_name", m_name);
-		_arch.Field("m_modelGUID", m_modelGUID);
 		m_modelHandle = a_resourceManager.LoadImmediate<Model>(m_modelGUID);
-
-		// グラフ本体
-		m_graph.LoadGraph(_arch);
-
-		// 加算ポーズのボーン定義
-		ArchiveAdditiveBones(_arch);
 
 		// モデルから各ノードの再生アニメ参照を復元(GUID → ハンドル)
 		auto* _pModel = a_resourceManager.Get(m_modelHandle);
-		if (_pModel)
-		{
-			for (auto& [_hash, _node] : m_graph.Nodes())
-			{
-				_node.playAnimData = _pModel->GetAnimationHandleFromGUID(_node.animGUID);
-			}
-		}
+		if (!_pModel) return;
 
-		// 復元した座標はエディターが読み込み回数の変化を見て反映する
-		++m_loadCount;
+		for (auto& [_hash, _node] : m_graph.Nodes())
+		{
+			_node.playAnimData = _pModel->GetAnimationHandleFromGUID(_node.animGUID);
+		}
 	}
 
 	void AnimatorAsset::Release()

@@ -36,8 +36,15 @@ namespace Engine::Resource
 			const std::string& a_normalTexFileName
 		);
 
-		// アーカイブ処理
+		// アーカイブ処理(読み書きは MaterialIO)
 		void Archive(Persistence::Archive& a_ar);
+
+		/// <summary>
+		/// 保存されている GUID から 4 枚のテクスチャを引く(実体ができるまで待つ)。
+		/// GUID が無い枠は、既定の色のテクスチャになる
+		/// </summary>
+		/// <param name="a_ctx">ビルドコンテキスト : 読み込み先のマネージャーと、転送を積むバッチ</param>
+		void ResolveReferences(const ResourceBuildContext& a_ctx);
 
 		// ハッシュ値を返す
 		UINT Hash();

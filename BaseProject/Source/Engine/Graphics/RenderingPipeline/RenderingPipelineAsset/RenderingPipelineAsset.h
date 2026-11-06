@@ -46,9 +46,6 @@ namespace Engine::Graphics::Pipeline
 		// 読込はレジストリから型IDでパスを作り直すので、必ず SetMetaRegistry の後に呼ぶこと
 		void Archive(Persistence::Archive& a_arch);
 
-		// 拡張子なしのベースパスへ書き出す
-		void Save(const std::string& a_baseFilePath);
-
 		// 表示名 : アセットのファイル名がそのまま入る
 		const std::string& GetName() const { return m_name; }
 		void SetName(const std::string& a_name) { m_name = a_name; }

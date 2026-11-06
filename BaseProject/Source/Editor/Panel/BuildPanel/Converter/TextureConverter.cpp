@@ -1,8 +1,9 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 #include "ResourceSaveConverter.h"
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Data/Texture/Texture.h"
+#include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 namespace Editor::Build
 {
@@ -15,7 +16,7 @@ namespace Editor::Build
 			TextureConverter() : ResourceSaveConverter(".dds") {}
 
 		protected:
-			bool Save(Engine::Resource::Texture& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Save(Engine::Resource::Texture& /*a_resource*/, const AssetConvertContext& a_context, std::string& a_outError) const override
 			{
 				const auto& _extVec = a_context.prop.extensionsVec;
 
@@ -25,7 +26,7 @@ namespace Editor::Build
 				{
 					if (std::find(_extVec.begin(), _extVec.end(), _ext) == _extVec.end()) continue;
 
-					a_resource.Save(a_context.prop.filePath + _ext);
+					Engine::Resource::TextureIO::ConvertToDDS(a_context.prop.filePath + _ext);
 					return true;
 				}
 

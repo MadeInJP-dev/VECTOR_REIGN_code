@@ -1,26 +1,26 @@
-#include "UIMaterialIO.h"
-
+﻿#include "UIMaterialIO.h"
 #include "../../../Manager/AssetDatabase/AssetDatabase.h"
+#include "../../../Common/ArchiveIO.h"
 
-namespace Engine::Resource
+namespace Engine::Resource::UIMaterialIO
 {
-	UIMaterial UIMaterialIO::LoadFromFile(const std::string& a_path, ResourceManager& a_resourceManager)
+	namespace
 	{
-		auto _fileDir = Core::File::GetDirFromPath(a_path);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_path);
-
-		Persistence::Archive _ar(Persistence::Archive::EMode::Load, _fileDir, _fileName, "uimat");
-
-		UIMaterial _material = {};
-		_material.Archive(_ar);
-
-		// GUID しか入っていないので、ノイズのテクスチャをここで引き当てる
-		_material.ResolveReferences(a_resourceManager);
-
-		return _material;
+		// 種別の拡張子の残り(.ojuimat / .obuimat)
+		constexpr const char* EXTENSION = "uimat";
 	}
 
-	void UIMaterialIO::Create(AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name)
+	UIMaterial Read(const std::string& a_path)
+	{
+		return ArchiveIO::Read<UIMaterial>(a_path, EXTENSION);
+	}
+
+	void Write(const std::string& a_path, UIMaterial& a_material)
+	{
+		ArchiveIO::Write(a_path, EXTENSION, a_material);
+	}
+
+	void Create(AssetDatabase& a_assetDB, const std::string& a_path, const std::string& a_name)
 	{
 		// ディレクトリ
 		static const std::string ASSET_DIR = "Asset/UIMaterial/";
@@ -37,6 +37,6 @@ namespace Engine::Resource
 		// 書き出すだけでよい。
 		// メタファイルとGUIDは、AssetDatabase の監視が新しいファイルを見つけて用意する
 		UIMaterial _material(a_name);
-		_material.Save(_basePath);
+		Write(_basePath, _material);
 	}
 }

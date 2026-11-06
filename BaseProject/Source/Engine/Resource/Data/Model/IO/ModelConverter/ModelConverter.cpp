@@ -1,6 +1,10 @@
 ﻿#include "ModelConverter.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
+#include "Engine/Resource/Data/Mesh/IO/MeshIO.h"
+#include "Engine/Resource/Data/Animation/IO/AnimationIO.h"
+#include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 namespace Engine::Resource::Converter
 {
@@ -386,8 +390,7 @@ namespace Engine::Resource::Converter
 			a_asset.materialGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Material);
 
 			// マテリアルのセーブ
-			Persistence::Archive _ar(Persistence::Archive::EMode::Save, _convertDir, _fileName, "mtrl");
-			_pMaterial->Archive(_ar);
+			MaterialIO::Write(_fullPath, *_pMaterial);
 		}
 	}
 	void ModelConverter::ConvertMeshToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath, ModelAssetData& a_asset, const ModelRuntimeData& a_runtime)
@@ -409,7 +412,7 @@ namespace Engine::Resource::Converter
 
 			// 保存
 			a_asset.meshGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Mesh);
-			_pMesh->Save(_convertDir, _fileName);
+			MeshIO::Write(_fullPath, *_pMesh);
 		}
 	}
 	void ModelConverter::ConvertAnimationToBinary(ResourceManager& a_resourceManager, const std::string & a_basePath, ModelAssetData & a_asset, const ModelRuntimeData & a_runtime)
@@ -431,7 +434,7 @@ namespace Engine::Resource::Converter
 
 			// 保存
 			a_asset.animationGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Animation);
-			_pAnim->Save(_convertDir, _fileName);
+			AnimationIO::Write(_fullPath, *_pAnim);
 		}
 	}
 	void ModelConverter::ConvertTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref)
@@ -444,7 +447,7 @@ namespace Engine::Resource::Converter
 
 		auto _path = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
 
-		_pTex->Save(_path);
+		TextureIO::ConvertToDDS(_path);
 	}
 	Texture* ModelConverter::RefTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref)
 	{

@@ -58,9 +58,6 @@ namespace Engine::Resource
 		// アーカイブ。フィールドを足すときは必ず末尾へ(.ob* は並び順で読むため)
 		void Archive(Persistence::Archive& a_ar);
 
-		// 拡張子なしのベースパスへ保存する
-		void Save(const std::string& a_baseFilePath);
-
 		// 保存されているGUIDから、ノイズのテクスチャを引き直す(実体の到着は待たない)
 		void ResolveReferences(ResourceManager& a_resourceManager);
 	};

@@ -304,52 +304,27 @@ namespace Engine::Resource
 	Font::Font(Font&&) noexcept = default;
 	Font& Font::operator=(Font&&) noexcept = default;
 
-	bool Font::Load(
-		const std::string& a_path,
-		const ResourceBuildContext* a_pContext,
-		float a_fontSize,
-		uint32_t a_atlasSize)
+	bool Font::InitFromData(std::vector<uint8_t>&& a_fontData, const std::string& a_name, float a_fontSize)
 	{
 		Clear();
 
 		if (a_fontSize <= 0.0f)
 		{
-			ENGINE_WARNING("[Font] 基準サイズが0以下です : %s", a_path.c_str());
+			ENGINE_WARNING("[Font] 基準サイズが0以下です : %s", a_name.c_str());
 			return false;
 		}
-
-		// .ttfをバイナリで開く
-		std::ifstream _file(a_path, std::ios::binary);
-		if (!_file.is_open())
+		if (a_fontData.empty())
 		{
-			ENGINE_WARNING("[Font] フォントファイルを開けません : %s", a_path.c_str());
+			ENGINE_WARNING("[Font] フォントファイルが空です : %s", a_name.c_str());
 			return false;
 		}
-
-		// ファイルサイズを取得
-		_file.seekg(0, std::ios::end);
-		const std::streamsize _fileSize = _file.tellg();
-		_file.seekg(0, std::ios::beg);
-		if (_fileSize <= 0)
-		{
-			ENGINE_WARNING("[Font] フォントファイルが空です : %s", a_path.c_str());
-			return false;
-		}
-
-		// フォントデータを確保して読込
-		m_fontData.resize(static_cast<size_t>(_fileSize));
-		if (!_file.read(reinterpret_cast<char*>(m_fontData.data()), _fileSize))
-		{
-			ENGINE_WARNING("[Font] フォントファイルの読み込みに失敗しました : %s", a_path.c_str());
-			m_fontData.clear();
-			return false;
-		}
+		m_fontData = std::move(a_fontData);
 
 		// stb_truetypeを初期化 : .ttc(複数入り)は先頭のフォントを使う
 		const int _fontOffset = stbtt_GetFontOffsetForIndex(m_fontData.data(), 0);
 		if (_fontOffset < 0)
 		{
-			ENGINE_WARNING("[Font] フォントとして解釈できません : %s", a_path.c_str());
+			ENGINE_WARNING("[Font] フォントとして解釈できません : %s", a_name.c_str());
 			m_fontData.clear();
 			return false;
 		}
@@ -357,7 +332,7 @@ namespace Engine::Resource
 		m_upFontInfo = std::make_unique<stbtt_fontinfo>();
 		if (!stbtt_InitFont(m_upFontInfo.get(), m_fontData.data(), _fontOffset))
 		{
-			ENGINE_WARNING("[Font] フォントの初期化に失敗しました : %s", a_path.c_str());
+			ENGINE_WARNING("[Font] フォントの初期化に失敗しました : %s", a_name.c_str());
 			m_upFontInfo.reset();
 			m_fontData.clear();
 			return false;
@@ -383,6 +358,12 @@ namespace Engine::Resource
 		m_ascent = static_cast<float>(_ascent) * m_scale;
 		m_descent = static_cast<float>(_descent) * m_scale;
 		m_lineGap = static_cast<float>(_lineGap) * m_scale;
+		return true;
+	}
+
+	bool Font::Upload(const ResourceBuildContext* a_pContext, uint32_t a_atlasSize)
+	{
+		if (!m_upFontInfo) return false;
 
 		// アトラステクスチャ作成
 		if (!m_fontAtlas.Create(a_atlasSize, a_pContext))

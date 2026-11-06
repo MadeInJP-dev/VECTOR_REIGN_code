@@ -79,7 +79,7 @@ namespace Engine::Resource
 	//======================================================================================
 	// 読み込み後の後始末
 	//======================================================================================
-	void ParticlesAsset::OnLoaded(ResourceManager& a_resourceManager)
+	void ParticlesAsset::Validate()
 	{
 		// キャパシティが0だとリソース生成ができないので最低値を入れておく
 		if (m_capacity == 0)
@@ -127,31 +127,12 @@ namespace Engine::Resource
 		if (m_emissiveTime < 0.0f) m_emissiveTime = 0.0f;
 
 		// テクスチャのハンドル取得
+	}
+
+	void ParticlesAsset::ResolveReferences(ResourceManager& a_resourceManager)
+	{
 		m_texHandle = a_resourceManager.LoadImmediate<Texture>(m_texGUID);
 	}
 
-	void ParticlesAsset::Save(const std::string& a_filePath)
-	{
-		auto _fileDir = Core::File::GetDirFromPath(a_filePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
-		Persistence::Archive _archi(Persistence::Archive::EMode::Save, _fileDir, _fileName, "ptic");
 
-		Archive(_archi);
-	}
-
-	void ParticlesAsset::Load(const std::string& a_fileDir, const std::string& a_fileName, ResourceManager& a_resourceManager)
-	{
-		Persistence::Archive _archi(Persistence::Archive::EMode::Load, a_fileDir, a_fileName, "ptic");
-
-		Archive(_archi);
-		OnLoaded(a_resourceManager);
-	}
-
-	void ParticlesAsset::Load(const std::string& a_filePath, ResourceManager& a_resourceManager)
-	{
-		auto _fileDir = Core::File::GetDirFromPath(a_filePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
-
-		Load(_fileDir, _fileName, a_resourceManager);
-	}
 }

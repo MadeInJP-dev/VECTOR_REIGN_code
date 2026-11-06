@@ -304,74 +304,76 @@ void Engine::Resource::Mesh::Release()
 	ENGINE_LOG("メッシュの解放 : Release");
 }
 
-void Engine::Resource::Mesh::Save(const std::string& a_fileDir, const std::string& a_name)
+void Engine::Resource::Mesh::Archive(Persistence::Archive& a_ar)
 {
-	Persistence::Archive _ar(Persistence::Archive::EMode::Save, a_fileDir, a_name, "mesh");
 
-	// 頂点数の保存
+	// 頂点数(読み込みでは読んだ数に合わせる)
 	size_t _vertexCount = m_vertices.size();
-	_ar.Field("VertexCount", _vertexCount);
+	a_ar.Field("VertexCount", _vertexCount);
+	if (a_ar.IsLoading()) m_vertices.resize(_vertexCount);
 
-	// 頂点データの保存
+	// 頂点データ
 	int _v = 0;
 	for (auto& _vert : m_vertices)
 	{
 		std::string _vStr = "Vert[" + std::to_string(_v) + "].";
 
-		_ar.Field(_vStr + "Pos", _vert.pos);
-		_ar.Field(_vStr + "Normal", _vert.normal);
-		_ar.Field(_vStr + "UV", _vert.uv);
-		_ar.Field(_vStr + "Tangent", _vert.tangent);
-		_ar.Field(_vStr + "Color", _vert.color);
+		a_ar.Field(_vStr + "Pos", _vert.pos);
+		a_ar.Field(_vStr + "Normal", _vert.normal);
+		a_ar.Field(_vStr + "UV", _vert.uv);
+		a_ar.Field(_vStr + "Tangent", _vert.tangent);
+		a_ar.Field(_vStr + "Color", _vert.color);
 
 		int _i = 0;
 		for (auto& _skIdx : _vert.skinIndexList)
 		{
-			_ar.Field(_vStr + "SkList" + std::to_string(_i), _skIdx);
+			a_ar.Field(_vStr + "SkList" + std::to_string(_i), _skIdx); // std::to_stringに修正
 			_i++;
 		}
 		_i = 0;
 		for (auto& _skWeit : _vert.skinWeightList)
 		{
-			_ar.Field(_vStr + "SkWeit" + std::to_string(_i), _skWeit);
+			a_ar.Field(_vStr + "SkWeit" + std::to_string(_i), _skWeit); // std::to_stringに修正
 			_i++;
 		}
 		_v++;
 	}
 
-	// 面数の保存
+	// 面数
 	size_t _faceCount = m_face.size();
-	_ar.Field("FaceCount", _faceCount);
+	a_ar.Field("FaceCount", _faceCount);
+	if (a_ar.IsLoading()) m_face.resize(_faceCount);
 
-	// 面データの保存
+	// 面データ
 	int _i = 0;
 	for (auto& _face : m_face)
 	{
 		int _j = 0;
 		for (auto& _idx : _face.idx)
 		{
-			_ar.Field("Face" + std::to_string(_i) + "_" + std::to_string(_j), _idx);
+			a_ar.Field("Face" + std::to_string(_i) + "_" + std::to_string(_j), _idx);
 			_j++;
 		}
 		_i++;
 	}
 
-	// サブセット数の保存
+	// サブセット数
 	size_t _subsetCount = m_subsets.size();
-	_ar.Field("SubsetCount", _subsetCount);
+	a_ar.Field("SubsetCount", _subsetCount);
+	if (a_ar.IsLoading()) m_subsets.resize(_subsetCount);
 
-	// サブセットの保存
+	// サブセット
 	_i = 0;
 	for (auto& _subset : m_subsets)
 	{
 		std::string _iStr = std::to_string(_i);
-		_ar.Field("Subset_MaterialNumber_" + _iStr, _subset.materialNumber);
-		_ar.Field("Subset_faceStart_" + _iStr, _subset.faceStart);
-		_ar.Field("Subset_faceCount_" + _iStr, _subset.faceCount);
+		a_ar.Field("Subset_MaterialNumber_" + _iStr, _subset.materialNumber);
+		a_ar.Field("Subset_faceStart_" + _iStr, _subset.faceStart);
+		a_ar.Field("Subset_faceCount_" + _iStr, _subset.faceCount);
 		_i++;
 	}
 
-	_ar.Field("IsSkinMesh", m_isSkinMesh);
+	a_ar.Field("IsSkinMesh", m_isSkinMesh);
 
 	// 以前はこの後ろに当たり判定用の三角形(と、さらに前は BVH)を書いていた。
 	// 物理空間は上の頂点と面から形状を作るので、今は書かない。
@@ -380,80 +382,8 @@ void Engine::Resource::Mesh::Save(const std::string& a_fileDir, const std::strin
 	// (古いファイルの末尾の残骸を読んでしまう)
 }
 
-void Engine::Resource::Mesh::Load(const ResourceBuildContext& a_ctx, const std::string& a_fileDir, const std::string& a_name)
+void Engine::Resource::Mesh::Upload(const ResourceBuildContext& a_ctx)
 {
-	Persistence::Archive _ar(Persistence::Archive::EMode::Load, a_fileDir, a_name, "mesh");
-
-	// 頂点数を読み込んでリサイズ
-	size_t _vertexCount = 0;
-	_ar.Field("VertexCount", _vertexCount);
-	m_vertices.resize(_vertexCount);
-
-	// 頂点データの読み込み（Saveと完全に同じキー名にする）
-	int _v = 0;
-	for (auto& _vert : m_vertices)
-	{
-		std::string _vStr = "Vert[" + std::to_string(_v) + "].";
-
-		_ar.Field(_vStr + "Pos", _vert.pos);
-		_ar.Field(_vStr + "Normal", _vert.normal);
-		_ar.Field(_vStr + "UV", _vert.uv);
-		_ar.Field(_vStr + "Tangent", _vert.tangent);
-		_ar.Field(_vStr + "Color", _vert.color);
-
-		int _i = 0;
-		for (auto& _skIdx : _vert.skinIndexList)
-		{
-			_ar.Field(_vStr + "SkList" + std::to_string(_i), _skIdx); // std::to_stringに修正
-			_i++;
-		}
-		_i = 0;
-		for (auto& _skWeit : _vert.skinWeightList)
-		{
-			_ar.Field(_vStr + "SkWeit" + std::to_string(_i), _skWeit); // std::to_stringに修正
-			_i++;
-		}
-		_v++;
-	}
-
-	// 面数を読み込んでリサイズ
-	size_t _faceCount = 0;
-	_ar.Field("FaceCount", _faceCount);
-	m_face.resize(_faceCount);
-
-	// 面データの読み込み
-	int _i = 0;
-	for (auto& _face : m_face)
-	{
-		int _j = 0;
-		for (auto& _idx : _face.idx)
-		{
-			_ar.Field("Face" + std::to_string(_i) + "_" + std::to_string(_j), _idx);
-			_j++;
-		}
-		_i++;
-	}
-
-	// サブセット数を読み込んでリサイズ
-	size_t _subsetCount = 0;
-	_ar.Field("SubsetCount", _subsetCount);
-	m_subsets.resize(_subsetCount);
-
-	// サブセットの読み込み
-	_i = 0;
-	for (auto& _subset : m_subsets)
-	{
-		std::string _iStr = std::to_string(_i);
-		_ar.Field("Subset_MaterialNumber_" + _iStr, _subset.materialNumber);
-		_ar.Field("Subset_faceStart_" + _iStr, _subset.faceStart);
-		_ar.Field("Subset_faceCount_" + _iStr, _subset.faceCount);
-		_i++;
-	}
-
-	_ar.Field("IsSkinMesh", m_isSkinMesh);
-
-	// 古いファイルはこの後ろに当たり判定用の三角形が残っているが、読まない(Save の説明を参照)
-
 	// 読み込んだデータでGPUリソースを構築 : 実体はコンテキストのコマンドリストへ積まれる
 	CreateFloat(
 		a_ctx,
@@ -462,13 +392,5 @@ void Engine::Resource::Mesh::Load(const ResourceBuildContext& a_ctx, const std::
 		m_subsets,
 		m_isSkinMesh
 	);
-}
-
-void Engine::Resource::Mesh::Load(const ResourceBuildContext& a_ctx, const std::string& a_filePath)
-{
-	auto _fileDir = Core::File::GetDirFromPath(a_filePath);
-	auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
-
-	Load(a_ctx, _fileDir, _fileName);
 }
 

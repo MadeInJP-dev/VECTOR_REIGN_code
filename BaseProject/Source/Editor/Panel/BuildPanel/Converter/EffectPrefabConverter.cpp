@@ -1,7 +1,8 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 
 #include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Data/EffectPrefab/EffectPrefab.h"
+#include "Engine/Resource/Data/EffectPrefab/IO/EffectPrefabIO.h"
 
 namespace Editor::Build
 {
@@ -22,9 +23,8 @@ namespace Editor::Build
 					return false;
 				}
 
-				Engine::Resource::EffectPrefab _prefab;
-				_prefab.Load(a_context.pWorld, a_context.filePath);
-				_prefab.Save(a_context.pWorld, a_context.filePath);
+				Engine::Resource::EffectPrefab _prefab = Engine::Resource::EffectPrefabIO::Read(a_context.filePath, a_context.pWorld);
+				Engine::Resource::EffectPrefabIO::Write(a_context.filePath, _prefab, a_context.pWorld);
 				return true;
 			}
 		};

@@ -17,6 +17,7 @@
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Transform/HierarchyComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
+#include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 
 namespace Editor
 {
@@ -253,7 +254,7 @@ namespace Editor
 
 		// 保存にはコンポーネント名が要る。プレビューのワールドもゲームと同じ登録なのでそのまま使える
 		const auto _path = m_pServices->pAssetDatabase->GetFilePathFromGUID(m_prefabGUID);
-		_pPrefab->Save(_pWorld, _path);
+		Resource::PrefabIO::Write(_path, *_pPrefab, _pWorld);
 		m_savedHash = ComputePrefabHash();
 
 		ENGINE_LOG("Save Prefab : %s", _path.c_str());
@@ -266,7 +267,7 @@ namespace Editor
 		if (!_pPrefab || !_pWorld) return;
 
 		const auto _path = m_pServices->pAssetDatabase->GetFilePathFromGUID(m_prefabGUID);
-		_pPrefab->Load(_pWorld, _path);
+		*_pPrefab = Resource::PrefabIO::Read(_path, _pWorld);
 		m_savedHash = ComputePrefabHash();
 
 		// 子が減っていることがあるので、選択は必ず在るところへ戻す

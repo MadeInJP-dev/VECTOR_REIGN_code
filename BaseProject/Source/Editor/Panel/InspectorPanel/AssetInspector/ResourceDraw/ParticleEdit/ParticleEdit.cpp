@@ -6,6 +6,7 @@
 
 #include "../../../../../../Editor/Helper/EditorHelper.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
+#include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
 
 namespace Editor::Inspector
 {
@@ -24,7 +25,7 @@ namespace Editor::Inspector
 		{
 			// ファイルパス取得 : 呼び出し側が選んでいるGUIDから引く
 			auto _filePath = a_services.pAssetDatabase->GetFilePathFromGUID(a_guid);
-			a_pParticles->Save(_filePath);
+			Resource::ParticlesAssetIO::Write(_filePath, *a_pParticles);
 			ENGINE_LOG("%s: Save Particles", _filePath.c_str());
 		}
 

@@ -15,6 +15,8 @@
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/RenderingPipeline/IO/RenderingPipelineAssetIO.h"
+#include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
+#include "Engine/Resource/Data/EffectPrefab/IO/EffectPrefabIO.h"
 
 namespace Editor
 {
@@ -29,11 +31,11 @@ namespace Editor
 			};
 
 		m_assetCreateFuncs[Resource::EAssetType::Prefab] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
-			Resource::Prefab::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
+			Resource::PrefabIO::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
 			};
 
 		m_assetCreateFuncs[Resource::EAssetType::EffectPrefab] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
-			Resource::EffectPrefab::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
+			Resource::EffectPrefabIO::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
 			};
 
 		m_assetCreateFuncs[Resource::EAssetType::EffectAsset] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {

@@ -1,5 +1,19 @@
 ﻿#pragma once
-
+//==========================================================================================
+//
+// DefaultLoader
+//
+// ResourceManager がファイルからリソースを作るときの入口。どの種別も同じ3段で読む。
+//
+//   1. Read               : ファイル → データ(各種別の XxxIO::Read。ファイルに触るのはここだけ)
+//   2. Upload             : GPU に置く種別(Mesh / Texture / Font など)だけ、Read の中で
+//                           ビルドのバッチを開いて GPU へ送る
+//   3. ResolveReferences  : データが持つ GUID を、他のリソースのハンドルへ引き当てる
+//                           (データ型が ResolveReferences を持っていれば呼ぶ)
+//
+// 種別ごとに書くのは 1〜2 の ResourceReader<T>::Read だけ。3 は持っているかどうかで自動で決まる。
+//
+//==========================================================================================
 #include "../Data/Model/IO/ModelIO.h"
 #include "../Data/Texture/IO/TextureIO.h"
 #include "../Data/AnimatorAsset/IO/AnimatorAssetIO.h"
@@ -9,7 +23,9 @@
 #include "../Data/Mesh/IO/MeshIO.h"
 #include "../Data/Animation/IO/AnimationIO.h"
 #include "../Data/Prefab/Prefab.h"
+#include "../Data/Prefab/IO/PrefabIO.h"
 #include "../Data/EffectPrefab/EffectPrefab.h"
+#include "../Data/EffectPrefab/IO/EffectPrefabIO.h"
 #include "../Data/Sound/IO/SoundIO.h"
 #include "../Data/EffectAsset/IO/EffectAssetIO.h"
 #include "../Data/Font/IO/FontIO.h"
@@ -20,183 +36,185 @@
 #include "Engine/Graphics/RenderingPipeline/IO/RenderingPipelineAssetIO.h"
 
 #include "../Common/ScopedResourceBuild.h"
+
 namespace Engine::Resource
 {
-	// ロード処理の中間用クラス
+	//======================================================================================
+	// 1〜2. ファイルからデータを作る(種別ごとに特殊化する)
 	//
-	// LoadFromFile は必ずビルドコンテキストを受け取る形にしてある。
-	// GPUリソースを作らないアセットは無視してよいが、
-	// 作るアセット(Model/Mesh/Texture)は必ずコンテキスト側のコマンドリストへ積むこと。
+	// a_ctx には必ず登録先のマネージャーとアセットデータベースが載っている。
+	// GPU のバッチ(pDevice など)は載っていないことがあるので、GPU に置く種別は
+	// ResourceBuildScope で「渡されていればそれ、無ければその場で開く」にすること
+	//======================================================================================
 	template<typename T>
-	struct DefaultLoader
+	struct ResourceReader
 	{
-		static T LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
+		/// <summary>
+		/// ファイルからデータを作る
+		/// </summary>
+		/// <param name="a_path">ファイルパス</param>
+		/// <param name="a_ctx">読み込みの文脈</param>
+		/// <returns>読んだデータ</returns>
+		static T Read(const std::string& /*a_path*/, const ResourceBuildContext& /*a_ctx*/)
 		{
 			// 特殊化されていない型で LoadImmediate<T> が呼ばれたらコンパイルを止める
-			static_assert(sizeof(T) == 0, "特殊化されていない型のLoaderが呼ばれました。DefaultLoaderを特殊化してください。");
+			static_assert(sizeof(T) == 0, "特殊化されていない型の ResourceReader が呼ばれました。ResourceReader を特殊化してください。");
 			return T();
 		}
 	};
 
-	// -----------------------------------------------------
-	// テンプレート特殊化
-	// -----------------------------------------------------
-	// レンダリングパイプライン
-	//
-	// 保存されているのはパスの型IDだけなので、実体を作り直すのにレジストリが要る。
-	// レジストリはビルドコンテキスト経由で受け取る(GraphicsEngine が持ち主)
-	template<>
-	struct DefaultLoader<Graphics::Pipeline::RenderingPipelineAsset>
+	//--------------------------------------------------------------------------------------
+	// CPU だけのデータ : XxxIO::Read をそのまま呼ぶ
+	//--------------------------------------------------------------------------------------
+	template<> struct ResourceReader<AnimationData>
 	{
-		static Graphics::Pipeline::RenderingPipelineAsset LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			// コンテキストを持たない経路から来ることがある(エディタの単体ロードなど。
-			// ResourceManager::LoadImmediate は既定が nullptr)。
-			// レジストリが無いとパスを1つも作り直せず、中身が空のまま読み終わってしまうので、
-			// 渡されていなければここで開いて受け取る
-			ResourceBuildScope _scope(a_pContext);
-
-			return Graphics::Pipeline::RenderingPipelineAssetIO::LoadFromFile(
-				a_path, _scope.GetContext().pPassMetaRegistry);
-		}
+		static AnimationData Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return AnimationIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<AnimatorAsset>
+	{
+		static AnimatorAsset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return AnimatorAssetIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<ParticlesAsset>
+	{
+		static ParticlesAsset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return ParticlesAssetIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<Material>
+	{
+		static Material Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return MaterialIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<EffectAsset>
+	{
+		static EffectAsset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return EffectAssetIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<UIMaterial>
+	{
+		static UIMaterial Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return UIMaterialIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<UIPreset>
+	{
+		static UIPreset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return UIPresetIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<Shader>
+	{
+		static Shader Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return ShaderIO::Read(a_path); }
 	};
 
-	// モデル
-	template<>
-	struct DefaultLoader<Model>
+	//--------------------------------------------------------------------------------------
+	// 読むのに他のものが要るデータ
+	//--------------------------------------------------------------------------------------
+	// サウンド : 音を鳴らすエンジンが要る
+	template<> struct ResourceReader<Sound>
 	{
-		static Model LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
+		static Sound Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return SoundIO::Read(a_path, a_ctx.pAudioEngine); }
+	};
+
+	// プレハブ : コンポーネントの型を引くワールドが要る
+	template<> struct ResourceReader<Prefab>
+	{
+		static Prefab Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return PrefabIO::Read(a_path, PrefabIO::FindWorld(&a_ctx)); }
+	};
+	template<> struct ResourceReader<EffectPrefab>
+	{
+		static EffectPrefab Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return EffectPrefabIO::Read(a_path, PrefabIO::FindWorld(&a_ctx)); }
+	};
+
+	// レンダリングパイプライン : 保存されているのはパスの型IDだけなので、実体を作り直すのにレジストリが要る
+	template<> struct ResourceReader<Graphics::Pipeline::RenderingPipelineAsset>
+	{
+		static Graphics::Pipeline::RenderingPipelineAsset Read(const std::string& a_path, const ResourceBuildContext& a_ctx)
 		{
-			// ModelLoaderクラスの専用処理
-			return ModelIO::Import(a_path, a_pContext);
+			// レジストリはビルドのバッチと一緒に載ってくる(GraphicsEngine が持ち主)。
+			// バッチを持たない経路(非同期ロードなど)では載っていないので、ここで開いて受け取る
+			ResourceBuildScope _scope(&a_ctx);
+			return Graphics::Pipeline::RenderingPipelineAssetIO::Read(a_path, _scope.GetContext().pPassMetaRegistry);
 		}
 	};
-	// テクスチャ
-	template<>
-	struct DefaultLoader<Texture>
-	{
-		static Texture LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return TextureIO::LoadFromFile(a_path, a_pContext);
-		}
-	};
-	// アニメーター
-	template<>
-	struct DefaultLoader<AnimatorAsset>
-	{
-		static AnimatorAsset LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return AnimatorAssetIO::LoadFromFile(a_path, *a_pContext->pResourceManager);
-		}
-	};
-	// シェーダー
-	template<>
-	struct DefaultLoader<Shader>
-	{
-		static Shader LoadFromFile(const std::string& a_path, const ResourceBuildContext* /*a_pContext*/)
-		{
-			return ShaderIO::LoadShaderFromFile(a_path);
-		}
-	};
-	// パーティクル
-	template<>
-	struct DefaultLoader<ParticlesAsset>
-	{
-		static ParticlesAsset LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return ParticlesAssetIO::LoadFromFile(a_path, *a_pContext->pResourceManager);
-		}
-	};
-	// マテリアル
-	template<>
-	struct DefaultLoader<Material>
-	{
-		static Material LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return MaterialIO::LoadFromFile(a_path, a_pContext);
-		}
-	};
+
+	//--------------------------------------------------------------------------------------
+	// GPU に置くデータ : 読んだら、バッチを開いて送る
+	//--------------------------------------------------------------------------------------
 	// メッシュ
-	template<>
-	struct DefaultLoader<Mesh>
+	template<> struct ResourceReader<Mesh>
 	{
-		static Mesh LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
+		static Mesh Read(const std::string& a_path, const ResourceBuildContext& a_ctx)
 		{
-			return MeshIO::LoadFromFile(a_path, a_pContext);
+			ResourceBuildScope _scope(&a_ctx);
+
+			Mesh _mesh = MeshIO::Read(a_path);
+			_mesh.Upload(_scope.GetContext());
+			return _mesh;
 		}
 	};
-	// アニメーション
-	template<>
-	struct DefaultLoader<AnimationData>
+
+	// テクスチャ : 画像の読み込みとリソースの作成が分けられない(DirectXTex が作る)ので、IO が両方やる
+	template<> struct ResourceReader<Texture>
 	{
-		static AnimationData LoadFromFile(const std::string& a_path, const ResourceBuildContext* /*a_pContext*/)
-		{
-			return AnimationIO::LoadFromFile(a_path);
-		}
+		static Texture Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return TextureIO::Read(a_path, &a_ctx); }
 	};
-	// プレハブ
-	template<>
-	struct DefaultLoader<Prefab>
-	{
-		static Prefab LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return Prefab::LoadFromFile(a_path, a_pContext);
-		}
-	};
-	// エフェクトプレハブ
-	template<>
-	struct DefaultLoader<EffectPrefab>
-	{
-		static EffectPrefab LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return EffectPrefab::LoadFromFile(a_path, a_pContext);
-		}
-	};
-	// サウンド
-	template<>
-	struct DefaultLoader<Sound>
-	{
-		static Sound LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return SoundIO::Load(a_path, a_pContext ? a_pContext->pAudioEngine : nullptr);
-		}
-	};
-	// エフェクト
-	template<>
-	struct DefaultLoader<EffectAsset>
-	{
-		static EffectAsset LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			return EffectAssetIO::LoadFromFile(a_path, *a_pContext->pResourceManager);
-		}
-	};
+
 	// フォント
-	template<>
-	struct DefaultLoader<Font>
+	template<> struct ResourceReader<Font>
 	{
-		static Font LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
+		static Font Read(const std::string& a_path, const ResourceBuildContext& a_ctx)
 		{
-			// アトラステクスチャをGPUへ転送するため、コンテキストをそのまま渡す
-			return FontIO::LoadFromFile(a_path, a_pContext);
+			// 読めなかったときは空のまま返す。使う側は Font::IsValid() を見て描画を諦める
+			Font _font = FontIO::Read(a_path);
+			if (!_font.Upload(&a_ctx)) return _font;
+
+			// 半角の英数字・記号は必ず出るので、読み込みのバッチに相乗りさせて焼いておく。
+			// ここで一度でも Flush が走れば、アトラス全面の0クリアも一緒に転送される
+			_font.PreloadAscii(&a_ctx);
+			return _font;
 		}
 	};
-	// UIマテリアル
-	template<>
-	struct DefaultLoader<UIMaterial>
+
+	// モデル : glTF の分解・LOD の読み込みまで含むので、専用の ModelIO が受け持つ
+	template<> struct ResourceReader<Model>
 	{
-		static UIMaterial LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)
-		{
-			// ノイズのテクスチャを引き当てるので、マネージャーを渡す
-			return UIMaterialIO::LoadFromFile(a_path, *a_pContext->pResourceManager);
-		}
+		static Model Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return ModelIO::Import(a_path, &a_ctx); }
 	};
-	// UIプリセット : 中身は文字列のまま預かるだけなので、他のリソースは引かない
-	template<>
-	struct DefaultLoader<UIPreset>
+
+	//======================================================================================
+	// 3. 参照の解決
+	//======================================================================================
+	namespace Internal
 	{
-		static UIPreset LoadFromFile(const std::string& a_path, const ResourceBuildContext* /*a_pContext*/)
+		/// <summary>
+		/// データが ResolveReferences を持っていれば呼ぶ(文脈を取るものとマネージャーを取るものがある)
+		/// </summary>
+		/// <param name="a_data">読んだデータ</param>
+		/// <param name="a_ctx">読み込みの文脈</param>
+		template<typename T>
+		void ResolveReferences(T& a_data, const ResourceBuildContext& a_ctx)
 		{
-			return UIPresetIO::LoadFromFile(a_path);
+			if constexpr (requires { a_data.ResolveReferences(a_ctx); })
+			{
+				a_data.ResolveReferences(a_ctx);
+			}
+			else if constexpr (requires { a_data.ResolveReferences(*a_ctx.pResourceManager); })
+			{
+				a_data.ResolveReferences(*a_ctx.pResourceManager);
+			}
+		}
+	}
+
+	//======================================================================================
+	// ResourceManager から呼ぶ入口
+	//======================================================================================
+	template<typename T>
+	struct DefaultLoader
+	{
+		/// <summary>
+		/// ファイルからリソースを作る : Read(→ Upload)→ ResolveReferences
+		/// </summary>
+		/// <param name="a_path">ファイルパス</param>
+		/// <param name="a_ctx">読み込みの文脈(登録先のマネージャーが必ず載っている)</param>
+		/// <returns>作ったリソース</returns>
+		static T LoadFromFile(const std::string& a_path, const ResourceBuildContext& a_ctx)
+		{
+			T _data = ResourceReader<T>::Read(a_path, a_ctx);
+			Internal::ResolveReferences(_data, a_ctx);
+			return _data;
 		}
 	};
 }

@@ -3,6 +3,7 @@
 #include "Engine/EditorField/EditorField.inl"
 
 #include "../../AssetLink.h"
+#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
 
 namespace Editor::Inspector
 {
@@ -18,10 +19,7 @@ namespace Editor::Inspector
 		if (ImGui::Button("Save"))
 		{
 			auto _filePath = a_editContext.pServices->pAssetDatabase->GetFilePathFromGUID(_guid);
-			auto _fileDir = Core::File::GetDirFromPath(_filePath);
-			auto _fileName = Core::File::GetFileNameWithoutExtension(_filePath);
-			Persistence::Archive _ar(Persistence::Archive::EMode::Save, _fileDir, _fileName, "mtrl");
-			a_pMaterial->Archive(_ar);
+			Resource::MaterialIO::Write(_filePath, *a_pMaterial);
 		}
 
 		Engine::EditorField::Field("name", a_pMaterial->name);

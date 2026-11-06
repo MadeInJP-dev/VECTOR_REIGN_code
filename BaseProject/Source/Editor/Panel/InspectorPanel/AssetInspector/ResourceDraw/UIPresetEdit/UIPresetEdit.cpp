@@ -5,6 +5,7 @@
 
 #include "Application/Object/UI/Decoration/Decoration.h"
 #include "Application/Object/UI/Decoration/DecorationDraw.h"
+#include "Engine/Resource/Data/UIPreset/IO/UIPresetIO.h"
 
 namespace Editor::Inspector
 {
@@ -56,7 +57,7 @@ namespace Editor::Inspector
 		if (Engine::EditorField::Button("Save Asset"))
 		{
 			auto _filePath = _services.pAssetDatabase->GetFilePathFromGUID(_guid);
-			a_pPreset->Save(_filePath);
+			Resource::UIPresetIO::Write(_filePath, *a_pPreset);
 			ENGINE_LOG("Save UIPreset : %s", _filePath.c_str());
 		}
 

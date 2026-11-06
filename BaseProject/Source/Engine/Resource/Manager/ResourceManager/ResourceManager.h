@@ -809,7 +809,7 @@ namespace Engine::Resource
 			if (!_context.pAudioEngine) _context.pAudioEngine = m_pAudioEngine.load(std::memory_order_acquire);
 			if (!_context.pSceneManager) _context.pSceneManager = m_pSceneManager.load(std::memory_order_acquire);
 
-			T _resourceData = DefaultLoader<T>::LoadFromFile(_filePath, &_context);	// リソースのビルド
+			T _resourceData = DefaultLoader<T>::LoadFromFile(_filePath, _context);	// リソースのビルド
 
 			// 押さえておいたスロットへ流し込む
 			_data.pool.Write(a_handle, [&_resourceData](T& a_dst) { a_dst = std::move(_resourceData); });

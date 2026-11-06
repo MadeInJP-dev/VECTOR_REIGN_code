@@ -2,7 +2,7 @@
 
 namespace Engine::Resource
 {
-	Sound Engine::Resource::SoundIO::Load(const std::string& a_filePath, DirectX::AudioEngine* a_pAudioEngine)
+	Sound SoundIO::Read(const std::string& a_filePath, DirectX::AudioEngine* a_pAudioEngine)
 	{
 		auto* _pAudioEngine = a_pAudioEngine;
 		if (!_pAudioEngine) return Sound();

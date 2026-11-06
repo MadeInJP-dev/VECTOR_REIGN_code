@@ -2,44 +2,11 @@
 
 #include "../../Data/Shader/IO/Importer/Rasterizer/RasterizerImport.h"
 
-void Engine::Resource::Shader::Load(const std::string& a_path, std::vector<LPCWSTR> a_setting, const wchar_t* a_version)
+void Engine::Resource::Shader::SetCompiled(const std::string& a_path, const ComPtr<ID3DBlob>& a_cpBlob, EShaderStage a_stage)
 {
-	LoadInternal(a_path, a_setting, a_version, EShaderStage::Unknown);
-}
-
-void Engine::Resource::Shader::LoadLibrary(const std::string& a_path, std::vector<LPCWSTR> a_setting, const wchar_t* a_version)
-{
-	LoadInternal(a_path, a_setting, a_version, EShaderStage::Lib);
-}
-
-void Engine::Resource::Shader::LoadInternal(
-	const std::string& a_path,
-	std::vector<LPCWSTR> a_setting,
-	const wchar_t* a_version,
-	EShaderStage a_forceStage
-)
-{
-	std::vector<LPCWSTR> _setting = {};
-	if(a_setting.empty())
-	{
-		// シェーダー自身のディレクトリは RequestShader 側で必ず追加されるので、ここには含めない
-		_setting = {
-			L"-I", L"Asset\\Shader\\Common",
-			L"-I", L"Asset\\Shader\\Common\\Lighting",
-			L"-I", L"Asset\\Shader\\Common\\Math",
-			L"-I", L"Asset\\Shader\\Common\\RootParameters",
-			L"-I", L"Asset\\Shader\\Common\\Shape",
-			L"-Zi",
-			L"-Qembed_debug"
-		};
-	}
-	else
-	{
-		_setting = a_setting;
-	}
-	m_cpBlob = RequestShader(a_path, a_version, _setting, a_forceStage);
+	m_cpBlob = a_cpBlob;
 	m_byteCode = Import::CreateShaderByteCode(m_cpBlob.Get());
-	m_stage = a_forceStage;
+	m_stage = a_stage;
 	m_path = a_path;
 }
 

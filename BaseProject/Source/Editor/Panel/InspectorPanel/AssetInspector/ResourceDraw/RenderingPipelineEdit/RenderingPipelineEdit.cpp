@@ -12,6 +12,7 @@
 #include "Engine/Graphics/RenderingPipeline/PassMetaRegistry/PassMetaRegistry.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPipelineAsset/RenderingPipelineAsset.h"
 #include "Engine/Graphics/RenderingPipeline/StandardPipeline/StandardPipeline.h"
+#include "Engine/Graphics/RenderingPipeline/IO/RenderingPipelineAssetIO.h"
 
 namespace Editor::Inspector
 {
@@ -93,7 +94,7 @@ namespace Editor::Inspector
 		if (a_editContext.pAssetProp && ImGui::Button("Save"))
 		{
 			SyncNodePositions();
-			m_pAsset->Save(a_editContext.pAssetProp->filePath);
+			Graphics::Pipeline::RenderingPipelineAssetIO::Write(a_editContext.pAssetProp->filePath, *m_pAsset);
 		}
 
 		// 画面が出ているかどうか。

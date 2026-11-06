@@ -5,6 +5,7 @@
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
 
 namespace Editor::Inspector
 {
@@ -62,7 +63,7 @@ namespace Editor::Inspector
 
 			auto _guid = a_services.pResourceManager->GetCache<AnimatorAsset>(a_handle);
 			auto _path = a_services.pAssetDatabase->GetFilePathFromGUID(_guid);
-			a_animator.Save(_path, *a_services.pResourceManager);
+			Resource::AnimatorAssetIO::Write(_path, a_animator, *a_services.pResourceManager);
 			ENGINE_LOG("%s : Save AnimatorAsset", _path.c_str());
 		}
 
