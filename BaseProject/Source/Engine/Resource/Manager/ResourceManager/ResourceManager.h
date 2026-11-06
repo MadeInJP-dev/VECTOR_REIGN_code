@@ -53,7 +53,10 @@ namespace Engine::Resource
 	struct ResourceSlot
 	{
 		std::atomic<EResourceState>	state = EResourceState::Empty;	// リソースの状態
-		std::atomic<uint16_t>		refCount = 0;					// 参照カウント : 持ち主の数
+		// 参照カウント : 持ち主の数。
+		// ECS が取る参照はエンティティの数だけ増えるので、16bit では上限を超えて 0 に戻りうる
+		// (0 に戻ると使用中のものがスイープで捨てられる)
+		std::atomic<uint32_t>		refCount = 0;
 	};
 
 	//==========================================================================================
@@ -706,7 +709,8 @@ namespace Engine::Resource
 
 			// アセットの読み込みをログ出力する(実際に読み込む時=キャッシュミス時のみ)。
 			// テクスチャやモデルなど Archive を通らないアセットもここで拾えるようにする。
-			if (const auto* _prop = m_upAssetDatabase->GetAssetProperty(a_guid))
+			// ワーカーから通るので、データベースの実体ではなく写しを引く
+			if (const auto _prop = m_upAssetDatabase->GetAssetPropertyCopy(a_guid))
 			{
 				ENGINE_LOG("[Resource] ロード : %s \"%s\"", _prop->type.c_str(), _prop->fileName.c_str());
 			}
@@ -900,11 +904,11 @@ namespace Engine::Resource
 
 		// 0 を下回らせない。
 		// 単純な fetch_sub だと、同時に呼ばれたときに 0 を通り越して巻き上がる
-		uint16_t _current = _pSlot->refCount.load(std::memory_order_acquire);
+		uint32_t _current = _pSlot->refCount.load(std::memory_order_acquire);
 		while (_current > 0)
 		{
 			if (_pSlot->refCount.compare_exchange_weak(
-					_current, static_cast<uint16_t>(_current - 1),
+					_current, _current - 1,
 					std::memory_order_acq_rel, std::memory_order_acquire))
 			{
 				break;

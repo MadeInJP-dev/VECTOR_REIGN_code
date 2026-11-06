@@ -28,15 +28,16 @@ namespace Engine::Resource
 		auto& _assetDB = a_pContext->pAssetDatabase
 			? *a_pContext->pAssetDatabase
 			: a_pContext->pResourceManager->RefAssetDatabase();
-		auto* _pAssetProp = _assetDB.GetAssetProperty(a_filePath);
-		if (!_pAssetProp)
+		// ワーカーから読まれるので、データベースの実体ではなく写しを引く
+		const auto _assetProp = _assetDB.GetAssetPropertyCopy(a_filePath);
+		if (!_assetProp)
 		{
 			ENGINE_LOG("メタファイルが見つからなかったためモデルの読み込みに失敗");
 			return Model();
 		}
 
 		// 優先度の高い拡張子のタイプを検索
-		auto _ext = FinddExtension(_pAssetProp->extensionsVec);
+		auto _ext = FinddExtension(_assetProp->extensionsVec);
 
 		// 対応していない拡張子はここで弾く : バッチを開く前に判定する
 		if (_ext != ".obmdl" && _ext != ".gltf" && _ext != ".ojmdl")
@@ -295,16 +296,16 @@ namespace Engine::Resource
 			: _resourceManager.RefAssetDatabase();
 
 		// 自分自身を LOD に指していたら読まない(読み終わりを自分で待つことになる)
-		const auto* _pSelfProp = _assetDB.GetAssetProperty(a_filePath);
-		const Core::GUID _selfGUID = _pSelfProp ? _pSelfProp->guid : Core::GUID();
+		// ワーカーから読まれるので、値で返す関数だけを使う
+		const Core::GUID _selfGUID = _assetDB.GetGUIDFromFilePath(a_filePath);
 
 		++t_lodLoadDepth;
 		for (const auto& _level : a_modelAssetData.lodLevels)
 		{
 			ResourceRef<Model> _lodModel = {};
 
-			const auto* _pProp = _level.modelGUID.IsValid() ? _assetDB.GetAssetProperty(_level.modelGUID) : nullptr;
-			if (_pProp && _pProp->type == "Model" && !(_level.modelGUID == _selfGUID))
+			const bool _isModel = _level.modelGUID.IsValid() && _assetDB.GetTypeFromGUID(_level.modelGUID) == "Model";
+			if (_isModel && !(_level.modelGUID == _selfGUID))
 			{
 				_lodModel = _resourceManager.LoadImmediate<Model>(_level.modelGUID, &a_ctx);
 			}

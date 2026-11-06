@@ -644,9 +644,9 @@ namespace Engine
 		_modelExt.type = "Model";
 		_modelExt.typeExt.push_back(".obmdl");
 		_modelExt.typeExt.push_back(".ojmdl");
+		// 元データは .gltf だけ(ModelIO::Import が読めるのはこれと独自形式のみ)。
+		// .fbx / .obj を載せると、読めないモデルがアセットとして一覧に並んでしまう
 		_modelExt.AddExtensions(".gltf");
-		_modelExt.AddExtensions(".fbx");
-		_modelExt.AddExtensions(".obj");
 		_assetDB.AddSupporedExtensions(_modelExt);
 		// メッシュ
 		Resource::TypeExtension _meshExt = {};
@@ -683,7 +683,7 @@ namespace Engine
 		_texExt.type = "Texture";
 		_texExt.AddExtensions(".png");
 		_texExt.AddExtensions(".jpg");
-		_texExt.AddExtensions(".tag");
+		_texExt.AddExtensions(".tga");
 		_texExt.AddExtensions(".dds");
 		_assetDB.AddSupporedExtensions(_texExt);
 		// シェーダー

@@ -27,6 +27,65 @@ namespace Engine::Resource
 
 			return _result;
 		}
+
+		/// <summary>
+		/// 拡張子を外したベースパスを、区切り "/" の正規化した形で作る
+		/// </summary>
+		/// <param name="a_filePath">ファイルパス</param>
+		/// <returns>拡張子なしのベースパス</returns>
+		std::string MakeBasePath(const std::filesystem::path& a_filePath)
+		{
+			const std::filesystem::path _basePath = a_filePath.parent_path() / a_filePath.stem();
+			return _basePath.lexically_normal().generic_string();
+		}
+
+		/// <summary>
+		/// メタファイルを読む。無い・壊れているときは空のまま返す
+		/// </summary>
+		/// <param name="a_metaPath">メタファイルのパス</param>
+		/// <returns>読めた JSON(読めなければ空)</returns>
+		nlohmann::json ReadMetaFile(const std::filesystem::path& a_metaPath)
+		{
+			nlohmann::json _json;
+			if (!std::filesystem::exists(a_metaPath)) return _json;
+
+			std::ifstream _ifs(a_metaPath.string());
+			if (!_ifs.is_open()) return _json;
+
+			try
+			{
+				_ifs >> _json;
+			}
+			catch (const nlohmann::json::parse_error&)
+			{
+				ENGINE_WARNING("[AssetDatabase] メタファイルを読めませんでした : %s", a_metaPath.string().c_str());
+				_json = nlohmann::json();
+			}
+			return _json;
+		}
+
+		/// <summary>
+		/// メタファイルを書く
+		/// </summary>
+		/// <param name="a_metaPath">メタファイルのパス</param>
+		/// <param name="a_json">書く中身</param>
+		void WriteMetaFile(const std::filesystem::path& a_metaPath, const nlohmann::json& a_json)
+		{
+			std::ofstream _metafile(a_metaPath);
+			_metafile << a_json.dump(4);
+		}
+
+		/// <summary>
+		/// 拡張子の並びを JSON の配列にする
+		/// </summary>
+		/// <param name="a_extensions">拡張子の並び</param>
+		/// <returns>JSON の配列</returns>
+		nlohmann::json ToJsonArray(const std::vector<std::string>& a_extensions)
+		{
+			auto _array = nlohmann::json::array();
+			for (const auto& _ext : a_extensions) _array.push_back(_ext);
+			return _array;
+		}
 	}
 
 	void AssetDatabase::Init(
@@ -101,28 +160,25 @@ namespace Engine::Resource
 		std::filesystem::path _metaPath = _basePath.string() + m_metafileExtension;
 
 		// メタファイルの作成（すでに存在していれば既存のGUIDを使う）
-		nlohmann::json _json;
+		nlohmann::json _json = ReadMetaFile(_metaPath);
 		Core::GUID _guid;
 
-		if (std::filesystem::exists(_metaPath))
+		if (!_json.is_null())
 		{
 			// 既存のメタファイルがあればそこから取得
-			std::ifstream _ifs(_metaPath.string());
-			_ifs >> _json;
-			_ifs.close(); // 念のためcloseを追加
 			_guid.FromString(Core::JSONHelper::GetValue<std::string>("GUID", _json, Core::DEFAULT_GUID.String()));
 		}
-		else
+
+		// GUIDが引けないメタファイル(無い・壊れている)なら作り直す
+		if (!_guid.IsValid())
 		{
-			// なければデータを作成して保存
 			_guid.Create();
+			_json = nlohmann::json();
 			_json["GUID"] = _guid.String();
 			_json["Type"] = a_type;
 			_json["Files"] = nlohmann::json::array();		// 手動追加時には空配列
 
-			std::ofstream _metafile(_metaPath);
-			_metafile << _json.dump(4);
-			_metafile.close();
+			WriteMetaFile(_metaPath, _json);
 		}
 
 		// -----------------------------------------------------
@@ -145,19 +201,7 @@ namespace Engine::Resource
 		}
 
 		// GUIDをキーにして登録（上書き更新）
-		m_assetMap[_prop.guid] = _prop;
-
-		// m_typeMetaMap の重複登録を防ぎつつ更新
-		auto& _metaVec = m_typeMetaMap[_prop.type];
-		auto _it = std::find_if(_metaVec.begin(), _metaVec.end(), [&_guid](const AssetProperty& p) { return p.guid == _guid; });
-		if (_it != _metaVec.end())
-		{
-			*_it = _prop; // 既存なら上書き
-		}
-		else
-		{
-			_metaVec.push_back(_prop); // 新規なら追加
-		}
+		UpsertPropertyInternal(_prop);
 
 		// -----------------------------------------------------
 		// ツリー階層構造の再構築
@@ -168,11 +212,8 @@ namespace Engine::Resource
 	}
 	bool AssetDatabase::IsValid(const Core::GUID& a_guid) const
 	{
-		if (m_assetMap.find(a_guid) != m_assetMap.end())
-		{
-			return true;
-		}
-		return false;
+		std::shared_lock _gard(m_mutex);
+		return m_assetMap.contains(a_guid);
 	}
 	void AssetDatabase::CreateMetaFileForAllAssets()
 	{
@@ -203,8 +244,7 @@ namespace Engine::Resource
 			// エントリーがファイルかつサポートされた拡張子なら
 			if (_entry.is_regular_file() && IsSupported(_entry.path()))
 			{
-				std::filesystem::path _basePath = _entry.path().parent_path() / _entry.path().stem();
-				std::string _basePathStr = _basePath.lexically_normal().generic_string();				// 拡張子なしのベースパス
+				const std::string _basePathStr = MakeBasePath(_entry.path());				// 拡張子なしのベースパス
 
 				// ベースパスのグループに追加(ファイルシステムに合わせて大文字小文字を無視する)
 				AssetGroup& _group = _assetGroups[ToLowerPath(_basePathStr)];
@@ -213,27 +253,6 @@ namespace Engine::Resource
 				_group.extensions.push_back(_entry.path().extension().string());
 			}
 		}
-
-		// 拡張子から所属するアセットの種別を引く(見つからなければ空)
-		auto _findType = [this](const std::string& a_ext) -> std::string
-		{
-			for (const auto& [_typeName, _typeExtData] : m_assetTypeExtensionsMap)
-			{
-				// 独自規格のチェック (.ob, .oj)
-				for (const auto& _tExt : _typeExtData.typeExt)
-				{
-					if (a_ext.find(_tExt) == 0) return _typeName;
-				}
-
-				// ベース拡張子のチェック (.gltf など)
-				for (const auto& _baseExt : _typeExtData.extensions)
-				{
-					if (a_ext == _baseExt) return _typeName;
-				}
-			}
-
-			return "";
-		};
 
 		// 全ファイルがグループに登録されたため、グループごとのメタファイルを作成
 		for (const auto& [_key, _group] : _assetGroups)
@@ -254,7 +273,7 @@ namespace Engine::Resource
 				std::string _firstType = "";
 				for (const auto& _ext : _extensions)
 				{
-					const std::string _type = _findType(_ext);
+					const std::string _type = GetAssetType(_ext);
 					if (_type.empty()) continue;
 
 					if (_firstType.empty()) { _firstType = _type; continue; }
@@ -271,17 +290,9 @@ namespace Engine::Resource
 			std::filesystem::path _metafilePath = _basePathStr + m_metafileExtension;
 
 			// すでにメタファイルが存在する場合は、持っている拡張子リストのみ更新して保存
-			nlohmann::json _json;
-			if (std::filesystem::exists(_metafilePath))
-			{
-				std::ifstream _ifs(_metafilePath.string());
-				if (_ifs.is_open())
-				{
-					_ifs >> _json;
-					_ifs.close();
-				}
-			}
-			else
+			nlohmann::json _json = ReadMetaFile(_metafilePath);
+			const nlohmann::json _original = _json;
+			if (_json.is_null())
 			{
 				Core::GUID _guid;
 				_guid.Create();
@@ -294,7 +305,7 @@ namespace Engine::Resource
 				std::string _typeStr = "Unknown";
 				for (const auto& _ext : _extensions)
 				{
-					const std::string _type = _findType(_ext);
+					const std::string _type = GetAssetType(_ext);
 					if (_type.empty()) continue;
 
 					_typeStr = _type;
@@ -303,14 +314,10 @@ namespace Engine::Resource
 				_json["Type"] = _typeStr;
 			}
 
-			// 拡張子リストを常に最新の状態に更新
-			auto _array = nlohmann::json::array();
-			for (const auto& _ext : _extensions) { _array.push_back(_ext); }
-			_json["Files"] = _array;
-
-			std::ofstream _metafile(_metafilePath);
-			_metafile << _json.dump(4);
-			_metafile.close();
+			// 拡張子リストを常に最新の状態に更新。
+			// 中身が変わらないなら書かない(起動時と読み直しのたびに全部を書き直さない)
+			_json["Files"] = ToJsonArray(_extensions);
+			if (_json != _original) WriteMetaFile(_metafilePath, _json);
 		}
 	}
 
@@ -322,71 +329,160 @@ namespace Engine::Resource
 		if (!m_isDirtyDir) return;
 		m_isDirtyDir = false;
 
-		// 既存のプロパティに対する変更
-		for (auto& [_guid, _prop] : m_changedAssetPropMap)
+		//----------------------------------------------------------------------
+		// 全体の読み直し
+		//
+		// フォルダの移動・削除や通知のあふれは、中身のファイルごとの通知が届かない。
+		// 個別には追えないので、ディスクから丸ごと作り直す。
+		// フォルダごと動いたメタファイルは一緒に動いているので、GUID はそのまま残る
+		//----------------------------------------------------------------------
+		if (m_isRescanRequested)
 		{
-			// 登録されている拡張子がなければすでにメタデータを必要とする実データが消えている
+			m_isRescanRequested = false;
+			m_typeAssetGroupTemp.clear();
+			m_changedAssetPropMap.clear();
+			m_movedAssetVec.clear();
+			m_emptiedTimeMap.clear();
+
+			// 消している途中のフォルダを辿ると例外になることがある。そのときは次のフレームでやり直す
+			try
+			{
+				CreateMetaFileForAllAssetsInternal();
+				CreateRuntimeDataInternal(false);
+			}
+			catch (const std::filesystem::filesystem_error& _e)
+			{
+				ENGINE_WARNING("[AssetDatabase] 読み直しに失敗しました。次のフレームでやり直します : %s", _e.what());
+				m_isRescanRequested = true;
+				m_isDirtyDir = true;
+				return;
+			}
+
+			ENGINE_LOG("[AssetDatabase] アセットフォルダを読み直しました(%zu 件)", m_assetMap.size());
+			return;
+		}
+
+		// 名前の変更 → 既存の増減 → 新規、の順。
+		// 先に名前を変えておかないと、移し先のパスで届いた変更を拾えない
+		ApplyMovedAssets();
+		const bool _isWaiting = ApplyChangedAssets();
+		ApplyAddedGroups();
+
+		// -----------------------------------------------------
+		// ツリー階層構造の再構築
+		// -----------------------------------------------------
+		RefreshAssetTree();
+
+		m_typeAssetGroupTemp.clear();
+
+		// 消すのを待っているものがあれば、次のフレームもここを通す
+		if (_isWaiting) m_isDirtyDir = true;
+	}
+
+	void AssetDatabase::ApplyMovedAssets()
+	{
+		for (const AssetMove& _move : m_movedAssetVec)
+		{
+			auto _it = m_assetMap.find(_move.guid);
+			if (_it == m_assetMap.end()) continue;
+
+			AssetProperty _prop = _it->second;
+
+			//----------------------------------------------------------------------
+			// メタファイルを一緒に動かす
+			//
+			// 動かさないと次の起動で新しい名前に別の GUID が振られ、
+			// このアセットを指している参照がすべて切れる。
+			// 動かした通知も届くが、.assetmeta は登録タイプに無いので無視される
+			//----------------------------------------------------------------------
+			const std::filesystem::path _oldMeta = _prop.filePath + m_metafileExtension;
+			const std::filesystem::path _newMeta = _move.newBasePath + m_metafileExtension;
+
+			std::error_code _ec;
+			std::filesystem::rename(_oldMeta, _newMeta, _ec);
+			if (_ec)
+			{
+				ENGINE_WARNING(
+					"[AssetDatabase] メタファイルを動かせませんでした(次の起動で GUID が変わります) : %s -> %s",
+					_oldMeta.string().c_str(), _newMeta.string().c_str());
+			}
+
+			ENGINE_LOG("[AssetDatabase] 名前の変更 : %s -> %s", _prop.filePath.c_str(), _move.newBasePath.c_str());
+
+			_prop.filePath = _move.newBasePath;
+			_prop.fileName = _move.newFileName;
+			UpsertPropertyInternal(_prop);
+		}
+		m_movedAssetVec.clear();
+	}
+
+	bool AssetDatabase::ApplyChangedAssets()
+	{
+		const auto _now = std::chrono::steady_clock::now();
+		bool _isWaiting = false;
+
+		for (auto _it = m_changedAssetPropMap.begin(); _it != m_changedAssetPropMap.end(); )
+		{
+			const Core::GUID _guid = _it->first;
+			const AssetProperty& _prop = _it->second;
+
+			// 登録されている拡張子がなければ、メタデータを必要とする実データが消えている
 			if (_prop.extensionsVec.empty())
 			{
-				const Core::GUID _removeGUID = _guid;
+				//------------------------------------------------------------------
+				// 少しだけ待ってから消す
+				//
+				// 退避名へ変えてから戻す保存の仕方だと、一度消えてすぐ戻ってくる。
+				// 待っている間に戻ってくれば、AddFileProperty がこの保留へ拡張子を足し直す
+				//------------------------------------------------------------------
+				const auto [_timeIt, _isFirst] = m_emptiedTimeMap.try_emplace(_guid, _now);
+				const std::chrono::duration<double> _elapsed = _now - _timeIt->second;
+				if (_elapsed.count() < EMPTY_ASSET_GRACE_SECONDS)
+				{
+					_isWaiting = true;
+					++_it;
+					continue;
+				}
+				m_emptiedTimeMap.erase(_timeIt);
 
-				//----------------------------------------------------------------------
+				//------------------------------------------------------------------
 				// 実体が無くなったのでメタファイルも消す
 				//
-				// 残すと次の起動で CreateRuntimeData が実体の無いアセットを
-				// そのまま復活させてしまう(あちらの実体チェックは無効化されている)。
+				// 残すと次の起動で、実体の無いメタファイルとして読み飛ばされ続ける。
 				// 消したメタファイル自身も通知として返ってくるが、
 				// .assetmeta は登録タイプに無いので GetAssetType が弾く
-				//----------------------------------------------------------------------
+				//------------------------------------------------------------------
 				std::error_code _ec;
 				std::filesystem::remove(_prop.filePath + m_metafileExtension, _ec);
 
-				// タイプ別の配列からも取り除く(アセット選択の一覧に残さない)
-				auto _typeIt = m_typeMetaMap.find(_prop.type);
-				if (_typeIt != m_typeMetaMap.end())
-				{
-					std::erase_if(
-						_typeIt->second,
-						[&_removeGUID](const AssetProperty& a_prop) { return a_prop.guid == _removeGUID; }
-					);
-				}
-
-				m_assetMap.erase(_removeGUID);
+				ErasePropertyInternal(_guid);
+				_it = m_changedAssetPropMap.erase(_it);
 				continue;
 			}
-			// 配列だけでも良かったが、一応すべて上書き
-			m_assetMap[_guid] = _prop;
+			m_emptiedTimeMap.erase(_guid);
 
-			// メタファイルのパス
-			std::filesystem::path _metaPath = _prop.filePath + m_metafileExtension;
+			// 本体と種別ごとの一覧を両方そろえる
+			UpsertPropertyInternal(_prop);
 
-			// メタファイルが存在している前提なので更新
-			nlohmann::json _json;
-			if (std::filesystem::exists(_metaPath))
+			// メタファイルの拡張子リストを最新にする(GUID と Type は書いてあるものを残す)
+			const std::filesystem::path _metaPath = _prop.filePath + m_metafileExtension;
+			nlohmann::json _json = ReadMetaFile(_metaPath);
+			if (_json.is_null())
 			{
-				std::ifstream _ifs(_metaPath.string());
-				if (_ifs.is_open())
-				{
-					_ifs >> _json;
-					_ifs.close();
-				}
+				_json["GUID"] = _guid.String();
+				_json["Type"] = _prop.type;
 			}
+			_json["Files"] = ToJsonArray(_prop.extensionsVec);
+			WriteMetaFile(_metaPath, _json);
 
-			// 拡張子リストを常に最新の状態に更新
-			auto _array = nlohmann::json::array();
-			for (const auto& _ext : _prop.extensionsVec)
-			{
-				_array.push_back(_ext); 
-			}
-			_json["Files"] = _array;
-
-			// ファイルに保存
-			std::ofstream _metafile(_metaPath);
-			_metafile << _json.dump(4);
-			_metafile.close();
+			_it = m_changedAssetPropMap.erase(_it);
 		}
 
-		// 新規に追加
+		return _isWaiting;
+	}
+
+	void AssetDatabase::ApplyAddedGroups()
+	{
 		for (auto& [_type, _groupVec] : m_typeAssetGroupTemp)
 		{
 			// グループごとにメタファイルを作成していく
@@ -396,19 +492,16 @@ namespace Engine::Resource
 				std::filesystem::path _metaPath = _group.basePath + m_metafileExtension;
 
 				// メタファイルの作成（すでに存在していれば既存のGUIDを使う）
-				nlohmann::json _json;
+				nlohmann::json _json = ReadMetaFile(_metaPath);
 				Core::GUID _guid;
 
 				// 拡張子リスト : メタファイルへ書くものと登録するもので同じものを使う
 				std::vector<std::string> _extensionsVec = {};
 
 				// 念のため既存のメタファイルがないかチェック
-				if (std::filesystem::exists(_metaPath))
+				if (!_json.is_null())
 				{
 					// 既存のメタファイルがあればそこから取得
-					std::ifstream _ifs(_metaPath.string());
-					_ifs >> _json;
-					_ifs.close();
 					_guid.FromString(Core::JSONHelper::GetValue<std::string>("GUID", _json, Core::DEFAULT_GUID.String()));
 
 					//--------------------------------------------------------------
@@ -460,16 +553,8 @@ namespace Engine::Resource
 				// 新規作成のときだけ書いていると Files が古いまま残り、
 				// ディスクの内容とランタイムデータが食い違う
 				//------------------------------------------------------------------
-				auto _array = nlohmann::json::array();
-				for (const auto& _ext : _extensionsVec)
-				{
-					_array.push_back(_ext);
-				}
-				_json["Files"] = _array;
-
-				std::ofstream _metafile(_metaPath);
-				_metafile << _json.dump(4);
-				_metafile.close();
+				_json["Files"] = ToJsonArray(_extensionsVec);
+				WriteMetaFile(_metaPath, _json);
 
 				// -----------------------------------------------------
 				// ランタイムデータの作成と更新
@@ -482,30 +567,9 @@ namespace Engine::Resource
 				_prop.guid = _guid;
 				_prop.extensionsVec = _extensionsVec;
 
-				// GUIDをキーにして登録
-				m_assetMap[_prop.guid] = _prop;
-
-				// m_typeMetaMap の重複登録を防ぎつつ更新
-				auto& _metaVec = m_typeMetaMap[_prop.type];
-				auto _it = std::find_if(_metaVec.begin(), _metaVec.end(), [&_guid](const AssetProperty& p) { return p.guid == _guid; });
-				if (_it != _metaVec.end())
-				{
-					*_it = _prop; // 既存なら上書き
-				}
-				else
-				{
-					_metaVec.push_back(_prop); // 新規なら追加
-				}
+				UpsertPropertyInternal(_prop);
 			}
 		}
-
-		// -----------------------------------------------------
-		// ツリー階層構造の再構築
-		// -----------------------------------------------------
-		RefreshAssetTree();
-
-		m_typeAssetGroupTemp.clear();
-		m_changedAssetPropMap.clear();
 	}
 
 	void AssetDatabase::CreateRuntimeData()
@@ -513,10 +577,12 @@ namespace Engine::Resource
 		std::unique_lock _gard(m_mutex);
 		CreateRuntimeDataInternal();
 	}
-	void AssetDatabase::CreateRuntimeDataInternal()
+	void AssetDatabase::CreateRuntimeDataInternal(bool a_isListSkipped)
 	{
 		m_assetMap.clear();
 		m_typeMetaMap.clear();
+
+		size_t _skippedCount = 0;	// 実体の無いメタファイルの数
 
 		// 指定フォルダ以下のメタファイルをすべて検索
 		for (auto& _entry : std::filesystem::recursive_directory_iterator(m_assetsFilePath))
@@ -526,26 +592,12 @@ namespace Engine::Resource
 			if (_entry.path().extension().string() != m_metafileExtension) continue;
 
 			// メタファイルの読み込み
-			std::ifstream _ifs(_entry.path().string());
-			if (_ifs.fail()) continue;
-
-			nlohmann::json _json;
-			try
-			{
-				_ifs >> _json;
-			}
-			catch (const nlohmann::json::parse_error&)
-			{
-				ENGINE_WARNING("ファイルオープンエラー : %s", _entry.path().string().c_str());
-				continue;
-			}
+			nlohmann::json _json = ReadMetaFile(_entry.path());
+			if (_json.is_null()) continue;
 
 			// 現在のリソースパス（メタファイルの拡張子 .assetmeta を削除）
 			auto _resPath = _entry.path();
 			_resPath.replace_extension("");
-
-			// 実体チェック
-			//if (std::filesystem::exists(_resPath) == false) continue;
 
 			// アセットプロパティの作成
 			AssetProperty _property = {};
@@ -560,13 +612,33 @@ namespace Engine::Resource
 			std::string _default = _guid.String();
 			_property.guid.FromString(Core::JSONHelper::GetValue<std::string>("GUID", _json, _default));
 
-			// アセットが持っている拡張子リストの復元
+			//----------------------------------------------------------------------
+			// 拡張子リストの復元 : 実体があり、扱える拡張子のものだけ
+			//
+			// メタファイルだけ残っているアセット(実体を消した・名前を変えた)を
+			// 復活させると、存在しないパスを返して読み込みに失敗する。
+			// 扱えない拡張子(登録を外した .fbx など)も、読めないので載せない
+			//----------------------------------------------------------------------
 			if (_json.contains("Files"))
 			{
-				for (const auto& _ext : _json["Files"])
+				for (const auto& _extJson : _json["Files"])
 				{
-					_property.extensionsVec.push_back(_ext.get<std::string>());
+					const std::string _ext = _extJson.get<std::string>();
+					if (!IsSupported(_ext)) continue;
+					if (!std::filesystem::exists(_property.filePath + _ext)) continue;
+
+					_property.extensionsVec.push_back(_ext);
 				}
+			}
+
+			if (_property.extensionsVec.empty())
+			{
+				++_skippedCount;
+				if (a_isListSkipped)
+				{
+					ENGINE_WARNING("[AssetDatabase] 実体の無いメタファイルを読み飛ばしました : %s", _entry.path().string().c_str());
+				}
+				continue;
 			}
 
 			// GUIDをキーにして登録
@@ -574,6 +646,12 @@ namespace Engine::Resource
 
 			// 拡張子ごとにメタ配列を作成
 			m_typeMetaMap[_property.type].push_back(_property);
+		}
+
+		// 一つずつは起動時に出しているので、読み直しでは数だけにする
+		if (!a_isListSkipped && _skippedCount > 0)
+		{
+			ENGINE_LOG("[AssetDatabase] 実体の無いメタファイルを %zu 件読み飛ばしました", _skippedCount);
 		}
 
 		// 階層構造の作成
@@ -589,10 +667,16 @@ namespace Engine::Resource
 
 	std::string AssetDatabase::GetFilePathFromGUID(const Core::GUID& a_guid) const
 	{
-		auto _it = m_assetMap.find(a_guid);
-		if (_it == m_assetMap.end()) return "";
+		std::shared_lock _gard(m_mutex);
+		return GetFilePathFromGUIDInternal(a_guid);
+	}
 
-		const AssetProperty& _prop = _it->second;
+	std::string AssetDatabase::GetFilePathFromGUIDInternal(const Core::GUID& a_guid) const
+	{
+		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
+		if (!_pProp) return "";
+
+		const AssetProperty& _prop = *_pProp;
 
 		// 最適な拡張子を探して結合する (.ob > .oj > 元データの順)
 		auto _typeIt = m_assetTypeExtensionsMap.find(_prop.type);
@@ -630,32 +714,35 @@ namespace Engine::Resource
 
 	std::string AssetDatabase::GetBaseFilePathFromGUID(const Core::GUID& a_guid) const
 	{
-		auto _it = m_assetMap.find(a_guid);
-		if (_it != m_assetMap.end())
-		{
-			return _it->second.filePath;
-		}
-
-		return "";
+		std::shared_lock _gard(m_mutex);
+		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
+		return _pProp ? _pProp->filePath : "";
 	}
 
 	std::string AssetDatabase::GetFileNameFromGUID(const Core::GUID& a_guid) const
 	{
-		auto _it = m_assetMap.find(a_guid);
-		if (_it != m_assetMap.end())
-		{
-			return _it->second.fileName;
-		}
+		std::shared_lock _gard(m_mutex);
+		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
+		return _pProp ? _pProp->fileName : "";
+	}
 
-		return "";
+	std::string AssetDatabase::GetTypeFromGUID(const Core::GUID& a_guid) const
+	{
+		std::shared_lock _gard(m_mutex);
+		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
+		return _pProp ? _pProp->type : "";
 	}
 
 	Core::GUID AssetDatabase::GetGUIDFromFilePath(const std::string& a_path) const
 	{
+		std::shared_lock _gard(m_mutex);
+		return GetGUIDFromFilePathInternal(a_path);
+	}
+
+	Core::GUID AssetDatabase::GetGUIDFromFilePathInternal(const std::string& a_path) const
+	{
 		// 入力されたパスから拡張子を取り除き、ベースパスとして正規化する
-		std::filesystem::path _inputPath(a_path);
-		std::filesystem::path _basePath = _inputPath.parent_path() / _inputPath.stem();
-		std::string _normBasePath = _basePath.lexically_normal().generic_string();
+		const std::string _normBasePath = MakeBasePath(a_path);
 
 		for (auto& [_guid, _assetProp] : m_assetMap)
 		{
@@ -669,6 +756,22 @@ namespace Engine::Resource
 		return Core::DEFAULT_GUID;
 	}
 
+	std::optional<AssetProperty> AssetDatabase::GetAssetPropertyCopy(const Core::GUID& a_guid) const
+	{
+		std::shared_lock _gard(m_mutex);
+		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
+		if (!_pProp) return std::nullopt;
+		return *_pProp;
+	}
+
+	std::optional<AssetProperty> AssetDatabase::GetAssetPropertyCopy(const std::string& a_filePath) const
+	{
+		std::shared_lock _gard(m_mutex);
+		const AssetProperty* _pProp = FindPropertyInternal(GetGUIDFromFilePathInternal(a_filePath));
+		if (!_pProp) return std::nullopt;
+		return *_pProp;
+	}
+
 	const std::unordered_map<std::string, TypeExtension>& AssetDatabase::GetAssetTypeExtensionsMap() const
 	{
 		return m_assetTypeExtensionsMap;
@@ -676,6 +779,7 @@ namespace Engine::Resource
 
 	std::span<const AssetProperty> AssetDatabase::GetTypeMetaVec(const std::string& a_type) const
 	{
+		std::shared_lock _gard(m_mutex);
 		auto _it = m_typeMetaMap.find(a_type);
 		if (_it != m_typeMetaMap.end())
 		{
@@ -686,11 +790,9 @@ namespace Engine::Resource
 
 	const AssetProperty* AssetDatabase::GetAssetProperty(const Core::GUID& a_guid) const
 	{
-		auto _it = m_assetMap.find(a_guid);
-		if (_it != m_assetMap.end())
-		{
-			return &_it->second;
-		}
+		std::shared_lock _gard(m_mutex);
+		const AssetProperty* _pProp = FindPropertyInternal(a_guid);
+		if (_pProp) return _pProp;
 
 		// 空の GUID は「未設定」なので探し損ねではない(エディターが毎フレーム引くと流れ続ける)
 		if (a_guid.IsValid())
@@ -702,19 +804,72 @@ namespace Engine::Resource
 
 	const AssetProperty* AssetDatabase::GetAssetProperty(const std::string& a_filePath) const
 	{
-		return GetAssetProperty(GetGUIDFromFilePath(a_filePath));
+		std::shared_lock _gard(m_mutex);
+		return FindPropertyInternal(GetGUIDFromFilePathInternal(a_filePath));
 	}
 
 	AssetProperty* AssetDatabase::FindAssetProperty(const Core::GUID& a_guid)
 	{
-		std::unique_lock _gard(m_mutex);
+		std::shared_lock _gard(m_mutex);
 		auto _it = m_assetMap.find(a_guid);
 		if (_it == m_assetMap.end()) return nullptr;
 
 		return &_it->second;
 	}
 
-	
+	const AssetProperty* AssetDatabase::FindPropertyInternal(const Core::GUID& a_guid) const
+	{
+		auto _it = m_assetMap.find(a_guid);
+		if (_it == m_assetMap.end()) return nullptr;
+
+		return &_it->second;
+	}
+
+	void AssetDatabase::UpsertPropertyInternal(const AssetProperty& a_prop)
+	{
+		//----------------------------------------------------------------------
+		// 本体と種別ごとの一覧は同じ中身を2か所に持っているので、必ずここを通してそろえる。
+		// 本体への代入は既存の要素を上書きするだけなので、ツリーが持つポインタは動かない
+		//----------------------------------------------------------------------
+		auto _oldIt = m_assetMap.find(a_prop.guid);
+		if (_oldIt != m_assetMap.end() && _oldIt->second.type != a_prop.type)
+		{
+			// 種別が変わった : 前の種別の一覧から抜く
+			auto _typeIt = m_typeMetaMap.find(_oldIt->second.type);
+			if (_typeIt != m_typeMetaMap.end())
+			{
+				std::erase_if(_typeIt->second, [&a_prop](const AssetProperty& a_p) { return a_p.guid == a_prop.guid; });
+			}
+		}
+
+		m_assetMap[a_prop.guid] = a_prop;
+
+		auto& _metaVec = m_typeMetaMap[a_prop.type];
+		auto _it = std::find_if(_metaVec.begin(), _metaVec.end(), [&a_prop](const AssetProperty& a_p) { return a_p.guid == a_prop.guid; });
+		if (_it != _metaVec.end())
+		{
+			*_it = a_prop; // 既存なら上書き
+		}
+		else
+		{
+			_metaVec.push_back(a_prop); // 新規なら追加
+		}
+	}
+
+	void AssetDatabase::ErasePropertyInternal(const Core::GUID& a_guid)
+	{
+		auto _it = m_assetMap.find(a_guid);
+		if (_it == m_assetMap.end()) return;
+
+		// タイプ別の配列からも取り除く(アセット選択の一覧に残さない)
+		auto _typeIt = m_typeMetaMap.find(_it->second.type);
+		if (_typeIt != m_typeMetaMap.end())
+		{
+			std::erase_if(_typeIt->second, [&a_guid](const AssetProperty& a_prop) { return a_prop.guid == a_guid; });
+		}
+
+		m_assetMap.erase(_it);
+	}
 
 	void AssetDatabase::FileWatch()
 	{
@@ -730,6 +885,7 @@ namespace Engine::Resource
 				static_cast<DWORD>(m_buffer.size()),	// バッファサイズ
 				TRUE,									// サブディレクトリも監視
 				FILE_NOTIFY_CHANGE_FILE_NAME |			// 作成・削除・名前変更
+				FILE_NOTIFY_CHANGE_DIR_NAME |			// フォルダの作成・削除・名前変更
 				FILE_NOTIFY_CHANGE_LAST_WRITE |			// ファイル変更
 				FILE_NOTIFY_CHANGE_SIZE,				// サイズ変更
 				&_bytesReturned,						// 実際に書き込まれたサイズ
@@ -742,9 +898,22 @@ namespace Engine::Resource
 				break;
 			}
 
-			{
+			if (!m_isWatching) break;
 
+			{
 				std::unique_lock _gard(m_mutex);
+
+				//------------------------------------------------------------------
+				// 通知があふれた
+				//
+				// 一度に届く変更がバッファに入りきらないと、0 バイトで返ってくる。
+				// このときバッファの中身は前回のままなので、読まずに全体を読み直す
+				//------------------------------------------------------------------
+				if (_bytesReturned == 0)
+				{
+					RequestRescan("変更の通知があふれました");
+					continue;
+				}
 
 				// 変更内容を取得
 				auto* _info = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(m_buffer.data());
@@ -760,12 +929,42 @@ namespace Engine::Resource
 					{
 					case FILE_ACTION_ADDED:
 					{
+						//----------------------------------------------------------
+						// フォルダを持ち込んだときは中身の通知が来ないことがある。
+						// 扱えるファイルが入っているときだけ全体を読み直す
+						// (空のフォルダを作っただけなら、後から中身の通知が届く)
+						//----------------------------------------------------------
+						std::error_code _ec;
+						if (std::filesystem::is_directory(_filePath, _ec))
+						{
+							bool _hasAsset = false;
+							for (auto _it = std::filesystem::recursive_directory_iterator(_filePath, _ec);
+								!_ec && _it != std::filesystem::recursive_directory_iterator(); _it.increment(_ec))
+							{
+								if (_it->is_regular_file(_ec) && IsSupported(_it->path()))
+								{
+									_hasAsset = true;
+									break;
+								}
+							}
+							if (_hasAsset) RequestRescan("アセットの入ったフォルダが追加されました");
+							break;
+						}
+
 						// 追加
 						AddFileProperty(_filePath);
 						break;
 					}
 					case FILE_ACTION_REMOVED:
 					{
+						// フォルダを消したときは中身の通知が来ない。
+						// もう無いので種類は引けないため、アセットを含むフォルダだったかで見分ける
+						if (GetAssetType(_filePath).empty() && IsKnownDirectory(_filePath))
+						{
+							RequestRescan("フォルダが削除されました");
+							break;
+						}
+
 						// 削除
 						RemoveFileProperty(_filePath);
 						break;
@@ -777,12 +976,23 @@ namespace Engine::Resource
 					}
 					case FILE_ACTION_RENAMED_OLD_NAME:
 					{
-						// 名前変更前
+						// 名前変更前 : 次に届く新しい名前と対にする
+						m_renameOldPath = _filePath;
 						break;
 					}
 					case FILE_ACTION_RENAMED_NEW_NAME:
 					{
 						// 名前変更後
+						if (m_renameOldPath.empty())
+						{
+							// 対になる前の名前が無い(監視の外から入ってきた)なら追加と同じ
+							AddFileProperty(_filePath);
+						}
+						else
+						{
+							RenameFileProperty(m_renameOldPath, _filePath);
+						}
+						m_renameOldPath.clear();
 						break;
 					}
 					}
@@ -800,29 +1010,9 @@ namespace Engine::Resource
 		}
 	}
 
-	bool AssetDatabase::IsSupported(const std::filesystem::path& a_filepath)
+	bool AssetDatabase::IsSupported(const std::filesystem::path& a_filepath) const
 	{
-		// 拡張子のみを抜き出して文字列化
-		std::string _fileExt = a_filepath.extension().string();
-
-		// サポートされた拡張子と一致するならTrue
-		for (auto& [_type, _typeExt] : m_assetTypeExtensionsMap)
-		{
-			// ベース拡張子のチェック (.gltf など)
-			for (auto& _ext : _typeExt.extensions)
-			{
-				if (_fileExt == _ext) return true;
-			}
-
-			// 独自規格のチェック (.ob, .oj)
-			for (auto& _tExt : _typeExt.typeExt)
-			{
-				if (_fileExt.find(_tExt) == 0) return true;
-			}
-		}
-
-		// 対象がサポートされていない
-		return false;
+		return !GetAssetType(a_filepath).empty();
 	}
 	void AssetDatabase::RefreshAssetTree()
 	{
@@ -865,16 +1055,16 @@ namespace Engine::Resource
 		);
 
 		// 入力されたパスから拡張子を取り除き、ベースパスとして正規化する
-		std::filesystem::path _basePath = a_filePath.parent_path() / a_filePath.stem();
-		std::string _normBasePath = _basePath.lexically_normal().generic_string();
-		std::string _fileExt = a_filePath.extension().string();
+		const std::string _normBasePath = MakeBasePath(a_filePath);
+		const std::string _fileExt = a_filePath.extension().string();
 
 		//--------------------------------------------------------------------------
 		// まだメインスレッドへ渡していない変更を先に見る
 		//
 		// 1回の通知で同じアセットの拡張子が並んで届く(.gltf と .obmdl をまとめて
 		// 置いたときなど)。ここより先に m_assetMap から作り直してしまうと、
-		// 直前に積んだ拡張子が毎回上書きで消える
+		// 直前に積んだ拡張子が毎回上書きで消える。
+		// 消すのを待っている(拡張子が空の)アセットも、ここで拡張子が戻って残る
 		//--------------------------------------------------------------------------
 		for (auto& [_guid, _pendingProp] : m_changedAssetPropMap)
 		{
@@ -894,6 +1084,9 @@ namespace Engine::Resource
 		// 既存のものと同じグループがあればそこに所属する
 		for (const auto& [_guid, _assetProp] : m_assetMap)
 		{
+			// 名前を変える途中のものは、古いパスで拾い直さない
+			if (IsMovePending(_guid)) continue;
+
 			// 登録されているベースパス、アセットタイプと比較
 			if (_assetProp.filePath != _normBasePath) continue;
 			if (_assetProp.type != _assetType) continue;
@@ -926,7 +1119,7 @@ namespace Engine::Resource
 
 		// なければ新規作成
 		AssetGroup _group = {};
-		_group.fileName = _basePath.filename().string();
+		_group.fileName = a_filePath.stem().string();
 		_group.basePath = _normBasePath;
 		_group.type = _assetType;
 		_group.extensions.push_back(_fileExt);
@@ -946,9 +1139,8 @@ namespace Engine::Resource
 		);
 
 		// 入力されたパスから拡張子を取り除き、ベースパスとして正規化する
-		std::filesystem::path _basePath = a_filePath.parent_path() / a_filePath.stem();
-		std::string _normBasePath = _basePath.lexically_normal().generic_string();
-		std::string _fileExt = a_filePath.extension().string();
+		const std::string _normBasePath = MakeBasePath(a_filePath);
+		const std::string _fileExt = a_filePath.extension().string();
 
 		//--------------------------------------------------------------------------
 		// まだメインスレッドへ渡していない変更を先に見る
@@ -970,6 +1162,9 @@ namespace Engine::Resource
 		// 既存のものと同じグループがあればそこから取り除く
 		for (const auto& [_guid, _assetProp] : m_assetMap)
 		{
+			// 名前を変える途中のものは、古いパスで拾い直さない
+			if (IsMovePending(_guid)) continue;
+
 			// 登録されているベースパス、アセットタイプと比較
 			if (_assetProp.filePath != _normBasePath) continue;
 			if (_assetProp.type != _assetType) continue;
@@ -1006,9 +1201,136 @@ namespace Engine::Resource
 		// 拡張子が全部無くなったグループは作らない
 		std::erase_if(_groupVec, [](const AssetGroup& a_group) { return a_group.extensions.empty(); });
 	}
+	void AssetDatabase::RenameFileProperty(const std::filesystem::path& a_oldPath, const std::filesystem::path& a_newPath)
+	{
+		// フォルダの名前変更・移動は中身の通知が来ないので、全体を読み直す
+		// (中のメタファイルはフォルダと一緒に動いているので GUID は残る)
+		std::error_code _ec;
+		if (std::filesystem::is_directory(a_newPath, _ec))
+		{
+			RequestRescan("フォルダの名前が変わりました");
+			return;
+		}
+
+		// 1ファイルだけのアセットは、メタファイルごと動かして GUID を引き継ぐ
+		if (TryQueueMove(a_oldPath, a_newPath)) return;
+
+		//--------------------------------------------------------------------------
+		// 引き継げないときは「古い名前を消して、新しい名前を足す」
+		//
+		// 拡張子が複数あるアセット(.gltf と .obmdl など)の1つだけ名前を変えると、
+		// 残りは古い名前のまま。新しい名前は別のアセットになるので、GUID は変わる
+		//--------------------------------------------------------------------------
+		// 扱えない名前への変更(保存のときの退避名 .bak など)は削除と同じ。
+		// すぐ戻ってくれば ApplyChangedAssets の待ち時間で GUID が残るので、知らせない
+		const std::string _oldBasePath = MakeBasePath(a_oldPath);
+		const bool _isKnownAsset = std::any_of(m_assetMap.begin(), m_assetMap.end(),
+			[&_oldBasePath](const auto& a_pair) { return a_pair.second.filePath == _oldBasePath; });
+		if (_isKnownAsset && !GetAssetType(a_oldPath).empty() && !GetAssetType(a_newPath).empty())
+		{
+			ENGINE_WARNING(
+				"[AssetDatabase] 名前を変えたファイルを別のアセットとして登録し直します(GUID は引き継がれません) : %s -> %s",
+				a_oldPath.string().c_str(), a_newPath.string().c_str());
+		}
+
+		RemoveFileProperty(a_oldPath);
+		AddFileProperty(a_newPath);
+	}
+	bool AssetDatabase::TryQueueMove(const std::filesystem::path& a_oldPath, const std::filesystem::path& a_newPath)
+	{
+		// 種別も拡張子も同じで、名前(と置き場)だけが変わったときに限る
+		const std::string _type = GetAssetType(a_oldPath);
+		if (_type.empty()) return false;
+		if (_type != GetAssetType(a_newPath)) return false;
+
+		const std::string _ext = a_oldPath.extension().string();
+		if (_ext != a_newPath.extension().string()) return false;
+
+		const std::string _oldBasePath = MakeBasePath(a_oldPath);
+		const std::string _newBasePath = MakeBasePath(a_newPath);
+		const std::string _newBaseLower = ToLowerPath(_newBasePath);
+
+		// 動かすアセット : 反映済みで、ほかの変更を待っていないもの
+		const AssetProperty* _pProp = nullptr;
+		for (const auto& [_guid, _prop] : m_assetMap)
+		{
+			if (_prop.filePath != _oldBasePath || _prop.type != _type) continue;
+			_pProp = &_prop;
+			break;
+		}
+		if (!_pProp) return false;
+		if (m_changedAssetPropMap.contains(_pProp->guid)) return false;
+		if (IsMovePending(_pProp->guid)) return false;
+
+		// 拡張子がこの1つだけのアセットでないと、残りのファイルが古い名前に取り残される
+		if (_pProp->extensionsVec.size() != 1 || _pProp->extensionsVec.front() != _ext) return false;
+
+		// 移し先がもう埋まっていないこと(大文字小文字だけの変更は自分自身なので除く)
+		const bool _isCaseOnly = ToLowerPath(_oldBasePath) == _newBaseLower;
+		if (!_isCaseOnly)
+		{
+			for (const auto& [_guid, _prop] : m_assetMap)
+			{
+				if (ToLowerPath(_prop.filePath) == _newBaseLower) return false;
+			}
+			for (const auto& [_groupType, _groupVec] : m_typeAssetGroupTemp)
+			{
+				for (const auto& _group : _groupVec)
+				{
+					if (ToLowerPath(_group.basePath) == _newBaseLower) return false;
+				}
+			}
+			for (const auto& _move : m_movedAssetVec)
+			{
+				if (ToLowerPath(_move.newBasePath) == _newBaseLower) return false;
+			}
+
+			std::error_code _ec;
+			if (std::filesystem::exists(_newBasePath + m_metafileExtension, _ec)) return false;
+		}
+
+		AssetMove _move = {};
+		_move.guid = _pProp->guid;
+		_move.newBasePath = _newBasePath;
+		_move.newFileName = a_newPath.stem().string();
+		m_movedAssetVec.push_back(_move);
+		return true;
+	}
+	bool AssetDatabase::IsMovePending(const Core::GUID& a_guid) const
+	{
+		return std::any_of(m_movedAssetVec.begin(), m_movedAssetVec.end(),
+			[&a_guid](const AssetMove& a_move) { return a_move.guid == a_guid; });
+	}
+	bool AssetDatabase::IsKnownDirectory(const std::filesystem::path& a_path) const
+	{
+		const std::string _dirLower = ToLowerPath(a_path.lexically_normal().generic_string()) + "/";
+
+		for (const auto& [_guid, _prop] : m_assetMap)
+		{
+			if (ToLowerPath(_prop.filePath).starts_with(_dirLower)) return true;
+		}
+		return false;
+	}
+	void AssetDatabase::RequestRescan(const char* a_reason)
+	{
+		if (!m_isRescanRequested)
+		{
+			ENGINE_LOG("[AssetDatabase] 全体を読み直します : %s", a_reason);
+		}
+		m_isRescanRequested = true;
+		m_isDirtyDir = true;
+	}
 	std::string AssetDatabase::GetAssetType(const std::filesystem::path& a_filePath) const
 	{
+		// 拡張子だけが渡されたとき(".png")は、それ自体を拡張子として見る。
+		// path(".png") はドットで始まるファイル名として扱われ、extension() が空になるため
 		std::string _fileExt = a_filePath.extension().string();
+		if (_fileExt.empty())
+		{
+			const std::string _name = a_filePath.filename().string();
+			if (!_name.empty() && _name.front() == '.') _fileExt = _name;
+		}
+		if (_fileExt.empty()) return {};
 
 		// サポートされた拡張子と一致するかチェック
 		for (auto& [_type, _typeExt] : m_assetTypeExtensionsMap)

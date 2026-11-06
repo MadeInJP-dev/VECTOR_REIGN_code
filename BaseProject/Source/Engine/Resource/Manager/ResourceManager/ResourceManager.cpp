@@ -38,6 +38,9 @@ namespace Engine::Resource
 
 		// エフェクト : 参照しているパーティクル/モデルより後に解放する
 		ReleaseData<EffectAsset>();
+
+		// レンダリングパイプライン : パスの型IDと設定だけで、他のリソースは握っていない
+		ReleaseData<Graphics::Pipeline::RenderingPipelineAsset>();
 	}
 
 	//======================================================================================
@@ -104,12 +107,8 @@ namespace Engine::Resource
 	template<typename Func>
 	bool ResourceManager::VisitAssetType(const Core::GUID& a_guid, Func&& a_func)
 	{
-		// 実体はデータベースの持ち物で、監視スレッドに消されうるので種別は写しておく
-		std::string _type = {};
-		if (const AssetProperty* _pProp = m_upAssetDatabase->FindAssetProperty(a_guid))
-		{
-			_type = _pProp->type;
-		}
+		// 種別は写しで受け取る(実体はデータベースの持ち物で、Update で書き換わりうる)
+		const std::string _type = m_upAssetDatabase->GetTypeFromGUID(a_guid);
 		if (_type.empty()) return false;
 
 		if (_type == "Model")					{ a_func(std::type_identity<Model>{});					return true; }
