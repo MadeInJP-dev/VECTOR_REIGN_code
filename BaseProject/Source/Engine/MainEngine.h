@@ -71,91 +71,60 @@ namespace Engine
 		class SceneManager;
 	}
 
-	//===============================================================================================
-	// エンジンクラス
-	//===============================================================================================
+	/// <summary>
+	/// エンジンの基盤となるクラス
+	/// APPなどから触れる際にはここを経由する、サービスを取得する必要がある
+	/// </summary>
 	class MainEngine
 	{
 	public:
 
-		// 初期化・解放
+		//-------------------------------------------------------------------------------------------------------------------------------
+		// 必ず呼び出される必要があるもの
+		//-------------------------------------------------------------------------------------------------------------------------------
+
+		/// <summary>
+		/// 初期化 : アプリケーションより先に初期化させる
+		/// </summary>
 		void Init();
+
+		/// <summary>
+		/// 解放 : アプリケーション終了時に呼び出す必要がある
+		/// </summary>
 		void Release();
 
-		// フレーム関係
+		/// <summary>
+		/// フレーム開始
+		/// ゲームケーションループの初めに呼び出される必要がある
+		/// </summary>
+		/// <returns>ゲームループをブレイクさせる真偽判定</returns>
 		bool BeginFrame();
+
+		/// <summary>
+		/// ゲームループ終了時に呼び出す
+		/// FPS制限系はここ
+		/// </summary>
 		void EndFrame();
 
-		// 描画関係
+		/// <summary>
+		/// 描画開始のためGPU準備
+		/// </summary>
 		void BeginDraw();
+
+		/// <summary>
+		/// エディターの描画とバックバッファへのプレゼント
+		/// </summary>
 		void EndDraw();
 
-		// デルタタイム取得
-		UINT GetFPS() const;
-		float GetDeltaTime() const;			// 時間の倍率を掛けた後(ゲームはこちら)
-		float GetUnscaledDeltaTime() const;	// 倍率を掛ける前(エディターなど、止めても動かすもの)
-
-		// 時間の倍率(1 で等倍、0 で止める)とコマ送り。反映は次のフレームの頭から
-		void SetTimeScale(float a_scale);
-		float GetTimeScale() const;
-		void ReserveFrameStep();
-
-		// モード切替
-		void ChangeMode(EAppMode a_mode);
-		EAppMode GetMode() const { return m_appMode; }
-
-		/// <summary>
-		/// アプリの終了を予約する : 次のフレームの頭(BeginFrame)でメインループを抜ける
-		/// </summary>
-		/// <remarks>
-		/// ゲーム側の「ゲームを終了」から呼ぶ。その場で抜けずにフレームの区切りまで待つので、
-		/// 呼んだフレームの更新・描画は最後まで走る
-		/// </remarks>
-		void ReserveQuit() { m_isQuitReserved = true; }
-
-		// 開発ツール(エディター)が差し込まれているか
-		bool HasDevTool() const { return m_pDevTool != nullptr; }
-
-		// グラフィックス関係
-		void ExecuteDrawCmd();
-
-		// ウィンドウ取得
-		const Window::NativeWindow* GetNativeWindow() const;
-		Window::NativeWindow* RefNativeWindow();
-
-		// 開発ツール(エディター)の差し込み : 最上位(main.cpp)が Init より前に渡す。借り物
-		void SetDevTool(DevTool::IDevTool* a_pDevTool) { m_pDevTool = a_pDevTool; }
-
-		// 差し込まれていなければ nullptr(ツール無しで動く)
-		DevTool::IDevTool* RefDevTool() { return m_pDevTool; }
-
-		// グラフィックスエンジンアクセス
-		Graphics::GraphicsEngine* RefGraphicsEngine();
-
-		// レンダーコンテキストアクセス
-		const Graphics::RenderContext* GetRenderContext() const;
-		Graphics::RenderContext* RefRenderContext();
-
-		// ジョブシステム
+		//-------------------------------------------------------------------------------------------------------------------------------
+		// 基盤系
+		//-------------------------------------------------------------------------------------------------------------------------------
+		
+		/// <summary> ジョブシステム参照 </summary>
 		Thread::JobSystem* RefJobSystem();
 
-		// リソースマネージャー(アセットデータベースもこの中)
+		/// <summary> リソースマネージャー(アセットデータベースもこの中)参照 </summary>
 		Resource::ResourceManager* RefResourceManager() { return m_upResourceManager.get(); }
-
-		// エンジン設定(EngineData.ojoptn)の読み書きと設定画面への一覧。値は各システムが持つ
-		Config::ConfigRegistry* RefConfigRegistry() { return m_upConfigRegistry.get(); }
-
-		/// <summary>
-		/// プレイヤーが選んだ FPS の上限(nullopt で作り手の値 TimeConfig::fpsRate のまま)
-		/// </summary>
-		/// <remarks>
-		/// 保存はアプリ側(ユーザーデータ)。エンジン設定は書き換えないので、
-		/// エディターで EngineData を保存してもプレイヤーの値は混ざらない
-		/// </remarks>
-		void SetUserFPSRate(std::optional<EFPSRate> a_opFPSRate) { m_opUserFPSRate = a_opFPSRate; }
-
-		// 実際に使う FPS の上限 : プレイヤーの値があればそちら
-		EFPSRate GetFPSRate() const;
 
 		// 入力
 		Input::InputManager* RefInputManager() { return m_upInputManager.get(); }
@@ -183,21 +152,101 @@ namespace Engine
 		//----------------------------------------------------------------------------
 		ECS::ComponentMetaRegistry* RefComponentRegistry() { return m_upComponentRegistry.get(); }
 
-		//----------------------------------------------------------------------------
-		// 起動設定(今効いている値)
-		//
-		// 次の起動から効く項目は起動したときの値のまま、すぐ効く項目は
-		// オプション画面で直した値が毎フレーム写される。使う側は時期を気にせずここを見る。
-		// 設定画面で直した値そのものは GetEditBuildConfig()(保存されるのはこちら)
-		//----------------------------------------------------------------------------
+		/// <summary>
+		/// 起動設定を取得
+		/// 
+		/// 現在の変更されている値が入ったものを返す
+		/// 次の起動から適応される
+		/// オプション画面で直した値は毎フレーム移されるため使う側は気にしない
+		/// </summary>
 		const Config::BuildConfig& GetBuildConfig() const { return m_buildConfig; }
-		const Config::BuildConfig& GetEditBuildConfig() const { return m_editBuildConfig; }
 
-		// ============================================================================
-		// 遅延開放処理
-		// ============================================================================
-		// 遅延開放したい処理を登録
+		/// <summary>
+		/// 遅延開放
+		/// GPUの解放後フレームを跨いで解放したいものをstd::sharedptrに入れて解放する
+		/// GPUの解放後に処理したいものを入れて解放されたら処理を呼ぶ
+		/// </summary>
 		void ReserveRelease(std::function<void()> a_releaseFunc);
+
+		//-------------------------------------------------------------------------------------------------------------------------------
+		// 描画系
+		//-------------------------------------------------------------------------------------------------------------------------------
+
+		/// <summary> GPUに描画命令を出す </summary>
+		void ExecuteDrawCmd();
+
+		/// <summary> グラフィックスエンジンアクセス </summary>
+		Graphics::GraphicsEngine* RefGraphicsEngine();
+
+		//-------------------------------------------------------------------------------------------------------------------------------
+		// 時間系
+		//-------------------------------------------------------------------------------------------------------------------------------
+
+		/// <summary> FPS取得 </summary>
+		UINT GetFPS() const;
+
+		/// <summary> 時間の倍率を掛けた後 : ゲーム側ではこちらを使用する </summary>
+		float GetDeltaTime() const;
+
+		/// <summary> 倍率を掛ける前 : エディターなど、止めても動かすもの </summary>
+		float GetUnscaledDeltaTime() const;
+
+		/// <summary> 時間の倍率(1 で等倍、0 で止める)とコマ送り。反映は次のフレームの頭から </summary>
+		void SetTimeScale(float a_scale);
+
+		/// <summary> 時間の倍率取得 </summary>
+		float GetTimeScale() const;
+
+		/// <summary> 1フレームだけ進める : ステップ進行 </summary>
+		void ReserveFrameStep();
+
+		/// <summary> ゲーム側からFPS上限の指定があった際の FPS の上限 </summary>
+		void SetFPSRate(std::optional<EFPSRate> a_opFPSRate) { m_opUserFPSRate = a_opFPSRate; }
+
+		/// <summary> FPS上限の取得 </summary>
+		EFPSRate GetFPSRate() const;
+
+		//-------------------------------------------------------------------------------------------------------------------------------
+		// アプリケーション系
+		//-------------------------------------------------------------------------------------------------------------------------------
+
+		/// <summary> アプリケーションモードの変更 : ゲーム、エディターなど </summary>
+		void ChangeMode(EAppMode a_mode);
+
+		/// <summary> アプリケーションモードの取得 </summary>
+		EAppMode GetMode() const { return m_appMode; }
+
+		/// <summary> 
+		/// アプリの終了を予約する 
+		/// 次のフレームの頭(BeginFrame)でメインループを抜ける 
+		/// </summary>
+		void ReserveQuit() { m_isQuitReserved = true; }
+
+		/// <summary> 開発ツール(エディター)が差し込まれているか </summary>
+		bool HasDevTool() const { return m_pDevTool != nullptr; }
+
+		/// <summary> アプリケーションウィンドウを参照 : const </summary>
+		const Window::NativeWindow* GetNativeWindow() const;
+
+		/// <summary> アプリケーションウィンドウを参照 </summary>
+		Window::NativeWindow* RefNativeWindow();
+
+		//-------------------------------------------------------------------------------------------------------------------------------
+		// エディター系
+		//-------------------------------------------------------------------------------------------------------------------------------
+
+		/// <summary>
+		/// 開発ツール(エディター)の差し込み
+		/// 最上位(main.cpp)が Init より前に渡す。借り物 
+		/// </summary>
+		/// <param name="a_pDevTool">IDevToolを継承したエディター</param>
+		void SetDevTool(DevTool::IDevTool* a_pDevTool) { m_pDevTool = a_pDevTool; }
+
+		/// <summary>
+		/// エディターの取得
+		/// 差し込まれていなければnullptrなのでツールに依存しないように書く
+		/// </summary>
+		DevTool::IDevTool* RefDevTool() { return m_pDevTool; }
 
 	private:
 

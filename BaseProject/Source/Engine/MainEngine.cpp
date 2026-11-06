@@ -576,14 +576,6 @@ namespace Engine
 	{
 		return m_upGraphicsEngine.get();
 	}
-	const Graphics::RenderContext* MainEngine::GetRenderContext() const
-	{
-		return m_upGraphicsEngine->GetRenderContext();
-	}
-	Graphics::RenderContext* MainEngine::RefRenderContext()
-	{
-		return m_upGraphicsEngine->RefRenderContext();
-	}
 	Thread::JobSystem* MainEngine::RefJobSystem()
 	{
 		return m_upJobSystem.get();

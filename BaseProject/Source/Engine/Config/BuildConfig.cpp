@@ -167,12 +167,6 @@ namespace Engine::Config
 		{
 			Engine::EditorField::WarningText("次の起動からエディターへ戻れなくなります");
 		}
-
-		Engine::EditorField::Line();
-		Engine::EditorField::Field("AssetRootPath", assetRootPath);
-		int _count = static_cast<int>(maxThreadCount);
-		Engine::EditorField::Field("maxThreadCount", _count);
-		maxThreadCount = static_cast<UINT>(_count);
 	}
 
 	void BuildConfig::Archive(Persistence::Archive& a_archive)
@@ -194,8 +188,5 @@ namespace Engine::Config
 		{
 			a_archive.Field(_item.key, this->*_item.pValue);
 		}
-
-		a_archive.Field("assetRootPath", assetRootPath);
-		a_archive.Field("maxThreadCount", maxThreadCount);
 	}
 }

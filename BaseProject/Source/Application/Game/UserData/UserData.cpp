@@ -236,7 +236,7 @@ namespace App::Game
 
 	void UserData::ApplyGameSettings(Engine::MainEngine& a_engine) const
 	{
-		a_engine.SetUserFPSRate(m_gameSettings.opFPSRate);
+		a_engine.SetFPSRate(m_gameSettings.opFPSRate);
 	}
 
 	//==========================================================================================
