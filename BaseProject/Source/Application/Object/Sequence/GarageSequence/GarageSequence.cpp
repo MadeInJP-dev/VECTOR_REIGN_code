@@ -1167,7 +1167,7 @@ namespace App::Object
 			}
 		}
 		Engine::EditorField::Text("%s", m_cameraGUID.String().c_str());
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "HomeScene", m_homeSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "HomeScene", Engine::Resource::EAssetType::Scene, m_homeSceneGUID);
 
 		Engine::EditorField::Header("UI");
 		if (Picker::DrawCombo<UIButton>("Back", _pObjectManager, m_backButtonGUID)) m_isBound = false;
@@ -1193,8 +1193,8 @@ namespace App::Object
 			Engine::EditorField::IDScope _id(static_cast<int>(_i));
 			GarageWeaponEntry& _entry = m_catalogVec[_i];
 			Engine::EditorField::Field("Name", _entry.name);
-			Engine::EditorField::AssetField(*a_context.pServices, "Prefab", "Prefab", _entry.prefabGUID);
-			Engine::EditorField::AssetField(*a_context.pServices, "Icon", "Texture", _entry.iconGUID);
+			Engine::EditorField::AssetField(*a_context.pServices, "Prefab", Engine::Resource::EAssetType::Prefab, _entry.prefabGUID);
+			Engine::EditorField::AssetField(*a_context.pServices, "Icon", Engine::Resource::EAssetType::Texture, _entry.iconGUID);
 			Engine::EditorField::Value("Kind", "%s", _entry.isShoulder ? "Shoulder" : (_entry.isHand ? "Hand" : "?"));
 			if (Engine::EditorField::DeleteSmallButton("Remove")) _removeIndex = static_cast<int>(_i);
 			Engine::EditorField::Line();

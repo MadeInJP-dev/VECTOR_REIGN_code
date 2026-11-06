@@ -11,7 +11,7 @@ namespace Editor::Build
 		class PrefabAssetConverter final : public IAssetConverter
 		{
 		public:
-			const char* GetType() const override { return "Prefab"; }
+			Engine::Resource::EAssetType GetType() const override { return Engine::Resource::EAssetType::Prefab; }
 			std::string GetOutputExtension() const override { return ".obprfb"; }
 
 			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override

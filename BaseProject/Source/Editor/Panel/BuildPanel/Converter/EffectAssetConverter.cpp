@@ -10,7 +10,7 @@ namespace Editor::Build
 		class EffectAssetConverter final : public ResourceSaveConverter<Engine::Resource::EffectAsset>
 		{
 		public:
-			EffectAssetConverter() : ResourceSaveConverter("EffectAsset", ".obeffect") {}
+			EffectAssetConverter() : ResourceSaveConverter(".obeffect") {}
 
 		protected:
 			bool Save(Engine::Resource::EffectAsset& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

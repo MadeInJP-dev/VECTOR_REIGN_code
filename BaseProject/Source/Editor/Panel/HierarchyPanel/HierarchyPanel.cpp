@@ -57,7 +57,7 @@ namespace Editor
 				Engine::EditorField::HelpText("From Prefab");
 
 				// アセットデータベースに登録されているプレハブ一覧
-				const auto _prefabSpan = a_editContext.pServices->pAssetDatabase->GetTypeMetaVec("Prefab");
+				const auto _prefabSpan = a_editContext.pServices->pAssetDatabase->GetTypeMetaVec(Engine::Resource::EAssetType::Prefab);
 				if (const auto* _pProp = EditorHelper::DrawAssetSelectList(_prefabSpan))
 				{
 					InstantiatePrefab(a_editContext, _pWorld, _pProp->guid);

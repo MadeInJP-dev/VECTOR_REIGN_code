@@ -51,7 +51,7 @@ struct Engine::ECS::ComponentTraits<App::Component::MissileStateComponent>
 		Engine::EditorField::Field("Missile Attack", _comp.missileAttack, 0.1f, 0.0f);
 		Engine::EditorField::Tooltip("0 以下ならミサイルのプレハブ(ProjectileComponent)の damage を使う");
 
-		if (Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Missile Prefab", "Prefab", _comp.missilePrefabGUID))
+		if (Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Missile Prefab", Engine::Resource::EAssetType::Prefab, _comp.missilePrefabGUID))
 		{
 			a_context.pWorld->RefEngineServices()->pResourceManager->ReleaseHandle(_comp.missilePrefabHandle);
 			_comp.missilePrefabHandle = {};

@@ -365,11 +365,11 @@ namespace App::Object
 		if (!a_context.pServices) return;
 
 		// 音を差し替えたら、借りているインスタンスを返して取り直させる
-		if (Engine::EditorField::AssetField(*a_context.pServices, "HoverSound", "Sound", hoverSoundGUID))
+		if (Engine::EditorField::AssetField(*a_context.pServices, "HoverSound", Engine::Resource::EAssetType::Sound, hoverSoundGUID))
 		{
 			ReleaseSounds(a_context);
 		}
-		if (Engine::EditorField::AssetField(*a_context.pServices, "PressSound", "Sound", pressSoundGUID))
+		if (Engine::EditorField::AssetField(*a_context.pServices, "PressSound", Engine::Resource::EAssetType::Sound, pressSoundGUID))
 		{
 			ReleaseSounds(a_context);
 		}

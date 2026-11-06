@@ -76,7 +76,7 @@ struct Engine::ECS::ComponentTraits<App::Component::GroundDustEmitterComponent>
 	{
 		App::Component::GroundDustEmitterComponent& _comp = Engine::EditorField::RefValue<App::Component::GroundDustEmitterComponent>(a_context.pData);
 
-		Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Effect", "EffectAsset", _comp.effectGUID);
+		Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Effect", Engine::Resource::EAssetType::EffectAsset, _comp.effectGUID);
 		if (_comp.effectGUID == Core::DEFAULT_GUID)
 		{
 			Engine::EditorField::HelpText("(未設定 : 砂埃は出ない)");

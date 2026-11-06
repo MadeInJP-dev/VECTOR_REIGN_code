@@ -383,7 +383,7 @@ namespace Engine::Resource::Converter
 			ConvertTexture(a_resourceManager, _pMaterial->normalTex);
 
 			// アセットデータベースに登録
-			a_asset.materialGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, "Material");
+			a_asset.materialGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Material);
 
 			// マテリアルのセーブ
 			Persistence::Archive _ar(Persistence::Archive::EMode::Save, _convertDir, _fileName, "mtrl");
@@ -408,7 +408,7 @@ namespace Engine::Resource::Converter
 			auto _fullPath = _convertDir + "/" + _fileName;
 
 			// 保存
-			a_asset.meshGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, "Mesh");
+			a_asset.meshGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Mesh);
 			_pMesh->Save(_convertDir, _fileName);
 		}
 	}
@@ -430,7 +430,7 @@ namespace Engine::Resource::Converter
 			auto _fullPath = _convertDir + "/" + _fileName;
 
 			// 保存
-			a_asset.animationGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, "Animation");
+			a_asset.animationGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Animation);
 			_pAnim->Save(_convertDir, _fileName);
 		}
 	}

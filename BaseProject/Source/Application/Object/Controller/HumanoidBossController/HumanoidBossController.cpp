@@ -380,7 +380,7 @@ namespace App::Object
 		auto& _services = *a_context.pServices;
 
 		Engine::EditorField::Header("出現");
-		Engine::EditorField::AssetField(_services, "ボスのプレハブ", "Prefab", m_prefabGUID);
+		Engine::EditorField::AssetField(_services, "ボスのプレハブ", Engine::Resource::EAssetType::Prefab, m_prefabGUID);
 		Engine::EditorField::Field("生成位置", m_spawnPos, 0.1f);
 		Engine::EditorField::Field("向き(度)", m_spawnYaw, 1.0f, -180.0f, 180.0f);
 		Engine::EditorField::HelpText("SceneSequence のウェーブに載せると、そのウェーブが来るまで出ない");

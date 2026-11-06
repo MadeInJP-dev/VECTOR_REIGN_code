@@ -943,7 +943,7 @@ namespace Engine::EditorField
 	bool AssetPicker(
 		const ECS::EngineServices& a_services,
 		const char* a_label,
-		const char* a_assetTypeName,
+		Resource::EAssetType a_assetType,
 		const GUID& a_currentGUID,
 		GUID& a_outSelectedGUID
 	)
@@ -978,11 +978,11 @@ namespace Engine::EditorField
 			// 同名のアセットが別フォルダにあり得るので、置き場所まで出す
 			if (_pCurrentProp)
 			{
-				Tooltip("%s\n%s\n%s", a_assetTypeName, _pCurrentProp->filePath.c_str(), a_currentGUID.String().c_str());
+				Tooltip("%s\n%s\n%s", Resource::GetAssetTypeName(a_assetType), _pCurrentProp->filePath.c_str(), a_currentGUID.String().c_str());
 			}
 			else
 			{
-				Tooltip("%s", a_assetTypeName);
+				Tooltip("%s", Resource::GetAssetTypeName(a_assetType));
 			}
 			return false;
 		}
@@ -992,7 +992,7 @@ namespace Engine::EditorField
 		// 数が増えると探せなくなるので名前で絞り込めるようにする
 		const std::string& _search = EditorHelper::DrawSearchBox();
 
-		const auto& _assetList = _assetDB.GetTypeMetaVec(a_assetTypeName);
+		const auto& _assetList = _assetDB.GetTypeMetaVec(a_assetType);
 
 		// 同名のアセットは名前だけでは選び分けられないので、置き場所を添える対象を先に拾う
 		const auto _duplicatedSet = CollectDuplicatedNames(
@@ -1039,12 +1039,12 @@ namespace Engine::EditorField
 	bool AssetField(
 		const ECS::EngineServices& a_services,
 		const char* a_label,
-		const char* a_assetTypeName,
+		Resource::EAssetType a_assetType,
 		GUID& a_inoutGUID
 	)
 	{
 		Core::GUID _selectedGUID = {};
-		if (!AssetPicker(a_services, a_label, a_assetTypeName, a_inoutGUID, _selectedGUID))
+		if (!AssetPicker(a_services, a_label, a_assetType, a_inoutGUID, _selectedGUID))
 		{
 			return false;
 		}

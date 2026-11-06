@@ -31,6 +31,10 @@
 //   警告     WarningText / ErrorText だけを使う。色は呼ぶ側で決めない。
 //
 //------------------------------------------------------------------------------------------
+
+// アセット欄の種別(依存の無い小さなヘッダー)
+#include "Engine/Resource/Common/AssetType.h"
+
 namespace Engine::Resource
 {
 	class Model;
@@ -335,14 +339,14 @@ namespace Engine::EditorField
 	/// GUIDもハンドルもこちらでは書き換えないので、
 	/// 反映方法が特殊なもの(独自のロード関数を通す等)はこれを直接使う
 	/// </summary>
-	/// <param name="a_assetTypeName">アセットデータベースに渡す型名</param>
+	/// <param name="a_assetType">選ばせるアセットの種別</param>
 	/// <param name="a_currentGUID">現在選択中のGUID(表示と選択中判定に使う)</param>
 	/// <param name="a_outSelectedGUID">選択されたGUIDの受け取り先</param>
 	/// <returns>選択されたら true</returns>
 	bool AssetPicker(
 		const ECS::EngineServices& a_services,
 		const char* a_label,
-		const char* a_assetTypeName,
+		Resource::EAssetType a_assetType,
 		const GUID& a_currentGUID,
 		GUID& a_outSelectedGUID
 	);
@@ -356,7 +360,7 @@ namespace Engine::EditorField
 	bool AssetField(
 		const ECS::EngineServices& a_services,
 		const char* a_label,
-		const char* a_assetTypeName,
+		Resource::EAssetType a_assetType,
 		GUID& a_inoutGUID
 	);
 
@@ -366,12 +370,12 @@ namespace Engine::EditorField
 	/// <remarks>
 	/// 実装はResourceManagerを触るため EditorField.inl にある。
 	/// この関数を使う側は EditorField.inl をインクルードすること。
+	/// 選ばせる種別は TResource から引く(AssetTraits&lt;TResource&gt;::TYPE)。
 	/// </remarks>
 	template<typename TResource, typename THandle>
 	bool AssetField(
 		const ECS::EngineServices& a_services,
 		const char* a_label,
-		const char* a_assetTypeName,
 		GUID& a_inoutGUID,
 		THandle& a_inoutHandle
 	);

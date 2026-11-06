@@ -240,7 +240,7 @@ namespace Editor::Inspector
 		if (EditorField::AssetPicker(
 			a_services,
 			"SelectTexture",
-			"Texture",
+			Engine::Resource::EAssetType::Texture,
 			a_pParticles->GetTexGUID(),
 			_selectedGUID))
 		{

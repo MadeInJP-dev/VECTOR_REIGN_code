@@ -11,9 +11,14 @@ namespace Editor::Build
 	namespace
 	{
 		// 中に他のアセットへの参照を持たない種別 : 中身を読まない(テクスチャやメッシュは大きい)
-		constexpr std::array<std::string_view, 6> NON_REFERENCE_TYPES =
+		constexpr std::array<Engine::Resource::EAssetType, 6> NON_REFERENCE_TYPES =
 		{
-			"Texture", "Mesh", "Animation", "Shader", "Sound", "Font"
+			Engine::Resource::EAssetType::Texture,
+			Engine::Resource::EAssetType::Mesh,
+			Engine::Resource::EAssetType::Animation,
+			Engine::Resource::EAssetType::Shader,
+			Engine::Resource::EAssetType::Sound,
+			Engine::Resource::EAssetType::Font,
 		};
 
 		// 参照を拾うソースコード
@@ -79,9 +84,9 @@ namespace Editor::Build
 		if (!m_pAssetDatabase || !a_context.pSettings) return {};
 		const BuildSettings& _settings = *a_context.pSettings;
 
-		for (const auto& [_type, _typeExt] : m_pAssetDatabase->GetAssetTypeExtensionsMap())
+		for (const Engine::Resource::AssetTypeInfo& _typeInfo : Engine::Resource::GetAssetTypeInfos())
 		{
-			for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(_type))
+			for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(_typeInfo.type))
 			{
 				m_allGUIDSet.insert(_prop.guid);
 			}
@@ -134,7 +139,7 @@ namespace Editor::Build
 			AddDirectory(Core::File::FromUTF8(_dir));
 		}
 
-		if (_settings.isIncludeAllScenes) AddType("Scene");
+		if (_settings.isIncludeAllScenes) AddType(Engine::Resource::EAssetType::Scene);
 
 		//------------------------------------------------------------------
 		// 辿る : 読んだ中身から見つかったものも列の後ろへ積まれる
@@ -175,16 +180,16 @@ namespace Editor::Build
 
 	void AssetCollector::AddDirectory(const std::filesystem::path& a_dir)
 	{
-		for (const auto& [_type, _typeExt] : m_pAssetDatabase->GetAssetTypeExtensionsMap())
+		for (const Engine::Resource::AssetTypeInfo& _typeInfo : Engine::Resource::GetAssetTypeInfos())
 		{
-			for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(_type))
+			for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(_typeInfo.type))
 			{
 				if (IsUnderDirectory(_prop.filePath, a_dir)) Add(_prop.guid);
 			}
 		}
 	}
 
-	void AssetCollector::AddType(const std::string& a_type)
+	void AssetCollector::AddType(Engine::Resource::EAssetType a_type)
 	{
 		for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(a_type))
 		{
@@ -334,7 +339,9 @@ namespace Editor::Build
 	{
 		const BuildSettings& _settings = *m_pContext->pSettings;
 
-		if (std::find(_settings.excludeTypeVec.begin(), _settings.excludeTypeVec.end(), a_prop.type) != _settings.excludeTypeVec.end())
+		// 除く種別は設定ファイル(BuildSettings.ojbuild)に名前で書いてあるので、名前で比べる
+		const std::string_view _typeName = Engine::Resource::GetAssetTypeName(a_prop.type);
+		if (std::find(_settings.excludeTypeVec.begin(), _settings.excludeTypeVec.end(), _typeName) != _settings.excludeTypeVec.end())
 		{
 			return true;
 		}

@@ -68,7 +68,7 @@ namespace Editor::Inspector
 			bool _isChanged = false;
 
 			// ---- 何を出すか ----
-			if (EditorField::AssetField(a_services, "Particle", "ParticlesAsset", a_part.particleGUID))
+			if (EditorField::AssetField(a_services, "Particle", Engine::Resource::EAssetType::ParticlesAsset, a_part.particleGUID))
 			{
 				_isChanged = true;
 			}
@@ -196,7 +196,7 @@ namespace Editor::Inspector
 			bool _isChanged = false;
 
 			// ---- 何を出すか ----
-			if (EditorField::AssetField(a_services, "Model", "Model", a_part.modelGUID))
+			if (EditorField::AssetField(a_services, "Model", Engine::Resource::EAssetType::Model, a_part.modelGUID))
 			{
 				_isChanged = true;
 			}
@@ -248,7 +248,7 @@ namespace Editor::Inspector
 			bool _isChanged = false;
 
 			// ---- 何を鳴らすか ----
-			if (EditorField::AssetField(a_services, "Sound", "Sound", a_part.soundGUID))
+			if (EditorField::AssetField(a_services, "Sound", Engine::Resource::EAssetType::Sound, a_part.soundGUID))
 			{
 				_isChanged = true;
 			}
@@ -390,7 +390,7 @@ namespace Editor::Inspector
 				: "下地を濃さのぶん隠して色を置く(煙の筋)");
 
 			// ---- 帯に貼る絵 ----
-			if (EditorField::AssetField(a_services, "Texture", "Texture", a_part.textureGUID))
+			if (EditorField::AssetField(a_services, "Texture", Engine::Resource::EAssetType::Texture, a_part.textureGUID))
 			{
 				_isChanged = true;
 			}

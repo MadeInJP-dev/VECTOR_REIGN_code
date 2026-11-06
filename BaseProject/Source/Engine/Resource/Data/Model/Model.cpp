@@ -27,7 +27,7 @@ namespace Engine::Resource
 
 			// 保存
 			auto _fullBasePath = basePath + "/" + _fileName;													// 拡張子なしのパス
-			m_AssetData.materialGUIDs[_i] = _assetDB.AddMetaData(_fullBasePath, "Material");	// メタファイルを作成
+			m_AssetData.materialGUIDs[_i] = _assetDB.AddMetaData(_fullBasePath, Engine::Resource::EAssetType::Material);	// メタファイルを作成
 			Persistence::Archive _ar(Persistence::Archive::EMode::Save, basePath, _fileName, "mtrl");
 			_matrial->Archive(_ar);
 			//_matrial->Save(basePath, _fileName);														// メタファイルの隣にデータ作成
@@ -48,7 +48,7 @@ namespace Engine::Resource
 
 			// 保存
 			auto _fullBasePath = basePath + "/" + _fileName;
-			m_AssetData.meshGUIDs[_i] = _assetDB.AddMetaData(_fullBasePath, "Mesh");
+			m_AssetData.meshGUIDs[_i] = _assetDB.AddMetaData(_fullBasePath, Engine::Resource::EAssetType::Mesh);
 			_mesh->Save(basePath, _fileName);
 
 		}
@@ -67,7 +67,7 @@ namespace Engine::Resource
 
 			// 保存
 			auto _fullBasePath = basePath + "/" + _fileName;
-			m_AssetData.animationGUIDs[_i] = _assetDB.AddMetaData(_fullBasePath, "Animation");
+			m_AssetData.animationGUIDs[_i] = _assetDB.AddMetaData(_fullBasePath, Engine::Resource::EAssetType::Animation);
 			_anim->Save(basePath, _fileName);
 		}
 

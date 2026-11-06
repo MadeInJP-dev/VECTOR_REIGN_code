@@ -425,7 +425,7 @@ namespace App::Object
 				}
 				Engine::EditorField::HelpText("押すと確認ボックスが出る");
 
-				Engine::EditorField::AssetField(*a_context.pServices, "Scene", "Scene", _mission.sceneGUID);
+				Engine::EditorField::AssetField(*a_context.pServices, "Scene", Engine::Resource::EAssetType::Scene, _mission.sceneGUID);
 				Engine::EditorField::Tooltip("Yes で飛ぶ先");
 
 				Engine::EditorField::HelpText("カーソルが乗っている間だけ出すUI(画像・説明文)");

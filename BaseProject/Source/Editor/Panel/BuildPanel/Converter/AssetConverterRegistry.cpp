@@ -44,9 +44,9 @@ namespace Editor::Build
 		class NoConvertConverter final : public IAssetConverter
 		{
 		public:
-			explicit NoConvertConverter(const char* a_type) : m_type(a_type) {}
+			explicit NoConvertConverter(Engine::Resource::EAssetType a_type) : m_type(a_type) {}
 
-			const char* GetType() const override { return m_type; }
+			Engine::Resource::EAssetType GetType() const override { return m_type; }
 			std::string GetOutputExtension() const override { return ""; }
 			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override
 			{
@@ -56,11 +56,11 @@ namespace Editor::Build
 			}
 
 		private:
-			const char* m_type;
+			Engine::Resource::EAssetType m_type;
 		};
 	}
 
-	std::unique_ptr<IAssetConverter> CreateNoConvertConverter(const char* a_type)
+	std::unique_ptr<IAssetConverter> CreateNoConvertConverter(Engine::Resource::EAssetType a_type)
 	{
 		return std::make_unique<NoConvertConverter>(a_type);
 	}
@@ -91,10 +91,10 @@ namespace Editor::Build
 				_vec.push_back(CreateSceneConverter());
 
 				// そのまま読むもの
-				_vec.push_back(CreateNoConvertConverter("Sound"));
-				_vec.push_back(CreateNoConvertConverter("Font"));
-				_vec.push_back(CreateNoConvertConverter("ObjectPrefab"));
-				_vec.push_back(CreateNoConvertConverter("RenderingPipelineAsset"));	// JSON 固定で読む
+				_vec.push_back(CreateNoConvertConverter(Engine::Resource::EAssetType::Sound));
+				_vec.push_back(CreateNoConvertConverter(Engine::Resource::EAssetType::Font));
+				_vec.push_back(CreateNoConvertConverter(Engine::Resource::EAssetType::ObjectPrefab));
+				_vec.push_back(CreateNoConvertConverter(Engine::Resource::EAssetType::RenderingPipelineAsset));	// JSON 固定で読む
 
 				return _vec;
 			}();
@@ -102,7 +102,7 @@ namespace Editor::Build
 		return s_converterVec;
 	}
 
-	const IAssetConverter* AssetConverterRegistry::Find(const std::string& a_type)
+	const IAssetConverter* AssetConverterRegistry::Find(Engine::Resource::EAssetType a_type)
 	{
 		for (const auto& _upConverter : GetAll())
 		{

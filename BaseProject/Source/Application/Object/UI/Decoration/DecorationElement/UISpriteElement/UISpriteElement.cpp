@@ -74,7 +74,7 @@ namespace App::Object::Decoration
 
 			{
 				Engine::EditorField::DisabledScope _disabled(a_isLockContent);
-				if (Engine::EditorField::AssetField(a_services, "Texture", "Texture", _image.texGUID))
+				if (Engine::EditorField::AssetField(a_services, "Texture", Engine::Resource::EAssetType::Texture, _image.texGUID))
 				{
 					if (a_services.pResourceManager)
 					{

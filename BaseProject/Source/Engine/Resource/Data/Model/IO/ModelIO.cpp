@@ -304,7 +304,7 @@ namespace Engine::Resource
 		{
 			ResourceRef<Model> _lodModel = {};
 
-			const bool _isModel = _level.modelGUID.IsValid() && _assetDB.GetTypeFromGUID(_level.modelGUID) == "Model";
+			const bool _isModel = _level.modelGUID.IsValid() && _assetDB.GetTypeFromGUID(_level.modelGUID) == EAssetType::Model;
 			if (_isModel && !(_level.modelGUID == _selfGUID))
 			{
 				_lodModel = _resourceManager.LoadImmediate<Model>(_level.modelGUID, &a_ctx);

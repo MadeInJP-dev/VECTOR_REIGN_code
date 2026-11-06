@@ -37,7 +37,7 @@ namespace Editor::Inspector
 			if (!ImGui::IsItemHovered()) return;
 
 			ImGui::BeginTooltip();
-			Engine::EditorField::Value("Type", "%s", a_prop.type.c_str());
+			Engine::EditorField::Value("Type", "%s", Engine::Resource::GetAssetTypeName(a_prop.type));
 			Engine::EditorField::Value("Path", "%s", a_prop.filePath.c_str());
 			ImGui::TextDisabled("%s", a_prop.guid.String().c_str());
 

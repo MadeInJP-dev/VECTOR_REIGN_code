@@ -102,7 +102,7 @@ namespace Editor
 	//======================================================================================
 	void SceneFileMenu::DrawOpenSceneContent()
 	{
-		const auto _sceneSpan = m_pServices->pAssetDatabase->GetTypeMetaVec("Scene");
+		const auto _sceneSpan = m_pServices->pAssetDatabase->GetTypeMetaVec(Engine::Resource::EAssetType::Scene);
 
 		if (const auto* _pSceneProp = EditorHelper::DrawAssetSelectList(_sceneSpan, m_currentSceneGUID, "##OpenSceneSearch"))
 		{
@@ -128,7 +128,7 @@ namespace Editor
 
 		std::filesystem::create_directories(_dirPath);
 
-		const Core::GUID _guid = m_pServices->pAssetDatabase->AddMetaData(_filePath, "Scene");
+		const Core::GUID _guid = m_pServices->pAssetDatabase->AddMetaData(_filePath, Engine::Resource::EAssetType::Scene);
 		m_currentSceneGUID = _guid;
 		m_canOverwrite = true;
 

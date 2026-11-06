@@ -806,7 +806,7 @@ namespace Editor
 					const auto* _pProp = _assetDatabase.GetAssetProperty(m_reportAssetVec[static_cast<size_t>(_i)]);
 					if (!_pProp) continue;
 
-					ImGui::Text("[%s] %s", _pProp->type.c_str(),
+					ImGui::Text("[%s] %s", Engine::Resource::GetAssetTypeName(_pProp->type),
 						Core::File::ToUTF8(std::filesystem::path(_pProp->filePath)).c_str());
 				}
 			}

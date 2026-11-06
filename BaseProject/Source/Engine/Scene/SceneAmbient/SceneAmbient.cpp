@@ -354,7 +354,7 @@ namespace Engine::Scene
 		Engine::EditorField::Field("DustStepSize", m_groundDust.stepSize, 0.01f, 0.01f);
 		Engine::EditorField::Tooltip("チリの層の中をレイマーチする1歩の長さ(m)。層の中が長いと歩数の上限で伸びる");
 
-		if (Engine::EditorField::AssetField(a_services, "NoiseTexture", "Texture", m_fogNoiseTexGUID))
+		if (Engine::EditorField::AssetField(a_services, "NoiseTexture", Engine::Resource::EAssetType::Texture, m_fogNoiseTexGUID))
 		{
 			if (a_services.pResourceManager)
 			{
@@ -376,7 +376,7 @@ namespace Engine::Scene
 
 		// 正距円筒(横:縦 = 2:1)のテクスチャを想定している。
 		// 選ぶだけで空になるので、スカイドームのモデルは置かなくてよい
-		if (Engine::EditorField::AssetField(a_services, "Sky Texture", "Texture", m_skyTexGUID))
+		if (Engine::EditorField::AssetField(a_services, "Sky Texture", Engine::Resource::EAssetType::Texture, m_skyTexGUID))
 		{
 			if (a_services.pResourceManager)
 			{

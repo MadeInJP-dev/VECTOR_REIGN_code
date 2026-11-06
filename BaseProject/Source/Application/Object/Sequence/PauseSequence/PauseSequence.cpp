@@ -266,7 +266,7 @@ namespace App::Object
 
 		Engine::EditorField::Header("Option Scene");
 
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "OptionScene", m_optionSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "OptionScene", Engine::Resource::EAssetType::Scene, m_optionSceneGUID);
 		Engine::EditorField::Tooltip("Option を押したときに重ねる設定画面のシーン");
 		if (!m_optionSceneGUID.IsValid())
 		{
@@ -275,7 +275,7 @@ namespace App::Object
 
 		Engine::EditorField::Header("Exit Scene");
 
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "Scene", m_exitSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "Scene", Engine::Resource::EAssetType::Scene, m_exitSceneGUID);
 		Engine::EditorField::Tooltip("やめたときの行き先(ホームなど)");
 		if (!m_exitSceneGUID.IsValid())
 		{

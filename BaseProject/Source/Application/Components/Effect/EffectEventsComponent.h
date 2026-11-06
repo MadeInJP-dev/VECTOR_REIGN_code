@@ -119,7 +119,6 @@ struct Engine::ECS::ComponentTraits<App::Component::EffectEventsComponent>
 			Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
 				*a_context.pWorld->RefEngineServices(),
 				"Effect",
-				"EffectAsset",
 				_entry.effectGUID,
 				_entry.effectHandle);
 

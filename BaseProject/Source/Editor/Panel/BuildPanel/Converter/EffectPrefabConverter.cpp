@@ -11,7 +11,7 @@ namespace Editor::Build
 		class EffectPrefabAssetConverter final : public IAssetConverter
 		{
 		public:
-			const char* GetType() const override { return "EffectPrefab"; }
+			Engine::Resource::EAssetType GetType() const override { return Engine::Resource::EAssetType::EffectPrefab; }
 			std::string GetOutputExtension() const override { return ".obefprfb"; }
 
 			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override

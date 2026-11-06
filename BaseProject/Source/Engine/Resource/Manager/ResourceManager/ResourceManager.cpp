@@ -5,42 +5,19 @@ namespace Engine::Resource
 {
 	void ResourceManager::Release()
 	{
-
 		SweepUnusedAll();
 
-		// 全プール解放。
+		//----------------------------------------------------------------------------------
+		// 全プール解放 : 型の一覧(ManagedResourceTypes)の順に、持ち主から先に捨てる。
 		// ここで解放し損ねたリソースは MainEngine が壊れるまで生き残ってしまい、
 		// それより先に解放される他マネージャー(AudioEngine など)を掴んだまま落ちる。
-		// リソース型を追加したらここにも必ず足すこと。
-		// フォント : アトラステクスチャを ResourceRef で握っているのでテクスチャより先に捨てる
-		ReleaseData<Font>();
-
-		// UIマテリアル : ノイズのテクスチャを ResourceRef で握っているのでテクスチャより先に捨てる
-		ReleaseData<UIMaterial>();
-
-		// UIプリセット : 何も握っていない(中身は文字列だけ)
-		ReleaseData<UIPreset>();
-
-		ReleaseData<Model>();
-		ReleaseData<Material>();
-		ReleaseData<Mesh>();
-		ReleaseData<AnimationData>();
-		ReleaseData<Texture>();
-		ReleaseData<Shader>();
-		ReleaseData<AnimatorAsset>();
-		ReleaseData<ParticlesAsset>();
-		ReleaseData<Prefab>();
-		ReleaseData<EffectPrefab>();
-
-		// サウンド : DirectX::SoundEffect は AudioEngine を参照しているため、
-		// AudioEngine が生きているこのタイミングで必ず解放しきる
-		ReleaseData<Sound>();
-
-		// エフェクト : 参照しているパーティクル/モデルより後に解放する
-		ReleaseData<EffectAsset>();
-
-		// レンダリングパイプライン : パスの型IDと設定だけで、他のリソースは握っていない
-		ReleaseData<Graphics::Pipeline::RenderingPipelineAsset>();
+		// 一覧から作るので、型を足してもここは直さなくてよい
+		//----------------------------------------------------------------------------------
+		ForEachResourceType([this](auto a_tag)
+			{
+				using T = typename decltype(a_tag)::type;
+				ReleaseData<T>();
+			});
 	}
 
 	//======================================================================================
@@ -67,38 +44,29 @@ namespace Engine::Resource
 	//======================================================================================
 	void ResourceManager::SweepUnusedAll()
 	{
-		// エフェクトが参照しているものより先にエフェクトを片付ける。
-		// 先に中身を消すと、参照が残っているのに実体が無い状態を挟んでしまう
-		SweepUnused<EffectAsset>();
-		SweepUnused<Prefab>();
-		SweepUnused<EffectPrefab>();
-		SweepUnused<ParticlesAsset>();
-		SweepUnused<AnimatorAsset>();
-
-		// フォントもアトラステクスチャを ResourceRef で握っているので、テクスチャより先に片付ける
-		SweepUnused<Font>();
-
-		// UIマテリアルもノイズのテクスチャを握っているので、テクスチャより先に片付ける
-		SweepUnused<UIMaterial>();
-		SweepUnused<UIPreset>();
-
-		// モデルは中身(メッシュ・マテリアル・アニメーション)を ResourceRef で握っているので、
-		// モデルが消えた後でないと下は 0 にならない
-		SweepUnused<Model>();
-		SweepUnused<Material>();
-		SweepUnused<Mesh>();
-		SweepUnused<AnimationData>();
-		SweepUnused<Texture>();
-
-		// シェーダーとシェーディングモデルテーブルは使い回すので片付けない
-		// (パスの構築時に引くだけで、持ち主が居ない時間帯がある)
+		//----------------------------------------------------------------------------------
+		// 型の一覧の順に、持ち主から先に片付ける。
+		// 先に中身を消すと、参照が残っているのに実体が無い状態を挟んでしまう。
+		// また持ち主が消えた後でないと、持たれている側の参照は 0 にならない。
+		//
+		// 片付けない種別は種別の表(isSweepable)で決まる。
+		// シェーダーは使い回すので片付けない(パスの構築時に引くだけで、持ち主が居ない時間帯がある)
+		//----------------------------------------------------------------------------------
+		ForEachResourceType([this](auto a_tag)
+			{
+				using T = typename decltype(a_tag)::type;
+				if constexpr (GetAssetTypeInfo(AssetTraits<T>::TYPE).isSweepable)
+				{
+					SweepUnused<T>();
+				}
+			});
 	}
 
 	//======================================================================================
-	// 種別の文字列から型を引く
+	// アセットの種別から型を引く
 	//--------------------------------------------------------------------------------------
-	// 種別の文字列は MainEngine がアセットデータベースへ登録しているもの。
-	// 種別を足したらここにも足すこと(足さないと先読み一覧に載っても読まれない)。
+	// 型の一覧(ManagedResourceTypes)を回し、AssetTraits<T>::TYPE が一致した型で呼ぶ。
+	// 一覧と AssetTraits から作るので、型を足してもここは直さなくてよい。
 	//
 	// a_func には std::type_identity<T> を渡すので、受け側は
 	//   using T = typename decltype(a_tag)::type;
@@ -108,34 +76,27 @@ namespace Engine::Resource
 	bool ResourceManager::VisitAssetType(const Core::GUID& a_guid, Func&& a_func)
 	{
 		// 種別は写しで受け取る(実体はデータベースの持ち物で、Update で書き換わりうる)
-		const std::string _type = m_upAssetDatabase->GetTypeFromGUID(a_guid);
-		if (_type.empty()) return false;
+		const EAssetType _type = m_upAssetDatabase->GetTypeFromGUID(a_guid);
+		if (_type == EAssetType::Unknown) return false;
 
-		if (_type == "Model")					{ a_func(std::type_identity<Model>{});					return true; }
-		if (_type == "Texture")					{ a_func(std::type_identity<Texture>{});				return true; }
-		if (_type == "EffectAsset")				{ a_func(std::type_identity<EffectAsset>{});			return true; }
-		if (_type == "Font")					{ a_func(std::type_identity<Font>{});					return true; }
-		if (_type == "UIMaterial")				{ a_func(std::type_identity<UIMaterial>{});				return true; }
-		if (_type == "UIPreset")				{ a_func(std::type_identity<UIPreset>{});				return true; }
-		if (_type == "Mesh")					{ a_func(std::type_identity<Mesh>{});					return true; }
-		if (_type == "Material")				{ a_func(std::type_identity<Material>{});				return true; }
-		if (_type == "Animation")				{ a_func(std::type_identity<AnimationData>{});			return true; }
-		if (_type == "AnimatorAsset")			{ a_func(std::type_identity<AnimatorAsset>{});			return true; }
-		if (_type == "ParticlesAsset")			{ a_func(std::type_identity<ParticlesAsset>{});			return true; }
-		if (_type == "Shader")					{ a_func(std::type_identity<Shader>{});					return true; }
-		if (_type == "Sound")					{ a_func(std::type_identity<Sound>{});					return true; }
-		if (_type == "RenderingPipelineAsset")	{ a_func(std::type_identity<Graphics::Pipeline::RenderingPipelineAsset>{}); return true; }
-		if (_type == "Prefab")					{ a_func(std::type_identity<Prefab>{});					return true; }
-		if (_type == "EffectPrefab")			{ a_func(std::type_identity<EffectPrefab>{});			return true; }
+		bool _isFound = false;
+		ForEachResourceType([&](auto a_tag)
+			{
+				using T = typename decltype(a_tag)::type;
+				if (_isFound || AssetTraits<T>::TYPE != _type) return;
 
-		// シーンなど、このマネージャーが持たない種別
-		return false;
+				_isFound = true;
+				a_func(a_tag);
+			});
+
+		// 見つからなければ、シーンなどこのマネージャーが持たない種別
+		return _isFound;
 	}
 
 	//======================================================================================
 	// 型を知らないままの読み込み要求
 	//--------------------------------------------------------------------------------------
-	// ジョブへ流すのは、ほかの場所でも非同期に読まれている種別だけにしてある。
+	// ジョブへ流すのは、ほかの場所でも非同期に読まれている種別だけにしてある(種別の表の isAsyncLoad)。
 	// それ以外は今まで呼び出しスレッドでしか読まれてこなかったので、
 	// ワーカーから読んで大丈夫かを確かめていない。
 	// プレハブはワールドを引きながら読むので、必ず呼び出し元のシーンのワールドを掴ませる
@@ -146,9 +107,8 @@ namespace Engine::Resource
 			{
 				using T = typename decltype(a_tag)::type;
 
-				constexpr bool IS_ASYNC =
-					std::is_same_v<T, Model> || std::is_same_v<T, Texture> ||
-					std::is_same_v<T, EffectAsset> || std::is_same_v<T, Font>;
+				// ジョブへ流してよい種別は種別の表(isAsyncLoad)で決まる
+				constexpr bool IS_ASYNC = GetAssetTypeInfo(AssetTraits<T>::TYPE).isAsyncLoad;
 
 				if constexpr (IS_ASYNC)
 				{

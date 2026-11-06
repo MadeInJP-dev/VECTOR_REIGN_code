@@ -181,7 +181,7 @@ namespace App::Object
 		Engine::EditorField::Header("BGM");
 
 		// 曲を差し替えたら、借りている分を返して鳴らし直させる
-		if (Engine::EditorField::AssetField(*a_context.pServices, "Bgm", "Sound", m_guid))
+		if (Engine::EditorField::AssetField(*a_context.pServices, "Bgm", Engine::Resource::EAssetType::Sound, m_guid))
 		{
 			Release(a_context);
 		}

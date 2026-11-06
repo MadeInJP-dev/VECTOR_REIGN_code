@@ -16,7 +16,7 @@ void App::Game::CursorConfig::DrawEdit(const Engine::ECS::EngineServices& a_serv
 
 	Engine::EditorField::Header("Texture");
 
-	Engine::EditorField::AssetField(a_services, "Cursor", "Texture", textureGUID);
+	Engine::EditorField::AssetField(a_services, "Cursor", Engine::Resource::EAssetType::Texture, textureGUID);
 	if (!textureGUID.IsValid())
 	{
 		Engine::EditorField::HelpText("(未設定 : OSのカーソルを消さずにそのまま出す)");

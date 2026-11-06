@@ -42,7 +42,7 @@ namespace Editor::Inspector
 			// ノイズ : 消え方の模様
 			//--------------------------------------------------------------
 			Engine::EditorField::Header("Noise");
-			if (Engine::EditorField::AssetField(_services, "NoiseTexture", "Texture", a_pMaterial->noiseTexGUID))
+			if (Engine::EditorField::AssetField(_services, "NoiseTexture", Engine::Resource::EAssetType::Texture, a_pMaterial->noiseTexGUID))
 			{
 				a_pMaterial->ResolveReferences(*_services.pResourceManager);
 			}

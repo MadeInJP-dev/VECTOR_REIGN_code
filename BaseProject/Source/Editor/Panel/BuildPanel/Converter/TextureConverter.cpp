@@ -12,7 +12,7 @@ namespace Editor::Build
 		class TextureConverter final : public ResourceSaveConverter<Engine::Resource::Texture>
 		{
 		public:
-			TextureConverter() : ResourceSaveConverter("Texture", ".dds") {}
+			TextureConverter() : ResourceSaveConverter(".dds") {}
 
 		protected:
 			bool Save(Engine::Resource::Texture& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

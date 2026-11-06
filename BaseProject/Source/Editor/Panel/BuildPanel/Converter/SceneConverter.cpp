@@ -9,7 +9,7 @@ namespace Editor::Build
 		class SceneAssetConverter final : public IAssetConverter
 		{
 		public:
-			const char* GetType() const override { return "Scene"; }
+			Engine::Resource::EAssetType GetType() const override { return Engine::Resource::EAssetType::Scene; }
 			std::string GetOutputExtension() const override { return ".obscene"; }
 
 			// シーンの設定(先読み一覧・フェード・後ろのぼかし)は別のファイル

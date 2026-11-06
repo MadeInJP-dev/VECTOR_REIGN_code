@@ -10,7 +10,7 @@ namespace Editor::Build
 		class ParticlesConverter final : public ResourceSaveConverter<Engine::Resource::ParticlesAsset>
 		{
 		public:
-			ParticlesConverter() : ResourceSaveConverter("ParticlesAsset", ".obptic") {}
+			ParticlesConverter() : ResourceSaveConverter(".obptic") {}
 
 		protected:
 			bool Save(Engine::Resource::ParticlesAsset& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

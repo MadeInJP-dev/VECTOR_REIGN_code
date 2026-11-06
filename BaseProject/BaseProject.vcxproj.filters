@@ -4649,6 +4649,9 @@
     <ClInclude Include="Source\Engine\Resource\Common\Common.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Common\AssetType.h">
+      <Filter>Source\Engine\Resource\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
@@ -4797,6 +4800,9 @@
       <Filter>Source\Engine\Resource\Manager\AssetDatabase</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h">
+      <Filter>Source\Engine\Resource\Manager\ResourceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h">
       <Filter>Source\Engine\Resource\Manager\ResourceManager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\StateGraph\StateGraph.h">

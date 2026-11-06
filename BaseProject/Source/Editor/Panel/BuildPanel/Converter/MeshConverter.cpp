@@ -10,7 +10,7 @@ namespace Editor::Build
 		class MeshConverter final : public ResourceSaveConverter<Engine::Resource::Mesh>
 		{
 		public:
-			MeshConverter() : ResourceSaveConverter("Mesh", ".obmesh") {}
+			MeshConverter() : ResourceSaveConverter(".obmesh") {}
 
 		protected:
 			bool Save(Engine::Resource::Mesh& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

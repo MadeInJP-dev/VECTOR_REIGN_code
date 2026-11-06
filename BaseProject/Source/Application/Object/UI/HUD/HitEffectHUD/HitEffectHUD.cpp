@@ -190,7 +190,7 @@ namespace App::Object
 		if (Engine::EditorField::AssetField(
 			*a_context.pServices,
 			"Hit Sound",
-			"Sound",
+			Engine::Resource::EAssetType::Sound,
 			m_soundGUID))
 		{
 			CreateSound(a_context);

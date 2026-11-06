@@ -17,13 +17,13 @@ namespace Engine::EditorField
 	bool AssetField(
 		const ECS::EngineServices& a_services,
 		const char* a_label,
-		const char* a_assetTypeName,
 		Core::GUID& a_inoutGUID,
 		THandle& a_inoutHandle
 	)
 	{
 		GUID _selectedGUID = {};
-		if (!AssetPicker(a_services, a_label, a_assetTypeName, a_inoutGUID, _selectedGUID))
+		// 種別は型から引く : 型と違う種別の一覧を出すことが無い
+		if (!AssetPicker(a_services, a_label, Resource::AssetTraits<TResource>::TYPE, a_inoutGUID, _selectedGUID))
 		{
 			return false;
 		}

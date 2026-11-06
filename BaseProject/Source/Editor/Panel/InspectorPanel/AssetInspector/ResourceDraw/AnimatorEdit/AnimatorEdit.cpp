@@ -190,7 +190,6 @@ namespace Editor::Inspector
 		Engine::EditorField::AssetField<Resource::Model>(
 			_services,
 			"Model",
-			"Model",
 			a_pAnimator->RefModelGUID(),
 			a_pAnimator->RefModelHandle()
 		);

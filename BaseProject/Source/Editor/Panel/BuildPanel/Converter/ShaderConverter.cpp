@@ -10,7 +10,7 @@ namespace Editor::Build
 		class ShaderConverter final : public ResourceSaveConverter<Engine::Resource::Shader>
 		{
 		public:
-			ShaderConverter() : ResourceSaveConverter("Shader", ".cso") {}
+			ShaderConverter() : ResourceSaveConverter(".cso") {}
 
 		protected:
 			bool Save(Engine::Resource::Shader& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

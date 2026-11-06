@@ -181,7 +181,7 @@ namespace App::Object::Decoration
 		Engine::EditorField::Header("Preset");
 
 		const bool _wasLinked = _link.IsLinked();
-		if (Engine::EditorField::AssetField(a_services, "Preset", "UIPreset", _link.presetGUID))
+		if (Engine::EditorField::AssetField(a_services, "Preset", Engine::Resource::EAssetType::UIPreset, _link.presetGUID))
 		{
 			if (!_wasLinked) _link.follow = DEFAULT_PRESET_FOLLOW;
 			RequestPreset(a_decoration, a_services.pResourceManager);

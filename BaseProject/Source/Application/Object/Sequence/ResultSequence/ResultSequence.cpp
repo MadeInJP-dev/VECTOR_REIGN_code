@@ -233,7 +233,7 @@ namespace App::Object
 
 		Engine::EditorField::Header("Title Scene");
 
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "Scene", m_titleSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "Scene", Engine::Resource::EAssetType::Scene, m_titleSceneGUID);
 
 		m_bgm.DrawInspector(a_context);
 

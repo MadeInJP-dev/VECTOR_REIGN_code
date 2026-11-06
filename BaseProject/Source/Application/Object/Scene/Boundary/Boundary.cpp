@@ -395,7 +395,7 @@ namespace App::Object
 		Engine::EditorField::Header("Look");
 
 		if (a_context.pServices &&
-			Engine::EditorField::AssetField(*a_context.pServices, "Texture", "Texture", m_look.texGUID))
+			Engine::EditorField::AssetField(*a_context.pServices, "Texture", Engine::Resource::EAssetType::Texture, m_look.texGUID))
 		{
 			RequestTexture(a_context);
 		}

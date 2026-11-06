@@ -184,13 +184,13 @@ struct Engine::ECS::ComponentTraits<App::Component::HPScaleEffectComponent>
 
 		Engine::EditorField::Header("Effect");
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-			_services, "Spark", "EffectAsset", _comp.sparkGUID, _comp.sparkHandle);
+			_services, "Spark", _comp.sparkGUID, _comp.sparkHandle);
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-			_services, "Electricity", "EffectAsset", _comp.electricityGUID, _comp.electricityHandle);
+			_services, "Electricity", _comp.electricityGUID, _comp.electricityHandle);
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-			_services, "Smoke", "EffectAsset", _comp.smokeGUID, _comp.smokeHandle);
+			_services, "Smoke", _comp.smokeGUID, _comp.smokeHandle);
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-			_services, "SmokeTrail", "EffectAsset", _comp.smokeTrailGUID, _comp.smokeTrailHandle);
+			_services, "SmokeTrail", _comp.smokeTrailGUID, _comp.smokeTrailHandle);
 		Engine::EditorField::Tooltip("(動いている間だけ線で残る黒煙。EmitPerMeter で出すエフェクト)");
 
 		EditLevelParam("Damaged (75%)", _comp.damagedParam);

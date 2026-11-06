@@ -146,7 +146,7 @@ namespace App::Object::Decoration
 
 			{
 				Engine::EditorField::DisabledScope _disabled(a_decoration.preset.IsLocked(EPresetPart::CONTENT));
-				if (Engine::EditorField::AssetField(a_services, "Texture", "Texture", a_image.texGUID))
+				if (Engine::EditorField::AssetField(a_services, "Texture", Engine::Resource::EAssetType::Texture, a_image.texGUID))
 				{
 					RequestResources(a_decoration, a_services.pResourceManager);
 					_isChanged = true;
@@ -175,7 +175,7 @@ namespace App::Object::Decoration
 
 			Engine::EditorField::DisabledScope _disabled(a_decoration.preset.IsLocked(EPresetPart::LOOK));
 
-			if (Engine::EditorField::AssetField(a_services, "Font", "Font", a_text.fontGUID))
+			if (Engine::EditorField::AssetField(a_services, "Font", Engine::Resource::EAssetType::Font, a_text.fontGUID))
 			{
 				RequestResources(a_decoration, a_services.pResourceManager);
 				_isChanged = true;

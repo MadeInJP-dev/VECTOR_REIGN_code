@@ -110,7 +110,7 @@ struct Engine::ECS::ComponentTraits<App::Component::ModelComponent>
 		if (Engine::EditorField::AssetField(
 			*a_context.pWorld->RefEngineServices(),
 			"Model",
-			"Model",
+			Engine::Resource::EAssetType::Model,
 			_comp.modelGUID))
 		{
 			// 実体を持つエンティティのときだけリフレッシュ経路に乗せる。

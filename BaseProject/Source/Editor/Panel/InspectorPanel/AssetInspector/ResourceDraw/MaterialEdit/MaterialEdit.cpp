@@ -36,7 +36,6 @@ namespace Editor::Inspector
 			EditorField::AssetField<Resource::Texture>(
 				*a_editContext.pServices,
 				"AlbedTex",
-				"Texture",
 				a_pMaterial->baseColorTexGUID,
 				a_pMaterial->baseColorTex
 			);
@@ -49,7 +48,6 @@ namespace Editor::Inspector
 			EditorField::AssetField<Resource::Texture>(
 				*a_editContext.pServices,
 				"MetaricRoughnessTex",
-				"Texture",
 				a_pMaterial->metaRoughTexGUID,
 				a_pMaterial->metaRoughTex
 			);
@@ -63,7 +61,6 @@ namespace Editor::Inspector
 			EditorField::AssetField<Resource::Texture>(
 				*a_editContext.pServices,
 				"EmissiveTex",
-				"Texture",
 				a_pMaterial->emissiveTexGUID,
 				a_pMaterial->emissiveTex
 			);
@@ -76,7 +73,6 @@ namespace Editor::Inspector
 			EditorField::AssetField<Resource::Texture>(
 				*a_editContext.pServices,
 				"NormalTex",
-				"Texture",
 				a_pMaterial->normalTexGUID,
 				a_pMaterial->normalTex
 			);

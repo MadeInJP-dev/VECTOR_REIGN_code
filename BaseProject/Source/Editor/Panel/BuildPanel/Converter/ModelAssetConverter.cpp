@@ -12,7 +12,7 @@ namespace Editor::Build
 		class ModelAssetConverter final : public IAssetConverter
 		{
 		public:
-			const char* GetType() const override { return "Model"; }
+			Engine::Resource::EAssetType GetType() const override { return Engine::Resource::EAssetType::Model; }
 			std::string GetOutputExtension() const override { return ".obmdl"; }
 
 			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override

@@ -104,7 +104,6 @@ struct Engine::ECS::ComponentTraits<App::Component::MuzzleComponent>
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
 			*a_context.pWorld->RefEngineServices(),
 			"Muzzle Effect",
-			"EffectAsset",
 			_comp.muzzleEffect.guid,
 			_comp.muzzleEffect.handle);
 		Engine::EditorField::Field("Muzzle Effect Scale", _comp.muzzleEffect.scale, 0.01f, 0.0f);

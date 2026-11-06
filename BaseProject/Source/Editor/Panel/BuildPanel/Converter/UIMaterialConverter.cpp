@@ -10,7 +10,7 @@ namespace Editor::Build
 		class UIMaterialConverter final : public ResourceSaveConverter<Engine::Resource::UIMaterial>
 		{
 		public:
-			UIMaterialConverter() : ResourceSaveConverter("UIMaterial", ".obuimat") {}
+			UIMaterialConverter() : ResourceSaveConverter(".obuimat") {}
 
 		protected:
 			bool Save(Engine::Resource::UIMaterial& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

@@ -65,7 +65,7 @@ struct Engine::ECS::ComponentTraits<App::Component::EffectAssetComponent>
 		if (Engine::EditorField::AssetField(
 			*a_context.pWorld->RefEngineServices(),
 			"Effect",
-			"EffectAsset",
+			Engine::Resource::EAssetType::EffectAsset,
 			_comp.effectGUID))
 		{
 			// 実体を持つエンティティのときだけリフレッシュ経路に乗せる。

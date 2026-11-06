@@ -55,7 +55,7 @@ namespace Editor::Inspector
 	{
 		// 今の選択から、エディターを持つべきアセットのGUIDを決める
 		Core::GUID _targetGUID = {};
-		if (a_editContext.pAssetProp && a_editContext.pAssetProp->type == "RenderingPipelineAsset")
+		if (a_editContext.pAssetProp && a_editContext.pAssetProp->type == Engine::Resource::EAssetType::RenderingPipelineAsset)
 		{
 			_targetGUID = a_editContext.pAssetProp->guid;
 		}
@@ -79,67 +79,33 @@ namespace Editor::Inspector
 	//======================================================================================
 	void AssetInspector::DrawByType(EditorContext& a_editContext)
 	{
-		const auto& _type = a_editContext.pAssetProp->type;
+		using Engine::Resource::EAssetType;
 
-		// ---- 実体を持つもの ----
-		if (_type == "RenderingPipelineAsset")
+		switch (a_editContext.pAssetProp->type)
 		{
+		// ---- 実体を持つもの ----
+		case EAssetType::RenderingPipelineAsset:
 			if (m_upNodeEditor) m_upNodeEditor->Draw(a_editContext);
-			return;
-		}
+			break;
 
 		// ---- 状態を持たないもの ----
-		if (_type == "Model")
-		{
-			ModelDraw(a_editContext);
-		}
-		else if (_type == "Mesh")
-		{
-			MeshDraw(a_editContext);
-		}
-		else if (_type == "Material")
-		{
-			MaterialDraw(a_editContext);
-		}
-		else if (_type == "Animation")
-		{
-			AnimationDraw(a_editContext);
-		}
-		else if (_type == "AnimatorAsset")
-		{
-			AnimatorDraw(a_editContext);
-		}
-		else if (_type == "Texture")
-		{
-			TextureDraw(a_editContext);
-		}
-		else if (_type == "Shader")
-		{
-			ShaderDraw(a_editContext);
-		}
-		else if (_type == "ParticlesAsset")
-		{
-			ParticleDraw(a_editContext);
-		}
-		else if (_type == "Prefab")
-		{
-			PrefabDraw(a_editContext);
-		}
-		else if (_type == "EffectAsset")
-		{
-			EffectAssetDraw(a_editContext);
-		}
-		else if (_type == "EffectPrefab")
-		{
-			EffectPrefabDraw(a_editContext);
-		}
-		else if (_type == "UIMaterial")
-		{
-			UIMaterialDraw(a_editContext);
-		}
-		else if (_type == "UIPreset")
-		{
-			UIPresetDraw(a_editContext);
+		case EAssetType::Model:				ModelDraw(a_editContext);			break;
+		case EAssetType::Mesh:				MeshDraw(a_editContext);			break;
+		case EAssetType::Material:			MaterialDraw(a_editContext);		break;
+		case EAssetType::Animation:			AnimationDraw(a_editContext);		break;
+		case EAssetType::AnimatorAsset:		AnimatorDraw(a_editContext);		break;
+		case EAssetType::Texture:			TextureDraw(a_editContext);			break;
+		case EAssetType::Shader:			ShaderDraw(a_editContext);			break;
+		case EAssetType::ParticlesAsset:	ParticleDraw(a_editContext);		break;
+		case EAssetType::Prefab:			PrefabDraw(a_editContext);			break;
+		case EAssetType::EffectAsset:		EffectAssetDraw(a_editContext);		break;
+		case EAssetType::EffectPrefab:		EffectPrefabDraw(a_editContext);	break;
+		case EAssetType::UIMaterial:		UIMaterialDraw(a_editContext);		break;
+		case EAssetType::UIPreset:			UIPresetDraw(a_editContext);		break;
+
+		// 中身を出す画面の無いもの(シーン・サウンド・フォントなど)
+		default:
+			break;
 		}
 	}
 }

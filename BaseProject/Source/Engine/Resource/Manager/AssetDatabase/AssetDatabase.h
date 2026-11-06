@@ -9,7 +9,7 @@ namespace Engine::Resource
 	// 初回にできたものを基準として集める
 	struct AssetGroup
 	{
-		std::string					type = "";			// タイプ : 初回のものを入れる
+		EAssetType					type = EAssetType::Unknown;	// タイプ : 初回のものを入れる
 		std::string					basePath = "";		// 拡張子なしのベースパス(実際の綴り)
 		std::string					fileName = "";		// ファイル名
 		std::vector<std::string>	extensions = {};	// そのベースパスに付いている拡張子
@@ -67,12 +67,6 @@ namespace Engine::Resource
 		void Release();
 
 		/// <summary>
-		/// 読み込みたい種別と拡張子を登録する
-		/// </summary>
-		/// <param name="a_data">種別と拡張子</param>
-		void AddSupporedExtensions(const TypeExtension& a_data);
-
-		/// <summary>
 		/// アセットフォルダ以下を検索して、すべてのアセットにメタファイルを作る
 		/// </summary>
 		void CreateMetaFileForAllAssets();
@@ -109,7 +103,7 @@ namespace Engine::Resource
 		/// <param name="a_newFilePath">拡張子なしのベースパス</param>
 		/// <param name="a_type">アセットの種別</param>
 		/// <returns>発行した(またはすでにあった)GUID</returns>
-		Core::GUID AddMetaData(const std::string& a_newFilePath,const std::string& a_type);
+		Core::GUID AddMetaData(const std::string& a_newFilePath, EAssetType a_type);
 
 		/// <summary>
 		/// データベース内に GUID が存在するか
@@ -123,7 +117,7 @@ namespace Engine::Resource
 		std::string GetFilePathFromGUID(const Core::GUID& a_guid) const;		// GUIDから現在のファイルパスを取得
 		std::string GetBaseFilePathFromGUID(const Core::GUID& a_guid) const;	// ベースファイルパスの取得
 		std::string GetFileNameFromGUID(const Core::GUID& a_guid) const;		// ファイルネームの取得
-		std::string GetTypeFromGUID(const Core::GUID& a_guid) const;			// 種別の取得(見つからなければ空)
+		EAssetType GetTypeFromGUID(const Core::GUID& a_guid) const;			// 種別の取得(見つからなければ Unknown)
 		Core::GUID GetGUIDFromFilePath(const std::string& a_path) const;		// ファイルパスからGUIDを取得
 
 		/// <summary>
@@ -140,12 +134,9 @@ namespace Engine::Resource
 		/// <returns>見つからなければ空</returns>
 		std::optional<AssetProperty> GetAssetPropertyCopy(const std::string& a_filePath) const;
 
-		// 初期化のときに登録したきり変わらないので、ロックは要らない
-		const std::unordered_map<std::string, TypeExtension>& GetAssetTypeExtensionsMap() const;
-
 		// ---- ポインタ・参照で返すアクセサ : メインスレッド専用 ----
 		const AssetNode& GetAssetRootNode() const { return m_assetRootNode; }		// アセット構造取得
-		std::span<const AssetProperty> GetTypeMetaVec(const std::string& a_type) const;		// 指定したタイプのメタ配列取得
+		std::span<const AssetProperty> GetTypeMetaVec(EAssetType a_type) const;		// 指定したタイプのメタ配列取得
 
 		const AssetProperty* GetAssetProperty(const Core::GUID& a_guid) const;
 		const AssetProperty* GetAssetProperty(const std::string& a_filePath) const;
@@ -202,7 +193,7 @@ namespace Engine::Resource
 		void FileWatch();
 
 		// 管理対象拡張子かどうか調べる
-		bool IsSupported(const std::filesystem::path& a_filepath) const;
+		static bool IsSupported(const std::filesystem::path& a_filepath);
 
 		// アセットツリーの更新
 		void RefreshAssetTree();
@@ -224,8 +215,8 @@ namespace Engine::Resource
 		// フォルダごとの変更・通知のあふれなど、個別に追えないときは全体を読み直す
 		void RequestRescan(const char* a_reason);
 
-		// ファイルパスの拡張子からアセットのタイプを検出
-		std::string GetAssetType(const std::filesystem::path& a_filePath) const;
+		// ファイルパスの拡張子からアセットのタイプを検出(扱えなければ Unknown)
+		static EAssetType GetAssetType(const std::filesystem::path& a_filePath);
 
 	private:
 
@@ -242,10 +233,8 @@ namespace Engine::Resource
 		std::string m_assetsFilePath = {};		// アセットが入っているフォルダ
 		std::string m_metafileExtension = {};	// 作成するメタファイルの拡張子
 
-		// 管理しているタイプと拡張子
-		std::unordered_map<std::string, TypeExtension> m_assetTypeExtensionsMap;
-		// 対応しているファイル拡張子ごとのメタデータ
-		std::unordered_map<std::string, std::vector<AssetProperty>> m_typeMetaMap = {};
+		// 種別ごとのメタデータ(添え字は EAssetType)。扱う種別と拡張子は種別の表 ASSET_TYPE_INFOS が持つ
+		std::array<std::vector<AssetProperty>, static_cast<size_t>(EAssetType::Count)> m_typeMetaMap = {};
 		// 管理しているすべてのアセットメタデータ
 		std::unordered_map<Core::GUID, AssetProperty> m_assetMap;
 
@@ -265,7 +254,7 @@ namespace Engine::Resource
 		std::filesystem::path m_renameOldPath = {};											// 名前変更の前の名前(次の通知で対になる)
 
 		// 保留 : 監視スレッドが積み、Update が反映する(m_mutex で守る)
-		std::unordered_map<std::string, std::vector<AssetGroup>> m_typeAssetGroupTemp = {};	// 変更をためるバッファ
+		std::unordered_map<EAssetType, std::vector<AssetGroup>> m_typeAssetGroupTemp = {};	// 変更をためるバッファ
 		std::unordered_map<Core::GUID, AssetProperty> m_changedAssetPropMap = { };		// 既存に対しての変更点
 		std::vector<AssetMove> m_movedAssetVec = {};										// 名前を変えたアセット
 		bool m_isRescanRequested = false;													// 全体の読み直しが要るか

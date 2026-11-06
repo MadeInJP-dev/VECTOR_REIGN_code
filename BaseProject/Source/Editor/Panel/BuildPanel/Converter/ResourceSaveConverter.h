@@ -16,11 +16,12 @@ namespace Editor::Build
 	{
 	public:
 
-		ResourceSaveConverter(const char* a_type, const char* a_outputExtension)
-			: m_type(a_type), m_outputExtension(a_outputExtension)
+		// 受け持つ種別は T から引く(AssetTraits<T>::TYPE)
+		explicit ResourceSaveConverter(const char* a_outputExtension)
+			: m_outputExtension(a_outputExtension)
 		{}
 
-		const char* GetType() const override { return m_type; }
+		Engine::Resource::EAssetType GetType() const override { return Engine::Resource::AssetTraits<T>::TYPE; }
 		std::string GetOutputExtension() const override { return m_outputExtension; }
 
 		bool Convert(AssetConvertContext& a_context, std::string& a_outError) const final
@@ -43,7 +44,6 @@ namespace Editor::Build
 
 	private:
 
-		const char* m_type;
 		const char* m_outputExtension;
 	};
 }

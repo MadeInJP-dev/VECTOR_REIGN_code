@@ -444,7 +444,7 @@ namespace App::Object
 			ApplyVisible(_pObjectManager);
 		}
 		Engine::EditorField::Tooltip("ガレージのシーンが未設定なら、立っていても押せない");
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "GarageScene", m_garageSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "GarageScene", Engine::Resource::EAssetType::Scene, m_garageSceneGUID);
 		Engine::EditorField::Tooltip("GARAGE を押したときに切り替えるシーン");
 
 		//----------------------------------------------------------------------
@@ -457,9 +457,9 @@ namespace App::Object
 		if (Picker::DrawCombo<UIButton>("Quit", _pObjectManager, m_quitButtonGUID))     m_isBound = false;
 		Engine::EditorField::Tooltip("起動モードによらず、アプリを閉じる");
 
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "OptionScene", m_optionSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "OptionScene", Engine::Resource::EAssetType::Scene, m_optionSceneGUID);
 		Engine::EditorField::Tooltip("Option を押したときに重ねる設定画面のシーン");
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "TitleScene", m_titleSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "TitleScene", Engine::Resource::EAssetType::Scene, m_titleSceneGUID);
 		Engine::EditorField::Tooltip("Title を押したときに切り替えるタイトルのシーン");
 
 		//----------------------------------------------------------------------

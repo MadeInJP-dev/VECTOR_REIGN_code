@@ -2753,6 +2753,7 @@
     <ClInclude Include="Source\Engine\Graphics\Raytracing\RayWorld\RayInstance.h" />
     <ClInclude Include="Source\Engine\Graphics\Raytracing\DynamicRaytracingData.h" />
     <ClInclude Include="Source\Engine\Resource\Common\Common.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\AssetType.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ResourceRef.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h" />
@@ -2824,6 +2825,7 @@
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetTypes.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h" />
     <ClInclude Include="Source\Engine\Scene\BaseScene\BaseScene.h" />
     <ClInclude Include="Source\Engine\Scene\SceneAmbient\SceneAmbient.h" />
     <ClInclude Include="Source\Engine\Scene\SceneAmbient\SceneAmbientMood.h" />

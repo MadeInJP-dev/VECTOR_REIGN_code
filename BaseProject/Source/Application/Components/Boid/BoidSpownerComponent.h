@@ -48,7 +48,7 @@ struct Engine::ECS::ComponentTraits<App::Component::BoidSpownerComponent>
 		App::Component::BoidSpownerComponent& _comp = Engine::EditorField::RefValue<App::Component::BoidSpownerComponent>(a_context.pData);
 		auto& _services = *a_context.pWorld->RefEngineServices();
 
-		if (Engine::EditorField::AssetField(_services, "Boid Prefab", "Prefab", _comp.boidPrefabGUID))
+		if (Engine::EditorField::AssetField(_services, "Boid Prefab", Engine::Resource::EAssetType::Prefab, _comp.boidPrefabGUID))
 		{
 			// GUIDが変わったら作り直し。借りていたぶんは返す
 			_services.pResourceManager->ReleaseHandle(_comp.prefab);

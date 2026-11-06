@@ -58,7 +58,7 @@ namespace Editor::Build
 		// 注意の文に出すアセットの名前
 		std::string ToLabel(const Engine::Resource::AssetProperty& a_prop)
 		{
-			return "[" + a_prop.type + "] " + Core::File::ToUTF8(std::filesystem::path(a_prop.filePath));
+			return std::string("[") + Engine::Resource::GetAssetTypeName(a_prop.type) + "] " + Core::File::ToUTF8(std::filesystem::path(a_prop.filePath));
 		}
 
 		// バイナリと対になる JSON の方が新しいか : バイナリへ反映されていない
@@ -320,7 +320,7 @@ namespace Editor::Build
 			}
 		}
 		_json["GUID"] = a_prop.guid.String();
-		_json["Type"] = a_prop.type;
+		_json["Type"] = Engine::Resource::GetAssetTypeName(a_prop.type);
 
 		// 置いたファイルだけを載せる : 実行時は起動時に実際のファイルから作り直されるが、食い違いを残さない
 		auto _array = nlohmann::json::array();

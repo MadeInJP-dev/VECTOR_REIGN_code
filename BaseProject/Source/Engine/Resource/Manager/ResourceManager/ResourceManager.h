@@ -12,6 +12,9 @@
 // ローダー
 #include "../../Loader/DefaultLoader.h"
 
+// 持つ型の一覧と、型からアセットの種別を引く表(各リソースの型が見えている必要がある)
+#include "ResourceTypeList.h"
+
 // 非同期ロードの実行先
 #include "Engine/JobSystem/JobSystem.h"
 
@@ -85,6 +88,15 @@ namespace Engine::Resource
 
 		std::vector<std::unique_ptr<ResourceSlot>>	slots = {};				// スロットごとの状態
 		mutable std::shared_mutex					slotMutex;				// slots の本数を守る
+	};
+
+	// 型の一覧から、型ごとの管理データを並べたタプルを作る
+	template<typename List>
+	struct ResourceDataTuple;
+	template<typename... Ts>
+	struct ResourceDataTuple<TypeList<Ts...>>
+	{
+		using Type = std::tuple<ResourceData<Ts>...>;
 	};
 
 	// リソースの管理のみ
@@ -431,6 +443,12 @@ namespace Engine::Resource
 		template<typename Func>
 		bool VisitAssetType(const Core::GUID& a_guid, Func&& a_func);
 
+		/// <summary>
+		/// 持っている型ごとに a_func(std::type_identity&lt;T&gt;) を呼ぶ(並びは ManagedResourceTypes の順)
+		/// </summary>
+		template<typename Func>
+		static void ForEachResourceType(Func&& a_func) { ForEachType(ManagedResourceTypes{}, std::forward<Func>(a_func)); }
+
 		// 読み込み要求を1件記録する(記録中のときだけ呼ばれる)
 		void RecordRequest(const Core::GUID& a_guid);
 
@@ -506,23 +524,8 @@ namespace Engine::Resource
 
 	private:
 
-		// 各リソースの実体プール
-		ResourceData<Model> m_modelData;										// モデル
-		ResourceData<Material> m_materialData;									// マテリアル
-		ResourceData<Mesh> m_meshData;											// メッシュ
-		ResourceData<AnimationData> m_animationData;							// アニメーション
-		ResourceData<Texture> m_textureData;									// テクスチャ
-		ResourceData<Shader> m_shaderData;										// シェーダー
-		ResourceData<AnimatorAsset> m_animatorAssetData;						// アニメーターアセット
-		ResourceData<ParticlesAsset> m_particleAssetData;						// パーティクル
-		ResourceData<Prefab> m_prefabData;										// プレハブデータ
-		ResourceData<Sound> m_soundData;										// サウンド
-		ResourceData<EffectPrefab> m_effectPrefabData;							// エフェクトプレハブ(炊いたら時間で消える大きな演出)
-		ResourceData<EffectAsset> m_effectAssetData;							// エフェクト(パーティクル+メッシュ)
-		ResourceData<Font> m_fontData;											// フォント(.ttf/.otf/.ttc)
-		ResourceData<UIMaterial> m_uiMaterialData;								// UIマテリアル(UIに掛ける効果)
-		ResourceData<UIPreset> m_uiPresetData;									// UIプリセット(飾りの見た目)
-		ResourceData<Graphics::Pipeline::RenderingPipelineAsset> m_renderingPipelineData;	// レンダリングパイプライン(レンダーグラフの設計図)
+		// 各リソースの実体プール : 型の一覧(ResourceTypeList.h の ManagedResourceTypes)から作る
+		ResourceDataTuple<ManagedResourceTypes>::Type m_resourceDataTuple;
 
 		// 非同期ロードの実行先 : 未登録なら同期で読む
 		std::atomic<Thread::JobSystem*> m_pJobSystem = nullptr;
@@ -712,7 +715,7 @@ namespace Engine::Resource
 			// ワーカーから通るので、データベースの実体ではなく写しを引く
 			if (const auto _prop = m_upAssetDatabase->GetAssetPropertyCopy(a_guid))
 			{
-				ENGINE_LOG("[Resource] ロード : %s \"%s\"", _prop->type.c_str(), _prop->fileName.c_str());
+				ENGINE_LOG("[Resource] ロード : %s \"%s\"", GetAssetTypeName(_prop->type), _prop->fileName.c_str());
 			}
 			else
 			{
@@ -1218,41 +1221,17 @@ namespace Engine::Resource
 		_data.cache[a_guid] = a_handle;
 	}
 
-	// プールの参照
-	template<> inline ResourceData<Model>& ResourceManager::RefData<Model>() { return  m_modelData; }
-	template<> inline ResourceData<Material>& ResourceManager::RefData<Material>() { return m_materialData; }
-	template<> inline ResourceData<Mesh>& ResourceManager::RefData<Mesh>() { return m_meshData; }
-	template<> inline ResourceData<AnimationData>& ResourceManager::RefData<AnimationData>() { return m_animationData; }
-	template<> inline ResourceData<Texture>& ResourceManager::RefData<Texture>() { return m_textureData; }
-	template<> inline ResourceData<Shader>& ResourceManager::RefData<Shader>() { return m_shaderData; }
-	template<> inline ResourceData<AnimatorAsset>& ResourceManager::RefData<AnimatorAsset>() { return m_animatorAssetData; }
-	template<> inline ResourceData<ParticlesAsset>& ResourceManager::RefData<ParticlesAsset>() { return m_particleAssetData; }
-	template<> inline ResourceData<Prefab>& ResourceManager::RefData<Prefab>() { return m_prefabData; }
-	template<> inline ResourceData<Sound>& ResourceManager::RefData<Sound>() { return m_soundData; }
-	template<> inline ResourceData<EffectAsset>& ResourceManager::RefData<EffectAsset>() { return m_effectAssetData; }
-	template<> inline ResourceData<EffectPrefab>& ResourceManager::RefData<EffectPrefab>() { return m_effectPrefabData; }
-	template<> inline ResourceData<Font>& ResourceManager::RefData<Font>() { return m_fontData; }
-	template<> inline ResourceData<UIMaterial>& ResourceManager::RefData<UIMaterial>() { return m_uiMaterialData; }
-	template<> inline ResourceData<UIPreset>& ResourceManager::RefData<UIPreset>() { return m_uiPresetData; }
-	template<> inline ResourceData<Graphics::Pipeline::RenderingPipelineAsset>& ResourceManager::RefData<Graphics::Pipeline::RenderingPipelineAsset>() { return m_renderingPipelineData; }
-
-	// プールの取得
-	template<> inline const ResourceData<Model>& ResourceManager::GetData<Model>() const { return  m_modelData; }
-	template<> inline const ResourceData<Material>& ResourceManager::GetData<Material>() const { return m_materialData; }
-	template<> inline const ResourceData<Mesh>& ResourceManager::GetData<Mesh>() const { return m_meshData; }
-	template<> inline const ResourceData<AnimationData>& ResourceManager::GetData<AnimationData>() const { return m_animationData; }
-	template<> inline const ResourceData<Texture>& ResourceManager::GetData<Texture>() const { return m_textureData; }
-	template<> inline const ResourceData<Shader>& ResourceManager::GetData<Shader>() const { return m_shaderData; }
-	template<> inline const ResourceData<AnimatorAsset>& ResourceManager::GetData<AnimatorAsset>() const { return m_animatorAssetData; }
-	template<> inline const ResourceData<ParticlesAsset>& ResourceManager::GetData<ParticlesAsset>() const { return m_particleAssetData; }
-	template<> inline const ResourceData<Prefab>& ResourceManager::GetData<Prefab>() const { return m_prefabData; }
-	template<> inline const ResourceData<Sound>& ResourceManager::GetData<Sound>() const { return m_soundData; }
-	template<> inline const ResourceData<EffectAsset>& ResourceManager::GetData<EffectAsset>() const { return m_effectAssetData; }
-	template<> inline const ResourceData<EffectPrefab>& ResourceManager::GetData<EffectPrefab>() const { return m_effectPrefabData; }
-	template<> inline const ResourceData<Font>& ResourceManager::GetData<Font>() const { return m_fontData; }
-	template<> inline const ResourceData<UIMaterial>& ResourceManager::GetData<UIMaterial>() const { return m_uiMaterialData; }
-	template<> inline const ResourceData<UIPreset>& ResourceManager::GetData<UIPreset>() const { return m_uiPresetData; }
-	template<> inline const ResourceData<Graphics::Pipeline::RenderingPipelineAsset>& ResourceManager::GetData<Graphics::Pipeline::RenderingPipelineAsset>() const { return m_renderingPipelineData; }
+	// 型ごとの管理データ : 一覧に無い型を渡すとコンパイルが止まる
+	template<typename T>
+	inline ResourceData<T>& ResourceManager::RefData()
+	{
+		return std::get<ResourceData<T>>(m_resourceDataTuple);
+	}
+	template<typename T>
+	inline const ResourceData<T>& ResourceManager::GetData() const
+	{
+		return std::get<ResourceData<T>>(m_resourceDataTuple);
+	}
 }
 
 namespace Engine

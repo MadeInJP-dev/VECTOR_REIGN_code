@@ -78,7 +78,7 @@ namespace App::Object::Decoration
 
 		Engine::EditorField::DisabledScope _disabled(m_preset.IsLocked(EPresetPart::LOOK));
 
-		if (Engine::EditorField::AssetField(a_services, "Font", "Font", m_fontGUID))
+		if (Engine::EditorField::AssetField(a_services, "Font", Engine::Resource::EAssetType::Font, m_fontGUID))
 		{
 			RequestResources(a_services.pResourceManager);
 			_isChanged = true;

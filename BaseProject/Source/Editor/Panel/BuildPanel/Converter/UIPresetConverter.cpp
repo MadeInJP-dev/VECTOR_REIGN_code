@@ -10,7 +10,7 @@ namespace Editor::Build
 		class UIPresetConverter final : public ResourceSaveConverter<Engine::Resource::UIPreset>
 		{
 		public:
-			UIPresetConverter() : ResourceSaveConverter("UIPreset", ".obuipreset") {}
+			UIPresetConverter() : ResourceSaveConverter(".obuipreset") {}
 
 		protected:
 			bool Save(Engine::Resource::UIPreset& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

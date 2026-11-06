@@ -146,7 +146,7 @@ namespace Engine::Scene
 
 			if (_pProp)
 			{
-				Engine::EditorField::Text("[%s] %s", _pProp->type.c_str(), _pProp->fileName.c_str());
+				Engine::EditorField::Text("[%s] %s", Resource::GetAssetTypeName(_pProp->type), _pProp->fileName.c_str());
 			}
 			else
 			{

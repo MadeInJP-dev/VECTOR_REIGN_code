@@ -100,7 +100,6 @@ namespace App::Component
 		Engine::EditorField::AssetField<Resource::AnimatorAsset>(
 			_services,
 			"Animator",
-			"AnimatorAsset",
 			a_layer.animatorGUID,
 			a_layer.animatorHandle
 		);

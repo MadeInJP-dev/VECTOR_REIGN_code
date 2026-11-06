@@ -209,7 +209,6 @@ struct Engine::ECS::ComponentTraits<App::Component::BoosterEffectComponent>
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
 			*a_context.pWorld->RefEngineServices(),
 			"Spark Effect",
-			"EffectAsset",
 			_comp.sparkEffectGUID,
 			_comp.sparkHandle);
 		Engine::EditorField::Field("SparkScale", _comp.sparkScale, 0.01f, 0.0f);
@@ -223,7 +222,6 @@ struct Engine::ECS::ComponentTraits<App::Component::BoosterEffectComponent>
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
 			*a_context.pWorld->RefEngineServices(),
 			"Blaze Effect",
-			"EffectAsset",
 			_comp.blazeEffectGUID,
 			_comp.blazeHandle);
 		Engine::EditorField::Field("BlazeScale", _comp.blazeScale, 0.01f, 0.0f);

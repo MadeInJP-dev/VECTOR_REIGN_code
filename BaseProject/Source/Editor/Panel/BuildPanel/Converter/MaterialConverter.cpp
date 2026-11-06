@@ -10,7 +10,7 @@ namespace Editor::Build
 		class MaterialConverter final : public ResourceSaveConverter<Engine::Resource::Material>
 		{
 		public:
-			MaterialConverter() : ResourceSaveConverter("Material", ".obmtrl") {}
+			MaterialConverter() : ResourceSaveConverter(".obmtrl") {}
 
 		protected:
 			bool Save(Engine::Resource::Material& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

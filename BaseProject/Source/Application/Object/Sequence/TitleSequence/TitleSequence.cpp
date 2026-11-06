@@ -231,12 +231,12 @@ namespace App::Object
 
 		Engine::EditorField::Header("Next Scene");
 
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "Scene", m_nextSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "Scene", Engine::Resource::EAssetType::Scene, m_nextSceneGUID);
 
 		Engine::EditorField::Header("Option / Quit");
 
 		if (Picker::DrawCombo<UIButton>("Option", a_context.pObjectManager, m_optionButtonGUID)) m_isBound = false;
-		Engine::EditorField::AssetField(*a_context.pServices, "Scene", "OptionScene", m_optionSceneGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "OptionScene", Engine::Resource::EAssetType::Scene, m_optionSceneGUID);
 		Engine::EditorField::Tooltip("Option を押したときに重ねる設定画面のシーン");
 		if (Picker::DrawCombo<UIButton>("Quit", a_context.pObjectManager, m_quitButtonGUID)) m_isBound = false;
 		Engine::EditorField::Tooltip("押したらアプリを閉じるボタン");

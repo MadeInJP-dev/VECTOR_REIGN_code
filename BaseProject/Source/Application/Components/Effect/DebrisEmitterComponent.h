@@ -78,7 +78,7 @@ struct Engine::ECS::ComponentTraits<App::Component::DebrisEmitterComponent>
 		App::Component::DebrisEmitterComponent& _comp = Engine::EditorField::RefValue<App::Component::DebrisEmitterComponent>(a_context.pData);
 
 		Engine::EditorField::AssetField(
-			*a_context.pWorld->RefEngineServices(), "Debris", "EffectPrefab", _comp.debrisGUID);
+			*a_context.pWorld->RefEngineServices(), "Debris", Engine::Resource::EAssetType::EffectPrefab, _comp.debrisGUID);
 		if (_comp.debrisGUID == Core::DEFAULT_GUID)
 		{
 			Engine::EditorField::HelpText("(未設定 : 何も撒かない)");

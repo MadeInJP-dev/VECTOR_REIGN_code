@@ -76,7 +76,7 @@ namespace Editor
 		const Engine::Resource::AssetProperty* DrawPrefabList(EditorContext& a_editContext, const char* a_searchID)
 		{
 			return EditorHelper::DrawAssetSelectList(
-				a_editContext.pServices->pAssetDatabase->GetTypeMetaVec("ObjectPrefab"), {}, a_searchID);
+				a_editContext.pServices->pAssetDatabase->GetTypeMetaVec(Engine::Resource::EAssetType::ObjectPrefab), {}, a_searchID);
 		}
 
 		// 検索に当たるか : 名前とクラス名のどちらかに含まれていればよい

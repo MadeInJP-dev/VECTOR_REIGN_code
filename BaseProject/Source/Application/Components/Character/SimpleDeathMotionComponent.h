@@ -155,7 +155,7 @@ struct Engine::ECS::ComponentTraits<App::Component::SimpleDeathMotionComponent>
 			Engine::EditorField::IDScope _id("Explosion");
 			Engine::EditorField::Header("Explosion");
 			Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-				_services, "Effect", "EffectAsset", _comp.explosionGUID, _comp.explosionHandle);
+				_services, "Effect", _comp.explosionGUID, _comp.explosionHandle);
 			Engine::EditorField::Tooltip("(死んだ瞬間に出す。地面用が無ければ、地面についた瞬間も)");
 			Engine::EditorField::Field("Scale", _comp.explosionScale, 0.05f, 0.0f);
 		}
@@ -163,7 +163,7 @@ struct Engine::ECS::ComponentTraits<App::Component::SimpleDeathMotionComponent>
 			Engine::EditorField::IDScope _id("LandExplosion");
 			Engine::EditorField::Header("Land Explosion");
 			Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-				_services, "Effect", "EffectAsset", _comp.landExplosionGUID, _comp.landExplosionHandle);
+				_services, "Effect", _comp.landExplosionGUID, _comp.landExplosionHandle);
 			Engine::EditorField::Tooltip("(地面についた瞬間に出す。未設定なら Explosion を使う)");
 			Engine::EditorField::Field("Scale", _comp.landExplosionScale, 0.05f, 0.0f);
 		}
@@ -171,7 +171,7 @@ struct Engine::ECS::ComponentTraits<App::Component::SimpleDeathMotionComponent>
 			Engine::EditorField::IDScope _id("Smoke");
 			Engine::EditorField::Header("Smoke");
 			Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-				_services, "Effect", "EffectAsset", _comp.smokeGUID, _comp.smokeHandle);
+				_services, "Effect", _comp.smokeGUID, _comp.smokeHandle);
 			Engine::EditorField::Tooltip("(落ちているあいだ付いて来る。ループするものを入れる)");
 			Engine::EditorField::Field("Scale", _comp.smokeScale, 0.05f, 0.0f);
 		}

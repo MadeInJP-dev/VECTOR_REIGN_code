@@ -568,7 +568,7 @@ namespace Engine::Scene
 		}
 
 		// アセットデータベースに場所を作る
-		const Core::GUID _guid = a_assetDB.AddMetaData(_basePath, "Scene");
+		const Core::GUID _guid = a_assetDB.AddMetaData(_basePath, Engine::Resource::EAssetType::Scene);
 
 		//------------------------------------------------------------------
 		// 空の中身を書き出す

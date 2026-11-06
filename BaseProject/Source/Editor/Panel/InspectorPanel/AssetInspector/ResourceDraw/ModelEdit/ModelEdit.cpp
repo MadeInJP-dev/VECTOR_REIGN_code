@@ -454,7 +454,7 @@ namespace Editor::Inspector
 				Engine::ResourceRef<Resource::Model> _lodModel = {};
 
 				const auto* _pProp = _level.modelGUID.IsValid() ? _assetDB.FindAssetProperty(_level.modelGUID) : nullptr;
-				if (_pProp && _pProp->type == "Model" && !(_level.modelGUID == _selfGUID))
+				if (_pProp && _pProp->type == Engine::Resource::EAssetType::Model && !(_level.modelGUID == _selfGUID))
 				{
 					_lodModel = _resManager.LoadImmediate<Resource::Model>(_level.modelGUID);
 
@@ -523,7 +523,7 @@ namespace Editor::Inspector
 					_deleteIdx = static_cast<int>(_i);
 				}
 
-				_isChanged |= Engine::EditorField::AssetField(*a_editContext.pServices, "Model", "Model", _level.modelGUID);
+				_isChanged |= Engine::EditorField::AssetField(*a_editContext.pServices, "Model", Engine::Resource::EAssetType::Model, _level.modelGUID);
 				_isChanged |= Engine::EditorField::Field("Screen Size", _level.screenSize, 0.001f, 0.0f, 1.0f, "%.3f");
 
 				// 段にできなかったものを知らせる(未設定・自分自身・LOD を持つモデル)

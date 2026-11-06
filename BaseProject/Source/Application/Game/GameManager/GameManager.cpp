@@ -341,7 +341,7 @@ namespace App::Game
 		Engine::EditorField::AssetField(
 			m_pEngine->GetEngineServices(),
 			"##FarstScene",
-			"Scene",
+			Engine::Resource::EAssetType::Scene,
 			m_farstScene);
 
 		Engine::EditorField::Value("Loading Scene", "%s", m_loadingScene.String().c_str());
@@ -349,7 +349,7 @@ namespace App::Game
 		Engine::EditorField::AssetField(
 			m_pEngine->GetEngineServices(),
 			"##LoadingScene",
-			"Scene",
+			Engine::Resource::EAssetType::Scene,
 			m_loadingScene);
 		Engine::EditorField::Tooltip("読み込みが長引いたときに重ねて出すシーン。反映は次の起動から");
 
@@ -364,12 +364,12 @@ namespace App::Game
 
 		const auto& _services = m_pEngine->GetEngineServices();
 		bool _isLoadoutChanged = false;
-		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Body", "Prefab", m_defaultLoadout.bodyPrefabGUID);
+		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Body", Engine::Resource::EAssetType::Prefab, m_defaultLoadout.bodyPrefabGUID);
 		Engine::EditorField::Tooltip("取り付け口(WeaponMountComponent)を持つ機体。未設定なら PlayerSpawner のプレハブをそのまま出す");
-		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Right Hand", "Prefab", m_defaultLoadout.rightHandWeaponPrefabGUID);
-		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Left Hand", "Prefab", m_defaultLoadout.leftHandWeaponPrefabGUID);
-		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Right Shoulder", "Prefab", m_defaultLoadout.shoulderWeaponPrefabGUID);
-		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Left Shoulder", "Prefab", m_defaultLoadout.leftShoulderWeaponPrefabGUID);
+		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Right Hand", Engine::Resource::EAssetType::Prefab, m_defaultLoadout.rightHandWeaponPrefabGUID);
+		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Left Hand", Engine::Resource::EAssetType::Prefab, m_defaultLoadout.leftHandWeaponPrefabGUID);
+		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Right Shoulder", Engine::Resource::EAssetType::Prefab, m_defaultLoadout.shoulderWeaponPrefabGUID);
+		_isLoadoutChanged |= Engine::EditorField::AssetField(_services, "Left Shoulder", Engine::Resource::EAssetType::Prefab, m_defaultLoadout.leftShoulderWeaponPrefabGUID);
 		Engine::EditorField::Tooltip("反映は次にゲームシーンを開いたとき(プレイヤーを出すのはシーンの始まり)");
 
 		if (_isLoadoutChanged) m_gameData.loadout = m_defaultLoadout;

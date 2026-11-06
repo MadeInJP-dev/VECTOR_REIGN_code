@@ -445,7 +445,7 @@ namespace App::Object
 		auto& _world = *a_context.pWorld;
 
 		Engine::EditorField::Header("プレイヤー");
-		Engine::EditorField::AssetField(*a_context.pServices, "Player Prefab", "Prefab", m_prefabGUID);
+		Engine::EditorField::AssetField(*a_context.pServices, "Player Prefab", Engine::Resource::EAssetType::Prefab, m_prefabGUID);
 		Engine::EditorField::Tooltip("シーンの始まりに1回だけ出す。差し替えはシーンを開き直すと反映される");
 
 		// 出撃構成があれば、上のプレハブではなくそちらを出す

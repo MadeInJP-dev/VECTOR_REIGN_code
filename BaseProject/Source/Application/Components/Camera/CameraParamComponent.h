@@ -118,7 +118,6 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraParamComponent>
 		Engine::EditorField::AssetField<Engine::Graphics::Pipeline::RenderingPipelineAsset>(
 			*a_context.pWorld->RefEngineServices(),
 			"Pipeline",
-			"RenderingPipelineAsset",
 			_comp.pipelineGUID,
 			_comp.pipelineHandle
 		);

@@ -54,7 +54,7 @@ struct Engine::ECS::ComponentTraits<App::Component::WeaponStateComponent>
 		Engine::EditorField::Field("Bullet Attack", _comp.bulletAttack, 0.1f, 0.0f);
 		Engine::EditorField::Tooltip("0 以下なら弾のプレハブ(ProjectileComponent)の damage を使う");
 
-		if (Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Bullet Prefab", "Prefab", _comp.bulletPrefabGUID))
+		if (Engine::EditorField::AssetField(*a_context.pWorld->RefEngineServices(), "Bullet Prefab", Engine::Resource::EAssetType::Prefab, _comp.bulletPrefabGUID))
 		{
 			// GUIDが変わったらハンドルは作り直す(発射時に再解決)
 			a_context.pWorld->RefEngineServices()->pResourceManager->ReleaseHandle(_comp.bulletPrefabHandle);

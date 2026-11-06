@@ -273,7 +273,7 @@ namespace App::Object
 		// 差し替えたら次の Update が古いエンティティを片付けて出し直す
 		if (Engine::EditorField::AssetField(
 			*a_context.pServices,
-			"Dast Effect", "EffectAsset", m_dast.effectGUID))
+			"Dast Effect", Engine::Resource::EAssetType::EffectAsset, m_dast.effectGUID))
 		{
 			m_dast.m_effectAsset = (m_dast.effectGUID != Core::DEFAULT_GUID)
 				? a_context.pServices->pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_dast.effectGUID)

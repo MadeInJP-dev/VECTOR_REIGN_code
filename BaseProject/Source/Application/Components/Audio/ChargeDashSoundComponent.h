@@ -87,13 +87,13 @@ struct Engine::ECS::ComponentTraits<App::Component::ChargeDashSoundComponent>
 
 		// 差し替えたら次に鳴らすときに借り直す(Release と同じく返しておく)
 		bool _isChanged = false;
-		_isChanged |= Engine::EditorField::AssetField(_services, "Charging (単発)", "Sound", _comp.chargingSoundGUID);
+		_isChanged |= Engine::EditorField::AssetField(_services, "Charging (単発)", Engine::Resource::EAssetType::Sound, _comp.chargingSoundGUID);
 		Engine::EditorField::Tooltip("溜めている間に鳴らす。溜まりきったら止まる");
 		Engine::EditorField::Field("ChargingVolume", _comp.chargingVolume, 0.01f, 0.0f);
-		_isChanged |= Engine::EditorField::AssetField(_services, "Charged (単発)", "Sound", _comp.chargedSoundGUID);
+		_isChanged |= Engine::EditorField::AssetField(_services, "Charged (単発)", Engine::Resource::EAssetType::Sound, _comp.chargedSoundGUID);
 		Engine::EditorField::Tooltip("溜まりきった瞬間に鳴らす");
 		Engine::EditorField::Field("ChargedVolume", _comp.chargedVolume, 0.01f, 0.0f);
-		_isChanged |= Engine::EditorField::AssetField(_services, "Ready (ループ)", "Sound", _comp.readySoundGUID);
+		_isChanged |= Engine::EditorField::AssetField(_services, "Ready (ループ)", Engine::Resource::EAssetType::Sound, _comp.readySoundGUID);
 		Engine::EditorField::Tooltip("溜まりきってから離すまで鳴らし続ける");
 		Engine::EditorField::Field("ReadyVolume", _comp.readyVolume, 0.01f, 0.0f);
 

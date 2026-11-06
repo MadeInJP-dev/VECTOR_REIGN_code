@@ -12,7 +12,7 @@ namespace Editor::Build
 	public:
 
 		// 種別のコンバーターを返す。無ければ nullptr
-		static const IAssetConverter* Find(const std::string& a_type);
+		static const IAssetConverter* Find(Engine::Resource::EAssetType a_type);
 
 		// 登録されているコンバーター全部
 		static const std::vector<std::unique_ptr<IAssetConverter>>& GetAll();
@@ -36,6 +36,6 @@ namespace Editor::Build
 	std::unique_ptr<IAssetConverter> CreateEffectPrefabConverter();
 	std::unique_ptr<IAssetConverter> CreateSceneConverter();
 
-	// 変換の要らない種別(そのまま読む形式) : 種別名を渡す
-	std::unique_ptr<IAssetConverter> CreateNoConvertConverter(const char* a_type);
+	// 変換の要らない種別(そのまま読む形式) : 種別を渡す
+	std::unique_ptr<IAssetConverter> CreateNoConvertConverter(Engine::Resource::EAssetType a_type);
 }

@@ -94,14 +94,14 @@ struct Engine::ECS::ComponentTraits<App::Component::DeathMotionComponent>
 
 		Engine::EditorField::Header("Debris");
 		Engine::EditorField::AssetField<Engine::Resource::Prefab>(
-			_services, "Prefab", "Prefab", _comp.debrisGUID, _comp.debrisHandle);
+			_services, "Prefab", _comp.debrisGUID, _comp.debrisHandle);
 		Engine::EditorField::Tooltip("(子が部位になる。物理は子の BallisticComponent)");
 
 		{
 			Engine::EditorField::IDScope _id("Explosion");
 			Engine::EditorField::Header("Explosion");
 			Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
-				_services, "Effect", "EffectAsset", _comp.explosionGUID, _comp.explosionHandle);
+				_services, "Effect", _comp.explosionGUID, _comp.explosionHandle);
 			Engine::EditorField::Field("Scale", _comp.explosionScale, 0.05f, 0.0f);
 		}
 

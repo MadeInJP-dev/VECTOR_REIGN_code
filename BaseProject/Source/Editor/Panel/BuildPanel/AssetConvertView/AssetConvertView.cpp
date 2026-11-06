@@ -40,7 +40,7 @@ namespace Editor::Build
 		if (!_pConverter)
 		{
 			ENGINE_WARNING("[Build] この種別のコンバーターがありません : %s (%s)",
-				_pProp->type.c_str(), _pProp->fileName.c_str());
+				Engine::Resource::GetAssetTypeName(_pProp->type), _pProp->fileName.c_str());
 			return false;
 		}
 
@@ -60,11 +60,11 @@ namespace Editor::Build
 		if (!_pConverter->Convert(_context, _error))
 		{
 			ENGINE_WARNING("[Build] コンバート失敗 : %s (%s) %s",
-				_pProp->type.c_str(), _filePath.c_str(), _error.c_str());
+				Engine::Resource::GetAssetTypeName(_pProp->type), _filePath.c_str(), _error.c_str());
 			return false;
 		}
 
-		ENGINE_LOG("[Build] コンバート完了 : %s (%s)", _pProp->type.c_str(), _filePath.c_str());
+		ENGINE_LOG("[Build] コンバート完了 : %s (%s)", Engine::Resource::GetAssetTypeName(_pProp->type), _filePath.c_str());
 		return true;
 	}
 
@@ -164,9 +164,9 @@ namespace Editor::Build
 		}
 		else
 		{
-			for (const auto& [_type, _typeExt] : _assetDatabase.GetAssetTypeExtensionsMap())
+			for (const Engine::Resource::AssetTypeInfo& _typeInfo : Engine::Resource::GetAssetTypeInfos())
 			{
-				for (const auto& _prop : _assetDatabase.GetTypeMetaVec(_type))
+				for (const auto& _prop : _assetDatabase.GetTypeMetaVec(_typeInfo.type))
 				{
 					_guidVec.push_back(_prop.guid);
 				}
@@ -180,7 +180,7 @@ namespace Editor::Build
 
 			Target _target = {};
 			_target.guid = _guid;
-			_target.label = "[" + _pProp->type + "] " + Core::File::ToUTF8(std::filesystem::path(_pProp->filePath));
+			_target.label = std::string("[") + Engine::Resource::GetAssetTypeName(_pProp->type) + "] " + Core::File::ToUTF8(std::filesystem::path(_pProp->filePath));
 
 			const auto* _pConverter = AssetConverterRegistry::Find(_pProp->type);
 			_target.hasConverter = (_pConverter != nullptr);

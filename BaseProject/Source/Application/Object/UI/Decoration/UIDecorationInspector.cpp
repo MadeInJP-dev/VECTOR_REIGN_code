@@ -33,7 +33,7 @@ namespace App::Object::Decoration
 		Engine::EditorField::Tooltip("全エレメントへ掛ける倍率(位置のずれ・枠の太さ・文字の大きさにも掛かる)");
 
 		Core::GUID _materialGUID = m_materialGUID;
-		if (Engine::EditorField::AssetField(a_services, "UIMaterial", "UIMaterial", _materialGUID))
+		if (Engine::EditorField::AssetField(a_services, "UIMaterial", Engine::Resource::EAssetType::UIMaterial, _materialGUID))
 		{
 			SetMaterialGUID(_materialGUID, a_services.pResourceManager);
 			_isChanged = true;

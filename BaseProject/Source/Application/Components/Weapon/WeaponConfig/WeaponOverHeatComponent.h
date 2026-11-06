@@ -88,7 +88,6 @@ struct Engine::ECS::ComponentTraits<App::Component::WeaponOverHeatComponent>
 		Engine::EditorField::AssetField<Engine::Resource::EffectAsset>(
 			*a_context.pWorld->RefEngineServices(),
 			"Heat Effect",
-			"EffectAsset",
 			_comp.heatEffect.guid,
 			_comp.heatEffect.handle);
 		Engine::EditorField::Field("Heat Effect Scale", _comp.heatEffect.scale, 0.01f, 0.0f);

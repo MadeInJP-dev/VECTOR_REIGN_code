@@ -979,7 +979,7 @@ namespace App::Object
 
 			Engine::EditorField::AssetField(
 				*a_context.pServices,
-				"Result Scene", "Scene", m_resultSceneGUID);
+				"Result Scene", Engine::Resource::EAssetType::Scene, m_resultSceneGUID);
 			if (!m_resultSceneGUID.IsValid())
 			{
 				Engine::EditorField::HelpText("(未設定 : 決着しても移動しません)");
@@ -1025,7 +1025,7 @@ namespace App::Object
 
 			Engine::EditorField::AssetField(
 				*a_context.pServices,
-				"Pause Scene", "Scene", m_pauseSceneGUID);
+				"Pause Scene", Engine::Resource::EAssetType::Scene, m_pauseSceneGUID);
 			if (!m_pauseSceneGUID.IsValid())
 			{
 				Engine::EditorField::HelpText("(未設定 : ポーズしません)");
@@ -1088,7 +1088,7 @@ namespace App::Object
 					// プレハブを選び直したらハンドルを捨てて解決し直させる
 					if (Engine::EditorField::AssetField(
 						*a_context.pServices,
-						"Prefab", "Prefab", _settings.spawnEntityGUID))
+						"Prefab", Engine::Resource::EAssetType::Prefab, _settings.spawnEntityGUID))
 					{
 						_settings.spawnPrefabHandle = {};
 					}

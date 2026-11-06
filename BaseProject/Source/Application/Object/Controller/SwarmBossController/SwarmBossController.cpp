@@ -2322,7 +2322,7 @@ namespace App::Object
 		auto& _services = *a_context.pServices;
 
 		Engine::EditorField::Header("リーダー");
-		Engine::EditorField::AssetField(_services, "リーダーのプレハブ", "Prefab", m_leaderPrefabGUID);
+		Engine::EditorField::AssetField(_services, "リーダーのプレハブ", Engine::Resource::EAssetType::Prefab, m_leaderPrefabGUID);
 		Engine::EditorField::Field("生成位置", m_spawnPos, 0.1f);
 		Engine::EditorField::Field("地面から出す", m_isEmergeOnSpawn);
 		Engine::EditorField::Tooltip("生成位置の真下へ縦一列に埋めて出し、出現の行動(真上へ飛び出してとぐろを巻き、鳴く)から始める");
@@ -2333,7 +2333,7 @@ namespace App::Object
 		}
 
 		Engine::EditorField::Header("小隊長");
-		Engine::EditorField::AssetField(_services, "小隊長のプレハブ", "Prefab", m_platoonPrefabGUID);
+		Engine::EditorField::AssetField(_services, "小隊長のプレハブ", Engine::Resource::EAssetType::Prefab, m_platoonPrefabGUID);
 		Engine::EditorField::Field("小隊長の最大数", m_maxPlatoonLeader);
 		Engine::EditorField::Tooltip("リーダーの後ろ(-Z)へ、PlatoonLeaderComponent.distance の間隔で一列に並ぶ");
 
@@ -2373,7 +2373,7 @@ namespace App::Object
 		Engine::EditorField::Header("死亡");
 		Engine::EditorField::Field("死亡する体力", m_deathHp);
 		Engine::EditorField::Tooltip("体力がこれ以下になったら、地上の高いところで球状にまとまり、ウェーブを速めて爆散する(0 で死亡しない)");
-		if (Engine::EditorField::AssetField(_services, "爆散のエフェクト", "EffectAsset", m_burstEffectGUID))
+		if (Engine::EditorField::AssetField(_services, "爆散のエフェクト", Engine::Resource::EAssetType::EffectAsset, m_burstEffectGUID))
 		{
 			// 差し替えたら読み直す
 			m_burstEffectRef = {};
@@ -2397,19 +2397,19 @@ namespace App::Object
 		Engine::EditorField::Value("ウェーブの倍率", "x %.2f", m_waveSpeedScale);
 
 		Engine::EditorField::Header("咆哮");
-		if (Engine::EditorField::AssetField(_services, "咆哮(出現)", "Sound", m_roarSoundGUID))
+		if (Engine::EditorField::AssetField(_services, "咆哮(出現)", Engine::Resource::EAssetType::Sound, m_roarSoundGUID))
 		{
 			// 差し替えたら次に鳴くときに借り直す
 			ReleaseCrySounds(a_context);
 		}
 		Engine::EditorField::Field("咆哮の音量", m_roarVolume, 0.01f, 0.0f);
-		if (Engine::EditorField::AssetField(_services, "攻撃の鳴き声", "Sound", m_attackCrySoundGUID))
+		if (Engine::EditorField::AssetField(_services, "攻撃の鳴き声", Engine::Resource::EAssetType::Sound, m_attackCrySoundGUID))
 		{
 			ReleaseCrySounds(a_context);
 		}
 		Engine::EditorField::Tooltip("突進・アッパー・ダイブ・巻き付きの始まりに鳴く(画面は震わせない)");
 		Engine::EditorField::Field("攻撃の鳴き声の音量", m_attackCryVolume, 0.01f, 0.0f);
-		if (Engine::EditorField::AssetField(_services, "断末魔(死亡)", "Sound", m_deathCrySoundGUID))
+		if (Engine::EditorField::AssetField(_services, "断末魔(死亡)", Engine::Resource::EAssetType::Sound, m_deathCrySoundGUID))
 		{
 			ReleaseCrySounds(a_context);
 		}
@@ -2431,11 +2431,11 @@ namespace App::Object
 		if (Engine::EditorField::Button("断末魔を試す")) PlayCry(a_context, ESwarmBossCry::Death);
 
 		Engine::EditorField::Header("飛んでいるときのエフェクトと飛行音");
-		Engine::EditorField::AssetField(_services, "エフェクト", "EffectAsset", m_flightEffectGUID);
+		Engine::EditorField::AssetField(_services, "エフェクト", Engine::Resource::EAssetType::EffectAsset, m_flightEffectGUID);
 		Engine::EditorField::Tooltip("地上に出ている小隊長から出す、出しっぱなしのエフェクト。生成のときに付けるので、差し替えは次の生成から");
 		Engine::EditorField::Field("エフェクトを付ける間隔", m_flightEffectStride);
 		Engine::EditorField::Tooltip("何体おきの小隊長に付けるか(1 で全員)。多いほど重い");
-		if (Engine::EditorField::AssetField(_services, "飛行音", "Sound", m_flightSoundGUID))
+		if (Engine::EditorField::AssetField(_services, "飛行音", Engine::Resource::EAssetType::Sound, m_flightSoundGUID))
 		{
 			ReleaseFlightSounds(a_context);
 			m_isFlightSoundFailed = false;
@@ -2510,7 +2510,7 @@ namespace App::Object
 
 		Engine::EditorField::Header("砂埃");
 		if (Engine::EditorField::AssetField(
-			_services, "砂埃のエフェクト", "EffectAsset", m_groundEffectGUID))
+			_services, "砂埃のエフェクト", Engine::Resource::EAssetType::EffectAsset, m_groundEffectGUID))
 		{
 			m_groundEffectRef = (m_groundEffectGUID != Core::DEFAULT_GUID)
 				? _services.pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_groundEffectGUID)
@@ -2539,7 +2539,7 @@ namespace App::Object
 
 		Engine::EditorField::Header("潜る/出るときの砂埃(リーダー)");
 		if (Engine::EditorField::AssetField(
-			_services, "潜る/出るときのエフェクト", "EffectPrefab", m_burrowEffectGUID))
+			_services, "潜る/出るときのエフェクト", Engine::Resource::EAssetType::EffectPrefab, m_burrowEffectGUID))
 		{
 			// 差し替えたら次に炊くときに読み直す
 			m_burrowEffectRef = {};

@@ -10,7 +10,7 @@ namespace Editor::Build
 		class AnimatorConverter final : public ResourceSaveConverter<Engine::Resource::AnimatorAsset>
 		{
 		public:
-			AnimatorConverter() : ResourceSaveConverter("AnimatorAsset", ".obstet") {}
+			AnimatorConverter() : ResourceSaveConverter(".obstet") {}
 
 		protected:
 			bool Save(Engine::Resource::AnimatorAsset& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override

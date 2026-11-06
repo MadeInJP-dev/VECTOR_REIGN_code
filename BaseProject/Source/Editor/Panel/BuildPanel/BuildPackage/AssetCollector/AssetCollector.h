@@ -48,7 +48,7 @@ namespace Editor::Build
 		void AddDirectory(const std::filesystem::path& a_dir);
 
 		// 種別のアセットを全部足す
-		void AddType(const std::string& a_type);
+		void AddType(Engine::Resource::EAssetType a_type);
 
 		//-------------------------------------------------------------------------------------------
 		// 中身から参照を拾う

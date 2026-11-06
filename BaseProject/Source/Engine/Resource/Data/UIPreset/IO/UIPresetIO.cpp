@@ -36,7 +36,7 @@ namespace Engine::Resource
 
 		// 先にメタファイルを作って GUID を決めてから書き出す
 		// (後から監視が見つけたときは、このメタファイルをそのまま使う)
-		const Core::GUID _guid = a_assetDB.AddMetaData(_basePath, "UIPreset");
+		const Core::GUID _guid = a_assetDB.AddMetaData(_basePath, Engine::Resource::EAssetType::UIPreset);
 
 		UIPreset _preset(a_name);
 		_preset.decorationJson = a_decorationJson;

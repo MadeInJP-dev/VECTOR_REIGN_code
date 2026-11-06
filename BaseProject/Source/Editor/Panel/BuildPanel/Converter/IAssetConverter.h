@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Engine/Resource/Common/AssetType.h"
+
 namespace Engine::Resource
 {
 	class ResourceManager;
@@ -46,7 +48,7 @@ namespace Editor::Build
 		virtual ~IAssetConverter() = default;
 
 		// 受け持つアセット種別(AssetProperty::type)
-		virtual const char* GetType() const = 0;
+		virtual Engine::Resource::EAssetType GetType() const = 0;
 
 		// 変換後に残るファイルの拡張子(".obmesh" など)。変換が要らない種別は空
 		virtual std::string GetOutputExtension() const = 0;
