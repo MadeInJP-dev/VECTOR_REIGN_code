@@ -65,23 +65,24 @@ namespace Engine::Graphics::Raytracing
 		const Engine::Handle<Resource::Model>& a_modelHandle,
 		const Math::Color& a_colorScale,
 		const Math::Vector3& a_emissiveScale,
-		const Math::Vector3& a_emissiveAdd
+		const Math::Vector3& a_emissiveAdd,
+		std::span<const Resource::MaterialSlotOverride> a_overrides
 	)
 	{
 		RequestWorld();
 
 		// モデル登録
-		m_upRayWorld->Register(a_worldMat, a_modelHandle,a_colorScale,a_emissiveScale,a_emissiveAdd);
+		m_upRayWorld->Register(a_worldMat, a_modelHandle, a_colorScale, a_emissiveScale, a_emissiveAdd, a_overrides);
 
 		m_isCommit = false;
 	}
 
-	void RayEngine::RegisterSkinningModel(ECS::World& a_world, const Math::Matrix& a_worldMat, const Engine::Handle<Engine::Resource::Model>& a_modelHandle, const Handle<DynamicRaytracingData>& a_dynamicData, const RangeHandle<Resource::NodePoseMatrix>& a_nodeposeMatVec, const Math::Color& a_colorScale, const Math::Vector3& a_emissiveScale, const Math::Vector3& a_emissiveAdd)
+	void RayEngine::RegisterSkinningModel(ECS::World& a_world, const Math::Matrix& a_worldMat, const Engine::Handle<Engine::Resource::Model>& a_modelHandle, const Handle<DynamicRaytracingData>& a_dynamicData, const RangeHandle<Resource::NodePoseMatrix>& a_nodeposeMatVec, const Math::Color& a_colorScale, const Math::Vector3& a_emissiveScale, const Math::Vector3& a_emissiveAdd, std::span<const Resource::MaterialSlotOverride> a_overrides)
 	{
 		RequestWorld();
 
 		// モデル登録
-		m_upRayWorld->Register(a_world,a_worldMat,a_modelHandle,a_dynamicData,a_nodeposeMatVec,a_colorScale,a_emissiveScale,a_emissiveAdd);
+		m_upRayWorld->Register(a_world, a_worldMat, a_modelHandle, a_dynamicData, a_nodeposeMatVec, a_colorScale, a_emissiveScale, a_emissiveAdd, a_overrides);
 
 
 		m_isCommit = false;

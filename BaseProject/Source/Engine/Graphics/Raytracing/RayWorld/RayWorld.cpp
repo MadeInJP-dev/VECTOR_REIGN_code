@@ -24,7 +24,8 @@ namespace Engine::Graphics::Raytracing
 		const Engine::Handle<Engine::Resource::Model>& a_modelHandle,
 		const Math::Color& a_colorScale,
 		const Math::Vector3& a_emissiveScale,
-		const Math::Vector3& a_emissiveAdd
+		const Math::Vector3& a_emissiveAdd,
+		std::span<const Resource::MaterialSlotOverride> a_overrides
 	)
 	{
 		m_isDirty = true;
@@ -57,23 +58,24 @@ namespace Engine::Graphics::Raytracing
 				for (auto& _subset : _pMesh->GetMetaData().subsets)
 				{
 					// マテリアル取得
-					const auto& _mateHandle = _model->GetMaterialHandles()[_subset.materialNumber];
+					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber), a_overrides);
 					const auto* _pMate = (*m_pResourceManager).Get(_mateHandle);
 					if (!_pMate) continue;
 	
 					Material _mat = {};
-					Math::Color _baseColor = _pMate->baseColor;
-					Math::Vector3 _emiColor = _pMate->emissive;
+					const auto& _rd = _pMate->GetRenderData();
+					Math::Color _baseColor = _rd.baseColor;
+					Math::Vector3 _emiColor = _rd.emissive;
 					_mat.baseColor = _baseColor * a_colorScale;
-					_mat.metallic = _pMate->metallic;
-					_mat.roughness = _pMate->roughness;
+					_mat.metallic = _rd.metallic;
+					_mat.roughness = _rd.roughness;
 					_mat.emissive = _emiColor * a_emissiveScale;
 					_mat.emissiveAdd = a_emissiveAdd;
 					_mat.startIndexLocation = _subset.faceStart * 3;
-					_mat.baseIndex = GetTexHeapIndex(_pMate->baseColorTex);
-					_mat.metaRoughnessIndex = GetTexHeapIndex(_pMate->metaRoughTex);
-					_mat.emissiveIndex = GetTexHeapIndex(_pMate->emissiveTex);
-					_mat.normalIndex = GetTexHeapIndex(_pMate->normalTex);
+					_mat.baseIndex = GetTexHeapIndex(_rd.textures[Resource::StandardPBR::BASE_COLOR_TEX]);
+					_mat.metaRoughnessIndex = GetTexHeapIndex(_rd.textures[Resource::StandardPBR::META_ROUGH_TEX]);
+					_mat.emissiveIndex = GetTexHeapIndex(_rd.textures[Resource::StandardPBR::EMISSIVE_TEX]);
+					_mat.normalIndex = GetTexHeapIndex(_rd.textures[Resource::StandardPBR::NORMAL_TEX]);
 
 					_rayInst.submeshMaterials.push_back(_mat);
 				}
@@ -93,7 +95,8 @@ namespace Engine::Graphics::Raytracing
 		const RangeHandle<Resource::NodePoseMatrix>& /*a_nodeposeMatHandle*/,
 		const Math::Color& a_colorScale, 
 		const Math::Vector3& a_emissiveScale,
-		const Math::Vector3& a_emissiveAdd
+		const Math::Vector3& a_emissiveAdd,
+		std::span<const Resource::MaterialSlotOverride> a_overrides
 	)
 	{
 		// モデルのノードとメッシュを参照してインスタンスに変換
@@ -138,23 +141,24 @@ namespace Engine::Graphics::Raytracing
 				for (auto& _subset : _pMesh->GetMetaData().subsets)
 				{
 					// マテリアル取得
-					const auto& _mateHandle = _model->GetMaterialHandles()[_subset.materialNumber];
+					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber), a_overrides);
 					const auto* _pMate = (*m_pResourceManager).Get(_mateHandle);
 					if (!_pMate) continue;
 
 					Material _mat = {};
-					Math::Color _baseColor = _pMate->baseColor;
-					Math::Vector3 _emiColor = _pMate->emissive;
+					const auto& _rd = _pMate->GetRenderData();
+					Math::Color _baseColor = _rd.baseColor;
+					Math::Vector3 _emiColor = _rd.emissive;
 					_mat.baseColor			= _baseColor * a_colorScale;
-					_mat.metallic			= _pMate->metallic;
-					_mat.roughness			= _pMate->roughness;
+					_mat.metallic			= _rd.metallic;
+					_mat.roughness			= _rd.roughness;
 					_mat.emissive			= _emiColor * a_emissiveScale;
 					_mat.emissiveAdd		= a_emissiveAdd;
 					_mat.startIndexLocation = _subset.faceStart * 3;
-					_mat.baseIndex			= GetTexHeapIndex(_pMate->baseColorTex);
-					_mat.metaRoughnessIndex = GetTexHeapIndex(_pMate->metaRoughTex);
-					_mat.emissiveIndex		= GetTexHeapIndex(_pMate->emissiveTex);
-					_mat.normalIndex		= GetTexHeapIndex(_pMate->normalTex);
+					_mat.baseIndex			= GetTexHeapIndex(_rd.textures[Resource::StandardPBR::BASE_COLOR_TEX]);
+					_mat.metaRoughnessIndex = GetTexHeapIndex(_rd.textures[Resource::StandardPBR::META_ROUGH_TEX]);
+					_mat.emissiveIndex		= GetTexHeapIndex(_rd.textures[Resource::StandardPBR::EMISSIVE_TEX]);
+					_mat.normalIndex		= GetTexHeapIndex(_rd.textures[Resource::StandardPBR::NORMAL_TEX]);
 
 					_rayInst.submeshMaterials.push_back(_mat);
 				}

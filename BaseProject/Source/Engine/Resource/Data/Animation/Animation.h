@@ -54,7 +54,7 @@ namespace Engine
 			// 解放
 			void Release();
 
-			// 読み書きは AnimationIO
+			// 読み書きはモデルの中として ModelIO
 			void Archive(Persistence::Archive& a_ar);
 
 			std::string						name = "none";			// アニメーション名

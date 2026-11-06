@@ -149,32 +149,6 @@ namespace Editor::Inspector
 	}
 
 	//-----------------------------------------------------------------------------------------
-	// メッシュ
-	//-----------------------------------------------------------------------------------------
-	void MeshDraw(EditorContext& a_editContext)
-	{
-		auto _guid = a_editContext.pAssetProp->guid;
-
-		auto* _pMesh = ResolveAsset<Resource::Mesh>(*a_editContext.pServices->pResourceManager, _guid);
-		if (!_pMesh) { return; }
-
-		MeshEdit(a_editContext, _pMesh);
-	}
-
-	//-----------------------------------------------------------------------------------------
-	// アニメーション
-	//-----------------------------------------------------------------------------------------
-	void AnimationDraw(EditorContext& a_editContext)
-	{
-		auto _guid = a_editContext.pAssetProp->guid;
-
-		auto* _pAnimation = ResolveAsset<Resource::AnimationData>(*a_editContext.pServices->pResourceManager, _guid);
-		if (!_pAnimation) { return; }
-
-		AnimationEdit(a_editContext, _pAnimation);
-	}
-
-	//-----------------------------------------------------------------------------------------
 	// シェーダー
 	//-----------------------------------------------------------------------------------------
 	void ShaderDraw(EditorContext& a_editContext)

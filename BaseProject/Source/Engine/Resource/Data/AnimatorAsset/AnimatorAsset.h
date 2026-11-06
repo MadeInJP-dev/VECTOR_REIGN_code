@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 //==========================================================================================
 //
 // AnimatorAsset
@@ -28,7 +28,7 @@ namespace Engine::Resource
 	// 共通「つなぎ情報」を継承し、固有データとして再生アニメ情報を持つ。
 	struct AnimatorNode : Engine::StateGraph::StateNodeBase
 	{
-		Core::GUID			animGUID;					// セーブ用(アニメのGUID)
+		uint32_t			animID = 0;					// セーブ用(モデルの中のアニメーションの番号。0 なら無し)
 		Handle<AnimationData> playAnimData;			// 実行時に解決される再生アニメ参照
 		float					speed = 0.0f;
 		bool					isLoop = false;
@@ -65,11 +65,11 @@ namespace Engine::Resource
 		// アーカイブ(読み書きは AnimatorAssetIO)。読み込みでは読み込んだ回数を増やす
 		void Archive(Persistence::Archive& a_arch);
 
-		// 保存されている GUID から、参照モデルと再生するアニメのハンドルを引き直す(実体ができるまで待つ)
+		// 保存されているモデルの GUID とアニメーションの番号から、ハンドルを引き直す(実体ができるまで待つ)
 		void ResolveReferences(ResourceManager& a_resourceManager);
 
-		// 再生するアニメのハンドルから、保存する GUID を書き戻す(書き出しの前に呼ぶ)
-		void SyncAnimationGUIDs(const ResourceManager& a_resourceManager);
+		// 再生するアニメのハンドルから、保存するアニメーションの番号を書き戻す(書き出しの前に呼ぶ)
+		void SyncAnimationIDs(const ResourceManager& a_resourceManager);
 
 		// 解放
 		void Release();

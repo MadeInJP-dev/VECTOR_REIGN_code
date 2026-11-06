@@ -1929,6 +1929,9 @@
     <ClCompile Include="Source\Application\Systems\Render\ModelFixupSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.cpp">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\StateMachineFixupSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
@@ -2574,9 +2577,6 @@
     <ClCompile Include="Source\Engine\Resource\Data\Animation\Animation.cpp">
       <Filter>Source\Engine\Resource\Data\Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Animation\IO\AnimationIO.cpp">
-      <Filter>Source\Engine\Resource\Data\Animation\IO</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\AnimatorAsset\AnimatorAsset.cpp">
       <Filter>Source\Engine\Resource\Data\AnimatorAsset</Filter>
     </ClCompile>
@@ -2610,14 +2610,14 @@
     <ClCompile Include="Source\Engine\Resource\Data\Material\Material.cpp">
       <Filter>Source\Engine\Resource\Data\Material</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp">
+      <Filter>Source\Engine\Resource\Data\Material</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.cpp">
       <Filter>Source\Engine\Resource\Data\Material\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp">
       <Filter>Source\Engine\Resource\Data\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Mesh\IO\MeshIO.cpp">
-      <Filter>Source\Engine\Resource\Data\Mesh\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.cpp">
       <Filter>Source\Engine\Resource\Data\Mesh\MeshMetaData</Filter>
@@ -3114,9 +3114,6 @@
     <ClCompile Include="Source\Engine\Input\InputDeviceManager.cpp">
       <Filter>Source\Engine\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AnimationConverter.cpp">
-      <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AnimatorConverter.cpp">
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
@@ -3130,9 +3127,6 @@
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\MaterialConverter.cpp">
-      <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\MeshConverter.cpp">
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ModelAssetConverter.cpp">
@@ -3545,6 +3539,9 @@
     <ClInclude Include="Source\Application\Components\Render\ModelComponent.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Application\Components\Render\MaterialOverrideComponent.h">
+      <Filter>Source\Application\Components\Render</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
@@ -3873,6 +3870,9 @@
       <Filter>Source\Application\Systems\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h">
+      <Filter>Source\Application\Systems\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.h">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h">
@@ -4688,9 +4688,6 @@
     <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h">
       <Filter>Source\Engine\Resource\Data\Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Animation\IO\AnimationIO.h">
-      <Filter>Source\Engine\Resource\Data\Animation\IO</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\AdditivePoseTypes.h">
       <Filter>Source\Engine\Resource\Data\AnimatorAsset</Filter>
     </ClInclude>
@@ -4727,14 +4724,14 @@
     <ClInclude Include="Source\Engine\Resource\Data\Material\Material.h">
       <Filter>Source\Engine\Resource\Data\Material</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h">
+      <Filter>Source\Engine\Resource\Data\Material</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.h">
       <Filter>Source\Engine\Resource\Data\Material\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h">
       <Filter>Source\Engine\Resource\Data\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\IO\MeshIO.h">
-      <Filter>Source\Engine\Resource\Data\Mesh\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.h">
       <Filter>Source\Engine\Resource\Data\Mesh\MeshMetaData</Filter>

@@ -8,6 +8,7 @@ namespace Engine::ECS
 namespace Engine::Resource
 {
 	class Model;
+	struct MaterialSlotOverride;
 	struct BoneMatrix;
 	struct NodePoseMatrix;
 }
@@ -48,6 +49,7 @@ namespace Engine::Graphics
 		Math::Vector3 bloomAdd = { 0,0,0 };				// モデル自体を発光させるブルーム加算色
 
 		float fade = 1.0f;								// フェード係数(1 = 見える / 0 = 見えない)。1 未満はディザーで画素を捨てる
+		std::span<const Resource::MaterialSlotOverride> materialOverrides = {};	// マテリアルの差し替え(MaterialOverrideComponent。呼ぶ間だけ有効であればよい)
 	};
 
 	//==========================================================================================
@@ -86,6 +88,7 @@ namespace Engine::Graphics
 		Math::Vector3 bloomAdd = { 0,0,0 };				// モデル自体を発光させるブルーム加算色
 
 		float fade = 1.0f;								// フェード係数(1 = 見える / 0 = 見えない)。1 未満はディザーで画素を捨てる
+		std::span<const Resource::MaterialSlotOverride> materialOverrides = {};	// マテリアルの差し替え(MaterialOverrideComponent。呼ぶ間だけ有効であればよい)
 	};
 
 	//==========================================================================================
@@ -102,5 +105,6 @@ namespace Engine::Graphics
 		ECS::World* pWorld = nullptr;			// 描画するワールド
 		Handle<Resource::Model> modelHandle;	// 描画対象のモデル
 		Math::Matrix worldMat;					// ワールド行列
+		std::span<const Resource::MaterialSlotOverride> materialOverrides = {};	// マテリアルの差し替え(呼ぶ間だけ有効であればよい)
 	};
 }

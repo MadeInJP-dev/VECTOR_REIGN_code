@@ -22,60 +22,73 @@ namespace Editor::Inspector
 			Resource::MaterialIO::Write(_filePath, *a_pMaterial);
 		}
 
+		bool _isChanged = false;
+
 		Engine::EditorField::Field("name", a_pMaterial->name);
+		Engine::EditorField::Value("Template", "%s", std::string(a_pMaterial->GetTemplate().name).c_str());
 		Engine::EditorField::Line();
-		EditorField::FlagsField("AlphaMode", a_pMaterial->alphaMode);
+		_isChanged |= EditorField::FlagsField("AlphaMode", a_pMaterial->alphaMode);
 
+		//------------------------------------------------------------------------------
+		// 値 : 型紙の並びで、型に合わせた入力を出す
+		//------------------------------------------------------------------------------
 		Engine::EditorField::Line();
+		const Resource::MaterialTemplate& _template = a_pMaterial->GetTemplate();
+		auto& _values = a_pMaterial->RefValues();
+		for (size_t _i = 0; _i < _values.size() && _i < _template.params.size(); ++_i)
+		{
+			const Resource::MaterialParamDesc& _desc = _template.params[_i];
+			Math::Vector4& _value = _values[_i].value;
+			const char* _label = _values[_i].name.c_str();
+			switch (_desc.type)
+			{
+			case Resource::EMaterialParamType::Float:
+				_isChanged |= Engine::EditorField::Field(_label, _value.x, 0.01f, _desc.minValue, _desc.maxValue);
+				break;
+			case Resource::EMaterialParamType::Vector3:
+			{
+				Math::Vector3 _v3 = { _value.x, _value.y, _value.z };
+				if (Engine::EditorField::Field(_label, _v3, 0.01f, _desc.minValue, _desc.maxValue))
+				{
+					_value = { _v3.x, _v3.y, _v3.z, 0.0f };
+					_isChanged = true;
+				}
+				break;
+			}
+			case Resource::EMaterialParamType::Color:
+			{
+				Math::Color _color = { _value.x, _value.y, _value.z, _value.w };
+				if (Engine::EditorField::Field(_label, _color))
+				{
+					_value = { _color.r, _color.g, _color.b, _color.a };
+					_isChanged = true;
+				}
+				break;
+			}
+			}
+		}
 
-		// 各テクスチャの描画
-		if (ImGui::CollapsingHeader("Albedo"))
+		//------------------------------------------------------------------------------
+		// テクスチャ : 枠ごとに選択・リンク・プレビュー
+		//------------------------------------------------------------------------------
+		Engine::EditorField::Line();
+		for (auto& _texture : a_pMaterial->RefTextures())
 		{
-			EditorField::AssetField<Resource::Texture>(
+			if (!ImGui::CollapsingHeader(_texture.name.c_str())) continue;
+
+			ImGui::PushID(_texture.name.c_str());
+			_isChanged |= EditorField::AssetField<Resource::Texture>(
 				*a_editContext.pServices,
-				"AlbedTex",
-				a_pMaterial->baseColorTexGUID,
-				a_pMaterial->baseColorTex
+				"Texture",
+				_texture.guid,
+				_texture.handle
 			);
-			DrawAssetLink(&a_editContext, "Texture :", a_pMaterial->baseColorTexGUID);
-			Engine::EditorField::Field("Albedo Scale", a_pMaterial->baseColor);
-			EditorField::Image(*a_editContext.pServices, a_pMaterial->baseColorTex, 256, 256);
+			DrawAssetLink(&a_editContext, "Texture :", _texture.guid);
+			EditorField::Image(*a_editContext.pServices, _texture.handle, 256, 256);
+			ImGui::PopID();
 		}
-		if (ImGui::CollapsingHeader("Metallic / Roughness"))
-		{
-			EditorField::AssetField<Resource::Texture>(
-				*a_editContext.pServices,
-				"MetaricRoughnessTex",
-				a_pMaterial->metaRoughTexGUID,
-				a_pMaterial->metaRoughTex
-			);
-			DrawAssetLink(&a_editContext, "Texture :", a_pMaterial->metaRoughTexGUID);
-			Engine::EditorField::Field("MetallicScale", a_pMaterial->metallic, 0.01f, 0.0f);
-			Engine::EditorField::Field("RoughnessScale", a_pMaterial->roughness, 0.01f, 0.0f);
-			EditorField::Image(*a_editContext.pServices, a_pMaterial->metaRoughTex, 256, 256);
-		}
-		if (ImGui::CollapsingHeader("Emissive"))
-		{
-			EditorField::AssetField<Resource::Texture>(
-				*a_editContext.pServices,
-				"EmissiveTex",
-				a_pMaterial->emissiveTexGUID,
-				a_pMaterial->emissiveTex
-			);
-			DrawAssetLink(&a_editContext, "Texture :", a_pMaterial->emissiveTexGUID);
-			Engine::EditorField::Field("EmissiveScale", a_pMaterial->emissive, 0.01f, 0.0f);
-			EditorField::Image(*a_editContext.pServices, a_pMaterial->emissiveTex, 256, 256);
-		}
-		if (ImGui::CollapsingHeader("Normal"))
-		{
-			EditorField::AssetField<Resource::Texture>(
-				*a_editContext.pServices,
-				"NormalTex",
-				a_pMaterial->normalTexGUID,
-				a_pMaterial->normalTex
-			);
-			DrawAssetLink(&a_editContext, "Texture :", a_pMaterial->normalTexGUID);
-			EditorField::Image(*a_editContext.pServices, a_pMaterial->normalTex, 256, 256);
-		}
+
+		// 描画用の値は編集のたびに作り直す(描画は作っておいた値だけを読む)
+		if (_isChanged) a_pMaterial->BuildRenderData();
 	}
 }

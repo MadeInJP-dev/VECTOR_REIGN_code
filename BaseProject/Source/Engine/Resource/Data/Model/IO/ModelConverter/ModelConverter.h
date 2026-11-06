@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "../Parser/ParserStruct.h"
 
@@ -31,30 +31,20 @@ namespace Engine::Resource::Converter
 		/// <summary>
 		/// 指定したモデルファイルをbinary、DDSなどに変換したファイルを作る。
 		/// </summary>
-		// a_resourceManager : 変換元の実体を引く先。保存先のパス解決とサブアセットのGUID発行は、この中のアセットデータベースで行う
+		// a_resourceManager : 変換元の実体を引く先。保存先のパスはこの中のアセットデータベースで引く(中身はモデルのファイルへ一緒に書く)
 		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const std::string& a_filePath);		// ファイルパスから
 		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const Core::GUID& a_guid);			// guidから
 		static bool ConvertModelDataToBinary(ResourceManager& a_resourceManager, const Handle<Model>& a_modelHandle);	// ハンドルから
 
 		/// <summary>
-		/// 読み込み済みのモデルの .mdl だけを書き直す(ボーンレイヤーの編集結果など)。
-		/// サブアセットが未コンバート(gltf から読んだまま)なら ConvertModelDataToBinary に任せる
+		/// 読み込み済みのモデルを書き直す(ボーンレイヤー・LOD・マテリアルの既定などの編集結果)。
+		/// テクスチャの DDS 化はしない
 		/// </summary>
 		static bool SaveModelAsset(ResourceManager& a_resourceManager, const Core::GUID& a_guid);
 
 	private:
 
-		// .mdl の書き出し : 並びは ModelIO::Load と揃えること
-		static void WriteModelFile(const std::string& a_filePath, ModelAssetData& a_asset, std::optional<ModelOptionData> a_option);
-
-		// binaryにコンバート
-		static void ConvertMaterialToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath,ModelAssetData& a_asset,const ModelRuntimeData& a_runtime);
-		static void ConvertMeshToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath,ModelAssetData& a_asset,const ModelRuntimeData& a_runtime);
-		static void ConvertAnimationToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath,ModelAssetData& a_asset,const ModelRuntimeData& a_runtime);
-
-
-		static void ConvertTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref);
-		static Texture* RefTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref);
-
+		// テクスチャを DDS にする(ファイルを持たないものは何もしない)
+		static void ConvertTexture(ResourceManager& a_resourceManager, const Core::GUID& a_guid);
 	};
 }

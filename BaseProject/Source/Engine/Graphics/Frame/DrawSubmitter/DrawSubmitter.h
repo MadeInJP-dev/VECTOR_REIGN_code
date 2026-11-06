@@ -19,7 +19,7 @@ namespace Engine::Resource
 	class ResourceManager;
 	class Model;
 	class Mesh;
-	struct Material;
+	class Material;
 	class Texture;
 	struct ModelDrawCommand;
 }
@@ -151,10 +151,14 @@ namespace Engine::Graphics
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 
 		// 描画コマンドからメッシュ・マテリアルをまとめて取得する。
+		// マテリアルは枠から引く(エンティティの差し替え → モデルの既定 → 取り込んだもの)。
 		// いずれかが取得できなければ false(呼び出し側はスキップする)。
 		bool FetchDrawResources(
+			const Resource::Model& a_model,
 			const Resource::ModelDrawCommand& a_cmd,
+			std::span<const Resource::MaterialSlotOverride> a_overrides,
 			const Resource::Mesh*& a_pOutMesh,
+			Handle<Resource::Material>& a_outMaterialHandle,
 			const Resource::Material*& a_pOutMaterial);
 
 		// マテリアルとスケールからメッシュシェーダー用マテリアルデータを構築する。
@@ -169,6 +173,7 @@ namespace Engine::Graphics
 		void RegisterDrawCommandToPasses(
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh* a_pMesh,
+			const Handle<Resource::Material>& a_materialHandle,
 			const Resource::Material* a_pMaterial,
 			const Math::Matrix& a_mat,
 			const Math::Matrix& a_prevMat,
@@ -188,6 +193,7 @@ namespace Engine::Graphics
 			const EGeometryQueue& a_eGeoQue,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh* a_pMesh,
+			const Handle<Resource::Material>& a_materialHandle,
 			const Resource::Material* a_pMaterial,
 			const Math::Matrix& a_mat,
 			const Math::Matrix& a_prevMat,

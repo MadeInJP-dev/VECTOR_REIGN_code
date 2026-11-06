@@ -1,4 +1,4 @@
-#include "ModelEdit.h"
+﻿#include "ModelEdit.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Model/IO/ModelConverter/ModelConverter.h"
 
@@ -548,6 +548,75 @@ namespace Editor::Inspector
 				s_dirtyModelSet.insert(&a_model);
 			}
 		}
+
+		//-----------------------------------------------------------------------------------------
+		// マテリアルの枠 : 取り込んだマテリアルの中身と、モデルの既定の差し替え
+		//
+		// 既定を変えたらその場で描画にも当て、保存はボタンで行う(LOD・ボーンレイヤーと同じ)
+		//-----------------------------------------------------------------------------------------
+		void DrawMaterialSlots(EditorContext& a_editContext, Resource::Model& a_model)
+		{
+			auto& _resManager = *a_editContext.pServices->pResourceManager;
+			const auto& _materialHandleVec = a_model.GetMaterialHandles();
+			const auto& _idVec = a_model.GetMaterialIDs();
+			auto& _defaultVec = a_model.RefMaterialDefaults();
+
+			Engine::EditorField::HelpText("Default : この枠をいつもこのマテリアルで描く(エンティティの差し替えが先に効く)");
+
+			// 保存
+			if (Engine::EditorField::Button("Save##MaterialDefaults") && a_editContext.pAssetProp)
+			{
+				if (Resource::Converter::ModelConverter::SaveModelAsset(_resManager, a_editContext.pAssetProp->guid))
+				{
+					s_dirtyModelSet.erase(&a_model);
+					ENGINE_LOG("マテリアルの既定を保存 : %s", a_model.GetName().c_str());
+				}
+			}
+			if (s_dirtyModelSet.contains(&a_model))
+			{
+				Engine::EditorField::SameLine();
+				Engine::EditorField::WarningText("(unsaved)");
+			}
+
+			for (size_t _i = 0; _i < _materialHandleVec.size() && _i < _idVec.size(); ++_i)
+			{
+				ImGui::PushID(static_cast<int>(_i));
+
+				const auto* _pMaterial = _resManager.Get(_materialHandleVec[_i]);
+				const char* _name = (_pMaterial && !_pMaterial->name.empty()) ? _pMaterial->name.c_str() : "(no name)";
+				if (ImGui::TreeNode("Slot", "[%zu] %s", _i, _name))
+				{
+					Engine::EditorField::Value("ID", "%u", _idVec[_i]);
+					if (_pMaterial)
+					{
+						const auto& _rd = _pMaterial->GetRenderData();
+						Engine::EditorField::Value("Alpha", "%s", std::string(magic_enum::enum_name(_rd.alphaMode)).c_str());
+						Engine::EditorField::Value("BaseColor", "%.2f, %.2f, %.2f, %.2f", _rd.baseColor.r, _rd.baseColor.g, _rd.baseColor.b, _rd.baseColor.a);
+						Engine::EditorField::Value("Metallic / Roughness", "%.2f / %.2f", _rd.metallic, _rd.roughness);
+					}
+
+					// 既定の差し替え : 表に無ければ空の欄を出し、選んだら足す
+					auto _it = std::find_if(_defaultVec.begin(), _defaultVec.end(),
+						[&](const Resource::ModelMaterialDefault& a_default) { return a_default.slotID == _idVec[_i]; });
+					Core::GUID _guid = (_it != _defaultVec.end()) ? _it->materialGUID : Core::GUID();
+					if (Engine::EditorField::AssetField(*a_editContext.pServices, "Default", Engine::Resource::EAssetType::Material, _guid))
+					{
+						if (_it != _defaultVec.end()) _it->materialGUID = _guid;
+						else _defaultVec.push_back({ _idVec[_i], _guid });
+						std::erase_if(_defaultVec, [](const Resource::ModelMaterialDefault& a_default) { return !a_default.materialGUID.IsValid(); });
+
+						// 描画へもすぐ当てる(空にしたら取り込んだものへ戻る)
+						const auto _handle = _guid.IsValid() ? _resManager.LoadImmediate<Resource::Material>(_guid) : Handle<Resource::Material>();
+						a_model.SetSlotMaterial(static_cast<uint16_t>(_i), _handle);
+						s_dirtyModelSet.insert(&a_model);
+					}
+					if (_guid.IsValid()) DrawAssetLink(&a_editContext, "Default :", _guid);
+
+					ImGui::TreePop();
+				}
+				ImGui::PopID();
+			}
+		}
 	}
 
 	//-----------------------------------------------------------------------------------------
@@ -563,9 +632,9 @@ namespace Editor::Inspector
 		// ---- 概要 ----
 		Engine::EditorField::Value("Name", "%s", a_pModel->GetName().c_str());
 		Engine::EditorField::Value("Nodes", "%zu", _nodeVec.size());
-		Engine::EditorField::Value("Meshes", "%zu", _assetData.meshGUIDs.size());
-		Engine::EditorField::Value("Materials", "%zu", _assetData.materialGUIDs.size());
-		Engine::EditorField::Value("Animations", "%zu", _assetData.animationGUIDs.size());
+		Engine::EditorField::Value("Meshes", "%zu", a_pModel->GetMeshHandles().size());
+		Engine::EditorField::Value("Materials", "%zu", a_pModel->GetMaterialHandles().size());
+		Engine::EditorField::Value("Animations", "%zu", a_pModel->GetAnimationHandles().size());
 		Engine::EditorField::Value("Bones", "%zu", a_pModel->GetBoneNodeVec().size());
 		Engine::EditorField::Value("Bone Layers", "%zu", a_pModel->GetBoneMaskVec().size());
 		Engine::EditorField::Value("LOD Levels", "%zu", a_pModel->GetLodLevelVec().size());
@@ -620,27 +689,19 @@ namespace Editor::Inspector
 
 				const auto* _pAnim = a_editContext.pServices->pResourceManager->Ref(_animHandleVec[_i]);
 
-				// 未ロードでもアセットとしては飛べるので、リンクだけは出す
 				if (!_pAnim)
 				{
-					const Core::GUID _animGUID = (_i < _assetData.animationGUIDs.size())
-						? _assetData.animationGUIDs[_i]
-						: Core::DEFAULT_GUID;
-
-					const std::string _index = "[" + std::to_string(_i) + "]";
-					DrawAssetLink(&a_editContext, _index.c_str(), _animGUID);
-					Engine::EditorField::SameLine();
-					Engine::EditorField::HelpText("(not loaded)");
-
+					Engine::EditorField::Text("[%zu] (not loaded)", _i);
 					ImGui::PopID();
 					continue;
 				}
 
 				if (ImGui::TreeNode("AnimNode", "[%zu] %s", _i, _pAnim->name.c_str()))
 				{
-					if (_i < _assetData.animationGUIDs.size())
+					// アニメーターのノードはこの番号で指す
+					if (_i < _assetData.animationIDs.size())
 					{
-						DrawAssetLink(&a_editContext, "Asset     :", _assetData.animationGUIDs[_i]);
+						Engine::EditorField::Value("ID", "%u", _assetData.animationIDs[_i]);
 					}
 					Engine::EditorField::Value("MaxLength", "%.3f frame", _pAnim->maxLength);
 					Engine::EditorField::Value("AnimNodes", "%zu", _pAnim->nodes.size());
@@ -674,15 +735,10 @@ namespace Editor::Inspector
 			const auto& _meshHandleVec = a_pModel->GetMeshHandles();
 			for (size_t _i = 0; _i < _meshHandleVec.size(); ++_i)
 			{
-				const Core::GUID _meshGUID = (_i < _assetData.meshGUIDs.size())
-					? _assetData.meshGUIDs[_i]
-					: Core::DEFAULT_GUID;
-
 				ImGui::PushID(static_cast<int>(_i));
 
-				// 中身を見に行けるように、まず飛べる見出しを出す
-				const std::string _index = "[" + std::to_string(_i) + "]";
-				DrawAssetLink(&a_editContext, _index.c_str(), _meshGUID);
+				// メッシュはモデルの中だけで使うので、外へのリンクは無い
+				Engine::EditorField::Text("[%zu]", _i);
 
 				const auto* _pMesh = a_editContext.pServices->pResourceManager->Ref(_meshHandleVec[_i]);
 				if (!_pMesh)
@@ -693,7 +749,7 @@ namespace Editor::Inspector
 					continue;
 				}
 
-				// ここで出すのは概要だけ。詳しくはリンク先のメッシュインスペクタで見る
+				// ここで出すのは概要だけ
 				const auto& _metaData = _pMesh->GetMetaData();
 				Engine::EditorField::SameLine();
 				Engine::EditorField::HelpText("verts=%zu subsets=%zu%s", _pMesh->GetVertexVec().size(), _metaData.subsets.size(), _metaData.isSkinMesh ? " [Skin]" : "");
@@ -703,33 +759,10 @@ namespace Editor::Inspector
 		}
 
 		// ---- マテリアル ----
+		// 枠ごとに、取り込んだマテリアルと既定の差し替え(マテリアルアセット)を出す
 		if (ImGui::CollapsingHeader("Materials"))
 		{
-			const auto& _materialHandleVec = a_pModel->GetMaterialHandles();
-			for (size_t _i = 0; _i < _materialHandleVec.size(); ++_i)
-			{
-				const Core::GUID _materialGUID = (_i < _assetData.materialGUIDs.size())
-					? _assetData.materialGUIDs[_i]
-					: Core::DEFAULT_GUID;
-
-				ImGui::PushID(static_cast<int>(_i));
-
-				const auto* _pMaterial = a_editContext.pServices->pResourceManager->Ref(_materialHandleVec[_i]);
-
-				// 表示はマテリアル名を優先する(ファイル名と食い違うことがある)。
-				// ロードできていなければアセット名に任せる
-				const std::string _index = "[" + std::to_string(_i) + "]";
-				DrawAssetLink(&a_editContext, _index.c_str(), _materialGUID,
-					_pMaterial ? _pMaterial->name.c_str() : nullptr);
-
-				if (!_pMaterial)
-				{
-					Engine::EditorField::SameLine();
-					Engine::EditorField::HelpText("(not loaded)");
-				}
-
-				ImGui::PopID();
-			}
+			DrawMaterialSlots(a_editContext, *a_pModel);
 		}
 
 		// ---- 描画コマンド ----
@@ -749,7 +782,7 @@ namespace Editor::Inspector
 					_nodeName = _nodeVec[_cmd.nodeIndex].name;
 				}
 
-				Engine::EditorField::Text("[%zu] node=%s sub=%u mesh=%u(gen%u) material=%u(gen%u) alpha=%s", _i, _nodeName.c_str(), static_cast<UINT>(_cmd.subIdx), static_cast<UINT>(_cmd.meshHandle.GetIndex()), static_cast<UINT>(_cmd.meshHandle.GetGeneration()), static_cast<UINT>(_cmd.materialHandle.GetIndex()), static_cast<UINT>(_cmd.materialHandle.GetGeneration()), std::string(magic_enum::enum_name(_cmd.alphaMode)).c_str());
+				Engine::EditorField::Text("[%zu] node=%s sub=%u mesh=%u(gen%u) slot=%u", _i, _nodeName.c_str(), static_cast<UINT>(_cmd.subIdx), static_cast<UINT>(_cmd.meshHandle.GetIndex()), static_cast<UINT>(_cmd.meshHandle.GetGeneration()), static_cast<UINT>(_cmd.materialSlot));
 			}
 		}
 	}

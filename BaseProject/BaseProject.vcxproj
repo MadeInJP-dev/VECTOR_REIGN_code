@@ -345,11 +345,6 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Editor/EditorPCH.h</ForcedIncludeFiles>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AnimationConverter.cpp">
-      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AnimatorConverter.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
@@ -371,11 +366,6 @@
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\MaterialConverter.cpp">
-      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\MeshConverter.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
@@ -964,6 +954,11 @@
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\ModelFixupSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1858,10 +1853,9 @@
     <ClCompile Include="Source\Engine\Graphics\Raytracing\ShaderTable\ShaderTable.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Raytracing\RayWorld\TLAS\TLAS.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Animation\Animation.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\Animation\IO\AnimationIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Material\Material.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\Mesh\IO\MeshIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\RasterizationMesh\RasterizationMesh.cpp" />
@@ -2293,6 +2287,7 @@
     <ClInclude Include="Source\Application\Components\Animation\LowerBodyTurnComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\StancePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\ModelComponent.h" />
+    <ClInclude Include="Source\Application\Components\Render\MaterialOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\NodePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h" />
@@ -2363,6 +2358,7 @@
     <ClInclude Include="Source\Application\Systems\Core\GUIDFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentSlotLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimationModelStartSystem.h" />
@@ -2764,11 +2760,10 @@
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\Animation\IO\AnimationIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\AdditivePoseTypes.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\Material.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\IO\MeshIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshShaderData\MeshShaderData.h" />

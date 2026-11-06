@@ -101,10 +101,6 @@ namespace Engine::Graphics
 		const auto& _drawCmdVec = _pModel->GetDrawCommandVec();
 		for (const auto& _cmd : _drawCmdVec)
 		{
-			// マテリアル取得
-			auto* _pMaterial = (*m_pResourceManager).Get(_cmd.materialHandle);
-			if (!_pMaterial) continue;
-
 			// メッシュ取得
 			auto* _pMesh = (*m_pResourceManager).Get(_cmd.meshHandle);
 			if (!_pMesh) continue;
@@ -170,8 +166,9 @@ namespace Engine::Graphics
 			// リソースの取得と検証
 			// -----------------------------------------------------
 			const Resource::Mesh* _pMesh = nullptr;
+			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(_cmd, _pMesh, _pMaterial)) continue;
+			if (!FetchDrawResources(*_pModel, _cmd, a_desc.materialOverrides, _pMesh, _materialHandle, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// 行列計算
@@ -188,9 +185,8 @@ namespace Engine::Graphics
 			uint32_t _flags = static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::None);
 			_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::Static);
 
-			if (_cmd.alphaMode == Engine::Resource::EAlpha::Mask) {
-				_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::AlphaMasked);
-			}
+			// マテリアルから出る印(アルファで抜くか など)
+			_flags |= _pMaterial->GetRenderData().permutationFlags;
 
 			Engine::Graphics::PSOKey _psoKey = {};
 			_psoKey.permutationFlags = _flags;
@@ -209,7 +205,7 @@ namespace Engine::Graphics
 			// 各パスへの描画アイテム登録(共通処理)
 			// -----------------------------------------------------
 			RegisterDrawCommandToPasses(
-				_cmd, _pMesh, _pMaterial,
+				_cmd, _pMesh, _materialHandle, _pMaterial,
 				_mat, _prevMat,
 				IS_ANIMATION, 0 /*animatedVertexStart*/,
 				a_desc.colorScale, a_desc.emissiveScale, a_desc.bloomAdd, _psoKey,
@@ -249,8 +245,9 @@ namespace Engine::Graphics
 		{
 			// メッシュ・マテリアルの取得と検証
 			const Resource::Mesh* _pMesh = nullptr;
+			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(_cmd, _pMesh, _pMaterial)) continue;
+			if (!FetchDrawResources(*_pModel, _cmd, a_desc.materialOverrides, _pMesh, _materialHandle, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// アニメーション用頂点オフセットの検索
@@ -288,10 +285,8 @@ namespace Engine::Graphics
 				Engine::Graphics::EShaderPermutationFlags::Skinned :
 				Engine::Graphics::EShaderPermutationFlags::Static);
 
-			// アルファモード判定
-			if (_cmd.alphaMode == Engine::Resource::EAlpha::Mask) {
-				_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::AlphaMasked);
-			}
+			// マテリアルから出る印(アルファで抜くか など)
+			_flags |= _pMaterial->GetRenderData().permutationFlags;
 
 			// PSOKey作成
 			Engine::Graphics::PSOKey _psoKey = {};
@@ -301,7 +296,7 @@ namespace Engine::Graphics
 			// 各パスへ描画アイテムを投げる(共通処理)
 			// =========================================================
 			RegisterDrawCommandToPasses(
-				_cmd, _pMesh, _pMaterial,
+				_cmd, _pMesh, _materialHandle, _pMaterial,
 				_mat, _prevMat,
 				_isAnimation, _animatedVertexStart,
 				a_desc.colorScale, a_desc.emissiveScale, a_desc.bloomAdd, _psoKey,
@@ -323,8 +318,9 @@ namespace Engine::Graphics
 			// リソースの取得と検証
 			// -----------------------------------------------------
 			const Resource::Mesh* _pMesh = nullptr;
+			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(_cmd, _pMesh, _pMaterial)) continue;
+			if (!FetchDrawResources(*_pModel, _cmd, a_desc.materialOverrides, _pMesh, _materialHandle, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// 行列計算
@@ -341,9 +337,8 @@ namespace Engine::Graphics
 			uint32_t _flags = static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::None);
 			_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::Static);
 
-			if (_cmd.alphaMode == Engine::Resource::EAlpha::Mask) {
-				_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::AlphaMasked);
-			}
+			// マテリアルから出る印(アルファで抜くか など)
+			_flags |= _pMaterial->GetRenderData().permutationFlags;
 
 			Engine::Graphics::PSOKey _psoKey = {};
 			_psoKey.permutationFlags = _flags;
@@ -353,7 +348,7 @@ namespace Engine::Graphics
 			// -----------------------------------------------------
 			RegisterDrawCommandToPasses(
 				EGeometryQueue::Ground,
-				_cmd, _pMesh, _pMaterial,
+				_cmd, _pMesh, _materialHandle, _pMaterial,
 				_mat, _prevMat,
 				IS_ANIMATION, 0 /*animatedVertexStart*/,
 				{}, {}, {}, _psoKey);
@@ -687,8 +682,11 @@ namespace Engine::Graphics
 	// 以前はここで解決できないと描画コマンドごと捨てていたので、
 	// シェーディングモデルを持たないマテリアルは何も描かれなかった
 	bool DrawSubmitter::FetchDrawResources(
+		const Resource::Model& a_model,
 		const Resource::ModelDrawCommand& a_cmd,
+		std::span<const Resource::MaterialSlotOverride> a_overrides,
 		const Resource::Mesh*& a_pOutMesh,
+		Handle<Resource::Material>& a_outMaterialHandle,
 		const Resource::Material*& a_pOutMaterial)
 	{
 		auto& _resManager = (*m_pResourceManager);
@@ -697,8 +695,16 @@ namespace Engine::Graphics
 		a_pOutMesh = _resManager.Get(a_cmd.meshHandle);
 		if (!a_pOutMesh) return false;
 
-		// マテリアル
-		a_pOutMaterial = _resManager.Get(a_cmd.materialHandle);
+		// マテリアル : 枠から、差し替えを解決して引く
+		a_outMaterialHandle = a_model.ResolveMaterial(a_cmd.materialSlot, a_overrides);
+		a_pOutMaterial = _resManager.Get(a_outMaterialHandle);
+
+		// 差し替えのマテリアルがまだ届いていなければ、届くまではモデルの枠のもので描く(消えないように)
+		if (!a_pOutMaterial && !a_overrides.empty())
+		{
+			a_outMaterialHandle = a_model.ResolveMaterial(a_cmd.materialSlot);
+			a_pOutMaterial = _resManager.Get(a_outMaterialHandle);
+		}
 		if (!a_pOutMaterial) return false;
 
 		return true;
@@ -710,22 +716,24 @@ namespace Engine::Graphics
 		const Math::Vector3& a_emissiveScale,
 		const Math::Vector3& a_emissiveAdd)
 	{
+		const Resource::MaterialRenderData& _rd = a_pMaterial->GetRenderData();
 		MeshMaterial _meshMaterial = {};
-		_meshMaterial.baseColor = a_pMaterial->baseColor * a_albedoScale;
-		_meshMaterial.emissive = a_pMaterial->emissive * a_emissiveScale;
+		_meshMaterial.baseColor = _rd.baseColor * a_albedoScale;
+		_meshMaterial.emissive = _rd.emissive * a_emissiveScale;
 		_meshMaterial.emissiveAdd = a_emissiveAdd;
-		_meshMaterial.metallic = a_pMaterial->metallic;
-		_meshMaterial.roughness = a_pMaterial->roughness;
-		_meshMaterial.albedoIndex = GetSRVIndexFromTextureHandle(a_pMaterial->baseColorTex);
-		_meshMaterial.metaRoughnessIndex = GetSRVIndexFromTextureHandle(a_pMaterial->metaRoughTex);
-		_meshMaterial.emissiveIndex = GetSRVIndexFromTextureHandle(a_pMaterial->emissiveTex);
-		_meshMaterial.normalIndex = GetSRVIndexFromTextureHandle(a_pMaterial->normalTex);
+		_meshMaterial.metallic = _rd.metallic;
+		_meshMaterial.roughness = _rd.roughness;
+		_meshMaterial.albedoIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::BASE_COLOR_TEX]);
+		_meshMaterial.metaRoughnessIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::META_ROUGH_TEX]);
+		_meshMaterial.emissiveIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::EMISSIVE_TEX]);
+		_meshMaterial.normalIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::NORMAL_TEX]);
 		return _meshMaterial;
 	}
 
 	void DrawSubmitter::RegisterDrawCommandToPasses(
 		const Resource::ModelDrawCommand& a_cmd,
 		const Resource::Mesh* a_pMesh,
+		const Handle<Resource::Material>& a_materialHandle,
 		const Resource::Material* a_pMaterial,
 		const Math::Matrix& a_mat,
 		const Math::Matrix& a_prevMat,
@@ -741,18 +749,18 @@ namespace Engine::Graphics
 	{
 		// マテリアルの透明モードで、どちらのキューへ流すかを決める。
 		// Mask はアルファで抜くだけで前後関係は不透明と同じ扱いなので Opaque
-		const EGeometryQueue _queue = (a_pMaterial->alphaMode == Resource::EAlpha::Blend)
+		const EGeometryQueue _queue = (a_pMaterial->GetRenderData().alphaMode == Resource::EAlpha::Blend)
 			? EGeometryQueue::Transparent
 			: EGeometryQueue::Opaque;
 		RegisterDrawCommandToPasses(
-			_queue, a_cmd, a_pMesh, a_pMaterial, 
+			_queue, a_cmd, a_pMesh, a_materialHandle, a_pMaterial,
 			a_mat, a_prevMat, a_isAnimation, a_animatedVertexStart, 
 			a_albedoScale, a_emissiveScale, a_emissiveAdd, a_psoKey,
 			a_lodStart, a_lodCount, a_fade
 		);
 	}
 
-	void DrawSubmitter::RegisterDrawCommandToPasses(const EGeometryQueue& a_eGeoQue, const Resource::ModelDrawCommand& a_cmd, const Resource::Mesh* a_pMesh, const Resource::Material* a_pMaterial, const Math::Matrix& a_mat, const Math::Matrix& a_prevMat, bool a_isAnimation, uint32_t a_animatedVertexStart, const Math::Color& a_albedoScale, const Math::Vector3& a_emissiveScale, const Math::Vector3& a_emissiveAdd, PSOKey a_psoKey, uint32_t a_lodStart, uint32_t a_lodCount, float a_fade)
+	void DrawSubmitter::RegisterDrawCommandToPasses(const EGeometryQueue& a_eGeoQue, const Resource::ModelDrawCommand& a_cmd, const Resource::Mesh* a_pMesh, const Handle<Resource::Material>& a_materialHandle, const Resource::Material* a_pMaterial, const Math::Matrix& a_mat, const Math::Matrix& a_prevMat, bool a_isAnimation, uint32_t a_animatedVertexStart, const Math::Color& a_albedoScale, const Math::Vector3& a_emissiveScale, const Math::Vector3& a_emissiveAdd, PSOKey a_psoKey, uint32_t a_lodStart, uint32_t a_lodCount, float a_fade)
 	{
 		const EGeometryQueue _queue = a_eGeoQue;
 
@@ -835,7 +843,7 @@ namespace Engine::Graphics
 
 			Engine::Graphics::LightWeightDrawItem _item = {};
 			_item.meshHandle = a_cmd.meshHandle;
-			_item.materialHandle = a_cmd.materialHandle;
+			_item.materialHandle = a_materialHandle;
 			_item.isAnimation = a_isAnimation;
 			_item.subIndex = a_cmd.subIdx;
 			_item.meshInstanceIndex = _acquireInstanceIndex();
@@ -856,7 +864,7 @@ namespace Engine::Graphics
 			{
 				_item.sortKey.bits.subIndex = a_cmd.subIdx;
 				_item.sortKey.bits.meshID = a_cmd.meshHandle.GetIndex();
-				_item.sortKey.bits.materialID = a_cmd.materialHandle.GetIndex();
+				_item.sortKey.bits.materialID = a_materialHandle.GetIndex();
 				_item.sortKey.bits.psoID = _psoHandle.GetIndex();
 				_item.sortKey.bits.passIndex = _pPipelinePass->GetPassIndex();
 			}

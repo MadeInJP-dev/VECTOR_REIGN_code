@@ -19,7 +19,7 @@ namespace Engine::Resource::AnimatorAssetIO
 
 	void Write(const std::string& a_path, AnimatorAsset& a_animator, const ResourceManager& a_resourceManager)
 	{
-		a_animator.SyncAnimationGUIDs(a_resourceManager);
+		a_animator.SyncAnimationIDs(a_resourceManager);
 		ArchiveIO::Write(a_path, EXTENSION, a_animator);
 	}
 

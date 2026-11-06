@@ -1,9 +1,7 @@
 ﻿#include "ModelConverter.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
-#include "Engine/Resource/Data/Mesh/IO/MeshIO.h"
-#include "Engine/Resource/Data/Animation/IO/AnimationIO.h"
+#include "../ModelIO.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 namespace Engine::Resource::Converter
@@ -167,6 +165,10 @@ namespace Engine::Resource::Converter
 			// マテリアル作成
 			//=================================================
 
+			// テクスチャの GUID を引く先
+			ENGINE_ERRLOG(a_ctx.pResourceManager, "ResourceBuildContext.pResourceManager が空です");
+			auto& _assetDB = a_ctx.pAssetDatabase ? *a_ctx.pAssetDatabase : a_ctx.pResourceManager->RefAssetDatabase();
+
 			// マテリアル配列を受け取れるサイズのメモリを確保
 			a_dstModel.MaterialVec.resize(a_srcModel.materials.size());
 
@@ -194,21 +196,20 @@ namespace Engine::Resource::Converter
 					_dstMaterial.alphaMode = Engine::Resource::EAlpha::Blend;
 				}
 
-				// 材質データ
-				_dstMaterial.baseColor = _srcMaterial.baseColorFactor;				// 基本色
-				_dstMaterial.metallic = _srcMaterial.metallicFactor;				// 金属製
-				_dstMaterial.roughness = _srcMaterial.roughnessFactor;				// 粗さ
-				_dstMaterial.emissive = _srcMaterial.emissiveFactor;				// エミッシブ
+				// 材質データ(StandardPBR の並び)
+				const Math::Color& _baseColor = _srcMaterial.baseColorFactor;
+				const Math::Vector3& _emissive = _srcMaterial.emissiveFactor;
+				_dstMaterial.SetValue(StandardPBR::BASE_COLOR, { _baseColor.r, _baseColor.g, _baseColor.b, _baseColor.a });
+				_dstMaterial.SetValue(StandardPBR::METALLIC, { _srcMaterial.metallicFactor, 0.0f, 0.0f, 0.0f });
+				_dstMaterial.SetValue(StandardPBR::ROUGHNESS, { _srcMaterial.roughnessFactor, 0.0f, 0.0f, 0.0f });
+				_dstMaterial.SetValue(StandardPBR::EMISSIVE, { _emissive.x, _emissive.y, _emissive.z, 0.0f });
 
-				// テクスチャセット
-				_dstMaterial.SetTexture2D(
-					a_ctx,
-					a_fileDir,
-					_srcMaterial.baseColorTexName,
-					_srcMaterial.metallicRoughnessTexName,
-					_srcMaterial.emissiveTexName,
-					_srcMaterial.normalTexName
-				);
+				// テクスチャ : モデルのフォルダからの相対パスで GUID を引き、実体を引いて描画用の値を作る
+				_dstMaterial.SetTextureGUID(StandardPBR::BASE_COLOR_TEX, _assetDB.GetGUIDFromFilePath(a_fileDir + _srcMaterial.baseColorTexName));
+				_dstMaterial.SetTextureGUID(StandardPBR::META_ROUGH_TEX, _assetDB.GetGUIDFromFilePath(a_fileDir + _srcMaterial.metallicRoughnessTexName));
+				_dstMaterial.SetTextureGUID(StandardPBR::EMISSIVE_TEX, _assetDB.GetGUIDFromFilePath(a_fileDir + _srcMaterial.emissiveTexName));
+				_dstMaterial.SetTextureGUID(StandardPBR::NORMAL_TEX, _assetDB.GetGUIDFromFilePath(a_fileDir + _srcMaterial.normalTexName));
+				_dstMaterial.ResolveReferences(a_ctx);
 			}
 		}
 
@@ -280,30 +281,22 @@ namespace Engine::Resource::Converter
 			return false;
 		}
 
-		// モデル内の各情報を取得
-		const auto& _assetData = _pModel->GetAssestData();
-		const auto& _runtimeData = _pModel->GetRuntimeData();
+		// 中のマテリアルが指すテクスチャを DDS にする
+		for (const auto& _materialHandle : _pModel->GetMaterialHandles())
+		{
+			const auto* _pMaterial = a_resourceManager.Get(_materialHandle);
+			if (!_pMaterial) continue;
 
-		// 保存用にコピー
-		auto _saveAssetData = _assetData;
+			for (const auto& _texture : _pMaterial->GetTextures())
+			{
+				ConvertTexture(a_resourceManager, _texture.guid);
+			}
+		}
 
-		// 各参照データのコンバート処理
-		std::string _mtrlBasePath		= "Asset/Material/";
-		std::string _meshBasePath		= "Asset/Mesh/";
-		std::string _animationBasePath	= "Asset/Animation/";
-		ConvertMaterialToBinary(a_resourceManager, _mtrlBasePath, _saveAssetData,_runtimeData);
-		ConvertMeshToBinary(a_resourceManager, _meshBasePath,_saveAssetData,_runtimeData);
-		ConvertAnimationToBinary(a_resourceManager, _animationBasePath,_saveAssetData,_runtimeData);
-
-		// モデルデータのコンバート処理
-
-		// コンバートパスの取得
-		auto _guid = a_resourceManager.GetCache(a_modelHandle);
-		auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
-
-		WriteModelFile(_filePath, _saveAssetData, _pModel->GetOptionData());
-
-		return true;
+		// モデル(中身ごと)の書き出し
+		const auto _guid = a_resourceManager.GetCache(a_modelHandle);
+		const auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
+		return ModelIO::Write(_filePath, *_pModel, a_resourceManager);
 	}
 	bool ModelConverter::SaveModelAsset(ResourceManager& a_resourceManager, const Core::GUID& a_guid)
 	{
@@ -315,142 +308,18 @@ namespace Engine::Resource::Converter
 			return false;
 		}
 
-		// gltf から読んだモデルは、サブアセットのGUIDがまだ無い。
-		// .mdl だけを書いても参照先が無いので、丸ごとコンバートする
-		const auto& _assetData = _pModel->GetAssestData();
-		const auto& _runtimeData = _pModel->GetRuntimeData();
-		const bool _isConverted =
-			_assetData.materialGUIDs.size() == _runtimeData.materials.size() &&
-			_assetData.meshGUIDs.size() == _runtimeData.meshes.size() &&
-			_assetData.animationGUIDs.size() == _runtimeData.animations.size();
-		if (!_isConverted)
-		{
-			return ConvertModelDataToBinary(a_resourceManager, a_guid);
-		}
-
-		auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(a_guid);
-		auto _saveAssetData = _assetData;
-		WriteModelFile(_filePath, _saveAssetData, _pModel->GetOptionData());
-		return true;
+		// 中身はモデルのファイルに入っているので、gltf から読んだものもそのまま書けばよい
+		const auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(a_guid);
+		return ModelIO::Write(_filePath, *_pModel, a_resourceManager);
 	}
-	void ModelConverter::WriteModelFile(const std::string& a_filePath, ModelAssetData& a_asset, std::optional<ModelOptionData> a_option)
+	void ModelConverter::ConvertTexture(ResourceManager& a_resourceManager, const Core::GUID& a_guid)
 	{
-		auto _dir = Core::File::GetDirFromPath(a_filePath);
-		auto _fileName = Core::File::GetFileNameWithoutExtension(a_filePath);
-		Persistence::Archive _ar(Persistence::Archive::EMode::Save, _dir, _fileName, "mdl");
-		_ar.StringField("ModelName", a_asset.name);
+		if (!a_guid.IsValid()) return;
 
-		_ar.GUIDVectorField("MaterialGUID", a_asset.materialGUIDs);
-		_ar.GUIDVectorField("MeshGUID", a_asset.meshGUIDs);
-		_ar.GUIDVectorField("AnimationGUID", a_asset.animationGUIDs);
-
-		UINT _nodeCount = static_cast<UINT>(a_asset.originalNodes.size());
-		_ar.Field("NodeCount", _nodeCount);
-		for (UINT _i = 0; _i < _nodeCount; ++_i)
-		{
-			a_asset.originalNodes[_i].Archive(_ar, _i);
-		}
-
-		_ar.VectorField("RootNodeIndices", a_asset.rootNodeIndices);
-		_ar.VectorField("BoneNodeIndices", a_asset.boneNodeIndices);
-		_ar.VectorField("MeshNodeIndices", a_asset.meshNodeIndices);
-		_ar.VectorField("CollisionMeshNodeIndices", a_asset.collisionMeshNodeIndices);
-		_ar.VectorField("DrawMeshNodeIndices", a_asset.drawMeshNodeIndices);
-
-		// ModelIO::Load と同じ順で、末尾に書く
-		ArchiveBoneMasks(_ar, a_asset.boneMasks);
-		ArchiveLodLevels(_ar, a_asset.lodLevels);
-		ArchiveModelOption(_ar, a_option);
-	}
-	void ModelConverter::ConvertMaterialToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath, ModelAssetData& a_asset,const ModelRuntimeData& a_runtime)
-	{
-
-		UINT _mtrlHandleSize = static_cast<UINT>(a_runtime.materials.size());
-		a_asset.materialGUIDs.resize(_mtrlHandleSize);
-		for (UINT _i = 0; _i < _mtrlHandleSize; ++_i)
-		{
-			// マテリアル取得
-			auto _mtrlHandle = a_runtime.materials[_i];
-			auto* _pMaterial = a_resourceManager.Ref(_mtrlHandle);
-			if (!_pMaterial) continue;
-
-			// コンバートパスの作成
-			auto _dirName = Core::File::GetFileNameWithoutExtension(a_asset.name);
-			auto _fileName = _dirName + "_" + std::to_string(_i);
-			auto _convertDir = a_basePath + _dirName;
-			auto _fullPath = _convertDir + "/" + _fileName;
-
-			// テクスチャのconvert
-			ConvertTexture(a_resourceManager, _pMaterial->baseColorTex);
-			ConvertTexture(a_resourceManager, _pMaterial->metaRoughTex);
-			ConvertTexture(a_resourceManager, _pMaterial->emissiveTex);
-			ConvertTexture(a_resourceManager, _pMaterial->normalTex);
-
-			// アセットデータベースに登録
-			a_asset.materialGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Material);
-
-			// マテリアルのセーブ
-			MaterialIO::Write(_fullPath, *_pMaterial);
-		}
-	}
-	void ModelConverter::ConvertMeshToBinary(ResourceManager& a_resourceManager, const std::string& a_basePath, ModelAssetData& a_asset, const ModelRuntimeData& a_runtime)
-	{
-		size_t _meshHandleSize = a_runtime.meshes.size();
-		a_asset.meshGUIDs.resize(_meshHandleSize);
-		for (size_t _i = 0; _i < _meshHandleSize; ++_i)
-		{
-			// メッシュ取得
-			auto _meshHandle = a_runtime.meshes[_i];
-			auto* _pMesh = a_resourceManager.Ref(_meshHandle);
-			if (!_pMesh) continue;
-
-			// コンバートパスの作成
-			auto _dirName = Core::File::GetFileNameWithoutExtension(a_asset.name);
-			auto _fileName = _dirName + "_" + std::to_string(_i);
-			auto _convertDir = a_basePath + _dirName;
-			auto _fullPath = _convertDir + "/" + _fileName;
-
-			// 保存
-			a_asset.meshGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Mesh);
-			MeshIO::Write(_fullPath, *_pMesh);
-		}
-	}
-	void ModelConverter::ConvertAnimationToBinary(ResourceManager& a_resourceManager, const std::string & a_basePath, ModelAssetData & a_asset, const ModelRuntimeData & a_runtime)
-	{
-		size_t _animHandleSize = a_runtime.animations.size();
-		a_asset.animationGUIDs.resize(_animHandleSize);
-		for (size_t _i = 0; _i < _animHandleSize; ++_i)
-		{
-			// アニメーションの取得
-			auto _animHandle = a_runtime.animations[_i];
-			auto* _pAnim = a_resourceManager.Ref(_animHandle);
-			if (!_pAnim) continue;
-
-			// コンバートパスの作成
-			auto _dirName = Core::File::GetFileNameWithoutExtension(a_asset.name);
-			auto _fileName = _dirName + "_" + std::to_string(_i);
-			auto _convertDir = a_basePath + _dirName;
-			auto _fullPath = _convertDir + "/" + _fileName;
-
-			// 保存
-			a_asset.animationGUIDs[_i] = a_resourceManager.RefAssetDatabase().AddMetaData(_fullPath, Engine::Resource::EAssetType::Animation);
-			AnimationIO::Write(_fullPath, *_pAnim);
-		}
-	}
-	void ModelConverter::ConvertTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref)
-	{
-		auto* _pTex = RefTexture(a_resourceManager, a_ref);
-		if (!_pTex) return;
-
-		auto _guid = a_resourceManager.GetCache(a_ref);
-		if (_guid == Core::DEFAULT_GUID) return;
-
-		auto _path = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
+		// 単色の既定テクスチャなど、ファイルを持たないものは変換しない
+		const auto _path = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(a_guid);
+		if (_path.empty()) return;
 
 		TextureIO::ConvertToDDS(_path);
-	}
-	Texture* ModelConverter::RefTexture(ResourceManager& a_resourceManager, const Handle<Texture>& a_ref)
-	{
-		return a_resourceManager.Ref(a_ref);
 	}
 }

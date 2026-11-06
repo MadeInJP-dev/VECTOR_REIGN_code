@@ -10,12 +10,10 @@ namespace Editor::Build
 {
 	namespace
 	{
-		// 中に他のアセットへの参照を持たない種別 : 中身を読まない(テクスチャやメッシュは大きい)
-		constexpr std::array<Engine::Resource::EAssetType, 6> NON_REFERENCE_TYPES =
+		// 中に他のアセットへの参照を持たない種別 : 中身を読まない(テクスチャや音は大きい)
+		constexpr std::array<Engine::Resource::EAssetType, 4> NON_REFERENCE_TYPES =
 		{
 			Engine::Resource::EAssetType::Texture,
-			Engine::Resource::EAssetType::Mesh,
-			Engine::Resource::EAssetType::Animation,
 			Engine::Resource::EAssetType::Shader,
 			Engine::Resource::EAssetType::Sound,
 			Engine::Resource::EAssetType::Font,

@@ -6,7 +6,7 @@
 // ResourceManager がファイルからリソースを作るときの入口。どの種別も同じ3段で読む。
 //
 //   1. Read               : ファイル → データ(各種別の XxxIO::Read。ファイルに触るのはここだけ)
-//   2. Upload             : GPU に置く種別(Mesh / Texture / Font など)だけ、Read の中で
+//   2. Upload             : GPU に置く種別(Texture / Font、モデルの中のメッシュなど)だけ、Read の中で
 //                           ビルドのバッチを開いて GPU へ送る
 //   3. ResolveReferences  : データが持つ GUID を、他のリソースのハンドルへ引き当てる
 //                           (データ型が ResolveReferences を持っていれば呼ぶ)
@@ -20,8 +20,6 @@
 #include "../Data/Shader/IO/ShaderIO.h"
 #include "../Data/Particles/IO/ParticlesIO.h"
 #include "../Data/Material/IO/MaterialIO.h"
-#include "../Data/Mesh/IO/MeshIO.h"
-#include "../Data/Animation/IO/AnimationIO.h"
 #include "../Data/Prefab/Prefab.h"
 #include "../Data/Prefab/IO/PrefabIO.h"
 #include "../Data/EffectPrefab/EffectPrefab.h"
@@ -66,10 +64,6 @@ namespace Engine::Resource
 	//--------------------------------------------------------------------------------------
 	// CPU だけのデータ : XxxIO::Read をそのまま呼ぶ
 	//--------------------------------------------------------------------------------------
-	template<> struct ResourceReader<AnimationData>
-	{
-		static AnimationData Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return AnimationIO::Read(a_path); }
-	};
 	template<> struct ResourceReader<AnimatorAsset>
 	{
 		static AnimatorAsset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return AnimatorAssetIO::Read(a_path); }
@@ -133,19 +127,6 @@ namespace Engine::Resource
 	//--------------------------------------------------------------------------------------
 	// GPU に置くデータ : 読んだら、バッチを開いて送る
 	//--------------------------------------------------------------------------------------
-	// メッシュ
-	template<> struct ResourceReader<Mesh>
-	{
-		static Mesh Read(const std::string& a_path, const ResourceBuildContext& a_ctx)
-		{
-			ResourceBuildScope _scope(&a_ctx);
-
-			Mesh _mesh = MeshIO::Read(a_path);
-			_mesh.Upload(_scope.GetContext());
-			return _mesh;
-		}
-	};
-
 	// テクスチャ : 画像の読み込みとリソースの作成が分けられない(DirectXTex が作る)ので、IO が両方やる
 	template<> struct ResourceReader<Texture>
 	{
@@ -171,7 +152,29 @@ namespace Engine::Resource
 	// モデル : glTF の分解・LOD の読み込みまで含むので、専用の ModelIO が受け持つ
 	template<> struct ResourceReader<Model>
 	{
-		static Model Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return ModelIO::Import(a_path, &a_ctx); }
+		static Model Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return ModelIO::Read(a_path, a_ctx); }
+	};
+
+	//--------------------------------------------------------------------------------------
+	// モデルの中だけにあるデータ : ファイルからは読まない(モデルを読むと中身として登録される)
+	//
+	// 型を知らないままの読み込み(RequestLoadByGUID)はすべての種別を作るので、特殊化だけは要る
+	//--------------------------------------------------------------------------------------
+	template<> struct ResourceReader<Mesh>
+	{
+		static Mesh Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/)
+		{
+			ENGINE_WARNING("[Resource] メッシュはモデルの中だけにあります(単独では読めません) : %s", a_path.c_str());
+			return Mesh();
+		}
+	};
+	template<> struct ResourceReader<AnimationData>
+	{
+		static AnimationData Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/)
+		{
+			ENGINE_WARNING("[Resource] アニメーションはモデルの中だけにあります(単独では読めません) : %s", a_path.c_str());
+			return AnimationData();
+		}
 	};
 
 	//======================================================================================

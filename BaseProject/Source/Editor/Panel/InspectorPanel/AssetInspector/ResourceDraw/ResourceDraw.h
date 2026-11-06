@@ -23,12 +23,6 @@ namespace Editor::Inspector
 	/// マテリアル
 	void MaterialDraw(EditorContext& a_editContext);
 
-	/// メッシュ
-	void MeshDraw(EditorContext& a_editContext);
-
-	/// アニメーション
-	void AnimationDraw(EditorContext& a_editContext);
-
 	/// シェーダー
 	void ShaderDraw(EditorContext& a_editContext);
 

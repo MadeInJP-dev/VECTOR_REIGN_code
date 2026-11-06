@@ -1,35 +1,41 @@
-#pragma once
+﻿#pragma once
+//==========================================================================================
+//
+// ModelIO
+//
+// モデルの読み書き。モデルはメッシュ・アニメーション・取り込んだマテリアルを中に持つ
+// (サブアセットの独立したファイルとメタは作らない)。
+//
+//   .obmdl : 全部入り(バイナリ)。読むのはこちらだけ
+//   .ojmdl : 中身の目録(JSON)。メッシュとアニメーションのキーは省く。人が読むためと、
+//            提出用パッケージの収集(AssetCollector)がテクスチャの GUID を拾うためのもの
+//   .gltf  : 書き出す前の元データ。.obmdl が無ければこちらを直接読む
+//
+// 外から中身を指すときは「モデルの中の番号」(ModelAssetData::materialIDs / animationIDs)を使う。
+//
+//==========================================================================================
 namespace Engine::Resource
 {
-	class ModelIO
+	class Model;
+	class ResourceManager;
+
+	namespace ModelIO
 	{
-	public:
-		// ---- Input ----
 		/// <summary>
-		/// モデルの読み込み
+		/// モデルの読み込み(.obmdl があればそれ、無ければ .gltf)
 		/// </summary>
 		/// <param name="a_filePath">モデルファイルパス</param>
-		/// <param name="a_pContext">
-		/// ビルドコンテキスト。
-		/// 省略した場合はモデル1体分のバッチをここで開く。
-		/// </param>
-		static Model Import(const std::string& a_filePath, const ResourceBuildContext* a_pContext = nullptr);
+		/// <param name="a_ctx">ビルドコンテキスト。GPU のバッチが無ければモデル1体分をここで開く</param>
+		/// <returns>読んだモデル(読めなければ空)</returns>
+		Model Read(const std::string& a_filePath, const ResourceBuildContext& a_ctx);
 
-	private:
-		// 独自形式の読み込み処理
-		static Model Load(const ResourceBuildContext& a_ctx, const std::string& a_filePath);
-		// GLTFのロード
-		static Model GLTFLoad(const ResourceBuildContext& a_ctx, const std::string& a_filePath);
-
-
-
-		// ランタイムデータの作成
-		static void CreateDrawCmd(const ResourceBuildContext& a_ctx, const ModelAssetData& a_modelAssetData, ModelRuntimeData& a_runtimeData);
-
-		// LOD モデルを読む(LOD として読まれているモデルは読まない)
-		static void LoadLodModels(const ResourceBuildContext& a_ctx, const std::string& a_filePath, const ModelAssetData& a_modelAssetData, ModelRuntimeData& a_runtimeData);
-
-		// 優先順位の高い拡張子を検索
-		static std::string FinddExtension(const std::vector<std::string>& a_extVed);
-	};
+		/// <summary>
+		/// 読み込み済みのモデルを .obmdl(全部入り)と .ojmdl(目録)へ書き出す
+		/// </summary>
+		/// <param name="a_filePath">書き出すパス(拡張子は無視する)</param>
+		/// <param name="a_model">書くモデル</param>
+		/// <param name="a_resourceManager">中身(メッシュ・マテリアル・アニメーション)の実体を引く先</param>
+		/// <returns>中身を全部引けて書けたら true</returns>
+		bool Write(const std::string& a_filePath, const Model& a_model, ResourceManager& a_resourceManager);
+	}
 }

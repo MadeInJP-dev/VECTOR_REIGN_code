@@ -1,4 +1,4 @@
-#include "AssetInspector.h"
+﻿#include "AssetInspector.h"
 
 #include "ResourceDraw/ResourceDraw.h"
 #include "ResourceDraw/RenderingPipelineEdit/RenderingPipelineEdit.h"
@@ -90,9 +90,7 @@ namespace Editor::Inspector
 
 		// ---- 状態を持たないもの ----
 		case EAssetType::Model:				ModelDraw(a_editContext);			break;
-		case EAssetType::Mesh:				MeshDraw(a_editContext);			break;
 		case EAssetType::Material:			MaterialDraw(a_editContext);		break;
-		case EAssetType::Animation:			AnimationDraw(a_editContext);		break;
 		case EAssetType::AnimatorAsset:		AnimatorDraw(a_editContext);		break;
 		case EAssetType::Texture:			TextureDraw(a_editContext);			break;
 		case EAssetType::Shader:			ShaderDraw(a_editContext);			break;

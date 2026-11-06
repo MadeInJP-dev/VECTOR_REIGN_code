@@ -6,7 +6,7 @@
 //==========================================================================================
 namespace Engine::Resource
 {
-	struct Material;
+	class Material;
 
 	namespace MaterialIO
 	{

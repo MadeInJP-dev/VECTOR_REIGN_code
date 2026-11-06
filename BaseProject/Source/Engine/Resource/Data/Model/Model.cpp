@@ -11,35 +11,52 @@ namespace Engine::Resource
 	{
 		
 	}
-	Core::GUID Model::GetAnimationGUIDFromHandle(const Handle<AnimationData>& a_handle) const
+	uint32_t Model::GetAnimationIDFromHandle(const Handle<AnimationData>& a_handle) const
 	{
-		// セーブ時の1回だけ線形探索
-		for (size_t _i = 0; _i < m_runtimeData.animations.size(); ++_i)
+		for (size_t _i = 0; _i < m_runtimeData.animations.size() && _i < m_AssetData.animationIDs.size(); ++_i)
 		{
-			if (m_runtimeData.animations[_i] == a_handle)
-			{
-				// 同じインデックスのGUIDを返す
-				return m_AssetData.animationGUIDs[_i];
-			}
+			if (m_runtimeData.animations[_i] == a_handle) return m_AssetData.animationIDs[_i];
 		}
-
-		// 見つからなかった場合
-		return Core::GUID();
+		return 0;
 	}
-	Handle<AnimationData> Model::GetAnimationHandleFromGUID(const Core::GUID& a_guid) const
+	Handle<AnimationData> Model::GetAnimationHandleFromID(uint32_t a_id) const
 	{
-		// セーブ時の1回だけ線形探索
-		for (size_t _i = 0; _i < m_AssetData.animationGUIDs.size(); ++_i)
+		if (a_id == 0) return {};
+		for (size_t _i = 0; _i < m_AssetData.animationIDs.size() && _i < m_runtimeData.animations.size(); ++_i)
 		{
-			if (m_AssetData.animationGUIDs[_i] == a_guid)
+			if (m_AssetData.animationIDs[_i] == a_id) return m_runtimeData.animations[_i];
+		}
+		return {};
+	}
+	Handle<Material> Model::ResolveMaterial(uint16_t a_slot, std::span<const MaterialSlotOverride> a_overrides) const
+	{
+		if (a_slot >= m_runtimeData.slotMaterials.size()) return {};
+
+		// エンティティの差し替え : 枠の番号で突き合わせる(並びが変わっても同じ枠を指す)
+		if (!a_overrides.empty() && a_slot < m_AssetData.materialIDs.size())
+		{
+			const uint32_t _slotID = m_AssetData.materialIDs[a_slot];
+			for (const MaterialSlotOverride& _override : a_overrides)
 			{
-				// 同じインデックスのGUIDを返す
-				return m_runtimeData.animations[_i];
+				if (_override.slotID == _slotID && _override.handle.IsValid()) return _override.handle;
 			}
 		}
 
-		// 見つからなかった場合
-		return Handle<AnimationData>();
+		// モデルの既定を当てたもの(当てていなければ取り込んだもの)
+		return m_runtimeData.slotMaterials[a_slot];
+	}
+	int Model::FindMaterialSlot(uint32_t a_slotID) const
+	{
+		for (size_t _i = 0; _i < m_AssetData.materialIDs.size(); ++_i)
+		{
+			if (m_AssetData.materialIDs[_i] == a_slotID) return static_cast<int>(_i);
+		}
+		return -1;
+	}
+	void Model::SetSlotMaterial(uint16_t a_slot, const Handle<Material>& a_handle)
+	{
+		if (a_slot >= m_runtimeData.slotMaterials.size() || a_slot >= m_runtimeData.materials.size()) return;
+		m_runtimeData.slotMaterials[a_slot] = a_handle.IsValid() ? a_handle : m_runtimeData.materials[a_slot];
 	}
 	const BoneMask* Model::FindBoneMask(UINT a_nameHash) const
 	{
@@ -121,6 +138,43 @@ namespace Engine::Resource
 			a_ar.GUIDField("ModelGUID", _level.modelGUID);
 			a_ar.Field("ScreenSize", _level.screenSize);
 
+			a_ar.EndObject();
+		}
+		a_ar.EndArray();
+	}
+	std::vector<uint32_t> MakeSubAssetIDs(std::string_view a_kind, const std::vector<std::string>& a_names)
+	{
+		std::vector<uint32_t> _ids = {};
+		_ids.reserve(a_names.size());
+
+		std::unordered_map<std::string, int> _seenCount = {};
+		for (size_t _i = 0; _i < a_names.size(); ++_i)
+		{
+			// 空の名前は添え字で区別する(GLTF のマテリアルは名前が無いことがある)
+			std::string _name = a_names[_i].empty() ? ("#" + std::to_string(_i)) : a_names[_i];
+
+			// 同じ名前が2つ目以降なら数を足す : 並びが同じなら毎回同じ番号になる
+			const int _count = ++_seenCount[_name];
+			if (_count > 1) _name += "#" + std::to_string(_count);
+
+			uint32_t _id = static_cast<uint32_t>(Core::String::ToHash(std::string(a_kind) + ":" + _name));
+			if (_id == 0) _id = 1;		// 0 は「無し」
+			_ids.push_back(_id);
+		}
+		return _ids;
+	}
+
+	void ArchiveMaterialDefaults(Persistence::Archive& a_ar, std::vector<ModelMaterialDefault>& a_defaults)
+	{
+		size_t _count = a_ar.IsLoading() ? 0 : a_defaults.size();
+		if (!a_ar.BeginArray("MaterialDefaults", _count)) return;
+
+		a_defaults.resize(_count);
+		for (size_t _i = 0; _i < _count; ++_i)
+		{
+			if (!a_ar.BeginObject(_i)) continue;
+			a_ar.Field("SlotID", a_defaults[_i].slotID);
+			a_ar.Field("MaterialGUID", a_defaults[_i].materialGUID);
 			a_ar.EndObject();
 		}
 		a_ar.EndArray();

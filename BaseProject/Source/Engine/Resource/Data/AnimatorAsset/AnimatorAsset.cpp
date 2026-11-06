@@ -14,7 +14,7 @@ namespace Engine::Resource
 		ArchiveTopology(a_arch);
 
 		// Animator固有: 再生アニメ情報
-		a_arch.Field("animGUID", animGUID);
+		a_arch.Field("animID", animID);
 		a_arch.Field("speed", speed);
 		a_arch.Field("isLoop", isLoop);
 		a_arch.Field("additiveWeight", additiveWeight);
@@ -63,7 +63,7 @@ namespace Engine::Resource
 		if (a_arch.IsLoading()) ++m_loadCount;
 	}
 
-	void AnimatorAsset::SyncAnimationGUIDs(const ResourceManager& a_resourceManager)
+	void AnimatorAsset::SyncAnimationIDs(const ResourceManager& a_resourceManager)
 	{
 		// 各ノードの再生アニメ参照(playAnimData)からGUIDを取り出しておく
 		auto* _pModel = a_resourceManager.Get(m_modelHandle);
@@ -71,7 +71,7 @@ namespace Engine::Resource
 
 		for (auto& [_hash, _node] : m_graph.Nodes())
 		{
-			_node.animGUID = _pModel->GetAnimationGUIDFromHandle(_node.playAnimData);
+			_node.animID = _pModel->GetAnimationIDFromHandle(_node.playAnimData);
 		}
 	}
 
@@ -116,7 +116,7 @@ namespace Engine::Resource
 
 		for (auto& [_hash, _node] : m_graph.Nodes())
 		{
-			_node.playAnimData = _pModel->GetAnimationHandleFromGUID(_node.animGUID);
+			_node.playAnimData = _pModel->GetAnimationHandleFromID(_node.animID);
 		}
 	}
 

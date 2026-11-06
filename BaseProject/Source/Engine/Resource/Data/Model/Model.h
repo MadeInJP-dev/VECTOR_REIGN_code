@@ -50,10 +50,41 @@ namespace Engine::Resource
 	{
 		uint16_t nodeIndex;						// モデル内のローカルノード番号
 		Handle<Mesh> meshHandle;				// 描画するメッシュ
-		Handle<Material> materialHandle;		// 使用するマテリアル
+		uint16_t materialSlot;					// マテリアルの枠(モデルのマテリアルの並び)。実体は Model::ResolveMaterial で引く
 		uint8_t  subIdx;						// サブセット番号
-		Engine::Resource::EAlpha alphaMode;		// アルファモード
 	};
+
+	//=============================================================================
+	// マテリアルの差し替え
+	//
+	// 枠はモデルの中のマテリアルの番号(名前から作る。ModelAssetData::materialIDs)で指す。
+	// 解決の順 : エンティティの差し替え → モデルの既定(materialDefaults)→ 取り込んだマテリアル
+	//=============================================================================
+	// エンティティから渡す差し替え1つ
+	struct MaterialSlotOverride
+	{
+		uint32_t			slotID = 0;		// 枠(モデルの中のマテリアルの番号)
+		Handle<Material>	handle = {};	// 差し替えるマテリアル
+	};
+
+	// モデルの既定の差し替え1つ(モデルのファイルに保存する)
+	struct ModelMaterialDefault
+	{
+		uint32_t	slotID = 0;				// 枠
+		Core::GUID	materialGUID = {};		// 差し替えるマテリアルアセット
+	};
+
+	/// 既定の差し替えの保存・読込(.mdl の末尾。追加設定の後ろ)
+	void ArchiveMaterialDefaults(Persistence::Archive& a_ar, std::vector<ModelMaterialDefault>& a_defaults);
+
+	/// <summary>
+	/// サブアセットの番号を名前から作る。同じ名前が続いたら「名前#2」のように数を足してから作る
+	/// </summary>
+	/// <remarks>並び順ではなく名前で作るので、書き出し直して並びが変わっても同じものを指せる。0 は「無し」に取ってある</remarks>
+	/// <param name="a_kind">種別("Material" / "Animation")</param>
+	/// <param name="a_names">名前の並び(空の名前は「#添え字」として扱う)</param>
+	/// <returns>名前と同じ並びの番号</returns>
+	std::vector<uint32_t> MakeSubAssetIDs(std::string_view a_kind, const std::vector<std::string>& a_names);
 
 	// ボーンレイヤー1つ分の、ノード1つへの効き
 	struct BoneWeight
@@ -104,9 +135,13 @@ namespace Engine::Resource
 	{
 		std::string name;
 
-		std::vector<GUID> materialGUIDs;
-		std::vector<GUID> meshGUIDs;
-		std::vector<GUID> animationGUIDs;
+		// サブアセットの番号(ModelRuntimeData の materials / animations と同じ並び)。
+		// 外から指すのはマテリアル(差し替えの枠)とアニメーション(アニメーターのノード)だけなので、メッシュには持たせない
+		std::vector<uint32_t> materialIDs;
+		std::vector<uint32_t> animationIDs;
+
+		// マテリアルの既定の差し替え
+		std::vector<ModelMaterialDefault> materialDefaults;
 
 		std::vector<Node> originalNodes;
 
@@ -128,7 +163,8 @@ namespace Engine::Resource
 
 	struct ModelRuntimeData
 	{
-		std::vector<Handle<Material>> materials;
+		std::vector<Handle<Material>> materials;			// 取り込んだマテリアル(モデルの中)
+		std::vector<Handle<Material>> slotMaterials;		// 枠ごとに使うマテリアル(既定の差し替えを当てたもの。materials と同じ並び)
 		std::vector<Handle<Mesh>> meshes;
 		std::vector<Handle<AnimationData>> animations;
 
@@ -157,13 +193,49 @@ namespace Engine::Resource
 		void Release();
 
 
-		// アニメーションのハンドルからGUIDを逆引き
-		Core::GUID GetAnimationGUIDFromHandle(const Handle<AnimationData>& a_handle) const;
-		Handle<AnimationData> GetAnimationHandleFromGUID(const Core::GUID& a_guid) const;
+		/// <summary>
+		/// アニメーションのハンドルから番号を引く
+		/// </summary>
+		/// <param name="a_handle">アニメーションのハンドル</param>
+		/// <returns>番号(無ければ 0)</returns>
+		uint32_t GetAnimationIDFromHandle(const Handle<AnimationData>& a_handle) const;
+
+		/// <summary>
+		/// 番号からアニメーションのハンドルを引く
+		/// </summary>
+		/// <param name="a_id">番号</param>
+		/// <returns>ハンドル(無ければ無効)</returns>
+		Handle<AnimationData> GetAnimationHandleFromID(uint32_t a_id) const;
+
+		/// <summary>
+		/// 枠に使うマテリアルを引く(エンティティの差し替え → モデルの既定 → 取り込んだもの)
+		/// </summary>
+		/// <param name="a_slot">枠(描画コマンドの materialSlot)</param>
+		/// <param name="a_overrides">エンティティの差し替え(無ければ空)</param>
+		/// <returns>マテリアルのハンドル(枠が無ければ無効)</returns>
+		Handle<Material> ResolveMaterial(uint16_t a_slot, std::span<const MaterialSlotOverride> a_overrides = {}) const;
+
+		/// <summary>
+		/// 番号から枠を引く
+		/// </summary>
+		/// <param name="a_slotID">枠の番号</param>
+		/// <returns>枠(materials の添え字)。無ければ -1</returns>
+		int FindMaterialSlot(uint32_t a_slotID) const;
+
+		/// <summary>
+		/// 既定の差し替えを当て直す(エディターで既定を変えたとき)
+		/// </summary>
+		/// <param name="a_slot">枠</param>
+		/// <param name="a_handle">使うマテリアル(無効なら取り込んだものに戻す)</param>
+		void SetSlotMaterial(uint16_t a_slot, const Handle<Material>& a_handle);
 
 		// ---- アクセサ ----
 		// データのハンドル
-		const std::vector<Handle<Material>>&		GetMaterialHandles()	const { return m_runtimeData.materials; }
+		const std::vector<Handle<Material>>&		GetMaterialHandles()	const { return m_runtimeData.materials; }		// 取り込んだマテリアル
+		const std::vector<uint32_t>&				GetMaterialIDs()		const { return m_AssetData.materialIDs; }
+		const std::vector<uint32_t>&				GetAnimationIDs()		const { return m_AssetData.animationIDs; }
+		const std::vector<ModelMaterialDefault>&	GetMaterialDefaults()	const { return m_AssetData.materialDefaults; }
+		std::vector<ModelMaterialDefault>&			RefMaterialDefaults()		{ return m_AssetData.materialDefaults; }		// エディターでの編集用
 		const std::vector<Handle<Mesh>>&			GetMeshHandles()		const { return m_runtimeData.meshes; }
 		const std::vector<Handle<AnimationData>>&	GetAnimationHandles()	const { return m_runtimeData.animations; }
 

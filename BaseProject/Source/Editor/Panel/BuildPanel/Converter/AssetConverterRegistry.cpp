@@ -1,4 +1,4 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
@@ -78,9 +78,7 @@ namespace Editor::Build
 				_vec.push_back(CreateModelConverter());
 				_vec.push_back(CreateTextureConverter());
 				_vec.push_back(CreateShaderConverter());
-				_vec.push_back(CreateMeshConverter());
 				_vec.push_back(CreateMaterialConverter());
-				_vec.push_back(CreateAnimationConverter());
 				_vec.push_back(CreateAnimatorConverter());
 				_vec.push_back(CreateParticlesConverter());
 				_vec.push_back(CreateEffectAssetConverter());
