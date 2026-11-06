@@ -36,10 +36,6 @@ namespace Engine::Resource
 		// AudioEngine が生きているこのタイミングで必ず解放しきる
 		ReleaseData<Sound>();
 
-		// サウンドの流れ : 中身はGUIDと設定値だけだが、
-		// ここに足しておかないとプールが静的破棄まで残る
-		ReleaseData<AudioBehavior>();
-
 		// エフェクト : 参照しているパーティクル/モデルより後に解放する
 		ReleaseData<EffectAsset>();
 	}
@@ -74,7 +70,6 @@ namespace Engine::Resource
 		SweepUnused<Prefab>();
 		SweepUnused<EffectPrefab>();
 		SweepUnused<ParticlesAsset>();
-		SweepUnused<AudioBehavior>();
 		SweepUnused<AnimatorAsset>();
 
 		// フォントもアトラステクスチャを ResourceRef で握っているので、テクスチャより先に片付ける
@@ -130,7 +125,6 @@ namespace Engine::Resource
 		if (_type == "ParticlesAsset")			{ a_func(std::type_identity<ParticlesAsset>{});			return true; }
 		if (_type == "Shader")					{ a_func(std::type_identity<Shader>{});					return true; }
 		if (_type == "Sound")					{ a_func(std::type_identity<Sound>{});					return true; }
-		if (_type == "AudioBehavior")			{ a_func(std::type_identity<AudioBehavior>{});			return true; }
 		if (_type == "RenderingPipelineAsset")	{ a_func(std::type_identity<Graphics::Pipeline::RenderingPipelineAsset>{}); return true; }
 		if (_type == "Prefab")					{ a_func(std::type_identity<Prefab>{});					return true; }
 		if (_type == "EffectPrefab")			{ a_func(std::type_identity<EffectPrefab>{});			return true; }

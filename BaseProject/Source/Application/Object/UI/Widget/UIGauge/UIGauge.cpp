@@ -34,11 +34,6 @@ namespace App::Object
 		m_current = a_current;
 	}
 
-	void UIGauge::SetCurrent(float a_current)
-	{
-		m_current = a_current;
-	}
-
 	float UIGauge::GetRatio() const
 	{
 		// 最大値が入っていないものは空として扱う。

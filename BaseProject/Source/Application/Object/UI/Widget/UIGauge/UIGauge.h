@@ -131,12 +131,6 @@ namespace App::Object
 		/// <remarks>Source が Manual のときだけ効く。それ以外は毎フレーム上書きされる</remarks>
 		void SetValue(float a_current, float a_max, float a_min = 0.0f);
 
-		// 現在値だけ差し替える(最大値は据え置き)
-		void SetCurrent(float a_current);
-
-		float GetCurrent() const { return m_current; }
-		float GetMax() const { return m_max; }
-
 		// 残量(0〜1) : 最小値から最大値までのどこにいるか
 		float GetRatio() const;
 

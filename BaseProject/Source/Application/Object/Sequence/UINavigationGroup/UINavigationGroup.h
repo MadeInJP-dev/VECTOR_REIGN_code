@@ -42,9 +42,6 @@ namespace App::Object
 		// アーカイブ
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
-		// 最初の UI
-		const Core::GUID& GetFirstGUID() const { return m_firstGUID; }
-
 		// 今選んでいる UI(まだ一度も出ていなければ空)
 		const Core::GUID& GetCurrentGUID() const { return m_currentGUID; }
 

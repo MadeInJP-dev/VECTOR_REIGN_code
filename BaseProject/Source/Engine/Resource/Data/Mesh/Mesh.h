@@ -79,7 +79,6 @@ namespace Engine::Resource
 		const MeshMetaData& GetMetaData() const { return m_meshMetaData; }
 		// ラスタライザデータ
 		bool HasRasterData() const { return m_opRasterData.has_value(); }
-		const RasterizationMesh& GetRasterData()const { return m_opRasterData.value(); }
 		// レイトレデータ
 		bool HasRtData() const { return m_opRtData.has_value(); }
 		const RaytracingMesh& GetRtData() const { return m_opRtData.value(); }
@@ -90,7 +89,6 @@ namespace Engine::Resource
 		// 頂点と面は CPU 側にも持ち続ける : 物理空間(Physics::PhysicsWorld)が判定ノードの
 		// メッシュからここを読んで形状を作り、エディターのピッキングも使う
 		const std::vector<MeshVertexFloat>& GetVertexVec() const { return m_vertices; }
-		std::vector<MeshVertexFloat>& RefVertexVec(){ return m_vertices; }
 		const std::vector<MeshFace>& GetFaceVec() const { return m_face; }	// 面インデックス(描画メッシュの三角形)
 
 	private:

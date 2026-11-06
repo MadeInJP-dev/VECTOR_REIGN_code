@@ -116,14 +116,6 @@ namespace Engine::Graphics
 		m_cpFence->SetEventOnCompletion(_maxFenceValue, m_fenceEvent);
 		WaitForSingleObjectEx(m_fenceEvent, INFINITE, FALSE);
 	}
-	bool FrameManager::IsFrameComplete(UINT a_frameIndex) const
-	{
-		return m_cpFence->GetCompletedValue() >= m_frameResources[a_frameIndex].fenceValue;
-	}
-	UINT64 FrameManager::GetFrameFenceValue(UINT a_frameIndex) const
-	{
-		return m_frameResources[a_frameIndex].fenceValue;
-	}
 	UINT FrameManager::GetCPUFrameIndex() const
 	{
 		return m_cpuFrameIndex;

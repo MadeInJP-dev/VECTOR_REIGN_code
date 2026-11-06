@@ -27,7 +27,6 @@ namespace App::Object
 		// 選ばれているか
 		//=======================================================================
 
-		bool IsSelected() const { return m_isSelected; }
 		void SetSelected(bool a_isSelected) { m_isSelected = a_isSelected; }
 
 		//=======================================================================

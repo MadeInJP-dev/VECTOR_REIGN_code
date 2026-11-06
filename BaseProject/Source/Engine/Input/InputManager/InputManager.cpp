@@ -378,12 +378,6 @@ namespace Engine::Input
 		return _buttonState;
 	}
 
-	// 任意のアプリケーションボタンが押されていない状態か判定
-	bool InputManager::IsFree(ActionKey a_action) const
-	{
-		if (!m_isActive) return false;
-		return (GetButtonState(a_action) == InputButtonBase::EState::Free);
-	}
 	bool InputManager::IsPress(ActionKey a_action) const
 	{
 		if (!m_isActive) return false;
@@ -428,11 +422,6 @@ namespace Engine::Input
 	bool InputManager::IsSystemPress(ActionKey a_action) const
 	{
 		return Core::HasFlag(GetSystemButtonState(a_action), InputButtonBase::EState::Press);
-	}
-
-	bool InputManager::IsSystemHold(ActionKey a_action) const
-	{
-		return Core::HasFlag(GetSystemButtonState(a_action), InputButtonBase::EState::Hold);
 	}
 
 	bool InputManager::IsInvertLookY() const

@@ -78,14 +78,5 @@ namespace App::InstanceResource
 			events.reserve(a_capacity);
 		}
 
-		// 指定エンティティが受けたヒットがあるか(画面を赤くする等の判定用)
-		bool HasVictim(const Engine::ECS::Entity& a_entity) const
-		{
-			for (const HitEvent& _event : events)
-			{
-				if (_event.victim == a_entity) return true;
-			}
-			return false;
-		}
 	};
 }

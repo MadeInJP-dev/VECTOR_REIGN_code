@@ -40,15 +40,4 @@ namespace Engine::Resource
 	/// 色を指定してデフォルトテクスチャ生成
 	ComPtr<ID3D12Resource> DefaultTexture(const ResourceBuildContext& a_ctx, Math::Color a_color);
 
-	/// 白テクスチャ
-	ComPtr<ID3D12Resource> WhiteTexture(const ResourceBuildContext& a_ctx);
-
-	/// 黒テクスチャ
-	ComPtr<ID3D12Resource> BlackTexture(const ResourceBuildContext& a_ctx);
-
-	/// ノーマルマップ白テクスチャ
-	ComPtr<ID3D12Resource> NormalWhiteTexture(const ResourceBuildContext& a_ctx);
-
-	/// ORMテクスチャ
-	ComPtr<ID3D12Resource> ORMTexture(const ResourceBuildContext& a_ctx);
 }

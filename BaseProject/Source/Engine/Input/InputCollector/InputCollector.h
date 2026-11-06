@@ -47,9 +47,6 @@ namespace Engine::Input
 		/// </remarks>
 		void ResetInput();
 
-		// 何かしらの入力を検知したか
-		bool IsSomethigInput();
-
 		// 任意の入力状況の取得
 		InputButtonBase::EState GetButtonState(ActionKey a_action) const;
 		Math::Vector2 GetAxisState(ActionKey a_action) const;
@@ -59,7 +56,6 @@ namespace Engine::Input
 
 		// 入力デバイスの状態の取得と設定
 		EActiveState GetActiveState() const { return m_state; }
-		void SetActiveState(EActiveState a_state) { m_state = a_state; }
 
 		/// <summary>
 		/// モード切り替えの入力リセットで捨てないデバイスにする

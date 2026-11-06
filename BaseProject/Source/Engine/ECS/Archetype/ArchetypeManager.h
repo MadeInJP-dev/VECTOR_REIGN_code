@@ -50,9 +50,6 @@ namespace Engine::ECS
 		// チャンクの貸し出し元 : 参照のみ(プロファイラ用)
 		const ChunkAllocator& GetChunkAllocator() const { return m_chunkAllocator; }
 
-		// アーキタイプの取得 : 無ければ nullptr
-		const Archetype* GetArchetype(const Signature& a_sig) const;
-
 		// アーキタイプの数 : 消えないので、クエリのキャッシュが「どこまで照合したか」に使う
 		uint32_t GetArchetypeCount() const { return static_cast<uint32_t>(m_upArchetypeVec.size()); }
 

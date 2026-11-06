@@ -1,7 +1,6 @@
 ﻿#include "AssetDataBasePanel.h"
 #include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
 #include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
-#include "Engine/Resource/Data/AudioBehavior/IO/AudioBehaviorIO.h"
 #include "Engine/Resource/Data/EffectAsset/IO/EffectAssetIO.h"
 #include "Engine/Resource/Data/UIMaterial/IO/UIMaterialIO.h"
 #include "Engine/Resource/Data/UIPreset/IO/UIPresetIO.h"
@@ -35,10 +34,6 @@ namespace Editor
 
 		m_assetCreateFuncs["EffectPrefab"] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::EffectPrefab::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
-			};
-
-		m_assetCreateFuncs["AudioBehavior"] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
-			Resource::AudioBehaviorIO::Create(*a_services.pAssetDatabase, path, name);
 			};
 
 		m_assetCreateFuncs["EffectAsset"] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {

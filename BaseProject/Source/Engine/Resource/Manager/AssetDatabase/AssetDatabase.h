@@ -54,9 +54,6 @@ namespace Engine::Resource
 		// クロールディレクトリ以下を監視する。ランタイム中で行うが、エディターモードのみで実行すべき
 		void Update();
 
-		// すべてのメタファイルを削除して再構築する
-		void RebuildAllMetaData();		
-
 		//-------------------------------------------------------------------------------------------------
 		// メタファイルを先回りして作り、GUIDを発行する
 		//
@@ -116,9 +113,6 @@ namespace Engine::Resource
 		// 別スレッドでファイルの変更を監視する関数
 		void FileWatch();
 
-		// 新たにメタファイルの内容を作成して返す
-		nlohmann::json CreateMetaData(const std::filesystem::path& a_srcFile);
-
 		// 管理対象拡張子かどうか調べる
 		bool IsSupported(const std::filesystem::path& a_filepath);
 
@@ -128,7 +122,6 @@ namespace Engine::Resource
 		// ファイル単体でのプロパティ操作
 		void AddFileProperty(const std::filesystem::path& a_filePath);
 		void RemoveFileProperty(const std::filesystem::path& a_filePath);
-		void ChangeFileName(const std::filesystem::path& a_filePath);
 
 		// ファイルパスの拡張子からアセットのタイプを検出
 		std::string GetAssetType(const std::filesystem::path& a_filePath) const;

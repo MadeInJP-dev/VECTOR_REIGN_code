@@ -23,11 +23,6 @@ namespace Engine::Graphics::D3D12
 	{
 		RootSignatureDesc() {};
 
-		void SetFlags(D3D12_ROOT_SIGNATURE_FLAGS a_flgas)
-		{
-			flags = a_flgas;
-		}
-
 		void AddDescriptorHeap(std::vector<RootRangeInit> a_rangeVec)
 		{
 			RootParamInit _init = {};
@@ -65,7 +60,6 @@ namespace Engine::Graphics::D3D12
 	{
 	public:
 
-		static D3D12_ROOT_SIGNATURE_DESC CreateDesc(const RootSignatureDesc& a_desc);
 		static ComPtr<ID3D12RootSignature> CreateRootSignature(Graphics::D3D12::Device* a_pDevice, const D3D12_ROOT_SIGNATURE_DESC& a_desc);
 		static ComPtr<ID3D12RootSignature> Create(Graphics::D3D12::Device* a_pDevice, const RootSignatureDesc& a_desc);
 		static ComPtr<ID3D12RootSignature> Create(Graphics::D3D12::Device* a_pDevice, const std::string& a_path);

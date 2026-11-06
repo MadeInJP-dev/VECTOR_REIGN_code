@@ -176,14 +176,6 @@ namespace Engine::Graphics::D3D12
 	}
 
 	// ==========================================================
-	// トポロジー設定
-	// ==========================================================
-	void RenderPipelineBuilder::SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE a_type)
-	{
-		m_topologyType = a_type;
-	}
-
-	// ==========================================================
 	// プライベート関数（デフォルトステートの初期化）
 	// ==========================================================
 	void RenderPipelineBuilder::BlendStateDefault()

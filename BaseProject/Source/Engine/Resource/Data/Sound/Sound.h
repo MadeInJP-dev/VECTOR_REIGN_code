@@ -69,7 +69,6 @@ namespace Engine::Resource
 		// a_scopeID : どの席(シーン)の音量で鳴らすか。付けるのは発行元(AudioManager)
 		void SetVolumeTag(Audio::ESoundGroup a_group, Audio::VolumeScopeID a_scopeID);
 		Audio::ESoundGroup GetGroup() const { return m_group; }
-		Audio::VolumeScopeID GetVolumeScope() const { return m_volumeScopeID; }
 
 		/// <summary>
 		/// シーンの音量・プレイヤーの音量を掛け直して送り直す
@@ -82,7 +81,6 @@ namespace Engine::Resource
 
 		// ---- 取得 ----
 		bool IsPlay();			// 再生中か否か
-		bool IsPause();			// 一時停止中か否か
 		bool Is3D() const { return m_is3D; }	// 3Dサウンドとして作られたか
 
 	private:

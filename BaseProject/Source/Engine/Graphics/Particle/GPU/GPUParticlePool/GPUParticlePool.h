@@ -65,7 +65,6 @@ namespace Engine::Graphics::Particle
 		const Handle<Graphics::D3D12::UAV>& GetDeadListUAV() const { return m_deadList.GetUAV(); }
 		const Handle<Graphics::D3D12::UAV>& GetCounterUAV() const { return m_counterBuffer.GetUAV(); }
 		UINT GetMaxCapacity() const { return m_maxCapacity; }			// いまの容量(伸びる)
-		UINT GetInitialCapacity() const { return m_initialCapacity; }	// 作ったときの容量(縮めるときの戻り先)
 
 		// アセットの Capacity(最初に用意しておく数の目安)から、最初の容量を決める。
 		// ブロック単位に切り上げる。0 でも 1 ブロックは用意する

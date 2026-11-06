@@ -121,9 +121,6 @@ namespace Engine::Graphics::Raytracing
 		// アクセサ
 		// ===================================================================================
 		D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress() const;
-		UINT GetSubsetCount() const { return static_cast<UINT>(m_geometryDescVec.size()); }
-		const std::vector<D3D12_RAYTRACING_GEOMETRY_DESC>& GetGeometryDesc() const { return m_geometryDescVec; }
-		bool IsDynamic() const { return m_isDynamic; }
 
 	private:
 

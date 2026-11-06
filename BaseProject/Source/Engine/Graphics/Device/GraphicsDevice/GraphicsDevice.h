@@ -32,8 +32,6 @@ namespace Engine::Graphics
 		// 計測用 : このデバイスで作ったリソースの、用途別のビデオメモリ使用量
 		D3D12::VideoMemoryBreakdown GetVideoMemoryBreakdown() const { return D3D12::VideoMemoryTracker::Collect(m_cpDevice.Get()); }
 
-		bool IsDynamicResourceSupported() const { return m_isDynamicResourceSupported; }
-
 	private:
 
 		// ---- D3Dオブジェクト作成 ----

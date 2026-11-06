@@ -140,20 +140,13 @@ namespace App::Object::Decoration
 		const Math::Color& GetColor() const { return m_color; }
 		void SetColor(const Math::Color& a_color) { m_color = a_color; }
 		bool IsParentColor() const { return m_isParentColor; }
-		void SetParentColor(bool a_isParentColor) { m_isParentColor = a_isParentColor; }
 
 		// アニメーション・反応・プリセット : 付けるときは emplace、外すときは reset
-		std::optional<UIAnimation>& RefTweenAnim() { return m_opTweenAnim; }
 		const std::optional<UIAnimation>& GetTweenAnim() const { return m_opTweenAnim; }
-		std::optional<UIProceduralAnimation>& RefOscillationAnim() { return m_opOscillationAnim; }
 		const std::optional<UIProceduralAnimation>& GetOscillationAnim() const { return m_opOscillationAnim; }
-		std::optional<UIReaction>& RefReaction() { return m_opReaction; }
 		const std::optional<UIReaction>& GetReaction() const { return m_opReaction; }
-		PresetLink& RefPreset() { return m_preset; }
-		const PresetLink& GetPreset() const { return m_preset; }
 
 		// 当たり判定のボディ : 付けるときは emplace、外すときは reset
-		std::optional<UIHitBody>& RefHitBody() { return m_opHitBody; }
 		const std::optional<UIHitBody>& GetHitBody() const { return m_opHitBody; }
 
 	protected:

@@ -50,7 +50,6 @@ namespace Engine::Graphics::Pipeline
 		static bool IsAliasingEnabled() { return s_isAliasingEnabled; }
 
 		// ヒープの定義取得
-		uint32_t GetMaxUageSlot() const { return m_maxUageSlot; }
 		uint64_t GetMaxHeapSize() const { return m_maxHeapSize; }
 
 		// 割り当ての結果。使い回しの様子を外から覗くのに使う

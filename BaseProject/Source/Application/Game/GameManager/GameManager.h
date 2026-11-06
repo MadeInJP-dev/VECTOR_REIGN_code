@@ -56,21 +56,6 @@ namespace App::Game
 		/// </summary>
 		void Release();
 
-		// ---- アクセサ ----
-		const GlobalGameContext& GetGameData() const { return m_gameData; }
-		GlobalGameContext& RefGameData() { return m_gameData; }
-
-		/// <summary>
-		/// ゲーム内イベントの発火（UIのボタンやシステムから呼ばれる） 
-		/// </summary>
-		/// <param name="a_eventName">イベント名</param>
-		void FireGlobalEvent(const std::string& a_eventName);
-
-		/// <summary>
-		/// エディター描画用
-		/// </summary>
-		void EditDraw();
-
 	private:
 
 		/// <summary>

@@ -155,10 +155,4 @@ namespace Engine::Resource
 		if (m_upSoundInstance->GetState() == DirectX::SoundState::PLAYING) return true;
 		return false;
 	}
-	bool SoundInstance::IsPause()
-	{
-		if (!m_upSoundInstance) return false;
-		if (m_upSoundInstance->GetState() == DirectX::SoundState::PAUSED) return true;
-		return false;
-	}
 }

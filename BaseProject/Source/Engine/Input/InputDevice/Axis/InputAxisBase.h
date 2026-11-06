@@ -30,7 +30,6 @@ namespace Engine::Input
 
 		// アクセサ
 		void SetValueRate(float a_rate) { m_valueRate = a_rate; }		// レート設定
-		void SetLimitValue(float a_limit) { m_limitValue = a_limit; }	// 限界値設定
 
 		/// <summary>
 		/// 値を「1秒あたりの量」として扱うか

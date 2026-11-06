@@ -233,53 +233,6 @@ ComPtr<ID3DBlob> Engine::Resource::RequestShader(
 
 namespace Engine::Resource::Import
 {
-	ComPtr<ID3DBlob> Engine::Resource::Import::CompileShader(const std::string& a_path)
-	{
-		// ファイルパスから拡張子を除いたファイル名を抽出
-		// 例: "Asset/Shader/Test_MS.cso" -> "Test_MS"
-		std::filesystem::path _fsPath(a_path);
-		std::string _fileName = _fsPath.stem().string();
-
-		// ファイル名の末尾が "MS" で終わっているかチェック
-		//if (_fileName.length() >= 2 && _fileName.substr(_fileName.length() - 2) == "MS")
-		//{
-		//	std::vector<LPCWSTR> _msArgs = {
-		//		L"-I", L"Asset\\Shader\\Mesh", // インクルードパス
-		//		L"-Zi",                        // デバッグ情報を含める
-		//		L"-Qembed_debug"              // PDBを埋め込む（VS警告対策）
-		//		//L"-O3"                         // 最適化レベル（リリース時）
-		//	};
-
-		//	auto _msBlob = Engine::Resource::Compiler::ShaderCompile(
-		//		a_path,
-		//		_msArgs,
-		//		L"ms_6_5",
-		//		L"MSMain"
-		//	);
-		//	ENGINE_LOG("MS Size = %llu", _msBlob->GetBufferSize());
-		//}
-
-		// ==========================================
-		// 以下、通常のシェーダー（VS/PS等）の読み込み処理
-		// ==========================================
-		ComPtr<ID3DBlob> _cpBlob = {};
-
-		// 文字列変換
-		std::wstring _wstr = Core::String::ToWideString(a_path);
-
-		auto _hr = D3DReadFileToBlob(
-			_wstr.c_str(),
-			_cpBlob.ReleaseAndGetAddressOf()
-		);
-
-		if (FAILED(_hr))
-		{
-			ENGINE_ERRLOG(false, "シェーダーの読み込みに失敗");
-			return _cpBlob;
-		}
-
-		return _cpBlob;
-	}
 	D3D12_SHADER_BYTECODE CreateShaderByteCode(ID3DBlob* a_pBlob)
 	{
 		return CD3DX12_SHADER_BYTECODE(a_pBlob);

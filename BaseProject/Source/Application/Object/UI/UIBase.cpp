@@ -461,16 +461,6 @@ namespace App::Object
 		return (a_id != 0) ? GetDecoration().FindElementIndex(Decoration::ElementID(a_id)) : -1;
 	}
 
-	int UIBase::FindDecorationIndex(const std::string& a_name) const
-	{
-		const Decoration::UIDecoration& _decoration = GetDecoration();
-		for (size_t _i = 0; _i < _decoration.GetElementCount(); ++_i)
-		{
-			if (_decoration.GetElement(_i).GetName() == a_name) return static_cast<int>(_i);
-		}
-		return -1;
-	}
-
 	bool UIBase::DrawDecorationPicker(
 		const char* a_label,
 		uint32_t& a_inoutId,
@@ -728,16 +718,6 @@ namespace App::Object
 	{
 		static const Core::GUID EMPTY_GUID = {};
 		return m_opInteraction ? m_opInteraction->navRightGUID : EMPTY_GUID;
-	}
-
-	void UIBase::SetNavLeftGUID(const Core::GUID& a_guid)
-	{
-		if (m_opInteraction) m_opInteraction->navLeftGUID = a_guid;
-	}
-
-	void UIBase::SetNavRightGUID(const Core::GUID& a_guid)
-	{
-		if (m_opInteraction) m_opInteraction->navRightGUID = a_guid;
 	}
 
 	UIBase* UIBase::FindNavLeft(const Engine::GameObject::ObjectContext& a_context) const

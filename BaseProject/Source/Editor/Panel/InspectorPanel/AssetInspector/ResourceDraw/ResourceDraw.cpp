@@ -10,7 +10,6 @@
 #include "ShaderEdit/ShaderEdit.h"
 #include "ParticleEdit/ParticleEdit.h"
 #include "AnimatorEdit/AnimatorEdit.h"
-#include "AudioBehaviorEdit/AudioBehaviorEdit.h"
 #include "EffectAssetEdit/EffectAssetEdit.h"
 #include "UIMaterialEdit/UIMaterialEdit.h"
 #include "UIPresetEdit/UIPresetEdit.h"
@@ -210,19 +209,6 @@ namespace Editor::Inspector
 		if (!_pPreset) { return; }
 
 		UIPresetEdit(a_editContext, _pPreset);
-	}
-
-	//-----------------------------------------------------------------------------------------
-	// オーディオビヘイビア
-	//-----------------------------------------------------------------------------------------
-	void AudioBehaviorDraw(EditorContext& a_editContext)
-	{
-		auto _guid = a_editContext.pAssetProp->guid;
-
-		auto* _pBehavior = ResolveAsset<Resource::AudioBehavior>(*a_editContext.pServices->pResourceManager, _guid);
-		if (!_pBehavior) { return; }
-
-		AudioBehaviorEdit(a_editContext, _pBehavior);
 	}
 
 	//-----------------------------------------------------------------------------------------

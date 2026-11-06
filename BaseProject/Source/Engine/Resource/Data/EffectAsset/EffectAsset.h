@@ -437,7 +437,6 @@ namespace Engine::Resource
 		void RemoveTrailPart(size_t a_index);
 
 		// 個体ごとのパラメータの結び付け
-		const std::vector<EffectParamBinding>& GetParamBindings() const { return m_paramBindings; }
 		std::vector<EffectParamBinding>& RefParamBindings() { return m_paramBindings; }
 		bool AddParamBinding();
 		void RemoveParamBinding(size_t a_index);

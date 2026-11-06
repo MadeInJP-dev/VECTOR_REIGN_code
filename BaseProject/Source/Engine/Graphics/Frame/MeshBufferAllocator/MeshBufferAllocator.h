@@ -104,7 +104,6 @@ namespace Engine::Graphics
 		const D3D12::MegaRWStructuredBuffer<Math::Vector3>& GetPrevAnimatedPositionBuffer() const { return m_prevAnimatedPositionBuffer; }
 
 		D3D12::MegaStructuredBuffer<Resource::MeshVertexPacked>& RefStaticVertexBuffer() { return m_staticVerticesBuffer; }
-		D3D12::MegaStructuredBuffer<Resource::MeshSkinVertex>& RefSkinVertexBuffer() { return m_skinVertexBuffer; }
 		D3D12::MegaStructuredBuffer<uint32_t>& RefIndexBuffer() { return m_indexBuffer; }
 		D3D12::MegaRWStructuredBuffer<Resource::AnimatedVertex>& RefAnimatedVertexBuffer() { return m_animatedVertexBuffer; }
 		D3D12::MegaRWStructuredBuffer<Math::Vector3>& RefPrevAnimatedPositionBuffer() { return m_prevAnimatedPositionBuffer; }

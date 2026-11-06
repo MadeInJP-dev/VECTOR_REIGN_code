@@ -75,7 +75,6 @@ namespace Engine::Audio
 		/// </summary>
 		void SubmitListener(const ListenerData& a_data);
 
-		const Resource::SoundInstance* GetInstance(const Handle<Resource::SoundInstance>& a_handle) const;
 		Resource::SoundInstance* RefInstance(const Handle<Resource::SoundInstance>& a_handle);
 
 		//----------------------------------------------------------------------------------------------------
@@ -141,7 +140,6 @@ namespace Engine::Audio
 		/// 変えた瞬間に鳴っているもの全部へ送り直す
 		/// </remarks>
 		void SetUserMasterVolume(float a_volume);
-		float GetUserMasterVolume() const { return m_userMasterVolume; }
 		void SetUserGroupVolume(ESoundGroup a_group, float a_volume);
 		float GetUserGroupVolume(ESoundGroup a_group) const;
 

@@ -62,9 +62,6 @@ namespace App::Object
 		// 出し入れ : 溝を切り替える(つまみは溝の子に置くので一緒に出入りする)
 		void SetVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible);
 
-		// つまみを掴んでいるか
-		bool IsDragging() const { return m_isDragging; }
-
 		// 項目移動(キー・パッド)で溝かつまみが選ばれているか
 		bool IsNavFocused(const Engine::GameObject::ObjectContext& a_context) const;
 

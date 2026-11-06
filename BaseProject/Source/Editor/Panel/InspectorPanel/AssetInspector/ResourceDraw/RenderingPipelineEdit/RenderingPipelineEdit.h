@@ -47,10 +47,6 @@ namespace Editor::Inspector
 
 		~RenderingPipelineEditor() override = default;
 
-		// このエディターが開いているアセット。
-		// 選択が変わったかどうかの判定に使う
-		const Core::GUID& GetAssetGUID() const { return m_assetGUID; }
-
 	protected:
 
 		bool OnBeginDraw(EditorContext& a_editContext) override;

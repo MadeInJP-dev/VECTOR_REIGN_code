@@ -296,11 +296,6 @@ namespace App::Game
 			m_upMouseCursor.reset();
 		}
 	}
-	void GameManager::FireGlobalEvent(const std::string & /*a_eventName*/)
-	{}
-	void GameManager::EditDraw()
-	{
-	}
 	//======================================================================================
 	// ゲーム設定の読み込み / 保存
 	//

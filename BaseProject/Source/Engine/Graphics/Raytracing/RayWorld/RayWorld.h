@@ -69,17 +69,9 @@ namespace Engine::Graphics::Raytracing
 
 		// TLASアドレス取得
 		D3D12_GPU_VIRTUAL_ADDRESS GetTLAS() const;
-		D3D12_GPU_DESCRIPTOR_HANDLE GetSRVTLAS() const;
 
 		Handle<Graphics::D3D12::SRV> GetInstanceBufferSRV() const;
 		Handle<Graphics::D3D12::SRV> GetMaterialBufferSRV() const;
-
-		// インスタンス配列取得
-		D3D12_GPU_DESCRIPTOR_HANDLE GetInstanceDataSRV() const;
-		D3D12_CPU_DESCRIPTOR_HANDLE GetInstanceDataSRVCPU() const;
-
-		D3D12_GPU_DESCRIPTOR_HANDLE GetMaterialSRV() const;
-		D3D12_CPU_DESCRIPTOR_HANDLE GetMaterialSRVCPU() const;
 
 		// インスタンス取得
 		const std::vector<Instance>& GetInstanceVec() const { return m_instanceVec; }

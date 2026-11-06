@@ -74,29 +74,6 @@ namespace Engine::Input
 		}
 	}
 
-	// 何かしらの入力検知したときにtureを返す
-	bool InputCollector::IsSomethigInput()
-	{
-		for (auto& _button : m_upButtonMap)
-		{
-			if (!_button.second) continue;
-
-			// 入力を受けていたらTrue
-			if (_button.second->GetState() != InputButtonBase::EState::Free) return true;
-		}
-
-		for (auto& _axis : m_upAxisMap)
-		{
-			if (!_axis.second) continue;
-
-			// 入力を受けていたらTrue
-			if (_axis.second->GetState().LengthSquared() != 0.0f) return true;
-		}
-
-		// なんの入力も検知で着なかった
-		return false;
-	}
-
 	// 任意のアプリケーションボタンの入力情報取得
 	InputButtonBase::EState InputCollector::GetButtonState(ActionKey a_action) const
 	{

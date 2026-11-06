@@ -213,7 +213,6 @@ namespace Engine::Graphics::Pipeline
 		return nullptr;
 	}
 
-	Slot* Pass::FindInputPin(const std::string& a_pinName)		{ return FindInputSlot(MakeSlotID(a_pinName)); }
 	Slot* Pass::FindOutputPin(const std::string& a_pinName)		{ return FindOutputSlot(MakeSlotID(a_pinName)); }
 	const Slot* Pass::FindOutputPin(const std::string& a_pinName) const { return FindOutputSlot(MakeSlotID(a_pinName)); }
 

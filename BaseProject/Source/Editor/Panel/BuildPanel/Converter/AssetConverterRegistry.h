@@ -30,7 +30,6 @@ namespace Editor::Build
 	std::unique_ptr<IAssetConverter> CreateAnimatorConverter();
 	std::unique_ptr<IAssetConverter> CreateParticlesConverter();
 	std::unique_ptr<IAssetConverter> CreateEffectAssetConverter();
-	std::unique_ptr<IAssetConverter> CreateAudioBehaviorConverter();
 	std::unique_ptr<IAssetConverter> CreateUIMaterialConverter();
 	std::unique_ptr<IAssetConverter> CreateUIPresetConverter();
 	std::unique_ptr<IAssetConverter> CreatePrefabConverter();

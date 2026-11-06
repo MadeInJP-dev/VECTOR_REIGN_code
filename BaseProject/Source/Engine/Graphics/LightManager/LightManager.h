@@ -77,12 +77,6 @@ namespace Engine::Graphics
 		void BuildFrameData(FrameLightData& a_frameData);
 
 		/// <summary>
-		/// 直近の BuildFrameData() で詰めたディレクショナルライト
-		/// </summary>
-		/// <returns>GPUバッファと同じ中身・同じ添字の並び</returns>
-		const std::vector<DirectionalLight>& GetFrameDirectionalLights() const;
-
-		/// <summary>
 		/// 主光源(先頭のディレクショナルライト)を定数バッファの形で取り出す
 		/// </summary>
 		/// <returns>1つも無ければ enable = 0 のものが返る</returns>

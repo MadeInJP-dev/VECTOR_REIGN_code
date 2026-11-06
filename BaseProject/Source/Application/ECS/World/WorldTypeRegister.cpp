@@ -13,7 +13,6 @@
 #include "Application/Components/Render/RayTag.h"
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/Components/Camera/CameraControllTag.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
 #include "Application/Components/Camera/FocusParamComponent.h"
 #include "Application/Components/Camera/RadialBlurComponent.h"
@@ -41,7 +40,6 @@
 #include "Application/Components/Animation/StancePoseComponent.h"
 #include "Application/Components/Animation/SkeletonPoseComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
-#include "Application/Components/Render/UIComponent.h"
 #include "Engine/ECS/Component/GUIDComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
 #include "Application/Components/Core/NameComponent.h"
@@ -300,7 +298,6 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::RayTag>("RayTag");
 
 		a_world.RegisterComponent<Component::CameraTag>("CameraTag");
-		a_world.RegisterComponent<Component::CameraControllTag>("CameraControllTag");
 		a_world.RegisterComponent<Component::PlayerControllTag>("PlayerControllTag");
 
 		a_world.RegisterComponent<Component::CameraParamComponent>("CameraParamComponent");
@@ -331,7 +328,6 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::StancePoseComponent>("StancePoseComponent");
 		a_world.RegisterComponent<Component::SkeletonPoseComponent>("SkeletonPoseComponent");
 		a_world.RegisterComponent<Component::NodePoseComponent>("NodePoseComponent");
-		a_world.RegisterComponent<Component::UIComponent>("UIComponent");
 		a_world.RegisterComponent<Component::NameComponent>("NameComponent");
 		a_world.RegisterComponent<Engine::ECS::GUIDComponent>("GUIDComponent");
 		// 実行中にプレハブから出したものの印。シーンの保存(BaseScene::Archive)はこれを飛ばす
@@ -400,7 +396,6 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::MissileLockComponent>("MissileLockComponent");
 		// 入力を作るのがシーンの持ち主のオブジェクト(HumanoidBossController など)である印。付けるのは出した持ち主
 		a_world.RegisterComponent<Component::ControllerDrivenTag>("ControllerDrivenTag");
-		// 始動/継続/終了の音をまとめた AudioBehavior アセットを鳴らす
 		a_world.RegisterComponent<Component::AudioListenerComponent>("AudioListenerComponent");
 		a_world.RegisterComponent<Component::ChargeDashSoundComponent>("ChargeDashSoundComponent");
 		a_world.RegisterComponent<Component::MissileLockSoundComponent>("MissileLockSoundComponent");

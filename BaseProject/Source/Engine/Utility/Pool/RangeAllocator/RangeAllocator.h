@@ -55,8 +55,6 @@ namespace Engine
 		void ApplyReservedFrees(uint64_t a_completedFenceValue);
 
 
-		uint32_t GetMaxCount() const { return m_maxCount; }
-
 		/// <summary>
 		/// 使っている範囲の終わり : [これ, 最大) はすべて空いている。
 		/// 返却待ち(GPU がまだ読んでいるかもしれない範囲)は使っている側に数える

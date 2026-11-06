@@ -42,8 +42,6 @@ namespace Engine::Graphics
 		void Present(bool a_isVsync, UINT a_flag = 0);						// スワップチェインの切り替え
 
 		// ---- アクセサ ----
-		UINT GetCurrentIndex() const { return m_currentIndex; }
-
 		const Resource::Texture& GetBackBuffer()const { return m_backBuffers[m_currentIndex]; }
 		const Resource::Texture& GetBackBuffer(UINT a_index) const { return m_backBuffers[a_index]; }
 

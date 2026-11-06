@@ -112,7 +112,6 @@ namespace Engine::Graphics::Pipeline
 		bool HasUsage(Resource::ETextureUsage a_usage) const;
 
 		const Math::Color& GetClearColor() const { return m_clearColor; }
-		bool IsClear() const { return m_isClear; }
 
 		// 外部から差し込まれたものは、実体を作らず参照するだけ
 		bool IsImported() const { return m_isImported; }
@@ -194,10 +193,6 @@ namespace Engine::Graphics::Pipeline
 			return m_entity[m_isTemporal ? (a_slice & 1) : 0].pResource;
 		}
 
-		// ヒープ上に置けたか。
-		// AllocationInfo が言う「置くつもりだったか」とは別で、こちらは結果
-		bool IsPlaced() const { return m_isPlaced; }
-
 		//----------------------------------------------------------------------------------
 		// 生存区間
 		//
@@ -258,16 +253,6 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		bool IsAliasable() const { return !m_isImported && !m_isTemporal && HasLifetime(); }
 
-		// 生存区間が重なっているか。
-		// 重なっていなければ、同じ実体を順番に使い回せる
-		bool IsLifetimeOverlapped(const VirtualResource& a_other) const
-		{
-			if (!HasLifetime() || !a_other.HasLifetime()) return false;
-
-			return m_firstPassIndex <= a_other.m_lastPassIndex
-				&& a_other.m_firstPassIndex <= m_lastPassIndex;
-		}
-
 		//----------------------------------------------------------------------------------
 		// 実体を作るときの要件を、テクスチャ生成の宣言へ落とす
 		//
@@ -296,10 +281,6 @@ namespace Engine::Graphics::Pipeline
 		// スロットのアクセスタイプ -> リソースステート(バリア構築用)
 		//----------------------------------------------------------------------------------
 		static D3D12_RESOURCE_STATES ToResourceState(EAccessType a_accessType);
-
-		// 読み取り専用のステートか。
-		// 読み取り同士は OR でまとめられるが、書き込みが混ざったら順序を決めないといけない
-		static bool IsReadOnlyState(D3D12_RESOURCE_STATES a_state);
 
 	private:
 

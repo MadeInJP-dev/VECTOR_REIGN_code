@@ -11,15 +11,6 @@ namespace Editor::Inspector
 	//======================================================================================
 	// まとまり
 	//======================================================================================
-	bool CompositeGroup::Contains(const Core::GUID& a_passGUID) const
-	{
-		for (const Pass* _pPass : members)
-		{
-			if (_pPass && _pPass->GetGUID() == a_passGUID) return true;
-		}
-		return false;
-	}
-
 	const CompositeGroup* CompositeGroupTable::Find(const Core::GUID& a_passGUID) const
 	{
 		auto _it = passToGroup.find(a_passGUID);

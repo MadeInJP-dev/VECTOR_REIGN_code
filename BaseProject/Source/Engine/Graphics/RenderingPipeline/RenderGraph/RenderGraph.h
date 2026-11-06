@@ -149,7 +149,6 @@ namespace Engine::Graphics::Pipeline
 
 		// 差し込んでいた外部リソースの登録を外す
 		void RemoveImportedResource(const std::string& a_name);
-		void ClearImportedResources();
 
 		// 仮想リソースの要件どおりに実体を作る。
 		// Compile() の後に呼ぶこと
@@ -178,9 +177,6 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		// 今のフレームの偶奇。Temporal の役割の入れ替えに使う
 		uint32_t GetFrameParity() const { return m_frameIndex & 1u; }
-
-		// このグラフに Temporal リソースが1つでもあるか
-		bool HasTemporalResource() const;
 
 		const std::vector<VirtualResource>& GetVirtualResources() const;
 
@@ -223,11 +219,6 @@ namespace Engine::Graphics::Pipeline
 		// 実行順に並んだパス
 		const std::vector<CompiledPass>& GetCompiledPasses() const { return m_compilePasses; }
 
-		// 全パスを通した後に張るバリア。
-		// 各リソースをフレーム入口のステートへ戻すためのもので、
-		// これを張らないと次のフレームのバリアの before がずれる
-		const std::vector<ResourceBarrier>& GetEndBarriers() const { return m_endBarriers; }
-
 		//----------------------------------------------------------------------------------
 		// ノード/ピン/線で共有する連番ID
 		// 保存済みのつなぎがピンIDで結ばれているので、振り直さないこと
@@ -251,10 +242,6 @@ namespace Engine::Graphics::Pipeline
 		// 割り当ての結果 : まだコンパイルを通していなければ空。
 		// 実行には要らないが、使い回しの様子を覗くのに要る
 		const ResourceAllocator* GetResourceAllocator() const { return m_upResourceAllocator.get(); }
-
-		// 実体の置き場所 : AllocateResources() で用意される。
-		// IsValid() が false のときは、各リソースを個別に作ること(committed)
-		GraphHeap* RefGraphHeap() const { return m_upGraphHeap.get(); }
 
 	private:
 

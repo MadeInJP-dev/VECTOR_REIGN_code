@@ -114,7 +114,6 @@ namespace Engine::Scene
 
 		// シーンの物理の設定(重力) : シーンと一緒に保存され、ワールドの PhysicsWorld へ流し込まれる
 		ScenePhysics& RefPhysics() { return m_physics; }
-		const ScenePhysics& GetPhysics() const { return m_physics; }
 
 		// シーンの設定(先読み一覧・計測フラグ) : シーンファイルとは別のファイルに保存される
 		SceneConfig& RefConfig() { return m_config; }

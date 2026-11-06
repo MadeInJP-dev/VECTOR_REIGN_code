@@ -48,20 +48,6 @@ namespace Engine::Graphics
 		/// </summary>
 		void WaitForAll();
 
-		/// <summary>
-		/// 指定フレームが完了しているか（ノンブロッキング）
-		/// ジョブの投入判定などに使う
-		/// CPUを止めずに処理が終わったかの確認
-		/// </summary>
-		bool IsFrameComplete(UINT a_frameIndex) const;
-
-		/// <summary>
-		/// 指定フレームのフェンス値を取得
-		/// CommandPoolの遅延解放などに使う
-		/// いつGPUの処理が終わるかの目印をつける
-		/// </summary>
-		UINT64 GetFrameFenceValue(UINT a_frameIndex) const;
-
 		// ---- アクセサ ----
 		UINT                    GetCPUFrameIndex()     const;
 		ID3D12CommandAllocator* GetCurrentAllocator()  const;

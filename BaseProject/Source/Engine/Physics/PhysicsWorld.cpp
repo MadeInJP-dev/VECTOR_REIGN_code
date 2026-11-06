@@ -944,11 +944,6 @@ namespace Engine::Physics
 		return a_outHits.size() > _begin;
 	}
 
-	uint32_t PhysicsWorld::GetBodyCount() const
-	{
-		return m_upPhysicsSystem ? m_upPhysicsSystem->GetNumBodies() : 0u;
-	}
-
 	void PhysicsWorld::DrawDebug(Graphics::DebugDraw* a_pDebugDraw) const
 	{
 		if (!a_pDebugDraw || !m_upPhysicsSystem) return;

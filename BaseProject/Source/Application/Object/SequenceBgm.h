@@ -78,7 +78,6 @@ namespace App::Object
 		/// 次に絞りを解除するまで小さいままになる
 		/// </remarks>
 		static void SetGlobalDuck(float a_scale);
-		static float GetGlobalDuck();
 
 	private:
 

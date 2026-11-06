@@ -381,48 +381,6 @@ namespace Engine::Resource
 	}
 
 	//======================================================================================
-	// 実体化
-	//======================================================================================
-	ECS::Entity Prefab::Instantiate(ECS::World* a_pWorld)
-	{
-		if (!a_pWorld) return ECS::Limits::INVALID_ENTITY;
-
-		// ルート + 子ぶんの材料(GUIDは振り直し済み)
-		std::vector<PrefabInstanceData> _instanceVec = BuildInstanceData(a_pWorld);
-		if (_instanceVec.empty()) return ECS::Limits::INVALID_ENTITY;
-
-		ECS::Entity _rootEntity = ECS::Limits::INVALID_ENTITY;
-
-		for (size_t _i = 0; _i < _instanceVec.size(); ++_i)
-		{
-			PrefabInstanceData& _data = _instanceVec[_i];
-
-			// シグネチャで実体を生成(各コンポーネントは既定構築される)
-			ECS::Entity _entity = a_pWorld->CreateEntity(_data.sig);
-			if (_entity == ECS::Limits::INVALID_ENTITY) continue;
-
-			if (_i == 0) _rootEntity = _entity;
-
-			// 保存済みの初期値を各コンポーネントへ流し込む
-			// (ハンドル等のランタイム値は既定のまま。GUID から PostDeserialize 系システムが復元する。
-			//  親子リンクも parentGUID を張り替えてあるので HierarchyLinkSystem が繋ぎ直す)
-			for (auto& [_typeID, _buffer] : _data.dataMap)
-			{
-				if (_buffer.empty()) continue;
-				if (!_data.sig.test(_typeID)) continue;
-
-				uint8_t* _dst = a_pWorld->NRefData(_entity, _typeID);
-				if (!_dst) continue;
-
-				size_t _size = a_pWorld->GetComponentMetaData(_typeID).compSize;
-				std::memcpy(_dst, _buffer.data(), _size);
-			}
-		}
-
-		return _rootEntity;
-	}
-
-	//======================================================================================
 	// ローダー / 生成
 	//======================================================================================
 	Prefab Prefab::LoadFromFile(const std::string& a_path, const ResourceBuildContext* a_pContext)

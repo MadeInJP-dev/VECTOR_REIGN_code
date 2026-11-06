@@ -84,14 +84,6 @@ namespace Engine::Resource
 		void Save(ECS::World* a_pWorld, const std::string& a_savePath);
 		void Load(ECS::World* a_pWorld, const std::string& a_filePath);
 
-		//----------------------------------------------------------------------------------
-		// 実体化
-		// このプレハブのシグネチャ・初期値からエンティティを生成してルートを返す。
-		// 子を持つプレハブなら子も一緒に作り、親子リンクを繋ぎ直す。
-		// (シーン読み込みと同じく CreateEntity → 各コンポーネントへ初期値を流し込む)
-		//----------------------------------------------------------------------------------
-		ECS::Entity Instantiate(ECS::World* a_pWorld);
-
 		/// <summary>
 		/// 実体化に使う材料を組み立てる(まだ生成はしない)。
 		///
@@ -107,7 +99,6 @@ namespace Engine::Resource
 		// 子エンティティ(エディタのプレハブ化・プレハブエディターから積む)
 		//----------------------------------------------------------------------------------
 		void AddChild(PrefabChild a_child) { m_children.push_back(std::move(a_child)); }
-		void ClearChildren() { m_children.clear(); }
 		const std::vector<PrefabChild>& GetChildren() const { return m_children; }
 
 		/// <summary>
@@ -120,7 +111,6 @@ namespace Engine::Resource
 
 		// ルートを保存したときのGUID(参照の張り替えに使う)
 		void SetSavedGUID(const Core::GUID& a_guid) { m_savedGUID = a_guid; }
-		const Core::GUID& GetSavedGUID() const { return m_savedGUID; }
 
 		// そのノードを指す鍵(保存時GUID)を取得する。無ければ振ってから返す。
 		// 子を足すとき、子から親を指すのに使う(新規作成したプレハブのルートは鍵を持たないため)

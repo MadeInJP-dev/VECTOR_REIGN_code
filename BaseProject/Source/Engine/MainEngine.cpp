@@ -715,12 +715,6 @@ namespace Engine
 		_sound.type = "Sound";
 		_sound.AddExtensions(".wav");
 		_assetDB.AddSupporedExtensions(_sound);
-		// オーディオビヘイビア(始動/継続/終了の音をまとめたもの)
-		Resource::TypeExtension _audioBehavior = {};
-		_audioBehavior.type = "AudioBehavior";
-		_audioBehavior.AddExtensions(".ojaudbhv");
-		_audioBehavior.AddExtensions(".obaudbhv");
-		_assetDB.AddSupporedExtensions(_audioBehavior);
 		// エフェクト(パーティクル+メッシュをまとめたもの)
 		Resource::TypeExtension _effect = {};
 		_effect.type = "EffectAsset";

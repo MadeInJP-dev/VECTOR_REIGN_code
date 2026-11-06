@@ -113,7 +113,6 @@ namespace Engine::Input
 		// すべての有効な入力装置からのボタン入力状態を取得
 		InputButtonBase::EState GetButtonState(ActionKey a_action) const;
 
-		bool IsFree(ActionKey a_action) const;
 		bool IsPress(ActionKey a_action) const;
 		bool IsHold(ActionKey a_action) const;
 		bool IsRelease(ActionKey a_action) const;
@@ -132,7 +131,6 @@ namespace Engine::Input
 		/// </remarks>
 		InputButtonBase::EState GetSystemButtonState(ActionKey a_action) const;
 		bool IsSystemPress(ActionKey a_action) const;
-		bool IsSystemHold(ActionKey a_action) const;
 
 		// すべての有効な入力装置からの軸入力状態を取得
 		Math::Vector2 GetAxisState(ActionKey a_action) const;

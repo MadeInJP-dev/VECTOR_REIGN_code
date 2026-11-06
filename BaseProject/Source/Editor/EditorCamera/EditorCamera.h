@@ -46,14 +46,10 @@ namespace Editor
 		//-------------------------------------------------------------------
 		// 無効にすると ECS 側のカメラがそのまま使われる
 		bool IsEnable() const { return m_isEnable; }
-		void SetEnable(bool a_isEnable) { m_isEnable = a_isEnable; }
 
 		// メッシュレットのカリングだけはゲームのカメラで行うか(デバッグ用)。
 		// 描くのはこのカメラからなので、ゲームカメラの視錐台の外が間引かれている様子を外から見られる
 		bool IsCullByGameCamera() const { return m_isCullByGameCamera; }
-
-		// 右クリック操作中かどうか(ギズモなど他の操作との競合を避ける用)
-		bool IsControlling() const { return m_isControlling; }
 
 		/// <summary>
 		/// 操作中の状態を強制的に解除する

@@ -81,7 +81,6 @@ namespace App::Object
 		/// (SequenceBgm::SetGlobalDuck と同じ形)。立てた側が必ず下ろすこと
 		/// </remarks>
 		static void SetHUDSuppressed(bool a_isSuppressed) { s_isHUDSuppressed = a_isSuppressed; }
-		static bool IsHUDSuppressed() { return s_isHUDSuppressed; }
 
 		// 描画処理
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
@@ -179,7 +178,6 @@ namespace App::Object
 		/// メニューやリザルトのように、HUD を消しても残すべき UI には付けないこと
 		/// </remarks>
 		bool IsHUD() const { return m_isHUD; }
-		void SetHUD(bool a_isHUD) { m_isHUD = a_isHUD; }
 
 		//-----------------------------------------------------------------------
 		// カーソルへの反応(押せない UI では常に「何もされていない」)
@@ -200,10 +198,6 @@ namespace App::Object
 		// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの。
 		// ReactToChildren を立てていれば、自分が何もされていない間は子の乗った・押したも拾う
 		Decoration::EUIState GetUIState() const;
-
-		// 子の状態にも反応するか
-		bool IsReactToChildren() const { return m_isReactToChildren; }
-		void SetReactToChildren(bool a_isReact) { m_isReactToChildren = a_isReact; }
 
 		// 当たり判定を受けるか : 立てている UI だけが、飾り(UIDecoration)のボディへカーソルの位置を問い合わせる。
 		// 押せる UI(UIInteraction を持つもの)でも、これを切っていればカーソルは乗らない
@@ -246,10 +240,6 @@ namespace App::Object
 		const Core::GUID& GetNavLeftGUID() const;
 		const Core::GUID& GetNavRightGUID() const;
 
-		// 左・右の UI を指し直す(押せない UI では何もしない)
-		void SetNavLeftGUID(const Core::GUID& a_guid);
-		void SetNavRightGUID(const Core::GUID& a_guid);
-
 		// 左・右の UI を引く : 指していない・シーンに無い・UI でないなら nullptr
 		UIBase* FindNavLeft(const Engine::GameObject::ObjectContext& a_context) const;
 		UIBase* FindNavRight(const Engine::GameObject::ObjectContext& a_context) const;
@@ -263,9 +253,6 @@ namespace App::Object
 
 		// 合図の演出を流している最中か
 		bool IsPulsePlaying() const { return m_transition.IsPulsePlaying(); }
-
-		const UITransition& GetTransition() const { return m_transition; }
-		UITransition& RefTransition() { return m_transition; }
 
 		//-----------------------------------------------------------------------
 		// マテリアル(飾り全部に掛ける効果)
@@ -285,7 +272,6 @@ namespace App::Object
 		// 親が居ない・親が置き場所を持たない(進行役など)なら、ローカルがそのまま画面での値になる
 		//-----------------------------------------------------------------------
 		const UIAnchor& GetAnchor() const { return m_anchor; }
-		UIAnchor& RefAnchor() { return m_anchor; }
 
 		/// <summary>
 		/// 画面での置き場所 : アンカーに実行中だけのずらしと親の行列を掛けたもの
@@ -363,7 +349,6 @@ namespace App::Object
 		/// ※ 位置を自前で差し替えて描く派生(DrawOverride::isUsePos)には掛からない
 		/// </remarks>
 		void SetRuntimeOffset(const Math::Vector2& a_offset) { m_runtimeOffset = a_offset; }
-		const Math::Vector2& GetRuntimeOffset() const { return m_runtimeOffset; }
 
 		//-----------------------------------------------------------------------
 		// 飾り(いま出している組 : 下の「コントローラー用の飾り」)
@@ -492,9 +477,6 @@ namespace App::Object
 			Engine::GameObject::ObjectContext& a_context,
 			size_t a_index,
 			const Decoration::DrawOverride& a_override = {});
-
-		// 名前から飾りの添え字を引く(見つからなければ -1)
-		int FindDecorationIndex(const std::string& a_name) const;
 
 		// 番号から飾りの添え字を引く(見つからなければ -1)
 		int FindDecorationIndexById(uint32_t a_id) const;

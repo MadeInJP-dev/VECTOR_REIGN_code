@@ -62,12 +62,6 @@ namespace App::Object
 		/// </remarks>
 		void SetActionEnabled(Game::EGameAction a_action, bool a_isEnabled) { m_enabledOverrideMap[a_action] = a_isEnabled; }
 
-		// 上書きをやめて、保存されている Enabled へ戻す
-		void ResetActionEnabled(Game::EGameAction a_action) { m_enabledOverrideMap.erase(a_action); }
-
-		// そのアクションの項目を今出しているか(前の更新の結果)
-		bool IsActionShown(Game::EGameAction a_action) const;
-
 		//=======================================================================
 		// エディター用
 		//=======================================================================

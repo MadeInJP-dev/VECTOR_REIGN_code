@@ -508,39 +508,6 @@ namespace Engine::Resource
 		m_changedAssetPropMap.clear();
 	}
 
-	void AssetDatabase::RebuildAllMetaData()
-	{
-		std::unique_lock _gard(m_mutex);
-		// ディレクトリが存在しない場合は処理をしない
-		if (!std::filesystem::exists(m_assetsFilePath)) return;
-
-		// 既存のメタファイルのみをすべて削除
-		for (const auto& _entry : std::filesystem::recursive_directory_iterator(m_assetsFilePath))
-		{
-			// ファイルかつ拡張子がメタファイルのものだけを狙う
-			if (_entry.is_regular_file() && _entry.path().extension().string() == m_metafileExtension)
-			{
-				std::error_code _ec;
-				std::filesystem::remove(_entry.path(), _ec);
-
-				// 万が一ファイルロック等で消せなかった場合のログ出力
-				if (_ec)
-				{
-					ENGINE_LOG("DeleteMetaFile False : %s", _entry.path().string().c_str());
-				}
-			}
-		}
-
-		// メタファイルを完全にクリーンな状態から作り直す
-		// ロックはこの関数で取っているので、公開関数ではなく実装側を呼ぶこと
-		CreateMetaFileForAllAssetsInternal();
-
-		// ランタイムデータを最新のものに更新
-		CreateRuntimeDataInternal();
-
-		ENGINE_LOG("All Asset Rebuild MetaData");
-	}
-
 	void AssetDatabase::CreateRuntimeData()
 	{
 		std::unique_lock _gard(m_mutex);
@@ -833,36 +800,6 @@ namespace Engine::Resource
 		}
 	}
 
-	nlohmann::json AssetDatabase::CreateMetaData(const std::filesystem::path& a_srcFile)
-	{
-		nlohmann::json _json;
-
-		// 新しいGUIDを発行
-		Core::GUID _guid = {};
-		_guid.Create();
-		_json["GUID"] = _guid.String();
-
-		// ファイル拡張子からタイプを推測して保存
-		std::string _srcExt = a_srcFile.extension().string();
-		std::string _typeStr = "Unknown";
-
-		// サポートされているか調べる
-		for (auto& [_type, _typeExt] : m_assetTypeExtensionsMap)
-		{
-			for (auto& _ext : _typeExt.extensions)
-			{
-				if (_srcExt != _ext) continue;
-				
-				// 一致したら保存
-				_typeStr = _type;
-			}
-		}
-
-		// JSONに追加
-		_json["Type"] = _typeStr;
-		
-		return _json;
-	}
 	bool AssetDatabase::IsSupported(const std::filesystem::path& a_filepath)
 	{
 		// 拡張子のみを抜き出して文字列化
@@ -1068,10 +1005,6 @@ namespace Engine::Resource
 
 		// 拡張子が全部無くなったグループは作らない
 		std::erase_if(_groupVec, [](const AssetGroup& a_group) { return a_group.extensions.empty(); });
-	}
-	void AssetDatabase::ChangeFileName(const std::filesystem::path & a_filePath)
-	{
-		ENGINE_LOG("ファイル名の変更を検出しました : %s", a_filePath.string().c_str());
 	}
 	std::string AssetDatabase::GetAssetType(const std::filesystem::path& a_filePath) const
 	{

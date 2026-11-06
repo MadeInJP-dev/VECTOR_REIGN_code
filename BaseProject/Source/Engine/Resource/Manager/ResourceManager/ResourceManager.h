@@ -107,10 +107,6 @@ namespace Engine::Resource
 		{
 			m_pJobSystem.store(a_pJobSystem, std::memory_order_release);
 		}
-		Thread::JobSystem* GetJobSystem() const
-		{
-			return m_pJobSystem.load(std::memory_order_acquire);
-		}
 
 		/// <summary>
 		/// サウンドの読み込み先(オーディオエンジン)を登録する
@@ -217,7 +213,6 @@ namespace Engine::Resource
 		//------------------------------------------------------------------------------------------
 		void BeginRecordRequests();							// 記録を始める(前回の残りは捨てる)
 		std::vector<Core::GUID> EndRecordRequests();		// 記録を止めて、溜まったGUIDを受け取る
-		bool IsRecordingRequests() const { return m_isRecordingRequests.load(std::memory_order_acquire); }
 
 		// リソースの追加
 		template<typename T>
@@ -519,7 +514,6 @@ namespace Engine::Resource
 		ResourceData<ParticlesAsset> m_particleAssetData;						// パーティクル
 		ResourceData<Prefab> m_prefabData;										// プレハブデータ
 		ResourceData<Sound> m_soundData;										// サウンド
-		ResourceData<AudioBehavior> m_audioBehaviorData;						// サウンドの流れ(始動/継続/終了)
 		ResourceData<EffectPrefab> m_effectPrefabData;							// エフェクトプレハブ(炊いたら時間で消える大きな演出)
 		ResourceData<EffectAsset> m_effectAssetData;							// エフェクト(パーティクル+メッシュ)
 		ResourceData<Font> m_fontData;											// フォント(.ttf/.otf/.ttc)
@@ -1231,7 +1225,6 @@ namespace Engine::Resource
 	template<> inline ResourceData<ParticlesAsset>& ResourceManager::RefData<ParticlesAsset>() { return m_particleAssetData; }
 	template<> inline ResourceData<Prefab>& ResourceManager::RefData<Prefab>() { return m_prefabData; }
 	template<> inline ResourceData<Sound>& ResourceManager::RefData<Sound>() { return m_soundData; }
-	template<> inline ResourceData<AudioBehavior>& ResourceManager::RefData<AudioBehavior>() { return m_audioBehaviorData; }
 	template<> inline ResourceData<EffectAsset>& ResourceManager::RefData<EffectAsset>() { return m_effectAssetData; }
 	template<> inline ResourceData<EffectPrefab>& ResourceManager::RefData<EffectPrefab>() { return m_effectPrefabData; }
 	template<> inline ResourceData<Font>& ResourceManager::RefData<Font>() { return m_fontData; }
@@ -1250,7 +1243,6 @@ namespace Engine::Resource
 	template<> inline const ResourceData<ParticlesAsset>& ResourceManager::GetData<ParticlesAsset>() const { return m_particleAssetData; }
 	template<> inline const ResourceData<Prefab>& ResourceManager::GetData<Prefab>() const { return m_prefabData; }
 	template<> inline const ResourceData<Sound>& ResourceManager::GetData<Sound>() const { return m_soundData; }
-	template<> inline const ResourceData<AudioBehavior>& ResourceManager::GetData<AudioBehavior>() const { return m_audioBehaviorData; }
 	template<> inline const ResourceData<EffectAsset>& ResourceManager::GetData<EffectAsset>() const { return m_effectAssetData; }
 	template<> inline const ResourceData<EffectPrefab>& ResourceManager::GetData<EffectPrefab>() const { return m_effectPrefabData; }
 	template<> inline const ResourceData<Font>& ResourceManager::GetData<Font>() const { return m_fontData; }

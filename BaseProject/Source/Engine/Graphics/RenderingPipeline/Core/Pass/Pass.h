@@ -107,7 +107,6 @@ namespace Engine::Graphics::Pipeline
 		const Slot* FindOutputSlot(uint32_t a_slotID) const;
 
 		// 名前から引く(宣言側・エディター表示用の便利版)
-		Slot* FindInputPin(const std::string& a_pinName);
 		Slot* FindOutputPin(const std::string& a_pinName);
 		const Slot* FindOutputPin(const std::string& a_pinName) const;
 
@@ -178,7 +177,6 @@ namespace Engine::Graphics::Pipeline
 		void SetPassIndex(uint8_t a_index) { m_passIndex = a_index; }
 
 		int GetNodeID() const { return m_nodeID; }
-		void SetNodeID(int a_nodeID) { m_nodeID = a_nodeID; }
 
 		// ロード・複製でGUIDを引き継ぐ : ノードと線の紐づけがGUIDなので必ず写す
 		void SetGUID(const Core::GUID& a_guid) { m_passGUID = a_guid; }

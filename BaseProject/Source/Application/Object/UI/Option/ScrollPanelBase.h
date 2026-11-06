@@ -135,9 +135,6 @@ namespace App::Object
 		// スクロール
 		//-----------------------------------------------------------------------
 
-		// 現在位置(px)。0 で一番上
-		float GetScrollOffset() const { return m_scrollOffset; }
-
 		// 位置を入れる : 0〜最大の間に詰める
 		void SetScrollOffset(float a_offset);
 		void AddScrollOffset(float a_add) { SetScrollOffset(m_scrollOffset + a_add); }
@@ -218,12 +215,6 @@ namespace App::Object
 
 		// 見出しの行 : 置いて次の行へ送る。GUID が未設定なら行も取らない
 		void PlaceHeaderRow(Engine::GameObject::ObjectContext& a_context, const OptionItemUI& a_header);
-
-		// 今の行の上端(内容の座標, px) : ScrollIntoView へ渡す用
-		float GetRowTop() const { return m_layoutCursorY; }
-
-		// 今フレームの並べ方
-		const PanelLayout& GetLayout() const { return m_layout; }
 
 		//-----------------------------------------------------------------------
 		// 派生から使うもの : 引く・保存する

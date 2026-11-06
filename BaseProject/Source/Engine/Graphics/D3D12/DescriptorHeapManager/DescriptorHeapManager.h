@@ -86,14 +86,10 @@ namespace Engine::Graphics::D3D12
 
 		// ヒープ取得
 		//
-		// CBV / SRV / UAV は同じ番号の席を2枚のヒープに持つ。
-		//   GetCBVSRVUAVHeap              … CPU専用。ビューを作る先で、コピー元と
-		//                                   ClearUnorderedAccessView のCPUハンドルに使う
+		// CBV / SRV / UAV は同じ番号の席を2枚のヒープ(CPU専用とシェーダー可視)に持つ。
 		//   RefShaderVisibleCBVSRVUAVHeap … シェーダー可視。SetDescriptorHeaps で張って、
 		//                                   シェーダーから番号(ResourceDescriptorHeap[i])で引く
-		// GetCPU は前者、GetGPU は後者のハンドルを返す
-		UINT GetCBVSRVUAVHeapSize() const;
-		ID3D12DescriptorHeap* GetCBVSRVUAVHeap() const;
+		// GetCPU は CPU専用、GetGPU はシェーダー可視のハンドルを返す
 		ID3D12DescriptorHeap* RefShaderVisibleCBVSRVUAVHeap();
 
 		//==========================================================================================
@@ -129,7 +125,6 @@ namespace Engine::Graphics::D3D12
 		void FreeImGuiSRV(const Handle<ImGuiSRV>& a_handle);
 
 		// ImGuiのSRVハンドルを取得
-		D3D12_CPU_DESCRIPTOR_HANDLE GetImGuiSRVCPUHandle(Engine::Handle<ImGuiSRV> a_range) const;
 		D3D12_GPU_DESCRIPTOR_HANDLE GetImGuiSRVGPUHandle(Engine::Handle<ImGuiSRV> a_range) const;
 
 		//==========================================================================================
@@ -142,11 +137,6 @@ namespace Engine::Graphics::D3D12
 			Graphics::D3D12::Device* a_pDevice,
 			const D3D12_SAMPLER_DESC& a_desc
 		);
-
-		// 取得
-		D3D12_GPU_DESCRIPTOR_HANDLE GetLinearWrap() const;
-		D3D12_GPU_DESCRIPTOR_HANDLE GetPointClamp() const;
-		D3D12_GPU_DESCRIPTOR_HANDLE GetShadow() const;
 
 		// ヒープ
 		ID3D12DescriptorHeap* RefSamplerHeap();

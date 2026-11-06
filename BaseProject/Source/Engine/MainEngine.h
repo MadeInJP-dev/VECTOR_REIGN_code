@@ -222,9 +222,6 @@ namespace Engine
 		/// </summary>
 		void ReserveQuit() { m_isQuitReserved = true; }
 
-		/// <summary> 開発ツール(エディター)が差し込まれているか </summary>
-		bool HasDevTool() const { return m_pDevTool != nullptr; }
-
 		/// <summary> アプリケーションウィンドウを参照 : const </summary>
 		const Window::NativeWindow* GetNativeWindow() const;
 

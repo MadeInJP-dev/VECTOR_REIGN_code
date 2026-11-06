@@ -277,19 +277,6 @@ namespace App::Object::Decoration
 		return _element;
 	}
 
-	UIDecorationElementBase& UIDecoration::InsertElement(size_t a_index, EElementType a_type)
-	{
-		std::unique_ptr<UIDecorationElementBase> _upElement = CreateElement(a_type);
-		if (!_upElement) _upElement = std::make_unique<UISpriteElement>();
-
-		UIDecorationElementBase& _element = *_upElement;
-		SetupAddedElement(_element);
-
-		const size_t _index = std::min(a_index, m_upElements.size());
-		m_upElements.insert(m_upElements.begin() + _index, std::move(_upElement));
-		return _element;
-	}
-
 	UIDecorationElementBase& UIDecoration::AddElementCopy(const UIDecorationElementBase& a_source)
 	{
 		std::unique_ptr<UIDecorationElementBase> _upElement = a_source.Clone();

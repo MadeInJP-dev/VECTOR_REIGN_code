@@ -351,43 +351,4 @@ namespace Engine::Resource
 		return _cpRes;
 	}
 
-	ComPtr<ID3D12Resource> Engine::Resource::WhiteTexture(const ResourceBuildContext& a_ctx)
-	{
-		return DefaultTexture(a_ctx, {
-			255,
-			255,
-			255,
-			255
-			});
-	}
-
-	ComPtr<ID3D12Resource> Engine::Resource::BlackTexture(const ResourceBuildContext& a_ctx)
-	{
-		return DefaultTexture(a_ctx, {
-			0,
-			0,
-			0,
-			255
-			});
-	}
-
-	ComPtr<ID3D12Resource> Engine::Resource::NormalWhiteTexture(const ResourceBuildContext& a_ctx)
-	{
-		return DefaultTexture(a_ctx, {
-			128,
-			128,
-			255,
-			255
-			});
-	}
-
-	ComPtr<ID3D12Resource> Engine::Resource::ORMTexture(const ResourceBuildContext& a_ctx)
-	{
-		return DefaultTexture(a_ctx, {
-			0,
-			255,
-			255,
-			255
-			});
-	}
 }

@@ -641,11 +641,6 @@ namespace Engine::Graphics
 		}
 	}
 
-	void RenderContext::ResourceCopy(ID3D12Resource* a_pSrc, ID3D12Resource* a_pDst)
-	{
-		m_pCmdList->CopyResource(a_pDst, a_pSrc);
-	}
-
 	void RenderContext::SetGraphicsRootSignature(ID3D12RootSignature* a_pRootSig)
 	{
 		m_pCmdList->SetGraphicsRootSignature(a_pRootSig);

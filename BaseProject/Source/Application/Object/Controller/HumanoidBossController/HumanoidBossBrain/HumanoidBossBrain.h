@@ -196,8 +196,6 @@ namespace App::Object
 		// 調整値と今の状態
 		void DrawInspector();
 
-		const HumanoidBossParams& GetParams() const { return m_params; }
-
 	private:
 
 		// パターンごとの「どこに居たいか」と癖

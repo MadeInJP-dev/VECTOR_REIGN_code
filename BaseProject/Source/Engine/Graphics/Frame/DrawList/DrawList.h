@@ -116,7 +116,6 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		// アニメーション用レイトレインスタンス作成命令
 		//--------------------------------------------------------------------------------------------
-		void AddDynamicRayRequest(const Raytracing::DynamicRaytracingRequest& a_request);
 		const std::vector<Raytracing::DynamicRaytracingRequest>& GetDynamicRayRequests() const { return m_dynamicRayRequestVec; }
 
 		//--------------------------------------------------------------------------------------------

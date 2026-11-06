@@ -231,9 +231,6 @@ namespace Engine::Graphics
 		// 描画パス構築
 		//--------------------------------------------------------------------------------------------
 
-		// リソースのコピー
-		void ResourceCopy(ID3D12Resource* a_pSrc,ID3D12Resource* a_pDst);
-
 		// ルートシグネチャをセット
 		void SetGraphicsRootSignature(ID3D12RootSignature* a_pRootSig);
 		void SetComputeRootSignature(ID3D12RootSignature* a_pRootSig);

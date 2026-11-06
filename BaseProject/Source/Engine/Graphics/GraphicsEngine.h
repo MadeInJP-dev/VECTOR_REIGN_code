@@ -186,7 +186,6 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		// 今フレームのレンダーコンテキスト
 		const Graphics::RenderContext* GetRenderContext() const;
-		Graphics::RenderContext* RefRenderContext();
 
 		// PSOやルートシグネチャの管理
 		PipelineStateManager* RefPipelineStateManager();
@@ -291,7 +290,6 @@ namespace Engine::Graphics
 
 		// パーティクル
 		Particle::ParticleBufferManager* RefParticleManager() { return m_upParticleManager.get(); }
-		const Particle::ParticleBufferManager* GetParticleManager() const { return m_upParticleManager.get(); }
 
 		// レイトレワールド
 		Raytracing::RayEngine* RefRayEngine() { return m_upRayEngine.get(); }

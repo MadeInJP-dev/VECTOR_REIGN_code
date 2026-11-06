@@ -201,10 +201,6 @@ namespace Engine::Graphics
 		return _psoHandle;
 	}
 
-	void ShadingPipelineBuilder::RegisterVertexShader(EShaderPermutationFlags a_flag, Handle<Resource::Shader> a_vsHandle)
-	{
-		m_vsMap[a_flag] = a_vsHandle;
-	}
 	void ShadingPipelineBuilder::RegisterMeshShader(EShaderPermutationFlags a_flag, Handle<Resource::Shader> a_msHandle)
 	{
 		m_msMap[a_flag] = a_msHandle;
@@ -222,10 +218,6 @@ namespace Engine::Graphics
 		m_depthEnable = a_enable;
 		m_depthWrite = a_write;
 		m_depthFunc = a_func;
-	}
-	void ShadingPipelineBuilder::SetCullMode(D3D12_CULL_MODE a_mode)
-	{
-		m_cullMode = a_mode;
 	}
 	void ShadingPipelineBuilder::SetAlphaBlend(bool a_isEnable)
 	{

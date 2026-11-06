@@ -272,11 +272,6 @@ namespace Engine::Graphics
 		m_skinningDispatchItemVec.push_back(a_item);
 	}
 
-	void DrawLists::AddDynamicRayRequest(const Raytracing::DynamicRaytracingRequest& a_request)
-	{
-		m_dynamicRayRequestVec.push_back(a_request);
-	}
-
 	//======================================================================================
 	// ボーンパレットへこのワールドのボーン行列を積む
 	//--------------------------------------------------------------------------------------

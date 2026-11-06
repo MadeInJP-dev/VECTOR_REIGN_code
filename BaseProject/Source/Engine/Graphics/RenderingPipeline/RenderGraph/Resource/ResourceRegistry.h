@@ -67,8 +67,6 @@ namespace Engine::Graphics::Pipeline
 		const std::vector<VirtualResource>& GetVirtualResources() const { return m_virtualResourceVec; }
 		std::vector<VirtualResource>& RefVirtualResources() { return m_virtualResourceVec; }
 
-		uint32_t GetVirtualResourceCount() const { return static_cast<uint32_t>(m_virtualResourceVec.size()); }
-
 	private:
 
 		// 外部から差し込まれたリソースの控え。

@@ -26,12 +26,6 @@ namespace Engine::Graphics::Raytracing
 			hitGroupVec.push_back({ a_name,a_closestHit,a_anyHit });
 		}
 
-		template<typename T>
-		void SetPayload()
-		{
-			payloadSize = sizeof(T);
-		}
-
 		// シェーダー
 		std::string shaderPass = "Raytracing";		// パス
 		std::vector<RayShaderData> shaderDataVec;	// シェーダーデータ

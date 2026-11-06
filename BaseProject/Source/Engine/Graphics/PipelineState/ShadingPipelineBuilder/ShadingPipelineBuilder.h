@@ -34,13 +34,6 @@ namespace Engine::Graphics
 		Handle<ID3D12PipelineState> Request(PSOKey a_key, PipelineStateManager* a_pPSOManager, Resource::ResourceManager& a_resourceManager);
 
 		/// <summary>
-		/// フラグに対応したVSを登録する
-		/// </summary>
-		/// <param name="a_flag">フラグ</param>
-		/// <param name="a_vsHandle">VSハンドル</param>
-		void RegisterVertexShader(EShaderPermutationFlags a_flag, Handle<Resource::Shader> a_vsHandle);
-
-		/// <summary>
 		/// フラグに対応したMS（メッシュシェーダー）を登録する
 		/// </summary>
 		/// <param name="a_flag">フラグ</param>
@@ -69,14 +62,6 @@ namespace Engine::Graphics
 		/// <param name="a_write">深度書き込みをするかどうか</param>
 		/// <param name="a_func">深度値テストの際のコンフィグ</param>
 		void SetDepthConfig(bool a_enable, bool a_write, D3D12_COMPARISON_FUNC a_func);
-
-		/// <summary>
-		/// パスのカリング設定を受け取る
-		/// 既定は D3D12_CULL_MODE_BACK。スカイドームのように内側から見る形状で
-		/// 裏返したいパスだけが触る
-		/// </summary>
-		/// <param name="a_mode">カリングモード</param>
-		void SetCullMode(D3D12_CULL_MODE a_mode);
 
 		/// <summary>
 		/// 1枚目のレンダーターゲットへ半透明合成(色 × α + 下地 × (1 - α))で重ねるか。

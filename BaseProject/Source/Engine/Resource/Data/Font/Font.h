@@ -215,15 +215,6 @@ namespace Engine::Resource
 		// 計測 : すべて基準サイズでのピクセル値
 		//--------------------------------------------------------------------------------------
 
-		/// <summary>
-		/// 文字列を1行で並べたときの大きさ(px)
-		/// </summary>
-		/// <remarks>
-		/// 未生成の文字があれば焼きにいくので const にしていない。
-		/// 改行(\n)を含む場合は、一番長い行の幅と、行数ぶんの高さが返る
-		/// </remarks>
-		Math::Vector2 MeasureText(const std::string& a_utf8Text);
-
 		//--------------------------------------------------------------------------------------
 		// 取得
 		//--------------------------------------------------------------------------------------
@@ -237,14 +228,10 @@ namespace Engine::Resource
 		// ベースラインから上の高さ(px, 正)
 		float GetAscent() const { return m_ascent; }
 
-		// ベースラインから下の深さ(px, 負)
-		float GetDescent() const { return m_descent; }
-
 		// 出したいピクセルサイズに対する縮小率
 		float GetScaleForSize(float a_pixelSize) const { return (m_fontSize > 0.0f) ? (a_pixelSize / m_fontSize) : 1.0f; }
 
 		// アトラス
-		const FontAtlas& GetAtlas() const { return m_fontAtlas; }
 		const Handle<Texture>& GetAtlasTextureHandle() const { return m_fontAtlas.GetTextureHandle(); }
 		uint32_t GetAtlasSize() const { return m_fontAtlas.GetSize(); }
 

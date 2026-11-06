@@ -127,11 +127,6 @@ namespace Engine::ECS
 	// エンティティ : 生成・削除
 	//==============================================================================================
 
-	void World::ReserveCreateEntity(const Signature& a_sig)
-	{
-		m_commandBuffer.ReserveCreate(a_sig);
-	}
-
 	void World::ReserveCreateEntityWithData(const Signature& a_sig, ComponentDataMap a_dataMap)
 	{
 		m_commandBuffer.ReserveCreateWithData({
@@ -311,11 +306,6 @@ namespace Engine::ECS
 	{
 		if (m_upProfiler) return;
 		m_upProfiler = std::make_unique<ECSWorldProfiler>(this);
-	}
-
-	void World::DisableProfiler()
-	{
-		m_upProfiler.reset();
 	}
 
 	const std::unordered_map<ESystemType, std::vector<SystemTask*>>& World::GetCompileTaskMap() const

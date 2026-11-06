@@ -46,9 +46,6 @@ namespace Editor::Inspector
 	/// エフェクトプレハブ
 	void EffectPrefabDraw(EditorContext& a_editContext);
 
-	/// オーディオビヘイビア
-	void AudioBehaviorDraw(EditorContext& a_editContext);
-
 	/// エフェクト
 	void EffectAssetDraw(EditorContext& a_editContext);
 

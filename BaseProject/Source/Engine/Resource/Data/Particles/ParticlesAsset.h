@@ -44,7 +44,6 @@ namespace Engine::Resource
 		float GetLifeTimeMin() const { return m_lifeTimeMin; }				// 最小生存時間
 		float GetLifeTimeMax() const { return m_lifeTimeMax; }				// 最大生存時間
 		int GetCapacity() const { return m_capacity; }						// 最初に用意しておく粒の数(足りなければプールが伸びる)
-		int GetEmissionRate() const { return m_emissionRate; }				// 発生レート
 		Graphics::Particle::EParticleOrientation GetOrientation() const { return m_orientation; }	// 板ポリの向き
 		float GetStretch() const { return m_stretch; }						// 進行方向への伸ばし倍率
 		float GetDrag() const { return m_drag; }							// 速度の減衰
@@ -54,7 +53,6 @@ namespace Engine::Resource
 		float GetFadeInRatio() const { return m_fadeInRatio; }				// フェードインの割合
 		float GetFadeOutRatio() const { return m_fadeOutRatio; }			// フェードアウトの割合
 		Graphics::Particle::EParticleBlendMode GetBlendMode() const { return m_blendMode; }	// 色の重ね方
-		Graphics::Particle::EParticleSimulationSpace GetSimulationSpace() const { return m_simulationSpace; }	// どの座標系で回すか
 		bool IsLocalSpace() const { return m_simulationSpace == Graphics::Particle::EParticleSimulationSpace::Local; }
 		float GetRotationMin() const { return m_rotationMin; }					// 板の初期角の下限(度)
 		float GetRotationMax() const { return m_rotationMax; }					// 板の初期角の上限(度)

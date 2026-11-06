@@ -84,7 +84,6 @@ namespace Editor::Build
 				_vec.push_back(CreateAnimatorConverter());
 				_vec.push_back(CreateParticlesConverter());
 				_vec.push_back(CreateEffectAssetConverter());
-				_vec.push_back(CreateAudioBehaviorConverter());
 				_vec.push_back(CreateUIMaterialConverter());
 				_vec.push_back(CreateUIPresetConverter());
 				_vec.push_back(CreatePrefabConverter());

@@ -58,15 +58,6 @@ namespace App::Object
 		}
 	}
 
-	bool ControllNavigation::IsActionShown(Game::EGameAction a_action) const
-	{
-		for (size_t _i = 0; _i < m_itemVec.size() && _i < m_isShownVec.size(); ++_i)
-		{
-			if (m_itemVec[_i].action == a_action && m_isShownVec[_i]) return true;
-		}
-		return false;
-	}
-
 	bool ControllNavigation::IsItemShown(Engine::GameObject::ObjectContext& a_context, const ControllNavigationItem& a_item) const
 	{
 		// 進行役の上書きがあればそちら、無ければ保存されている値

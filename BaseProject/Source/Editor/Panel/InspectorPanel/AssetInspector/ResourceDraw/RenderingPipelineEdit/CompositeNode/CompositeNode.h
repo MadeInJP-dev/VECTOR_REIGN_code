@@ -47,7 +47,6 @@ namespace Editor::Inspector
 		Graphics::Pipeline::Pass* GetHead() const { return members.empty() ? nullptr : members.front(); }
 		Graphics::Pipeline::Pass* GetTail() const { return members.empty() ? nullptr : members.back(); }
 
-		bool Contains(const Core::GUID& a_passGUID) const;
 	};
 
 	//======================================================================================

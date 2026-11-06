@@ -111,11 +111,6 @@ namespace Engine::Resource
 			m_graph.EnsureParameter(a_hash, a_name, StateGraph::EParamType::Float);
 			a_instance.SetFloat(a_hash, a_value);
 		}
-		void SetIntParam(StateMachineInstance& a_instance, UINT a_hash, const std::string& a_name, int a_value)
-		{
-			m_graph.EnsureParameter(a_hash, a_name, StateGraph::EParamType::Int);
-			a_instance.SetInt(a_hash, a_value);
-		}
 		void SetBoolParam(StateMachineInstance& a_instance, UINT a_hash, const std::string& a_name, bool a_value)
 		{
 			m_graph.EnsureParameter(a_hash, a_name, StateGraph::EParamType::Bool);

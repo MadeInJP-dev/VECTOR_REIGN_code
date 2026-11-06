@@ -264,11 +264,6 @@ namespace Engine::Graphics::Raytracing
 		return m_upTLAS->GetGPUAddress();
 	}
 
-	D3D12_GPU_DESCRIPTOR_HANDLE Engine::Graphics::Raytracing::RayWorld::GetSRVTLAS() const
-	{
-		return m_upTLAS->GetGPUHandle();
-	}
-
 	Handle<Graphics::D3D12::SRV> Engine::Graphics::Raytracing::RayWorld::GetInstanceBufferSRV() const
 	{
 		return m_instanceDataBuffer.GetSRVHandle();
@@ -279,25 +274,6 @@ namespace Engine::Graphics::Raytracing
 		return m_materialDataBuffer.GetSRVHandle();
 	}
 
-	D3D12_GPU_DESCRIPTOR_HANDLE Engine::Graphics::Raytracing::RayWorld::GetInstanceDataSRV() const
-	{
-		return m_pHeapManager->GetGPU(m_instanceDataBuffer.GetSRVHandle());
-	}
-
-	D3D12_CPU_DESCRIPTOR_HANDLE Engine::Graphics::Raytracing::RayWorld::GetInstanceDataSRVCPU() const
-	{
-		return m_pHeapManager->GetCPU(m_instanceDataBuffer.GetSRVHandle());
-	}
-
-	D3D12_GPU_DESCRIPTOR_HANDLE Engine::Graphics::Raytracing::RayWorld::GetMaterialSRV() const
-	{
-		return m_pHeapManager->GetGPU(m_materialDataBuffer.GetSRVHandle());
-	}
-
-	D3D12_CPU_DESCRIPTOR_HANDLE Engine::Graphics::Raytracing::RayWorld::GetMaterialSRVCPU() const
-	{
-		return m_pHeapManager->GetCPU(m_materialDataBuffer.GetSRVHandle());
-	}
 	int RayWorld::GetTexHeapIndex(const Handle<Resource::Texture>& a_handle) const
 	{
 		const auto* _Ntex = (*m_pResourceManager).Get(a_handle);

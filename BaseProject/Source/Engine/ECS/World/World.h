@@ -107,9 +107,6 @@ namespace Engine::ECS
 		// エンティティ : 生成・削除
 		//==========================================================================================
 
-		// 生成の予約(次の BeginFrame で作られる)
-		void ReserveCreateEntity(const Signature& a_sig);
-
 		// 初期値付き生成の予約(プレハブの実体化など)
 		void ReserveCreateEntityWithData(const Signature& a_sig, ComponentDataMap a_dataMap);
 
@@ -281,9 +278,6 @@ namespace Engine::ECS
 
 		// 付ける : すでにあれば何もしない
 		void EnableProfiler();
-
-		// 外す : 溜めた計測値も捨てる
-		void DisableProfiler();
 
 		// 無ければ nullptr
 		ECSWorldProfiler* RefProfiler() { return m_upProfiler.get(); }

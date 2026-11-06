@@ -94,15 +94,6 @@ namespace App::Object
 
 		Math::Vector3 GetAppearPos() const override { return m_spawnPos; }
 
-		uint32_t GetHealth() const { return m_currentBoids; }
-		uint32_t GetMaxHealth() const { return m_maxBoid; }
-		float GetHealthRate() const
-		{
-			return (m_maxBoid > 0)
-				? static_cast<float>(m_currentBoids) / static_cast<float>(m_maxBoid)
-				: 0.0f;
-		}
-
 	private:
 		//------------------------------------------------------------------------------------------
 		// 生成

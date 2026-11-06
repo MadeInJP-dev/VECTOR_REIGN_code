@@ -44,11 +44,6 @@ namespace App::Object
 		}
 	}
 
-	float SequenceBgm::GetGlobalDuck()
-	{
-		return g_globalDuck;
-	}
-
 	void SequenceBgm::SetDuckTarget(bool a_isDuckTarget)
 	{
 		if (m_isDuckTarget == a_isDuckTarget) return;

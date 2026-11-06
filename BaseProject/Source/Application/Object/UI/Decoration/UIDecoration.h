@@ -141,7 +141,6 @@ namespace App::Object::Decoration
 			std::optional<EElementType> a_opFilterType = std::nullopt) const;
 
 		// インスペクターで開いているエレメント(無ければ無効な番号)
-		ElementID GetEditElementId() const { return m_editElementId; }
 		void SetEditElementId(ElementID a_id) { m_editElementId = a_id; }
 
 		//-----------------------------------------------------------------------
@@ -156,9 +155,6 @@ namespace App::Object::Decoration
 
 		// 種類を指定して足す(エディター・読み込み用)
 		UIDecorationElementBase& AddElement(EElementType a_type);
-
-		// 種類を指定して a_index 番目へ差し込む(後ろのものは1つずつずれる)
-		UIDecorationElementBase& InsertElement(size_t a_index, EElementType a_type);
 
 		// 写しを末尾へ足す : 番号だけはここで振り直す(他の UI から移すとき用)
 		UIDecorationElementBase& AddElementCopy(const UIDecorationElementBase& a_source);

@@ -78,11 +78,6 @@ namespace Engine::Graphics
 		return m_pointLightPool.Add(PointLight{});
 	}
 
-	const std::vector<DirectionalLight>& LightManager::GetFrameDirectionalLights() const
-	{
-		return m_dlWorkVec;
-	}
-
 	SunLightCB LightManager::GetSunLightCB() const
 	{
 		SunLightCB _cb = {};

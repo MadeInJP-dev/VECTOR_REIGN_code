@@ -113,17 +113,6 @@ namespace Engine::Scene
 		/// <param name="a_changeType">切り替え方法</param>
 		void ReserveChangeScene(const Core::GUID& a_guid, const ESceneChangeType& a_changeType);
 
-		/// <summary>
-		/// 更新するのを一番上のシーンだけにするか
-		/// </summary>
-		/// <remarks>
-		/// 既定は true。ポーズ画面のように重ねたシーンを出している間、
-		/// 後ろのシーンは描画だけ続けて更新は止まる。
-		/// 後ろも動かしたい重ね方をするときだけ false にすること。
-		/// </remarks>
-		void SetUpdateTopSceneOnly(bool a_isTopOnly) { m_isUpdateTopSceneOnly = a_isTopOnly; }
-		bool IsUpdateTopSceneOnly() const { return m_isUpdateTopSceneOnly; }
-
 		//------------------------------------------------------------------------------------------
 		// 取得
 		//------------------------------------------------------------------------------------------
@@ -194,7 +183,6 @@ namespace Engine::Scene
 		//------------------------------------------------------------------------------------------
 		void RecordUsedAsset(const Core::GUID& a_guid);					// 1件記録する(ResourceManager が呼ぶ。スレッドセーフ)
 		std::vector<Core::GUID> GetUsedAssetGUIDs() const;				// ここまでの記録を複製して返す
-		bool IsRecordingUsedAssets() const { return m_isRecordUsedAssets; }
 
 		//------------------------------------------------------------------------------------------
 		// 読み込みとロード画面
@@ -230,26 +218,6 @@ namespace Engine::Scene
 
 		// ロード画面を出しているか
 		bool IsLoadingScreenVisible() const;
-
-		//------------------------------------------------------------------------------------------
-		// シーン遷移のフェード
-		//
-		// シーンの切り替え(Replace / ReplaceAll)のとき、今のシーンの設定(SceneConfig)に従って画面を染めてから
-		// 切り替え、行き先のシーンの読み込みが済んだら行き先の設定で染めた画面から戻す。
-		// 重ねる / 外す(ポーズ画面など)ではかけない。最初のシーンを開くときはフェードインだけ。
-		// 染めている間も今のシーンは動き続ける。
-		// 濃さは時間に比例させず、出だしと終わりをなだらかにする(EaseFade)
-		//------------------------------------------------------------------------------------------
-		bool IsFading() const { return m_fadeAlpha > 0.0f; }
-
-		//------------------------------------------------------------------------------------------
-		// 重ねたシーンの後ろのぼかし
-		//
-		// 一番上のシーンが設定(SceneConfig::GetBackdrop)でぼかしを使い、下に別のシーンがあるとき、
-		// 後ろの 3D をぼかす(SceneView::SetBackdropBlur)。掛け外しは設定の時間でなだらかに。
-		// 下のシーンは止まっている(一番上だけ更新)ので、止まった瞬間の画がぼけて残る
-		//------------------------------------------------------------------------------------------
-		float GetBackdropBlur() const { return m_backdropBlur; }
 
 	private:
 

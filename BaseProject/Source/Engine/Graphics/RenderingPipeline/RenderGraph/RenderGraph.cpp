@@ -464,11 +464,6 @@ namespace Engine::Graphics::Pipeline
 		m_upResourceRegistry->RemoveImportedResource(a_name);
 	}
 
-	void RenderGraph::ClearImportedResources()
-	{
-		m_upResourceRegistry->ClearImportedResource();
-	}
-
 	void RenderGraph::ClearCompiledData()
 	{
 		m_compilePasses.clear();
@@ -613,15 +608,6 @@ namespace Engine::Graphics::Pipeline
 		const uint32_t _index = _pVirtual->IsTemporal() ? ((GetFrameParity() + _slice) & 1u) : 0u;
 
 		return RefGPUResource(a_slot.resourceID, _index);
-	}
-
-	bool RenderGraph::HasTemporalResource() const
-	{
-		for (const VirtualResource& _virtual : m_upResourceRegistry->GetVirtualResources())
-		{
-			if (_virtual.IsTemporal()) return true;
-		}
-		return false;
 	}
 
 	//======================================================================================

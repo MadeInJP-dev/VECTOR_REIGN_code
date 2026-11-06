@@ -66,11 +66,6 @@ namespace Engine::Graphics::D3D12
 		void SetDepthStencilState(const D3D12_DEPTH_STENCIL_DESC& a_desc);
 
 		// ==========================================================
-		// トポロジー設定 (基本はTRIANGLE固定が多いですが念のため)
-		// ==========================================================
-		void SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE a_type);
-
-		// ==========================================================
 		// ゲッター (ManagerがPSOを構築する際に使用)
 		// ==========================================================
 		const std::string& GetName() const { return m_name; }

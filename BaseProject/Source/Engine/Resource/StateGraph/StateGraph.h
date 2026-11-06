@@ -45,7 +45,6 @@ namespace Engine::StateGraph
 		int GenerateID() { return ++m_idCounter; }
 
 		UINT GetDefaultStartHash() const { return m_defaultStartHash; }
-		void SetDefaultStartHash(UINT a_hash) { m_defaultStartHash = a_hash; }
 
 		//----------------------------------------------------------------------------------
 		// ノード操作
@@ -141,11 +140,6 @@ namespace Engine::StateGraph
 		}
 
 		const TNode* GetStateNode(UINT a_hash) const
-		{
-			auto _it = m_nodeMap.find(a_hash);
-			return (_it != m_nodeMap.end()) ? &_it->second : nullptr;
-		}
-		TNode* RefStateNode(UINT a_hash)
 		{
 			auto _it = m_nodeMap.find(a_hash);
 			return (_it != m_nodeMap.end()) ? &_it->second : nullptr;

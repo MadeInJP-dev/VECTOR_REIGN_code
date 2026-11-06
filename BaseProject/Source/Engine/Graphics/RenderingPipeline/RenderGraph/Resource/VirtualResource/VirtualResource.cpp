@@ -490,19 +490,4 @@ namespace Engine::Graphics::Pipeline
 		}
 	}
 
-	bool VirtualResource::IsReadOnlyState(D3D12_RESOURCE_STATES a_state)
-	{
-		// 読み取り専用のステートだけを並べたもの。
-		// これに収まっていれば、同じ塊の中で複数のパスが同時に読んでも問題ない
-		constexpr D3D12_RESOURCE_STATES READ_ONLY_MASK =
-			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE |
-			D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE |
-			D3D12_RESOURCE_STATE_DEPTH_READ |
-			D3D12_RESOURCE_STATE_COPY_SOURCE;
-
-		// COMMON(=0) は「読み取り専用」ではないので弾く
-		if (a_state == D3D12_RESOURCE_STATE_COMMON) return false;
-
-		return (a_state & ~READ_ONLY_MASK) == 0;
-	}
 }

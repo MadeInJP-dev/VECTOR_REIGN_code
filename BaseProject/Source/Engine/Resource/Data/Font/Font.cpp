@@ -554,46 +554,6 @@ namespace Engine::Resource
 		return static_cast<float>(_kern) * m_scale;
 	}
 
-	Math::Vector2 Font::MeasureText(const std::string& a_utf8Text)
-	{
-		Math::Vector2 _size = {};
-		if (!IsValid()) return _size;
-
-		const float _lineHeight = GetLineHeight();
-
-		float _lineWidth = 0.0f;
-		int _lineCount = 1;
-		uint32_t _prevCodePoint = 0;
-
-		for (const uint32_t _codePoint : Core::String::ToCodePoints(a_utf8Text))
-		{
-			if (_codePoint == '\n')
-			{
-				_size.x = std::max(_size.x, _lineWidth);
-				_lineWidth = 0.0f;
-				_prevCodePoint = 0;
-				++_lineCount;
-				continue;
-			}
-
-			// 復帰は行送りを持たないので読み飛ばす
-			if (_codePoint == '\r') continue;
-
-			const Glyph* _pGlyph = RequestGlyph(_codePoint);
-			if (_pGlyph == nullptr) continue;
-
-			if (_prevCodePoint != 0) _lineWidth += GetKerning(_prevCodePoint, _codePoint);
-			_lineWidth += _pGlyph->xAdvance;
-
-			_prevCodePoint = _codePoint;
-		}
-
-		_size.x = std::max(_size.x, _lineWidth);
-		_size.y = _lineHeight * static_cast<float>(_lineCount);
-
-		return _size;
-	}
-
 	float Font::GetLineHeight() const
 	{
 		// descent は負なので引く

@@ -64,10 +64,6 @@ namespace App::Object::Decoration
 		// 画像 : 付けるときは emplace して texGUID を入れ、RequestResources で参照を引く
 		std::optional<Image>& RefImage() { return m_image; }
 		const std::optional<Image>& GetImage() const { return m_image; }
-		std::optional<Image>& RefNoiseImage() { return m_noiseImage; }
-		const std::optional<Image>& GetNoiseImage() const { return m_noiseImage; }
-		std::optional<Image>& RefMaskImage() { return m_maskImage; }
-		const std::optional<Image>& GetMaskImage() const { return m_maskImage; }
 
 	protected:
 

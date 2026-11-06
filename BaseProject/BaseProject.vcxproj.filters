@@ -61,9 +61,6 @@
     <Filter Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit">
       <UniqueIdentifier>{0cf243cb-eca3-4277-a5c5-ebd92ca70f85}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit">
-      <UniqueIdentifier>{9106565e-8ffb-4d57-b341-022f3521dc1b}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit">
       <UniqueIdentifier>{2e3e8123-7f34-42ed-be8f-ba23dc851a7a}</UniqueIdentifier>
     </Filter>
@@ -1111,14 +1108,8 @@
     <Filter Include="Source\Engine\Resource\Data\AnimatorAsset\IO">
       <UniqueIdentifier>{c628b291-b7fd-4b84-a7e0-cb533977b2a8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Engine\Resource\Data\AudioBehavior">
-      <UniqueIdentifier>{c0de0011-1111-4222-8333-0000c0de0011}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Engine\Resource\Data\UIMaterial">
       <UniqueIdentifier>{de0708cf-932b-472e-8c44-51612ab21d29}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\Resource\Data\AudioBehavior\IO">
-      <UniqueIdentifier>{c0de0012-1111-4222-8333-0000c0de0012}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Engine\Resource\Data\UIMaterial\IO">
       <UniqueIdentifier>{d2440823-cf00-4e84-b627-5df82ba509d9}</UniqueIdentifier>
@@ -1498,17 +1489,11 @@
     <Filter Include="Source\Engine\Graphics\RenderingPipeline\RenderingPipelineAsset">
       <UniqueIdentifier>{f80cf745-d50f-4086-a0d1-f4be90db9575}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Application\Object\Scene\SceneInitializer">
-      <UniqueIdentifier>{504214b1-9661-44f5-bcab-3054ea9dea5b}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Application\Game\UserData">
       <UniqueIdentifier>{fefc270d-c5b2-49df-a1e9-0867b35733e8}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Game\InputActions">
       <UniqueIdentifier>{817d1ea4-ab7c-40a5-a33a-10ac6536e33d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\Object\Scene\InputBinding">
-      <UniqueIdentifier>{7827d0cb-3aba-428c-90a2-0a205540d230}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Object\Scene\ControllNavigation">
       <UniqueIdentifier>{23b991b8-b4bb-489f-9669-92ac88fe10f9}</UniqueIdentifier>
@@ -2352,9 +2337,6 @@
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.cpp">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit\AudioBehaviorEdit.cpp">
-      <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.cpp">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
     </ClCompile>
@@ -2592,14 +2574,8 @@
     <ClCompile Include="Source\Engine\Resource\Data\AnimatorAsset\IO\AnimatorAssetIO.cpp">
       <Filter>Source\Engine\Resource\Data\AnimatorAsset\IO</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\AudioBehavior\AudioBehavior.cpp">
-      <Filter>Source\Engine\Resource\Data\AudioBehavior</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.cpp">
       <Filter>Source\Engine\Resource\Data\UIMaterial</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\AudioBehavior\IO\AudioBehaviorIO.cpp">
-      <Filter>Source\Engine\Resource\Data\AudioBehavior\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\IO\UIMaterialIO.cpp">
       <Filter>Source\Engine\Resource\Data\UIMaterial\IO</Filter>
@@ -2967,14 +2943,8 @@
     <ClCompile Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.cpp">
       <Filter>Source\Editor\ImGui\ImNode\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Scene\SceneInitializer\SceneInitializer.cpp">
-      <Filter>Source\Application\Object\Scene\SceneInitializer</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Game\UserData\UserData.cpp">
       <Filter>Source\Application\Game\UserData</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Object\Scene\InputBinding\InputBinding.cpp">
-      <Filter>Source\Application\Object\Scene\InputBinding</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.cpp">
       <Filter>Source\Application\Object\Scene\ControllNavigation</Filter>
@@ -3136,9 +3106,6 @@
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AssetConverterRegistry.cpp">
-      <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AudioBehaviorConverter.cpp">
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectAssetConverter.cpp">
@@ -3568,12 +3535,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h">
       <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Render\UIComponent.h">
-      <Filter>Source\Application\Components\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Camera\CameraControllTag.h">
-      <Filter>Source\Application\Components\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Camera\CameraTag.h">
       <Filter>Source\Application\Components\Camera</Filter>
@@ -4412,9 +4373,6 @@
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit\AudioBehaviorEdit.h">
-      <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
     </ClInclude>
@@ -4715,14 +4673,8 @@
     <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\IO\AnimatorAssetIO.h">
       <Filter>Source\Engine\Resource\Data\AnimatorAsset\IO</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\AudioBehavior\AudioBehavior.h">
-      <Filter>Source\Engine\Resource\Data\AudioBehavior</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.h">
       <Filter>Source\Engine\Resource\Data\UIMaterial</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\AudioBehavior\IO\AudioBehaviorIO.h">
-      <Filter>Source\Engine\Resource\Data\AudioBehavior\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\IO\UIMaterialIO.h">
       <Filter>Source\Engine\Resource\Data\UIMaterial\IO</Filter>
@@ -4919,9 +4871,6 @@
     <ClInclude Include="Source\Core\Math\Alignment.h">
       <Filter>Source\Core\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Core\Math\CameraUtility.h">
-      <Filter>Source\Core\Math</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Core\Math\Color.h">
       <Filter>Source\Core\Math</Filter>
     </ClInclude>
@@ -4941,9 +4890,6 @@
       <Filter>Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Source\Core\Math\DirectX\Math_DirectX.h">
-      <Filter>Source\Core\Math\DirectX</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Core\Math\DirectX\Math_DirectXSimpleMath.h">
       <Filter>Source\Core\Math\DirectX</Filter>
     </ClInclude>
     <ClInclude Include="Source\Core\Math\Vector\Vector2.h">
@@ -5213,14 +5159,8 @@
     <ClInclude Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.h">
       <Filter>Source\Editor\ImGui\ImNode\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Scene\SceneInitializer\SceneInitializer.h">
-      <Filter>Source\Application\Object\Scene\SceneInitializer</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Game\UserData\UserData.h">
       <Filter>Source\Application\Game\UserData</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Object\Scene\InputBinding\InputBinding.h">
-      <Filter>Source\Application\Object\Scene\InputBinding</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.h">
       <Filter>Source\Application\Object\Scene\ControllNavigation</Filter>

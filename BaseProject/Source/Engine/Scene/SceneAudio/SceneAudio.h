@@ -54,8 +54,6 @@ namespace Engine::Scene
 		//----------------------------------------------------------------------------------
 		void DrawEdit();
 
-		const Audio::SoundVolume& GetVolume() const { return m_volume; }
-
 	private:
 
 		// 音量を席へ流し込む(鳴っている音にもその場で効く)

@@ -230,10 +230,6 @@ namespace Engine::Audio
 
 		m_listener.SetOrientation(_front, _up);
 	}
-	const Resource::SoundInstance* AudioManager::GetInstance(const Handle<Resource::SoundInstance>& a_handle) const
-	{
-		return m_soundInstancePool.Get(a_handle);
-	}
 	Resource::SoundInstance* AudioManager::RefInstance(const Handle<Resource::SoundInstance>& a_handle)
 	{
 		return m_soundInstancePool.Ref(a_handle);

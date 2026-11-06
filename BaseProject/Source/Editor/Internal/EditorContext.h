@@ -194,13 +194,6 @@ namespace Editor
 			selectedEntities.push_back(a_entity);
 		}
 
-		// 選択からエンティティを取り除く(エンティティ削除時など)
-		void DeselectEntity(const ECS::Entity& a_entity)
-		{
-			std::erase(selectedEntities, a_entity);
-			if (selectedEntities.empty()) ClearEntitySelection();
-		}
-
 		// 選択中のECS外オブジェクト(GameObjectManager管理下)
 		// 選ぶときは SelectGameObject を通す(インスペクターの種類も切り替わる)
 		GameObject::BaseObject* pGameObject = nullptr;

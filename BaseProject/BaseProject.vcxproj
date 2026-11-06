@@ -360,11 +360,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AudioBehaviorConverter.cpp">
-      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectAssetConverter.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
@@ -702,17 +697,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Scene\InputBinding\InputBinding.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Object\Scene\SceneInitializer\SceneInitializer.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1584,11 +1569,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit\AudioBehaviorEdit.cpp">
-      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
@@ -1955,9 +1935,7 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Sound\IO\SoundIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Sound\Sound.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\AudioBehavior\AudioBehavior.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\AudioBehavior\IO\AudioBehaviorIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\IO\UIMaterialIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\UIPreset\UIPreset.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\UIPreset\IO\UIPresetIO.cpp" />
@@ -2259,9 +2237,7 @@
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmRandomWalk\RandomWalkState.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.h" />
-    <ClInclude Include="Source\Application\Object\Scene\InputBinding\InputBinding.h" />
     <ClInclude Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.h" />
-    <ClInclude Include="Source\Application\Object\Scene\SceneInitializer\SceneInitializer.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\Decoration.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationAnimation.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationReaction.h" />
@@ -2316,8 +2292,6 @@
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\NodePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h" />
-    <ClInclude Include="Source\Application\Components\Render\UIComponent.h" />
-    <ClInclude Include="Source\Application\Components\Camera\CameraControllTag.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraTag.h" />
     <ClInclude Include="Source\Application\Components\Enemy\EnemyTag.h" />
     <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileStateComponent.h" />
@@ -2661,7 +2635,6 @@
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit\ModelEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit\ParticleEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit\ShaderEdit.h" />
-    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AudioBehaviorEdit\AudioBehaviorEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit\UIPresetEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h" />
@@ -2826,9 +2799,7 @@
     <ClInclude Include="Source\Application\Components\Enemy\PatrolComponent.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Sound\IO\SoundIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Sound\Sound.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\AudioBehavior\AudioBehavior.h" />
     <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\AudioBehavior\IO\AudioBehaviorIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\IO\UIMaterialIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\UIPreset\UIPreset.h" />
     <ClInclude Include="Source\Engine\Resource\Data\UIPreset\IO\UIPresetIO.h" />
@@ -2870,10 +2841,8 @@
     <ClInclude Include="Source\Core\JSONHelper\JSONForward.h" />
     <ClInclude Include="Source\Core\JSONHelper\JSONHelper.h" />
     <ClInclude Include="Source\Core\Math\Alignment.h" />
-    <ClInclude Include="Source\Core\Math\CameraUtility.h" />
     <ClInclude Include="Source\Core\Math\Color.h" />
     <ClInclude Include="Source\Core\Math\DirectX\Math_DirectX.h" />
-    <ClInclude Include="Source\Core\Math\DirectX\Math_DirectXSimpleMath.h" />
     <ClInclude Include="Source\Core\Math\Matrix.h" />
     <ClInclude Include="Source\Core\Math\Quaternion.h" />
     <ClInclude Include="Source\Core\Math\Random.h" />

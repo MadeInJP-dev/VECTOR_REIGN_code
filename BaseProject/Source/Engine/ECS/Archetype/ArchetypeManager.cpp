@@ -22,14 +22,6 @@ namespace Engine::ECS
 		m_chunkAllocator.Init(BLOCK_CHUNK_NUM);
 	}
 
-	const Archetype* ArchetypeManager::GetArchetype(const Signature& a_sig) const
-	{
-		auto _it = m_pArchetypeMap.find(a_sig);
-		if (_it == m_pArchetypeMap.end()) return nullptr;
-
-		return _it->second;
-	}
-
 	void ArchetypeManager::MatchNewArchetypes(
 		const Signature& a_sig, const Signature& a_excludeSig,
 		uint32_t a_fromIndex, std::vector<Archetype*>& a_inoutArchetypeVec) const

@@ -271,9 +271,4 @@ namespace Engine::Graphics::D3D12
 	{
 		desc.pRootSignature = a_pRootSig;
 	}
-	void ComputePipelineDesc::SetCS(const D3D12_SHADER_BYTECODE & a_byteCode,const size_t& a_size)
-	{
-		desc.CS.pShaderBytecode = &a_byteCode;
-		desc.CS.BytecodeLength = a_size;
-	}
 }

@@ -664,11 +664,6 @@ namespace Engine::Graphics
 	{
 		return m_upRenderContextVec[m_currentFrameIndex].get();
 	}
-	Graphics::RenderContext* GraphicsEngine::RefRenderContext()
-	{
-		return m_upRenderContextVec[m_currentFrameIndex].get();
-
-	}
 	PipelineStateManager* GraphicsEngine::RefPipelineStateManager()
 	{
 		return m_upPipelineStateManager.get();
