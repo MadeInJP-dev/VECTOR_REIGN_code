@@ -20,6 +20,7 @@ namespace Engine::Resource
 		Core::GUID guid = {};								// GUID
 		std::string fileName = "";							// ファイル名
 		std::string filePath = "";							// 拡張子なしのベースパス
+		std::string sourceExtension = "";					// 元ファイルの拡張子(メタファイルの名前に入る)
 
 		std::vector<std::string> extensionsVec = {};		// アセットが持っている拡張子
 	};

@@ -1,1 +1,13 @@
-{"GUID":"40d35bbf-e8d4-427a-aa9c-ff4f411832c0","Type":"Shader"}
+{
+    "Dependencies": [],
+    "Files": [
+        ".cso",
+        ".hlsl"
+    ],
+    "GUID": "c752a0d1-e40b-478d-a0f3-48cbd843a785",
+    "ImportSettings": {},
+    "Source": ".hlsl",
+    "SourceHash": "",
+    "Type": "Shader",
+    "Version": 2
+}

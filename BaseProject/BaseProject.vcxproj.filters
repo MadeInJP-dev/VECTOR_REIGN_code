@@ -2685,6 +2685,9 @@
     <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.cpp">
       <Filter>Source\Engine\Resource\Manager\AssetDatabase</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.cpp">
+      <Filter>Source\Engine\Resource\Manager\AssetDatabase</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.cpp">
       <Filter>Source\Engine\Resource\Manager\ResourceManager</Filter>
     </ClCompile>
@@ -4652,6 +4655,9 @@
     <ClInclude Include="Source\Engine\Resource\Common\AssetType.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Common\AssetMeta.h">
+      <Filter>Source\Engine\Resource\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h">
       <Filter>Source\Engine\Resource\Common</Filter>
     </ClInclude>
@@ -4794,6 +4800,9 @@
       <Filter>Source\Engine\Resource\Loader</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.h">
+      <Filter>Source\Engine\Resource\Manager\AssetDatabase</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.h">
       <Filter>Source\Engine\Resource\Manager\AssetDatabase</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetTypes.h">

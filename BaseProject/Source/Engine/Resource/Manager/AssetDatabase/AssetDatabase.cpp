@@ -1,12 +1,7 @@
 ﻿#include "AssetDatabase.h"
 
-// メタファイルを組み立てるのでここでは JSON の実体を触る。
-// プリコンパイル済みヘッダーへ置くと全翻訳単位に広がるため
-#pragma warning(push, 0)
-#include <nlohmannJSON/json.hpp>
-#pragma warning(pop)
-
-#include "Core/JSONHelper/JSONHelper.h"
+// メタファイルの読み書きと名前の決まりは AssetMetaIO が持つ
+#include "AssetMetaIO.h"
 
 namespace Engine::Resource
 {
@@ -39,18 +34,6 @@ namespace Engine::Resource
 		}
 
 		/// <summary>
-		/// メタファイルの "Type" を種別に変える
-		/// </summary>
-		/// <param name="a_json">メタファイルの中身</param>
-		/// <param name="a_default">書いていないときの種別</param>
-		/// <returns>種別(表に無い名前なら Unknown)</returns>
-		EAssetType ReadMetaType(const nlohmann::json& a_json, EAssetType a_default)
-		{
-			return FindAssetTypeByName(
-				Core::JSONHelper::GetValue<std::string>("Type", a_json, GetAssetTypeName(a_default)));
-		}
-
-		/// <summary>
 		/// 拡張子を外したベースパスを、区切り "/" の正規化した形で作る
 		/// </summary>
 		/// <param name="a_filePath">ファイルパス</param>
@@ -62,63 +45,90 @@ namespace Engine::Resource
 		}
 
 		/// <summary>
-		/// メタファイルを読む。無い・壊れているときは空のまま返す
+		/// アセット1件を見分けるキー : 小文字化したベースパスと種別
 		/// </summary>
-		/// <param name="a_metaPath">メタファイルのパス</param>
-		/// <returns>読めた JSON(読めなければ空)</returns>
-		nlohmann::json ReadMetaFile(const std::filesystem::path& a_metaPath)
+		/// <remarks>
+		/// 同じ名前でも種別が違えば別のアセット(Sand.gltf と sand.png)。
+		/// Windows は大文字小文字を区別しないので、ベースパスは小文字にそろえる
+		/// </remarks>
+		/// <param name="a_basePath">拡張子なしのベースパス</param>
+		/// <param name="a_type">種別</param>
+		/// <returns>キー</returns>
+		std::string MakeAssetKey(const std::string& a_basePath, EAssetType a_type)
 		{
-			nlohmann::json _json;
-			if (!std::filesystem::exists(a_metaPath)) return _json;
-
-			std::ifstream _ifs(a_metaPath.string());
-			if (!_ifs.is_open()) return _json;
-
-			try
-			{
-				_ifs >> _json;
-			}
-			catch (const nlohmann::json::parse_error&)
-			{
-				ENGINE_WARNING("[AssetDatabase] メタファイルを読めませんでした : %s", a_metaPath.string().c_str());
-				_json = nlohmann::json();
-			}
-			return _json;
+			return ToLowerPath(a_basePath) + "|" + GetAssetTypeName(a_type);
 		}
 
 		/// <summary>
-		/// メタファイルを書く
+		/// アセットのメタファイルのパス
 		/// </summary>
-		/// <param name="a_metaPath">メタファイルのパス</param>
-		/// <param name="a_json">書く中身</param>
-		void WriteMetaFile(const std::filesystem::path& a_metaPath, const nlohmann::json& a_json)
+		/// <param name="a_prop">アセット</param>
+		/// <returns>ベースパス + 元ファイルの拡張子 + .assetmeta</returns>
+		std::filesystem::path MetaPathOf(const AssetProperty& a_prop)
 		{
-			std::ofstream _metafile(a_metaPath);
-			_metafile << a_json.dump(4);
+			return AssetMetaIO::MakeMetaPath(a_prop.filePath, a_prop.sourceExtension);
 		}
 
 		/// <summary>
-		/// 拡張子の並びを JSON の配列にする
+		/// 同じファイルを指すパスか(大文字小文字は見ない)
 		/// </summary>
+		/// <param name="a_lhs">パス</param>
+		/// <param name="a_rhs">パス</param>
+		/// <returns>同じなら true</returns>
+		bool IsSamePath(const std::filesystem::path& a_lhs, const std::filesystem::path& a_rhs)
+		{
+			return ToLowerPath(a_lhs.lexically_normal().generic_string()) == ToLowerPath(a_rhs.lexically_normal().generic_string());
+		}
+
+		/// <summary>
+		/// 拡張子の並びから、実体があってその種別の拡張子のものだけを残す
+		/// </summary>
+		/// <remarks>
+		/// 種別の違う拡張子は落とす。古い形のメタファイルは別種のファイルを1件にまとめていた
+		/// (Type は Model なのに Files が .png)ので、そのまま載せると読めないアセットが出来る
+		/// </remarks>
+		/// <param name="a_basePath">拡張子なしのベースパス</param>
+		/// <param name="a_type">アセットの種別</param>
 		/// <param name="a_extensions">拡張子の並び</param>
-		/// <returns>JSON の配列</returns>
-		nlohmann::json ToJsonArray(const std::vector<std::string>& a_extensions)
+		/// <returns>残った拡張子(並びは保つ・重なりは除く)</returns>
+		std::vector<std::string> FilterExisting(const std::string& a_basePath, EAssetType a_type, const std::vector<std::string>& a_extensions)
 		{
-			auto _array = nlohmann::json::array();
-			for (const auto& _ext : a_extensions) _array.push_back(_ext);
-			return _array;
+			std::vector<std::string> _result = {};
+			for (const auto& _ext : a_extensions)
+			{
+				if (FindAssetTypeByExtension(_ext) != a_type) continue;
+				if (std::find(_result.begin(), _result.end(), _ext) != _result.end()) continue;
+
+				std::error_code _ec;
+				if (!std::filesystem::exists(a_basePath + _ext, _ec)) continue;
+
+				_result.push_back(_ext);
+			}
+			return _result;
+		}
+
+		/// <summary>
+		/// 前のメタファイルを消す(名前が変わったとき)。今書いたものと同じファイルなら消さない
+		/// </summary>
+		/// <param name="a_oldPath">前のメタファイル</param>
+		/// <param name="a_newPath">今書いたメタファイル</param>
+		/// <returns>消したら true</returns>
+		bool RemoveOldMeta(const std::filesystem::path& a_oldPath, const std::filesystem::path& a_newPath)
+		{
+			if (a_oldPath.empty() || IsSamePath(a_oldPath, a_newPath)) return false;
+
+			std::error_code _ec;
+			return std::filesystem::remove(a_oldPath, _ec);
 		}
 	}
 
 	void AssetDatabase::Init(
 		const std::string& a_assetFilePath,
-		const std::string& a_metafileExtension,
 		bool a_isWatch
 	)
 	{
 		// 初期化
 		m_assetsFilePath = a_assetFilePath;
-		m_metafileExtension = a_metafileExtension;
 
 		m_dirHandle = INVALID_HANDLE_VALUE;
 
@@ -169,55 +179,53 @@ namespace Engine::Resource
 	Core::GUID AssetDatabase::AddMetaData(const std::string& a_baseFilePath, EAssetType a_type)
 	{
 		std::unique_lock _gard(m_mutex);
+
 		// 拡張子なしの論理パス
-		std::filesystem::path _basePath(a_baseFilePath);				// ファイルパス
+		const std::filesystem::path _basePath(a_baseFilePath);
 		std::filesystem::create_directories(_basePath.parent_path());	// 親フォルダを作成
+		const std::string _normBasePath = _basePath.lexically_normal().generic_string();
 
-		// メタファイルパス作成
-		std::filesystem::path _metaPath = _basePath.string() + m_metafileExtension;
-
-		// メタファイルの作成（すでに存在していれば既存のGUIDを使う）
-		nlohmann::json _json = ReadMetaFile(_metaPath);
-		Core::GUID _guid;
-
-		if (!_json.is_null())
+		// すでに登録されている(同じベースパスと種別)なら、その GUID をそのまま返す
+		const std::string _key = MakeAssetKey(_normBasePath, a_type);
+		for (const auto& [_guid, _registered] : m_assetMap)
 		{
-			// 既存のメタファイルがあればそこから取得
-			_guid.FromString(Core::JSONHelper::GetValue<std::string>("GUID", _json, Core::DEFAULT_GUID.String()));
+			if (MakeAssetKey(_registered.filePath, _registered.type) == _key) return _guid;
 		}
 
-		// GUIDが引けないメタファイル(無い・壊れている)なら作り直す
-		if (!_guid.IsValid())
-		{
-			_guid.Create();
-			_json = nlohmann::json();
-			_json["GUID"] = _guid.String();
-			_json["Type"] = GetAssetTypeName(a_type);
-			_json["Files"] = nlohmann::json::array();		// 手動追加時には空配列
+		//----------------------------------------------------------------------
+		// 元ファイルはまだ無いので、その種別で最初に選ばれる拡張子の名前で作る。
+		// 実際に置かれたファイルが違えば(.ojmtrl のつもりが .obmtrl だけ、など)、
+		// 監視が拾ったところで ApplyChangedAssets がメタファイルの名前を合わせ直す
+		//----------------------------------------------------------------------
+		AssetProperty _prop = {};
+		_prop.filePath = _normBasePath;
+		_prop.fileName = _basePath.filename().string();
+		_prop.type = a_type;
+		_prop.sourceExtension = AssetMetaIO::ChooseSourceExtension(a_type, {});
 
-			WriteMetaFile(_metaPath, _json);
+		const std::filesystem::path _metaPath = MetaPathOf(_prop);
+
+		// すでにメタファイルがあれば(書き出し直しなど)その GUID を使う
+		AssetMeta _meta = {};
+		if (const auto _existing = AssetMetaIO::Read(_metaPath); _existing && _existing->guid.IsValid() && _existing->type == a_type)
+		{
+			_meta = *_existing;
 		}
+		else
+		{
+			_meta.guid.Create();
+		}
+		_meta.version = ASSET_META_VERSION;
+		_meta.type = a_type;
+		_meta.sourceExtension = _prop.sourceExtension;
+		_meta.files = FilterExisting(_normBasePath, a_type, _meta.files);
+		AssetMetaIO::Write(_metaPath, _meta);
 
 		// -----------------------------------------------------
 		// ランタイムデータの作成と更新
 		// -----------------------------------------------------
-		AssetProperty _prop;
-		_prop.filePath = _basePath.lexically_normal().generic_string();
-		_prop.fileName = _basePath.filename().string();
-		// JSONからTypeを取得（なければ引数のa_type）
-		_prop.type = ReadMetaType(_json, a_type);
-		_prop.guid = _guid;
-
-		// アセットが持っている拡張子リストの復元（CreateRuntimeDataと同じ動き）
-		if (_json.contains("Files"))
-		{
-			for (const auto& _ext : _json["Files"])
-			{
-				_prop.extensionsVec.push_back(_ext.get<std::string>());
-			}
-		}
-
-		// GUIDをキーにして登録（上書き更新）
+		_prop.guid = _meta.guid;
+		_prop.extensionsVec = _meta.files;
 		UpsertPropertyInternal(_prop);
 
 		// -----------------------------------------------------
@@ -240,101 +248,113 @@ namespace Engine::Resource
 	void AssetDatabase::CreateMetaFileForAllAssetsInternal()
 	{
 		//----------------------------------------------------------------------
-		// 拡張子なしのベースパスごとに拡張子をまとめる
-		//----------------------------------------------------------------------
-		// キーは小文字化したベースパス。Windowsのファイルシステムは大文字小文字を
-		// 区別しないので、"Sand.gltf" と "sand.png" は別のグループになるのに、
-		// 書き出す .assetmeta は同じ1つのファイルを指してしまう。
-		// 分けたままにすると、後から書いたグループが先のグループの拡張子リストを
-		// 丸ごと上書きする(GUIDとTypeだけは既存ファイルから引き継がれるので、
-		// 「Typeは Model なのに Files は .png だけ」という状態が出来上がり、
-		// モデルとして読もうとしたときに拡張子が見つからず読み込みに失敗する)。
+		// 1) ディスクのファイルを「ベースパスと種別」ごとにまとめる
 		//
-		// 実際に使うベースパスの綴りは、最初に見つけたものを採用する。
+		// 同じ名前でも種別が違えば別のアセット(Sand.gltf と sand.png)。
+		// 同じ種別の拡張子違い(.gltf と変換した .obmdl、.png と .dds)は1件にまとめ、
+		// メタファイルは元ファイルの名前で1つだけ作る(Sand.gltf.assetmeta)。
+		// ベースパスの綴りは、最初に見つけたものを使う
 		//----------------------------------------------------------------------
-
 		std::map<std::string, AssetGroup> _assetGroups;
+		std::vector<std::filesystem::path> _metaPathVec = {};
 
-		// スキャンしてベース名ごとに拡張子をグループ化
 		for (const std::filesystem::directory_entry& _entry : std::filesystem::recursive_directory_iterator(m_assetsFilePath))
 		{
-			// エントリーがファイルかつサポートされた拡張子なら
-			if (_entry.is_regular_file() && IsSupported(_entry.path()))
+			if (!_entry.is_regular_file()) continue;
+
+			const std::string _ext = _entry.path().extension().string();
+			if (_ext == AssetMetaIO::META_EXTENSION)
 			{
-				const std::string _basePathStr = MakeBasePath(_entry.path());				// 拡張子なしのベースパス
+				_metaPathVec.push_back(_entry.path());
+				continue;
+			}
 
-				// ベースパスのグループに追加(ファイルシステムに合わせて大文字小文字を無視する)
-				AssetGroup& _group = _assetGroups[ToLowerPath(_basePathStr)];
-				if (_group.basePath.empty()) _group.basePath = _basePathStr;
+			const EAssetType _type = GetAssetType(_entry.path());
+			if (_type == EAssetType::Unknown) continue;
 
-				_group.extensions.push_back(_entry.path().extension().string());
+			const std::string _basePathStr = MakeBasePath(_entry.path());
+			AssetGroup& _group = _assetGroups[MakeAssetKey(_basePathStr, _type)];
+			if (_group.basePath.empty())
+			{
+				_group.basePath = _basePathStr;
+				_group.fileName = _entry.path().stem().string();
+				_group.type = _type;
+			}
+			_group.extensions.push_back(_ext);
+		}
+
+		//----------------------------------------------------------------------
+		// 2) 今あるメタファイルを、指しているアセットのキーで引けるようにする
+		//
+		// 古い形(Version 1 : Sand.assetmeta)は名前に元ファイルの拡張子が無いので、
+		// 中に書いてある種別と合わせてキーを作る。今の形と古い形の両方があれば今の形を使う
+		//----------------------------------------------------------------------
+		struct FoundMeta
+		{
+			std::filesystem::path	path = {};
+			AssetMeta				meta = {};
+		};
+		std::unordered_map<std::string, FoundMeta> _foundMetaMap = {};
+
+		for (const auto& _metaPath : _metaPathVec)
+		{
+			const auto _meta = AssetMetaIO::Read(_metaPath);
+			if (!_meta || !_meta->guid.IsValid()) continue;
+
+			const auto _name = AssetMetaIO::ParseMetaPath(_metaPath, _meta->version);
+			const std::string _key = MakeAssetKey(_name.basePath, _meta->type);
+
+			auto _it = _foundMetaMap.find(_key);
+			if (_it == _foundMetaMap.end() ||
+				(_it->second.meta.version < ASSET_META_VERSION && _meta->version >= ASSET_META_VERSION))
+			{
+				_foundMetaMap[_key] = FoundMeta{ _metaPath, *_meta };
 			}
 		}
 
-		// 全ファイルがグループに登録されたため、グループごとのメタファイルを作成
+		//----------------------------------------------------------------------
+		// 3) アセットごとに今の形のメタファイルを書く
+		//
+		// 見つかったメタファイルの GUID を引き継ぐので、シーンなどの参照は切れない。
+		// 名前が変わる(古い形からの移し替え・元ファイルが変わった)ときは前のものを消す。
+		// どのアセットにも当たらないメタファイル(実体が無い)は触らない
+		//----------------------------------------------------------------------
+		size_t _migratedCount = 0;
+		size_t _createdCount = 0;
 		for (const auto& [_key, _group] : _assetGroups)
 		{
-			const std::string&              _basePathStr = _group.basePath;
-			const std::vector<std::string>& _extensions  = _group.extensions;
+			AssetMeta _meta = {};
+			std::filesystem::path _oldMetaPath = {};
 
-			//------------------------------------------------------------------
-			// 種別のまたがりを知らせる
-			//------------------------------------------------------------------
-			// このデータベースは「拡張子を除いたパス」でアセットを1件と数えるので、
-			// 同じフォルダの同じ名前に別種のファイルを置くと1件にまとめられてしまう
-			// (例 : Sand.gltf と sand.png)。まとめられた側は個別のアセットとして
-			// 引けなくなり、モデルのテクスチャが解決できないといった形で出る。
-			// 直し方は「片方の名前を変える」しかないので、気づけるように出しておく。
-			//------------------------------------------------------------------
+			if (auto _it = _foundMetaMap.find(_key); _it != _foundMetaMap.end())
 			{
-				EAssetType _firstType = EAssetType::Unknown;
-				for (const auto& _ext : _extensions)
-				{
-					const EAssetType _type = GetAssetType(_ext);
-					if (_type == EAssetType::Unknown) continue;
-
-					if (_firstType == EAssetType::Unknown) { _firstType = _type; continue; }
-					if (_firstType == _type) continue;
-
-					ENGINE_WARNING(
-						"[AssetDatabase] 同じ名前に別種のアセットがあります(片方の名前を変えてください) : %s (%s / %s)",
-						_basePathStr.c_str(), GetAssetTypeName(_firstType), GetAssetTypeName(_type));
-					break;
-				}
+				_meta = _it->second.meta;
+				_oldMetaPath = _it->second.path;
+			}
+			else
+			{
+				_meta.guid.Create();
+				++_createdCount;
 			}
 
-			// 作成するメタファイルのフルパスを作成
-			std::filesystem::path _metafilePath = _basePathStr + m_metafileExtension;
+			_meta.version = ASSET_META_VERSION;
+			_meta.type = _group.type;
+			_meta.files = _group.extensions;
+			_meta.sourceExtension = AssetMetaIO::ChooseSourceExtension(_group.type, _group.extensions);
 
-			// すでにメタファイルが存在する場合は、持っている拡張子リストのみ更新して保存
-			nlohmann::json _json = ReadMetaFile(_metafilePath);
-			const nlohmann::json _original = _json;
-			if (_json.is_null())
-			{
-				Core::GUID _guid;
-				_guid.Create();
-				_json["GUID"] = _guid.String();
+			const std::filesystem::path _metaPath = AssetMetaIO::MakeMetaPath(_group.basePath, _meta.sourceExtension);
+			AssetMetaIO::Write(_metaPath, _meta);
 
-				// 拡張子からタイプを推測する。
-				// 最初に見つかった拡張子のタイプで確定させる(=先に並んでいるものが優先)。
-				// 種別ごとのループを抜けずに回し続けると、後ろの種別に一致したときに
-				// 上書きされ、同じ構成でも並び順しだいで別のタイプになってしまう。
-				EAssetType _assetType = EAssetType::Unknown;
-				for (const auto& _ext : _extensions)
-				{
-					const EAssetType _type = GetAssetType(_ext);
-					if (_type == EAssetType::Unknown) continue;
+			if (RemoveOldMeta(_oldMetaPath, _metaPath)) ++_migratedCount;
+		}
 
-					_assetType = _type;
-					break;
-				}
-				_json["Type"] = GetAssetTypeName(_assetType);
-			}
-
-			// 拡張子リストを常に最新の状態に更新。
-			// 中身が変わらないなら書かない(起動時と読み直しのたびに全部を書き直さない)
-			_json["Files"] = ToJsonArray(_extensions);
-			if (_json != _original) WriteMetaFile(_metafilePath, _json);
+		if (_migratedCount > 0)
+		{
+			ENGINE_LOG("[AssetDatabase] メタファイルを今の形(元ファイル1つに1つ)へ移しました : %zu 件", _migratedCount);
+		}
+		if (_createdCount > 0)
+		{
+			ENGINE_LOG("[AssetDatabase] メタファイルを新しく作りました : %zu 件", _createdCount);
 		}
 	}
 
@@ -410,10 +430,11 @@ namespace Engine::Resource
 			//
 			// 動かさないと次の起動で新しい名前に別の GUID が振られ、
 			// このアセットを指している参照がすべて切れる。
+			// 動かすのは拡張子が同じ名前変更だけなので、元ファイルの拡張子はそのまま。
 			// 動かした通知も届くが、.assetmeta は登録タイプに無いので無視される
 			//----------------------------------------------------------------------
-			const std::filesystem::path _oldMeta = _prop.filePath + m_metafileExtension;
-			const std::filesystem::path _newMeta = _move.newBasePath + m_metafileExtension;
+			const std::filesystem::path _oldMeta = MetaPathOf(_prop);
+			const std::filesystem::path _newMeta = AssetMetaIO::MakeMetaPath(_move.newBasePath, _prop.sourceExtension);
 
 			std::error_code _ec;
 			std::filesystem::rename(_oldMeta, _newMeta, _ec);
@@ -441,7 +462,7 @@ namespace Engine::Resource
 		for (auto _it = m_changedAssetPropMap.begin(); _it != m_changedAssetPropMap.end(); )
 		{
 			const Core::GUID _guid = _it->first;
-			const AssetProperty& _prop = _it->second;
+			AssetProperty _prop = _it->second;
 
 			// 登録されている拡張子がなければ、メタデータを必要とする実データが消えている
 			if (_prop.extensionsVec.empty())
@@ -470,7 +491,7 @@ namespace Engine::Resource
 				// .assetmeta は登録タイプに無いので GetAssetType が弾く
 				//------------------------------------------------------------------
 				std::error_code _ec;
-				std::filesystem::remove(_prop.filePath + m_metafileExtension, _ec);
+				std::filesystem::remove(MetaPathOf(_prop), _ec);
 
 				ErasePropertyInternal(_guid);
 				_it = m_changedAssetPropMap.erase(_it);
@@ -478,19 +499,32 @@ namespace Engine::Resource
 			}
 			m_emptiedTimeMap.erase(_guid);
 
+			//----------------------------------------------------------------------
+			// 元ファイルを選び直す
+			//
+			// 元ファイルが増えた・消えた(.dds だけだったところへ .png を置いた、.gltf を消して
+			// .obmdl だけ残した)ときは、メタファイルの名前も合わせて付け直す。GUID はそのまま
+			//----------------------------------------------------------------------
+			const std::filesystem::path _oldMetaPath = MetaPathOf(_prop);
+			_prop.sourceExtension = AssetMetaIO::ChooseSourceExtension(_prop.type, _prop.extensionsVec);
+			const std::filesystem::path _newMetaPath = MetaPathOf(_prop);
+
+			// 前のメタファイルを土台にする(依存・インポート設定などを残す)
+			AssetMeta _meta = AssetMetaIO::Read(_oldMetaPath).value_or(AssetMeta{});
+			_meta.version = ASSET_META_VERSION;
+			_meta.guid = _guid;
+			_meta.type = _prop.type;
+			_meta.sourceExtension = _prop.sourceExtension;
+			_meta.files = _prop.extensionsVec;
+			AssetMetaIO::Write(_newMetaPath, _meta);
+
+			if (RemoveOldMeta(_oldMetaPath, _newMetaPath))
+			{
+				ENGINE_LOG("[AssetDatabase] 元ファイルが変わったのでメタファイルの名前を合わせました : %s", _newMetaPath.string().c_str());
+			}
+
 			// 本体と種別ごとの一覧を両方そろえる
 			UpsertPropertyInternal(_prop);
-
-			// メタファイルの拡張子リストを最新にする(GUID と Type は書いてあるものを残す)
-			const std::filesystem::path _metaPath = _prop.filePath + m_metafileExtension;
-			nlohmann::json _json = ReadMetaFile(_metaPath);
-			if (_json.is_null())
-			{
-				_json["GUID"] = _guid.String();
-				_json["Type"] = GetAssetTypeName(_prop.type);
-			}
-			_json["Files"] = ToJsonArray(_prop.extensionsVec);
-			WriteMetaFile(_metaPath, _json);
 
 			_it = m_changedAssetPropMap.erase(_it);
 		}
@@ -505,73 +539,52 @@ namespace Engine::Resource
 			// グループごとにメタファイルを作成していく
 			for (auto& _group : _groupVec)
 			{
-				// 作成するメタファイルのフルパスを作成
-				std::filesystem::path _metaPath = _group.basePath + m_metafileExtension;
+				//------------------------------------------------------------------
+				// 横に置いてあるメタファイルを探す(持ち込んだファイルの GUID を残すため)
+				//
+				// 今の形(元ファイルの名前)が無ければ、古い形(拡張子なしの名前)も見る。
+				// 種別が違うものは別のアセットなので使わない
+				//------------------------------------------------------------------
+				std::filesystem::path _foundMetaPath = AssetMetaIO::MakeMetaPath(
+					_group.basePath, AssetMetaIO::ChooseSourceExtension(_group.type, _group.extensions));
 
-				// メタファイルの作成（すでに存在していれば既存のGUIDを使う）
-				nlohmann::json _json = ReadMetaFile(_metaPath);
-				Core::GUID _guid;
-
-				// 拡張子リスト : メタファイルへ書くものと登録するもので同じものを使う
-				std::vector<std::string> _extensionsVec = {};
-
-				// 念のため既存のメタファイルがないかチェック
-				if (!_json.is_null())
+				auto _found = AssetMetaIO::Read(_foundMetaPath);
+				if (!_found || !_found->guid.IsValid() || _found->type != _group.type)
 				{
-					// 既存のメタファイルがあればそこから取得
-					_guid.FromString(Core::JSONHelper::GetValue<std::string>("GUID", _json, Core::DEFAULT_GUID.String()));
-
-					//--------------------------------------------------------------
-					// 書いてある拡張子リストを土台にする
-					//
-					// アセットのフォルダを丸ごと持ち込むと .assetmeta も付いてくる。
-					// 通知で拾えるのは今回届いた分だけなので、
-					// 元から書いてあるものを残したうえで今回の分を足す。
-					//
-					// ただし実体が無いものは引き継がない。
-					// GetFilePathFromGUID は .ob/.oj を優先して返すため、
-					// 消えた独自データが載ったままだと存在しないパスを掴んで
-					// 読み込みに失敗する(足りない分は後から届く通知で戻る)
-					//--------------------------------------------------------------
-					if (_json.contains("Files"))
+					_foundMetaPath = AssetMetaIO::MakeMetaPath(_group.basePath, "");
+					_found = AssetMetaIO::Read(_foundMetaPath);
+					if (!_found || !_found->guid.IsValid() || _found->type != _group.type || _found->version >= ASSET_META_VERSION)
 					{
-						for (const auto& _extJson : _json["Files"])
-						{
-							auto _ext = _extJson.get<std::string>();
-							if (!std::filesystem::exists(_group.basePath + _ext)) continue;
-
-							_extensionsVec.push_back(_ext);
-						}
+						_found = std::nullopt;
+						_foundMetaPath.clear();
 					}
 				}
 
-				// GUIDが引けないメタファイル(壊れている・手で作られた)なら発行し直す
-				if (!_guid.IsValid())
-				{
-					_guid.Create();
-				}
-				_json["GUID"] = _guid.String();
+				AssetMeta _meta = _found.value_or(AssetMeta{});
+				if (!_meta.guid.IsValid()) _meta.guid.Create();
 
-				// タイプは書いてあるものを優先する(持ち込んだメタファイルの種別を勝手に変えない)
-				if (!_json.contains("Type")) _json["Type"] = GetAssetTypeName(_type);
-
-				// 今回検出した拡張子を足す(すでに載っているものは足さない)
+				//------------------------------------------------------------------
+				// 拡張子の並び : 書いてあるもののうち実体があるものを土台にして、今回の分を足す
+				//
+				// アセットのフォルダを丸ごと持ち込むと .assetmeta も付いてくる。
+				// 通知で拾えるのは今回届いた分だけなので、元から書いてあるものを残す。
+				// ただし実体が無いものは引き継がない(存在しないパスを掴んで読み込みに失敗する)
+				//------------------------------------------------------------------
+				std::vector<std::string> _extensionsVec = FilterExisting(_group.basePath, _group.type, _meta.files);
 				for (const auto& _ext : _group.extensions)
 				{
 					if (std::find(_extensionsVec.begin(), _extensionsVec.end(), _ext) != _extensionsVec.end()) continue;
-
 					_extensionsVec.push_back(_ext);
 				}
 
-				//------------------------------------------------------------------
-				// メタファイルへ書き戻す
-				//
-				// 既存のメタファイルがあった場合も必ず通すこと。
-				// 新規作成のときだけ書いていると Files が古いまま残り、
-				// ディスクの内容とランタイムデータが食い違う
-				//------------------------------------------------------------------
-				_json["Files"] = ToJsonArray(_extensionsVec);
-				WriteMetaFile(_metaPath, _json);
+				_meta.version = ASSET_META_VERSION;
+				_meta.type = _group.type;
+				_meta.files = _extensionsVec;
+				_meta.sourceExtension = AssetMetaIO::ChooseSourceExtension(_group.type, _extensionsVec);
+
+				const std::filesystem::path _metaPath = AssetMetaIO::MakeMetaPath(_group.basePath, _meta.sourceExtension);
+				AssetMetaIO::Write(_metaPath, _meta);
+				RemoveOldMeta(_foundMetaPath, _metaPath);
 
 				// -----------------------------------------------------
 				// ランタイムデータの作成と更新
@@ -579,9 +592,9 @@ namespace Engine::Resource
 				AssetProperty _prop;
 				_prop.filePath = _group.basePath;
 				_prop.fileName = _group.fileName;
-				// タイプは今書き出したメタファイルに合わせる(CreateRuntimeDataと同じ引き方)
-				_prop.type = ReadMetaType(_json, _group.type);
-				_prop.guid = _guid;
+				_prop.type = _group.type;
+				_prop.guid = _meta.guid;
+				_prop.sourceExtension = _meta.sourceExtension;
 				_prop.extensionsVec = _extensionsVec;
 
 				UpsertPropertyInternal(_prop);
@@ -606,47 +619,30 @@ namespace Engine::Resource
 		{
 			// 通常ファイルでない ・ メタファイルではない
 			if (_entry.is_regular_file() == false) continue;
-			if (_entry.path().extension().string() != m_metafileExtension) continue;
+			if (_entry.path().extension().string() != AssetMetaIO::META_EXTENSION) continue;
 
 			// メタファイルの読み込み
-			nlohmann::json _json = ReadMetaFile(_entry.path());
-			if (_json.is_null()) continue;
+			const auto _meta = AssetMetaIO::Read(_entry.path());
+			if (!_meta) continue;
 
-			// 現在のリソースパス（メタファイルの拡張子 .assetmeta を削除）
-			auto _resPath = _entry.path();
-			_resPath.replace_extension("");
+			// ベースパスと元ファイルの拡張子は名前から読む(古い形なら名前全体がベースパス)
+			const auto _name = AssetMetaIO::ParseMetaPath(_entry.path(), _meta->version);
 
 			// アセットプロパティの作成
 			AssetProperty _property = {};
-
-			// パスの正規化（ 区切り = / ）
-			_property.filePath = _resPath.lexically_normal().generic_string();				// ファイルパス
-			_property.fileName = _resPath.filename().string();								// ファイル名
-			_property.type = ReadMetaType(_json, EAssetType::Unknown);						// タイプの取得
-
-			// GUIDの取得
-			Core::GUID _guid = {};
-			std::string _default = _guid.String();
-			_property.guid.FromString(Core::JSONHelper::GetValue<std::string>("GUID", _json, _default));
+			_property.filePath = _name.basePath;
+			_property.fileName = std::filesystem::path(_name.basePath).filename().string();
+			_property.type = _meta->type;
+			_property.guid = _meta->guid;
 
 			//----------------------------------------------------------------------
 			// 拡張子リストの復元 : 実体があり、扱える拡張子のものだけ
 			//
 			// メタファイルだけ残っているアセット(実体を消した・名前を変えた)を
 			// 復活させると、存在しないパスを返して読み込みに失敗する。
-			// 扱えない拡張子(登録を外した .fbx など)も、読めないので載せない
+			// 扱えない拡張子(登録を外した .fbx など)・種別の違う拡張子も、読めないので載せない
 			//----------------------------------------------------------------------
-			if (_json.contains("Files"))
-			{
-				for (const auto& _extJson : _json["Files"])
-				{
-					const std::string _ext = _extJson.get<std::string>();
-					if (!IsSupported(_ext)) continue;
-					if (!std::filesystem::exists(_property.filePath + _ext)) continue;
-
-					_property.extensionsVec.push_back(_ext);
-				}
-			}
+			_property.extensionsVec = FilterExisting(_name.basePath, _property.type, _meta->files);
 
 			if (_property.extensionsVec.empty())
 			{
@@ -655,6 +651,18 @@ namespace Engine::Resource
 				{
 					ENGINE_WARNING("[AssetDatabase] 実体の無いメタファイルを読み飛ばしました : %s", _entry.path().string().c_str());
 				}
+				continue;
+			}
+
+			_property.sourceExtension = _name.sourceExtension.empty()
+				? AssetMetaIO::ChooseSourceExtension(_property.type, _property.extensionsVec)
+				: _name.sourceExtension;
+
+			// 同じ GUID のメタファイルが2つある(フォルダを写した、など) : 先に見つけた方を使う
+			if (m_assetMap.contains(_property.guid))
+			{
+				ENGINE_WARNING("[AssetDatabase] GUID が重なっているメタファイルを読み飛ばしました(写したフォルダなら GUID を振り直してください) : %s",
+					_entry.path().string().c_str());
 				continue;
 			}
 
@@ -1285,7 +1293,7 @@ namespace Engine::Resource
 			}
 
 			std::error_code _ec;
-			if (std::filesystem::exists(_newBasePath + m_metafileExtension, _ec)) return false;
+			if (std::filesystem::exists(AssetMetaIO::MakeMetaPath(_newBasePath, _ext), _ec)) return false;
 		}
 
 		AssetMove _move = {};

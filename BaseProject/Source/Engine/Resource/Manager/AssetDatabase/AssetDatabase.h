@@ -53,11 +53,9 @@ namespace Engine::Resource
 		/// アセットの上位フォルダと作成拡張子を指定し、必要なら監視スレッドを立てる
 		/// </summary>
 		/// <param name="a_assetFilePath">アセットが入っているフォルダ</param>
-		/// <param name="a_metafileExtension">作るメタファイルの拡張子</param>
 		/// <param name="a_isWatch">起動中のファイルの出し入れを監視するか(しなければ起動時のものだけ)</param>
 		void Init(
 			const std::string& a_assetFilePath,
-			const std::string& a_metafileExtension,
 			bool a_isWatch = true
 		);
 
@@ -69,6 +67,10 @@ namespace Engine::Resource
 		/// <summary>
 		/// アセットフォルダ以下を検索して、すべてのアセットにメタファイルを作る
 		/// </summary>
+		/// <remarks>
+		/// メタファイルは元ファイル1つに1つ(Sand.gltf.assetmeta。名前と中身は AssetMetaIO)。
+		/// 古い形(Sand.assetmeta)は GUID を保ったまま今の形へ書き直し、古いものは消す
+		/// </remarks>
 		void CreateMetaFileForAllAssets();
 
 		/// <summary>
@@ -231,7 +233,6 @@ namespace Engine::Resource
 
 		// ファイルパス
 		std::string m_assetsFilePath = {};		// アセットが入っているフォルダ
-		std::string m_metafileExtension = {};	// 作成するメタファイルの拡張子
 
 		// 種別ごとのメタデータ(添え字は EAssetType)。扱う種別と拡張子は種別の表 ASSET_TYPE_INFOS が持つ
 		std::array<std::vector<AssetProperty>, static_cast<size_t>(EAssetType::Count)> m_typeMetaMap = {};

@@ -6,6 +6,7 @@
 #include "../../Converter/AssetConverterRegistry.h"
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetMetaIO.h"
 
 #include <chrono>
 
@@ -18,9 +19,6 @@ namespace Editor::Build
 {
 	namespace
 	{
-		// メタファイルの拡張子(MainEngine::InitializeAssetDatabase で決めているもの)
-		constexpr const char* META_EXTENSION = ".assetmeta";
-
 		// エンジン設定のファイル名と、起動設定のグループ名(MainEngine が ConfigRegistry へ登録する名前)
 		constexpr const char* ENGINE_DATA_FILE_NAME = "EngineData.ojoptn";
 		constexpr const char* BUILD_CONFIG_GROUP = "BuildConfig";
@@ -301,33 +299,25 @@ namespace Editor::Build
 		BuildPlan& a_plan
 	)
 	{
-		const std::filesystem::path _metaPath = a_prop.filePath + META_EXTENSION;
+		namespace AssetMetaIO = Engine::Resource::AssetMetaIO;
 
-		// 元のメタファイルを土台にする(GUID と Type はそのまま引き継ぐ)
-		nlohmann::json _json = nlohmann::json::object();
-		{
-			std::ifstream _ifs(_metaPath);
-			if (_ifs.is_open())
-			{
-				try
-				{
-					_ifs >> _json;
-				}
-				catch (const nlohmann::json::parse_error&)
-				{
-					_json = nlohmann::json::object();
-				}
-			}
-		}
-		_json["GUID"] = a_prop.guid.String();
-		_json["Type"] = Engine::Resource::GetAssetTypeName(a_prop.type);
+		// 元のメタファイルを土台にする(GUID・種別・依存・インポート設定はそのまま引き継ぐ)
+		const std::filesystem::path _srcMetaPath = AssetMetaIO::MakeMetaPath(a_prop.filePath, a_prop.sourceExtension);
+		Engine::Resource::AssetMeta _meta = AssetMetaIO::Read(_srcMetaPath).value_or(Engine::Resource::AssetMeta{});
+		_meta.version = Engine::Resource::ASSET_META_VERSION;
+		_meta.guid = a_prop.guid;
+		_meta.type = a_prop.type;
 
-		// 置いたファイルだけを載せる : 実行時は起動時に実際のファイルから作り直されるが、食い違いを残さない
-		auto _array = nlohmann::json::array();
-		for (const auto& _ext : a_extensionVec) _array.push_back(_ext);
-		_json["Files"] = _array;
+		//------------------------------------------------------------------
+		// 置いたファイルだけを載せる : 実行時は起動時に実際のファイルから作り直されるが、食い違いを残さない。
+		// 開発用の元ファイル(.gltf / .png など)は置かないので、元ファイルは置いたものから選び直し、
+		// メタファイルの名前もそれに合わせる(Sand.gltf.assetmeta → Sand.obmdl.assetmeta)
+		//------------------------------------------------------------------
+		_meta.files = a_extensionVec;
+		_meta.sourceExtension = AssetMetaIO::ChooseSourceExtension(a_prop.type, a_extensionVec);
 
-		a_plan.AddWriteText(a_context.executeDirectory / _metaPath, _json.dump(4));
+		const std::filesystem::path _metaPath = AssetMetaIO::MakeMetaPath(a_prop.filePath, _meta.sourceExtension);
+		a_plan.AddWriteText(a_context.executeDirectory / _metaPath, AssetMetaIO::ToText(_meta));
 	}
 
 	void ExecuteDirectoryWrite::WriteEngineData(const BuildContext& a_context, const std::filesystem::path& a_src, BuildPlan& a_plan)

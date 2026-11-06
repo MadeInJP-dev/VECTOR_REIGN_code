@@ -633,8 +633,7 @@ namespace Engine
 		auto& _assetDB = m_upResourceManager->RefAssetDatabase();
 
 		_assetDB.Init(
-			"Asset/",							// クロールフォルダ指定
-			".assetmeta",						// 作成拡張子
+			"Asset/",							// クロールフォルダ指定(メタファイルの拡張子は AssetMetaIO::META_EXTENSION)
 			m_buildConfig.isWatchAssetFolder	// 起動中の変更を監視するか
 		);
 		
