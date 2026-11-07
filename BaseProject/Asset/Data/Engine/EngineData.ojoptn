@@ -1,14 +1,12 @@
 {
     "BuildConfig": {
-        "assetRootPath": "Asset/",
         "isD3DDebugLayer": false,
         "isDebugKeys": true,
         "isEditorEnabled": true,
         "isHitchLog": false,
         "isLoadJsonData": true,
         "isRecordUsedAssets": true,
-        "isWatchAssetFolder": true,
-        "maxThreadCount": 30
+        "isWatchAssetFolder": true
     },
     "CursorConfig": {
         "autoHideDelaySec": 3.0,
