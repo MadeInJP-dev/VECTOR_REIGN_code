@@ -3,6 +3,7 @@
 #include "Engine/Resource/Data/Model/IO/ModelConverter/ModelConverter.h"
 
 #include "../../AssetLink.h"
+#include "../MaterialEdit/MaterialEdit.h"
 
 namespace Editor::Inspector
 {
@@ -550,26 +551,26 @@ namespace Editor::Inspector
 		}
 
 		//-----------------------------------------------------------------------------------------
-		// マテリアルの枠 : 取り込んだマテリアルの中身と、モデルの既定の差し替え
+		// マテリアルの枠 : モデルの中のマテリアル(取り込んだもの)の編集
 		//
-		// 既定を変えたらその場で描画にも当て、保存はボタンで行う(LOD・ボーンレイヤーと同じ)
+		// 変えたらその場で描画に当たり、保存はボタンでモデルのファイルへ書く(LOD・ボーンレイヤーと同じ)。
+		// 書くときはメモリ上の実体から書かれる
 		//-----------------------------------------------------------------------------------------
 		void DrawMaterialSlots(EditorContext& a_editContext, Resource::Model& a_model)
 		{
 			auto& _resManager = *a_editContext.pServices->pResourceManager;
 			const auto& _materialHandleVec = a_model.GetMaterialHandles();
 			const auto& _idVec = a_model.GetMaterialIDs();
-			auto& _defaultVec = a_model.RefMaterialDefaults();
 
-			Engine::EditorField::HelpText("Default : この枠をいつもこのマテリアルで描く(エンティティの差し替えが先に効く)");
+			Engine::EditorField::HelpText("モデルの中のマテリアル。変えたら Save でモデルへ書く");
 
 			// 保存
-			if (Engine::EditorField::Button("Save##MaterialDefaults") && a_editContext.pAssetProp)
+			if (Engine::EditorField::Button("Save##Materials") && a_editContext.pAssetProp)
 			{
 				if (Resource::Converter::ModelConverter::SaveModelAsset(_resManager, a_editContext.pAssetProp->guid))
 				{
 					s_dirtyModelSet.erase(&a_model);
-					ENGINE_LOG("マテリアルの既定を保存 : %s", a_model.GetName().c_str());
+					ENGINE_LOG("モデルのマテリアルを保存 : %s", a_model.GetName().c_str());
 				}
 			}
 			if (s_dirtyModelSet.contains(&a_model))
@@ -582,35 +583,14 @@ namespace Editor::Inspector
 			{
 				ImGui::PushID(static_cast<int>(_i));
 
-				const auto* _pMaterial = _resManager.Get(_materialHandleVec[_i]);
+				auto* _pMaterial = _resManager.Ref(_materialHandleVec[_i]);
 				const char* _name = (_pMaterial && !_pMaterial->name.empty()) ? _pMaterial->name.c_str() : "(no name)";
 				if (ImGui::TreeNode("Slot", "[%zu] %s", _i, _name))
 				{
 					Engine::EditorField::Value("ID", "%u", _idVec[_i]);
-					if (_pMaterial)
-					{
-						const auto& _rd = _pMaterial->GetRenderData();
-						Engine::EditorField::Value("Alpha", "%s", std::string(magic_enum::enum_name(_rd.alphaMode)).c_str());
-						Engine::EditorField::Value("BaseColor", "%.2f, %.2f, %.2f, %.2f", _rd.baseColor.r, _rd.baseColor.g, _rd.baseColor.b, _rd.baseColor.a);
-						Engine::EditorField::Value("Metallic / Roughness", "%.2f / %.2f", _rd.metallic, _rd.roughness);
-					}
 
-					// 既定の差し替え : 表に無ければ空の欄を出し、選んだら足す
-					auto _it = std::find_if(_defaultVec.begin(), _defaultVec.end(),
-						[&](const Resource::ModelMaterialDefault& a_default) { return a_default.slotID == _idVec[_i]; });
-					Core::GUID _guid = (_it != _defaultVec.end()) ? _it->materialGUID : Core::GUID();
-					if (Engine::EditorField::AssetField(*a_editContext.pServices, "Default", Engine::Resource::EAssetType::Material, _guid))
-					{
-						if (_it != _defaultVec.end()) _it->materialGUID = _guid;
-						else _defaultVec.push_back({ _idVec[_i], _guid });
-						std::erase_if(_defaultVec, [](const Resource::ModelMaterialDefault& a_default) { return !a_default.materialGUID.IsValid(); });
-
-						// 描画へもすぐ当てる(空にしたら取り込んだものへ戻る)
-						const auto _handle = _guid.IsValid() ? _resManager.LoadImmediate<Resource::Material>(_guid) : Handle<Resource::Material>();
-						a_model.SetSlotMaterial(static_cast<uint16_t>(_i), _handle);
-						s_dirtyModelSet.insert(&a_model);
-					}
-					if (_guid.IsValid()) DrawAssetLink(&a_editContext, "Default :", _guid);
+					// 単独のマテリアルと同じ入力欄(名前は枠の番号の元なので変えさせない)
+					if (_pMaterial && MaterialFields(a_editContext, *_pMaterial, false)) s_dirtyModelSet.insert(&a_model);
 
 					ImGui::TreePop();
 				}

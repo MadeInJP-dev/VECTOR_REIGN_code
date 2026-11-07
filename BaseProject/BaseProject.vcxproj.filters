@@ -1929,9 +1929,6 @@
     <ClCompile Include="Source\Application\Systems\Render\ModelFixupSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.cpp">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\StateMachineFixupSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
@@ -3539,9 +3536,6 @@
     <ClInclude Include="Source\Application\Components\Render\ModelComponent.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Render\MaterialOverrideComponent.h">
-      <Filter>Source\Application\Components\Render</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
@@ -3870,9 +3864,6 @@
       <Filter>Source\Application\Systems\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h">
-      <Filter>Source\Application\Systems\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.h">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h">

@@ -151,12 +151,11 @@ namespace Engine::Graphics
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 
 		// 描画コマンドからメッシュ・マテリアルをまとめて取得する。
-		// マテリアルは枠から引く(エンティティの差し替え → モデルの既定 → 取り込んだもの)。
+		// マテリアルは枠から引く(モデルの既定 → 取り込んだもの)。
 		// いずれかが取得できなければ false(呼び出し側はスキップする)。
 		bool FetchDrawResources(
 			const Resource::Model& a_model,
 			const Resource::ModelDrawCommand& a_cmd,
-			std::span<const Resource::MaterialSlotOverride> a_overrides,
 			const Resource::Mesh*& a_pOutMesh,
 			Handle<Resource::Material>& a_outMaterialHandle,
 			const Resource::Material*& a_pOutMaterial);

@@ -30,7 +30,6 @@
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Physics/RayCollider.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/Components/Render/MaterialOverrideComponent.h"
 #include "Application/Components/Render/EmissiveOverrideComponent.h"
 #include "Application/Components/Render/DynamicRaytracingComponent.h"
 #include "Application/Components/Physics/GroundStateComponent.h"
@@ -118,7 +117,6 @@
 
 // システム関連
 #include "Application/Systems/Render/ModelFixupSystem.h"
-#include "Application/Systems/Render/MaterialOverrideFixupSystem.h"
 #include "Application/Systems/Core/GUIDFixupSystem.h"
 #include "Application/Systems/Render/ModelReadyGateSystem.h"
 #include "Application/Systems/Attachment/AttachmentReadyGateSystem.h"
@@ -321,8 +319,6 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::LocalTransformComponent>("LocalTransformComponent");
 		a_world.RegisterComponent<Component::WorldMatrixComponent>("WorldMatrixComponent");
 		a_world.RegisterComponent<Component::ModelComponent>("ModelComponent");
-		// モデルの枠のマテリアルを、このエンティティだけ差し替える
-		a_world.RegisterComponent<Component::MaterialOverrideComponent>("MaterialOverrideComponent");
 		a_world.RegisterComponent<Component::AnimatorComponent>("AnimatorComponent");
 		// 基本レイヤーの上に重ねるアニメーター(アニメーションレイヤリング)
 		a_world.RegisterComponent<Component::UpperAnimatorComponent>("UpperAnimatorComponent");
@@ -488,7 +484,6 @@ namespace App::ECS
 
 		// システム登録
 		a_world.RegisterSystem<System::ModelFixupSystem>();
-		a_world.RegisterSystem<System::MaterialOverrideFixupSystem>();
 		a_world.RegisterSystem<System::GUIDFixupSystem>();
 		a_world.RegisterSystem<System::StateMachineFixupSystem>();
 		a_world.RegisterSystem<System::EffectFixupSystem>();

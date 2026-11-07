@@ -7,7 +7,6 @@
 
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/Components/Render/MaterialOverrideComponent.h"
 #include "Application/Components/Render/RayTag.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
 
@@ -36,7 +35,7 @@ namespace App::System
 			Engine::ECS::ESystemType::Draw,
 			"ModelDrawSystem",
 			[](
-				Engine::ECS::Chunk* a_pChunk,
+				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
 				Component::ActiveTag* /*a_tags*/,
@@ -46,9 +45,6 @@ namespace App::System
 			{
 				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
 				if (!_pGE) return;
-
-				// マテリアルの差し替え(付いていないアーキタイプでは nullptr)
-				const auto* _pOverrides = a_ctx.pWorld->RefComponentArray<Component::MaterialOverrideComponent>(a_pChunk);
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
@@ -63,7 +59,6 @@ namespace App::System
 					_desc.emissiveScale = _modelComp.emissiveScale;
 					_desc.bloomAdd      = _modelComp.GetEmissiveAdd();
 					_desc.fade          = _modelComp.fade;
-					_desc.materialOverrides = _pOverrides ? _pOverrides[_i].GetOverrides() : std::span<const Engine::Resource::MaterialSlotOverride>{};
 					_pGE->RefDrawSubmitter()->SubmitModel(_desc);
 				}
 			},
@@ -77,7 +72,7 @@ namespace App::System
 			Engine::ECS::ESystemType::Draw,
 			"ModelDrawSystem_Ray",
 			[](
-				Engine::ECS::Chunk* a_pChunk,
+				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
 				Component::ActiveTag* /*a_tags*/,
@@ -86,9 +81,6 @@ namespace App::System
 				const Component::WorldMatrixComponent* a_worldMatArray
 			)
 			{
-				// マテリアルの差し替え(付いていないアーキタイプでは nullptr)
-				const auto* _pOverrides = a_ctx.pWorld->RefComponentArray<Component::MaterialOverrideComponent>(a_pChunk);
-
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
 					const Component::ModelComponent& _modelComp = a_modelArray[_i];
@@ -98,8 +90,7 @@ namespace App::System
 						_modelComp.handle,
 						_modelComp.colorScale,
 						_modelComp.emissiveScale,
-						_modelComp.GetEmissiveAdd(),
-						_pOverrides ? _pOverrides[_i].GetOverrides() : std::span<const Engine::Resource::MaterialSlotOverride>{}
+						_modelComp.GetEmissiveAdd()
 					);
 				}
 			},

@@ -22,19 +22,28 @@ namespace Editor::Inspector
 			Resource::MaterialIO::Write(_filePath, *a_pMaterial);
 		}
 
+		MaterialFields(a_editContext, *a_pMaterial, true);
+	}
+
+	//-----------------------------------------------------------------------------------------
+	// マテリアルの入力欄
+	//-----------------------------------------------------------------------------------------
+	bool MaterialFields(EditorContext& a_editContext, Resource::Material& a_material, bool a_canRename)
+	{
 		bool _isChanged = false;
 
-		Engine::EditorField::Field("name", a_pMaterial->name);
-		Engine::EditorField::Value("Template", "%s", std::string(a_pMaterial->GetTemplate().name).c_str());
+		if (a_canRename) _isChanged |= Engine::EditorField::Field("name", a_material.name);
+		else Engine::EditorField::Value("name", "%s", a_material.name.c_str());
+		Engine::EditorField::Value("Template", "%s", std::string(a_material.GetTemplate().name).c_str());
 		Engine::EditorField::Line();
-		_isChanged |= EditorField::FlagsField("AlphaMode", a_pMaterial->alphaMode);
+		_isChanged |= EditorField::FlagsField("AlphaMode", a_material.alphaMode);
 
 		//------------------------------------------------------------------------------
 		// 値 : 型紙の並びで、型に合わせた入力を出す
 		//------------------------------------------------------------------------------
 		Engine::EditorField::Line();
-		const Resource::MaterialTemplate& _template = a_pMaterial->GetTemplate();
-		auto& _values = a_pMaterial->RefValues();
+		const Resource::MaterialTemplate& _template = a_material.GetTemplate();
+		auto& _values = a_material.RefValues();
 		for (size_t _i = 0; _i < _values.size() && _i < _template.params.size(); ++_i)
 		{
 			const Resource::MaterialParamDesc& _desc = _template.params[_i];
@@ -72,7 +81,7 @@ namespace Editor::Inspector
 		// テクスチャ : 枠ごとに選択・リンク・プレビュー
 		//------------------------------------------------------------------------------
 		Engine::EditorField::Line();
-		for (auto& _texture : a_pMaterial->RefTextures())
+		for (auto& _texture : a_material.RefTextures())
 		{
 			if (!ImGui::CollapsingHeader(_texture.name.c_str())) continue;
 
@@ -89,6 +98,7 @@ namespace Editor::Inspector
 		}
 
 		// 描画用の値は編集のたびに作り直す(描画は作っておいた値だけを読む)
-		if (_isChanged) a_pMaterial->BuildRenderData();
+		if (_isChanged) a_material.BuildRenderData();
+		return _isChanged;
 	}
 }

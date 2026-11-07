@@ -179,7 +179,6 @@ namespace Engine::Resource::ModelIO
 			ArchiveBoneMasks(a_ar, a_asset.boneMasks);
 			ArchiveLodLevels(a_ar, a_asset.lodLevels);
 			ArchiveModelOption(a_ar, a_option);
-			ArchiveMaterialDefaults(a_ar, a_asset.materialDefaults);
 
 			// ---- 読んだ値の範囲を確かめる(ノードの外を指すものは捨てる) ----
 			if (a_ar.IsLoading())
@@ -332,28 +331,10 @@ namespace Engine::Resource::ModelIO
 
 		void FinishModel(const ResourceBuildContext& a_ctx, const std::string& a_filePath, ModelAssetData& a_asset, ModelRuntimeData& a_runtime)
 		{
-			auto& _resourceManager = *a_ctx.pResourceManager;
-
 			// 各ノードに名前のハッシュ値をつける
 			for (auto& _node : a_asset.originalNodes)
 			{
 				_node.nodeNameHash = Core::String::ToHash(_node.name);
-			}
-
-			// 枠のマテリアル : 取り込んだものに、モデルの既定の差し替えを当てる
-			a_runtime.slotMaterials = a_runtime.materials;
-			for (const ModelMaterialDefault& _default : a_asset.materialDefaults)
-			{
-				if (!_default.materialGUID.IsValid()) continue;
-
-				for (size_t _i = 0; _i < a_asset.materialIDs.size() && _i < a_runtime.slotMaterials.size(); ++_i)
-				{
-					if (a_asset.materialIDs[_i] != _default.slotID) continue;
-
-					auto _handle = _resourceManager.LoadImmediate<Material>(_default.materialGUID, &a_ctx);
-					if (_handle.IsValid()) a_runtime.slotMaterials[_i] = _handle;
-					break;
-				}
 			}
 
 			// 描画用コマンドの構築

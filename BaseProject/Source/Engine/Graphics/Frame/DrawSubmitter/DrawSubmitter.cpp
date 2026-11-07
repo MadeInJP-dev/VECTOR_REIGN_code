@@ -168,7 +168,7 @@ namespace Engine::Graphics
 			const Resource::Mesh* _pMesh = nullptr;
 			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(*_pModel, _cmd, a_desc.materialOverrides, _pMesh, _materialHandle, _pMaterial)) continue;
+			if (!FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// 行列計算
@@ -247,7 +247,7 @@ namespace Engine::Graphics
 			const Resource::Mesh* _pMesh = nullptr;
 			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(*_pModel, _cmd, a_desc.materialOverrides, _pMesh, _materialHandle, _pMaterial)) continue;
+			if (!FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// アニメーション用頂点オフセットの検索
@@ -320,7 +320,7 @@ namespace Engine::Graphics
 			const Resource::Mesh* _pMesh = nullptr;
 			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(*_pModel, _cmd, a_desc.materialOverrides, _pMesh, _materialHandle, _pMaterial)) continue;
+			if (!FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// 行列計算
@@ -684,7 +684,6 @@ namespace Engine::Graphics
 	bool DrawSubmitter::FetchDrawResources(
 		const Resource::Model& a_model,
 		const Resource::ModelDrawCommand& a_cmd,
-		std::span<const Resource::MaterialSlotOverride> a_overrides,
 		const Resource::Mesh*& a_pOutMesh,
 		Handle<Resource::Material>& a_outMaterialHandle,
 		const Resource::Material*& a_pOutMaterial)
@@ -695,16 +694,9 @@ namespace Engine::Graphics
 		a_pOutMesh = _resManager.Get(a_cmd.meshHandle);
 		if (!a_pOutMesh) return false;
 
-		// マテリアル : 枠から、差し替えを解決して引く
-		a_outMaterialHandle = a_model.ResolveMaterial(a_cmd.materialSlot, a_overrides);
+		// マテリアル : 枠から引く
+		a_outMaterialHandle = a_model.ResolveMaterial(a_cmd.materialSlot);
 		a_pOutMaterial = _resManager.Get(a_outMaterialHandle);
-
-		// 差し替えのマテリアルがまだ届いていなければ、届くまではモデルの枠のもので描く(消えないように)
-		if (!a_pOutMaterial && !a_overrides.empty())
-		{
-			a_outMaterialHandle = a_model.ResolveMaterial(a_cmd.materialSlot);
-			a_pOutMaterial = _resManager.Get(a_outMaterialHandle);
-		}
 		if (!a_pOutMaterial) return false;
 
 		return true;

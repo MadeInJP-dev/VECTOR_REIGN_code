@@ -24,8 +24,7 @@ namespace Engine::Graphics::Raytracing
 		const Engine::Handle<Engine::Resource::Model>& a_modelHandle,
 		const Math::Color& a_colorScale,
 		const Math::Vector3& a_emissiveScale,
-		const Math::Vector3& a_emissiveAdd,
-		std::span<const Resource::MaterialSlotOverride> a_overrides
+		const Math::Vector3& a_emissiveAdd
 	)
 	{
 		m_isDirty = true;
@@ -58,7 +57,7 @@ namespace Engine::Graphics::Raytracing
 				for (auto& _subset : _pMesh->GetMetaData().subsets)
 				{
 					// マテリアル取得
-					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber), a_overrides);
+					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber));
 					const auto* _pMate = (*m_pResourceManager).Get(_mateHandle);
 					if (!_pMate) continue;
 	
@@ -95,8 +94,7 @@ namespace Engine::Graphics::Raytracing
 		const RangeHandle<Resource::NodePoseMatrix>& /*a_nodeposeMatHandle*/,
 		const Math::Color& a_colorScale, 
 		const Math::Vector3& a_emissiveScale,
-		const Math::Vector3& a_emissiveAdd,
-		std::span<const Resource::MaterialSlotOverride> a_overrides
+		const Math::Vector3& a_emissiveAdd
 	)
 	{
 		// モデルのノードとメッシュを参照してインスタンスに変換
@@ -141,7 +139,7 @@ namespace Engine::Graphics::Raytracing
 				for (auto& _subset : _pMesh->GetMetaData().subsets)
 				{
 					// マテリアル取得
-					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber), a_overrides);
+					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber));
 					const auto* _pMate = (*m_pResourceManager).Get(_mateHandle);
 					if (!_pMate) continue;
 

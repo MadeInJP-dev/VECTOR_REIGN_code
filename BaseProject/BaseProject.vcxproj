@@ -958,11 +958,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\StateMachineFixupSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2287,7 +2282,6 @@
     <ClInclude Include="Source\Application\Components\Animation\LowerBodyTurnComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\StancePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\ModelComponent.h" />
-    <ClInclude Include="Source\Application\Components\Render\MaterialOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\NodePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h" />
@@ -2358,7 +2352,6 @@
     <ClInclude Include="Source\Application\Systems\Core\GUIDFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentSlotLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Render\MaterialOverrideFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimationModelStartSystem.h" />

@@ -54,8 +54,7 @@ namespace Engine::Graphics::Raytracing
 			const Engine::Handle<Resource::Model>& a_modelHandle,
 			const Math::Color& a_colorScale,
 			const Math::Vector3& a_emissiveScale,
-			const Math::Vector3& a_emissiveAdd = { 0,0,0 },
-			std::span<const Resource::MaterialSlotOverride> a_overrides = {}	// マテリアルの差し替え(呼ぶ間だけ有効であればよい)
+			const Math::Vector3& a_emissiveAdd = { 0,0,0 }
 		);
 		void RegisterSkinningModel(
 			ECS::World& a_world,
@@ -65,8 +64,7 @@ namespace Engine::Graphics::Raytracing
 			const RangeHandle<Resource::NodePoseMatrix>& a_nodeposeMatVec,
 			const Math::Color& a_colorScale,
 			const Math::Vector3& a_emissiveScale,
-			const Math::Vector3& a_emissiveAdd = { 0,0,0 },
-			std::span<const Resource::MaterialSlotOverride> a_overrides = {}	// マテリアルの差し替え(呼ぶ間だけ有効であればよい)
+			const Math::Vector3& a_emissiveAdd = { 0,0,0 }
 		);
 		// レイトレワールドの構築
 		// a_pResourceManager : 登録されたモデルのメッシュ・マテリアルを引く先(借り物)

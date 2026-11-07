@@ -28,35 +28,10 @@ namespace Engine::Resource
 		}
 		return {};
 	}
-	Handle<Material> Model::ResolveMaterial(uint16_t a_slot, std::span<const MaterialSlotOverride> a_overrides) const
+	Handle<Material> Model::ResolveMaterial(uint16_t a_slot) const
 	{
-		if (a_slot >= m_runtimeData.slotMaterials.size()) return {};
-
-		// エンティティの差し替え : 枠の番号で突き合わせる(並びが変わっても同じ枠を指す)
-		if (!a_overrides.empty() && a_slot < m_AssetData.materialIDs.size())
-		{
-			const uint32_t _slotID = m_AssetData.materialIDs[a_slot];
-			for (const MaterialSlotOverride& _override : a_overrides)
-			{
-				if (_override.slotID == _slotID && _override.handle.IsValid()) return _override.handle;
-			}
-		}
-
-		// モデルの既定を当てたもの(当てていなければ取り込んだもの)
-		return m_runtimeData.slotMaterials[a_slot];
-	}
-	int Model::FindMaterialSlot(uint32_t a_slotID) const
-	{
-		for (size_t _i = 0; _i < m_AssetData.materialIDs.size(); ++_i)
-		{
-			if (m_AssetData.materialIDs[_i] == a_slotID) return static_cast<int>(_i);
-		}
-		return -1;
-	}
-	void Model::SetSlotMaterial(uint16_t a_slot, const Handle<Material>& a_handle)
-	{
-		if (a_slot >= m_runtimeData.slotMaterials.size() || a_slot >= m_runtimeData.materials.size()) return;
-		m_runtimeData.slotMaterials[a_slot] = a_handle.IsValid() ? a_handle : m_runtimeData.materials[a_slot];
+		if (a_slot >= m_runtimeData.materials.size()) return {};
+		return m_runtimeData.materials[a_slot];
 	}
 	const BoneMask* Model::FindBoneMask(UINT a_nameHash) const
 	{
@@ -164,19 +139,4 @@ namespace Engine::Resource
 		return _ids;
 	}
 
-	void ArchiveMaterialDefaults(Persistence::Archive& a_ar, std::vector<ModelMaterialDefault>& a_defaults)
-	{
-		size_t _count = a_ar.IsLoading() ? 0 : a_defaults.size();
-		if (!a_ar.BeginArray("MaterialDefaults", _count)) return;
-
-		a_defaults.resize(_count);
-		for (size_t _i = 0; _i < _count; ++_i)
-		{
-			if (!a_ar.BeginObject(_i)) continue;
-			a_ar.Field("SlotID", a_defaults[_i].slotID);
-			a_ar.Field("MaterialGUID", a_defaults[_i].materialGUID);
-			a_ar.EndObject();
-		}
-		a_ar.EndArray();
-	}
 }
