@@ -124,6 +124,9 @@ namespace Engine::Scene
 		void SetGUID(const Core::GUID& a_guid) { m_guid = a_guid; }
 		const Core::GUID& GetGUID() const { return m_guid; }
 
+		// 読み込みの場 : このシーンの更新・描画・組み立ての中で頼んだ読み込みはこの場に入る
+		Resource::LoadScopeID GetLoadScope() const { return m_loadScope; }
+
 		// シーンファイルの名前(BeginLoad で渡されたもの)
 		const std::string& GetFileName() const { return m_fileName; }
 

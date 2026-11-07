@@ -404,6 +404,14 @@ namespace Engine::Resource
 		}
 	}
 
+	void ResourceManager::ReportUncachedRequest(const Core::GUID& a_guid)
+	{
+		if (auto* _pSceneManager = m_pSceneManager.load(std::memory_order_acquire))
+		{
+			_pSceneManager->RecordPreLoadMiss(a_guid, GetCurrentLoadScope());
+		}
+	}
+
 	ResourceManager::ResourceManager()
 		: m_upAssetDatabase(std::make_unique<AssetDatabase>())
 	{}

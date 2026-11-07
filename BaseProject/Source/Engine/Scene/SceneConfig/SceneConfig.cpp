@@ -79,6 +79,24 @@ namespace Engine::Scene
 	}
 
 	//======================================================================================
+	// 先読み一覧
+	//======================================================================================
+	size_t SceneConfig::AddPreLoadAssetGUIDs(const std::vector<Core::GUID>& a_guidVec)
+	{
+		std::unordered_set<Core::GUID> _existSet(m_preLoadAssetGUIDVec.begin(), m_preLoadAssetGUIDVec.end());
+
+		size_t _addCount = 0;
+		for (const auto& _guid : a_guidVec)
+		{
+			if (!_guid.IsValid() || !_existSet.insert(_guid).second) continue;
+
+			m_preLoadAssetGUIDVec.push_back(_guid);
+			++_addCount;
+		}
+		return _addCount;
+	}
+
+	//======================================================================================
 	// エディター用の編集欄
 	//======================================================================================
 	void SceneConfig::DrawEdit(const ECS::EngineServices& a_services, bool a_isRecording)
@@ -105,11 +123,11 @@ namespace Engine::Scene
 		Engine::EditorField::Field("Record PreLoad Assets", m_isRecordPreLoadAssets);
 		Engine::EditorField::Tooltip(
 			"立てて保存すると、次にこのシーンを開いてから閉じるまでに読み込まれたアセットを数え、\n"
-			"閉じたところで先読み一覧を置き換えます(済んだらフラグは下ります)");
+			"閉じたところで先読み一覧へ足し込みます(今の一覧は消しません。済んだらフラグは下ります)");
 
 		if (a_isRecording)
 		{
-			Engine::EditorField::WarningText("計測中 : シーンを閉じたときに一覧を置き換えます");
+			Engine::EditorField::WarningText("計測中 : シーンを閉じたときに一覧へ足し込みます");
 		}
 
 		Engine::EditorField::Header("PreLoad Assets");

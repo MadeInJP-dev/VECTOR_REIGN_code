@@ -35,7 +35,29 @@ namespace Editor::Build
 		// 集める。返すのはパス順に並べた GUID
 		std::vector<Core::GUID> Collect(const BuildContext& a_context, const std::vector<Core::GUID>& a_recordedGUIDVec);
 
+		/// <summary>
+		/// シーン1つの中身から辿れるアセットを集める(シーンの先読み一覧用)
+		/// </summary>
+		/// <param name="a_assetDatabase">アセットデータベース</param>
+		/// <param name="a_sceneGUID">起点のシーン</param>
+		/// <returns>パス順に並べた GUID。起点のシーンは入らない</returns>
+		/// <remarks>
+		/// ・別のシーン(遷移先など)は入れず、その中も辿らない。辿ると全シーンぶんになるため
+		/// ・起点のシーンの設定ファイル(今の先読み一覧)は読まない。一覧を作り直せるように
+		/// ・ビルドの設定(除く種別・フォルダ)は使わない
+		/// </remarks>
+		std::vector<Core::GUID> CollectSceneReferences(const Engine::Resource::AssetDatabase& a_assetDatabase, const Core::GUID& a_sceneGUID);
+
 	private:
+
+		// 全アセットの GUID を集めて、前回の結果を捨てる
+		void Reset(const Engine::Resource::AssetDatabase& a_assetDatabase);
+
+		// 辿る列が空になるまで中身を読む
+		void ScanQueued();
+
+		// 集めたものをパス順に並べる
+		void SortCollected();
 
 		//-------------------------------------------------------------------------------------------
 		// 起点
@@ -55,7 +77,8 @@ namespace Editor::Build
 		//-------------------------------------------------------------------------------------------
 
 		// アセットの中身を読む : JSON があればそちら、無ければバイナリ
-		void ScanAsset(const Engine::Resource::AssetProperty& a_prop);
+		// a_isScanCompanion : 横に置く別のファイル(シーンの設定など)も読むか
+		void ScanAsset(const Engine::Resource::AssetProperty& a_prop, bool a_isScanCompanion = true);
 
 		// ファイルを読む : 拡張子が .oj* なら文字列、それ以外はバイナリとして
 		void ScanFile(const std::filesystem::path& a_path);
@@ -80,8 +103,10 @@ namespace Editor::Build
 
 	private:
 
-		const BuildContext* m_pContext = nullptr;
+		const BuildContext* m_pContext = nullptr;		// シーン用に集めるときは nullptr(除く設定を使わない)
 		const Engine::Resource::AssetDatabase* m_pAssetDatabase = nullptr;
+
+		bool m_isStopAtScene = false;		// シーンは入れず辿らない(シーン用に集めるとき)
 
 		std::unordered_set<Core::GUID> m_allGUIDSet = {};		// バイナリの突き合わせ用
 		std::unordered_set<Core::GUID> m_addedGUIDSet = {};		// 足したもの(除外したものも入れて二度見ない)

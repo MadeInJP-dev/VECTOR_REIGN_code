@@ -72,23 +72,11 @@ namespace Editor::Build
 
 	std::vector<Core::GUID> AssetCollector::Collect(const BuildContext& a_context, const std::vector<Core::GUID>& a_recordedGUIDVec)
 	{
-		m_pContext = &a_context;
-		m_pAssetDatabase = a_context.pAssetDatabase;
-		m_allGUIDSet.clear();
-		m_addedGUIDSet.clear();
-		m_collectedGUIDVec.clear();
-		m_scanQueue.clear();
-
-		if (!m_pAssetDatabase || !a_context.pSettings) return {};
+		if (!a_context.pAssetDatabase || !a_context.pSettings) return {};
 		const BuildSettings& _settings = *a_context.pSettings;
 
-		for (const Engine::Resource::AssetTypeInfo& _typeInfo : Engine::Resource::GetAssetTypeInfos())
-		{
-			for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(_typeInfo.type))
-			{
-				m_allGUIDSet.insert(_prop.guid);
-			}
-		}
+		Reset(*a_context.pAssetDatabase);
+		m_pContext = &a_context;
 
 		//------------------------------------------------------------------
 		// 起点
@@ -139,9 +127,61 @@ namespace Editor::Build
 
 		if (_settings.isIncludeAllScenes) AddType(Engine::Resource::EAssetType::Scene);
 
-		//------------------------------------------------------------------
-		// 辿る : 読んだ中身から見つかったものも列の後ろへ積まれる
-		//------------------------------------------------------------------
+		ScanQueued();
+		SortCollected();
+
+		return m_collectedGUIDVec;
+	}
+
+	//======================================================================================
+	// シーンの先読み一覧用
+	//
+	// ビルドと同じ辿り方で、起点をシーン1つにしたもの。
+	// シーンの中に書いてある GUID(プレハブ・モデル・エフェクト・パイプラインなど)から
+	// 中身を順に辿るので、遊ばなくても組み立てで読むものはほぼ揃う。
+	// コードに直書きされたものや、実行時に決まるもの(出撃構成の武器など)は拾えない。
+	// そちらは計測か先読み漏れの記録で補う
+	//======================================================================================
+	std::vector<Core::GUID> AssetCollector::CollectSceneReferences(const Engine::Resource::AssetDatabase& a_assetDatabase, const Core::GUID& a_sceneGUID)
+	{
+		Reset(a_assetDatabase);
+		m_isStopAtScene = true;
+
+		const auto* _pSceneProp = m_pAssetDatabase->GetAssetProperty(a_sceneGUID);
+		if (!_pSceneProp) return {};
+
+		// 起点は一覧に入れず中身だけ読む。設定ファイルには今の先読み一覧が入っているので読まない
+		m_addedGUIDSet.insert(a_sceneGUID);
+		ScanAsset(*_pSceneProp, false);
+
+		ScanQueued();
+		SortCollected();
+
+		return m_collectedGUIDVec;
+	}
+
+	void AssetCollector::Reset(const Engine::Resource::AssetDatabase& a_assetDatabase)
+	{
+		m_pContext = nullptr;
+		m_pAssetDatabase = &a_assetDatabase;
+		m_isStopAtScene = false;
+		m_allGUIDSet.clear();
+		m_addedGUIDSet.clear();
+		m_collectedGUIDVec.clear();
+		m_scanQueue.clear();
+
+		for (const Engine::Resource::AssetTypeInfo& _typeInfo : Engine::Resource::GetAssetTypeInfos())
+		{
+			for (const auto& _prop : m_pAssetDatabase->GetTypeMetaVec(_typeInfo.type))
+			{
+				m_allGUIDSet.insert(_prop.guid);
+			}
+		}
+	}
+
+	// 辿る : 読んだ中身から見つかったものも列の後ろへ積まれる
+	void AssetCollector::ScanQueued()
+	{
 		while (!m_scanQueue.empty())
 		{
 			const Core::GUID _guid = m_scanQueue.back();
@@ -152,15 +192,16 @@ namespace Editor::Build
 				ScanAsset(*_pProp);
 			}
 		}
+	}
 
-		// 確認の一覧で探しやすいようパス順に
+	// 確認の一覧で探しやすいようパス順に
+	void AssetCollector::SortCollected()
+	{
 		std::sort(m_collectedGUIDVec.begin(), m_collectedGUIDVec.end(),
 			[this](const Core::GUID& a_lhs, const Core::GUID& a_rhs)
 			{
 				return m_pAssetDatabase->GetBaseFilePathFromGUID(a_lhs) < m_pAssetDatabase->GetBaseFilePathFromGUID(a_rhs);
 			});
-
-		return m_collectedGUIDVec;
 	}
 
 	void AssetCollector::Add(const Core::GUID& a_guid)
@@ -171,6 +212,9 @@ namespace Editor::Build
 
 		const auto* _pProp = m_pAssetDatabase->GetAssetProperty(a_guid);
 		if (!_pProp || IsExcluded(*_pProp)) return;
+
+		// シーン用に集めるとき、別のシーン(遷移先など)は入れず中も辿らない
+		if (m_isStopAtScene && _pProp->type == Engine::Resource::EAssetType::Scene) return;
 
 		m_collectedGUIDVec.push_back(a_guid);
 		m_scanQueue.push_back(a_guid);
@@ -195,12 +239,13 @@ namespace Editor::Build
 		}
 	}
 
-	void AssetCollector::ScanAsset(const Engine::Resource::AssetProperty& a_prop)
+	void AssetCollector::ScanAsset(const Engine::Resource::AssetProperty& a_prop, bool a_isScanCompanion)
 	{
 		if (std::find(NON_REFERENCE_TYPES.begin(), NON_REFERENCE_TYPES.end(), a_prop.type) != NON_REFERENCE_TYPES.end()) return;
 
 		// 横に置く別のファイルも読む(シーンの先読み一覧はここにある)
-		if (const auto* _pConverter = AssetConverterRegistry::Find(a_prop.type))
+		const auto* _pCompanionConverter = a_isScanCompanion ? AssetConverterRegistry::Find(a_prop.type) : nullptr;
+		if (const auto* _pConverter = _pCompanionConverter)
 		{
 			for (const auto& _ext : _pConverter->GetCompanionExtensions())
 			{
@@ -335,6 +380,9 @@ namespace Editor::Build
 
 	bool AssetCollector::IsExcluded(const Engine::Resource::AssetProperty& a_prop) const
 	{
+		// シーン用に集めるときはビルドの設定を使わない
+		if (!m_pContext || !m_pContext->pSettings) return false;
+
 		const BuildSettings& _settings = *m_pContext->pSettings;
 
 		// 除く種別は設定ファイル(BuildSettings.ojbuild)に名前で書いてあるので、名前で比べる

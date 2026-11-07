@@ -3,6 +3,7 @@
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Editor/Panel/BuildPanel/BuildPackage/AssetCollector/AssetCollector.h"
 
 namespace Editor
 {
@@ -103,7 +104,102 @@ namespace Editor
 	//======================================================================================
 	void SceneSettingsPanel::DrawPreloadTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene)
 	{
+		DrawPreloadCollect(a_editContext, a_pScene);
+		DrawPreloadMisses(a_editContext, a_pScene);
+
+		if (!m_preloadMessage.empty())
+		{
+			Engine::EditorField::HelpText("%s", m_preloadMessage.c_str());
+		}
+
 		const bool _isRecording = (a_editContext.pServices->pSceneManager->GetPreLoadRecordingScene() == a_pScene);
 		a_pScene->RefConfig().DrawEdit(*a_editContext.pServices, _isRecording);
+	}
+
+	//======================================================================================
+	// シーンファイルから集める
+	//
+	// ビルドのアセット集め(Build::AssetCollector)と同じ辿り方で、起点をこのシーンにしたもの。
+	// 読むのは保存してあるシーンファイルなので、保存していない変更は入らない。
+	// 今の一覧は消さずに足す(計測や先読み漏れで足したものを残すため)
+	//======================================================================================
+	void SceneSettingsPanel::DrawPreloadCollect(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene)
+	{
+		Engine::EditorField::Header("Collect");
+
+		const auto* _pAssetDatabase = a_editContext.pServices->pAssetDatabase;
+		if (!_pAssetDatabase) return;
+
+		if (ImGui::Button("Collect From Scene File"))
+		{
+			Build::AssetCollector _collector;
+			const std::vector<Core::GUID> _guidVec = _collector.CollectSceneReferences(*_pAssetDatabase, a_pScene->GetGUID());
+			const size_t _addCount = a_pScene->RefConfig().AddPreLoadAssetGUIDs(_guidVec);
+
+			char _buf[256] = {};
+			std::snprintf(_buf, sizeof(_buf), "シーンファイルから %zu 件見つけ、%zu 件を足しました(シーンを保存すると残ります)",
+				_guidVec.size(), _addCount);
+			m_preloadMessage = _buf;
+		}
+		Engine::EditorField::Tooltip(
+			"保存してあるシーンファイルの中の GUID とパスを辿り、プレハブ・モデル・エフェクトなどを一覧へ足します。\n"
+			"別のシーン(遷移先)には入りません。コードに直書きされたものや、実行時に決まるもの(出撃構成の武器など)は\n"
+			"拾えないので、計測か下の先読み漏れで補ってください");
+	}
+
+	//======================================================================================
+	// 先読み漏れ
+	//
+	// 記録は SceneManager が起動から終了まで持つ(別のシーンへ移っても消えない)。
+	// 一覧へ足したら記録は忘れる
+	//======================================================================================
+	void SceneSettingsPanel::DrawPreloadMisses(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene)
+	{
+		auto* _pSceneManager = a_editContext.pServices->pSceneManager;
+		const std::vector<Core::GUID> _missVec = _pSceneManager->GetPreLoadMisses(a_pScene->GetGUID());
+
+		Engine::EditorField::Header("Missed");
+		Engine::EditorField::Value("Count", "%zu", _missVec.size());
+		Engine::EditorField::Tooltip(
+			"このシーンが動いている間に、まだ読まれていなかったために、その場で読んだもの。\n"
+			"その場で読むのでフレームが止まりやすく、先読み一覧へ足しておくと開くときに読まれます");
+
+		if (_missVec.empty())
+		{
+			Engine::EditorField::HelpText("(なし)");
+			return;
+		}
+
+		if (ImGui::Button("Add Missed To List"))
+		{
+			const size_t _addCount = a_pScene->RefConfig().AddPreLoadAssetGUIDs(_missVec);
+			_pSceneManager->ClearPreLoadMisses(a_pScene->GetGUID());
+
+			char _buf[256] = {};
+			std::snprintf(_buf, sizeof(_buf), "先読み漏れ %zu 件を足しました(シーンを保存すると残ります)", _addCount);
+			m_preloadMessage = _buf;
+			return;
+		}
+		Engine::EditorField::SameLine();
+		if (Engine::EditorField::DeleteSmallButton("Clear Missed"))
+		{
+			_pSceneManager->ClearPreLoadMisses(a_pScene->GetGUID());
+			return;
+		}
+
+		// FindAssetProperty は見つからなくてもログを出さない(const が無いので const を付けない)
+		auto* _pAssetDatabase = a_editContext.pServices->pAssetDatabase;
+		for (const auto& _guid : _missVec)
+		{
+			const Engine::Resource::AssetProperty* _pProp = _pAssetDatabase ? _pAssetDatabase->FindAssetProperty(_guid) : nullptr;
+			if (_pProp)
+			{
+				Engine::EditorField::Text("[%s] %s", Engine::Resource::GetAssetTypeName(_pProp->type), _pProp->fileName.c_str());
+			}
+			else
+			{
+				Engine::EditorField::Text("%s", _guid.String().c_str());
+			}
+		}
 	}
 }

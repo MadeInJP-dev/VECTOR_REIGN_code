@@ -19,7 +19,9 @@ namespace Editor
 	//   Sound   : シーンの音量(Engine::Scene::SceneAudio)
 	//   Physics : 物理の設定(Engine::Scene::ScenePhysics。重力)
 	//   Preload : 設定(Engine::Scene::SceneConfig)。先読み一覧の確認・手直しと、
-	//             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)
+	//             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)。
+	//             シーンファイルから辿って集める(Build::AssetCollector)のと、
+	//             動いている間の先読み漏れ(SceneManager の記録)を一覧へ足すのもここ
 	//
 	// 以前は環境設定と設定が別のパネルで、どちらも「どのシーンか」を出すだけの
 	// 同じ頭を持っていたので1つにした
@@ -41,5 +43,23 @@ namespace Editor
 		// タブの中身
 		void DrawAmbientTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
 		void DrawPreloadTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
+
+		/// <summary>
+		/// シーンファイルの中身から参照を辿って先読み一覧へ足すボタン
+		/// </summary>
+		/// <param name="a_editContext">エディターの文脈</param>
+		/// <param name="a_pScene">今のシーン</param>
+		void DrawPreloadCollect(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
+
+		/// <summary>
+		/// 動いている間に読まれた、一覧に無いもの(先読み漏れ)の一覧と、一覧へ足すボタン
+		/// </summary>
+		/// <param name="a_editContext">エディターの文脈</param>
+		/// <param name="a_pScene">今のシーン</param>
+		void DrawPreloadMisses(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
+
+	private:
+
+		std::string m_preloadMessage = {};		// 最後に一覧へ足したときの結果(Preload タブに出す)
 	};
 }

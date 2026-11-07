@@ -21,9 +21,13 @@ namespace Engine::Scene
 	//
 	// ・計測フラグ
 	//     立てておくと、次にこのシーンを開いてから閉じるまでに読み込まれたアセットを数え、
-	//     閉じたところで先読み一覧を置き換える。計測が済んだらフラグは下りる。
-	//     計測中は先読みしない : 先読みしたものまで「使った」と数えてしまい、
-	//     一度載ったものが一覧から外れなくなるため。
+	//     閉じたところで先読み一覧へ足し込む(今の一覧は消さない。別の流れで遊べばそのぶん増える)。
+	//     計測が済んだらフラグは下りる。
+	//     計測中は先読みしない : 先読みしたものは読み込み済みで、読み込みの記録から区別しにくいため。
+	//
+	// ・一覧の集め方は他に2つある(どちらもエディターの Scene Settings の Preload タブ)
+	//     シーンから集める : シーンファイルの中の GUID とパスを辿って集める(遊ばなくてよい)
+	//     先読み漏れ       : 動いている間に一覧に無いものが読まれたら SceneManager が覚えておく
 	//
 	// ・保存先はシーンファイルと別(<シーン名>.ojscncfg / .obscncfg)
 	//     計測が終わるのはシーンを閉じるときで、そのときのシーンの中身はプレイで
@@ -90,6 +94,13 @@ namespace Engine::Scene
 		//------------------------------------------------------------------------------------------
 		const std::vector<Core::GUID>& GetPreLoadAssetGUIDs() const { return m_preLoadAssetGUIDVec; }
 		void SetPreLoadAssetGUIDs(std::vector<Core::GUID> a_guidVec) { m_preLoadAssetGUIDVec = std::move(a_guidVec); }
+
+		/// <summary>
+		/// 先読み一覧へ足す。もう載っているものは足さず、今の並びの後ろへ付ける
+		/// </summary>
+		/// <param name="a_guidVec">足すアセットのGUID</param>
+		/// <returns>新しく載った数</returns>
+		size_t AddPreLoadAssetGUIDs(const std::vector<Core::GUID>& a_guidVec);
 
 		//------------------------------------------------------------------------------------------
 		// シーン遷移のフェード

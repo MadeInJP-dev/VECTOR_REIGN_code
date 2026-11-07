@@ -114,6 +114,9 @@ namespace Engine::Scene
 			return;
 		}
 
+		// 先読み漏れは、切り替えと読み込みの間は数えない(動いているシーンが決まってから載せ直す)
+		UpdatePreLoadMissWatch(false);
+
 		// フェード : 切り替えより前に進める(フェードアウトが済んだフレームのうちに切り替える)
 		UpdateFade(a_dt);
 
@@ -142,6 +145,9 @@ namespace Engine::Scene
 
 		// 読み込みが続いている時間 : ロード画面を出すかの判定に使う
 		m_loadingTime = _isLoading ? (m_loadingTime + a_dt) : 0.0f;
+
+		// 先読み漏れを数える場 : ここから次のフレームの切り替えまで(更新と描画)
+		UpdatePreLoadMissWatch(true);
 
 		// ロード画面の出し入れ
 		UpdateLoadingScreen(a_dt, _isLoading);
@@ -949,14 +955,20 @@ namespace Engine::Scene
 		std::erase_if(_guidVec, [&_assetDB](const Core::GUID& a_guid) { return !_assetDB.IsValid(a_guid); });
 
 		//------------------------------------------------------------------
-		// 一覧を置き換えて、フラグを下ろす
+		// 一覧へ足し込んで、フラグを下ろす
+		//
+		// 置き換えないのは、1回のプレイでは通らない流れ(後半のウェーブ・死亡演出など)の
+		// ものを前の計測から残すため。要らなくなったものは Preload タブで消す。
 		//
 		// 書くのは設定ファイルだけ。シーンファイルには触らない
 		// (閉じるときのシーンの中身はプレイで動いた後のものなので)
 		//------------------------------------------------------------------
 		auto& _config = _pScene->RefConfig();
-		_config.SetPreLoadAssetGUIDs(std::move(_guidVec));
+		const size_t _addCount = _config.AddPreLoadAssetGUIDs(_guidVec);
 		_config.SetRecordPreLoadAssets(false);
+
+		// 計測で拾ったものはもう漏れではない
+		ClearPreLoadMisses(_pScene->GetGUID());
 
 		const std::string _path = _assetDB.GetFilePathFromGUID(_pScene->GetGUID());
 		if (_path.empty())
@@ -968,8 +980,8 @@ namespace Engine::Scene
 
 		_config.SaveFile(Core::File::GetDirFromPath(_path), Core::File::GetFileNameWithoutExtension(_path));
 
-		ENGINE_LOG("[Scene] 先読み一覧を計測しました : %s (%zu 件)",
-			_path.c_str(), _config.GetPreLoadAssetGUIDs().size());
+		ENGINE_LOG("[Scene] 先読み一覧を計測しました : %s (計測 %zu 件 / 新しく足した %zu 件 / 一覧 %zu 件)",
+			_path.c_str(), _guidVec.size(), _addCount, _config.GetPreLoadAssetGUIDs().size());
 	}
 
 	void SceneManager::ReserveChangeScene(const Core::GUID& a_guid, const ESceneChangeType& a_changeType)
@@ -1072,6 +1084,74 @@ namespace Engine::Scene
 	{
 		std::lock_guard _lock(m_usedAssetMutex);
 		return m_usedAssetGUIDVec;
+	}
+
+	//======================================================================================
+	// 先読み漏れの記録
+	//
+	// 読み込み済みのシーン(ロード画面が出ていない間)の場だけを載せる。
+	// シーンを積んだばかり・外したばかりの間は載せないので、組み立ての読み込みは数えない。
+	// 場の番号は使い回されるので、毎フレーム外してから載せ直す
+	//======================================================================================
+	void SceneManager::UpdatePreLoadMissWatch(bool a_isWatch)
+	{
+		std::array<Core::GUID, Resource::MAX_LOAD_SCOPE_COUNT> _watchScenes = {};
+		_watchScenes.fill(Core::DEFAULT_GUID);
+
+		if (a_isWatch && !IsLoadingScreenVisible())
+		{
+			for (const auto& _upScene : m_upBaseSceneVec)
+			{
+				if (!_upScene->IsReady() || _upScene.get() == m_pPreLoadRecordingScene) continue;
+
+				// エンジンの場は誰のものでもない(場を作れなかったシーン)
+				const Resource::LoadScopeID _scope = _upScene->GetLoadScope();
+				if (_scope == Resource::PERSISTENT_LOAD_SCOPE || _scope >= _watchScenes.size()) continue;
+
+				_watchScenes[_scope] = _upScene->GetGUID();
+			}
+		}
+
+		std::lock_guard _lock(m_preLoadMissMutex);
+		m_preLoadMissWatchScenes = _watchScenes;
+	}
+
+	void SceneManager::RecordPreLoadMiss(const Core::GUID& a_guid, Resource::LoadScopeID a_loadScope)
+	{
+		if (!a_guid.IsValid() || a_loadScope >= Resource::MAX_LOAD_SCOPE_COUNT) return;
+
+		Core::GUID _sceneGUID = Core::DEFAULT_GUID;
+		{
+			std::lock_guard _lock(m_preLoadMissMutex);
+			_sceneGUID = m_preLoadMissWatchScenes[a_loadScope];
+			if (!_sceneGUID.IsValid()) return;
+
+			auto& _record = m_preLoadMissMap[_sceneGUID];
+			if (!_record.guidSet.insert(a_guid).second) return;
+			_record.guidVec.push_back(a_guid);
+		}
+
+		// 初めて漏れたときだけ出す。パスはデータベースの写しから引く(値で返すのでどのスレッドからでもよい)
+		std::string _path = a_guid.String();
+		if (auto* _pResourceManager = m_pEngine ? m_pEngine->RefResourceManager() : nullptr)
+		{
+			const std::string _filePath = _pResourceManager->RefAssetDatabase().GetFilePathFromGUID(a_guid);
+			if (!_filePath.empty()) _path = _filePath;
+		}
+		ENGINE_WARNING("[Scene] 先読み漏れ : %s (Scene Settings の Preload タブで一覧へ足せます)", _path.c_str());
+	}
+
+	std::vector<Core::GUID> SceneManager::GetPreLoadMisses(const Core::GUID& a_sceneGUID) const
+	{
+		std::lock_guard _lock(m_preLoadMissMutex);
+		const auto _it = m_preLoadMissMap.find(a_sceneGUID);
+		return (_it != m_preLoadMissMap.end()) ? _it->second.guidVec : std::vector<Core::GUID>{};
+	}
+
+	void SceneManager::ClearPreLoadMisses(const Core::GUID& a_sceneGUID)
+	{
+		std::lock_guard _lock(m_preLoadMissMutex);
+		m_preLoadMissMap.erase(a_sceneGUID);
 	}
 	SceneManager::~SceneManager()
 	{}

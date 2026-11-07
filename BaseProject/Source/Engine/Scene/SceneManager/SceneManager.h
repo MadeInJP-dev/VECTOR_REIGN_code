@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Engine/Scene/SceneAmbient/SceneAmbientMood.h"
+#include "Engine/Resource/Common/LoadScope.h"
 
 namespace Engine
 {
@@ -185,6 +186,41 @@ namespace Engine::Scene
 		std::vector<Core::GUID> GetUsedAssetGUIDs() const;				// ここまでの記録を複製して返す
 
 		//------------------------------------------------------------------------------------------
+		// 先読み漏れの記録(起動から終了まで)
+		//
+		// 読み込みが済んで動いているシーンが、まだ読まれていないアセットを頼んだら、
+		// そのシーンの「先読み漏れ」として覚える。その場で読むのでフレームが止まりやすいもの。
+		// エディターの Preload タブで先読み一覧へ足せる。
+		//
+		// ・どのシーンが頼んだかは読み込みの場(LoadScope)で見分ける。
+		//   エディターやエンジンの場で読んだものは数えない
+		// ・ローダーの中からの要求(モデルの中のメッシュなど)は数えない。持ち主を先読みすれば一緒に読まれるため
+		// ・計測中のシーンは数えない(計測中は先読みしないので、全部が漏れになる)
+		// ・ワーカースレッドからも呼ばれるので、受け取りは複製で返す
+		// ・別のシーンへ移っても消さない(戻ってから足せるように)
+		//------------------------------------------------------------------------------------------
+
+		/// <summary>
+		/// まだ読まれていないアセットの読み込みが頼まれたことを知らせる(ResourceManager が呼ぶ。スレッドセーフ)
+		/// </summary>
+		/// <param name="a_guid">頼まれたアセット</param>
+		/// <param name="a_loadScope">頼んだときに立っていた読み込みの場</param>
+		void RecordPreLoadMiss(const Core::GUID& a_guid, Resource::LoadScopeID a_loadScope);
+
+		/// <summary>
+		/// シーンの先読み漏れを複製して返す
+		/// </summary>
+		/// <param name="a_sceneGUID">シーンのGUID</param>
+		/// <returns>初めて漏れた順のアセットのGUID</returns>
+		std::vector<Core::GUID> GetPreLoadMisses(const Core::GUID& a_sceneGUID) const;
+
+		/// <summary>
+		/// シーンの先読み漏れを忘れる(一覧へ足したときなど)
+		/// </summary>
+		/// <param name="a_sceneGUID">シーンのGUID</param>
+		void ClearPreLoadMisses(const Core::GUID& a_sceneGUID);
+
+		//------------------------------------------------------------------------------------------
 		// 読み込みとロード画面
 		//
 		// シーンは積んだ(Push / Replace)フレームでは組み立てず、毎フレーム少しずつ読み込む
@@ -276,11 +312,15 @@ namespace Engine::Scene
 		// 先読み一覧の計測
 		//
 		// 計測フラグを立てたシーンを開いてから閉じるまでの間、ResourceManager に
-		// 読み込み要求を記録させ、閉じるときにそのシーンの先読み一覧を置き換える。
+		// 読み込み要求を記録させ、閉じるときにそのシーンの先読み一覧へ足し込む(置き換えない)。
 		// 上に重ねたシーン(ポーズ画面など)が読んだものも、その間に読まれたものとして数える
 		//------------------------------------------------------------------------------------------
 		void BeginRecordPreLoadAssets(Resource::ResourceManager& a_resourceManager, BaseScene& a_scene);	// 開くときに始める
 		void EndRecordPreLoadAssets(Resource::ResourceManager& a_resourceManager);						// 閉じるときに止めて設定ファイルへ書く
+
+		// 先読み漏れを数える場を決め直す : 動いているシーン(計測中を除く)の場だけを載せる。
+		// a_isWatch が false なら全部外す(切り替えや読み込みの間は数えない)
+		void UpdatePreLoadMissWatch(bool a_isWatch);
 
 	private:
 
@@ -348,6 +388,16 @@ namespace Engine::Scene
 		mutable std::mutex m_usedAssetMutex;							// 下の2つを守る
 		std::vector<Core::GUID> m_usedAssetGUIDVec = {};				// 初めて要求された順
 		std::unordered_set<Core::GUID> m_usedAssetGUIDSet = {};			// 重複を弾く
+
+		// 先読み漏れ
+		struct PreLoadMissRecord
+		{
+			std::vector<Core::GUID> guidVec = {};			// 初めて漏れた順
+			std::unordered_set<Core::GUID> guidSet = {};	// 重複を弾く
+		};
+		mutable std::mutex m_preLoadMissMutex;													// 下の2つを守る
+		std::array<Core::GUID, Resource::MAX_LOAD_SCOPE_COUNT> m_preLoadMissWatchScenes = {};	// 場ごとの動いているシーン(数えない場は無効)
+		std::unordered_map<Core::GUID, PreLoadMissRecord> m_preLoadMissMap = {};				// シーンごとの漏れ
 
 		// シーン切り替え命令スタック
 		std::queue<SceneChangeCmd> m_sceneChangeCmd = {};

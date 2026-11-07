@@ -483,6 +483,9 @@ namespace Engine::Resource
 		// 読み込み要求をシーンマネージャーの「使ったアセットの記録」へ流す(ローダーの中の要求も含む)
 		void ReportAssetUsage(const Core::GUID& a_guid);
 
+		// まだ読まれていないアセットの要求を、今の場と一緒にシーンマネージャーの「先読み漏れ」へ流す
+		void ReportUncachedRequest(const Core::GUID& a_guid);
+
 		/// <summary>
 		/// 今の場をスロットへ記録する(読み込みを頼まれたとき・出来上がったものを預かったとき)
 		/// </summary>
@@ -766,6 +769,13 @@ namespace Engine::Resource
 		RecordDependency<T>(_handle);
 
 		_data.cache[a_guid] = _handle;
+
+		// まだ読まれていなかったものを頼んだ : 動いているシーンからなら先読み漏れ。
+		// ローダーの中からのもの(モデルの中のメッシュなど)は持ち主と一緒に読まれるので数えない
+		if (BuildDepth() == 0)
+		{
+			ReportUncachedRequest(a_guid);
+		}
 
 		a_outIsOwner = true;
 		return _handle;
