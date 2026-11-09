@@ -67,6 +67,8 @@ namespace Engine::ECS
 		// コンポーネント単体 : 持っていなければ nullptr
 		uint8_t* RefComponent(const Entity& a_entity, ComponentTypeID a_typeID);
 
+		uint8_t* RefComponent(const EntityLocation& a_entityLocation, ComponentTypeID a_typeID);
+
 		// チャンク内のコンポーネント配列の先頭 : 持っていなければ nullptr
 		uint8_t* RefComponentArray(Chunk* a_pChunk, ComponentTypeID a_typeID) { return m_archetypeManager.RefComponentArray(a_pChunk, a_typeID); }
 
@@ -99,16 +101,12 @@ namespace Engine::ECS
 		// チャンクから抜く。末尾を穴へ詰めたときは、動いたエンティティの住所を直す
 		void DetachFromChunk(const EntityLocation& a_location);
 
-		// 持っているコンポーネントを値として退避する(引っ越しで実体の置き場所が変わるため)
-		ComponentDataMap SnapshotComponents(const Entity& a_entity, const Signature& a_sig);
+		/// <summary>
+		/// シグネチャを変更するにあたって、返却する必要があるリソースをコンポーネントが持っていた場合ワールド側に返却する処理を入れる
+		/// </summary>
+		void ReleaseBeforeMove(const EntityLocation& a_location, const Signature& a_oldSig, const Signature& a_toSig, const ComponentDataMap& a_initData, bool a_isReleaseAll);
 
-		// 退避したデータのうち、引き継がないものに借りているものを返させる
-		void ReleaseBeforeMove(ComponentDataMap& a_snapshot, const Signature& a_toSig, const ComponentDataMap& a_initData, bool a_isReleaseAll);
-
-		// 引っ越し先にも残るコンポーネントへ、退避したデータを書き戻す
-		void RestoreComponents(const Entity& a_entity, const Signature& a_toSig, const ComponentDataMap& a_snapshot);
-
-		// コンポーネントが借りているものを返させる(実体 / 退避したバッファ)
+		// コンポーネントが借りているものを返させる
 		void ReleaseComponents(const Entity& a_entity, const Signature& a_sig);
 		void ReleaseComponentData(ComponentTypeID a_compID, uint8_t* a_pData);
 

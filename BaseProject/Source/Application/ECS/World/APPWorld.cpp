@@ -80,10 +80,26 @@ namespace App::ECS
 		// ---------------------------------------------------------
 		// 初期化システムズ
 		// ---------------------------------------------------------
+
+		// GUID の索引が古くなるのは、新しい GUID が現れたときだけ。
+		// 新しいエンティティは必ず PostDeserialize を通るので、そこを見る
+		// (弾の引っ越しや削除では作り直さない。消えたものは引くときに弾かれる)。
+		// 走る前は GUID を引くシステムのため、走った後は GUID を付けたものを拾うために立てる
+		bool _hasNewEntity = false;
+		ForEach<Component::PostDeserializeTag>(
+			[&_hasNewEntity](Chunk* /*a_pChunk*/, uint32_t /*a_count*/, Component::PostDeserializeTag* /*a_pTag*/)
+			{
+				_hasNewEntity = true;
+			}
+		);
+		m_isGuidIndexDirty = m_isGuidIndexDirty || _hasNewEntity;
+
 		RunSystem(ESystemType::PostDeserialize, 0.0f);
 		ApplyReservedChange();
 		TransitionPhase<Component::PostDeserializeTag, Component::AwakeTag>();
 		ApplyReservedChange();
+
+		m_isGuidIndexDirty = m_isGuidIndexDirty || _hasNewEntity;
 
 		RunSystem(ESystemType::Awake, 0.0f);
 		ApplyReservedChange();
@@ -317,9 +333,6 @@ namespace App::ECS
 	{
 		// エンティティの構成が変わったので階層の作り直しを促す
 		RefResource<InstanceResource::HierarchyResource>().isDirty = true;
-
-		// 生成・削除があれば GUID の索引も古くなる(次に引くときに作り直す)
-		m_isGuidIndexDirty = true;
 	}
 
 	//======================================================================================
@@ -330,8 +343,12 @@ namespace App::ECS
 	//======================================================================================
 	void APPWorld::ApplyReservedRefresh()
 	{
+		// 予約が無ければ Release フェーズを回し直す必要もない
+		const std::vector<Entity> _refreshVec = m_commandBuffer.TakeRefresh();
+		if (_refreshVec.empty()) return;
+
 		// 頻繁に呼ばれることはない想定なので、溜まったぶんをそのまま回す
-		for (const Entity& _entity : m_commandBuffer.TakeRefresh())
+		for (const Entity& _entity : _refreshVec)
 		{
 			Signature _sig = GetSignature(_entity);
 			if (_sig.test(GetCompTypeID<Component::ActiveTag>()))

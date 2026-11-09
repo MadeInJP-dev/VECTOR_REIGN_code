@@ -2289,6 +2289,9 @@
     <ClCompile Include="Source\Engine\ECS\World\World.cpp">
       <Filter>Source\Engine\ECS\World</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp">
+      <Filter>Source\Engine\ECS</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.cpp">
       <Filter>Source\Engine\ECS\World\Profile</Filter>
     </ClCompile>
@@ -4275,6 +4278,9 @@
       <Filter>Source\Engine\Graphics\PipelineState\PipelineStateManager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\ECSCommon.h">
+      <Filter>Source\Engine\ECS</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\ECSSelfCheck.h">
       <Filter>Source\Engine\ECS</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\Component\ComponentMetaRegistry.h">

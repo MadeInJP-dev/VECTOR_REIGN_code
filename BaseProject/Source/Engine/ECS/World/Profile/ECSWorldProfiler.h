@@ -113,7 +113,16 @@ namespace Engine::ECS
 		double						lastMs = 0.0;
 		double						averageMs = 0.0;
 		double						maxMs = 0.0;
+		double						totalMs = 0.0;			// 合計(Job は全バッチの CPU 時間の合計)
 		uint64_t					callCount = 0;
+	};
+
+	// フェーズ1つぶんの実時間(メインスレッドから見た時間で、Job の待ちを含む)
+	struct ECSPhaseTimeProfile
+	{
+		ESystemType	phase = ESystemType::Num;
+		double		totalMs = 0.0;
+		uint64_t	callCount = 0;
 	};
 
 	// 衝突しているのに、依存(RAW)の経路で前後が保証されていない組
@@ -143,9 +152,22 @@ namespace Engine::ECS
 		size_t			size = 0;		// sizeof(ヒープに持っている分は含まない)
 	};
 
+	// 構造変更の合計 : 計測を始めてからの値(Capture では戻らない)
+	struct ECSStructuralTotalProfile
+	{
+		uint64_t	createdNum = 0;
+		uint64_t	changedNum = 0;
+		uint64_t	removedNum = 0;
+		double		createMs = 0.0;
+		double		changeMs = 0.0;
+		double		removeMs = 0.0;
+	};
+
 	// 構造変更
 	struct ECSStructuralChangeProfile
 	{
+		ECSStructuralTotalProfile total = {};
+
 		// 前回の Capture から反映された数
 		size_t created = 0;
 		size_t changed = 0;
@@ -171,7 +193,13 @@ namespace Engine::ECS
 		std::vector<ECSSystemTaskProfile>		systemTasks = {};		// フェーズ順 → 実行順
 		std::vector<ECSPhaseScheduleProfile>	schedules = {};			// フェーズ順(タスクのあるフェーズだけ)
 		std::vector<ECSResourceProfile>			resources = {};
+		std::vector<ECSPhaseTimeProfile>		phaseTimes = {};		// フェーズ順(1回でも走ったものだけ)
 	};
+
+	/// <summary>
+	/// ECSProfileLog.txt へ書き足す(起動して最初の書き込みでファイルを作り直す)。メインスレッド専用
+	/// </summary>
+	void AppendECSProfileLog(const std::string& a_text);
 
 	//==========================================================================================
 	// ECSのワールドにオプションでつけれるプロファイラクラス
@@ -207,6 +235,13 @@ namespace Engine::ECS
 		// システムの実行時間の記録を捨てる
 		void ResetTaskTimings();
 
+		/// <summary>
+		/// 今の状態を取り直して、計測の結果を ECSProfileLog.txt へ書き足す。
+		/// エディターのパネルを開かずに Release で測るためのもの。Capture と同じく反復の外で呼ぶこと
+		/// </summary>
+		/// <param name="a_sceneName">見出しに出すシーンの名前</param>
+		void WriteReport(const std::string& a_sceneName);
+
 	private:
 
 		//------------------------------------------------------------------------------------------
@@ -218,10 +253,13 @@ namespace Engine::ECS
 		// タスク1回ぶんの実行時間
 		void RecordTaskTime(const SystemTask* a_pTask, double a_ms);
 
+		// フェーズ1回ぶんの実時間
+		void RecordPhaseTime(ESystemType a_phase, double a_ms);
+
 		// 予約の反映
-		void RecordCreated(size_t a_num) { m_createdSinceCapture += a_num; }
-		void RecordChanged(size_t a_num) { m_changedSinceCapture += a_num; }
-		void RecordRemoved(size_t a_num) { m_removedSinceCapture += a_num; }
+		void RecordCreated(size_t a_num, double a_ms);
+		void RecordChanged(size_t a_num, double a_ms);
+		void RecordRemoved(size_t a_num, double a_ms);
 
 		//------------------------------------------------------------------------------------------
 		// Capture の中身
@@ -233,6 +271,7 @@ namespace Engine::ECS
 		void CaptureSchedules();
 		void CaptureResources();
 		void CaptureStructuralChange();
+		void CapturePhaseTimes();
 
 		// シグネチャに立っているコンポーネントの名前
 		std::vector<std::string> ToComponentNames(const Signature& a_sig) const;
@@ -248,6 +287,14 @@ namespace Engine::ECS
 			double		lastMs = 0.0;
 			double		averageMs = 0.0;	// 指数移動平均
 			double		maxMs = 0.0;
+			double		totalMs = 0.0;
+			uint64_t	callCount = 0;
+		};
+
+		// フェーズごとの実時間の積み上げ
+		struct PhaseTiming
+		{
+			double		totalMs = 0.0;
 			uint64_t	callCount = 0;
 		};
 
@@ -267,5 +314,9 @@ namespace Engine::ECS
 		size_t m_createdSinceCapture = 0;
 		size_t m_changedSinceCapture = 0;
 		size_t m_removedSinceCapture = 0;
+
+		// 計測を始めてからの合計(WriteReport が使う)
+		ECSStructuralTotalProfile m_structuralTotal = {};
+		std::array<PhaseTiming, static_cast<size_t>(ESystemType::Num)> m_phaseTimingArray = {};
 	};
 }

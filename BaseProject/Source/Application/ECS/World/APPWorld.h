@@ -86,7 +86,7 @@ namespace App::ECS
 
 		/// <summary>GUIDからエンティティを探す</summary>
 		/// <remarks>
-		/// 索引(GUID → Entity)を引く。構造変更があったフレームは最初の呼び出しで作り直す。
+		/// 索引(GUID → Entity)を引く。新しいエンティティが来たフレームは最初の呼び出しで作り直す。
 		/// 索引が引けない・古いときは全件を舐めて探す(以前と同じ結果になる)。
 		/// 索引を書き換えるので、メインスレッドからだけ呼ぶこと(ジョブタスクの中では呼ばない)
 		/// </remarks>
@@ -231,8 +231,8 @@ namespace App::ECS
 
 	private:
 
-		// GUID → Entity の索引。構造変更(生成・削除・引っ越し)で古くなったら作り直す。
-		// GUID は PostDeserialize(GUIDFixupSystem)でしか書き換わらず、その後には必ず構造変更が入る
+		// GUID → Entity の索引。新しいエンティティが PostDeserialize を通るときに作り直す。
+		// 引っ越しでは ID が変わらず、消えたものは引くときに弾かれるので、それでは作り直さない
 		std::unordered_map<Core::GUID, Entity> m_guidIndexMap = {};
 		bool m_isGuidIndexDirty = true;
 	};

@@ -2,6 +2,7 @@
     "BuildConfig": {
         "isD3DDebugLayer": false,
         "isDebugKeys": true,
+        "isECSProfileLog": true,
         "isEditorEnabled": true,
         "isHitchLog": false,
         "isLoadJsonData": true,

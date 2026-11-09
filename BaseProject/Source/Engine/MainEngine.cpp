@@ -32,6 +32,7 @@
 #include "Physics/PhysicsEngine.h"
 
 #include "ECS/Component/ComponentMetaRegistry.h"
+#include "ECS/ECSSelfCheck.h"
 
 #include "GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
 
@@ -156,6 +157,10 @@ namespace Engine
 
 		// コンポーネントの型情報。中身の登録は最初のワールドを作ったとき(RegisterGameTypes)に行われる
 		m_upComponentRegistry = std::make_unique<ECS::ComponentMetaRegistry>();
+
+		// ECS 基盤の動作確認。結果は ECSProfileLog.txt に出る
+		// (確認用の型だけで行うので、上の型情報には触らない)
+		if (m_buildConfig.isECSProfileLog) ECS::RunSelfCheck();
 
 		// ECS外オブジェクトのクラス情報。中身の登録はゲーム側(GameManager::Init)が行う
 		m_upObjectRegistry = std::make_unique<GameObject::ObjectMetaRegistry>();

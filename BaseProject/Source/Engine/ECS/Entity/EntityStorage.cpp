@@ -56,32 +56,53 @@ namespace Engine::ECS
 	//======================================================================================
 	// 引っ越し
 	//--------------------------------------------------------------------------------------
-	// 退避 → 返却 → 旧チャンクから抜く → 新チャンクへ載せる → 書き戻し → 初期値で上書き
+	// 返却 → 新チャンクへ載せる → コピー → 旧チャンクから抜く → 初期値で上書き
+	//
+	// 旧チャンクから抜くのを最後にしているので、コピーの間は元のデータが動かない。
+	// 一時バッファが要らず、引っ越しでヒープを確保しない
 	//======================================================================================
 	void EntityStorage::Move(const Entity& a_entity, const Signature& a_toSig, const ComponentDataMap& a_initData, bool a_isReleaseAll)
 	{
-		// 引っ越し前の状態は値で持つ。
-		// 参照で持つと、途中の SetSignature / SetEntityLocation で新しい値に書き換わり、
-		// 後半の「元から持っていたか」の判定が意味を失う
+		// 引っ越しするエンティティのシグネチャと住所を取得
 		const Signature _oldSig = m_entityManager.GetSignature(a_entity);
 		const EntityLocation _oldLoca = m_entityManager.GetLocation(a_entity);
 
-		ComponentDataMap _snapshot = SnapshotComponents(a_entity, _oldSig);
-		ReleaseBeforeMove(_snapshot, a_toSig, a_initData, a_isReleaseAll);
+		// 借りているものを返させる
+		ReleaseBeforeMove(_oldLoca, _oldSig, a_toSig, a_initData, a_isReleaseAll);
 
-		DetachFromChunk(_oldLoca);
-		AttachToChunk(a_entity, a_toSig);
-
-		// 新しく増えたものは既定値で構築しておく。引っ越し先のチャンクは使い回しの
-		// メモリなので、構築しないと前の住人の値が残る(初期値を渡されたものは下で上書き)
-		const Signature _addedSig = a_toSig & ~_oldSig;
-		for (ComponentTypeID _compID = 0; _compID < _addedSig.size(); ++_compID)
+		// 同じ構成なら動かない
+		if (_oldSig == a_toSig)
 		{
-			if (!_addedSig.test(_compID)) continue;
-			m_pRegistry->GetFunc(_compID).construct(RefComponent(a_entity, _compID));
+			WriteComponentData(a_entity,a_initData);
+			return;
 		}
 
-		RestoreComponents(a_entity, a_toSig, _snapshot);
+		// 先に新しい場所を作る
+		AttachToChunk(a_entity,a_toSig);
+
+		// 作った場所に対してデータを入れていく
+		for (ComponentTypeID _compID = 0; _compID < a_toSig.size(); ++_compID)
+		{
+			if (!a_toSig.test(_compID)) continue;
+			uint8_t* _pDst = RefComponent(a_entity,_compID);
+
+			// 引っ越し前からあるデータはコピー
+			if (_oldSig.test(_compID))
+			{
+				const uint8_t* _pSrc = m_archetypeManager.RefComponent(_oldLoca, _compID);
+				std::memcpy(_pDst, _pSrc, m_pRegistry->GetMetaData(_compID).compSize);
+			}
+			// 新規に出来たコンポーネントはコンストラクタで初期化
+			else
+			{
+				m_pRegistry->GetFunc(_compID).construct(_pDst);
+			}
+		}
+
+		// 最後に元の場所から抜く : 末尾と入れ替わったエンティティの住所はここで変更される
+		DetachFromChunk(_oldLoca);
+
+		// エンティティを初期値で上書き
 		WriteComponentData(a_entity, a_initData);
 	}
 
@@ -110,6 +131,11 @@ namespace Engine::ECS
 		return m_archetypeManager.RefComponent(m_entityManager.GetLocation(a_entity), a_typeID);
 	}
 
+	uint8_t* EntityStorage::RefComponent(const EntityLocation& a_entityLocation, ComponentTypeID a_typeID)
+	{
+		return m_archetypeManager.RefComponent(a_entityLocation, a_typeID);
+	}
+
 	//======================================================================================
 	// 内部処理
 	//======================================================================================
@@ -132,56 +158,33 @@ namespace Engine::ECS
 		}
 	}
 
-	ComponentDataMap EntityStorage::SnapshotComponents(const Entity& a_entity, const Signature& a_sig)
-	{
-		ComponentDataMap _snapshot = {};
-
-		for (ComponentTypeID _compID = 0; _compID < a_sig.size(); ++_compID)
-		{
-			if (!a_sig.test(_compID)) continue;
-
-			const size_t _size = m_pRegistry->GetMetaData(_compID).compSize;
-			const uint8_t* _pData = RefComponent(a_entity, _compID);
-
-			_snapshot[_compID] = std::vector<uint8_t>(_pData, _pData + _size);
-		}
-		return _snapshot;
-	}
-
 	//--------------------------------------------------------------------------------------
 	// 借りているものを返させる
 	//
-	// 対象は次の3つ。どれも退避したバッファに対して呼ぶので、
+	// 対象は次の3つ。どれも引っ越しのコピーより前に実体へ呼ぶので、
 	// ハンドルを空にした結果は引っ越し先へそのまま伝わる。
 	//
 	//   ・外されるコンポーネント       : この先持ち主がいなくなる
 	//   ・初期値で上書きされるもの     : 今持っているぶんが宙に浮く
 	//   ・初期化をやり直すエンティティ : 直後に取り直されるので、返さないと二重に持つ
 	//--------------------------------------------------------------------------------------
-	void EntityStorage::ReleaseBeforeMove(ComponentDataMap& a_snapshot, const Signature& a_toSig, const ComponentDataMap& a_initData, bool a_isReleaseAll)
+	void EntityStorage::ReleaseBeforeMove(const EntityLocation& a_location, const Signature& a_oldSig, const Signature& a_toSig, const ComponentDataMap& a_initData, bool a_isReleaseAll)
 	{
-		for (auto& [_compID, _buffer] : a_snapshot)
+		// 変更前のシグネチャからコンポーネントIDを取得
+		for (ComponentTypeID _compID = 0; _compID < a_oldSig.size(); ++_compID)
 		{
-			const bool _isRemoved = !a_toSig.test(_compID);
-			const bool _isOverwritten = a_initData.contains(_compID);
+			// シグネチャに含まれているかチェック
+			if (!a_oldSig.test(_compID)) continue;
 
+			// コンポーネントの操作を決める
+			const bool _isRemoved = !a_toSig.test(_compID);					// 削除するかどうか
+			const bool _isOverwritten = a_initData.contains(_compID);		// 上書きするかどうか
+
+			// 引っ越し先へそのまま持っていくものは返さない
 			if (!_isRemoved && !_isOverwritten && !a_isReleaseAll) continue;
 
-			ReleaseComponentData(_compID, _buffer.data());
-		}
-	}
-
-	void EntityStorage::RestoreComponents(const Entity& a_entity, const Signature& a_toSig, const ComponentDataMap& a_snapshot)
-	{
-		for (const auto& [_compID, _buffer] : a_snapshot)
-		{
-			// 引っ越し先に無いものは書く場所が無い
-			if (!a_toSig.test(_compID)) continue;
-
-			if (uint8_t* _pData = RefComponent(a_entity, _compID))
-			{
-				std::memcpy(_pData, _buffer.data(), _buffer.size());
-			}
+			// コンポーネントが覚えている解放処理を通す
+			ReleaseComponentData(_compID, RefComponent(a_location, _compID));
 		}
 	}
 

@@ -75,7 +75,7 @@ namespace Editor
 			// ループ中のコンポーネント追加/削除によるベクター破損を防ぐため、一度EntityIDのリストをコピーする
 			const auto& _entityLocationList = _pWorld->GetEntityList();
 			std::vector<Engine::ECS::Entity> _drawEntities;
-			_drawEntities.reserve(_entityLocationList.size());
+			_drawEntities.reserve(_pWorld->GetAliveEntityCount());
 
 			for (auto& _location : _entityLocationList)
 			{

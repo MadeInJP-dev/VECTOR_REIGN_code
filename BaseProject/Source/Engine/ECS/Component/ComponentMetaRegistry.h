@@ -19,14 +19,15 @@ namespace Engine::ECS
 		size_t compAlignSize = 0;	// アライメントサイズ
 	};
 
-	// コンポーネントに付随する特殊処理
+	// コンポーネントに付随する特殊処理。どれも状態を持たないので関数ポインタで持つ
+	// (生成のたびにコンポーネントの数だけ呼ばれる)。空なら nullptr
 	struct ComponentFunc
 	{
-		std::function<void(void*)> construct;							// コンストラクタ
-		std::function<void(CompEditContext&)> edit;						// エディター上から操作する処理
-		std::function<void(Persistence::Archive& a_ar, void*)> archive;	// データとして保存する処理
-		std::function<void(void*, const EngineServices&)> release;		// 借りているものを返す処理
-		std::function<void(Signature&)> addRequired;					// 必ず一緒に持たせるものをシグネチャへ足す処理
+		void(*construct)(void*) = nullptr;							// コンストラクタ
+		void(*edit)(CompEditContext&) = nullptr;					// エディター上から操作する処理
+		void(*archive)(Persistence::Archive&, void*) = nullptr;		// データとして保存する処理
+		void(*release)(void*, const EngineServices&) = nullptr;		// 借りているものを返す処理
+		void(*addRequired)(Signature&) = nullptr;					// 必ず一緒に持たせるものをシグネチャへ足す処理
 	};
 
 	//==========================================================================================

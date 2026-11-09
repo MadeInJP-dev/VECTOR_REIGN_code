@@ -6,7 +6,6 @@ namespace Engine::ECS
 	enum class ESystemType
 	{
 		// 初期化
-		Init,
 		PostDeserialize,
 		Awake,
 		Start,

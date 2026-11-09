@@ -38,7 +38,6 @@ namespace Engine::ECS
 		//------------------------------------------------------------------------------------------
 		// 予約
 		//------------------------------------------------------------------------------------------
-		void ReserveCreate(const Signature& a_sig) { m_createVec.push_back(a_sig); }
 		void ReserveCreateWithData(CreateEntityWithDataCmd a_cmd) { m_createWithDataVec.push_back(std::move(a_cmd)); }
 		void ReserveRemove(const Entity& a_entity) { m_removeVec.push_back(a_entity); }
 		void ReserveChange(ChangeEntityCmd a_cmd) { m_changeVec.push_back(std::move(a_cmd)); }
@@ -47,7 +46,6 @@ namespace Engine::ECS
 		//------------------------------------------------------------------------------------------
 		// 取り出し : 積まれていたものを返して空にする
 		//------------------------------------------------------------------------------------------
-		std::vector<Signature>					TakeCreate()			{ return Take(m_createVec); }
 		std::vector<CreateEntityWithDataCmd>	TakeCreateWithData()	{ return Take(m_createWithDataVec); }
 		std::vector<Entity>						TakeRemove()			{ return Take(m_removeVec); }
 		std::vector<ChangeEntityCmd>			TakeChange()			{ return Take(m_changeVec); }
@@ -58,7 +56,7 @@ namespace Engine::ECS
 		//------------------------------------------------------------------------------------------
 		// 積まれている数(プロファイラ用)
 		//------------------------------------------------------------------------------------------
-		size_t GetCreateCount() const { return m_createVec.size() + m_createWithDataVec.size(); }
+		size_t GetCreateCount() const { return m_createWithDataVec.size(); }
 		size_t GetRemoveCount() const { return m_removeVec.size(); }
 		size_t GetChangeCount() const { return m_changeVec.size(); }
 		size_t GetRefreshCount() const { return m_refreshVec.size(); }
@@ -75,7 +73,6 @@ namespace Engine::ECS
 
 	private:
 
-		std::vector<Signature>					m_createVec = {};			// 生成
 		std::vector<CreateEntityWithDataCmd>	m_createWithDataVec = {};	// データ付き生成(プレハブ実体化など)
 		std::vector<Entity>						m_removeVec = {};			// 削除
 		std::vector<ChangeEntityCmd>			m_changeVec = {};			// 引っ越し(シグネチャ変更)

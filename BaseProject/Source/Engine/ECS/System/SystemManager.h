@@ -160,14 +160,6 @@ namespace Engine::ECS
 			ESystemType a_systemType,const SystemTask& a_systemTask,const std::string& a_taskName
 		);
 
-		// システムの型ごとのIDを取得 : 保存されることはないからランタイムのみ
-		template<typename T>
-		static uint32_t GetID()
-		{
-			static uint32_t _id = s_systemCounter++;
-			return _id;
-		}
-
 		// ---- アクセサ ----
 		const std::unordered_map<ESystemType, std::vector<SystemTask*>>& GetCompileTaskMap() const;
 
@@ -207,8 +199,6 @@ namespace Engine::ECS
 		);
 
 	private:
-
-		inline static uint32_t s_systemCounter = 0;
 
 		// 登録されているシステム実体(寿命の保持のみ)
 		std::vector<std::unique_ptr<ISystem>> m_upSystemVec;

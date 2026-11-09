@@ -4,6 +4,15 @@
 
 namespace Engine::ECS
 {
+	namespace
+	{
+		// a_begin からの経過時間(ms) : プロファイラへ渡す
+		double ElapsedMs(const std::chrono::steady_clock::time_point& a_begin)
+		{
+			return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a_begin).count();
+		}
+	}
+
 	World::World()
 	{}
 
@@ -223,12 +232,19 @@ namespace Engine::ECS
 	{
 		if (!m_commandBuffer.HasChange()) return;
 
+		// 遅いフレームの記録 : 一度にたくさん引っ越したフレームを見分ける
+		size_t _changedNum = 0;
+		ENGINE_HITCH_SCOPE("ECS", 0.3, "予約の引っ越しを " + std::to_string(_changedNum) + " 体反映");
+
+		const auto _begin = std::chrono::steady_clock::now();
+
 		const auto _cmdVec = m_commandBuffer.TakeChange();
+		_changedNum = _cmdVec.size();
 		for (const auto& _cmd : _cmdVec)
 		{
 			ChangeSignature(_cmd);
 		}
-		if (m_upProfiler) m_upProfiler->RecordChanged(_cmdVec.size());
+		if (m_upProfiler) m_upProfiler->RecordChanged(_cmdVec.size(), ElapsedMs(_begin));
 
 		OnEntityStructureChanged();
 	}
@@ -294,7 +310,9 @@ namespace Engine::ECS
 		_context.pServices = &m_engineServices;
 		_context.dt = a_dt;
 
+		const auto _begin = std::chrono::steady_clock::now();
 		m_systemManager.RunSystem(a_type, _context, m_upProfiler.get());
+		if (m_upProfiler) m_upProfiler->RecordPhaseTime(a_type, ElapsedMs(_begin));
 	}
 
 	//==============================================================================================
@@ -333,16 +351,10 @@ namespace Engine::ECS
 		size_t _createdNum = 0;
 		ENGINE_HITCH_SCOPE("ECS", 0.3, "予約の生成を " + std::to_string(_createdNum) + " 体反映");
 
-		const auto _sigVec = m_commandBuffer.TakeCreate();
-		for (const auto& _sig : _sigVec)
-		{
-			CreateEntity(_sig);
-			OnEntityStructureChanged();
-		}
+		const auto _begin = std::chrono::steady_clock::now();
 
 		const auto _cmdVec = m_commandBuffer.TakeCreateWithData();
-		_createdNum = _sigVec.size() + _cmdVec.size();
-		if (m_upProfiler) m_upProfiler->RecordCreated(_createdNum);
+		_createdNum = _cmdVec.size();
 
 		for (const auto& _cmd : _cmdVec)
 		{
@@ -352,12 +364,15 @@ namespace Engine::ECS
 			m_storage.WriteComponentData(_entity, _cmd.dataMap);
 			OnEntityStructureChanged();
 		}
+
+		if (m_upProfiler) m_upProfiler->RecordCreated(_createdNum, ElapsedMs(_begin));
 	}
 
 	void World::ApplyReservedRemove()
 	{
+		const auto _begin = std::chrono::steady_clock::now();
+
 		const auto _entityVec = m_commandBuffer.TakeRemove();
-		if (m_upProfiler) m_upProfiler->RecordRemoved(_entityVec.size());
 
 		// 遅いフレームの記録 : 一度にたくさん消したフレーム(ウェーブの終わりなど)を見分ける
 		ENGINE_HITCH_SCOPE("ECS", 0.3, "予約の削除を " + std::to_string(_entityVec.size()) + " 体反映");
@@ -367,6 +382,8 @@ namespace Engine::ECS
 			RemoveEntity(_entity);
 			OnEntityStructureChanged();
 		}
+
+		if (m_upProfiler) m_upProfiler->RecordRemoved(_entityVec.size(), ElapsedMs(_begin));
 	}
 
 	void World::ReserveRemoveEntity(const Entity& a_entity)
@@ -386,7 +403,7 @@ namespace Engine::ECS
 		if (!m_storage.IsAlive(a_cmd.entity)) return;
 
 		// 必ず一緒に持たせるもの(ComponentTraits<T>::Requires)を足す。
-		// 追加で増えたものは既定値で構築される(RestoreComponents)
+		// 追加で増えたものは既定値で構築される(EntityStorage::Move)
 		Signature _toSig = a_cmd.toSig;
 		m_pComponentRegistry->ExpandRequired(_toSig);
 

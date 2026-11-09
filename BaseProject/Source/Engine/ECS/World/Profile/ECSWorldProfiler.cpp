@@ -4,8 +4,47 @@
 #include "../../Archetype/Archetype.h"
 #include "../../Archetype/Chunk.h"
 
+#include <ctime>
+#include <format>
+
 namespace Engine::ECS
 {
+	namespace
+	{
+		// 書き出す先(作業ディレクトリからの相対)。起動のたびに作り直す
+		constexpr const char* PROFILE_LOG_FILE_PATH = "ECSProfileLog.txt";
+
+		// 書き出すタスクの数の上限
+		constexpr size_t MAX_REPORT_TASK_NUM = 30;
+	}
+
+	void AppendECSProfileLog(const std::string& a_text)
+	{
+		static bool s_isFileCreated = false;
+
+		std::ofstream _file(PROFILE_LOG_FILE_PATH, s_isFileCreated ? (std::ios::out | std::ios::app) : (std::ios::out | std::ios::trunc));
+		if (!_file.is_open()) return;
+
+		if (!s_isFileCreated)
+		{
+			const std::time_t _now = std::time(nullptr);
+			std::tm _local = {};
+			localtime_s(&_local, &_now);
+			char _dateBuf[64] = {};
+			std::strftime(_dateBuf, sizeof(_dateBuf), "%Y-%m-%d %H:%M:%S", &_local);
+
+#ifdef _DEBUG
+			const char* _configName = "Debug";
+#else
+			const char* _configName = "Release";
+#endif
+			_file << "# ECS の計測 " << _dateBuf << " / " << _configName << "(起動設定の isECSProfileLog で切り替え)\n";
+			s_isFileCreated = true;
+		}
+
+		_file << a_text << '\n';
+	}
+
 	ECSWorldProfiler::ECSWorldProfiler(const World* a_pOwner)
 		: m_pOwner(a_pOwner)
 	{}
@@ -30,11 +69,93 @@ namespace Engine::ECS
 		CaptureSchedules();
 		CaptureResources();
 		CaptureStructuralChange();
+		CapturePhaseTimes();
 	}
 
 	void ECSWorldProfiler::ResetTaskTimings()
 	{
 		m_taskTimingMap.clear();
+		m_structuralTotal = {};
+		m_phaseTimingArray.fill({});
+	}
+
+	//======================================================================================
+	// 計測の結果を書き出す
+	//--------------------------------------------------------------------------------------
+	// フレーム数は Update フェーズの回数で数える(読み込み中は Update フェーズが回らない)。
+	// フェーズの時間はメインスレッドから見た実時間、タスクの時間は Job なら全バッチの CPU 時間の合計
+	//======================================================================================
+	void ECSWorldProfiler::WriteReport(const std::string& a_sceneName)
+	{
+		Capture();
+
+		uint64_t _frameNum = 0;
+		for (const ECSPhaseTimeProfile& _phase : m_snapshot.phaseTimes)
+		{
+			if (_phase.phase == ESystemType::Update) _frameNum = _phase.callCount;
+		}
+		if (_frameNum == 0) return;
+
+		const double _frames = static_cast<double>(_frameNum);
+
+		std::string _out = std::format("\n== シーン {} : {} フレーム ==\n", a_sceneName, _frameNum);
+		_out += std::format("エンティティ {} / アーキタイプ {} / チャンク 使用 {}(確保 {})\n",
+			m_snapshot.entity.aliveCount, m_snapshot.archetypes.size(),
+			m_snapshot.memory.usedChunkCount, m_snapshot.memory.totalChunkCount);
+
+		// 並び
+		size_t _cyclicNum = 0;
+		size_t _ambiguityNum = 0;
+		for (const ECSPhaseScheduleProfile& _schedule : m_snapshot.schedules)
+		{
+			_cyclicNum += _schedule.cyclicTaskNames.size();
+			_ambiguityNum += _schedule.ambiguities.size();
+		}
+		_out += std::format("並び : 循環 {} / 前後未確定 {}\n", _cyclicNum, _ambiguityNum);
+		for (const ECSPhaseScheduleProfile& _schedule : m_snapshot.schedules)
+		{
+			for (const std::string& _name : _schedule.cyclicTaskNames)
+			{
+				_out += std::format("  循環 : {} / {}\n", magic_enum::enum_name(_schedule.phase), _name);
+			}
+		}
+
+		// フェーズ
+		double _phaseTotalMs = 0.0;
+		_out += "\nフェーズの実時間(1フレームあたり ms。Job の待ちを含む)\n";
+		for (const ECSPhaseTimeProfile& _phase : m_snapshot.phaseTimes)
+		{
+			_phaseTotalMs += _phase.totalMs;
+			_out += std::format("  {:>8.3f}  {}\n", _phase.totalMs / _frames, magic_enum::enum_name(_phase.phase));
+		}
+		_out += std::format("  {:>8.3f}  合計\n", _phaseTotalMs / _frames);
+
+		// 構造変更
+		const ECSStructuralTotalProfile& _total = m_snapshot.structural.total;
+		_out += "\n構造変更(1フレームあたり ms / 全体の数)\n";
+		_out += std::format("  {:>8.3f}  生成 {} 体\n", _total.createMs / _frames, _total.createdNum);
+		_out += std::format("  {:>8.3f}  引っ越し {} 体\n", _total.changeMs / _frames, _total.changedNum);
+		_out += std::format("  {:>8.3f}  削除 {} 体\n", _total.removeMs / _frames, _total.removedNum);
+
+		// タスク : 合計時間の長い順
+		std::vector<const ECSSystemTaskProfile*> _taskVec = {};
+		for (const ECSSystemTaskProfile& _task : m_snapshot.systemTasks)
+		{
+			if (_task.callCount > 0) _taskVec.push_back(&_task);
+		}
+		std::sort(_taskVec.begin(), _taskVec.end(),
+			[](const ECSSystemTaskProfile* a_pL, const ECSSystemTaskProfile* a_pR) { return a_pL->totalMs > a_pR->totalMs; });
+		if (_taskVec.size() > MAX_REPORT_TASK_NUM) _taskVec.resize(MAX_REPORT_TASK_NUM);
+
+		_out += "\nタスク(1フレームあたり ms / 最大 ms。Job は CPU 時間の合計)\n";
+		for (const ECSSystemTaskProfile* _pTask : _taskVec)
+		{
+			_out += std::format("  {:>8.3f} {:>8.3f}  {:<4}  {:<15}  {}\n",
+				_pTask->totalMs / _frames, _pTask->maxMs, _pTask->isJob ? "Job" : "Main",
+				magic_enum::enum_name(_pTask->phase), _pTask->name);
+		}
+
+		AppendECSProfileLog(_out);
 	}
 
 	//======================================================================================
@@ -49,7 +170,38 @@ namespace Engine::ECS
 			? a_ms
 			: _timing.averageMs + (a_ms - _timing.averageMs) * TASK_AVERAGE_RATE;
 		_timing.maxMs = std::max(_timing.maxMs, a_ms);
+		_timing.totalMs += a_ms;
 		_timing.callCount++;
+	}
+
+	void ECSWorldProfiler::RecordPhaseTime(ESystemType a_phase, double a_ms)
+	{
+		const size_t _index = static_cast<size_t>(a_phase);
+		if (_index >= m_phaseTimingArray.size()) return;
+
+		m_phaseTimingArray[_index].totalMs += a_ms;
+		m_phaseTimingArray[_index].callCount++;
+	}
+
+	void ECSWorldProfiler::RecordCreated(size_t a_num, double a_ms)
+	{
+		m_createdSinceCapture += a_num;
+		m_structuralTotal.createdNum += a_num;
+		m_structuralTotal.createMs += a_ms;
+	}
+
+	void ECSWorldProfiler::RecordChanged(size_t a_num, double a_ms)
+	{
+		m_changedSinceCapture += a_num;
+		m_structuralTotal.changedNum += a_num;
+		m_structuralTotal.changeMs += a_ms;
+	}
+
+	void ECSWorldProfiler::RecordRemoved(size_t a_num, double a_ms)
+	{
+		m_removedSinceCapture += a_num;
+		m_structuralTotal.removedNum += a_num;
+		m_structuralTotal.removeMs += a_ms;
 	}
 
 	//======================================================================================
@@ -274,6 +426,7 @@ namespace Engine::ECS
 					_out.lastMs = _timing.lastMs;
 					_out.averageMs = _timing.averageMs;
 					_out.maxMs = _timing.maxMs;
+					_out.totalMs = _timing.totalMs;
 					_out.callCount = _timing.callCount;
 				}
 			}
@@ -334,19 +487,18 @@ namespace Engine::ECS
 		auto& _outVec = m_snapshot.resources;
 		_outVec.clear();
 
-		for (const auto& [_id, _upWrapper] : m_pOwner->m_resourceStore.GetResourceMap())
+		// 添え字が ID なので、ID の順に並ぶ
+		const auto& _resourceArray = m_pOwner->m_resourceStore.GetResourceArray();
+		for (size_t _id = 0; _id < _resourceArray.size(); ++_id)
 		{
+			const auto& _upWrapper = _resourceArray[_id];
 			if (!_upWrapper) continue;
 
 			ECSResourceProfile& _out = _outVec.emplace_back();
-			_out.id = _id;
+			_out.id = static_cast<ResourceTypeID>(_id);
 			_out.name = std::string(_upWrapper->GetTypeName());
 			_out.size = _upWrapper->GetTypeSize();
 		}
-
-		// unordered_map の並びは毎回変わりうるので、IDでそろえる
-		std::sort(_outVec.begin(), _outVec.end(),
-			[](const ECSResourceProfile& a_l, const ECSResourceProfile& a_r) { return a_l.id < a_r.id; });
 	}
 
 	void ECSWorldProfiler::CaptureStructuralChange()
@@ -357,6 +509,7 @@ namespace Engine::ECS
 		_out.created = m_createdSinceCapture;
 		_out.changed = m_changedSinceCapture;
 		_out.removed = m_removedSinceCapture;
+		_out.total = m_structuralTotal;
 
 		_out.pendingCreate = _commandBuffer.GetCreateCount();
 		_out.pendingChange = _commandBuffer.GetChangeCount();
@@ -367,6 +520,23 @@ namespace Engine::ECS
 		m_createdSinceCapture = 0;
 		m_changedSinceCapture = 0;
 		m_removedSinceCapture = 0;
+	}
+
+	void ECSWorldProfiler::CapturePhaseTimes()
+	{
+		auto& _outVec = m_snapshot.phaseTimes;
+		_outVec.clear();
+
+		for (size_t _index = 0; _index < m_phaseTimingArray.size(); ++_index)
+		{
+			const PhaseTiming& _timing = m_phaseTimingArray[_index];
+			if (_timing.callCount == 0) continue;
+
+			ECSPhaseTimeProfile& _out = _outVec.emplace_back();
+			_out.phase = static_cast<ESystemType>(_index);
+			_out.totalMs = _timing.totalMs;
+			_out.callCount = _timing.callCount;
+		}
 	}
 
 	std::vector<std::string> ECSWorldProfiler::ToComponentNames(const Signature& a_sig) const
@@ -386,15 +556,15 @@ namespace Engine::ECS
 		std::vector<std::string> _names = {};
 		if (a_sig.none()) return _names;
 
-		const auto& _resourceMap = m_pOwner->m_resourceStore.GetResourceMap();
+		// シグネチャのビット数と配列の長さはどちらも MAX_RESOURCE_TYPES
+		const auto& _resourceArray = m_pOwner->m_resourceStore.GetResourceArray();
 		for (size_t _i = 0; _i < a_sig.size(); ++_i)
 		{
 			if (!a_sig.test(_i)) continue;
 
-			auto _it = _resourceMap.find(static_cast<ResourceTypeID>(_i));
-			if (_it != _resourceMap.end() && _it->second)
+			if (_resourceArray[_i])
 			{
-				_names.push_back(std::string(_it->second->GetTypeName()));
+				_names.push_back(std::string(_resourceArray[_i]->GetTypeName()));
 			}
 			else
 			{

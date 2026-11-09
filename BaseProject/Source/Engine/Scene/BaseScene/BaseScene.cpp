@@ -6,6 +6,7 @@
 // コンポーネント
 #include "Engine/ECS/Component/GUIDComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
+#include "Engine/ECS/World/Profile/ECSWorldProfiler.h"
 
 // エンジン系
 #include "../../MainEngine.h"
@@ -411,6 +412,14 @@ namespace Engine::Scene
 	//======================================================================================
 	void BaseScene::Exit()
 	{
+		// ECS の計測の結果を書く : ワールドを片付けると取れなくなるので先に
+		const MainEngine* _pMainEngine = m_upWorld->RefEngineServices()->pMainEngine;
+		ECS::ECSWorldProfiler* _pProfiler = m_upWorld->RefProfiler();
+		if (_pMainEngine && _pProfiler && _pMainEngine->GetBuildConfig().isECSProfileLog)
+		{
+			_pProfiler->WriteReport(m_fileName);
+		}
+
 		{
 			Resource::ScopedLoadScope _loadScope(m_loadScope);
 			m_upWorld->Release();
@@ -431,6 +440,13 @@ namespace Engine::Scene
 	{
 		// 読み込み中は UpdateLoad だけが回す
 		if (!IsReady()) return;
+
+		// ECS の計測は読み込みが済んでから始める(読み込みの生成や引っ越しを数えない)
+		if (const MainEngine* _pMainEngine = m_upWorld->RefEngineServices()->pMainEngine;
+			_pMainEngine && _pMainEngine->GetBuildConfig().isECSProfileLog)
+		{
+			m_upWorld->EnableProfiler();
+		}
 
 		// ここで読んだもの(出したプレハブ・エフェクトなど)は、このシーンの持ち物
 		Resource::ScopedLoadScope _loadScope(m_loadScope);

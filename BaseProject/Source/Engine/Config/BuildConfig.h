@@ -49,6 +49,7 @@ namespace Engine::Config
 		bool isEditorEnabled = true;
 		bool isWatchAssetFolder = true;
 		bool isHitchLog = true;
+		bool isECSProfileLog = false;
 
 		//-------------------------------------------------------------------------------------------
 		// 項目の操作

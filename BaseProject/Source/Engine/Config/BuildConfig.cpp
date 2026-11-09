@@ -16,7 +16,7 @@ namespace Engine::Config
 		// 項目を足すときはここに1行足し、使う側は MainEngine::GetBuildConfig() で引く。
 		// プリセットの値は { デバッグ, 開発, 提出 } の順
 		//==================================================================================
-		const std::array<BuildConfigItem, 7> ITEMS =
+		const std::array<BuildConfigItem, 8> ITEMS =
 		{{
 			{
 				"isD3DDebugLayer", "D3D のデバッグレイヤー",
@@ -54,6 +54,12 @@ namespace Engine::Config
 				"割ったフレームの中身(長かった段・システム・PSO の生成・同期読み込みなど)をログと HitchLog.txt に書く。"
 				"記録している間は計測のぶん少し重くなる",
 				EApplyTiming::Immediate, &BuildConfig::isHitchLog, { true, true, false }
+			},
+			{
+				"isECSProfileLog", "ECS の計測を記録する",
+				"読み込みが済んでからシーンを抜けるまでの ECS の時間を計り、シーンを抜けるときに ECSProfileLog.txt へ書く。"
+				"起動時の基盤の確認の結果も同じファイルに書く。Release で測るためのもので、エディターのパネルは要らない",
+				EApplyTiming::Immediate, &BuildConfig::isECSProfileLog, { true, true, false }
 			},
 		}};
 	}
