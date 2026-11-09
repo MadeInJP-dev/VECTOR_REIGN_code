@@ -1,6 +1,5 @@
 ﻿#include "GroundImpulseEmitSystem.h"
 
-#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 
 #include "Engine/ECS/World/World.h"
@@ -35,7 +34,7 @@ namespace App::System
 				const Component::WorldMatrixComponent*         a_worldMatArray
 			)
 			{
-				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				auto* _pGE = a_ctx.pServices->pGraphicsEngine;
 				if (!_pGE) return;
 
 				auto* _pSceneView = _pGE->RefSceneView();

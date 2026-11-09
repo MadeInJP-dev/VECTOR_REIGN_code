@@ -42,6 +42,75 @@ namespace App::System
 	//   ランタイムの ReserveAddComponent が「アーキタイプの引っ越し + PostDeserialize からやり直し」に
 	//   なるため。初期化系(StateMachineFixupSystem など)が死ぬたびに走り直してしまう。
 	//==============================================================================
+	namespace
+	{
+		/// <summary>
+		/// 死んでいるあいだの移動入力を消す
+		/// </summary>
+		void RunDeathMoveIntentGate(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& /*a_ctx*/,
+			std::span<const Component::HealthComponent> a_healthArray,
+			std::span<Component::MoveIntentComponent> a_intentArray)
+		{
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				if (!a_healthArray[_i].isDead) continue;
+
+				Component::MoveIntentComponent& _intent = a_intentArray[_i];
+				_intent.value   = { 0.0f, 0.0f, 0.0f };
+				_intent.jumpPow = 0.0f;
+			}
+		}
+
+		/// <summary>
+		/// 死んでいるあいだの発射入力を消す
+		/// </summary>
+		void RunDeathActionIntentGate(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& /*a_ctx*/,
+			std::span<const Component::HealthComponent> a_healthArray,
+			std::span<Component::ActionIntentComponent> a_intentArray)
+		{
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				if (!a_healthArray[_i].isDead) continue;
+
+				Component::ActionIntentComponent& _intent = a_intentArray[_i];
+				_intent.isLeftWeaponShoot  = false;
+				_intent.isRightWeaponShoot = false;
+				_intent.isMissileHold      = false;
+				_intent.isLeftMissileHold = false;
+			}
+		}
+
+		/// <summary>
+		/// 死亡してからの時間を進め、尽きたら解放予約する
+		/// </summary>
+		void RunDeathRelease(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::HealthComponent> a_healthArray)
+		{
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::HealthComponent& _health = a_healthArray[_i];
+
+				if (!_health.isDead) continue;
+
+				_health.deathTimer += a_ctx.dt;
+				if (_health.deathTimer < _health.releaseDelay) continue;
+
+				// 借りているもの(ポーズ行列・ボイスなど)を Release フェーズで
+				// 返してから消すため、直接消さずに解放予約を通す
+				a_ctx.pWorld->ReserveReleaseEntity(a_pChunk->entityData[_i]);
+			}
+		}
+	}
+
 	void DeathStateSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
@@ -50,23 +119,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::HealthComponent, Component::MoveIntentComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"DeathMoveIntentGateSystem",
-			[](
-				Engine::ECS::Chunk*      /*a_pChunk*/,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& /*a_ctx*/,
-				const Component::HealthComponent*            a_healthArray,
-				Component::MoveIntentComponent*              a_intentArray
-			)
-			{
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					if (!a_healthArray[_i].isDead) continue;
-
-					Component::MoveIntentComponent& _intent = a_intentArray[_i];
-					_intent.value   = { 0.0f, 0.0f, 0.0f };
-					_intent.jumpPow = 0.0f;
-				}
-			}
+			RunDeathMoveIntentGate
 		);
 
 		//--------------------------------------------------------------------------
@@ -81,25 +134,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::HealthComponent, Component::ActionIntentComponent>(
 			Engine::ECS::ESystemPhase::PreUpdate,
 			"DeathActionIntentGateSystem",
-			[](
-				Engine::ECS::Chunk*      /*a_pChunk*/,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& /*a_ctx*/,
-				const Component::HealthComponent*            a_healthArray,
-				Component::ActionIntentComponent*            a_intentArray
-			)
-			{
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					if (!a_healthArray[_i].isDead) continue;
-
-					Component::ActionIntentComponent& _intent = a_intentArray[_i];
-					_intent.isLeftWeaponShoot  = false;
-					_intent.isRightWeaponShoot = false;
-					_intent.isMissileHold      = false;
-					_intent.isLeftMissileHold = false;
-				}
-			}
+			RunDeathActionIntentGate
 		)
 		// 順序 : 攻撃入力(ActionIntent)の書き手同士。入力を作る側の後に消す
 		.After({ "EnemyShootIntentSystem", "CloseCombatIntentSystem" });
@@ -140,27 +175,7 @@ namespace App::System
 		a_world.ActiveTask<Component::HealthComponent>(
 			Engine::ECS::ESystemPhase::PostUpdate,
 			"DeathReleaseSystem",
-			[](
-				Engine::ECS::Chunk*      a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::HealthComponent*                  a_healthArray
-			)
-			{
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::HealthComponent& _health = a_healthArray[_i];
-
-					if (!_health.isDead) continue;
-
-					_health.deathTimer += a_ctx.dt;
-					if (_health.deathTimer < _health.releaseDelay) continue;
-
-					// 借りているもの(ポーズ行列・ボイスなど)を Release フェーズで
-					// 返してから消すため、直接消さずに解放予約を通す
-					a_ctx.pWorld->ReserveReleaseEntity(a_pChunk->entityData[_i]);
-				}
-			},
+			RunDeathRelease,
 			// 死亡モーションを持つものは、落ちて地面についてから SimpleDeathMotionSystem が消す
 			// (releaseDelay で消すと、落ちている途中で消えてしまう)
 			// ばらばらになるもの(DeathMotionComponent)の本体は消さず、カメラのためにシーンの終わりまで残す

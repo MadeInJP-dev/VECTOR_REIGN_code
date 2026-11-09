@@ -46,6 +46,177 @@ namespace App::System
 	//   RefData 越しでも書き込みには違いないので WriteList に挙げる
 	//   (挙げないと、同じフェーズに読み手や書き手が来たときに実行順も待ち合わせも付かない)。
 	//==========================================================================================
+	namespace
+	{
+		/// <summary>
+		/// レイの始点までの距離を、カメラが見ている点から決める
+		/// </summary>
+		float CalcRayStartDistance(
+	const Engine::ECS::SystemContext& a_ctx,
+	Engine::ECS::Entity a_self,
+	const Component::LocalTransformComponent& a_trs,
+	const Component::AimConfigComponent& a_config,
+	const Math::Vector3& a_fwd)
+		{
+			//============================================================
+			// レイの始点
+			//------------------------------------------------------------
+			// カメラ位置から撃つと、カメラと自機の間にある自機の武器やブースターを拾う。
+			// これらは自機とは別エンティティなので Raycast の myID では除外できず、
+			// 狙点が自機の手前(＝銃口より後ろ)に来て、弾がカメラへ向かって飛んでしまう。
+			//
+			// そこで「カメラが実際に見ている点(フォーカス点)」をカメラ前方軸へ射影し、
+			// そこから startOffset だけ先を始点にする。
+			// これならカメラ距離を変えても自動で追従する。
+			//============================================================
+			// フォーカス点は TPSSystem が解決済みの値をそのまま使う。
+			// offsetPos はカメラ空間(オービット基準)なので、ここで
+			// ワールド座標へ組み直すとオービットの式を二重に持つことになり、
+			// 片方だけ直したときに静かにズレる。
+			//
+			// TPSSystem はカメラの LocalTransform を書き、こちらはそれを読むので
+			// RAW 依存でこのシステムが後になる = 同フレームの値が入っている。
+			// TPS 以外のカメラなど、状態が無い場合はフォーカス点を諦めて
+			// startOffset だけで撃つ(従来通り)。
+			float _startDist = a_config.startOffset;
+			if (a_ctx.pWorld->HasComponent<Component::TPSCameraStateComponent>(a_self))
+			{
+				if (const auto* _pState = a_ctx.pWorld->RefData<Component::TPSCameraStateComponent>(a_self))
+				{
+					if (_pState->isInitialized)
+					{
+						// カメラ前方軸への射影 = カメラからフォーカス点までの前方距離
+						float _proj =
+							(Math::Vector3(_pState->lookAtWorld) - Math::Vector3(a_trs.pos)).Dot(a_fwd);
+						_startDist = std::max(_proj, 0.0f) + a_config.startOffset;
+					}
+				}
+			}
+
+			return _startDist;
+		}
+
+		/// <summary>
+		/// レイを撃って狙点を確定する。当たったら true を返す
+		/// </summary>
+		bool CastAimRay(
+	const Engine::Physics::PhysicsWorld& a_physicsWorld,
+	const Math::Ray& a_info,
+	Engine::ECS::Entity a_target,
+	const Math::Vector3& a_fwd,
+	Component::AimResultComponent* a_pAim)
+		{
+			//============================================================
+			// レイ発射
+			//------------------------------------------------------------
+			// フォーカス対象自身は myID で除外する。
+			//============================================================
+			// 静的・動くもの(敵・弾・ボイド)のどれにも当たる。全レイヤー
+			Engine::Physics::RayHit _hit = {};
+			bool _isHit = false;
+			{
+				ENGINE_PROFILE_SCOPE("Physics_AimRay");
+				_isHit = a_physicsWorld.CastRay(a_info, Engine::Physics::QUERY_ALL_LAYERS, a_target, _hit);
+			}
+
+			//============================================================
+			// 狙点の確定
+			//------------------------------------------------------------
+			// 当たらなかった場合も「最大距離の点」を入れておく。
+			// こうしておけば銃側は常に狙点へ撃つだけでよい(空撃ちの分岐が要らない)。
+			//============================================================
+			if (_isHit)
+			{
+				a_pAim->pos			= _hit.position;
+				a_pAim->hitEntity	= _hit.entity;
+			}
+			else
+			{
+				a_pAim->pos			= Math::Vector3(a_info.origin) + a_fwd * a_info.maxDistance;
+				a_pAim->hitEntity	= Engine::ECS::Limits::INVALID_ENTITY;
+			}
+			a_pAim->dir		= a_fwd;		// 狙いの向き。銃側で基準軸として使う
+			a_pAim->isHit	= _isHit;
+			a_pAim->isValid	= true;
+
+			return _isHit;
+		}
+
+		/// <summary>
+		/// ロック中はロック相手を狙点にする。ロック相手へ向けたら true を返す
+		/// </summary>
+		bool ApplyLockAim(
+	const Engine::ECS::SystemContext& a_ctx,
+	Engine::ECS::Entity a_target,
+	const Math::Vector3& a_origin,
+	Component::AimResultComponent* a_pAim)
+		{
+			//============================================================
+			// ロック中はロック相手を狙点にする
+			//------------------------------------------------------------
+			// レイはカメラ前方＝レティクルの下を狙うので、
+			// 「レティクルには入っているが枠の中心からは少しずれている」相手には
+			// 当たらない。さらにカメラの前方は構図のオフセット
+			// (CameraFocusTargetComponent.offsetPos.x)ぶん横へ振れているため、
+			// 空振りしたときの狙点は自機から見て常に同じ側へ寄る。
+			// 体はロック相手を向く(LockOnRotationSystem)ので、狙点だけ
+			// カメラ前方のままだと見た目と弾道がずれてしまう。
+			//
+			// ロック結果は PostUpdate(LockOnTargetSystem)が書くので1フレーム前だが、
+			// 狙点はもともと次フレームに銃へ配られるので差は出ない。
+			//============================================================
+			bool _isLockAim = false;
+			if (a_ctx.pWorld->HasComponent<Component::LockOnTargetComponent>(a_target))
+			{
+				if (const auto* _pLockOn = a_ctx.pWorld->RefData<Component::LockOnTargetComponent>(a_target))
+				{
+					if (_pLockOn->IsLocked())
+					{
+						Math::Vector3 _toLock =
+							Math::Vector3(_pLockOn->lockedPos) - Math::Vector3(a_origin);
+
+						// 長さのチェックは NaN も弾ける形で書くこと
+						float _toLockLenSq = _toLock.LengthSquared();
+						if (_toLockLenSq > 1e-6f)
+						{
+							a_pAim->pos       = _pLockOn->lockedPos;
+							a_pAim->dir       = _toLock / std::sqrt(_toLockLenSq);
+							a_pAim->hitEntity = _pLockOn->lockedEntity;
+							a_pAim->isHit     = true;
+							_isLockAim       = true;
+						}
+					}
+				}
+			}
+
+			return _isLockAim;
+		}
+
+		/// <summary>
+		/// 狙いのレイをデバッグ表示する
+		/// </summary>
+		void DrawAimDebug(
+	const Engine::ECS::SystemContext& a_ctx,
+	const Math::Ray& a_info,
+	const Component::AimResultComponent* a_pAim,
+	bool a_isHit,
+	bool a_isLockAim)
+		{
+			// デバッグ表示(赤=ロック狙点, 青=ヒット, 白=空振り)
+			if (a_isLockAim)
+			{
+				a_ctx.pServices->pDebugDraw->DrawLine(
+					a_info.origin, Math::Vector3(a_pAim->pos), Engine::Color::RED);
+			}
+			else
+			{
+				a_ctx.pServices->pDebugDraw->DrawRay(
+					a_info.origin, a_info.direction, a_info.maxDistance, a_isHit,
+					a_isHit ? Engine::Color::BLUE : Engine::Color::WHITE);
+			}
+		}
+	}
+
 	void AimTargetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.CustomTask(
@@ -110,129 +281,18 @@ namespace App::System
 				if (!(_fwdLenSq > 1e-8f)) return;
 				_fwd /= std::sqrt(_fwdLenSq);
 
-				//============================================================
-				// レイの始点
-				//------------------------------------------------------------
-				// カメラ位置から撃つと、カメラと自機の間にある自機の武器やブースターを拾う。
-				// これらは自機とは別エンティティなので Raycast の myID では除外できず、
-				// 狙点が自機の手前(＝銃口より後ろ)に来て、弾がカメラへ向かって飛んでしまう。
-				//
-				// そこで「カメラが実際に見ている点(フォーカス点)」をカメラ前方軸へ射影し、
-				// そこから startOffset だけ先を始点にする。
-				// これならカメラ距離を変えても自動で追従する。
-				//============================================================
-				// フォーカス点は TPSSystem が解決済みの値をそのまま使う。
-				// offsetPos はカメラ空間(オービット基準)なので、ここで
-				// ワールド座標へ組み直すとオービットの式を二重に持つことになり、
-				// 片方だけ直したときに静かにズレる。
-				//
-				// TPSSystem はカメラの LocalTransform を書き、こちらはそれを読むので
-				// RAW 依存でこのシステムが後になる = 同フレームの値が入っている。
-				// TPS 以外のカメラなど、状態が無い場合はフォーカス点を諦めて
-				// startOffset だけで撃つ(従来通り)。
-				float _startDist = _config.startOffset;
-				if (a_ctx.pWorld->HasComponent<Component::TPSCameraStateComponent>(_self))
-				{
-					if (const auto* _pState = a_ctx.pWorld->RefData<Component::TPSCameraStateComponent>(_self))
-					{
-						if (_pState->isInitialized)
-						{
-							// カメラ前方軸への射影 = カメラからフォーカス点までの前方距離
-							float _proj =
-								(Math::Vector3(_pState->lookAtWorld) - Math::Vector3(_trsComp.pos)).Dot(_fwd);
-							_startDist = std::max(_proj, 0.0f) + _config.startOffset;
-						}
-					}
-				}
+				const float _startDist = CalcRayStartDistance(a_ctx, _self, _trsComp, _config, _fwd);
 
-				//============================================================
-				// レイ発射
-				//------------------------------------------------------------
-				// フォーカス対象自身は myID で除外する。
-				//============================================================
 				Math::Ray _info;
 				_info.origin		= Math::Vector3(_trsComp.pos) + _fwd * _startDist;
 				_info.direction		= _fwd;
 				_info.maxDistance	= _config.maxDistance;
 
-				// 静的・動くもの(敵・弾・ボイド)のどれにも当たる。全レイヤー
-				Engine::Physics::RayHit _hit = {};
-				bool _isHit = false;
-				{
-					ENGINE_PROFILE_SCOPE("Physics_AimRay");
-					_isHit = _physicsWorld.CastRay(_info, Engine::Physics::QUERY_ALL_LAYERS, _target, _hit);
-				}
+				const bool _isHit = CastAimRay(_physicsWorld, _info, _target, _fwd, _pAim);
 
-				//============================================================
-				// 狙点の確定
-				//------------------------------------------------------------
-				// 当たらなかった場合も「最大距離の点」を入れておく。
-				// こうしておけば銃側は常に狙点へ撃つだけでよい(空撃ちの分岐が要らない)。
-				//============================================================
-				if (_isHit)
-				{
-					_pAim->pos			= _hit.position;
-					_pAim->hitEntity	= _hit.entity;
-				}
-				else
-				{
-					_pAim->pos			= Math::Vector3(_info.origin) + _fwd * _info.maxDistance;
-					_pAim->hitEntity	= Engine::ECS::Limits::INVALID_ENTITY;
-				}
-				_pAim->dir		= _fwd;		// 狙いの向き。銃側で基準軸として使う
-				_pAim->isHit	= _isHit;
-				_pAim->isValid	= true;
+				const bool _isLockAim = ApplyLockAim(a_ctx, _target, _info.origin, _pAim);
 
-				//============================================================
-				// ロック中はロック相手を狙点にする
-				//------------------------------------------------------------
-				// レイはカメラ前方＝レティクルの下を狙うので、
-				// 「レティクルには入っているが枠の中心からは少しずれている」相手には
-				// 当たらない。さらにカメラの前方は構図のオフセット
-				// (CameraFocusTargetComponent.offsetPos.x)ぶん横へ振れているため、
-				// 空振りしたときの狙点は自機から見て常に同じ側へ寄る。
-				// 体はロック相手を向く(LockOnRotationSystem)ので、狙点だけ
-				// カメラ前方のままだと見た目と弾道がずれてしまう。
-				//
-				// ロック結果は PostUpdate(LockOnTargetSystem)が書くので1フレーム前だが、
-				// 狙点はもともと次フレームに銃へ配られるので差は出ない。
-				//============================================================
-				bool _isLockAim = false;
-				if (a_ctx.pWorld->HasComponent<Component::LockOnTargetComponent>(_target))
-				{
-					if (const auto* _pLockOn = a_ctx.pWorld->RefData<Component::LockOnTargetComponent>(_target))
-					{
-						if (_pLockOn->IsLocked())
-						{
-							Math::Vector3 _toLock =
-								Math::Vector3(_pLockOn->lockedPos) - Math::Vector3(_info.origin);
-
-							// 長さのチェックは NaN も弾ける形で書くこと
-							float _toLockLenSq = _toLock.LengthSquared();
-							if (_toLockLenSq > 1e-6f)
-							{
-								_pAim->pos       = _pLockOn->lockedPos;
-								_pAim->dir       = _toLock / std::sqrt(_toLockLenSq);
-								_pAim->hitEntity = _pLockOn->lockedEntity;
-								_pAim->isHit     = true;
-								_isLockAim       = true;
-							}
-						}
-					}
-				}
-
-				// デバッグ表示(赤=ロック狙点, 青=ヒット, 白=空振り)
-				if (_isLockAim)
-				{
-					a_ctx.pServices->pDebugDraw->DrawLine(
-						_info.origin, Math::Vector3(_pAim->pos), Engine::Color::RED);
-				}
-				else
-				{
-					a_ctx.pServices->pDebugDraw->DrawRay(
-						_info.origin, _info.direction, _info.maxDistance, _isHit,
-						_isHit ? Engine::Color::BLUE : Engine::Color::WHITE);
-				}
+				DrawAimDebug(a_ctx, _info, _pAim, _isHit, _isLockAim);
 			}
 		)
 		// 物理空間へレイを撃つ

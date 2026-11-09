@@ -161,6 +161,68 @@ namespace App::System
 			}
 			return _center;
 		}
+
+		/// <summary>
+		/// 死んだら吹き飛ばし、残った本体を消して留める
+		/// </summary>
+		void RunDeathMotion(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::HealthComponent> a_healthArray,
+			std::span<Component::DeathMotionComponent> a_motionArray,
+			std::span<Component::LocalTransformComponent> a_transArray)
+		{
+			auto& _world = *a_ctx.pWorld;
+			if (!_world.HasResource<WorldResource::OneShotEffectEventResource>()) return;
+
+			auto* _pResourceManager = a_ctx.pServices->pResourceManager;
+			if (!_pResourceManager) return;
+
+			// 上は重力の逆向き。重力が 0 のシーンでは Y を上とみなす
+			Math::Vector3 _upDir = -_world.GetResource<Engine::Physics::PhysicsWorld>().GetGravity();
+			if (_upDir.LengthSquared() > 1e-8f) _upDir.Normalize();
+			else _upDir = Math::Vector3(0.0f, 1.0f, 0.0f);
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::DeathMotionComponent&    _motion = a_motionArray[_i];
+				Component::LocalTransformComponent& _trans  = a_transArray[_i];
+				const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+
+				if (!a_healthArray[_i].isDead) continue;
+
+				//------------------------------------------------------
+				// 死んだ瞬間 : 爆発して、部位を飛ばして、本体を消す
+				//------------------------------------------------------
+				if (!_motion.isDone)
+				{
+					_motion.isDone      = true;
+					_motion.deathPos    = _trans.pos;
+					_motion.hiddenScale = _trans.scale * HIDDEN_SCALE_RATE;
+
+					Math::Vector3 _center = _trans.pos;
+					if (const auto* _pPrefab = _pResourceManager->Get(_motion.debrisHandle))
+					{
+						_center = SpawnDebris(_world, *_pPrefab, _motion, _trans, _upDir);
+					}
+					PushExplosion(_world, _motion.explosionGUID, _motion.explosionScale, _center);
+				}
+
+				//------------------------------------------------------
+				// 残った本体 : 見えないまま死んだ位置に留める
+				// (移動系・当たり判定が動かした分は捨てる)
+				//------------------------------------------------------
+				_trans.pos     = _motion.deathPos;
+				_trans.scale   = _motion.hiddenScale;
+				_trans.isDirty = true;
+
+				if (_world.HasComponent<Component::DesiredVelocityComponent>(_self))
+				{
+					_world.RefData<Component::DesiredVelocityComponent>(_self)->value.y = 0.0f;
+				}
+			}
+		}
 	}
 
 	void DeathMotionSystem::Init(Engine::ECS::World& a_world)
@@ -212,65 +274,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::HealthComponent, Component::DeathMotionComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemPhase::Physics,
 			"DeathMotionSystem",
-			[](
-				Engine::ECS::Chunk*               a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::HealthComponent*            a_healthArray,
-				Component::DeathMotionComponent*             a_motionArray,
-				Component::LocalTransformComponent*          a_transArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<WorldResource::OneShotEffectEventResource>()) return;
-
-				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
-				if (!_pResourceManager) return;
-
-				// 上は重力の逆向き。重力が 0 のシーンでは Y を上とみなす
-				Math::Vector3 _upDir = -_world.GetResource<Engine::Physics::PhysicsWorld>().GetGravity();
-				if (_upDir.LengthSquared() > 1e-8f) _upDir.Normalize();
-				else _upDir = Math::Vector3(0.0f, 1.0f, 0.0f);
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::DeathMotionComponent&    _motion = a_motionArray[_i];
-					Component::LocalTransformComponent& _trans  = a_transArray[_i];
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-
-					if (!a_healthArray[_i].isDead) continue;
-
-					//------------------------------------------------------
-					// 死んだ瞬間 : 爆発して、部位を飛ばして、本体を消す
-					//------------------------------------------------------
-					if (!_motion.isDone)
-					{
-						_motion.isDone      = true;
-						_motion.deathPos    = _trans.pos;
-						_motion.hiddenScale = _trans.scale * HIDDEN_SCALE_RATE;
-
-						Math::Vector3 _center = _trans.pos;
-						if (const auto* _pPrefab = _pResourceManager->Get(_motion.debrisHandle))
-						{
-							_center = SpawnDebris(_world, *_pPrefab, _motion, _trans, _upDir);
-						}
-						PushExplosion(_world, _motion.explosionGUID, _motion.explosionScale, _center);
-					}
-
-					//------------------------------------------------------
-					// 残った本体 : 見えないまま死んだ位置に留める
-					// (移動系・当たり判定が動かした分は捨てる)
-					//------------------------------------------------------
-					_trans.pos     = _motion.deathPos;
-					_trans.scale   = _motion.hiddenScale;
-					_trans.isDirty = true;
-
-					if (_world.HasComponent<Component::DesiredVelocityComponent>(_self))
-					{
-						_world.RefData<Component::DesiredVelocityComponent>(_self)->value.y = 0.0f;
-					}
-				}
-			}
+			RunDeathMotion
 		)
 		// 物理空間の重力を読む
 		.ReadsResource<Engine::Physics::PhysicsWorld>()

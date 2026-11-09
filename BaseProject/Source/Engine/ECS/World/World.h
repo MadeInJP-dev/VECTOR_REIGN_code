@@ -208,6 +208,7 @@ namespace Engine::ECS
 		// タスクの登録
 		//
 		// Components を持つチャンクごとに a_func(Chunk*, uint32_t, const SystemContext&, Components*...) を呼ぶ。
+		// 配列は std::span<Components> でも受けられる(Debug で範囲外を検出する)。
 		// const の型は読み込み、それ以外は書き込みとして実行順の依存に数える。
 		// a_func は無捕獲のラムダに限る(必要なものは SystemContext から取る)
 		//
@@ -235,6 +236,13 @@ namespace Engine::ECS
 
 		template<typename... Components, typename... Excludes, typename Func>
 		TaskAccess ReleaseTask(const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+
+		// エンティティ単位の登録 : a_func(Entity, const SystemContext&, Components&...) を1体ごとに呼ぶ。
+		// 実行順と Job の扱いは ActiveTask と同じ。
+		// RefResource などチャンクごとに1回で済む処理があるタスクと、ボイドのような重いループは
+		// ActiveTask のまま書く(Debug では呼び出しが1段増える)
+		template<typename... Components, typename... Excludes, typename Func>
+		TaskAccess ActiveEachTask(ESystemPhase a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
 
 		// カスタムタスク : 自動ループせず a_func(const SystemContext&) を1回呼ぶ。
 		// 中で ForEach を何度も回すときに使う。依存は ReadList / WriteList で宣言する。
@@ -348,6 +356,11 @@ namespace Engine::ECS
 		// Includes は依存(read / write)に数えない
 		template<typename... Components, typename... Includes, typename... Excludes, typename Func>
 		TaskAccess RegisterTask(ESystemPhase a_phase, const std::string& a_taskName, Func a_func, Include<Includes...>, Exclude<Excludes...>);
+
+		// a_func の受け方に合わせて呼ぶ : 配列は Components* か std::span<Components> で受けられる。
+		// std::span は Debug で範囲外を検出する
+		template<typename... Components, typename Func>
+		static void InvokeChunkFunc(Func a_func, Chunk* a_pChunk, uint32_t a_count, const SystemContext& a_context, Components*... a_arrays);
 
 		// 型の並びからシグネチャを組む。
 		// 未登録の型はビットを立てずに false を返す(立てると範囲外で落ちる)。
@@ -569,6 +582,19 @@ namespace Engine::ECS
 	// システム
 	//==============================================================================================
 
+	template<typename... Components, typename Func>
+	inline void World::InvokeChunkFunc(Func a_func, Chunk* a_pChunk, uint32_t a_count, const SystemContext& a_context, Components*... a_arrays)
+	{
+		if constexpr (std::is_convertible_v<Func, void(*)(Chunk*, uint32_t, const SystemContext&, std::span<Components>...)>)
+		{
+			a_func(a_pChunk, a_count, a_context, std::span<Components>(a_arrays, a_count)...);
+		}
+		else
+		{
+			a_func(a_pChunk, a_count, a_context, a_arrays...);
+		}
+	}
+
 	template<typename... Components, typename... Includes, typename... Excludes, typename Func>
 	inline TaskAccess World::RegisterTask(
 		ESystemPhase a_phase,
@@ -580,7 +606,8 @@ namespace Engine::ECS
 	{
 		// システムは状態を持てない。捕獲を許すと登録時の値がシーンをまたいで残る
 		static_assert(
-			std::is_convertible_v<Func, void(*)(Chunk*, uint32_t, const SystemContext&, Components*...)>,
+			std::is_convertible_v<Func, void(*)(Chunk*, uint32_t, const SystemContext&, Components*...)> ||
+			std::is_convertible_v<Func, void(*)(Chunk*, uint32_t, const SystemContext&, std::span<Components>...)>,
 			"システムのラムダは無捕獲(ステートレス)にしてください。World などは SystemContext から取得します。"
 		);
 
@@ -628,7 +655,7 @@ namespace Engine::ECS
 					_world.ResolveQuery<Includes..., Components...>(a_task.query, Exclude<Excludes...>{}),
 					[&](Chunk* a_pChunk, uint32_t a_count, auto... a_data)
 					{
-						a_func(a_pChunk, a_count, a_context, a_data...);
+						InvokeChunkFunc<Components...>(a_func, a_pChunk, a_count, a_context, a_data...);
 					}
 				);
 			};
@@ -651,7 +678,7 @@ namespace Engine::ECS
 				{
 					Chunk* _pChunk = a_task.query.chunkVec[_i];
 					if (!_pChunk || _pChunk->count == 0) continue;
-					a_func(_pChunk, _pChunk->count, a_context, _world.RefComponentArray<Components>(_pChunk)...);
+					InvokeChunkFunc<Components...>(a_func, _pChunk, _pChunk->count, a_context, _world.RefComponentArray<Components>(_pChunk)...);
 				}
 			};
 
@@ -744,6 +771,31 @@ namespace Engine::ECS
 	inline TaskAccess World::ActiveTask(ESystemPhase a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
 	{
 		return RegisterTask<Components...>(a_phase, a_taskName, a_func, Include<ActiveTag>{}, a_ex);
+	}
+
+	template<typename... Components, typename... Excludes, typename Func>
+	inline TaskAccess World::ActiveEachTask(ESystemPhase a_phase, const std::string& a_taskName, Func /*a_func*/, Exclude<Excludes...> a_ex)
+	{
+		// 無捕獲のラムダは型だけから作れるので、1体ごとの呼び出しに関数ポインタを通さずに済む
+		static_assert(
+			std::is_class_v<Func> && std::is_convertible_v<Func, void(*)(Entity, const SystemContext&, Components&...)>,
+			"ActiveEachTask には無捕獲のラムダ (Entity, const SystemContext&, Components&...) を渡してください。"
+		);
+		static_assert((!std::is_empty_v<Components> && ...), "タグは1体ごとの引数にできません。ActiveTask で受けてください。");
+
+		return ActiveTask<Components...>(
+			a_phase,
+			a_taskName,
+			[](Chunk* a_pChunk, uint32_t a_count, const SystemContext& a_context, Components*... a_arrays)
+			{
+				Func _func{};
+				for (uint32_t _i = 0; _i < a_count; ++_i)
+				{
+					_func(a_pChunk->entityData[_i], a_context, a_arrays[_i]...);
+				}
+			},
+			a_ex
+		);
 	}
 
 	template<typename... Components, typename... Excludes, typename Func>

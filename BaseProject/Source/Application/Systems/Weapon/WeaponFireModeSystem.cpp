@@ -83,6 +83,92 @@ namespace App::System
 			_limit.isOwnerDead = Component::IsDeadSelfOrOwner(a_world, a_entity);
 			return _limit;
 		}
+
+		/// <summary>
+		/// バースト : 一度始まったら引き金を離しても撃ち切り、撃ち切ったら waitTime あけて次へ
+		/// </summary>
+		void RunBurstFire(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::BurstFireComponent> a_burstArray,
+			std::span<Component::WeaponFireComponent> a_fireArray,
+			std::span<const Component::WeaponTriggerComponent> a_triggerArray)
+		{
+			for (uint32_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::BurstFireComponent& _burst = a_burstArray[_i];
+				auto& _rt = _burst.runtimeData;
+
+				a_fireArray[_i].isFired = false;
+				_rt.timeSinceShot += a_ctx.dt;
+
+				// 熱か弾倉が尽きている間は撃てない。途中のバーストもここで打ち切る
+				FireLimit _limit = MakeFireLimit(*a_ctx.pWorld, a_pChunk->entityData[_i]);
+				if (!_limit.CanShoot())
+				{
+					_rt.remain = 0;
+					continue;
+				}
+
+				bool _isFire = false;
+				if (_rt.remain > 0)
+				{
+					// バースト継続中。残りは burstTime 間隔で撃つ
+					_isFire = (_rt.timeSinceShot >= _burst.burstTime);
+				}
+				else if (a_triggerArray[_i].isPulled && _rt.timeSinceShot >= _burst.waitTime)
+				{
+					// 次のバーストを始める(前のバーストの最後の1発からの間隔で見る)
+					_rt.remain = (std::max)(_burst.burstNum, 1u);
+					_isFire = true;
+				}
+
+				if (!_isFire) continue;
+
+				_rt.timeSinceShot = 0.0f;
+				--_rt.remain;
+				if (_limit.NotifyShot()) _rt.remain = 0;
+				a_fireArray[_i].isFired = true;
+			}
+		}
+
+		/// <summary>
+		/// 単発 : 引いた瞬間に1発。撃ってから waitTime たつまでは引き直しても撃たない
+		/// </summary>
+		void RunSemiAutoFire(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::SemiAutoFireComponent> a_semiArray,
+			std::span<Component::WeaponFireComponent> a_fireArray,
+			std::span<const Component::WeaponTriggerComponent> a_triggerArray)
+		{
+			for (uint32_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::SemiAutoFireComponent& _semi = a_semiArray[_i];
+				auto& _rt = _semi.runtimeData;
+
+				a_fireArray[_i].isFired = false;
+				_rt.timeSinceShot += a_ctx.dt;
+
+				// 引いた瞬間だけを拾う。撃てなかった瞬間も「引いた」ことにはするので、
+				// 押しっぱなしのまま撃てるようになっても撃たない(引き直しが要る)
+				const bool _isPulled = a_triggerArray[_i].isPulled;
+				const bool _isPressed = _isPulled && !_rt.wasPulled;
+				_rt.wasPulled = _isPulled;
+
+				if (!_isPressed) continue;
+				if (_rt.timeSinceShot < _semi.waitTime) continue;
+
+				FireLimit _limit = MakeFireLimit(*a_ctx.pWorld, a_pChunk->entityData[_i]);
+				if (!_limit.CanShoot()) continue;
+
+				_rt.timeSinceShot = 0.0f;
+				_limit.NotifyShot();
+				a_fireArray[_i].isFired = true;
+			}
+		}
 	}
 
 	void WeaponFireModeSystem::Init(Engine::ECS::World& a_world)
@@ -137,52 +223,7 @@ namespace App::System
 		a_world.ActiveTask<Component::BurstFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"BurstFireSystem",
-			[](
-				Engine::ECS::Chunk* a_pChunk,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::BurstFireComponent* a_burstArray,
-				Component::WeaponFireComponent* a_fireArray,
-				const Component::WeaponTriggerComponent* a_triggerArray
-			)
-			{
-				for (uint32_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::BurstFireComponent& _burst = a_burstArray[_i];
-					auto& _rt = _burst.runtimeData;
-
-					a_fireArray[_i].isFired = false;
-					_rt.timeSinceShot += a_ctx.dt;
-
-					// 熱か弾倉が尽きている間は撃てない。途中のバーストもここで打ち切る
-					FireLimit _limit = MakeFireLimit(*a_ctx.pWorld, a_pChunk->entityData[_i]);
-					if (!_limit.CanShoot())
-					{
-						_rt.remain = 0;
-						continue;
-					}
-
-					bool _isFire = false;
-					if (_rt.remain > 0)
-					{
-						// バースト継続中。残りは burstTime 間隔で撃つ
-						_isFire = (_rt.timeSinceShot >= _burst.burstTime);
-					}
-					else if (a_triggerArray[_i].isPulled && _rt.timeSinceShot >= _burst.waitTime)
-					{
-						// 次のバーストを始める(前のバーストの最後の1発からの間隔で見る)
-						_rt.remain = (std::max)(_burst.burstNum, 1u);
-						_isFire = true;
-					}
-
-					if (!_isFire) continue;
-
-					_rt.timeSinceShot = 0.0f;
-					--_rt.remain;
-					if (_limit.NotifyShot()) _rt.remain = 0;
-					a_fireArray[_i].isFired = true;
-				}
-			}
+			RunBurstFire
 		).OnWorker()
 		// 順序 : 熱と弾倉の書き手同士。撃ち方どうしは対象が重ならないが、並びを決めておく
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem", "AutoFireSystem" })
@@ -196,40 +237,7 @@ namespace App::System
 		a_world.ActiveTask<Component::SemiAutoFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"SemiAutoFireSystem",
-			[](
-				Engine::ECS::Chunk* a_pChunk,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::SemiAutoFireComponent* a_semiArray,
-				Component::WeaponFireComponent* a_fireArray,
-				const Component::WeaponTriggerComponent* a_triggerArray
-			)
-			{
-				for (uint32_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::SemiAutoFireComponent& _semi = a_semiArray[_i];
-					auto& _rt = _semi.runtimeData;
-
-					a_fireArray[_i].isFired = false;
-					_rt.timeSinceShot += a_ctx.dt;
-
-					// 引いた瞬間だけを拾う。撃てなかった瞬間も「引いた」ことにはするので、
-					// 押しっぱなしのまま撃てるようになっても撃たない(引き直しが要る)
-					const bool _isPulled = a_triggerArray[_i].isPulled;
-					const bool _isPressed = _isPulled && !_rt.wasPulled;
-					_rt.wasPulled = _isPulled;
-
-					if (!_isPressed) continue;
-					if (_rt.timeSinceShot < _semi.waitTime) continue;
-
-					FireLimit _limit = MakeFireLimit(*a_ctx.pWorld, a_pChunk->entityData[_i]);
-					if (!_limit.CanShoot()) continue;
-
-					_rt.timeSinceShot = 0.0f;
-					_limit.NotifyShot();
-					a_fireArray[_i].isFired = true;
-				}
-			}
+			RunSemiAutoFire
 		).OnWorker()
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem", "BurstFireSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()

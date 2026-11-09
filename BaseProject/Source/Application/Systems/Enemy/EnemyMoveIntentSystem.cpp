@@ -34,6 +34,163 @@ namespace App::System
 	//   (プレイヤーはカメラ相対。消費側が別システムなので解釈を分けてよい)。
 	//   実速度への変換は EnemyMovementSystem が行う。
 	//==============================================================================
+	namespace
+	{
+		/// <summary>
+		/// 追跡 : プレイヤー方向へ進み、間合いを保つ
+		/// </summary>
+		void ChaseTarget(
+	const Engine::ECS::SystemContext& a_ctx,
+	const Component::TargetEntityComponent& a_target,
+	const Component::LocalTransformComponent& a_trs,
+	Component::PatrolComponent& a_patrol,
+	Math::Vector3& a_outMoveDir,
+	float& a_outThrottle)
+		{
+			// 見つけている間は探索フェーズを解除しておく
+			// (再発見 → 追跡へ戻すのは FSM 側の SeePlayer が担当)
+			a_patrol.lostPhase = Component::ELostPhase::None;
+			a_patrol.lostTimer = 0.0f;
+
+			if (a_target.targetEntity != Engine::ECS::Limits::INVALID_ENTITY &&
+				a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(a_target.targetEntity))
+			{
+				if (const auto* _pPlayerWorld =
+					a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(a_target.targetEntity))
+				{
+					Math::Vector3 _playerPos = Math::Matrix(_pPlayerWorld->worldMat).Translation();
+
+					// 見失ったときに向かう地点として、見えている間ずっと更新しておく
+					a_patrol.lastSeenPos = { _playerPos.x, _playerPos.y, _playerPos.z };
+
+					Math::Vector3 _to = _playerPos - Math::Vector3(a_trs.pos);
+					_to.y = 0.0f;	// 水平のみ
+
+					float _lenSq = _to.LengthSquared();
+					if (_lenSq > 1e-6f)
+					{
+						// 遠隔攻撃なので間合いを保つ(距離は SearchPlayer 計算済み)
+						//   遠い → 詰める / 近い → 下がる / 間 → 止まる
+						//
+						// 保つ間合いは攻撃可能距離の内側であること。外で止まると
+						// 永久に攻撃圏へ入れず、追従したまま撃たなくなる。
+						// stopDistance がそれより外なら攻撃圏の内側へ寄せる。
+						// 上限は「止まる上限(keep + keepMargin)が攻撃可能距離より
+						// keepMargin ぶん内側」になる値。境界ちょうどで止まると
+						// 攻撃可能/不能を往復してしまうため。
+						const float _keep = (std::max)(0.0f,
+							(std::min)(a_patrol.stopDistance, a_target.attackDistance - a_patrol.keepMargin * 2.0f));
+
+						const float _far  = _keep + a_patrol.keepMargin;
+						const float _near = _keep - a_patrol.keepMargin;
+
+						if (a_target.distance > _far)
+						{
+							a_outMoveDir  = _to / std::sqrt(_lenSq);
+							a_outThrottle = a_patrol.chaseThrottle;
+						}
+						else if (a_target.distance < _near)
+						{
+							// プレイヤーを向いたまま後ずさりする(向きは FaceTargetSystem)
+							a_outMoveDir  = -_to / std::sqrt(_lenSq);
+							a_outThrottle = a_patrol.backThrottle;
+						}
+					}
+				}
+			}
+		}
+
+		/// <summary>
+		/// 最後に見た地点へ向かう
+		/// </summary>
+		void MoveToLastSeen(const Component::LocalTransformComponent& a_trs, Component::PatrolComponent& a_patrol, float a_dt, Math::Vector3& a_outMoveDir, float& a_outThrottle)
+		{
+			a_patrol.lostTimer += a_dt;
+
+			Math::Vector3 _to = Math::Vector3(a_patrol.lastSeenPos) - Math::Vector3(a_trs.pos);
+			_to.y = 0.0f;
+			float _lenSq = _to.LengthSquared();
+
+			// 到着した / いつまでも辿り着けない(壁の向こうなど)なら見渡しへ
+			const float _arrive = a_patrol.lostArriveDistance;
+			if (_lenSq <= (_arrive * _arrive) || a_patrol.lostTimer >= a_patrol.lostMoveTimeout)
+			{
+				a_patrol.lostPhase = Component::ELostPhase::LookAround;
+				a_patrol.lostTimer = 0.0f;
+
+				// 見渡しの基準は「到着したときに向いている方向」
+				// 左手系 +Z 前方: Yaw = atan2(x, z)
+				Math::Vector3 _forward = Math::Vector3::Transform(
+					Math::Vector3(0.0f, 0.0f, 1.0f), Math::Quaternion(a_trs.quat));
+				a_patrol.lookAroundYaw = std::atan2(_forward.x, _forward.z);
+			}
+			else
+			{
+				a_outMoveDir  = _to / std::sqrt(_lenSq);
+				a_outThrottle = a_patrol.lostThrottle;
+			}
+		}
+
+		/// <summary>
+		/// その場で見渡し、時間が来たら徘徊へ戻る
+		/// </summary>
+		void LookAroundInPlace(Component::PatrolComponent& a_patrol, float a_dt)
+		{
+			a_patrol.lostTimer += a_dt;
+
+			if (a_patrol.lostTimer >= a_patrol.lookAroundTime)
+			{
+				// 見つけられなかった → 徘徊へ戻る
+				a_patrol.lostPhase   = Component::ELostPhase::None;
+				a_patrol.lostTimer   = 0.0f;
+
+				// さんざん見渡した後なので、立ち止まらずに
+				// 次のフレームで方向を選び直して歩き出させる
+				a_patrol.patrolPhase = Component::EPatrolPhase::Pause;
+				a_patrol.wanderTimer = 0.0f;
+			}
+		}
+
+		/// <summary>
+		/// 徘徊 : 「ランダム方向へ歩く → 立ち止まって首を振る」の繰り返し(旋回は LookAroundSystem)
+		/// </summary>
+		void Wander(const Component::LocalTransformComponent& a_trs, Component::PatrolComponent& a_patrol, float a_dt, Math::Vector3& a_outMoveDir, float& a_outThrottle)
+		{
+			a_patrol.wanderTimer -= a_dt;
+			if (a_patrol.wanderTimer <= 0.0f)
+			{
+				if (a_patrol.patrolPhase == Component::EPatrolPhase::Move)
+				{
+					// 歩き終わり → その場で立ち止まる
+					// 首振りの基準は「立ち止まったときに向いている方向」
+					Math::Vector3 _forward = Math::Vector3::Transform(
+						Math::Vector3(0.0f, 0.0f, 1.0f), Math::Quaternion(a_trs.quat));
+					a_patrol.patrolLookYaw = std::atan2(_forward.x, _forward.z);
+
+					a_patrol.patrolPhase = Component::EPatrolPhase::Pause;
+					a_patrol.wanderTimer = a_patrol.patrolPauseTime;
+				}
+				else
+				{
+					// 見終わり → 次の方向を選んで歩き出す
+					// 徘徊方向は Math::Random から引く(乱数はユーティリティへ集約)
+					float _a = Math::Random::Float(0.0f, DirectX::XM_2PI);
+					a_patrol.wanderDir = { std::sin(_a), 0.0f, std::cos(_a) };
+
+					a_patrol.patrolPhase = Component::EPatrolPhase::Move;
+					a_patrol.wanderTimer = a_patrol.retargetInterval;
+				}
+			}
+
+			// 立ち止まっている間は動かない
+			if (a_patrol.patrolPhase == Component::EPatrolPhase::Move)
+			{
+				a_outMoveDir  = Math::Vector3(a_patrol.wanderDir);
+				a_outThrottle = a_patrol.patrolThrottle;
+			}
+		}
+	}
+
 	void EnemyMoveIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ターゲットは RefData で読むだけ)ので、ワーカーで回す。
@@ -66,57 +223,7 @@ namespace App::System
 						//----------------------------------------------------
 						// 追跡: プレイヤー方向へ。近づきすぎたら止まる
 						//----------------------------------------------------
-						// 見つけている間は探索フェーズを解除しておく
-						// (再発見 → 追跡へ戻すのは FSM 側の SeePlayer が担当)
-						_patrol.lostPhase = Component::ELostPhase::None;
-						_patrol.lostTimer = 0.0f;
-
-						if (_target.targetEntity != Engine::ECS::Limits::INVALID_ENTITY &&
-							a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_target.targetEntity))
-						{
-							if (const auto* _pPlayerWorld =
-								a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_target.targetEntity))
-							{
-								Math::Vector3 _playerPos = Math::Matrix(_pPlayerWorld->worldMat).Translation();
-
-								// 見失ったときに向かう地点として、見えている間ずっと更新しておく
-								_patrol.lastSeenPos = { _playerPos.x, _playerPos.y, _playerPos.z };
-
-								Math::Vector3 _to = _playerPos - Math::Vector3(_trs.pos);
-								_to.y = 0.0f;	// 水平のみ
-
-								float _lenSq = _to.LengthSquared();
-								if (_lenSq > 1e-6f)
-								{
-									// 遠隔攻撃なので間合いを保つ(距離は SearchPlayer 計算済み)
-									//   遠い → 詰める / 近い → 下がる / 間 → 止まる
-									//
-									// 保つ間合いは攻撃可能距離の内側であること。外で止まると
-									// 永久に攻撃圏へ入れず、追従したまま撃たなくなる。
-									// stopDistance がそれより外なら攻撃圏の内側へ寄せる。
-									// 上限は「止まる上限(keep + keepMargin)が攻撃可能距離より
-									// keepMargin ぶん内側」になる値。境界ちょうどで止まると
-									// 攻撃可能/不能を往復してしまうため。
-									const float _keep = (std::max)(0.0f,
-										(std::min)(_patrol.stopDistance, _target.attackDistance - _patrol.keepMargin * 2.0f));
-
-									const float _far  = _keep + _patrol.keepMargin;
-									const float _near = _keep - _patrol.keepMargin;
-
-									if (_target.distance > _far)
-									{
-										_moveDir  = _to / std::sqrt(_lenSq);
-										_throttle = _patrol.chaseThrottle;
-									}
-									else if (_target.distance < _near)
-									{
-										// プレイヤーを向いたまま後ずさりする(向きは FaceTargetSystem)
-										_moveDir  = -_to / std::sqrt(_lenSq);
-										_throttle = _patrol.backThrottle;
-									}
-								}
-							}
-						}
+						ChaseTarget(a_ctx, _target, _trs, _patrol, _moveDir, _throttle);
 					}
 					else
 					{
@@ -134,49 +241,14 @@ namespace App::System
 							//------------------------------------------------
 							// 最後に見た地点へ向かう
 							//------------------------------------------------
-							_patrol.lostTimer += a_ctx.dt;
-
-							Math::Vector3 _to = Math::Vector3(_patrol.lastSeenPos) - Math::Vector3(_trs.pos);
-							_to.y = 0.0f;
-							float _lenSq = _to.LengthSquared();
-
-							// 到着した / いつまでも辿り着けない(壁の向こうなど)なら見渡しへ
-							const float _arrive = _patrol.lostArriveDistance;
-							if (_lenSq <= (_arrive * _arrive) || _patrol.lostTimer >= _patrol.lostMoveTimeout)
-							{
-								_patrol.lostPhase = Component::ELostPhase::LookAround;
-								_patrol.lostTimer = 0.0f;
-
-								// 見渡しの基準は「到着したときに向いている方向」
-								// 左手系 +Z 前方: Yaw = atan2(x, z)
-								Math::Vector3 _forward = Math::Vector3::Transform(
-									Math::Vector3(0.0f, 0.0f, 1.0f), Math::Quaternion(_trs.quat));
-								_patrol.lookAroundYaw = std::atan2(_forward.x, _forward.z);
-							}
-							else
-							{
-								_moveDir  = _to / std::sqrt(_lenSq);
-								_throttle = _patrol.lostThrottle;
-							}
+							MoveToLastSeen(_trs, _patrol, a_ctx.dt, _moveDir, _throttle);
 						}
 						else if (_patrol.lostPhase == Component::ELostPhase::LookAround)
 						{
 							//------------------------------------------------
 							// その場で見渡す(旋回は LookAroundSystem が行う)
 							//------------------------------------------------
-							_patrol.lostTimer += a_ctx.dt;
-
-							if (_patrol.lostTimer >= _patrol.lookAroundTime)
-							{
-								// 見つけられなかった → 徘徊へ戻る
-								_patrol.lostPhase   = Component::ELostPhase::None;
-								_patrol.lostTimer   = 0.0f;
-
-								// さんざん見渡した後なので、立ち止まらずに
-								// 次のフレームで方向を選び直して歩き出させる
-								_patrol.patrolPhase = Component::EPatrolPhase::Pause;
-								_patrol.wanderTimer = 0.0f;
-							}
+							LookAroundInPlace(_patrol, a_ctx.dt);
 						}
 						else
 						{
@@ -184,38 +256,7 @@ namespace App::System
 							// 徘徊: 「ランダム方向へ歩く → 立ち止まって首を振る」の繰り返し
 							// (首を振る旋回自体は LookAroundSystem が行う)
 							//------------------------------------------------
-							_patrol.wanderTimer -= a_ctx.dt;
-							if (_patrol.wanderTimer <= 0.0f)
-							{
-								if (_patrol.patrolPhase == Component::EPatrolPhase::Move)
-								{
-									// 歩き終わり → その場で立ち止まる
-									// 首振りの基準は「立ち止まったときに向いている方向」
-									Math::Vector3 _forward = Math::Vector3::Transform(
-										Math::Vector3(0.0f, 0.0f, 1.0f), Math::Quaternion(_trs.quat));
-									_patrol.patrolLookYaw = std::atan2(_forward.x, _forward.z);
-
-									_patrol.patrolPhase = Component::EPatrolPhase::Pause;
-									_patrol.wanderTimer = _patrol.patrolPauseTime;
-								}
-								else
-								{
-									// 見終わり → 次の方向を選んで歩き出す
-									// 徘徊方向は Math::Random から引く(乱数はユーティリティへ集約)
-									float _a = Math::Random::Float(0.0f, DirectX::XM_2PI);
-									_patrol.wanderDir = { std::sin(_a), 0.0f, std::cos(_a) };
-
-									_patrol.patrolPhase = Component::EPatrolPhase::Move;
-									_patrol.wanderTimer = _patrol.retargetInterval;
-								}
-							}
-
-							// 立ち止まっている間は動かない
-							if (_patrol.patrolPhase == Component::EPatrolPhase::Move)
-							{
-								_moveDir  = Math::Vector3(_patrol.wanderDir);
-								_throttle = _patrol.patrolThrottle;
-							}
+							Wander(_trs, _patrol, a_ctx.dt, _moveDir, _throttle);
 						}
 					}
 

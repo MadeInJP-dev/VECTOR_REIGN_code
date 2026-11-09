@@ -69,6 +69,124 @@ namespace App::System
 
 			return Math::Vector3::Forward();
 		}
+
+		/// <summary>
+		/// 小隊長を一つ前の相手の後ろへ追従させる(書くのは目標速度だけ)
+		/// </summary>
+		void RunPlatoonFollow(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::PlatoonLeaderComponent> a_platoonArray,
+			std::span<const Component::MovementParamsComponent> a_movementArray,
+			std::span<Component::DesiredVelocityComponent> a_velArray)
+		{
+			auto& _world = *a_ctx.pWorld;
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				const Component::PlatoonLeaderComponent&  _platoon = a_platoonArray[_i];
+				const Component::MovementParamsComponent&       _move    = a_movementArray[_i];
+				Component::DesiredVelocityComponent&             _vel     = a_velArray[_i];
+
+				const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+				if (!_world.HasComponent<Component::LocalTransformComponent>(_self)) continue;
+
+				//----------------------------------------------------------
+				// 円陣の置き場所へ行けと命じられていれば、そこへ寄る
+				//----------------------------------------------------------
+				if (_world.HasComponent<Component::PlatoonFormationComponent>(_self))
+				{
+					const auto* _pFormation = _world.RefData<Component::PlatoonFormationComponent>(_self);
+					if (_pFormation && _pFormation->isActive)
+					{
+						const Math::Vector3 _pos = _world.RefData<Component::LocalTransformComponent>(_self)->pos;
+						Math::Vector3 _target = (_pFormation->slotPos - _pos) * _platoon.followGain;
+
+						if (_move.moveSpeed > 0.0f)
+						{
+							const float _speedSq = _target.LengthSquared();
+							if (_speedSq > _move.moveSpeed * _move.moveSpeed)
+							{
+								_target *= _move.moveSpeed / std::sqrt(_speedSq);
+							}
+						}
+
+						_vel.value = _target;
+						continue;
+					}
+				}
+
+				//----------------------------------------------------------
+				// 前の相手が居なければ止まる
+				//----------------------------------------------------------
+				const Engine::ECS::Entity _pre = _platoon.preLeader;
+				if (_pre == Engine::ECS::Limits::INVALID_ENTITY ||
+					!_world.IsAliveEntity(_pre) ||
+					!_world.HasComponent<Component::LocalTransformComponent>(_pre))
+				{
+					_vel.value = Math::Vector3(0.0f, 0.0f, 0.0f);
+					continue;
+				}
+
+				const Math::Vector3 _selfPos = _world.RefData<Component::LocalTransformComponent>(_self)->pos;
+				const Math::Vector3 _prePos  = _world.RefData<Component::LocalTransformComponent>(_pre)->pos;
+
+				// 前の相手の実速度。実速度を持たなければ目標速度で代用する
+				Math::Vector3 _preVel = {};
+				if (const auto* _pActual = _world.RefData<Component::ActualVelocityComponent>(_pre))
+				{
+					_preVel = _pActual->value;
+				}
+				else if (_world.HasComponent<Component::DesiredVelocityComponent>(_pre))
+				{
+					_preVel = _world.RefData<Component::DesiredVelocityComponent>(_pre)->value;
+				}
+
+				const Math::Vector3 _toPre = _prePos - _selfPos;
+				const float _distSq = _toPre.LengthSquared();
+				const float _followDistance = _platoon.distance;
+				const float _followDistanceSq = _followDistance * _followDistance;
+
+				// すでに十分近いのなら停止
+				if (_distSq <= _followDistanceSq)
+				{
+					_vel.value = Math::Vector3::Zero();
+					continue;
+				}
+
+				const float _dist = std::sqrt(_distSq);
+
+				const Math::Vector3 _direction = _toPre / _dist;
+
+				//----------------------------------------------------------
+				// 前の相手の後ろを目標地点にする
+				//----------------------------------------------------------
+				// 前方が分かるので「相手の真後ろ」を狙える。相手が曲がれば目標地点も
+				// 一緒に回り込むので、列は相手の軌跡をなぞって付いていく
+				//----------------------------------------------------------
+				const Math::Vector3 _preForward = GetForward(_world, _pre);
+				const Math::Vector3 _goalPos = _prePos - _preForward * _followDistance;
+
+				// 前の相手の速度をベースに追従
+				Math::Vector3 _target = _preVel;
+
+				// 目標地点との位置誤差を補正
+				_target += (_goalPos - _selfPos) * _platoon.followGain;
+
+				// 速さの頭打ち
+				if (_move.moveSpeed > 0.0f)
+				{
+					const float _speedSq = _target.LengthSquared();
+					if (_speedSq > _move.moveSpeed * _move.moveSpeed)
+					{
+						_target *= _move.moveSpeed / std::sqrt(_speedSq);
+					}
+				}
+
+				_vel.value = _target;
+			}
+		}
 	}
 
 	void PlatoonFollowSystem::Init(Engine::ECS::World& a_world)
@@ -76,121 +194,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::PlatoonLeaderComponent, const Component::MovementParamsComponent, Component::DesiredVelocityComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"PlatoonFollowSystem",
-			[](
-				Engine::ECS::Chunk*      a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlatoonLeaderComponent*     a_platoonArray,
-				const Component::MovementParamsComponent*          a_movementArray,
-				Component::DesiredVelocityComponent*                a_velArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Component::PlatoonLeaderComponent&  _platoon = a_platoonArray[_i];
-					const Component::MovementParamsComponent&       _move    = a_movementArray[_i];
-					Component::DesiredVelocityComponent&             _vel     = a_velArray[_i];
-
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-					if (!_world.HasComponent<Component::LocalTransformComponent>(_self)) continue;
-
-					//----------------------------------------------------------
-					// 円陣の置き場所へ行けと命じられていれば、そこへ寄る
-					//----------------------------------------------------------
-					if (_world.HasComponent<Component::PlatoonFormationComponent>(_self))
-					{
-						const auto* _pFormation = _world.RefData<Component::PlatoonFormationComponent>(_self);
-						if (_pFormation && _pFormation->isActive)
-						{
-							const Math::Vector3 _pos = _world.RefData<Component::LocalTransformComponent>(_self)->pos;
-							Math::Vector3 _target = (_pFormation->slotPos - _pos) * _platoon.followGain;
-
-							if (_move.moveSpeed > 0.0f)
-							{
-								const float _speedSq = _target.LengthSquared();
-								if (_speedSq > _move.moveSpeed * _move.moveSpeed)
-								{
-									_target *= _move.moveSpeed / std::sqrt(_speedSq);
-								}
-							}
-
-							_vel.value = _target;
-							continue;
-						}
-					}
-
-					//----------------------------------------------------------
-					// 前の相手が居なければ止まる
-					//----------------------------------------------------------
-					const Engine::ECS::Entity _pre = _platoon.preLeader;
-					if (_pre == Engine::ECS::Limits::INVALID_ENTITY ||
-						!_world.IsAliveEntity(_pre) ||
-						!_world.HasComponent<Component::LocalTransformComponent>(_pre))
-					{
-						_vel.value = Math::Vector3(0.0f, 0.0f, 0.0f);
-						continue;
-					}
-
-					const Math::Vector3 _selfPos = _world.RefData<Component::LocalTransformComponent>(_self)->pos;
-					const Math::Vector3 _prePos  = _world.RefData<Component::LocalTransformComponent>(_pre)->pos;
-
-					// 前の相手の実速度。実速度を持たなければ目標速度で代用する
-					Math::Vector3 _preVel = {};
-					if (const auto* _pActual = _world.RefData<Component::ActualVelocityComponent>(_pre))
-					{
-						_preVel = _pActual->value;
-					}
-					else if (_world.HasComponent<Component::DesiredVelocityComponent>(_pre))
-					{
-						_preVel = _world.RefData<Component::DesiredVelocityComponent>(_pre)->value;
-					}
-
-					const Math::Vector3 _toPre = _prePos - _selfPos;
-					const float _distSq = _toPre.LengthSquared();
-					const float _followDistance = _platoon.distance;
-					const float _followDistanceSq = _followDistance * _followDistance;
-
-					// すでに十分近いのなら停止
-					if (_distSq <= _followDistanceSq)
-					{
-						_vel.value = Math::Vector3::Zero();
-						continue;
-					}
-
-					const float _dist = std::sqrt(_distSq);
-
-					const Math::Vector3 _direction = _toPre / _dist;
-
-					//----------------------------------------------------------
-					// 前の相手の後ろを目標地点にする
-					//----------------------------------------------------------
-					// 前方が分かるので「相手の真後ろ」を狙える。相手が曲がれば目標地点も
-					// 一緒に回り込むので、列は相手の軌跡をなぞって付いていく
-					//----------------------------------------------------------
-					const Math::Vector3 _preForward = GetForward(_world, _pre);
-					const Math::Vector3 _goalPos = _prePos - _preForward * _followDistance;
-
-					// 前の相手の速度をベースに追従
-					Math::Vector3 _target = _preVel;
-
-					// 目標地点との位置誤差を補正
-					_target += (_goalPos - _selfPos) * _platoon.followGain;
-
-					// 速さの頭打ち
-					if (_move.moveSpeed > 0.0f)
-					{
-						const float _speedSq = _target.LengthSquared();
-						if (_speedSq > _move.moveSpeed * _move.moveSpeed)
-						{
-							_target *= _move.moveSpeed / std::sqrt(_speedSq);
-						}
-					}
-
-					_vel.value = _target;
-				}
-			}
+			RunPlatoonFollow
 		)
 		// 順序 : 目標速度(Velocity)の書き手同士の並び
 		.After("CharacterMovementSystem")

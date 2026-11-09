@@ -7,7 +7,6 @@
 
 #include "Engine/ECS/Components/Lifecycle/StartTag.h"
 
-#include "Engine/MainEngine.h"
 #include "Engine/Graphics/Frame/RenderContext/RenderContext.h"
 
 #include "Engine/Graphics/GraphicsEngine.h"
@@ -27,8 +26,8 @@ namespace App::System
 			)
 			{
 				// アスペクトはウィンドウ設定から取る(持ち主はエンジン。サービスで受け取る)
-				if (!a_ctx.pServices || !a_ctx.pServices->pMainEngine) return;
-				const auto* _pGraphicsEngine = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				if (!a_ctx.pServices || !a_ctx.pServices->pGraphicsEngine) return;
+				const auto* _pGraphicsEngine = a_ctx.pServices->pGraphicsEngine;
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{

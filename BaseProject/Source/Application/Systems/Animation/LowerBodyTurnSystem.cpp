@@ -72,6 +72,130 @@ namespace App::System
 			a_outYaw = std::atan2(a_dir.x, a_dir.z);
 			return true;
 		}
+
+		/// <summary>
+		/// 機体と脚の向きの差の分だけ腰をひねり、上半身の根元で打ち消す
+		/// </summary>
+		void RunLowerBodyTurn(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::ModelComponent> a_modelArray,
+			std::span<const Component::LocalTransformComponent> a_trsArray,
+			std::span<const Component::DesiredVelocityComponent> a_velArray,
+			std::span<Component::LowerBodyTurnComponent> a_turnArray,
+			std::span<Component::NodePoseComponent> a_nodePoseArray)
+		{
+			auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				const Component::LocalTransformComponent& _trs = a_trsArray[_i];
+				Component::LowerBodyTurnComponent& _turnComp = a_turnArray[_i];
+
+				//==================================================================
+				// 脚の向き(ワールドの Yaw)を進める
+				//==================================================================
+				// 機体の向き
+				const Math::Vector3 _bodyForward = Math::Matrix::CreateFromQuaternion(_trs.quat).Forward();
+				float _bodyYaw = 0.0f;
+				if (!CalcYawFromDir(_bodyForward, 0.0f, _bodyYaw)) continue;
+
+				if (!_turnComp.isLegYawValid)
+				{
+					_turnComp.legYaw = _bodyYaw;
+					_turnComp.isLegYawValid = true;
+				}
+
+				// 接地していない間とチャージダッシュ中は進行方向を追わず、機体の正面(ひねり無し)へ戻す。
+				// (加算ポーズもチャージダッシュ中は空中扱いで体ごと倒す)
+				// 接地判定を持たないものは地上として扱う
+				bool _isAir = false;
+				const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+				if (a_ctx.pWorld->HasComponent<Component::ChargeDashComponent>(_self))
+				{
+					if (const auto* _pDash = a_ctx.pWorld->RefData<Component::ChargeDashComponent>(_self))
+					{
+						_isAir = _pDash->isDashing;
+					}
+				}
+				if (a_ctx.pWorld->HasComponent<Component::GroundStateComponent>(_self))
+				{
+					if (const auto* _pGround = a_ctx.pWorld->RefData<Component::GroundStateComponent>(_self))
+					{
+						_isAir |= !_pGround->isGround;
+					}
+				}
+
+				// 地上では進んでいる間だけ進行方向へ寄せる。止まっていれば今の向きのまま残す
+				float _targetYaw = 0.0f;
+				bool _hasTarget = false;
+				if (_isAir)
+				{
+					_targetYaw = _bodyYaw;
+					_hasTarget = true;
+				}
+				else
+				{
+					_hasTarget = CalcYawFromDir(a_velArray[_i].value, _turnComp.minMoveSpeed, _targetYaw);
+				}
+
+				if (_hasTarget)
+				{
+					const float _t = std::clamp(_turnComp.turnRate * a_ctx.dt, 0.0f, 1.0f);
+					_turnComp.legYaw = WrapAngle(_turnComp.legYaw + WrapAngle(_targetYaw - _turnComp.legYaw) * _t);
+				}
+
+				// 機体から見た脚のひねり
+				const float _deltaYaw = WrapAngle(_turnComp.legYaw - _bodyYaw);
+				if (std::abs(_deltaYaw) < 1e-4f) continue;
+
+				//==================================================================
+				// ポーズへ適用
+				//==================================================================
+				const auto* _pModel = a_ctx.pServices->pResourceManager->Get(a_modelArray[_i].handle);
+				if (!_pModel) continue;
+
+				auto _poseVec = _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle);
+				if (_poseVec.empty()) continue;
+
+				const auto& _nodeVec = _pModel->GetOriginalNodeVec();
+				if (_poseVec.size() < _nodeVec.size()) continue;
+
+				const int _pivotIdx = FindNodeIndex(_nodeVec, _turnComp.pivotNodeHash);
+				if (_pivotIdx < 0) continue;
+
+				// 腰のワールドと、その親のワールド
+				const int _parentIdx = _nodeVec[_pivotIdx].parent;
+				const Math::Matrix _parentWorld = (_parentIdx >= 0) ? CalcWorld(_nodeVec, _poseVec, _parentIdx) : Math::Matrix::Identity();
+				const Math::Matrix _pivotLocal = _poseVec[_pivotIdx].local;
+				const Math::Matrix _pivotWorld = _pivotLocal * _parentWorld;
+
+				float _det = 0.0f;
+				const Math::Matrix _invParentWorld = _parentWorld.Invert(_det);
+				if (!std::isfinite(_det) || _det == 0.0f) continue;
+
+				const Math::Matrix _invPivotWorld = _pivotWorld.Invert(_det);
+				if (!std::isfinite(_det) || _det == 0.0f) continue;
+
+				// 腰の位置を中心に、モデル空間の Y 軸まわりに回す
+				const Math::Vector3 _pivotPos = _pivotWorld.Translation();
+				const Math::Matrix _toPivot = Math::Matrix::CreateTranslation(-_pivotPos);
+				const Math::Matrix _fromPivot = Math::Matrix::CreateTranslation(_pivotPos);
+				const Math::Matrix _turn = _toPivot * Math::Matrix::CreateFromYawPitchRoll(_deltaYaw, 0.0f, 0.0f) * _fromPivot;
+				const Math::Matrix _turnInv = _toPivot * Math::Matrix::CreateFromYawPitchRoll(-_deltaYaw, 0.0f, 0.0f) * _fromPivot;
+
+				// 腰から下をひねる
+				_poseVec[_pivotIdx].local = _pivotWorld * _turn * _invParentWorld;
+
+				// 上半身の根元は逆にひねって、機体の向きのまま残す(腰の直下にあるときだけ)
+				const int _counterIdx = FindNodeIndex(_nodeVec, _turnComp.counterNodeHash);
+				if (_counterIdx >= 0 && _nodeVec[_counterIdx].parent == _pivotIdx)
+				{
+					_poseVec[_counterIdx].local = _poseVec[_counterIdx].local * _pivotWorld * _turnInv * _invPivotWorld;
+				}
+			}
+		}
 	}
 
 	void LowerBodyTurnSystem::Init(Engine::ECS::World& a_world)
@@ -85,127 +209,7 @@ namespace App::System
 			Component::NodePoseComponent>(
 			Engine::ECS::ESystemPhase::Animation,
 			"LowerBodyTurnSystem",
-			[](
-				Engine::ECS::Chunk* a_pChunk,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::ModelComponent* a_modelArray,
-				const Component::LocalTransformComponent* a_trsArray,
-				const Component::DesiredVelocityComponent* a_velArray,
-				Component::LowerBodyTurnComponent* a_turnArray,
-				Component::NodePoseComponent* a_nodePoseArray
-			)
-			{
-				auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Component::LocalTransformComponent& _trs = a_trsArray[_i];
-					Component::LowerBodyTurnComponent& _turnComp = a_turnArray[_i];
-
-					//==================================================================
-					// 脚の向き(ワールドの Yaw)を進める
-					//==================================================================
-					// 機体の向き
-					const Math::Vector3 _bodyForward = Math::Matrix::CreateFromQuaternion(_trs.quat).Forward();
-					float _bodyYaw = 0.0f;
-					if (!CalcYawFromDir(_bodyForward, 0.0f, _bodyYaw)) continue;
-
-					if (!_turnComp.isLegYawValid)
-					{
-						_turnComp.legYaw = _bodyYaw;
-						_turnComp.isLegYawValid = true;
-					}
-
-					// 接地していない間とチャージダッシュ中は進行方向を追わず、機体の正面(ひねり無し)へ戻す。
-					// (加算ポーズもチャージダッシュ中は空中扱いで体ごと倒す)
-					// 接地判定を持たないものは地上として扱う
-					bool _isAir = false;
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-					if (a_ctx.pWorld->HasComponent<Component::ChargeDashComponent>(_self))
-					{
-						if (const auto* _pDash = a_ctx.pWorld->RefData<Component::ChargeDashComponent>(_self))
-						{
-							_isAir = _pDash->isDashing;
-						}
-					}
-					if (a_ctx.pWorld->HasComponent<Component::GroundStateComponent>(_self))
-					{
-						if (const auto* _pGround = a_ctx.pWorld->RefData<Component::GroundStateComponent>(_self))
-						{
-							_isAir |= !_pGround->isGround;
-						}
-					}
-
-					// 地上では進んでいる間だけ進行方向へ寄せる。止まっていれば今の向きのまま残す
-					float _targetYaw = 0.0f;
-					bool _hasTarget = false;
-					if (_isAir)
-					{
-						_targetYaw = _bodyYaw;
-						_hasTarget = true;
-					}
-					else
-					{
-						_hasTarget = CalcYawFromDir(a_velArray[_i].value, _turnComp.minMoveSpeed, _targetYaw);
-					}
-
-					if (_hasTarget)
-					{
-						const float _t = std::clamp(_turnComp.turnRate * a_ctx.dt, 0.0f, 1.0f);
-						_turnComp.legYaw = WrapAngle(_turnComp.legYaw + WrapAngle(_targetYaw - _turnComp.legYaw) * _t);
-					}
-
-					// 機体から見た脚のひねり
-					const float _deltaYaw = WrapAngle(_turnComp.legYaw - _bodyYaw);
-					if (std::abs(_deltaYaw) < 1e-4f) continue;
-
-					//==================================================================
-					// ポーズへ適用
-					//==================================================================
-					const auto* _pModel = a_ctx.pServices->pResourceManager->Get(a_modelArray[_i].handle);
-					if (!_pModel) continue;
-
-					auto _poseVec = _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle);
-					if (_poseVec.empty()) continue;
-
-					const auto& _nodeVec = _pModel->GetOriginalNodeVec();
-					if (_poseVec.size() < _nodeVec.size()) continue;
-
-					const int _pivotIdx = FindNodeIndex(_nodeVec, _turnComp.pivotNodeHash);
-					if (_pivotIdx < 0) continue;
-
-					// 腰のワールドと、その親のワールド
-					const int _parentIdx = _nodeVec[_pivotIdx].parent;
-					const Math::Matrix _parentWorld = (_parentIdx >= 0) ? CalcWorld(_nodeVec, _poseVec, _parentIdx) : Math::Matrix::Identity();
-					const Math::Matrix _pivotLocal = _poseVec[_pivotIdx].local;
-					const Math::Matrix _pivotWorld = _pivotLocal * _parentWorld;
-
-					float _det = 0.0f;
-					const Math::Matrix _invParentWorld = _parentWorld.Invert(_det);
-					if (!std::isfinite(_det) || _det == 0.0f) continue;
-
-					const Math::Matrix _invPivotWorld = _pivotWorld.Invert(_det);
-					if (!std::isfinite(_det) || _det == 0.0f) continue;
-
-					// 腰の位置を中心に、モデル空間の Y 軸まわりに回す
-					const Math::Vector3 _pivotPos = _pivotWorld.Translation();
-					const Math::Matrix _toPivot = Math::Matrix::CreateTranslation(-_pivotPos);
-					const Math::Matrix _fromPivot = Math::Matrix::CreateTranslation(_pivotPos);
-					const Math::Matrix _turn = _toPivot * Math::Matrix::CreateFromYawPitchRoll(_deltaYaw, 0.0f, 0.0f) * _fromPivot;
-					const Math::Matrix _turnInv = _toPivot * Math::Matrix::CreateFromYawPitchRoll(-_deltaYaw, 0.0f, 0.0f) * _fromPivot;
-
-					// 腰から下をひねる
-					_poseVec[_pivotIdx].local = _pivotWorld * _turn * _invParentWorld;
-
-					// 上半身の根元は逆にひねって、機体の向きのまま残す(腰の直下にあるときだけ)
-					const int _counterIdx = FindNodeIndex(_nodeVec, _turnComp.counterNodeHash);
-					if (_counterIdx >= 0 && _nodeVec[_counterIdx].parent == _pivotIdx)
-					{
-						_poseVec[_counterIdx].local = _poseVec[_counterIdx].local * _pivotWorld * _turnInv * _invPivotWorld;
-					}
-				}
-			}
+			RunLowerBodyTurn
 		).OnWorker()
 		// 順序 : クリップ(基本・上に重ねるレイヤー)と加算ポーズを書き終えた後、ワールドを組む前
 		.After("AdditivePoseSystem")

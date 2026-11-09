@@ -10,6 +10,43 @@
 
 namespace App::System
 {
+	namespace
+	{
+		/// <summary>
+		/// リロードを進め、済んだら弾倉を満たす。空ならリロードに入る
+		/// </summary>
+		void RunWeaponReload(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::WeaponReloadComponent> a_reloadArray)
+		{
+			for (uint32_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::WeaponReloadComponent& _reload = a_reloadArray[_i];
+				auto& _rt = _reload.runtimeData;
+
+				if (!_rt.isReload)
+				{
+					// 撃ち切ったらリロードへ(撃った瞬間にも入るが、容量を下げられたときのためにここでも見る)
+					if (_reload.GetRemaining() == 0)
+					{
+						_rt.isReload = true;
+						_rt.reloadTimer = 0.0f;
+					}
+					continue;
+				}
+
+				_rt.reloadTimer += a_ctx.dt;
+				if (_rt.reloadTimer < _reload.reloadTime) continue;
+
+				_rt.isReload = false;
+				_rt.reloadTimer = 0.0f;
+				_rt.usedCount = 0;
+			}
+		}
+	}
+
 	void WeaponLimitSystem::Init(Engine::ECS::World& a_world)
 	{
 		//==================================================================================
@@ -51,37 +88,7 @@ namespace App::System
 		a_world.ActiveTask<Component::WeaponReloadComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"WeaponReloadSystem",
-			[](
-				Engine::ECS::Chunk* /*a_pChunk*/,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::WeaponReloadComponent* a_reloadArray
-			)
-			{
-				for (uint32_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::WeaponReloadComponent& _reload = a_reloadArray[_i];
-					auto& _rt = _reload.runtimeData;
-
-					if (!_rt.isReload)
-					{
-						// 撃ち切ったらリロードへ(撃った瞬間にも入るが、容量を下げられたときのためにここでも見る)
-						if (_reload.GetRemaining() == 0)
-						{
-							_rt.isReload = true;
-							_rt.reloadTimer = 0.0f;
-						}
-						continue;
-					}
-
-					_rt.reloadTimer += a_ctx.dt;
-					if (_rt.reloadTimer < _reload.reloadTime) continue;
-
-					_rt.isReload = false;
-					_rt.reloadTimer = 0.0f;
-					_rt.usedCount = 0;
-				}
-			}
+			RunWeaponReload
 		).OnWorker();
 
 		//==================================================================================

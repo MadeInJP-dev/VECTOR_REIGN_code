@@ -134,6 +134,110 @@ namespace App::System
 			_result.Normalize();
 			return _result;
 		}
+
+		/// <summary>
+		/// このフレームに撃った武器の、弾を出す位置と向きを決める
+		/// </summary>
+		void RunWeaponMuzzle(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::WeaponFireComponent> a_fireArray,
+			std::span<const Component::MuzzleComponent> a_muzzleArray,
+			std::span<const Component::WorldMatrixComponent> a_worldMatArray)
+		{
+			for (uint32_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::WeaponFireComponent& _fire = a_fireArray[_i];
+				if (!_fire.isFired) continue;
+
+				const Component::MuzzleComponent& _muzzle = a_muzzleArray[_i];
+				const Math::Matrix _m = a_worldMatArray[_i].worldMat;
+				const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+
+				//======================================================================
+				// 基準の向き
+				//----------------------------------------------------------------------
+				// 狙点があるときは「狙いの向き(カメラ前方)」を基準にする。
+				// 武器はアニメーションノードに追従していて、武器の軸が銃身の向きとは限らないため。
+				// 無いときは銃口の向き(武器ローカルの dir)を使う。
+				//
+				// AimResultComponent は AimTargetSystem が計算し、
+				// AttachmentDispatchSystem が親から配信してくる
+				//======================================================================
+				const Component::AimResultComponent* _pAim = a_ctx.pWorld->RefData<Component::AimResultComponent>(_self);
+
+				// まだ一度も計算されていない(=原点が入っている)なら使わない
+				if (_pAim && !_pAim->isValid) _pAim = nullptr;
+
+				Math::Vector3 _baseDir = Math::Vector3::TransformNormal(_muzzle.dir, _m);
+				const float _baseLenSq = _baseDir.LengthSquared();
+				_baseDir = (_baseLenSq > 1e-8f) ? (_baseDir / std::sqrt(_baseLenSq)) : Math::Vector3(_m._31, _m._32, _m._33);
+
+				if (_pAim)
+				{
+					const Math::Vector3 _aimDir = Math::Vector3(_pAim->dir);
+					const float _aimDirLenSq = _aimDir.LengthSquared();
+					if (_aimDirLenSq > 1e-8f) _baseDir = _aimDir / std::sqrt(_aimDirLenSq);
+				}
+
+				//======================================================================
+				// 発射位置 : 銃口(ノード + offset)を武器のワールド行列でワールドへ
+				//======================================================================
+				const Math::Vector3 _muzzleLocalPos = WeaponMuzzle::GetMuzzleLocalPos(
+					*a_ctx.pServices->pResourceManager, _muzzle, a_ctx.pWorld->RefData<Component::ModelComponent>(_self));
+				const Math::Vector3 _spawnPos = Math::Vector3::Transform(_muzzleLocalPos, _m);
+
+				//======================================================================
+				// 射出方向 : 銃口から狙点へ向ける
+				//======================================================================
+				const auto* _pAccuracy = a_ctx.pWorld->RefData<Component::WeaponAccuracyComponent>(_self);
+
+				Math::Vector3 _shootDir = _baseDir;
+				if (_pAim)
+				{
+					Math::Vector3 _toTarget = Math::Vector3(_pAim->pos) - _spawnPos;
+
+					// 狙点が銃口とほぼ同じ位置だと向きが定まらないので、その時は基準のまま
+					if (_toTarget.LengthSquared() > 1e-6f)
+					{
+						_toTarget.Normalize();
+
+						// 狙点が真後ろにある場合は採用しない。
+						// (自機の手前の物を拾ってしまった時に、弾がカメラへ向かって
+						//  飛んでいくのを防ぐための保険。基準は必ず狙いの向き)
+						if (_toTarget.Dot(_baseDir) > 0.0f)
+						{
+							_shootDir = _toTarget;
+						}
+					}
+				}
+				else
+				{
+					// 狙点の無い撃ち手(敵)は、索敵で捉えている相手へ上下も含めて向ける
+					Math::Vector3 _targetPos;
+					Engine::ECS::Entity _targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
+					if (FindTargetAimPos(*a_ctx.pWorld, _self, _targetPos, _targetEntity))
+					{
+						const float _leadRatio = _pAccuracy ? _pAccuracy->leadRatio : 0.0f;
+						_targetPos = CalcLeadPos(*a_ctx.pWorld, _self, _targetEntity, _targetPos, _spawnPos, _leadRatio);
+
+						Math::Vector3 _toTarget = _targetPos - _spawnPos;
+						if (_toTarget.LengthSquared() > 1e-6f)
+						{
+							_toTarget.Normalize();
+							_shootDir = _toTarget;
+						}
+					}
+				}
+
+				if (_pAccuracy) _shootDir = ApplySpread(_shootDir, _pAccuracy->spreadDeg);
+
+				_fire.spawnPos       = _spawnPos;
+				_fire.shootDir       = _shootDir;
+				_fire.muzzleLocalPos = _muzzleLocalPos;
+			}
+		}
 	}
 
 	void WeaponMuzzleSystem::Init(Engine::ECS::World& a_world)
@@ -141,107 +245,7 @@ namespace App::System
 		a_world.ActiveTask<Component::WeaponFireComponent, const Component::MuzzleComponent, const Component::WorldMatrixComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"WeaponMuzzleSystem",
-			[](
-				Engine::ECS::Chunk* a_pChunk,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::WeaponFireComponent* a_fireArray,
-				const Component::MuzzleComponent* a_muzzleArray,
-				const Component::WorldMatrixComponent* a_worldMatArray
-			)
-			{
-				for (uint32_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::WeaponFireComponent& _fire = a_fireArray[_i];
-					if (!_fire.isFired) continue;
-
-					const Component::MuzzleComponent& _muzzle = a_muzzleArray[_i];
-					const Math::Matrix _m = a_worldMatArray[_i].worldMat;
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-
-					//======================================================================
-					// 基準の向き
-					//----------------------------------------------------------------------
-					// 狙点があるときは「狙いの向き(カメラ前方)」を基準にする。
-					// 武器はアニメーションノードに追従していて、武器の軸が銃身の向きとは限らないため。
-					// 無いときは銃口の向き(武器ローカルの dir)を使う。
-					//
-					// AimResultComponent は AimTargetSystem が計算し、
-					// AttachmentDispatchSystem が親から配信してくる
-					//======================================================================
-					const Component::AimResultComponent* _pAim = a_ctx.pWorld->RefData<Component::AimResultComponent>(_self);
-
-					// まだ一度も計算されていない(=原点が入っている)なら使わない
-					if (_pAim && !_pAim->isValid) _pAim = nullptr;
-
-					Math::Vector3 _baseDir = Math::Vector3::TransformNormal(_muzzle.dir, _m);
-					const float _baseLenSq = _baseDir.LengthSquared();
-					_baseDir = (_baseLenSq > 1e-8f) ? (_baseDir / std::sqrt(_baseLenSq)) : Math::Vector3(_m._31, _m._32, _m._33);
-
-					if (_pAim)
-					{
-						const Math::Vector3 _aimDir = Math::Vector3(_pAim->dir);
-						const float _aimDirLenSq = _aimDir.LengthSquared();
-						if (_aimDirLenSq > 1e-8f) _baseDir = _aimDir / std::sqrt(_aimDirLenSq);
-					}
-
-					//======================================================================
-					// 発射位置 : 銃口(ノード + offset)を武器のワールド行列でワールドへ
-					//======================================================================
-					const Math::Vector3 _muzzleLocalPos = WeaponMuzzle::GetMuzzleLocalPos(
-						*a_ctx.pServices->pResourceManager, _muzzle, a_ctx.pWorld->RefData<Component::ModelComponent>(_self));
-					const Math::Vector3 _spawnPos = Math::Vector3::Transform(_muzzleLocalPos, _m);
-
-					//======================================================================
-					// 射出方向 : 銃口から狙点へ向ける
-					//======================================================================
-					const auto* _pAccuracy = a_ctx.pWorld->RefData<Component::WeaponAccuracyComponent>(_self);
-
-					Math::Vector3 _shootDir = _baseDir;
-					if (_pAim)
-					{
-						Math::Vector3 _toTarget = Math::Vector3(_pAim->pos) - _spawnPos;
-
-						// 狙点が銃口とほぼ同じ位置だと向きが定まらないので、その時は基準のまま
-						if (_toTarget.LengthSquared() > 1e-6f)
-						{
-							_toTarget.Normalize();
-
-							// 狙点が真後ろにある場合は採用しない。
-							// (自機の手前の物を拾ってしまった時に、弾がカメラへ向かって
-							//  飛んでいくのを防ぐための保険。基準は必ず狙いの向き)
-							if (_toTarget.Dot(_baseDir) > 0.0f)
-							{
-								_shootDir = _toTarget;
-							}
-						}
-					}
-					else
-					{
-						// 狙点の無い撃ち手(敵)は、索敵で捉えている相手へ上下も含めて向ける
-						Math::Vector3 _targetPos;
-						Engine::ECS::Entity _targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
-						if (FindTargetAimPos(*a_ctx.pWorld, _self, _targetPos, _targetEntity))
-						{
-							const float _leadRatio = _pAccuracy ? _pAccuracy->leadRatio : 0.0f;
-							_targetPos = CalcLeadPos(*a_ctx.pWorld, _self, _targetEntity, _targetPos, _spawnPos, _leadRatio);
-
-							Math::Vector3 _toTarget = _targetPos - _spawnPos;
-							if (_toTarget.LengthSquared() > 1e-6f)
-							{
-								_toTarget.Normalize();
-								_shootDir = _toTarget;
-							}
-						}
-					}
-
-					if (_pAccuracy) _shootDir = ApplySpread(_shootDir, _pAccuracy->spreadDeg);
-
-					_fire.spawnPos       = _spawnPos;
-					_fire.shootDir       = _shootDir;
-					_fire.muzzleLocalPos = _muzzleLocalPos;
-				}
-			}
+			RunWeaponMuzzle
 		).OnWorker()
 		// 順序 : 撃つと決まった武器(撃ち方のシステムが書く)だけを埋める
 		.After({ "AutoFireSystem", "BurstFireSystem", "SemiAutoFireSystem" })

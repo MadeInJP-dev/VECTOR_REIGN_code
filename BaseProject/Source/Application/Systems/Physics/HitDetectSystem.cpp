@@ -15,6 +15,130 @@
 
 namespace App::System
 {
+	namespace
+	{
+		/// <summary>
+		/// 球で当たりを調べる。弾のように速いものは前フレームの位置から掃く
+		/// </summary>
+		bool DetectHit(
+	const Engine::Physics::PhysicsWorld& a_physicsWorld,
+	const Component::SphereColliderComponent& a_sphere,
+	Engine::ECS::Entity a_self,
+	Engine::ECS::Entity a_shooter,
+	uint32_t a_layerMask,
+	const Math::Vector3& a_nowPos,
+	Component::ProjectileComponent* a_pProjectile,
+	Engine::Physics::ShapeHit& a_hit)
+		{
+			//==========================================================
+			// 判定
+			//----------------------------------------------------------
+			// 弾のように速いものは「今いる場所の球」だけで見てはいけない。
+			// 1フレームの移動量が球の直径を超えると、その間はどこも判定されず
+			// 相手を飛び越してしまう(弾速100m/s・60fpsなら1フレーム約1.7m進むのに
+			// 判定球は直径0.3m。間の約1.4mが素通りになる)。
+			// フレームレートが落ちるほど移動量が伸びるので、重い場面ほどよく抜ける。
+			//
+			// そこで前フレームの位置から今の位置まで球を掃き、進む向きでいちばん手前の相手を取る。
+			// 動いていない/移動量が小さいものは今の球で、いちばん深く重なった相手を取る。
+			//==========================================================
+			bool _isHit = false;
+
+			bool _isSwept = false;
+			if (a_pProjectile && a_pProjectile->hasPrevPos)
+			{
+				const Math::Vector3 _prevPos = Math::Vector3(a_pProjectile->prevPos);
+				const Math::Vector3 _move    = a_nowPos - _prevPos;
+
+				// 球の半径ぶんも動いていないなら、球のままで取りこぼさない
+				if (_move.LengthSquared() > (a_sphere.radius * a_sphere.radius))
+				{
+					_isHit   = a_physicsWorld.SweepSphere(_prevPos, a_nowPos, a_sphere.radius,
+						a_layerMask, a_self, a_shooter, a_hit);
+					_isSwept = true;
+				}
+			}
+
+			if (!_isSwept)
+			{
+				// 自分の球で重なりクエリ(自分自身と発射元は除外)
+				_isHit = a_physicsWorld.OverlapSphere(a_nowPos, a_sphere.radius,
+					a_layerMask, a_self, a_shooter, a_hit);
+			}
+
+			return _isHit;
+		}
+
+		/// <summary>
+		/// 自分と当たった相手の CollisionEvent へ書く
+		/// </summary>
+		void WriteCollisionEvents(
+	const Engine::ECS::SystemContext& a_ctx,
+	Engine::ECS::Entity a_self,
+	const Engine::Physics::ShapeHit& a_hit,
+	Engine::ECS::CollisionEvent& a_event)
+		{
+			// 自分側に記録(弾が hitPos で反応/消滅するため)。
+			// hitDir は相手の表面の法線(こちらを向く)
+			a_event.other  = a_hit.entity;
+			a_event.hitPos = a_hit.position;
+			a_event.hitDir = a_hit.normal;
+
+			// 当たった相手側にも直接書き込む(相手が CollisionEvent を持っていれば)。
+			// 値の書き換えのみ＝構造変化なしなので反復中でも安全。
+			if (a_hit.entity != Engine::ECS::Limits::INVALID_ENTITY &&
+				a_ctx.pWorld->HasComponent<Engine::ECS::CollisionEvent>(a_hit.entity))
+			{
+				auto* _ev = a_ctx.pWorld->RefData<Engine::ECS::CollisionEvent>(a_hit.entity);
+				if (_ev)
+				{
+					_ev->other  = a_self;
+					_ev->hitPos = a_hit.position;
+					// 相手から見た方向は逆
+					_ev->hitDir = -a_hit.normal;
+				}
+			}
+		}
+
+		/// <summary>
+		/// ワールドのヒットイベントへ1件積む
+		/// </summary>
+		void PushHitEvent(
+	const Engine::ECS::SystemContext& a_ctx,
+	Engine::ECS::Entity a_self,
+	Engine::ECS::Entity a_shooter,
+	float a_damage,
+	const Engine::Physics::ShapeHit& a_hit,
+	WorldResource::HitEventResource* a_pHitEvents)
+		{
+			// ワールドのヒットイベントにも1件積む。
+			// CollisionEvent は1エンティティ1件しか持てず、消えた弾の分も残らないので、
+			// エフェクト生成やのけぞりなどの反応系はこちらを読む。
+			// 爆風を持つ弾(ExplosionDamageComponent)は積まない。直撃の相手も爆風に入るので、
+			// ダメージも当たった演出も ExplosionDamageSystem の爆風のヒットに任せる
+			const bool _isExplosive = a_ctx.pWorld->HasComponent<Component::ExplosionDamageComponent>(a_self);
+			if (a_pHitEvents && !_isExplosive && a_hit.entity != Engine::ECS::Limits::INVALID_ENTITY)
+			{
+				WorldResource::HitEvent _event = {};
+				_event.attacker = a_self;
+				// 弾を撃った本体。ヒットマーカーのように「自分の弾が当たったか」を
+				// 見たい側は、弾(attacker)ではなくこちらで判定する
+				_event.shooter  = a_shooter;
+				_event.victim   = a_hit.entity;
+				_event.hitPos   = a_hit.position;
+				// 受けた側の体力を削る量(HealthSystem が読む)。弾以外は 0 のまま
+				_event.damage   = a_damage;
+				// 受けた側から見た方向にそろえる(のけぞりの向きに使う)
+				_event.hitDir   = -a_hit.normal;
+				// このタスクを通るのは球コライダー＋CollisionEvent を持つ弾だけなので Bullet 固定。
+				// 近接など別経路が増えたら、産む側で種別を指定すること。
+				_event.type     = WorldResource::EHitEventType::Bullet;
+
+				a_pHitEvents->Push(_event);
+			}
+		}
+	}
+
 	void HitDetectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::SphereColliderComponent, Engine::ECS::CollisionEvent, const Component::LocalTransformComponent, const Component::ColliderComponent>(
@@ -72,42 +196,8 @@ namespace App::System
 
 					const Math::Vector3 _nowPos = Math::Vector3(_trans.pos) + Math::Vector3(_sphere.offset);
 
-					//==========================================================
-					// 判定
-					//----------------------------------------------------------
-					// 弾のように速いものは「今いる場所の球」だけで見てはいけない。
-					// 1フレームの移動量が球の直径を超えると、その間はどこも判定されず
-					// 相手を飛び越してしまう(弾速100m/s・60fpsなら1フレーム約1.7m進むのに
-					// 判定球は直径0.3m。間の約1.4mが素通りになる)。
-					// フレームレートが落ちるほど移動量が伸びるので、重い場面ほどよく抜ける。
-					//
-					// そこで前フレームの位置から今の位置まで球を掃き、進む向きでいちばん手前の相手を取る。
-					// 動いていない/移動量が小さいものは今の球で、いちばん深く重なった相手を取る。
-					//==========================================================
 					Engine::Physics::ShapeHit _hit = {};
-					bool _isHit = false;
-
-					bool _isSwept = false;
-					if (_pProjectile && _pProjectile->hasPrevPos)
-					{
-						const Math::Vector3 _prevPos = Math::Vector3(_pProjectile->prevPos);
-						const Math::Vector3 _move    = _nowPos - _prevPos;
-
-						// 球の半径ぶんも動いていないなら、球のままで取りこぼさない
-						if (_move.LengthSquared() > (_sphere.radius * _sphere.radius))
-						{
-							_isHit   = _physicsWorld.SweepSphere(_prevPos, _nowPos, _sphere.radius,
-								_layerMask, _self, _shooter, _hit);
-							_isSwept = true;
-						}
-					}
-
-					if (!_isSwept)
-					{
-						// 自分の球で重なりクエリ(自分自身と発射元は除外)
-						_isHit = _physicsWorld.OverlapSphere(_nowPos, _sphere.radius,
-							_layerMask, _self, _shooter, _hit);
-					}
+					const bool _isHit = DetectHit(_physicsWorld, _sphere, _self, _shooter, _layerMask, _nowPos, _pProjectile, _hit);
 
 					// 次フレームの判定の起点にする。当たったかどうかに関わらず更新する
 					if (_pProjectile)
@@ -118,52 +208,9 @@ namespace App::System
 
 					if (!_isHit) continue;
 
-					// 自分側に記録(弾が hitPos で反応/消滅するため)。
-					// hitDir は相手の表面の法線(こちらを向く)
-					a_eventArray[_i].other  = _hit.entity;
-					a_eventArray[_i].hitPos = _hit.position;
-					a_eventArray[_i].hitDir = _hit.normal;
+					WriteCollisionEvents(a_ctx, _self, _hit, a_eventArray[_i]);
 
-					// 当たった相手側にも直接書き込む(相手が CollisionEvent を持っていれば)。
-					// 値の書き換えのみ＝構造変化なしなので反復中でも安全。
-					if (_hit.entity != Engine::ECS::Limits::INVALID_ENTITY &&
-						a_ctx.pWorld->HasComponent<Engine::ECS::CollisionEvent>(_hit.entity))
-					{
-						auto* _ev = a_ctx.pWorld->RefData<Engine::ECS::CollisionEvent>(_hit.entity);
-						if (_ev)
-						{
-							_ev->other  = _self;
-							_ev->hitPos = _hit.position;
-							// 相手から見た方向は逆
-							_ev->hitDir = -_hit.normal;
-						}
-					}
-
-					// ワールドのヒットイベントにも1件積む。
-					// CollisionEvent は1エンティティ1件しか持てず、消えた弾の分も残らないので、
-					// エフェクト生成やのけぞりなどの反応系はこちらを読む。
-					// 爆風を持つ弾(ExplosionDamageComponent)は積まない。直撃の相手も爆風に入るので、
-					// ダメージも当たった演出も ExplosionDamageSystem の爆風のヒットに任せる
-					const bool _isExplosive = a_ctx.pWorld->HasComponent<Component::ExplosionDamageComponent>(_self);
-					if (_pHitEvents && !_isExplosive && _hit.entity != Engine::ECS::Limits::INVALID_ENTITY)
-					{
-						WorldResource::HitEvent _event = {};
-						_event.attacker = _self;
-						// 弾を撃った本体。ヒットマーカーのように「自分の弾が当たったか」を
-						// 見たい側は、弾(attacker)ではなくこちらで判定する
-						_event.shooter  = _shooter;
-						_event.victim   = _hit.entity;
-						_event.hitPos   = _hit.position;
-						// 受けた側の体力を削る量(HealthSystem が読む)。弾以外は 0 のまま
-						_event.damage   = _damage;
-						// 受けた側から見た方向にそろえる(のけぞりの向きに使う)
-						_event.hitDir   = -_hit.normal;
-						// このタスクを通るのは球コライダー＋CollisionEvent を持つ弾だけなので Bullet 固定。
-						// 近接など別経路が増えたら、産む側で種別を指定すること。
-						_event.type     = WorldResource::EHitEventType::Bullet;
-
-						_pHitEvents->Push(_event);
-					}
+					PushHitEvent(a_ctx, _self, _shooter, _damage, _hit, _pHitEvents);
 				}
 			}
 		)

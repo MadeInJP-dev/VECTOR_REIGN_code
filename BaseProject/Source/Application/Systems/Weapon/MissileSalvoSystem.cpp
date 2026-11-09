@@ -2,7 +2,6 @@
 
 #include "Engine/ECS/World/World.h"
 #include "Engine/Graphics/GraphicsEngine.h"
-#include "Engine/MainEngine.h"
 #include "Engine/Physics/PhysicsWorld.h"
 
 #include "Application/Components/Enemy/EnemyTag.h"
@@ -43,6 +42,420 @@
 
 namespace App::System
 {
+	namespace
+	{
+		// 新しくロックできる候補
+		struct LockCandidate
+		{
+			Engine::ECS::Entity entity = Engine::ECS::Limits::INVALID_ENTITY;
+			Math::Vector3 worldPos = {};
+			Math::Vector2 screenPos = {};
+			float centerDistSq = 0.0f;	// レティクルの中心からの距離(px)の2乗
+		};
+
+		// スクリーン座標へ移すのに使うカメラの情報
+		struct MissileViewContext
+		{
+			Math::Matrix viewProjMat = {};
+			Math::Vector3 cameraPos = {};
+			bool hasCamera = false;
+			float width = 0.0f;
+			float height = 0.0f;
+			const Engine::Physics::PhysicsWorld* pPhysicsWorld = nullptr;	// 物理ワールドが無いシーンでは nullptr
+		};
+
+		// 1回の収集で変わらない条件
+		struct LockQuery
+		{
+			Math::Vector3 selfPos = {};
+			Math::Vector2 reticleCenter = {};
+			float reticleRadius = 0.0f;
+			int lockMax = 0;
+		};
+
+		/// <summary>
+		/// アクティブカメラの ViewProj と、地形の判定に使う物理ワールドを集める
+		/// </summary>
+		MissileViewContext BuildViewContext(const Engine::ECS::SystemContext& a_ctx, float a_width, float a_height)
+		{
+			//==================================================================
+			// アクティブカメラから ViewProj を作る(LockOnTargetSystem と同じ)
+			//==================================================================
+			Math::Matrix _viewProjMat = Math::Matrix::Identity();
+			Math::Vector3 _cameraPos = {};
+			bool _hasCamera = false;
+
+			// どのカメラで映しているかは MainCameraSystem が決めて
+			// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
+			if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
+			{
+				const Engine::ECS::Entity _camera =
+					a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
+
+				if (_camera != Engine::ECS::Limits::INVALID_ENTITY &&
+					a_ctx.pWorld->IsAliveEntity(_camera) &&
+					a_ctx.pWorld->HasComponent<Component::ProjMatComponent>(_camera) &&
+					a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_camera))
+				{
+					const auto* _pProjMat  = a_ctx.pWorld->RefData<Component::ProjMatComponent>(_camera);
+					const auto* _pWorldMat = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_camera);
+
+					if (_pProjMat && _pWorldMat)
+					{
+						const Math::Matrix _camWorldMat = _pWorldMat->worldMat;
+
+						_viewProjMat = _camWorldMat.Invert() * _pProjMat->projMat;
+						_cameraPos   = _camWorldMat.Translation();
+						_hasCamera   = true;
+					}
+				}
+			}
+
+			// 地形に隠れているかを見るレイ(物理ワールドが無いシーンでは見ない)
+			const Engine::Physics::PhysicsWorld* _pPhysicsWorld =
+				a_ctx.pWorld->HasResource<Engine::Physics::PhysicsWorld>() ? &a_ctx.pWorld->GetResource<Engine::Physics::PhysicsWorld>() : nullptr;
+
+			return { _viewProjMat, _cameraPos, _hasCamera, a_width, a_height, _pPhysicsWorld };
+		}
+
+		/// <summary>
+		/// 消滅した敵と撃破済みの敵をロックから外す(前へ詰める)
+		/// </summary>
+		void RemoveInvalidLocks(const Engine::ECS::SystemContext& a_ctx, Component::MissileLockComponent::Side& a_side)
+		{
+			int _write = 0;
+			for (int _r = 0; _r < a_side.lockCount; ++_r)
+			{
+				const Engine::ECS::Entity _e = a_side.locks[_r];
+				if (_e == Engine::ECS::Limits::INVALID_ENTITY) continue;
+				if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_e)) continue;
+				if (Component::IsDeadEntity(*a_ctx.pWorld, _e)) continue;
+
+				a_side.locks[_write]         = _e;
+				a_side.lockScreenPos[_write] = a_side.lockScreenPos[_r];
+				++_write;
+			}
+			a_side.lockCount = _write;
+		}
+
+		/// <summary>
+		/// 相手がレティクルの内側なら、候補に積むか、ロック済みの座標を更新する
+		/// </summary>
+		void TryAddLockCandidate(
+			const Engine::ECS::SystemContext& a_ctx,
+			const MissileViewContext& a_view,
+			const Component::MissileLockComponent& a_missile,
+			const LockQuery& a_query,
+			Component::MissileLockComponent::Side& a_side,
+			Engine::ECS::Entity a_entity,
+			const Math::Vector3& a_lockPos,
+			std::vector<LockCandidate>& a_ioCandidateVec)
+		{
+			// 撃破済み(死亡モーションで落ちている途中)はロックしない
+			if (Component::IsDeadEntity(*a_ctx.pWorld, a_entity)) return;
+
+			Math::Vector3 _worldPos = a_lockPos;
+			_worldPos.y += a_missile.targetOffsetY;
+
+			// 距離で足切り(0 以下なら距離では切らない)
+			if (a_missile.maxDistance > 0.0f)
+			{
+				if ((_worldPos - a_query.selfPos).Length() > a_missile.maxDistance) return;
+			}
+
+			// ワールド → スクリーン
+			Math::Vector4 _clipPos = Math::Vector4::Transform(_worldPos, a_view.viewProjMat);
+
+			// w <= 0 はカメラ後方。割ると画面内へ折り返して映るので弾く
+			if (_clipPos.w <= 1e-4f) return;
+
+			const float _invW = 1.0f / _clipPos.w;
+			const Math::Vector3 _ndc = {
+				_clipPos.x * _invW, _clipPos.y * _invW, _clipPos.z * _invW };
+
+			// ニア/ファーの外は狙わない(DirectXの深度は0..1)
+			if (_ndc.z < 0.0f || _ndc.z > 1.0f) return;
+
+			// 画面の外は狙わない(円が画面からはみ出していても)
+			if (_ndc.x < -1.0f || _ndc.x > 1.0f || _ndc.y < -1.0f || _ndc.y > 1.0f) return;
+
+			// NDC(中心原点/Y上向き) → ピクセル(左上原点/Y下向き)
+			const Math::Vector2 _screenPos = {
+				(_ndc.x * 0.5f + 0.5f) * a_view.width,
+				(0.5f - _ndc.y * 0.5f) * a_view.height
+			};
+
+			// レティクルの内側か
+			const float _centerDistSq = (_screenPos - a_query.reticleCenter).LengthSquared();
+			if (_centerDistSq > a_query.reticleRadius * a_query.reticleRadius) return;
+
+			// すでにロック済みなら座標だけ更新する(HUD 用)
+			for (int _l = 0; _l < a_side.lockCount; ++_l)
+			{
+				if (a_side.locks[_l] != a_entity) continue;
+				a_side.lockScreenPos[_l] = _screenPos;
+				return;
+			}
+
+			// 新規は候補に積むだけ。選ぶのは全員を見てから
+			if (a_side.lockCount >= a_query.lockMax) return;
+			a_ioCandidateVec.push_back({ a_entity, _worldPos, _screenPos, _centerDistSq });
+		}
+
+		/// <summary>
+		/// 敵と小隊長から、ロックできる候補を集める
+		/// </summary>
+		void CollectLockCandidates(
+			const Engine::ECS::SystemContext& a_ctx,
+			const MissileViewContext& a_view,
+			const Component::MissileLockComponent& a_missile,
+			const LockQuery& a_query,
+			Component::MissileLockComponent::Side& a_side,
+			std::vector<LockCandidate>& a_ioCandidateVec)
+		{
+			auto _tryLock = [&](Engine::ECS::Entity a_entity, const Math::Vector3& a_lockPos)
+			{
+				TryAddLockCandidate(a_ctx, a_view, a_missile, a_query, a_side, a_entity, a_lockPos, a_ioCandidateVec);
+			};
+
+			// 敵
+			a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
+				[&](
+					Engine::ECS::Chunk* a_pEnemyChunk,
+					uint32_t a_enemyCount,
+					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
+					const Component::EnemyTag* /*a_enemyTagArray*/,
+					const Component::WorldMatrixComponent* a_enemyWorldMatArray
+				)
+				{
+					for (uint32_t _e = 0; _e < a_enemyCount; ++_e)
+					{
+						_tryLock(a_pEnemyChunk->entityData[_e], Math::Matrix(a_enemyWorldMatArray[_e].worldMat).Translation());
+					}
+				}
+			);
+
+			// ボイドボス(ワーム)の小隊長。
+			// 小隊長自身は見えず当たりも無く、ボイドは小隊長を遅れて追うので群れから離れている。
+			// 判定とロック枠は小隊長の狙点(PlatoonAimPointSystem が群れの中心に近いボイドへ合わせる)で取り、
+			// ミサイルも同じ点を追う(GetAimPointPos)。当たったボイドの爆風で周りごと削る。
+			// 小隊長は EnemyTag を持たない(敵の AI や弾の敵味方の判定が EnemyTag を見るので付けない)ので別に集める
+			a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlatoonLeaderComponent, const Component::WorldMatrixComponent>(
+				[&](
+					Engine::ECS::Chunk* a_pLeaderChunk,
+					uint32_t a_leaderCount,
+					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
+					const Component::PlatoonLeaderComponent* /*a_leaderArray*/,
+					const Component::WorldMatrixComponent* a_leaderWorldMatArray
+				)
+				{
+					for (uint32_t _e = 0; _e < a_leaderCount; ++_e)
+					{
+						const Engine::ECS::Entity _leader = a_pLeaderChunk->entityData[_e];
+						_tryLock(_leader, Component::GetAimPointPos(*a_ctx.pWorld, _leader, Math::Matrix(a_leaderWorldMatArray[_e].worldMat)));
+					}
+				}
+			);
+		}
+
+		/// <summary>
+		/// 中心に近い候補から、地形に隠れていない相手をロックする
+		/// </summary>
+		void ConfirmLocks(
+			const MissileViewContext& a_view,
+			Engine::ECS::Entity a_self,
+			int a_lockMax,
+			Component::MissileLockComponent::Side& a_side,
+			std::vector<LockCandidate>& a_candidateVec)
+		{
+			//----------------------------------------------------------
+			// 中心に近い候補から、空いているぶんだけロックする(1体につき1つ)
+			//----------------------------------------------------------
+			std::sort(a_candidateVec.begin(), a_candidateVec.end(),
+				[](const LockCandidate& a_lhs, const LockCandidate& a_rhs) { return a_lhs.centerDistSq < a_rhs.centerDistSq; });
+
+			for (const LockCandidate& _candidate : a_candidateVec)
+			{
+				if (a_side.lockCount >= a_lockMax) break;
+
+				// 地形に隠れていれば外す : カメラから相手までのレイが手前で地形に当たるか
+				if (a_view.pPhysicsWorld)
+				{
+					const Math::Vector3 _toTarget = _candidate.worldPos - a_view.cameraPos;
+					const float _dist = _toTarget.Length();
+
+					// 相手の体の表面ぶん(ボイドの判定半径ほど)は手前で当たっても隠れていない扱いにする
+					constexpr float SURFACE_MARGIN = 1.0f;
+					if (_dist > SURFACE_MARGIN)
+					{
+						Math::Ray _ray = {};
+						_ray.origin      = a_view.cameraPos;
+						_ray.direction   = _toTarget / _dist;
+						_ray.maxDistance = _dist - SURFACE_MARGIN;
+
+						Engine::Physics::RayHit _hit = {};
+						if (a_view.pPhysicsWorld->CastRay(_ray, static_cast<uint32_t>(Component::ECollisionLayer::StaticObject), a_self, _hit)) continue;
+					}
+				}
+
+				a_side.locks[a_side.lockCount]         = _candidate.entity;
+				a_side.lockScreenPos[a_side.lockCount] = _candidate.screenPos;
+				++a_side.lockCount;
+			}
+		}
+
+		/// <summary>
+		/// キーを押している間、円に入った相手を溜める
+		/// </summary>
+		void ChargeLocks(
+			const Engine::ECS::SystemContext& a_ctx,
+			const MissileViewContext& a_view,
+			Engine::ECS::Entity a_self,
+			const Math::Vector3& a_selfPos,
+			const Component::MissileFireComponent* a_pPodFire,
+			const Component::MissileLockComponent& a_missile,
+			Component::MissileLockComponent::Side& a_side,
+			std::vector<LockCandidate>& a_ioCandidateVec)
+		{
+			a_side.isCharging = true;
+
+			// 判定の円 : 見た目の半径(reticleRadius)× 判定の倍率(reticleScale)
+			const Math::Vector2 _reticleCenter = a_missile.reticleCenter;
+			const float _reticleRadius = a_missile.GetActiveReticleRadius();
+			const int   _lockMax       = a_pPodFire->GetActiveBurstNum();
+			const LockQuery _query = { a_selfPos, _reticleCenter, _reticleRadius, _lockMax };
+
+			//----------------------------------------------------------
+			// 消滅した敵と撃破済みの敵をロックから外す(前へ詰める)
+			//----------------------------------------------------------
+			RemoveInvalidLocks(a_ctx, a_side);
+
+			//----------------------------------------------------------
+			// 円の内側に居る相手を溜める
+			// 一度ロックした相手は円から出ても外さない(溜める操作なので)。
+			//
+			// 新しくロックする相手は、見つけた順ではなくレティクルの中心に近い順に選ぶ。
+			// 見つけた順だと、ワームの小隊長のように列で並ぶ相手は頭から埋まり、
+			// 画面に映っている尾の側へ回らないため。
+			// 判定の円は画面より大きく取ることがある(プレイヤーは半径 1036px)ので、
+			// 画面の外と、地形に隠れている相手(地中に潜った体など)も外す
+			//----------------------------------------------------------
+			a_ioCandidateVec.clear();
+			CollectLockCandidates(a_ctx, a_view, a_missile, _query, a_side, a_ioCandidateVec);
+			ConfirmLocks(a_view, a_self, _lockMax, a_side, a_ioCandidateVec);
+		}
+
+		/// <summary>
+		/// 溜めた相手を肩の武器への要求として書く
+		/// </summary>
+		void RequestFire(
+			const Engine::ECS::SystemContext& a_ctx,
+			Engine::ECS::Entity a_self,
+			const Math::Matrix& a_selfMat,
+			Component::MissileFireComponent* a_pPodFire,
+			const Component::MissileLockComponent& a_missile,
+			const Component::MissileLockComponent::Side& a_side)
+		{
+			auto& _req = a_pPodFire->request;
+			const int _lockCount = std::clamp(a_side.lockCount, 0, Component::MissileLockComponent::MISSILE_MAX);
+			for (int _l = 0; _l < _lockCount; ++_l)
+			{
+				_req.targets[_l] = a_side.locks[_l];
+			}
+			_req.targetCount = _lockCount;
+			_req.targetOffsetY = a_missile.targetOffsetY;
+
+			//----------------------------------------------------------
+			// ロックした相手が居ない弾が飛ぶ向き。
+			//   狙点(カメラのレイ)があればそちら、無ければ自機の前方(+Z)。
+			//   相手が居る弾は、武器がその相手への向きを基準に散らす。
+			//----------------------------------------------------------
+			Math::Vector3 _aimDir = { a_selfMat._31, a_selfMat._32, a_selfMat._33 };	// 左手系 +Z = 前方
+			if (const auto* _pAim = a_ctx.pWorld->RefData<Component::AimResultComponent>(a_self))
+			{
+				if (_pAim->isValid)
+				{
+					Math::Vector3 _d(_pAim->dir);
+					if (_d.LengthSquared() > 1e-8f) _aimDir = _d;
+				}
+			}
+			_req.aimDir = _aimDir;
+			_req.isRequested = true;
+		}
+
+		/// <summary>
+		/// 肩1つぶんの溜めと発射の要求
+		/// </summary>
+		void UpdateShoulder(
+			const Engine::ECS::SystemContext& a_ctx,
+			const MissileViewContext& a_view,
+			Engine::ECS::Entity a_self,
+			int a_sideIndex,
+			const Component::AttachmentSlotsComponent& a_slots,
+			const Component::ActionIntentComponent& a_intent,
+			const Component::WorldMatrixComponent& a_selfWorld,
+			Component::MissileLockComponent& a_missile,
+			std::vector<LockCandidate>& a_ioCandidateVec)
+		{
+			const bool _isRight = (a_sideIndex == Component::MissileLockComponent::RightShoulder);
+			Component::MissileLockComponent::Side& _side = a_missile.sides[a_sideIndex];
+
+			// 肩の武器(右肩 = スロットの missile / 左肩 = leftMissile)。付いていなければ溜めも発射もしない
+			Component::MissileFireComponent* _pPodFire = nullptr;
+			const Engine::ECS::Entity _pod = _isRight ? a_slots.missile.id : a_slots.leftMissile.id;
+			if (_pod != Engine::ECS::Limits::INVALID_ENTITY && a_ctx.pWorld->IsAliveEntity(_pod))
+			{
+				_pPodFire = a_ctx.pWorld->RefData<Component::MissileFireComponent>(_pod);
+			}
+			const bool _isPodReady = _pPodFire && _pPodFire->IsReady();
+
+			const Math::Matrix& _pm = a_selfWorld.worldMat;
+			const Math::Vector3 _selfPos = { _pm._41, _pm._42, _pm._43 };
+
+			//==============================================================
+			// 1. ターゲットの収集
+			//--------------------------------------------------------------
+			// 押している間だけ溜める。発射中とクールダウン中は次の収集を
+			// 始めさせない(撃ち終わる前に溜め直せてしまうため)
+			//==============================================================
+			// 押し離しの検出は入力そのもので見る。溜められるかどうか(_canCharge)を
+			// 混ぜると、クールダウンに入った次のフレームが「離した」扱いになってしまう
+			const bool _rawHold = _isRight ? a_intent.isMissileHold : a_intent.isLeftMissileHold;
+			const bool _canCharge = _isPodReady && a_view.hasCamera;
+			const bool _isHold = _rawHold && _canCharge;
+
+			if (_isHold)
+			{
+				ChargeLocks(a_ctx, a_view, a_self, _selfPos, _pPodFire, a_missile, _side, a_ioCandidateVec);
+			}
+			else
+			{
+				_side.isCharging = false;
+			}
+
+			//==============================================================
+			// 2. 離した瞬間 : 肩の武器へ要求を出す
+			//--------------------------------------------------------------
+			// 溜めた相手を渡すだけ。何発をどの相手へ割り振るか(足りなければ使い回す)は
+			// 武器の側が決める。1つもロックできていない時は、既定では誘導なしで撃つ
+			// (requireLock を立てると撃たない)。
+			//==============================================================
+			const bool _released = _side.wasHold && !_rawHold;
+			_side.wasHold = _rawHold;
+
+			if (!_released) return;
+
+			if (_isPodReady && (!a_missile.requireLock || _side.lockCount > 0))
+			{
+				RequestFire(a_ctx, a_self, _pm, _pPodFire, a_missile, _side);
+			}
+
+			// 溜めたぶんは撃つ / 撃たないに関わらず捨てる
+			_side.lockCount  = 0;
+			_side.isCharging = false;
+		}
+	}
+
 	void MissileSalvoSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::MissileLockComponent, const Component::AttachmentSlotsComponent,
@@ -53,68 +466,26 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::MissileLockComponent* a_missileArray,
-				const Component::AttachmentSlotsComponent* a_slotsArray,
-				const Component::ActionIntentComponent* a_intentArray,
-				const Component::WorldMatrixComponent* a_worldMatArray
+				std::span<Component::MissileLockComponent> a_missileArray,
+				std::span<const Component::AttachmentSlotsComponent> a_slotsArray,
+				std::span<const Component::ActionIntentComponent> a_intentArray,
+				std::span<const Component::WorldMatrixComponent> a_worldMatArray
 			)
 			{
 				if (a_count == 0) return;
-				if (!a_ctx.pServices || !a_ctx.pServices->pMainEngine) return;
+				if (!a_ctx.pServices || !a_ctx.pServices->pGraphicsEngine) return;
 
 				// スクリーン解像度(px) : HUD の SubmitUI がピクセル座標を解釈する基準と合わせる
-				const auto* _pGraphicsEngine = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				const auto* _pGraphicsEngine = a_ctx.pServices->pGraphicsEngine;
 				const float _w = static_cast<float>(_pGraphicsEngine->GetRenderWidth());
 				const float _h = static_cast<float>(_pGraphicsEngine->GetRenderHeight());
 				if (_w <= 0.0f || _h <= 0.0f) return;
 
-				//==================================================================
-				// アクティブカメラから ViewProj を作る(LockOnTargetSystem と同じ)
-				//==================================================================
-				Math::Matrix _viewProjMat = Math::Matrix::Identity();
-				Math::Vector3 _cameraPos = {};
-				bool _hasCamera = false;
-
-				// どのカメラで映しているかは MainCameraSystem が決めて
-				// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
-				if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
-				{
-					const Engine::ECS::Entity _camera =
-						a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
-
-					if (_camera != Engine::ECS::Limits::INVALID_ENTITY &&
-						a_ctx.pWorld->IsAliveEntity(_camera) &&
-						a_ctx.pWorld->HasComponent<Component::ProjMatComponent>(_camera) &&
-						a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_camera))
-					{
-						const auto* _pProjMat  = a_ctx.pWorld->RefData<Component::ProjMatComponent>(_camera);
-						const auto* _pWorldMat = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_camera);
-
-						if (_pProjMat && _pWorldMat)
-						{
-							const Math::Matrix _camWorldMat = _pWorldMat->worldMat;
-
-							_viewProjMat = _camWorldMat.Invert() * _pProjMat->projMat;
-							_cameraPos   = _camWorldMat.Translation();
-							_hasCamera   = true;
-						}
-					}
-				}
+				const MissileViewContext _view = BuildViewContext(a_ctx, _w, _h);
 
 				const Math::Vector2 _defaultCenter = { _w * 0.5f, _h * 0.5f };
 
-				// 地形に隠れているかを見るレイ(物理ワールドが無いシーンでは見ない)
-				const Engine::Physics::PhysicsWorld* _pPhysicsWorld =
-					a_ctx.pWorld->HasResource<Engine::Physics::PhysicsWorld>() ? &a_ctx.pWorld->GetResource<Engine::Physics::PhysicsWorld>() : nullptr;
-
 				// 新しくロックできる候補(使い回す)
-				struct LockCandidate
-				{
-					Engine::ECS::Entity entity = Engine::ECS::Limits::INVALID_ENTITY;
-					Math::Vector3 worldPos = {};
-					Math::Vector2 screenPos = {};
-					float centerDistSq = 0.0f;	// レティクルの中心からの距離(px)の2乗
-				};
 				std::vector<LockCandidate> _candidateVec;
 
 				for (size_t _i = 0; _i < a_count; ++_i)
@@ -137,248 +508,7 @@ namespace App::System
 					//==============================================================
 					for (int _s = 0; _s < Component::MissileLockComponent::SIDE_COUNT; ++_s)
 					{
-						const bool _isRight = (_s == Component::MissileLockComponent::RightShoulder);
-						Component::MissileLockComponent::Side& _side = _missile.sides[_s];
-
-						// 肩の武器(右肩 = スロットの missile / 左肩 = leftMissile)。付いていなければ溜めも発射もしない
-						Component::MissileFireComponent* _pPodFire = nullptr;
-						const Engine::ECS::Entity _pod = _isRight ? _slots.missile.id : _slots.leftMissile.id;
-						if (_pod != Engine::ECS::Limits::INVALID_ENTITY && a_ctx.pWorld->IsAliveEntity(_pod))
-						{
-							_pPodFire = a_ctx.pWorld->RefData<Component::MissileFireComponent>(_pod);
-						}
-						const bool _isPodReady = _pPodFire && _pPodFire->IsReady();
-
-						const Math::Matrix& _pm = _selfWorld.worldMat;
-						const Math::Vector3 _selfPos = { _pm._41, _pm._42, _pm._43 };
-
-						//==============================================================
-						// 1. ターゲットの収集
-						//--------------------------------------------------------------
-						// 押している間だけ溜める。発射中とクールダウン中は次の収集を
-						// 始めさせない(撃ち終わる前に溜め直せてしまうため)
-						//==============================================================
-						// 押し離しの検出は入力そのもので見る。溜められるかどうか(_canCharge)を
-						// 混ぜると、クールダウンに入った次のフレームが「離した」扱いになってしまう
-						const bool _rawHold = _isRight ? _intent.isMissileHold : _intent.isLeftMissileHold;
-						const bool _canCharge = _isPodReady && _hasCamera;
-						const bool _isHold = _rawHold && _canCharge;
-
-						if (_isHold)
-						{
-							_side.isCharging = true;
-
-							// 判定の円 : 見た目の半径(reticleRadius)× 判定の倍率(reticleScale)
-							const Math::Vector2 _reticleCenter = _missile.reticleCenter;
-							const float _reticleRadius = _missile.GetActiveReticleRadius();
-							const int   _lockMax       = _pPodFire->GetActiveBurstNum();
-
-							//----------------------------------------------------------
-							// 消滅した敵と撃破済みの敵をロックから外す(前へ詰める)
-							//----------------------------------------------------------
-							{
-								int _write = 0;
-								for (int _r = 0; _r < _side.lockCount; ++_r)
-								{
-									const Engine::ECS::Entity _e = _side.locks[_r];
-									if (_e == Engine::ECS::Limits::INVALID_ENTITY) continue;
-									if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_e)) continue;
-									if (Component::IsDeadEntity(*a_ctx.pWorld, _e)) continue;
-
-									_side.locks[_write]         = _e;
-									_side.lockScreenPos[_write] = _side.lockScreenPos[_r];
-									++_write;
-								}
-								_side.lockCount = _write;
-							}
-
-							//----------------------------------------------------------
-							// 円の内側に居る相手を溜める
-							// 一度ロックした相手は円から出ても外さない(溜める操作なので)。
-							//
-							// 新しくロックする相手は、見つけた順ではなくレティクルの中心に近い順に選ぶ。
-							// 見つけた順だと、ワームの小隊長のように列で並ぶ相手は頭から埋まり、
-							// 画面に映っている尾の側へ回らないため。
-							// 判定の円は画面より大きく取ることがある(プレイヤーは半径 1036px)ので、
-							// 画面の外と、地形に隠れている相手(地中に潜った体など)も外す
-							//----------------------------------------------------------
-							_candidateVec.clear();
-							auto _tryLock = [&](Engine::ECS::Entity a_entity, const Math::Vector3& a_lockPos)
-							{
-								// 撃破済み(死亡モーションで落ちている途中)はロックしない
-								if (Component::IsDeadEntity(*a_ctx.pWorld, a_entity)) return;
-
-								Math::Vector3 _worldPos = a_lockPos;
-								_worldPos.y += _missile.targetOffsetY;
-
-								// 距離で足切り(0 以下なら距離では切らない)
-								if (_missile.maxDistance > 0.0f)
-								{
-									if ((_worldPos - _selfPos).Length() > _missile.maxDistance) return;
-								}
-
-								// ワールド → スクリーン
-								Math::Vector4 _clipPos = Math::Vector4::Transform(_worldPos, _viewProjMat);
-
-								// w <= 0 はカメラ後方。割ると画面内へ折り返して映るので弾く
-								if (_clipPos.w <= 1e-4f) return;
-
-								const float _invW = 1.0f / _clipPos.w;
-								const Math::Vector3 _ndc = {
-									_clipPos.x * _invW, _clipPos.y * _invW, _clipPos.z * _invW };
-
-								// ニア/ファーの外は狙わない(DirectXの深度は0..1)
-								if (_ndc.z < 0.0f || _ndc.z > 1.0f) return;
-
-								// 画面の外は狙わない(円が画面からはみ出していても)
-								if (_ndc.x < -1.0f || _ndc.x > 1.0f || _ndc.y < -1.0f || _ndc.y > 1.0f) return;
-
-								// NDC(中心原点/Y上向き) → ピクセル(左上原点/Y下向き)
-								const Math::Vector2 _screenPos = {
-									(_ndc.x * 0.5f + 0.5f) * _w,
-									(0.5f - _ndc.y * 0.5f) * _h
-								};
-
-								// レティクルの内側か
-								const float _centerDistSq = (_screenPos - _reticleCenter).LengthSquared();
-								if (_centerDistSq > _reticleRadius * _reticleRadius) return;
-
-								// すでにロック済みなら座標だけ更新する(HUD 用)
-								for (int _l = 0; _l < _side.lockCount; ++_l)
-								{
-									if (_side.locks[_l] != a_entity) continue;
-									_side.lockScreenPos[_l] = _screenPos;
-									return;
-								}
-
-								// 新規は候補に積むだけ。選ぶのは全員を見てから
-								if (_side.lockCount >= _lockMax) return;
-								_candidateVec.push_back({ a_entity, _worldPos, _screenPos, _centerDistSq });
-							};
-
-							// 敵
-							a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
-								[&](
-									Engine::ECS::Chunk* a_pEnemyChunk,
-									uint32_t a_enemyCount,
-									const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-									const Component::EnemyTag* /*a_enemyTagArray*/,
-									const Component::WorldMatrixComponent* a_enemyWorldMatArray
-								)
-								{
-									for (uint32_t _e = 0; _e < a_enemyCount; ++_e)
-									{
-										_tryLock(a_pEnemyChunk->entityData[_e], Math::Matrix(a_enemyWorldMatArray[_e].worldMat).Translation());
-									}
-								}
-							);
-
-							// ボイドボス(ワーム)の小隊長。
-							// 小隊長自身は見えず当たりも無く、ボイドは小隊長を遅れて追うので群れから離れている。
-							// 判定とロック枠は小隊長の狙点(PlatoonAimPointSystem が群れの中心に近いボイドへ合わせる)で取り、
-							// ミサイルも同じ点を追う(GetAimPointPos)。当たったボイドの爆風で周りごと削る。
-							// 小隊長は EnemyTag を持たない(敵の AI や弾の敵味方の判定が EnemyTag を見るので付けない)ので別に集める
-							a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlatoonLeaderComponent, const Component::WorldMatrixComponent>(
-								[&](
-									Engine::ECS::Chunk* a_pLeaderChunk,
-									uint32_t a_leaderCount,
-									const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-									const Component::PlatoonLeaderComponent* /*a_leaderArray*/,
-									const Component::WorldMatrixComponent* a_leaderWorldMatArray
-								)
-								{
-									for (uint32_t _e = 0; _e < a_leaderCount; ++_e)
-									{
-										const Engine::ECS::Entity _leader = a_pLeaderChunk->entityData[_e];
-										_tryLock(_leader, Component::GetAimPointPos(*a_ctx.pWorld, _leader, Math::Matrix(a_leaderWorldMatArray[_e].worldMat)));
-									}
-								}
-							);
-
-							//----------------------------------------------------------
-							// 中心に近い候補から、空いているぶんだけロックする(1体につき1つ)
-							//----------------------------------------------------------
-							std::sort(_candidateVec.begin(), _candidateVec.end(),
-								[](const LockCandidate& a_lhs, const LockCandidate& a_rhs) { return a_lhs.centerDistSq < a_rhs.centerDistSq; });
-
-							for (const LockCandidate& _candidate : _candidateVec)
-							{
-								if (_side.lockCount >= _lockMax) break;
-
-								// 地形に隠れていれば外す : カメラから相手までのレイが手前で地形に当たるか
-								if (_pPhysicsWorld)
-								{
-									const Math::Vector3 _toTarget = _candidate.worldPos - _cameraPos;
-									const float _dist = _toTarget.Length();
-
-									// 相手の体の表面ぶん(ボイドの判定半径ほど)は手前で当たっても隠れていない扱いにする
-									constexpr float SURFACE_MARGIN = 1.0f;
-									if (_dist > SURFACE_MARGIN)
-									{
-										Math::Ray _ray = {};
-										_ray.origin      = _cameraPos;
-										_ray.direction   = _toTarget / _dist;
-										_ray.maxDistance = _dist - SURFACE_MARGIN;
-
-										Engine::Physics::RayHit _hit = {};
-										if (_pPhysicsWorld->CastRay(_ray, static_cast<uint32_t>(Component::ECollisionLayer::StaticObject), _self, _hit)) continue;
-									}
-								}
-
-								_side.locks[_side.lockCount]         = _candidate.entity;
-								_side.lockScreenPos[_side.lockCount] = _candidate.screenPos;
-								++_side.lockCount;
-							}
-						}
-						else
-						{
-							_side.isCharging = false;
-						}
-
-						//==============================================================
-						// 2. 離した瞬間 : 肩の武器へ要求を出す
-						//--------------------------------------------------------------
-						// 溜めた相手を渡すだけ。何発をどの相手へ割り振るか(足りなければ使い回す)は
-						// 武器の側が決める。1つもロックできていない時は、既定では誘導なしで撃つ
-						// (requireLock を立てると撃たない)。
-						//==============================================================
-						const bool _released = _side.wasHold && !_rawHold;
-						_side.wasHold = _rawHold;
-
-						if (!_released) continue;
-
-						if (_isPodReady && (!_missile.requireLock || _side.lockCount > 0))
-						{
-							auto& _req = _pPodFire->request;
-							const int _lockCount = std::clamp(_side.lockCount, 0, Component::MissileLockComponent::MISSILE_MAX);
-							for (int _l = 0; _l < _lockCount; ++_l)
-							{
-								_req.targets[_l] = _side.locks[_l];
-							}
-							_req.targetCount = _lockCount;
-							_req.targetOffsetY = _missile.targetOffsetY;
-
-							//----------------------------------------------------------
-							// ロックした相手が居ない弾が飛ぶ向き。
-							//   狙点(カメラのレイ)があればそちら、無ければ自機の前方(+Z)。
-							//   相手が居る弾は、武器がその相手への向きを基準に散らす。
-							//----------------------------------------------------------
-							Math::Vector3 _aimDir = { _pm._31, _pm._32, _pm._33 };	// 左手系 +Z = 前方
-							if (const auto* _pAim = a_ctx.pWorld->RefData<Component::AimResultComponent>(_self))
-							{
-								if (_pAim->isValid)
-								{
-									Math::Vector3 _d(_pAim->dir);
-									if (_d.LengthSquared() > 1e-8f) _aimDir = _d;
-								}
-							}
-							_req.aimDir = _aimDir;
-							_req.isRequested = true;
-						}
-
-						// 溜めたぶんは撃つ / 撃たないに関わらず捨てる
-						_side.lockCount  = 0;
-						_side.isCharging = false;
+						UpdateShoulder(a_ctx, _view, _self, _s, _slots, _intent, _selfWorld, _missile, _candidateVec);
 					}
 				}
 			},

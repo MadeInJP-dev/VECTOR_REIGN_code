@@ -601,6 +601,7 @@ namespace Engine
 		Engine::EngineServices& _services = *m_upEngineServices;
 		_services.pMainEngine		= this;
 		_services.pResourceManager	= &_resourceManager;
+		_services.pGraphicsEngine	= m_upGraphicsEngine.get();
 		_services.pAssetDatabase	= &_resourceManager.RefAssetDatabase();
 		_services.pInputManager		= m_upInputManager.get();
 		_services.pRayEngine		= m_upGraphicsEngine ? m_upGraphicsEngine->RefRayEngine() : nullptr;

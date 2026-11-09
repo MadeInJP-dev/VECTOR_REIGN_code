@@ -129,6 +129,221 @@ namespace App::System
 			const Math::Vector3 _forward = Math::Vector3::Transform(Math::Vector3(0.0f, 0.0f, 1.0f), a_quat);
 			a_flight.yaw = std::atan2(_forward.x, _forward.z);
 		}
+
+		/// <summary>
+		/// 相手の位置を取る。相手が居なければ false
+		/// </summary>
+		bool FindTargetPos(Engine::ECS::World& a_world, const Component::TargetEntityComponent& a_target, Math::Vector3& a_outPos)
+		{
+			bool          _hasTarget = false;
+			if (a_target.isFind && a_target.targetEntity != Engine::ECS::Limits::INVALID_ENTITY &&
+				a_world.HasComponent<Component::WorldMatrixComponent>(a_target.targetEntity))
+			{
+				if (const auto* _pWorldMat = a_world.RefData<Component::WorldMatrixComponent>(a_target.targetEntity))
+				{
+					a_outPos = Math::Matrix(_pWorldMat->worldMat).Translation();
+					_hasTarget = true;
+				}
+			}
+
+			return _hasTarget;
+		}
+
+		/// <summary>
+		/// 高さと周回の向きを選び直す
+		/// </summary>
+		void UpdateFlightTimers(Component::DroneFlightComponent& a_flight, float a_dt)
+		{
+			a_flight.time += a_dt;
+
+			if (a_flight.heightInterval > 0.0f)
+			{
+				a_flight.heightTimer -= a_dt;
+				if (a_flight.heightTimer <= 0.0f)
+				{
+					a_flight.heightTimer = a_flight.heightInterval;
+					a_flight.height = Math::Random::Float(a_flight.heightMin, a_flight.heightMax);
+				}
+			}
+
+			a_flight.orbitTimer -= a_dt;
+			if (a_flight.orbitTimer <= 0.0f)
+			{
+				a_flight.orbitTimer = Math::Random::Float(a_flight.orbitFlipMin, a_flight.orbitFlipMax);
+				a_flight.orbitSign = -a_flight.orbitSign;
+			}
+		}
+
+		/// <summary>
+		/// 周回と味方との間隔を移動入力へ足す
+		/// </summary>
+		void UpdateMoveIntent(
+			Engine::ECS::World& a_world,
+			Engine::ECS::Entity a_self,
+			const Component::DroneFlightComponent& a_flight,
+			const Math::Vector3& a_pos,
+			bool a_hasTarget,
+			const Math::Vector3& a_targetPos,
+			Component::MoveIntentComponent& a_move)
+		{
+			//----------------------------------------------------------
+			// 左右 : 周回と味方との間隔を移動入力へ足す
+			//----------------------------------------------------------
+			Math::Vector3 _intent = { a_move.value.x, 0.0f, a_move.value.z };
+
+			if (a_hasTarget)
+			{
+				Math::Vector3 _to = a_targetPos - a_pos;
+				_to.y = 0.0f;
+
+				const float _toLenSq = _to.LengthSquared();
+				if (_toLenSq > 1e-6f)
+				{
+					// 左手系 +Z 前方なので、上 × 前 が右になる
+					const Math::Vector3 _side = Math::Vector3(0.0f, 1.0f, 0.0f).Cross(_to / std::sqrt(_toLenSq));
+					const float _scale = (_intent.LengthSquared() < STOPPED_INTENT * STOPPED_INTENT) ? 1.0f : MOVING_ORBIT_SCALE;
+					_intent += _side * (a_flight.orbitSign * a_flight.orbitThrottle * _scale);
+				}
+			}
+
+			if (a_flight.separationRadius > 0.0f)
+			{
+				Math::Vector3 _away = {};
+				a_world.ForEach<const Component::DroneFlightComponent, const Component::LocalTransformComponent>(
+					[&](Engine::ECS::Chunk* a_pOther, uint32_t a_otherCount,
+						const Component::DroneFlightComponent* /*a_otherFlight*/,
+						const Component::LocalTransformComponent* a_otherTrs)
+					{
+						for (uint32_t _o = 0; _o < a_otherCount; ++_o)
+						{
+							if (a_pOther->entityData[_o] == a_self) continue;
+
+							Math::Vector3 _diff = a_pos - Math::Vector3(a_otherTrs[_o].pos);
+							_diff.y = 0.0f;
+
+							const float _distSq = _diff.LengthSquared();
+							const float _radius = a_flight.separationRadius;
+							if (_distSq >= _radius * _radius || _distSq <= 1e-6f) continue;
+
+							// 近いほど強く離れる
+							const float _dist = std::sqrt(_distSq);
+							_away += (_diff / _dist) * (1.0f - _dist / _radius);
+						}
+					});
+				_intent += _away * a_flight.separationThrottle;
+			}
+
+			// 足した結果が 1 を超えたら向きだけ残す
+			const float _intentLenSq = _intent.LengthSquared();
+			if (_intentLenSq > 1.0f) _intent /= std::sqrt(_intentLenSq);
+
+			a_move.value.x = _intent.x;
+			a_move.value.z = _intent.z;
+		}
+
+		/// <summary>
+		/// 目標の高さへ寄せる。地面より下と範囲の外へは行かない
+		/// </summary>
+		void UpdateVertical(
+			const WorldResource::BoundaryResource* a_pBoundary,
+			const Math::Vector3& a_pos,
+			bool a_hasTarget,
+			const Math::Vector3& a_targetPos,
+			float a_dt,
+			Component::DroneFlightComponent& a_flight,
+			Component::LocalTransformComponent& a_trs,
+			Component::DesiredVelocityComponent& a_vel)
+		{
+			//----------------------------------------------------------
+			// 上下 : 目標の高さへ。地面より下へは行かない
+			//----------------------------------------------------------
+			const float _groundLimit = a_flight.hasGround ? (a_flight.groundY + a_flight.groundClearance) : a_pos.y;
+
+			float _goalY = a_hasTarget
+				? (a_targetPos.y + a_flight.height)
+				: (_groundLimit + (std::max)(a_flight.height, 0.0f));
+			_goalY = (std::max)(_goalY, _groundLimit);
+			_goalY += a_flight.bobAmplitude * std::sin(WavePhase(a_flight.time, a_flight.bobPeriod, a_flight.phase));
+
+			if (a_pBoundary)
+			{
+				_goalY = a_pBoundary->ClampInside({ a_pos.x, _goalY, a_pos.z }).y;
+			}
+
+			const float _wantSpeed = std::clamp((_goalY - a_pos.y) * CLIMB_GAIN, -a_flight.climbSpeed, a_flight.climbSpeed);
+			const float _speedDiff = _wantSpeed - a_flight.verticalSpeed;
+			const float _speedStep = a_flight.climbAccel * a_dt;
+			a_flight.verticalSpeed += std::clamp(_speedDiff, -_speedStep, _speedStep);
+			a_vel.value.y = a_flight.verticalSpeed;
+
+			// 範囲の外へ出ない(下がっている最中に壁へ当たったときなど)
+			if (a_pBoundary)
+			{
+				const Math::Vector3 _clamped = a_pBoundary->ClampInside(a_pos);
+				if (_clamped.x != a_pos.x || _clamped.z != a_pos.z)
+				{
+					a_trs.pos.x = _clamped.x;
+					a_trs.pos.z = _clamped.z;
+					a_trs.isDirty = true;
+				}
+			}
+		}
+
+		/// <summary>
+		/// 機首を相手へ向け、動く向きへ傾き、揺らす
+		/// </summary>
+		void UpdateAttitude(
+			const Component::DesiredVelocityComponent& a_vel,
+			const Math::Vector3& a_pos,
+			bool a_hasTarget,
+			const Math::Vector3& a_targetPos,
+			float a_dt,
+			Component::DroneFlightComponent& a_flight,
+			Component::LocalTransformComponent& a_trs)
+		{
+			//----------------------------------------------------------
+			// 姿勢
+			//----------------------------------------------------------
+			// 向き : 相手(居なければ動いている向き)
+			Math::Vector3 _faceDir = a_hasTarget ? (a_targetPos - a_pos) : Math::Vector3(a_vel.value.x, 0.0f, a_vel.value.z);
+			const float _horizontalLen = std::sqrt(_faceDir.x * _faceDir.x + _faceDir.z * _faceDir.z);
+
+			if (_horizontalLen > 1e-3f)
+			{
+				const float _goalYaw = std::atan2(_faceDir.x, _faceDir.z);
+				a_flight.yaw += AngleDelta(a_flight.yaw, _goalYaw) * (std::min)(TURN_RATE * a_dt, 1.0f);
+			}
+
+			// 動く向きへ傾ける : 前へ進むと機首が下がり、横へ動くとそちらの側が下がる
+			const float _sinYaw = std::sin(a_flight.yaw);
+			const float _cosYaw = std::cos(a_flight.yaw);
+			const float _forwardSpeed = a_vel.value.x * _sinYaw + a_vel.value.z * _cosYaw;
+			const float _rightSpeed   = a_vel.value.x * _cosYaw - a_vel.value.z * _sinYaw;
+
+			const float _maxTilt = DirectX::XMConvertToRadians(a_flight.maxTiltDeg);
+			const float _tiltRad = DirectX::XMConvertToRadians(a_flight.tiltPerSpeed);
+
+			const float _leanPitch = std::clamp(_forwardSpeed * _tiltRad, -_maxTilt, _maxTilt);
+			const float _leanRoll  = std::clamp(-_rightSpeed * _tiltRad, -_maxTilt, _maxTilt);
+
+			// 機首を相手へ : 正のピッチで機首が下がる
+			const float _aimPitch = a_hasTarget ? (-std::atan2(_faceDir.y, _horizontalLen) * a_flight.pitchToTarget) : 0.0f;
+
+			const float _rate = (std::min)(a_flight.attitudeRate * a_dt, 1.0f);
+			a_flight.pitch += (_aimPitch + _leanPitch - a_flight.pitch) * _rate;
+			a_flight.roll  += (_leanRoll - a_flight.roll) * _rate;
+
+			// 揺れは寄せた値へ上から足す(寄せると弱まるので)
+			const float _wobbleRad = DirectX::XMConvertToRadians(a_flight.wobbleDeg);
+			const float _wobbleArg = WavePhase(a_flight.time, a_flight.wobblePeriod, a_flight.phase);
+			const float _wobblePitch = _wobbleRad * std::sin(_wobbleArg);
+			const float _wobbleRoll  = _wobbleRad * std::cos(_wobbleArg * 0.73f);
+			const float _wobbleYaw   = _wobbleRad * 0.6f * std::sin(_wobbleArg * 0.41f);
+
+			a_trs.quat = Math::Quaternion::CreateFromYawPitchRoll(
+				a_flight.yaw + _wobbleYaw, a_flight.pitch + _wobblePitch, a_flight.roll + _wobbleRoll);
+			a_trs.isDirty = true;
+		}
 	}
 
 	void DroneFlightSystem::Init(Engine::ECS::World& a_world)
@@ -141,11 +356,11 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::TargetEntityComponent*      a_targetArray,
-				Component::DroneFlightComponent*             a_flightArray,
-				Component::LocalTransformComponent*          a_trsArray,
-				Component::MoveIntentComponent*              a_moveArray,
-				Component::DesiredVelocityComponent*         a_velArray
+				std::span<const Component::TargetEntityComponent>      a_targetArray,
+				std::span<Component::DroneFlightComponent>             a_flightArray,
+				std::span<Component::LocalTransformComponent>          a_trsArray,
+				std::span<Component::MoveIntentComponent>              a_moveArray,
+				std::span<Component::DesiredVelocityComponent>         a_velArray
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
@@ -179,170 +394,20 @@ namespace App::System
 					//----------------------------------------------------------
 					// 相手の位置
 					//----------------------------------------------------------
-					bool          _hasTarget = false;
 					Math::Vector3 _targetPos = {};
-					if (_target.isFind && _target.targetEntity != Engine::ECS::Limits::INVALID_ENTITY &&
-						_world.HasComponent<Component::WorldMatrixComponent>(_target.targetEntity))
-					{
-						if (const auto* _pWorldMat = _world.RefData<Component::WorldMatrixComponent>(_target.targetEntity))
-						{
-							_targetPos = Math::Matrix(_pWorldMat->worldMat).Translation();
-							_hasTarget = true;
-						}
-					}
+					const bool _hasTarget = FindTargetPos(_world, _target, _targetPos);
+
 
 					//----------------------------------------------------------
 					// 高さと周回の向きを選び直す
 					//----------------------------------------------------------
-					_flight.time += _dt;
+					UpdateFlightTimers(_flight, _dt);
 
-					if (_flight.heightInterval > 0.0f)
-					{
-						_flight.heightTimer -= _dt;
-						if (_flight.heightTimer <= 0.0f)
-						{
-							_flight.heightTimer = _flight.heightInterval;
-							_flight.height = Math::Random::Float(_flight.heightMin, _flight.heightMax);
-						}
-					}
+					UpdateMoveIntent(_world, _self, _flight, _pos, _hasTarget, _targetPos, _move);
 
-					_flight.orbitTimer -= _dt;
-					if (_flight.orbitTimer <= 0.0f)
-					{
-						_flight.orbitTimer = Math::Random::Float(_flight.orbitFlipMin, _flight.orbitFlipMax);
-						_flight.orbitSign = -_flight.orbitSign;
-					}
+					UpdateVertical(_pBoundary, _pos, _hasTarget, _targetPos, _dt, _flight, _trs, _vel);
 
-					//----------------------------------------------------------
-					// 左右 : 周回と味方との間隔を移動入力へ足す
-					//----------------------------------------------------------
-					Math::Vector3 _intent = { _move.value.x, 0.0f, _move.value.z };
-
-					if (_hasTarget)
-					{
-						Math::Vector3 _to = _targetPos - _pos;
-						_to.y = 0.0f;
-
-						const float _toLenSq = _to.LengthSquared();
-						if (_toLenSq > 1e-6f)
-						{
-							// 左手系 +Z 前方なので、上 × 前 が右になる
-							const Math::Vector3 _side = Math::Vector3(0.0f, 1.0f, 0.0f).Cross(_to / std::sqrt(_toLenSq));
-							const float _scale = (_intent.LengthSquared() < STOPPED_INTENT * STOPPED_INTENT) ? 1.0f : MOVING_ORBIT_SCALE;
-							_intent += _side * (_flight.orbitSign * _flight.orbitThrottle * _scale);
-						}
-					}
-
-					if (_flight.separationRadius > 0.0f)
-					{
-						Math::Vector3 _away = {};
-						_world.ForEach<const Component::DroneFlightComponent, const Component::LocalTransformComponent>(
-							[&](Engine::ECS::Chunk* a_pOther, uint32_t a_otherCount,
-								const Component::DroneFlightComponent* /*a_otherFlight*/,
-								const Component::LocalTransformComponent* a_otherTrs)
-							{
-								for (uint32_t _o = 0; _o < a_otherCount; ++_o)
-								{
-									if (a_pOther->entityData[_o] == _self) continue;
-
-									Math::Vector3 _diff = _pos - Math::Vector3(a_otherTrs[_o].pos);
-									_diff.y = 0.0f;
-
-									const float _distSq = _diff.LengthSquared();
-									const float _radius = _flight.separationRadius;
-									if (_distSq >= _radius * _radius || _distSq <= 1e-6f) continue;
-
-									// 近いほど強く離れる
-									const float _dist = std::sqrt(_distSq);
-									_away += (_diff / _dist) * (1.0f - _dist / _radius);
-								}
-							});
-						_intent += _away * _flight.separationThrottle;
-					}
-
-					// 足した結果が 1 を超えたら向きだけ残す
-					const float _intentLenSq = _intent.LengthSquared();
-					if (_intentLenSq > 1.0f) _intent /= std::sqrt(_intentLenSq);
-
-					_move.value.x = _intent.x;
-					_move.value.z = _intent.z;
-
-					//----------------------------------------------------------
-					// 上下 : 目標の高さへ。地面より下へは行かない
-					//----------------------------------------------------------
-					const float _groundLimit = _flight.hasGround ? (_flight.groundY + _flight.groundClearance) : _pos.y;
-
-					float _goalY = _hasTarget
-						? (_targetPos.y + _flight.height)
-						: (_groundLimit + (std::max)(_flight.height, 0.0f));
-					_goalY = (std::max)(_goalY, _groundLimit);
-					_goalY += _flight.bobAmplitude * std::sin(WavePhase(_flight.time, _flight.bobPeriod, _flight.phase));
-
-					if (_pBoundary)
-					{
-						_goalY = _pBoundary->ClampInside({ _pos.x, _goalY, _pos.z }).y;
-					}
-
-					const float _wantSpeed = std::clamp((_goalY - _pos.y) * CLIMB_GAIN, -_flight.climbSpeed, _flight.climbSpeed);
-					const float _speedDiff = _wantSpeed - _flight.verticalSpeed;
-					const float _speedStep = _flight.climbAccel * _dt;
-					_flight.verticalSpeed += std::clamp(_speedDiff, -_speedStep, _speedStep);
-					_vel.value.y = _flight.verticalSpeed;
-
-					// 範囲の外へ出ない(下がっている最中に壁へ当たったときなど)
-					if (_pBoundary)
-					{
-						const Math::Vector3 _clamped = _pBoundary->ClampInside(_pos);
-						if (_clamped.x != _pos.x || _clamped.z != _pos.z)
-						{
-							_trs.pos.x = _clamped.x;
-							_trs.pos.z = _clamped.z;
-							_trs.isDirty = true;
-						}
-					}
-
-					//----------------------------------------------------------
-					// 姿勢
-					//----------------------------------------------------------
-					// 向き : 相手(居なければ動いている向き)
-					Math::Vector3 _faceDir = _hasTarget ? (_targetPos - _pos) : Math::Vector3(_vel.value.x, 0.0f, _vel.value.z);
-					const float _horizontalLen = std::sqrt(_faceDir.x * _faceDir.x + _faceDir.z * _faceDir.z);
-
-					if (_horizontalLen > 1e-3f)
-					{
-						const float _goalYaw = std::atan2(_faceDir.x, _faceDir.z);
-						_flight.yaw += AngleDelta(_flight.yaw, _goalYaw) * (std::min)(TURN_RATE * _dt, 1.0f);
-					}
-
-					// 動く向きへ傾ける : 前へ進むと機首が下がり、横へ動くとそちらの側が下がる
-					const float _sinYaw = std::sin(_flight.yaw);
-					const float _cosYaw = std::cos(_flight.yaw);
-					const float _forwardSpeed = _vel.value.x * _sinYaw + _vel.value.z * _cosYaw;
-					const float _rightSpeed   = _vel.value.x * _cosYaw - _vel.value.z * _sinYaw;
-
-					const float _maxTilt = DirectX::XMConvertToRadians(_flight.maxTiltDeg);
-					const float _tiltRad = DirectX::XMConvertToRadians(_flight.tiltPerSpeed);
-
-					const float _leanPitch = std::clamp(_forwardSpeed * _tiltRad, -_maxTilt, _maxTilt);
-					const float _leanRoll  = std::clamp(-_rightSpeed * _tiltRad, -_maxTilt, _maxTilt);
-
-					// 機首を相手へ : 正のピッチで機首が下がる
-					const float _aimPitch = _hasTarget ? (-std::atan2(_faceDir.y, _horizontalLen) * _flight.pitchToTarget) : 0.0f;
-
-					const float _rate = (std::min)(_flight.attitudeRate * _dt, 1.0f);
-					_flight.pitch += (_aimPitch + _leanPitch - _flight.pitch) * _rate;
-					_flight.roll  += (_leanRoll - _flight.roll) * _rate;
-
-					// 揺れは寄せた値へ上から足す(寄せると弱まるので)
-					const float _wobbleRad = DirectX::XMConvertToRadians(_flight.wobbleDeg);
-					const float _wobbleArg = WavePhase(_flight.time, _flight.wobblePeriod, _flight.phase);
-					const float _wobblePitch = _wobbleRad * std::sin(_wobbleArg);
-					const float _wobbleRoll  = _wobbleRad * std::cos(_wobbleArg * 0.73f);
-					const float _wobbleYaw   = _wobbleRad * 0.6f * std::sin(_wobbleArg * 0.41f);
-
-					_trs.quat = Math::Quaternion::CreateFromYawPitchRoll(
-						_flight.yaw + _wobbleYaw, _flight.pitch + _wobblePitch, _flight.roll + _wobbleRoll);
-					_trs.isDirty = true;
+					UpdateAttitude(_vel, _pos, _hasTarget, _targetPos, _dt, _flight, _trs);
 				}
 			}
 		)

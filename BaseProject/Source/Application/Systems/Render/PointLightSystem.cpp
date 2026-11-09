@@ -1,7 +1,6 @@
 ﻿#include "PointLightSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/MainEngine.h"
 
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Render/PointLightComponent.h"
@@ -33,7 +32,7 @@ namespace App::System
 				Component::PointLightComponent* a_lightArray
 			)
 			{
-				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				auto* _pGE = a_ctx.pServices->pGraphicsEngine;
 				if (!_pGE) return;
 
 				auto* _pLightManager = _pGE->RefLightManager();

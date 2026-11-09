@@ -86,6 +86,128 @@ namespace App::System
 			}
 			return _offset;
 		}
+
+		/// <summary>
+		/// 発射の要求を受ける
+		/// </summary>
+		void AcceptFireRequest(Component::MissileFireComponent& a_fire)
+		{
+			auto& _rt = a_fire.runtimeData;
+
+			//==============================================================
+			// 要求を受ける
+			//--------------------------------------------------------------
+			// 要求は成否に関わらず1回で下ろす。撃てない間(発射中・待ち時間中)の分を
+			// 溜めておくと、明けた瞬間に立て続けに撃ってしまうため。
+			// 出す側は IsReady を見てから出すので、普段はここで捨てることはない
+			//==============================================================
+			if (a_fire.request.isRequested)
+			{
+				auto& _req = a_fire.request;
+				_req.isRequested = false;
+
+				const int _total = a_fire.GetActiveBurstNum();
+				if (!a_fire.IsFiring() && !a_fire.IsWaiting() && _total > 0)
+				{
+					// 狙う相手へ順番に割り振る。足りなければ先頭から使い回す
+					const int _targetCount = std::clamp(_req.targetCount, 0, Component::MissileFireComponent::MISSILE_MAX);
+					for (int _m = 0; _m < _total; ++_m)
+					{
+						_rt.fireTargets[_m] = (_targetCount > 0)
+							? _req.targets[_m % _targetCount]
+							: Engine::ECS::Limits::INVALID_ENTITY;
+					}
+
+					_rt.aimDir = _req.aimDir;
+					_rt.targetOffsetY = _req.targetOffsetY;
+					_rt.fireTotal = _total;
+					_rt.fireCount = 0;
+					_rt.burstTimer = 0.0f;
+				}
+			}
+		}
+
+		/// <summary>
+		/// 撃てるぶんのミサイルを出す
+		/// </summary>
+		void FireMissiles(
+	const Engine::ECS::SystemContext& a_ctx,
+	Engine::ECS::Entity a_self,
+	Engine::Resource::ResourceManager& a_rm,
+	Engine::Resource::Prefab* a_pPrefab,
+	const Component::MuzzleComponent& a_muzzle,
+	const Component::WorldMatrixComponent& a_worldMat,
+	const Component::MissileStateComponent& a_state,
+	Component::MissileFireComponent& a_fire)
+		{
+			auto& _rt = a_fire.runtimeData;
+
+			const Math::Matrix _weaponMat = a_worldMat.worldMat;
+			const Math::Vector3 _muzzleLocalPos = WeaponMuzzle::GetMuzzleLocalPos(
+				a_rm, a_muzzle, a_ctx.pWorld->RefData<Component::ModelComponent>(a_self));
+
+			// 狙いの向きが潰れていたら武器の前方で代用する
+			Math::Vector3 _aimDir = _rt.aimDir;
+			if (_aimDir.LengthSquared() > 1e-8f) _aimDir.Normalize();
+			else                                 _aimDir = Math::Vector3(_weaponMat._31, _weaponMat._32, _weaponMat._33);
+			if (_aimDir.LengthSquared() > 1e-8f) _aimDir.Normalize();
+			else                                 _aimDir = Math::Vector3(0.0f, 0.0f, 1.0f);
+
+			const float _spreadRad = DirectX::XMConvertToRadians((std::max)(a_fire.spreadAngle, 0.0f));
+			const Engine::ECS::Entity _shooter = Utility::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, a_self);
+
+			while (a_fire.IsFiring() && (!a_fire.isBurst || _rt.burstTimer <= 0.0f))
+			{
+				const int _index = _rt.fireCount;
+
+				// 発射位置 : 銃口を基準に並べる
+				const Math::Vector3 _localPos = _muzzleLocalPos + MakeLaunchOffset(a_fire, _index, _rt.fireTotal);
+				const Math::Vector3 _spawnPos = Math::Vector3::Transform(_localPos, _weaponMat);
+
+				// 相手が居るならそちらを基準に、居なければ狙いの向きを基準に散らす
+				const Engine::ECS::Entity _target = _rt.fireTargets[_index];
+				Math::Vector3 _baseDir = _aimDir;
+				if (_target != Engine::ECS::Limits::INVALID_ENTITY &&
+					a_ctx.pWorld->IsAliveEntity(_target) &&
+					a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_target))
+				{
+					if (const auto* _pTargetWorld = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_target))
+					{
+						// 相手の狙ってほしい点(AimPointComponent。無ければ原点)から、撃つ側の分だけ上へずらす
+						Math::Vector3 _targetPos = Component::GetAimPointPos(
+							*a_ctx.pWorld, _target, Math::Matrix(_pTargetWorld->worldMat));
+						_targetPos.y += _rt.targetOffsetY;
+
+						Math::Vector3 _toTarget = _targetPos - _spawnPos;
+						if (_toTarget.LengthSquared() > 1e-6f)
+						{
+							_toTarget.Normalize();
+							_baseDir = _toTarget;
+						}
+					}
+				}
+
+				const Math::Vector3 _shootDir = MakeSpreadDir(_baseDir, _spreadRad, _index, _rt.fireTotal);
+
+				Utility::ProjectileSpawn::Spawn(
+					*a_ctx.pWorld,
+					a_pPrefab,
+					_spawnPos,
+					_shootDir * a_state.missileSpeed,
+					_shooter,
+					_target,
+					a_state.missileAttack);
+
+				++_rt.fireCount;
+				_rt.burstTimer += (std::max)(a_fire.burstTime, 0.0f);
+			}
+
+			// 撃ち切ったら次の要求まで待つ
+			if (!a_fire.IsFiring())
+			{
+				_rt.waitTimer = (std::max)(a_fire.waitTime, 0.0f);
+			}
+		}
 	}
 
 	void MissileFireSystem::Init(Engine::ECS::World& a_world)
@@ -128,37 +250,7 @@ namespace App::System
 						continue;
 					}
 
-					//==============================================================
-					// 要求を受ける
-					//--------------------------------------------------------------
-					// 要求は成否に関わらず1回で下ろす。撃てない間(発射中・待ち時間中)の分を
-					// 溜めておくと、明けた瞬間に立て続けに撃ってしまうため。
-					// 出す側は IsReady を見てから出すので、普段はここで捨てることはない
-					//==============================================================
-					if (_fire.request.isRequested)
-					{
-						auto& _req = _fire.request;
-						_req.isRequested = false;
-
-						const int _total = _fire.GetActiveBurstNum();
-						if (!_fire.IsFiring() && !_fire.IsWaiting() && _total > 0)
-						{
-							// 狙う相手へ順番に割り振る。足りなければ先頭から使い回す
-							const int _targetCount = std::clamp(_req.targetCount, 0, Component::MissileFireComponent::MISSILE_MAX);
-							for (int _m = 0; _m < _total; ++_m)
-							{
-								_rt.fireTargets[_m] = (_targetCount > 0)
-									? _req.targets[_m % _targetCount]
-									: Engine::ECS::Limits::INVALID_ENTITY;
-							}
-
-							_rt.aimDir = _req.aimDir;
-							_rt.targetOffsetY = _req.targetOffsetY;
-							_rt.fireTotal = _total;
-							_rt.fireCount = 0;
-							_rt.burstTimer = 0.0f;
-						}
-					}
+					AcceptFireRequest(_fire);
 
 					if (!_fire.IsFiring()) continue;
 
@@ -190,71 +282,7 @@ namespace App::System
 					_rt.burstTimer -= a_ctx.dt;
 					if (_fire.isBurst && _rt.burstTimer > 0.0f) continue;
 
-					const Math::Matrix _weaponMat = a_worldMatArray[_i].worldMat;
-					const Math::Vector3 _muzzleLocalPos = WeaponMuzzle::GetMuzzleLocalPos(
-						_rm, a_muzzleArray[_i], a_ctx.pWorld->RefData<Component::ModelComponent>(_self));
-
-					// 狙いの向きが潰れていたら武器の前方で代用する
-					Math::Vector3 _aimDir = _rt.aimDir;
-					if (_aimDir.LengthSquared() > 1e-8f) _aimDir.Normalize();
-					else                                 _aimDir = Math::Vector3(_weaponMat._31, _weaponMat._32, _weaponMat._33);
-					if (_aimDir.LengthSquared() > 1e-8f) _aimDir.Normalize();
-					else                                 _aimDir = Math::Vector3(0.0f, 0.0f, 1.0f);
-
-					const float _spreadRad = DirectX::XMConvertToRadians((std::max)(_fire.spreadAngle, 0.0f));
-					const Engine::ECS::Entity _shooter = Utility::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, _self);
-
-					while (_fire.IsFiring() && (!_fire.isBurst || _rt.burstTimer <= 0.0f))
-					{
-						const int _index = _rt.fireCount;
-
-						// 発射位置 : 銃口を基準に並べる
-						const Math::Vector3 _localPos = _muzzleLocalPos + MakeLaunchOffset(_fire, _index, _rt.fireTotal);
-						const Math::Vector3 _spawnPos = Math::Vector3::Transform(_localPos, _weaponMat);
-
-						// 相手が居るならそちらを基準に、居なければ狙いの向きを基準に散らす
-						const Engine::ECS::Entity _target = _rt.fireTargets[_index];
-						Math::Vector3 _baseDir = _aimDir;
-						if (_target != Engine::ECS::Limits::INVALID_ENTITY &&
-							a_ctx.pWorld->IsAliveEntity(_target) &&
-							a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_target))
-						{
-							if (const auto* _pTargetWorld = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_target))
-							{
-								// 相手の狙ってほしい点(AimPointComponent。無ければ原点)から、撃つ側の分だけ上へずらす
-								Math::Vector3 _targetPos = Component::GetAimPointPos(
-									*a_ctx.pWorld, _target, Math::Matrix(_pTargetWorld->worldMat));
-								_targetPos.y += _rt.targetOffsetY;
-
-								Math::Vector3 _toTarget = _targetPos - _spawnPos;
-								if (_toTarget.LengthSquared() > 1e-6f)
-								{
-									_toTarget.Normalize();
-									_baseDir = _toTarget;
-								}
-							}
-						}
-
-						const Math::Vector3 _shootDir = MakeSpreadDir(_baseDir, _spreadRad, _index, _rt.fireTotal);
-
-						Utility::ProjectileSpawn::Spawn(
-							*a_ctx.pWorld,
-							_pPrefab,
-							_spawnPos,
-							_shootDir * _state.missileSpeed,
-							_shooter,
-							_target,
-							_state.missileAttack);
-
-						++_rt.fireCount;
-						_rt.burstTimer += (std::max)(_fire.burstTime, 0.0f);
-					}
-
-					// 撃ち切ったら次の要求まで待つ
-					if (!_fire.IsFiring())
-					{
-						_rt.waitTimer = (std::max)(_fire.waitTime, 0.0f);
-					}
+					FireMissiles(a_ctx, _self, _rm, _pPrefab, a_muzzleArray[_i], a_worldMatArray[_i], _state, _fire);
 				}
 			}
 		)

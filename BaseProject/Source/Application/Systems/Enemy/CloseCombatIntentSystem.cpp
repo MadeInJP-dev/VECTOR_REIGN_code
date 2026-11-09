@@ -1,4 +1,4 @@
-#include "CloseCombatIntentSystem.h"
+﻿#include "CloseCombatIntentSystem.h"
 
 #include "Engine/ECS/World/World.h"
 
@@ -36,6 +36,108 @@ namespace App::System
 	//   真横だけだと間合いがずれたまま戻らず、詰め/離しだけだと
 	//   ただの前後移動になって近距離戦らしくならない。
 	//==============================================================================
+	namespace
+	{
+		/// <summary>
+		/// 撃つ相と動く相を時間で切り替える
+		/// </summary>
+		void UpdateCombatPhase(Component::CloseCombatComponent& a_combat, float a_dt)
+		{
+			//--------------------------------------------------------------
+			// 相の進行
+			//--------------------------------------------------------------
+			a_combat.timer += a_dt;
+
+			if (a_combat.isFirePhase)
+			{
+				if (a_combat.timer >= a_combat.fireTime)
+				{
+					a_combat.isFirePhase = false;
+					a_combat.timer       = 0.0f;
+
+					// 回り込む向きは相に入るたびに選び直す。
+					// 固定にすると同じ方向へ回り続けて、ぐるぐる回るだけになる
+					a_combat.sideSign = Math::Random::Sign();
+				}
+			}
+			else if (a_combat.timer >= a_combat.moveTime)
+			{
+				a_combat.isFirePhase = true;
+				a_combat.timer       = 0.0f;
+			}
+		}
+
+		/// <summary>
+		/// 動く相 : 回り込みながら間合いを直す移動入力を書く
+		/// </summary>
+		void UpdateStrafeMove(
+	const Engine::ECS::SystemContext& a_ctx,
+	const Component::TargetEntityComponent& a_target,
+	const Component::LocalTransformComponent& a_trs,
+	const Component::CloseCombatComponent& a_combat,
+	Component::MoveIntentComponent& a_move)
+		{
+			// ターゲットの位置が取れなければ動かない(向きを作れないため)
+			const Component::WorldMatrixComponent* _pTargetWorld = nullptr;
+			if (a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(a_target.targetEntity))
+			{
+				_pTargetWorld = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(a_target.targetEntity);
+			}
+
+			if (!_pTargetWorld)
+			{
+				a_move.value = { 0.0f, 0.0f, 0.0f };
+				return;
+			}
+
+			const Math::Vector3 _targetPos = Math::Matrix(_pTargetWorld->worldMat).Translation();
+
+			Math::Vector3 _to = _targetPos - Math::Vector3(a_trs.pos);
+			_to.y = 0.0f;	// 水平のみ。高さは重力に任せる
+
+			const float _lenSq = _to.LengthSquared();
+			if (_lenSq <= 1e-6f)
+			{
+				a_move.value = { 0.0f, 0.0f, 0.0f };
+				return;
+			}
+
+			const Math::Vector3 _forward = _to / std::sqrt(_lenSq);
+
+			// 左手系 +Z 前方なので、上 × 前 が右になる
+			const Math::Vector3 _side =
+				Math::Vector3(0.0f, 1.0f, 0.0f).Cross(_forward) * a_combat.sideSign;
+
+			// 間合いの直し : 遠ければ前(+)、近ければ後ろ(-)。
+			// keepDistance ぶんずれたところで 1 になるよう正規化して、
+			// 間合いが合っているときは横移動だけになるようにする
+			float _radial = 0.0f;
+			if (a_combat.keepDistance > 1e-3f)
+			{
+				_radial = (a_target.distance - a_combat.keepDistance) / a_combat.keepDistance;
+				_radial = std::clamp(_radial, -1.0f, 1.0f);
+			}
+
+			Math::Vector3 _dir =
+				_side * a_combat.strafeRatio +
+				_forward * (_radial * (1.0f - a_combat.strafeRatio));
+
+			const float _dirLenSq = _dir.LengthSquared();
+			if (_dirLenSq <= 1e-6f)
+			{
+				a_move.value = { 0.0f, 0.0f, 0.0f };
+				return;
+			}
+
+			_dir = _dir / std::sqrt(_dirLenSq);
+
+			// 世界空間の水平方向 × スロットル(EnemyMovementSystem が速度へ直す)
+			a_move.value.x = _dir.x * a_combat.moveThrottle;
+			a_move.value.y = 0.0f;
+			a_move.value.z = _dir.z * a_combat.moveThrottle;
+		}
+	}
+
 	void CloseCombatIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::TargetEntityComponent, const Component::PatrolComponent, const Component::LocalTransformComponent,
@@ -78,28 +180,7 @@ namespace App::System
 						continue;
 					}
 
-					//--------------------------------------------------------------
-					// 相の進行
-					//--------------------------------------------------------------
-					_combat.timer += a_ctx.dt;
-
-					if (_combat.isFirePhase)
-					{
-						if (_combat.timer >= _combat.fireTime)
-						{
-							_combat.isFirePhase = false;
-							_combat.timer       = 0.0f;
-
-							// 回り込む向きは相に入るたびに選び直す。
-							// 固定にすると同じ方向へ回り続けて、ぐるぐる回るだけになる
-							_combat.sideSign = Math::Random::Sign();
-						}
-					}
-					else if (_combat.timer >= _combat.moveTime)
-					{
-						_combat.isFirePhase = true;
-						_combat.timer       = 0.0f;
-					}
+					UpdateCombatPhase(_combat, a_ctx.dt);
 
 					//--------------------------------------------------------------
 					// 撃つ相 : その場で足を止めて撃つ
@@ -119,64 +200,7 @@ namespace App::System
 					_action.isLeftWeaponShoot  = false;
 					_action.isRightWeaponShoot = false;
 
-					// ターゲットの位置が取れなければ動かない(向きを作れないため)
-					const Component::WorldMatrixComponent* _pTargetWorld = nullptr;
-					if (a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_target.targetEntity))
-					{
-						_pTargetWorld = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_target.targetEntity);
-					}
-
-					if (!_pTargetWorld)
-					{
-						_move.value = { 0.0f, 0.0f, 0.0f };
-						continue;
-					}
-
-					const Math::Vector3 _targetPos = Math::Matrix(_pTargetWorld->worldMat).Translation();
-
-					Math::Vector3 _to = _targetPos - Math::Vector3(_trs.pos);
-					_to.y = 0.0f;	// 水平のみ。高さは重力に任せる
-
-					const float _lenSq = _to.LengthSquared();
-					if (_lenSq <= 1e-6f)
-					{
-						_move.value = { 0.0f, 0.0f, 0.0f };
-						continue;
-					}
-
-					const Math::Vector3 _forward = _to / std::sqrt(_lenSq);
-
-					// 左手系 +Z 前方なので、上 × 前 が右になる
-					const Math::Vector3 _side =
-						Math::Vector3(0.0f, 1.0f, 0.0f).Cross(_forward) * _combat.sideSign;
-
-					// 間合いの直し : 遠ければ前(+)、近ければ後ろ(-)。
-					// keepDistance ぶんずれたところで 1 になるよう正規化して、
-					// 間合いが合っているときは横移動だけになるようにする
-					float _radial = 0.0f;
-					if (_combat.keepDistance > 1e-3f)
-					{
-						_radial = (_target.distance - _combat.keepDistance) / _combat.keepDistance;
-						_radial = std::clamp(_radial, -1.0f, 1.0f);
-					}
-
-					Math::Vector3 _dir =
-						_side * _combat.strafeRatio +
-						_forward * (_radial * (1.0f - _combat.strafeRatio));
-
-					const float _dirLenSq = _dir.LengthSquared();
-					if (_dirLenSq <= 1e-6f)
-					{
-						_move.value = { 0.0f, 0.0f, 0.0f };
-						continue;
-					}
-
-					_dir = _dir / std::sqrt(_dirLenSq);
-
-					// 世界空間の水平方向 × スロットル(EnemyMovementSystem が速度へ直す)
-					_move.value.x = _dir.x * _combat.moveThrottle;
-					_move.value.y = 0.0f;
-					_move.value.z = _dir.z * _combat.moveThrottle;
+					UpdateStrafeMove(a_ctx, _target, _trs, _combat, _move);
 				}
 			}
 		)

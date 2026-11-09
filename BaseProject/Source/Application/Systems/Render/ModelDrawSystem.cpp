@@ -1,7 +1,6 @@
 ﻿#include "ModelDrawSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Raytracing/RayEngine.h"
 
@@ -42,7 +41,7 @@ namespace App::System
 				const Component::ModelComponent* a_modelArray
 			)
 			{
-				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				auto* _pGE = a_ctx.pServices->pGraphicsEngine;
 				if (!_pGE) return;
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)

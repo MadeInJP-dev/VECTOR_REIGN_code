@@ -8,7 +8,6 @@
 #include "Application/Components/Animation/NodePoseComponent.h"
 #include "Application/Components/Animation/SkeletonPoseComponent.h"
 
-#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
@@ -30,7 +29,7 @@ namespace App::System
 			)
 			{
 				// ハンドルの登録
-				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				auto* _pGE = a_ctx.pServices->pGraphicsEngine;
 				ENGINE_ERRLOG(_pGE, "メッシュ解放時にGraphicsEngineが存在しません");
 
 				// メガバッファにアロケート

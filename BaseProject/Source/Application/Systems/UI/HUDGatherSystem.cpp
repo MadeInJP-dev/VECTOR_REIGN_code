@@ -199,6 +199,147 @@ namespace App::System
 				}
 			}
 		}
+
+		/// <summary>
+		/// 銃のロックオンの結果を HUD へ渡し、ロック中の敵を返す
+		/// </summary>
+		Engine::ECS::Entity GatherGunLock(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud)
+		{
+			Engine::ECS::Entity _lockedEnemy = Engine::ECS::Limits::INVALID_ENTITY;
+
+			//==================================================================
+			// 銃のロックオン
+			//------------------------------------------------------------------
+			// 射影もレティクルの内外判定も LockOnTargetSystem が済ませてある。
+			// HUD で射影をやり直すと、条件のわずかな差で
+			// 「枠は出ているのにロックされない」ズレが起きるので、結果をそのまま渡す
+			//==================================================================
+			if (a_pWorld->HasComponent<Component::LockOnTargetComponent>(a_player))
+			{
+				if (const auto* _pLockOn = a_pWorld->RefData<Component::LockOnTargetComponent>(a_player))
+				{
+					a_hud.aimReticle = { Math::Vector2(_pLockOn->reticleCenter), _pLockOn->reticleRadius, true };
+
+					const int _count = std::clamp(
+						_pLockOn->targetCount, 0, WorldResource::PlayerHUDResource::TARGET_MAX);
+
+					for (int _i = 0; _i < _count; ++_i)
+					{
+						WorldResource::HUDTargetMark& _mark = a_hud.targets[_i];
+						_mark.screenPos = Math::Vector2(_pLockOn->screenPos[_i]);
+						_mark.isLocked = _pLockOn->IsLocked() && _pLockOn->targets[_i] == _pLockOn->lockedEntity;
+					}
+					a_hud.targetCount = _count;
+
+					if (_pLockOn->IsLocked())
+					{
+						a_hud.isLocked = true;
+						a_hud.lockedScreenPos = Math::Vector2(_pLockOn->lockedScreenPos);
+						_lockedEnemy = _pLockOn->lockedEntity;
+					}
+				}
+			}
+
+			return _lockedEnemy;
+		}
+
+		/// <summary>
+		/// ミサイルの溜めの結果を HUD へ渡す
+		/// </summary>
+		void GatherMissileCharge(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud)
+		{
+			//==================================================================
+			// ミサイルの溜め(MissileSalvoSystem の結果)
+			//==================================================================
+			if (a_pWorld->HasComponent<Component::MissileLockComponent>(a_player))
+			{
+				if (const auto* _pMissile = a_pWorld->RefData<Component::MissileLockComponent>(a_player))
+				{
+					// 出すのは見た目の円。判定はこれに reticleScale を掛けたもの
+					a_hud.missileReticle = { Math::Vector2(_pMissile->reticleCenter), _pMissile->reticleRadius, true };
+					a_hud.isMissileCharging = _pMissile->IsAnyCharging();
+
+					// 左右の肩で溜めた敵をまとめて並べる(枠を出すのは溜めている肩のぶんだけ)
+					int _count = 0;
+					for (const auto& _side : _pMissile->sides)
+					{
+						if (!_side.isCharging) continue;
+						for (int _i = 0; _i < _side.lockCount; ++_i)
+						{
+							if (_count >= WorldResource::PlayerHUDResource::MISSILE_LOCK_MAX) break;
+							a_hud.missileLockScreenPos[_count++] = Math::Vector2(_side.lockScreenPos[_i]);
+						}
+					}
+					a_hud.missileLockCount = _count;
+				}
+			}
+		}
+
+		/// <summary>
+		/// プレイヤー・ロック中の敵・武器のゲージを集める
+		/// </summary>
+		void GatherAllGauges(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud, Engine::ECS::Entity a_lockedEnemy)
+		{
+			//==================================================================
+			// ゲージ : プレイヤー / ロック中の敵 / 左右の武器 / 左右の肩の武器
+			//------------------------------------------------------------------
+			// 武器はアタッチメントスロットが指す別のエンティティ。
+			// 熱(オーバーヒート)は武器の側が持っているので、そこまで辿る
+			//==================================================================
+			Engine::ECS::Entity _rightWeapon = Engine::ECS::Limits::INVALID_ENTITY;
+			Engine::ECS::Entity _leftWeapon = Engine::ECS::Limits::INVALID_ENTITY;
+			Engine::ECS::Entity _rightShoulderWeapon = Engine::ECS::Limits::INVALID_ENTITY;
+			Engine::ECS::Entity _leftShoulderWeapon = Engine::ECS::Limits::INVALID_ENTITY;
+
+			if (a_pWorld->HasComponent<Component::AttachmentSlotsComponent>(a_player))
+			{
+				if (const auto* _pSlots = a_pWorld->RefData<Component::AttachmentSlotsComponent>(a_player))
+				{
+					_rightWeapon = _pSlots->rightWeapon.id;
+					_leftWeapon = _pSlots->leftWeapon.id;
+					_rightShoulderWeapon = _pSlots->missile.id;
+					_leftShoulderWeapon = _pSlots->leftMissile.id;
+				}
+			}
+
+			GatherGauges(a_pWorld, a_player, a_hud, WorldResource::EHUDSubject::Player);
+			GatherGauges(a_pWorld, a_lockedEnemy, a_hud, WorldResource::EHUDSubject::LockedEnemy);
+			GatherGauges(a_pWorld, _rightWeapon, a_hud, WorldResource::EHUDSubject::RightWeapon);
+			GatherGauges(a_pWorld, _leftWeapon, a_hud, WorldResource::EHUDSubject::LeftWeapon);
+			GatherGauges(a_pWorld, _rightShoulderWeapon, a_hud, WorldResource::EHUDSubject::RightShoulderWeapon);
+			GatherGauges(a_pWorld, _leftShoulderWeapon, a_hud, WorldResource::EHUDSubject::LeftShoulderWeapon);
+		}
+
+		/// <summary>
+		/// 手応え : プレイヤーの弾が当たったかを数える
+		/// </summary>
+		void CountPlayerHit(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud)
+		{
+			//==================================================================
+			// 手応え : プレイヤーの弾が当たったか
+			//------------------------------------------------------------------
+			// 「自分が撃った弾か」は HitEvent.shooter(弾を撃った本体)で見る。
+			// attacker は弾そのものなので、そちらでは判定できない。
+			//
+			// 数えるのはダメージが通る相手(HealthComponent を持つもの)に当てたときだけ。
+			// 壁や地面に当てても手応えが出ると、当たった合図として意味を成さないため。
+			// 同じフレームに何発当たっても進めるのは1回
+			//==================================================================
+			if (a_pWorld->HasResource<WorldResource::HitEventResource>())
+			{
+				const auto& _hitEvents = a_pWorld->GetResource<WorldResource::HitEventResource>();
+
+				for (const WorldResource::HitEvent& _event : _hitEvents.events)
+				{
+					if (_event.shooter != a_player) continue;
+					if (_event.victim == Engine::ECS::Limits::INVALID_ENTITY) continue;
+					if (!a_pWorld->HasComponent<Component::HealthComponent>(_event.victim)) continue;
+
+					++a_hud.hitSerial;
+					break;
+				}
+			}
+		}
 	}
 
 	//==========================================================================================
@@ -270,123 +411,16 @@ namespace App::System
 				if (!_hud.HasPlayer()) return;
 
 				const Engine::ECS::Entity _player = _hud.player;
-				Engine::ECS::Entity _lockedEnemy = Engine::ECS::Limits::INVALID_ENTITY;
+				const Engine::ECS::Entity _lockedEnemy = GatherGunLock(_pWorld, _player, _hud);
 
-				//==================================================================
-				// 銃のロックオン
-				//------------------------------------------------------------------
-				// 射影もレティクルの内外判定も LockOnTargetSystem が済ませてある。
-				// HUD で射影をやり直すと、条件のわずかな差で
-				// 「枠は出ているのにロックされない」ズレが起きるので、結果をそのまま渡す
-				//==================================================================
-				if (_pWorld->HasComponent<Component::LockOnTargetComponent>(_player))
-				{
-					if (const auto* _pLockOn = _pWorld->RefData<Component::LockOnTargetComponent>(_player))
-					{
-						_hud.aimReticle = { Math::Vector2(_pLockOn->reticleCenter), _pLockOn->reticleRadius, true };
+				GatherMissileCharge(_pWorld, _player, _hud);
 
-						const int _count = std::clamp(
-							_pLockOn->targetCount, 0, WorldResource::PlayerHUDResource::TARGET_MAX);
-
-						for (int _i = 0; _i < _count; ++_i)
-						{
-							WorldResource::HUDTargetMark& _mark = _hud.targets[_i];
-							_mark.screenPos = Math::Vector2(_pLockOn->screenPos[_i]);
-							_mark.isLocked = _pLockOn->IsLocked() && _pLockOn->targets[_i] == _pLockOn->lockedEntity;
-						}
-						_hud.targetCount = _count;
-
-						if (_pLockOn->IsLocked())
-						{
-							_hud.isLocked = true;
-							_hud.lockedScreenPos = Math::Vector2(_pLockOn->lockedScreenPos);
-							_lockedEnemy = _pLockOn->lockedEntity;
-						}
-					}
-				}
-
-				//==================================================================
-				// ミサイルの溜め(MissileSalvoSystem の結果)
-				//==================================================================
-				if (_pWorld->HasComponent<Component::MissileLockComponent>(_player))
-				{
-					if (const auto* _pMissile = _pWorld->RefData<Component::MissileLockComponent>(_player))
-					{
-						// 出すのは見た目の円。判定はこれに reticleScale を掛けたもの
-						_hud.missileReticle = { Math::Vector2(_pMissile->reticleCenter), _pMissile->reticleRadius, true };
-						_hud.isMissileCharging = _pMissile->IsAnyCharging();
-
-						// 左右の肩で溜めた敵をまとめて並べる(枠を出すのは溜めている肩のぶんだけ)
-						int _count = 0;
-						for (const auto& _side : _pMissile->sides)
-						{
-							if (!_side.isCharging) continue;
-							for (int _i = 0; _i < _side.lockCount; ++_i)
-							{
-								if (_count >= WorldResource::PlayerHUDResource::MISSILE_LOCK_MAX) break;
-								_hud.missileLockScreenPos[_count++] = Math::Vector2(_side.lockScreenPos[_i]);
-							}
-						}
-						_hud.missileLockCount = _count;
-					}
-				}
-
-				//==================================================================
-				// ゲージ : プレイヤー / ロック中の敵 / 左右の武器 / 左右の肩の武器
-				//------------------------------------------------------------------
-				// 武器はアタッチメントスロットが指す別のエンティティ。
-				// 熱(オーバーヒート)は武器の側が持っているので、そこまで辿る
-				//==================================================================
-				Engine::ECS::Entity _rightWeapon = Engine::ECS::Limits::INVALID_ENTITY;
-				Engine::ECS::Entity _leftWeapon = Engine::ECS::Limits::INVALID_ENTITY;
-				Engine::ECS::Entity _rightShoulderWeapon = Engine::ECS::Limits::INVALID_ENTITY;
-				Engine::ECS::Entity _leftShoulderWeapon = Engine::ECS::Limits::INVALID_ENTITY;
-
-				if (_pWorld->HasComponent<Component::AttachmentSlotsComponent>(_player))
-				{
-					if (const auto* _pSlots = _pWorld->RefData<Component::AttachmentSlotsComponent>(_player))
-					{
-						_rightWeapon = _pSlots->rightWeapon.id;
-						_leftWeapon = _pSlots->leftWeapon.id;
-						_rightShoulderWeapon = _pSlots->missile.id;
-						_leftShoulderWeapon = _pSlots->leftMissile.id;
-					}
-				}
-
-				GatherGauges(_pWorld, _player, _hud, WorldResource::EHUDSubject::Player);
-				GatherGauges(_pWorld, _lockedEnemy, _hud, WorldResource::EHUDSubject::LockedEnemy);
-				GatherGauges(_pWorld, _rightWeapon, _hud, WorldResource::EHUDSubject::RightWeapon);
-				GatherGauges(_pWorld, _leftWeapon, _hud, WorldResource::EHUDSubject::LeftWeapon);
-				GatherGauges(_pWorld, _rightShoulderWeapon, _hud, WorldResource::EHUDSubject::RightShoulderWeapon);
-				GatherGauges(_pWorld, _leftShoulderWeapon, _hud, WorldResource::EHUDSubject::LeftShoulderWeapon);
+				GatherAllGauges(_pWorld, _player, _hud, _lockedEnemy);
 
 				// 高度と速さ(高度は真下へレイを打つ)
 				GatherFlight(_pWorld, _player, _hud);
 
-				//==================================================================
-				// 手応え : プレイヤーの弾が当たったか
-				//------------------------------------------------------------------
-				// 「自分が撃った弾か」は HitEvent.shooter(弾を撃った本体)で見る。
-				// attacker は弾そのものなので、そちらでは判定できない。
-				//
-				// 数えるのはダメージが通る相手(HealthComponent を持つもの)に当てたときだけ。
-				// 壁や地面に当てても手応えが出ると、当たった合図として意味を成さないため。
-				// 同じフレームに何発当たっても進めるのは1回
-				//==================================================================
-				if (_pWorld->HasResource<WorldResource::HitEventResource>())
-				{
-					const auto& _hitEvents = _pWorld->GetResource<WorldResource::HitEventResource>();
-
-					for (const WorldResource::HitEvent& _event : _hitEvents.events)
-					{
-						if (_event.shooter != _player) continue;
-						if (_event.victim == Engine::ECS::Limits::INVALID_ENTITY) continue;
-						if (!_pWorld->HasComponent<Component::HealthComponent>(_event.victim)) continue;
-
-						++_hud.hitSerial;
-						break;
-					}
-				}
+				CountPlayerHit(_pWorld, _player, _hud);
 			}
 		)
 		// ヒットの一覧を読む(積むのは当たり判定系、消すのは次フレームの HitEventClearSystem)

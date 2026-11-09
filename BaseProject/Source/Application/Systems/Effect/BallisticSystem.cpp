@@ -35,6 +35,79 @@ namespace App::System
 	{
 		// これより寝ている面は地面として扱わない(壁に当たったら跳ね返すだけで止めない)
 		constexpr float GROUND_NORMAL_Y = 0.3f;
+
+		/// <summary>
+		/// 重力で進め、地面で跳ねさせて、回す
+		/// </summary>
+		void UpdateFlight(
+	const Engine::Physics::PhysicsWorld& a_physicsWorld,
+	Engine::ECS::Entity a_self,
+	uint32_t a_queryMask,
+	const Math::Vector3& a_gravity,
+	float a_dt,
+	Component::BallisticComponent& a_ballistic,
+	Component::LocalTransformComponent& a_trans)
+		{
+			a_ballistic.velocity += a_gravity * a_ballistic.gravityScale * a_dt;
+
+			const Math::Vector3 _prevPos = a_trans.pos;
+			const Math::Vector3 _move    = a_ballistic.velocity * a_dt;
+			const float _moveLen = _move.Length();
+
+			bool _isBounced = false;
+			if (_moveLen > 1e-5f)
+			{
+				Math::Ray _ray;
+				_ray.origin      = _prevPos;
+				_ray.direction   = _move / _moveLen;
+				_ray.maxDistance = _moveLen + a_ballistic.groundOffset;
+
+				Engine::Physics::RayHit _hit = {};
+				if (a_physicsWorld.CastRay(_ray, a_queryMask, a_self, _hit))
+				{
+					const Math::Vector3 _normal = _hit.normal;
+					const float _intoSpeed = a_ballistic.velocity.Dot(_normal);
+
+					// 面に向かって進んでいるときだけ跳ね返す
+					if (_intoSpeed < 0.0f)
+					{
+						const Math::Vector3 _normalVel  = _normal * _intoSpeed;
+						const Math::Vector3 _tangentVel = a_ballistic.velocity - _normalVel;
+
+						a_ballistic.velocity =
+							_tangentVel * (1.0f - std::clamp(a_ballistic.friction, 0.0f, 1.0f)) -
+							_normalVel * std::clamp(a_ballistic.restitution, 0.0f, 1.0f);
+
+						a_trans.pos = _hit.position + _normal * a_ballistic.groundOffset;
+						_isBounced = true;
+
+						// 地面(上向きの面)で、もう跳ねる勢いが無ければ止める
+						const float _bounceSpeed = -_intoSpeed * a_ballistic.restitution;
+						if (_normal.y >= GROUND_NORMAL_Y && _bounceSpeed < a_ballistic.restSpeed)
+						{
+							a_ballistic.velocity  = Math::Vector3(0.0f, 0.0f, 0.0f);
+							a_ballistic.isResting = true;
+						}
+					}
+				}
+			}
+
+			if (!_isBounced)
+			{
+				a_trans.pos = _prevPos + _move;
+			}
+
+			// 回る(止まったら回らない)
+			if (!a_ballistic.isResting && a_ballistic.spinSpeedDeg != 0.0f)
+			{
+				const Math::Quaternion _spin = Math::Quaternion::CreateFromAxisAngle(
+					a_ballistic.spinAxis, DirectX::XMConvertToRadians(a_ballistic.spinSpeedDeg) * a_dt);
+				a_trans.quat = _spin * a_trans.quat;
+				a_trans.quat.Normalize();
+			}
+
+			a_trans.isDirty = true;
+		}
 	}
 
 	void BallisticSystem::Init(Engine::ECS::World& a_world)
@@ -81,65 +154,7 @@ namespace App::System
 					//------------------------------------------------------
 					if (!_ballistic.isResting && _dt > 0.0f)
 					{
-						_ballistic.velocity += _gravity * _ballistic.gravityScale * _dt;
-
-						const Math::Vector3 _prevPos = _trans.pos;
-						const Math::Vector3 _move    = _ballistic.velocity * _dt;
-						const float _moveLen = _move.Length();
-
-						bool _isBounced = false;
-						if (_moveLen > 1e-5f)
-						{
-							Math::Ray _ray;
-							_ray.origin      = _prevPos;
-							_ray.direction   = _move / _moveLen;
-							_ray.maxDistance = _moveLen + _ballistic.groundOffset;
-
-							Engine::Physics::RayHit _hit = {};
-							if (_physicsWorld.CastRay(_ray, _queryMask, _self, _hit))
-							{
-								const Math::Vector3 _normal = _hit.normal;
-								const float _intoSpeed = _ballistic.velocity.Dot(_normal);
-
-								// 面に向かって進んでいるときだけ跳ね返す
-								if (_intoSpeed < 0.0f)
-								{
-									const Math::Vector3 _normalVel  = _normal * _intoSpeed;
-									const Math::Vector3 _tangentVel = _ballistic.velocity - _normalVel;
-
-									_ballistic.velocity =
-										_tangentVel * (1.0f - std::clamp(_ballistic.friction, 0.0f, 1.0f)) -
-										_normalVel * std::clamp(_ballistic.restitution, 0.0f, 1.0f);
-
-									_trans.pos = _hit.position + _normal * _ballistic.groundOffset;
-									_isBounced = true;
-
-									// 地面(上向きの面)で、もう跳ねる勢いが無ければ止める
-									const float _bounceSpeed = -_intoSpeed * _ballistic.restitution;
-									if (_normal.y >= GROUND_NORMAL_Y && _bounceSpeed < _ballistic.restSpeed)
-									{
-										_ballistic.velocity  = Math::Vector3(0.0f, 0.0f, 0.0f);
-										_ballistic.isResting = true;
-									}
-								}
-							}
-						}
-
-						if (!_isBounced)
-						{
-							_trans.pos = _prevPos + _move;
-						}
-
-						// 回る(止まったら回らない)
-						if (!_ballistic.isResting && _ballistic.spinSpeedDeg != 0.0f)
-						{
-							const Math::Quaternion _spin = Math::Quaternion::CreateFromAxisAngle(
-								_ballistic.spinAxis, DirectX::XMConvertToRadians(_ballistic.spinSpeedDeg) * _dt);
-							_trans.quat = _spin * _trans.quat;
-							_trans.quat.Normalize();
-						}
-
-						_trans.isDirty = true;
+						UpdateFlight(_physicsWorld, _self, _queryMask, _gravity, _dt, _ballistic, _trans);
 					}
 
 					//------------------------------------------------------

@@ -125,6 +125,190 @@ namespace App::System
 			a_timer = Math::Random::Deviation(a_interval, a_interval * a_jitter);
 			return true;
 		}
+
+		/// <summary>
+		/// 番が来た箇所からエフェクトを出す
+		/// </summary>
+		void SpawnPointEffects(
+			Engine::ECS::World& a_world,
+			Engine::ECS::Entity a_self,
+			const Component::HPScaleEffectLevelParam* a_pParam,
+			std::span<const Engine::Resource::NodePoseMatrix> a_nodePoseVec,
+			const Math::Vector3& a_ownerScale,
+			float a_dt,
+			Component::HPScaleEffectComponent& a_effect)
+		{
+			//------------------------------------------------------
+			// 箇所ごとに、番が来たものを出す
+			//------------------------------------------------------
+			for (int _p = 0; _p < a_effect.pointCount; ++_p)
+			{
+				Component::HPScaleEffectPoint& _point = a_effect.points[_p];
+
+				const bool _isSpark = TickTimer(_point.sparkTimer, a_pParam->sparkInterval, a_effect.intervalJitter, a_dt);
+				const bool _isElectricity = TickTimer(_point.electricityTimer, a_pParam->electricityInterval, a_effect.intervalJitter, a_dt);
+				const bool _isSmoke = TickTimer(_point.smokeTimer, a_pParam->smokeInterval, a_effect.intervalJitter, a_dt);
+				const bool _isSmokeTrail = !_point.hasSmokeTrail && _p < a_pParam->smokePointCount;
+				if (!_isSpark && !_isElectricity && !_isSmoke && !_isSmokeTrail) continue;
+
+				if (_point.nodeIdx < 0 || _point.nodeIdx >= static_cast<int>(a_nodePoseVec.size())) continue;
+
+				const Math::Vector3 _localPos =
+					a_nodePoseVec[_point.nodeIdx].world.Translation() * a_ownerScale +
+					_point.offsetDir * a_effect.pointOffset;
+
+				// 火花は箇所の外側へ向けて弾けさせる。雷と煙はアセットの向きのまま
+				if (_isSpark)
+				{
+					App::Utility::ReserveSpawnAttachedEffect(a_world, a_effect.sparkGUID, a_self, _localPos, _point.offsetDir, a_effect.effectScale);
+				}
+				if (_isElectricity)
+				{
+					App::Utility::ReserveSpawnAttachedEffect(a_world, a_effect.electricityGUID, a_self, _localPos, {}, a_effect.effectScale);
+				}
+				if (_isSmoke && _p < a_pParam->smokePointCount)
+				{
+					App::Utility::ReserveSpawnAttachedEffect(a_world, a_effect.smokeGUID, a_self, _localPos, {}, a_effect.effectScale);
+				}
+				if (_isSmokeTrail)
+				{
+					_point.hasSmokeTrail = true;
+					App::Utility::ReserveSpawnAttachedEffect(
+						a_world, a_effect.smokeTrailGUID, a_self, _localPos, {}, a_effect.effectScale,
+						{ a_world.GetCompTypeID<Component::HPScaleSmokeTrailTag>() });
+				}
+			}
+		}
+
+		/// <summary>
+		/// エフェクトを読み切って先読みし、進み具合を戻す
+		/// </summary>
+		void RunHPScaleFixup(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::HPScaleEffectComponent> a_effectArray)
+		{
+			auto* _pResourceManager = a_ctx.pServices->pResourceManager;
+			if (!_pResourceManager) return;
+
+			const auto _acquire = [&](Engine::Handle<Engine::Resource::EffectAsset>& a_handle, const Core::GUID& a_guid)
+			{
+				if (a_guid == Core::DEFAULT_GUID)
+				{
+					a_handle = {};
+					return;
+				}
+				_pResourceManager->LoadImmediate(a_handle, a_guid);
+				App::Utility::WarmupEffectParticles(*a_ctx.pServices, a_handle);
+			};
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::HPScaleEffectComponent& _effect = a_effectArray[_i];
+				_effect.damageLevel = Component::EDamageLevel::Normal;
+				_effect.pointCount = 0;
+
+				_acquire(_effect.smokeHandle, _effect.smokeGUID);
+				_acquire(_effect.smokeTrailHandle, _effect.smokeTrailGUID);
+				_acquire(_effect.sparkHandle, _effect.sparkGUID);
+				_acquire(_effect.electricityHandle, _effect.electricityGUID);
+			}
+		}
+
+		/// <summary>
+		/// 体力を見て、番が来た箇所からエフェクトを出す
+		/// </summary>
+		void RunHPScaleEffect(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::HPScaleEffectComponent> a_effectArray,
+			std::span<const Component::HealthComponent> a_healthArray,
+			std::span<const Component::ModelComponent> a_modelArray,
+			std::span<const Component::NodePoseComponent> a_nodePoseArray,
+			std::span<const Component::WorldMatrixComponent> a_worldMatArray)
+		{
+			auto& _world = *a_ctx.pWorld;
+			auto& _nodePosePool = _world.RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::HPScaleEffectComponent& _effect = a_effectArray[_i];
+				const Component::HealthComponent& _health = a_healthArray[_i];
+				const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+
+				// 死んだら止める
+				if (_health.isDead)
+				{
+					_effect.pointCount = 0;
+					continue;
+				}
+
+				// モデルに候補が無ければ出せない(読み込み中もここで弾かれる)
+				const auto* _pModel = a_ctx.pServices->pResourceManager->Get(a_modelArray[_i].handle);
+				if (!_pModel || !_pModel->GetOptionData()) continue;
+
+				//------------------------------------------------------
+				// ダメージレベルが変わったら、箇所を選び直す
+				//------------------------------------------------------
+				const Component::EDamageLevel _level = CalcDamageLevel(_health);
+				if (_level != _effect.damageLevel)
+				{
+					_effect.damageLevel = _level;
+
+					const auto* _pNewParam = FindLevelParam(_effect);
+					AdjustPoints(_effect, _pModel->GetOptionData()->effectMeshNodeIndices, _pNewParam ? _pNewParam->pointCount : 0);
+					if (_pNewParam) ResetTimers(_effect, *_pNewParam);
+				}
+
+				const auto* _pParam = FindLevelParam(_effect);
+				if (!_pParam || _effect.pointCount <= 0) continue;
+
+				auto _nodePoseVec = _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle);
+				if (_nodePoseVec.empty()) continue;
+
+				// 付けたエフェクトは親の拡縮を継がないので、ノードの位置には機体のスケールを掛けて渡す
+				Math::Vector3 _ownerScale;
+				Math::Quaternion _ownerRot;
+				Math::Vector3 _ownerPos;
+				Math::Matrix _ownerMat(a_worldMatArray[_i].worldMat);
+				if (!_ownerMat.Decompose(_ownerScale, _ownerRot, _ownerPos))
+				{
+					_ownerScale = Math::Vector3(1.0f, 1.0f, 1.0f);
+				}
+
+				SpawnPointEffects(_world, _self, _pParam, _nodePoseVec, _ownerScale, a_ctx.dt, _effect);
+			}
+		}
+
+		/// <summary>
+		/// 親が死んだ・居なくなったら、煙の軌道を止めて消す
+		/// </summary>
+		void RunSmokeTrailCleanup(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::HPScaleSmokeTrailTag> /*a_tagArray*/,
+			std::span<const Engine::ECS::HierarchyComponent> a_hierarchyArray,
+			std::span<Component::EffectPlayRequestComponent> a_requestArray)
+		{
+			auto& _world = *a_ctx.pWorld;
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				const Engine::ECS::Entity _parent = a_hierarchyArray[_i].parentID;
+
+				const bool _isParentAlive =
+					_parent != Engine::ECS::Limits::INVALID_ENTITY &&
+					_world.IsAliveEntity(_parent) &&
+					!Component::IsDeadEntity(_world, _parent);
+				if (_isParentAlive) continue;
+
+				a_requestArray[_i].isPlay = false;
+				_world.ReserveReleaseEntity(a_pChunk->entityData[_i]);
+			}
+		}
 	}
 
 	//==========================================================================================
@@ -153,39 +337,7 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::HPScaleEffectComponent>(
 			"HPScaleEffectFixupSystem",
-			[](
-				Engine::ECS::Chunk*               /*a_pChunk*/,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::HPScaleEffectComponent*      a_effectArray
-			)
-			{
-				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
-				if (!_pResourceManager) return;
-
-				const auto _acquire = [&](Engine::Handle<Engine::Resource::EffectAsset>& a_handle, const Core::GUID& a_guid)
-				{
-					if (a_guid == Core::DEFAULT_GUID)
-					{
-						a_handle = {};
-						return;
-					}
-					_pResourceManager->LoadImmediate(a_handle, a_guid);
-					App::Utility::WarmupEffectParticles(*a_ctx.pServices, a_handle);
-				};
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::HPScaleEffectComponent& _effect = a_effectArray[_i];
-					_effect.damageLevel = Component::EDamageLevel::Normal;
-					_effect.pointCount = 0;
-
-					_acquire(_effect.smokeHandle, _effect.smokeGUID);
-					_acquire(_effect.smokeTrailHandle, _effect.smokeTrailGUID);
-					_acquire(_effect.sparkHandle, _effect.sparkGUID);
-					_acquire(_effect.electricityHandle, _effect.electricityGUID);
-				}
-			}
+			RunHPScaleFixup
 		);
 
 		//--------------------------------------------------------------------------
@@ -201,108 +353,7 @@ namespace App::System
 			const Component::WorldMatrixComponent>(
 			Engine::ECS::ESystemPhase::PostUpdate,
 			"HPScaleEffectSystem",
-			[](
-				Engine::ECS::Chunk*               a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::HPScaleEffectComponent*         a_effectArray,
-				const Component::HealthComponent*          a_healthArray,
-				const Component::ModelComponent*           a_modelArray,
-				const Component::NodePoseComponent*        a_nodePoseArray,
-				const Component::WorldMatrixComponent*     a_worldMatArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-				auto& _nodePosePool = _world.RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::HPScaleEffectComponent& _effect = a_effectArray[_i];
-					const Component::HealthComponent& _health = a_healthArray[_i];
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-
-					// 死んだら止める
-					if (_health.isDead)
-					{
-						_effect.pointCount = 0;
-						continue;
-					}
-
-					// モデルに候補が無ければ出せない(読み込み中もここで弾かれる)
-					const auto* _pModel = a_ctx.pServices->pResourceManager->Get(a_modelArray[_i].handle);
-					if (!_pModel || !_pModel->GetOptionData()) continue;
-
-					//------------------------------------------------------
-					// ダメージレベルが変わったら、箇所を選び直す
-					//------------------------------------------------------
-					const Component::EDamageLevel _level = CalcDamageLevel(_health);
-					if (_level != _effect.damageLevel)
-					{
-						_effect.damageLevel = _level;
-
-						const auto* _pNewParam = FindLevelParam(_effect);
-						AdjustPoints(_effect, _pModel->GetOptionData()->effectMeshNodeIndices, _pNewParam ? _pNewParam->pointCount : 0);
-						if (_pNewParam) ResetTimers(_effect, *_pNewParam);
-					}
-
-					const auto* _pParam = FindLevelParam(_effect);
-					if (!_pParam || _effect.pointCount <= 0) continue;
-
-					auto _nodePoseVec = _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle);
-					if (_nodePoseVec.empty()) continue;
-
-					// 付けたエフェクトは親の拡縮を継がないので、ノードの位置には機体のスケールを掛けて渡す
-					Math::Vector3 _ownerScale;
-					Math::Quaternion _ownerRot;
-					Math::Vector3 _ownerPos;
-					Math::Matrix _ownerMat(a_worldMatArray[_i].worldMat);
-					if (!_ownerMat.Decompose(_ownerScale, _ownerRot, _ownerPos))
-					{
-						_ownerScale = Math::Vector3(1.0f, 1.0f, 1.0f);
-					}
-
-					//------------------------------------------------------
-					// 箇所ごとに、番が来たものを出す
-					//------------------------------------------------------
-					for (int _p = 0; _p < _effect.pointCount; ++_p)
-					{
-						Component::HPScaleEffectPoint& _point = _effect.points[_p];
-
-						const bool _isSpark = TickTimer(_point.sparkTimer, _pParam->sparkInterval, _effect.intervalJitter, a_ctx.dt);
-						const bool _isElectricity = TickTimer(_point.electricityTimer, _pParam->electricityInterval, _effect.intervalJitter, a_ctx.dt);
-						const bool _isSmoke = TickTimer(_point.smokeTimer, _pParam->smokeInterval, _effect.intervalJitter, a_ctx.dt);
-						const bool _isSmokeTrail = !_point.hasSmokeTrail && _p < _pParam->smokePointCount;
-						if (!_isSpark && !_isElectricity && !_isSmoke && !_isSmokeTrail) continue;
-
-						if (_point.nodeIdx < 0 || _point.nodeIdx >= static_cast<int>(_nodePoseVec.size())) continue;
-
-						const Math::Vector3 _localPos =
-							_nodePoseVec[_point.nodeIdx].world.Translation() * _ownerScale +
-							_point.offsetDir * _effect.pointOffset;
-
-						// 火花は箇所の外側へ向けて弾けさせる。雷と煙はアセットの向きのまま
-						if (_isSpark)
-						{
-							App::Utility::ReserveSpawnAttachedEffect(_world, _effect.sparkGUID, _self, _localPos, _point.offsetDir, _effect.effectScale);
-						}
-						if (_isElectricity)
-						{
-							App::Utility::ReserveSpawnAttachedEffect(_world, _effect.electricityGUID, _self, _localPos, {}, _effect.effectScale);
-						}
-						if (_isSmoke && _p < _pParam->smokePointCount)
-						{
-							App::Utility::ReserveSpawnAttachedEffect(_world, _effect.smokeGUID, _self, _localPos, {}, _effect.effectScale);
-						}
-						if (_isSmokeTrail)
-						{
-							_point.hasSmokeTrail = true;
-							App::Utility::ReserveSpawnAttachedEffect(
-								_world, _effect.smokeTrailGUID, _self, _localPos, {}, _effect.effectScale,
-								{ _world.GetCompTypeID<Component::HPScaleSmokeTrailTag>() });
-						}
-					}
-				}
-			}
+			RunHPScaleEffect
 		)
 		// 順序 : 減った後の体力を見る
 		.After({ "HealthSystem" })
@@ -318,31 +369,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::HPScaleSmokeTrailTag, const Engine::ECS::HierarchyComponent, Component::EffectPlayRequestComponent>(
 			Engine::ECS::ESystemPhase::PostUpdate,
 			"HPScaleSmokeTrailSystem",
-			[](
-				Engine::ECS::Chunk*               a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::HPScaleSmokeTrailTag*       /*a_tagArray*/,
-				const Engine::ECS::HierarchyComponent*         a_hierarchyArray,
-				Component::EffectPlayRequestComponent*       a_requestArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Engine::ECS::Entity _parent = a_hierarchyArray[_i].parentID;
-
-					const bool _isParentAlive =
-						_parent != Engine::ECS::Limits::INVALID_ENTITY &&
-						_world.IsAliveEntity(_parent) &&
-						!Component::IsDeadEntity(_world, _parent);
-					if (_isParentAlive) continue;
-
-					a_requestArray[_i].isPlay = false;
-					_world.ReserveReleaseEntity(a_pChunk->entityData[_i]);
-				}
-			}
+			RunSmokeTrailCleanup
 		)
 		// 順序 : 死亡は HealthSystem が書く
 		.After({ "HealthSystem" })

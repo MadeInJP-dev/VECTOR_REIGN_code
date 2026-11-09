@@ -2,7 +2,6 @@
 
 #include "Engine/ECS/World/World.h"
 #include "Engine/Graphics/GraphicsEngine.h"
-#include "Engine/MainEngine.h"
 
 #include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Enemy/EnemyTag.h"
@@ -42,6 +41,192 @@ namespace App::System
 	// ・スクリーン座標もここで作って持たせる。HUD 側で射影をやり直すと、
 	//   条件のわずかな違いで「枠は出るのにロックされない」といったズレが起きる。
 	//==========================================================================================
+	namespace
+	{
+		/// <summary>
+		/// アクティブカメラから ViewProj を作る。カメラが無ければ false
+		/// </summary>
+		bool FindCameraViewProj(const Engine::ECS::SystemContext& a_ctx, Math::Matrix& a_outViewProjMat)
+		{
+			//==================================================================
+			// アクティブカメラから ViewProj を作る
+			//   ビュー行列はカメラのワールド行列の逆行列
+			//==================================================================
+			bool _hasCamera = false;
+
+			// どのカメラで映しているかは MainCameraSystem が決めて
+			// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
+			if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
+			{
+				const Engine::ECS::Entity _camera =
+					a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
+
+				if (_camera != Engine::ECS::Limits::INVALID_ENTITY &&
+					a_ctx.pWorld->IsAliveEntity(_camera) &&
+					a_ctx.pWorld->HasComponent<Component::ProjMatComponent>(_camera) &&
+					a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_camera))
+				{
+					const auto* _pProjMat  = a_ctx.pWorld->RefData<Component::ProjMatComponent>(_camera);
+					const auto* _pWorldMat = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_camera);
+
+					if (_pProjMat && _pWorldMat)
+					{
+						const Math::Matrix _camWorldMat = _pWorldMat->worldMat;
+
+						a_outViewProjMat = _camWorldMat.Invert() * _pProjMat->projMat;
+						_hasCamera   = true;
+					}
+				}
+			}
+
+			return _hasCamera;
+		}
+
+		/// <summary>
+		/// 画面内の敵を枠の相手に登録し、レティクルの内側でいちばん中心に近いものをロックする
+		/// </summary>
+		void CollectEnemyTargets(
+			const Engine::ECS::SystemContext& a_ctx,
+			const Math::Matrix& a_viewProjMat,
+			const Math::Vector3& a_playerPos,
+			float a_width,
+			float a_height,
+			Component::LockOnTargetComponent& a_lockOn)
+		{
+			const Math::Vector2 _reticleCenter = a_lockOn.reticleCenter;
+			const float _reticleRadius = a_lockOn.reticleRadius;
+
+			// 画面中央にいちばん近いものを選ぶための最小値
+			float _nearestDist = FLT_MAX;
+
+			a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
+				[&](
+					Engine::ECS::Chunk* a_pEnemyChunk,
+					uint32_t a_enemyCount,
+					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
+					const Component::EnemyTag* /*a_enemyTagArray*/,
+					const Component::WorldMatrixComponent* a_enemyWorldMatArray
+				)
+				{
+					for (uint32_t _e = 0; _e < a_enemyCount; ++_e)
+					{
+						// 撃破済み(死亡モーションで落ちている途中)は枠もロックも出さない
+						if (Component::IsDeadEntity(*a_ctx.pWorld, a_pEnemyChunk->entityData[_e])) continue;
+
+						// ワールド行列の平行移動成分がその敵の位置
+						const Math::Matrix& _em = a_enemyWorldMatArray[_e].worldMat;
+						Math::Vector3 _worldPos = { _em._41, _em._42, _em._43 };
+						_worldPos.y += a_lockOn.targetOffsetY;
+
+						//------------------------------------------------------
+						// ワールド → スクリーン
+						//------------------------------------------------------
+						Math::Vector4 _clipPos = Math::Vector4::Transform(_worldPos, a_viewProjMat);
+
+						// w <= 0 はカメラ後方。ここで割ると画面内へ折り返して映るので必ず弾く
+						if (_clipPos.w <= 1e-4f) continue;
+
+						const float _invW = 1.0f / _clipPos.w;
+						const Math::Vector3 _ndc = {
+							_clipPos.x * _invW, _clipPos.y * _invW, _clipPos.z * _invW };
+
+						// ニア/ファーの外は狙わない(DirectXの深度は0..1)
+						if (_ndc.z < 0.0f || _ndc.z > 1.0f) continue;
+
+						// NDC(中心原点/Y上向き) → ピクセル(左上原点/Y下向き)
+						const Math::Vector2 _screenPos = {
+							(_ndc.x * 0.5f + 0.5f) * a_width,
+							(0.5f - _ndc.y * 0.5f) * a_height
+						};
+
+						//------------------------------------------------------
+						// 枠 : 画面内に映っているか
+						//------------------------------------------------------
+						// NDC のままで見る(ピクセルに直してから比べるのと同じ)。
+						// 画面外の敵に枠を出すと、端に貼り付いた枠が残ってしまう
+						if (_ndc.x < -1.0f || _ndc.x > 1.0f) continue;
+						if (_ndc.y < -1.0f || _ndc.y > 1.0f) continue;
+
+						// 枠を出す相手として登録(上限を超えたぶんは表示だけ諦める)
+						if (a_lockOn.targetCount < Component::LockOnTargetComponent::TARGET_MAX)
+						{
+							const int _index = a_lockOn.targetCount;
+							a_lockOn.targets[_index]   = a_pEnemyChunk->entityData[_e];
+							a_lockOn.screenPos[_index] = _screenPos;
+							++a_lockOn.targetCount;
+						}
+
+						//------------------------------------------------------
+						// ロック : レティクルの内側で、いちばん中心に近いもの
+						//------------------------------------------------------
+						// 枠(画面内)より狭い条件。枠が出ている相手すべてが
+						// ロック対象になるわけではない
+						//
+						// 距離で足切り(0 以下なら距離では切らない)。
+						// 効くのはロックだけ。枠(上)は距離を見ない。
+						// 遠くの敵にも枠が出ないと、湧いたウェーブがどこに居るのか
+						// 画面から分からないため。ロックのほうを外すと、
+						// 届きもしない距離の相手に体を向けて撃ち始めてしまう
+						if (a_lockOn.maxDistance > 0.0f &&
+							(_worldPos - a_playerPos).Length() > a_lockOn.maxDistance) continue;
+
+						const float _distFromCenter = (_screenPos - _reticleCenter).Length();
+						if (_distFromCenter > _reticleRadius) continue;
+
+						if (_distFromCenter < _nearestDist)
+						{
+							_nearestDist            = _distFromCenter;
+							a_lockOn.lockedEntity    = a_pEnemyChunk->entityData[_e];
+							a_lockOn.lockedScreenPos = _screenPos;
+							a_lockOn.lockedPos       = _worldPos;
+						}
+					}
+				}
+			);
+		}
+
+		/// <summary>
+		/// デバッグ表示 : 向きのズレを目で確かめるための2本
+		/// </summary>
+		void DrawLockOnDebug(
+			const Engine::ECS::SystemContext& a_ctx,
+			const Component::LockOnTargetComponent& a_lockOn,
+			const Math::Vector3& a_playerPos,
+			const Math::Matrix& a_playerMat)
+		{
+			//==============================================================
+			// デバッグ表示 : 向きのズレを目で確かめるための2本
+			//--------------------------------------------------------------
+			//   緑 … 自機からロック相手への「正しい向き」(このシステムが出す答え)
+			//   赤 … 自機が実際に向いている方向(ワールド行列の +Z 軸)
+			// 体の旋回が正しければ、追従の遅れぶんを除いてこの2本は重なる。
+			// 重なっているのにモデルが横を向いて見えるなら、原因はモデル側
+			// (メッシュの正面が +Z からずれている)。
+			//==============================================================
+			if (a_lockOn.IsLocked() && a_ctx.pServices->pDebugDraw)
+			{
+				auto* _pDebugDraw = a_ctx.pServices->pDebugDraw;
+
+				Math::Vector3 _toTarget = Math::Vector3(a_lockOn.lockedPos) - a_playerPos;
+				_toTarget.y = 0.0f;
+				if (_toTarget.LengthSquared() > 1e-6f)
+				{
+					_toTarget.Normalize();
+					_pDebugDraw->DrawLine(a_playerPos, a_playerPos + _toTarget * 10.0f, Engine::Color::GREEN);
+				}
+
+				// 自機の前方(左手系 +Z = ワールド行列の第3行)
+				Math::Vector3 _forward = { a_playerMat._31, a_playerMat._32, a_playerMat._33 };
+				_forward.y = 0.0f;
+				if (_forward.LengthSquared() > 1e-6f)
+				{
+					_forward.Normalize();
+					_pDebugDraw->DrawLine(a_playerPos, a_playerPos + _forward * 10.0f, Engine::Color::RED);
+				}
+			}
+		}
+	}
+
 	void LockOnTargetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControlTag, const Component::WorldMatrixComponent, Component::LockOnTargetComponent>(
@@ -51,51 +236,22 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlayerControlTag* /*a_playerTagArray*/,
-				const Component::WorldMatrixComponent* a_worldMatArray,
-				Component::LockOnTargetComponent* a_lockOnArray
+				std::span<const Component::PlayerControlTag> /*a_playerTagArray*/,
+				std::span<const Component::WorldMatrixComponent> a_worldMatArray,
+				std::span<Component::LockOnTargetComponent> a_lockOnArray
 			)
 			{
 				if (a_count == 0) return;
-				if (!a_ctx.pServices || !a_ctx.pServices->pMainEngine) return;
+				if (!a_ctx.pServices || !a_ctx.pServices->pGraphicsEngine) return;
 
 				// スクリーン解像度(px) : HUD の SubmitUI がピクセル座標を解釈する基準と合わせる
-				const auto* _pGraphicsEngine = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				const auto* _pGraphicsEngine = a_ctx.pServices->pGraphicsEngine;
 				const float _w = static_cast<float>(_pGraphicsEngine->GetRenderWidth());
 				const float _h = static_cast<float>(_pGraphicsEngine->GetRenderHeight());
 				if (_w <= 0.0f || _h <= 0.0f) return;
 
-				//==================================================================
-				// アクティブカメラから ViewProj を作る
-				//   ビュー行列はカメラのワールド行列の逆行列
-				//==================================================================
 				Math::Matrix _viewProjMat = Math::Matrix::Identity();
-				bool _hasCamera = false;
-
-				// どのカメラで映しているかは MainCameraSystem が決めて
-				// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
-				if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
-				{
-					const Engine::ECS::Entity _camera =
-						a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
-
-					if (_camera != Engine::ECS::Limits::INVALID_ENTITY &&
-						a_ctx.pWorld->IsAliveEntity(_camera) &&
-						a_ctx.pWorld->HasComponent<Component::ProjMatComponent>(_camera) &&
-						a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_camera))
-					{
-						const auto* _pProjMat  = a_ctx.pWorld->RefData<Component::ProjMatComponent>(_camera);
-						const auto* _pWorldMat = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_camera);
-
-						if (_pProjMat && _pWorldMat)
-						{
-							const Math::Matrix _camWorldMat = _pWorldMat->worldMat;
-
-							_viewProjMat = _camWorldMat.Invert() * _pProjMat->projMat;
-							_hasCamera   = true;
-						}
-					}
-				}
+				const bool _hasCamera = FindCameraViewProj(a_ctx, _viewProjMat);
 
 				const Math::Vector2 _defaultCenter = { _w * 0.5f, _h * 0.5f };
 
@@ -119,127 +275,9 @@ namespace App::System
 					const Math::Matrix& _pm = _playerWorld.worldMat;
 					const Math::Vector3 _playerPos = { _pm._41, _pm._42, _pm._43 };
 
-					const Math::Vector2 _reticleCenter = _lockOn.reticleCenter;
-					const float _reticleRadius = _lockOn.reticleRadius;
+					CollectEnemyTargets(a_ctx, _viewProjMat, _playerPos, _w, _h, _lockOn);
 
-					// 画面中央にいちばん近いものを選ぶための最小値
-					float _nearestDist = FLT_MAX;
-
-					a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
-						[&](
-							Engine::ECS::Chunk* a_pEnemyChunk,
-							uint32_t a_enemyCount,
-							const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-							const Component::EnemyTag* /*a_enemyTagArray*/,
-							const Component::WorldMatrixComponent* a_enemyWorldMatArray
-						)
-						{
-							for (uint32_t _e = 0; _e < a_enemyCount; ++_e)
-							{
-								// 撃破済み(死亡モーションで落ちている途中)は枠もロックも出さない
-								if (Component::IsDeadEntity(*a_ctx.pWorld, a_pEnemyChunk->entityData[_e])) continue;
-
-								// ワールド行列の平行移動成分がその敵の位置
-								const Math::Matrix& _em = a_enemyWorldMatArray[_e].worldMat;
-								Math::Vector3 _worldPos = { _em._41, _em._42, _em._43 };
-								_worldPos.y += _lockOn.targetOffsetY;
-
-								//------------------------------------------------------
-								// ワールド → スクリーン
-								//------------------------------------------------------
-								Math::Vector4 _clipPos = Math::Vector4::Transform(_worldPos, _viewProjMat);
-
-								// w <= 0 はカメラ後方。ここで割ると画面内へ折り返して映るので必ず弾く
-								if (_clipPos.w <= 1e-4f) continue;
-
-								const float _invW = 1.0f / _clipPos.w;
-								const Math::Vector3 _ndc = {
-									_clipPos.x * _invW, _clipPos.y * _invW, _clipPos.z * _invW };
-
-								// ニア/ファーの外は狙わない(DirectXの深度は0..1)
-								if (_ndc.z < 0.0f || _ndc.z > 1.0f) continue;
-
-								// NDC(中心原点/Y上向き) → ピクセル(左上原点/Y下向き)
-								const Math::Vector2 _screenPos = {
-									(_ndc.x * 0.5f + 0.5f) * _w,
-									(0.5f - _ndc.y * 0.5f) * _h
-								};
-
-								//------------------------------------------------------
-								// 枠 : 画面内に映っているか
-								//------------------------------------------------------
-								// NDC のままで見る(ピクセルに直してから比べるのと同じ)。
-								// 画面外の敵に枠を出すと、端に貼り付いた枠が残ってしまう
-								if (_ndc.x < -1.0f || _ndc.x > 1.0f) continue;
-								if (_ndc.y < -1.0f || _ndc.y > 1.0f) continue;
-
-								// 枠を出す相手として登録(上限を超えたぶんは表示だけ諦める)
-								if (_lockOn.targetCount < Component::LockOnTargetComponent::TARGET_MAX)
-								{
-									const int _index = _lockOn.targetCount;
-									_lockOn.targets[_index]   = a_pEnemyChunk->entityData[_e];
-									_lockOn.screenPos[_index] = _screenPos;
-									++_lockOn.targetCount;
-								}
-
-								//------------------------------------------------------
-								// ロック : レティクルの内側で、いちばん中心に近いもの
-								//------------------------------------------------------
-								// 枠(画面内)より狭い条件。枠が出ている相手すべてが
-								// ロック対象になるわけではない
-								//
-								// 距離で足切り(0 以下なら距離では切らない)。
-								// 効くのはロックだけ。枠(上)は距離を見ない。
-								// 遠くの敵にも枠が出ないと、湧いたウェーブがどこに居るのか
-								// 画面から分からないため。ロックのほうを外すと、
-								// 届きもしない距離の相手に体を向けて撃ち始めてしまう
-								if (_lockOn.maxDistance > 0.0f &&
-									(_worldPos - _playerPos).Length() > _lockOn.maxDistance) continue;
-
-								const float _distFromCenter = (_screenPos - _reticleCenter).Length();
-								if (_distFromCenter > _reticleRadius) continue;
-
-								if (_distFromCenter < _nearestDist)
-								{
-									_nearestDist            = _distFromCenter;
-									_lockOn.lockedEntity    = a_pEnemyChunk->entityData[_e];
-									_lockOn.lockedScreenPos = _screenPos;
-									_lockOn.lockedPos       = _worldPos;
-								}
-							}
-						}
-					);
-
-					//==============================================================
-					// デバッグ表示 : 向きのズレを目で確かめるための2本
-					//--------------------------------------------------------------
-					//   緑 … 自機からロック相手への「正しい向き」(このシステムが出す答え)
-					//   赤 … 自機が実際に向いている方向(ワールド行列の +Z 軸)
-					// 体の旋回が正しければ、追従の遅れぶんを除いてこの2本は重なる。
-					// 重なっているのにモデルが横を向いて見えるなら、原因はモデル側
-					// (メッシュの正面が +Z からずれている)。
-					//==============================================================
-					if (_lockOn.IsLocked() && a_ctx.pServices->pDebugDraw)
-					{
-						auto* _pDebugDraw = a_ctx.pServices->pDebugDraw;
-
-						Math::Vector3 _toTarget = Math::Vector3(_lockOn.lockedPos) - _playerPos;
-						_toTarget.y = 0.0f;
-						if (_toTarget.LengthSquared() > 1e-6f)
-						{
-							_toTarget.Normalize();
-							_pDebugDraw->DrawLine(_playerPos, _playerPos + _toTarget * 10.0f, Engine::Color::GREEN);
-						}
-
-						// 自機の前方(左手系 +Z = ワールド行列の第3行)
-						Math::Vector3 _forward = { _pm._31, _pm._32, _pm._33 };
-						_forward.y = 0.0f;
-						if (_forward.LengthSquared() > 1e-6f)
-						{
-							_forward.Normalize();
-							_pDebugDraw->DrawLine(_playerPos, _playerPos + _forward * 10.0f, Engine::Color::RED);
-						}
-					}
+					DrawLockOnDebug(a_ctx, _lockOn, _playerPos, _pm);
 				}
 			}
 		)

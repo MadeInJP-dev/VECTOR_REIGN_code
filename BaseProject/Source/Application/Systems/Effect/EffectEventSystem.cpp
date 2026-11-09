@@ -1,4 +1,4 @@
-#include "EffectEventSystem.h"
+﻿#include "EffectEventSystem.h"
 
 #include "Engine/ECS/World/World.h"
 
@@ -46,6 +46,79 @@ namespace App::System
 				}
 			}
 		}
+
+		/// <summary>
+		/// ハンドルの解決と先読みをする
+		/// </summary>
+		void RunEffectEventFixup(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::EffectEventsComponent> a_eventsArray)
+		{
+			auto* _pResourceManager = a_ctx.pServices->pResourceManager;
+			if (!_pResourceManager) return;
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::EffectEventsComponent& _comp = a_eventsArray[_i];
+				_comp.isSpawnFired = false;
+
+				for (Component::EffectEventEntry& _entry : _comp.entries)
+				{
+					if (!_entry.IsValid())
+					{
+						_entry.effectHandle = {};
+						continue;
+					}
+
+					_pResourceManager->LoadImmediate(_entry.effectHandle, _entry.effectGUID);
+					App::Utility::WarmupEffectParticles(*a_ctx.pServices, _entry.effectHandle);
+				}
+			}
+		}
+
+		/// <summary>
+		/// OnDeath のエフェクトを死んだ位置へ出す
+		/// </summary>
+		void RunEffectEventDeath(const Engine::ECS::SystemContext& a_ctx)
+		{
+			if (!a_ctx.pWorld) return;
+			if (!a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>()) return;
+
+			const auto& _deathEvents = a_ctx.pWorld->GetResource<WorldResource::DeathEventResource>();
+			for (const WorldResource::DeathEvent& _event : _deathEvents.events)
+			{
+				if (_event.entity == Engine::ECS::Limits::INVALID_ENTITY) continue;
+				if (!a_ctx.pWorld->HasComponent<Component::EffectEventsComponent>(_event.entity)) continue;
+
+				const auto* _pComp = a_ctx.pWorld->RefData<Component::EffectEventsComponent>(_event.entity);
+				if (!_pComp) continue;
+
+				SpawnEventEffects(*a_ctx.pWorld, *_pComp, Component::EEffectEvent::OnDeath, _event.pos);
+			}
+		}
+
+		/// <summary>
+		/// OnHit のエフェクトを当たった位置へ出す
+		/// </summary>
+		void RunEffectEventHit(const Engine::ECS::SystemContext& a_ctx)
+		{
+			if (!a_ctx.pWorld) return;
+			if (!a_ctx.pWorld->HasResource<WorldResource::HitEventResource>()) return;
+
+			const auto& _hitEvents = a_ctx.pWorld->GetResource<WorldResource::HitEventResource>();
+			for (const WorldResource::HitEvent& _event : _hitEvents.events)
+			{
+				if (_event.victim == Engine::ECS::Limits::INVALID_ENTITY) continue;
+				if (!a_ctx.pWorld->HasComponent<Component::EffectEventsComponent>(_event.victim)) continue;
+
+				const auto* _pComp = a_ctx.pWorld->RefData<Component::EffectEventsComponent>(_event.victim);
+				if (!_pComp) continue;
+
+				SpawnEventEffects(*a_ctx.pWorld, *_pComp, Component::EEffectEvent::OnHit, _event.hitPos);
+			}
+		}
 	}
 
 	void EffectEventSystem::Init(Engine::ECS::World& a_world)
@@ -58,35 +131,7 @@ namespace App::System
 		//------------------------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::EffectEventsComponent>(
 			"EffectEventFixupSystem",
-			[]
-			(
-				Engine::ECS::Chunk* /*a_pChunk*/,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::EffectEventsComponent* a_eventsArray
-				)
-			{
-				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
-				if (!_pResourceManager) return;
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::EffectEventsComponent& _comp = a_eventsArray[_i];
-					_comp.isSpawnFired = false;
-
-					for (Component::EffectEventEntry& _entry : _comp.entries)
-					{
-						if (!_entry.IsValid())
-						{
-							_entry.effectHandle = {};
-							continue;
-						}
-
-						_pResourceManager->LoadImmediate(_entry.effectHandle, _entry.effectGUID);
-						App::Utility::WarmupEffectParticles(*a_ctx.pServices, _entry.effectHandle);
-					}
-				}
-			}
+			RunEffectEventFixup
 		);
 
 		//------------------------------------------------------------------------------------------
@@ -130,23 +175,7 @@ namespace App::System
 			"EffectEventDeathSystem",
 			Engine::ECS::ReadList<Component::EffectEventsComponent>{},
 			Engine::ECS::WriteList<>{},
-			[](const Engine::ECS::SystemContext& a_ctx)
-			{
-				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>()) return;
-
-				const auto& _deathEvents = a_ctx.pWorld->GetResource<WorldResource::DeathEventResource>();
-				for (const WorldResource::DeathEvent& _event : _deathEvents.events)
-				{
-					if (_event.entity == Engine::ECS::Limits::INVALID_ENTITY) continue;
-					if (!a_ctx.pWorld->HasComponent<Component::EffectEventsComponent>(_event.entity)) continue;
-
-					const auto* _pComp = a_ctx.pWorld->RefData<Component::EffectEventsComponent>(_event.entity);
-					if (!_pComp) continue;
-
-					SpawnEventEffects(*a_ctx.pWorld, *_pComp, Component::EEffectEvent::OnDeath, _event.pos);
-				}
-			}
+			RunEffectEventDeath
 		)
 		// 死亡の一覧を読む(積むのは HealthSystem / ExplodeOnHitSystem)
 		.ReadsResource<WorldResource::DeathEventResource>();
@@ -162,23 +191,7 @@ namespace App::System
 			"EffectEventHitSystem",
 			Engine::ECS::ReadList<Component::EffectEventsComponent>{},
 			Engine::ECS::WriteList<>{},
-			[](const Engine::ECS::SystemContext& a_ctx)
-			{
-				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<WorldResource::HitEventResource>()) return;
-
-				const auto& _hitEvents = a_ctx.pWorld->GetResource<WorldResource::HitEventResource>();
-				for (const WorldResource::HitEvent& _event : _hitEvents.events)
-				{
-					if (_event.victim == Engine::ECS::Limits::INVALID_ENTITY) continue;
-					if (!a_ctx.pWorld->HasComponent<Component::EffectEventsComponent>(_event.victim)) continue;
-
-					const auto* _pComp = a_ctx.pWorld->RefData<Component::EffectEventsComponent>(_event.victim);
-					if (!_pComp) continue;
-
-					SpawnEventEffects(*a_ctx.pWorld, *_pComp, Component::EEffectEvent::OnHit, _event.hitPos);
-				}
-			}
+			RunEffectEventHit
 		)
 		// ヒットの一覧を読む(積むのは HitDetectSystem、消すのは次フレームの HitEventClearSystem)
 		.ReadsResource<WorldResource::HitEventResource>();

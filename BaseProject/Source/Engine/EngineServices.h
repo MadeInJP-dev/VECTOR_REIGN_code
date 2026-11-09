@@ -19,6 +19,7 @@ namespace Engine::Input
 }
 namespace Engine::Graphics
 {
+	class GraphicsEngine;
 	class DebugDraw;
 }
 namespace Engine::Graphics::Raytracing
@@ -58,6 +59,7 @@ namespace Engine
 	{
 		MainEngine*					pMainEngine			= nullptr;
 		Resource::ResourceManager*	pResourceManager	= nullptr;
+		Graphics::GraphicsEngine*	pGraphicsEngine		= nullptr;
 		Resource::AssetDatabase*	pAssetDatabase		= nullptr;
 		Input::InputManager*		pInputManager		= nullptr;
 		Graphics::Raytracing::RayEngine*		pRayEngine			= nullptr;

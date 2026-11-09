@@ -45,6 +45,101 @@ namespace App::System
 
 			return a_baseYaw + DirectX::XMConvertToRadians(_offsetDeg);
 		}
+
+		/// <summary>
+		/// 戦闘モードに入っていない敵を旋回させる
+		/// </summary>
+		void RunLookAround(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::TargetEntityComponent> a_targetArray,
+			std::span<const Component::PatrolComponent> a_patrolArray,
+			std::span<Component::LocalTransformComponent> a_trsArray)
+		{
+			// 方向転換の旋回速度(1秒あたりの補間強度。FaceTargetSystem に合わせた値)
+			constexpr float TURN_SPEED = 10.0f;
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				const Component::TargetEntityComponent& _target = a_targetArray[_i];
+				const Component::PatrolComponent&       _patrol = a_patrolArray[_i];
+				Component::LocalTransformComponent&     _trs    = a_trsArray[_i];
+
+				// 死んだら向きを変えない
+				if (Component::IsDeadEntity(*a_ctx.pWorld, a_pChunk->entityData[_i])) continue;
+
+				// 視認中は FaceTargetSystem に任せる
+				if (_target.isFind) continue;
+
+				float _targetYaw = 0.0f;
+				bool  _isSmooth  = true;	// 目標へ Slerp で追従するか(false は直接入れる)
+
+				// 向きたい水平方向。決まったものだけ Yaw に変換する
+				Math::Vector3 _dir    = {};
+				bool          _hasDir = false;
+
+				switch (_patrol.lostPhase)
+				{
+				case Component::ELostPhase::MoveTo:
+					// 向かっている地点の方向を向く
+					_dir    = Math::Vector3(_patrol.lastSeenPos) - Math::Vector3(_trs.pos);
+					_hasDir = true;
+					break;
+
+				case Component::ELostPhase::LookAround:
+					// 到着時の向きを中心に大きく見渡す
+					_targetYaw = SweepYaw(
+						_patrol.lookAroundYaw, _patrol.lookAroundYawDeg,
+						_patrol.lookAroundSpeedDeg, _patrol.lostTimer);
+					_isSmooth = false;
+					break;
+
+				default:
+					// 徘徊中
+					if (_patrol.patrolPhase == Component::EPatrolPhase::Pause)
+					{
+						// 立ち止まった向きを中心に少し首を振る
+						// wanderTimer は残り時間なので、経過時間へ直してから渡す
+						float _elapsed = _patrol.patrolPauseTime - _patrol.wanderTimer;
+						_targetYaw = SweepYaw(
+							_patrol.patrolLookYaw, _patrol.patrolLookYawDeg,
+							_patrol.lookAroundSpeedDeg, _elapsed);
+						_isSmooth = false;
+					}
+					else
+					{
+						// 歩いている方向を向く
+						_dir    = Math::Vector3(_patrol.wanderDir);
+						_hasDir = true;
+					}
+					break;
+				}
+
+				if (_hasDir)
+				{
+					_dir.y = 0.0f;
+
+					float _lenSq = _dir.LengthSquared();
+					if (!(_lenSq > 1e-6f)) continue;	// ほぼ真上/同一座標は旋回不能
+					_dir /= std::sqrt(_lenSq);
+
+					_targetYaw = std::atan2(_dir.x, _dir.z);
+				}
+
+				Math::Quaternion _targetQuat =
+					Math::Quaternion::CreateFromYawPitchRoll(_targetYaw, 0.0f, 0.0f);
+
+				if (_isSmooth)
+				{
+					const float _t = std::min(TURN_SPEED * a_ctx.dt, 1.0f);
+					_targetQuat = Math::Quaternion::Slerp(_trs.quat, _targetQuat, _t);
+				}
+
+				_trs.quat = _targetQuat;
+				_trs.isDirty = true;	// 停止中でも行列を再構築させる
+			}
+		}
 	}
 
 	void LookAroundSystem::Init(Engine::ECS::World& a_world)
@@ -54,98 +149,7 @@ namespace App::System
 			Component::LocalTransformComponent>(
 			Engine::ECS::ESystemPhase::Update,
 			"LookAroundSystem",
-			[](
-				Engine::ECS::Chunk*      a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::TargetEntityComponent*      a_targetArray,
-				const Component::PatrolComponent*            a_patrolArray,
-				Component::LocalTransformComponent*          a_trsArray
-			)
-			{
-				// 方向転換の旋回速度(1秒あたりの補間強度。FaceTargetSystem に合わせた値)
-				constexpr float TURN_SPEED = 10.0f;
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Component::TargetEntityComponent& _target = a_targetArray[_i];
-					const Component::PatrolComponent&       _patrol = a_patrolArray[_i];
-					Component::LocalTransformComponent&     _trs    = a_trsArray[_i];
-
-					// 死んだら向きを変えない
-					if (Component::IsDeadEntity(*a_ctx.pWorld, a_pChunk->entityData[_i])) continue;
-
-					// 視認中は FaceTargetSystem に任せる
-					if (_target.isFind) continue;
-
-					float _targetYaw = 0.0f;
-					bool  _isSmooth  = true;	// 目標へ Slerp で追従するか(false は直接入れる)
-
-					// 向きたい水平方向。決まったものだけ Yaw に変換する
-					Math::Vector3 _dir    = {};
-					bool          _hasDir = false;
-
-					switch (_patrol.lostPhase)
-					{
-					case Component::ELostPhase::MoveTo:
-						// 向かっている地点の方向を向く
-						_dir    = Math::Vector3(_patrol.lastSeenPos) - Math::Vector3(_trs.pos);
-						_hasDir = true;
-						break;
-
-					case Component::ELostPhase::LookAround:
-						// 到着時の向きを中心に大きく見渡す
-						_targetYaw = SweepYaw(
-							_patrol.lookAroundYaw, _patrol.lookAroundYawDeg,
-							_patrol.lookAroundSpeedDeg, _patrol.lostTimer);
-						_isSmooth = false;
-						break;
-
-					default:
-						// 徘徊中
-						if (_patrol.patrolPhase == Component::EPatrolPhase::Pause)
-						{
-							// 立ち止まった向きを中心に少し首を振る
-							// wanderTimer は残り時間なので、経過時間へ直してから渡す
-							float _elapsed = _patrol.patrolPauseTime - _patrol.wanderTimer;
-							_targetYaw = SweepYaw(
-								_patrol.patrolLookYaw, _patrol.patrolLookYawDeg,
-								_patrol.lookAroundSpeedDeg, _elapsed);
-							_isSmooth = false;
-						}
-						else
-						{
-							// 歩いている方向を向く
-							_dir    = Math::Vector3(_patrol.wanderDir);
-							_hasDir = true;
-						}
-						break;
-					}
-
-					if (_hasDir)
-					{
-						_dir.y = 0.0f;
-
-						float _lenSq = _dir.LengthSquared();
-						if (!(_lenSq > 1e-6f)) continue;	// ほぼ真上/同一座標は旋回不能
-						_dir /= std::sqrt(_lenSq);
-
-						_targetYaw = std::atan2(_dir.x, _dir.z);
-					}
-
-					Math::Quaternion _targetQuat =
-						Math::Quaternion::CreateFromYawPitchRoll(_targetYaw, 0.0f, 0.0f);
-
-					if (_isSmooth)
-					{
-						const float _t = std::min(TURN_SPEED * a_ctx.dt, 1.0f);
-						_targetQuat = Math::Quaternion::Slerp(_trs.quat, _targetQuat, _t);
-					}
-
-					_trs.quat = _targetQuat;
-					_trs.isDirty = true;	// 停止中でも行列を再構築させる
-				}
-			},
+			RunLookAround,
 			Engine::ECS::Exclude<Component::DroneFlightComponent>{}
 		).OnWorker()
 		// 順序 : 姿勢(LocalTransform)の書き手を FaceTarget → LookAround → Ballistic → Rotation → LockOnRotation の順に並べる

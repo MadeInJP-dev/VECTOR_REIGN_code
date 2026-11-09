@@ -45,133 +45,140 @@ namespace App::System
 	//   外へ外れた時点で相手を捨てて直進する。通り過ぎた弾が回り込んで後ろから当たらないようにし、
 	//   ぎりぎりで横へ抜ける避け方が報われるようにするため。
 	//==============================================================================
+	namespace
+	{
+		/// <summary>
+		/// 弾を相手へ誘導する。外へ外れたら相手を捨てて直進する
+		/// </summary>
+		void RunHoming(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::HomingComponent> a_homingArray,
+			std::span<Component::DesiredVelocityComponent> a_velArray,
+			std::span<const Component::LocalTransformComponent> a_trsArray)
+		{
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::HomingComponent&               _homing = a_homingArray[_i];
+				Component::DesiredVelocityComponent&             _vel    = a_velArray[_i];
+				const Component::LocalTransformComponent& _trs    = a_trsArray[_i];
+
+				// 曲がれないなら何もしない(直進)
+				if (_homing.turnSpeed <= 0.0f) continue;
+
+				//------------------------------------------------------
+				// ターゲットの解決
+				//   消滅または撃破済みなら無効値へ戻して以降は直進させる
+				//------------------------------------------------------
+				if (_homing.targetEntity == Engine::ECS::Limits::INVALID_ENTITY) continue;
+
+				if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_homing.targetEntity) ||
+					Component::IsDeadEntity(*a_ctx.pWorld, _homing.targetEntity))
+				{
+					_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
+					continue;
+				}
+
+				const auto* _pTargetWorld =
+					a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_homing.targetEntity);
+				if (!_pTargetWorld)
+				{
+					_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
+					continue;
+				}
+
+				const Math::Vector3 _targetPos = Component::GetAimPointPos(
+					*a_ctx.pWorld, _homing.targetEntity, Math::Matrix(_pTargetWorld->worldMat));
+
+				//------------------------------------------------------
+				// 現在の進行方向(速度が無いと向きが決まらない)
+				//------------------------------------------------------
+				Math::Vector3 _velValue(_vel.value);
+				float _speedSq = _velValue.LengthSquared();
+				if (!(_speedSq > 1e-8f)) continue;
+
+				float         _speed   = std::sqrt(_speedSq);
+				Math::Vector3 _curDir  = _velValue / _speed;
+
+				//------------------------------------------------------
+				// ターゲットへの向き
+				//------------------------------------------------------
+				Math::Vector3 _toTarget = _targetPos - Math::Vector3(_trs.pos);
+				float _distSq = _toTarget.LengthSquared();
+				if (!(_distSq > 1e-6f)) continue;	// ほぼ重なっている
+
+				float _dist = std::sqrt(_distSq);
+
+				// 追える距離を超えている間は曲げない(範囲に戻れば再び追う)
+				if (_homing.searchRange > 0.0f && _dist > _homing.searchRange) continue;
+
+				_toTarget /= _dist;
+
+				float _cos     = std::clamp(_curDir.Dot(_toTarget), -1.0f, 1.0f);
+				float _angle   = std::acos(_cos);
+
+				//------------------------------------------------------
+				// 見失う : 一度捉えたあとで相手が見失う角度の外へ外れたら諦める
+				//------------------------------------------------------
+				if (_homing.loseAngleDeg > 0.0f)
+				{
+					const float _loseAngle = DirectX::XMConvertToRadians(_homing.loseAngleDeg);
+					if (_angle <= _loseAngle)
+					{
+						_homing.isAcquired = true;
+					}
+					else if (_homing.isAcquired)
+					{
+						_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
+						continue;
+					}
+				}
+
+				//------------------------------------------------------
+				// 今フレームで曲がれる角度まで進行方向を回す
+				//------------------------------------------------------
+				float _maxStep = _homing.turnSpeed * a_ctx.dt;	// ラジアン
+
+				Math::Vector3 _newDir = _toTarget;
+				if (_angle > _maxStep)
+				{
+					// 回転軸 = 現在の向き × 目標の向き
+					Math::Vector3 _axis      = _curDir.Cross(_toTarget);
+					float         _axisLenSq = _axis.LengthSquared();
+
+					if (_axisLenSq > 1e-8f)
+					{
+						_axis /= std::sqrt(_axisLenSq);
+					}
+					else
+					{
+						// ちょうど真後ろ。軸が作れないので直交する適当な軸で回し始める
+						Math::Vector3 _ref = (std::fabs(_curDir.y) > 0.99f)
+							? Math::Vector3(1.0f, 0.0f, 0.0f)
+							: Math::Vector3(0.0f, 1.0f, 0.0f);
+						_axis = _curDir.Cross(_ref);
+						_axis.Normalize();
+					}
+
+					Math::Quaternion _rot = Math::Quaternion::CreateFromAxisAngle(_axis, _maxStep);
+					_newDir = Math::Vector3::Transform(_curDir, _rot);
+					_newDir.Normalize();
+				}
+
+				// 弾速は変えず、向きだけ差し替える
+				_vel.value = _newDir * _speed;
+			}
+		}
+	}
+
 	void HomingSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveTask<Component::HomingComponent, Component::DesiredVelocityComponent, const Component::LocalTransformComponent>(
 			Engine::ECS::ESystemPhase::PreUpdate,
 			"HomingSystem",
-			[](
-				Engine::ECS::Chunk*      /*a_pChunk*/,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::HomingComponent*                  a_homingArray,
-				Component::DesiredVelocityComponent*                a_velArray,
-				const Component::LocalTransformComponent*    a_trsArray
-			)
-			{
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::HomingComponent&               _homing = a_homingArray[_i];
-					Component::DesiredVelocityComponent&             _vel    = a_velArray[_i];
-					const Component::LocalTransformComponent& _trs    = a_trsArray[_i];
-
-					// 曲がれないなら何もしない(直進)
-					if (_homing.turnSpeed <= 0.0f) continue;
-
-					//------------------------------------------------------
-					// ターゲットの解決
-					//   消滅または撃破済みなら無効値へ戻して以降は直進させる
-					//------------------------------------------------------
-					if (_homing.targetEntity == Engine::ECS::Limits::INVALID_ENTITY) continue;
-
-					if (!a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_homing.targetEntity) ||
-						Component::IsDeadEntity(*a_ctx.pWorld, _homing.targetEntity))
-					{
-						_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
-						continue;
-					}
-
-					const auto* _pTargetWorld =
-						a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_homing.targetEntity);
-					if (!_pTargetWorld)
-					{
-						_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
-						continue;
-					}
-
-					const Math::Vector3 _targetPos = Component::GetAimPointPos(
-						*a_ctx.pWorld, _homing.targetEntity, Math::Matrix(_pTargetWorld->worldMat));
-
-					//------------------------------------------------------
-					// 現在の進行方向(速度が無いと向きが決まらない)
-					//------------------------------------------------------
-					Math::Vector3 _velValue(_vel.value);
-					float _speedSq = _velValue.LengthSquared();
-					if (!(_speedSq > 1e-8f)) continue;
-
-					float         _speed   = std::sqrt(_speedSq);
-					Math::Vector3 _curDir  = _velValue / _speed;
-
-					//------------------------------------------------------
-					// ターゲットへの向き
-					//------------------------------------------------------
-					Math::Vector3 _toTarget = _targetPos - Math::Vector3(_trs.pos);
-					float _distSq = _toTarget.LengthSquared();
-					if (!(_distSq > 1e-6f)) continue;	// ほぼ重なっている
-
-					float _dist = std::sqrt(_distSq);
-
-					// 追える距離を超えている間は曲げない(範囲に戻れば再び追う)
-					if (_homing.searchRange > 0.0f && _dist > _homing.searchRange) continue;
-
-					_toTarget /= _dist;
-
-					float _cos     = std::clamp(_curDir.Dot(_toTarget), -1.0f, 1.0f);
-					float _angle   = std::acos(_cos);
-
-					//------------------------------------------------------
-					// 見失う : 一度捉えたあとで相手が見失う角度の外へ外れたら諦める
-					//------------------------------------------------------
-					if (_homing.loseAngleDeg > 0.0f)
-					{
-						const float _loseAngle = DirectX::XMConvertToRadians(_homing.loseAngleDeg);
-						if (_angle <= _loseAngle)
-						{
-							_homing.isAcquired = true;
-						}
-						else if (_homing.isAcquired)
-						{
-							_homing.targetEntity = Engine::ECS::Limits::INVALID_ENTITY;
-							continue;
-						}
-					}
-
-					//------------------------------------------------------
-					// 今フレームで曲がれる角度まで進行方向を回す
-					//------------------------------------------------------
-					float _maxStep = _homing.turnSpeed * a_ctx.dt;	// ラジアン
-
-					Math::Vector3 _newDir = _toTarget;
-					if (_angle > _maxStep)
-					{
-						// 回転軸 = 現在の向き × 目標の向き
-						Math::Vector3 _axis      = _curDir.Cross(_toTarget);
-						float         _axisLenSq = _axis.LengthSquared();
-
-						if (_axisLenSq > 1e-8f)
-						{
-							_axis /= std::sqrt(_axisLenSq);
-						}
-						else
-						{
-							// ちょうど真後ろ。軸が作れないので直交する適当な軸で回し始める
-							Math::Vector3 _ref = (std::fabs(_curDir.y) > 0.99f)
-								? Math::Vector3(1.0f, 0.0f, 0.0f)
-								: Math::Vector3(0.0f, 1.0f, 0.0f);
-							_axis = _curDir.Cross(_ref);
-							_axis.Normalize();
-						}
-
-						Math::Quaternion _rot = Math::Quaternion::CreateFromAxisAngle(_axis, _maxStep);
-						_newDir = Math::Vector3::Transform(_curDir, _rot);
-						_newDir.Normalize();
-					}
-
-					// 弾速は変えず、向きだけ差し替える
-					_vel.value = _newDir * _speed;
-				}
-			}
+			RunHoming
 		).OnWorker()
 		// 順序 : 狙う点の書き手(小隊長の点を群れの中心へ寄せる PlatoonAimPointSystem)の後で読む。
 		// 書いていないと、群れの写し(BoidSnapshotSystem)が目標速度を読むことと型の上でつながり、

@@ -1,6 +1,5 @@
 ﻿#include "GroundEffectSetSystem.h"
 
-#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 
 #include "Engine/ECS/World/World.h"
@@ -30,7 +29,7 @@ namespace App::System
 			)
 			{
 				// グラフィックスエンジン取得
-				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
+				auto* _pGE = a_ctx.pServices->pGraphicsEngine;
 				if (!_pGE) return;
 
 				for (size_t _i = 0; _i < a_count; ++_i)

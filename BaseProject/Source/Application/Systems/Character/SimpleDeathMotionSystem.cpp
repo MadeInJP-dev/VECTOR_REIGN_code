@@ -193,6 +193,267 @@ namespace App::System
 				PushExplosion(a_world, a_motion.explosionGUID, a_motion.explosionScale, a_explosionPos);
 			}
 		}
+
+		/// <summary>
+		/// 落ちている間 : 黒くしながら回して落とし、地面についたら止める
+		/// </summary>
+		void UpdateFalling(
+			Engine::ECS::World& a_world,
+			const Engine::Physics::PhysicsWorld& a_physicsWorld,
+			Engine::ECS::Entity a_self,
+			uint32_t a_queryMask,
+			const Math::Vector3& a_gravity,
+			const Math::Vector3& a_upDir,
+			float a_dt,
+			Component::SimpleDeathMotionComponent& a_motion,
+			Component::LocalTransformComponent& a_trans,
+			Component::ModelComponent& a_model)
+		{
+			a_motion.timer += a_dt;
+
+			const float _blackenRate = (a_motion.blackenTime > 0.0f) ? (a_motion.timer / a_motion.blackenTime) : 1.0f;
+			ApplyBlacken(a_model, a_motion, _blackenRate);
+
+			// 回る : 自分で持っている向きを回して書き込む(向きを書き戻す側に上書きされない)
+			if (a_motion.spinSpeedDeg != 0.0f)
+			{
+				const Math::Quaternion _spin = Math::Quaternion::CreateFromAxisAngle(
+					a_motion.spinAxis, DirectX::XMConvertToRadians(a_motion.spinSpeedDeg) * a_dt);
+				a_motion.rotation = _spin * a_motion.rotation;
+				a_motion.rotation.Normalize();
+			}
+			a_trans.quat = a_motion.rotation;
+
+			// 位置も自分で持っているものから進める(移動系・当たり判定が動かした分は捨てる)
+			a_trans.pos = a_motion.motionPos;
+			a_trans.isDirty = true;
+
+			// 落ちる : 進む向きへ「進む量 + 接地面までの距離」のレイを打つ
+			a_motion.velocity += a_gravity * a_motion.gravityScale * a_dt;
+			const Math::Vector3 _move = a_motion.velocity * a_dt;
+			const float _moveLen = _move.Length();
+
+			bool _isBlocked = false;
+			if (_moveLen > 1e-5f)
+			{
+				Math::Ray _ray;
+				_ray.origin      = a_trans.pos;
+				_ray.direction   = _move / _moveLen;
+				_ray.maxDistance = _moveLen + a_motion.groundOffset;
+
+				Engine::Physics::RayHit _hit = {};
+				if (a_physicsWorld.CastRay(_ray, a_queryMask, a_self, _hit) && a_motion.velocity.Dot(_hit.normal) < 0.0f)
+				{
+					// 重力に向かい合う面なら地面。そこで止める
+					if (_hit.normal.Dot(a_upDir) >= GROUND_NORMAL_DOT)
+					{
+						a_trans.pos = _hit.position + _hit.normal * a_motion.groundOffset;
+						a_trans.isDirty = true;
+						Land(a_world, a_motion, a_model, a_trans, _hit.position);
+						return;
+					}
+
+					// 壁は抜けないよう、面に向かう速さだけ捨ててこのフレームは動かない
+					a_motion.velocity -= _hit.normal * a_motion.velocity.Dot(_hit.normal);
+					_isBlocked = true;
+				}
+			}
+
+			if (!_isBlocked)
+			{
+				a_trans.pos += _move;
+			}
+			a_motion.motionPos = a_trans.pos;
+
+			// 地面が見つからないまま時間が過ぎたら、その場で着地した扱いにする
+			if (a_motion.maxFallTime > 0.0f && a_motion.timer >= a_motion.maxFallTime)
+			{
+				Land(a_world, a_motion, a_model, a_trans, a_trans.pos);
+			}
+		}
+
+		/// <summary>
+		/// 地面についた後 : 着地した位置と向きに留め、時間で消える
+		/// </summary>
+		void UpdateLanded(
+			Engine::ECS::World& a_world,
+			Engine::ECS::Entity a_self,
+			float a_dt,
+			Component::SimpleDeathMotionComponent& a_motion,
+			Component::LocalTransformComponent& a_trans)
+		{
+			// 着地した位置と向きに留める(惰性や向きを書き戻す側に動かされない)
+			a_trans.pos = a_motion.motionPos;
+			a_trans.quat = a_motion.rotation;
+			a_trans.isDirty = true;
+
+			// マイナスは消えない
+			if (a_motion.destroyTime < 0.0f) return;
+
+			a_motion.timer += a_dt;
+
+			// だんだん縮めて消す
+			if (a_motion.isDestroyFade && a_motion.destroyTime > 0.0f)
+			{
+				const float _rate = std::clamp(1.0f - a_motion.timer / a_motion.destroyTime, 0.0f, 1.0f);
+				a_trans.scale = a_motion.baseScale * _rate;
+				a_trans.isDirty = true;
+			}
+
+			// 0 なら着地した次のフレームで消える。
+			// 解放予約したものは次の BeginFrame で ActiveTag が外れるので、二度は当たらない
+			if (a_motion.timer >= a_motion.destroyTime)
+			{
+				a_world.ReserveReleaseEntity(a_self);
+			}
+		}
+
+		/// <summary>
+		/// エフェクトのハンドルを取り、段を生きているところへ戻す
+		/// </summary>
+		void RunDeathMotionFixup(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<Component::SimpleDeathMotionComponent> a_motionArray)
+		{
+			auto* _pResourceManager = a_ctx.pServices->pResourceManager;
+			if (!_pResourceManager) return;
+
+			// 未設定ならハンドルを空に、設定されていれば取り直して先読みする
+			auto _acquire = [&](const Core::GUID& a_guid, Engine::Handle<Engine::Resource::EffectAsset>& a_handle)
+			{
+				if (a_guid == Core::DEFAULT_GUID)
+				{
+					a_handle = {};
+					return;
+				}
+				_pResourceManager->LoadImmediate(a_handle, a_guid);
+				App::Utility::WarmupEffectParticles(*a_ctx.pServices, a_handle);
+			};
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::SimpleDeathMotionComponent& _motion = a_motionArray[_i];
+
+				_motion.phase = Component::ESimpleDeathMotionPhase::Alive;
+				_motion.timer = 0.0f;
+				_motion.velocity = Math::Vector3(0.0f, 0.0f, 0.0f);
+
+				_acquire(_motion.explosionGUID, _motion.explosionHandle);
+				_acquire(_motion.landExplosionGUID, _motion.landExplosionHandle);
+				_acquire(_motion.smokeGUID, _motion.smokeHandle);
+			}
+		}
+
+		/// <summary>
+		/// 死んだら落とし、地面についたら止めて、時間で消す
+		/// </summary>
+		void RunDeathMotion(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::HealthComponent> a_healthArray,
+			std::span<Component::SimpleDeathMotionComponent> a_motionArray,
+			std::span<Component::LocalTransformComponent> a_transArray,
+			std::span<Component::ModelComponent> a_modelArray)
+		{
+			auto& _world = *a_ctx.pWorld;
+			if (!_world.HasResource<WorldResource::OneShotEffectEventResource>()) return;
+
+			const auto& _physicsWorld = _world.GetResource<Engine::Physics::PhysicsWorld>();
+			const uint32_t _queryMask = static_cast<uint32_t>(Component::ECollisionLayer::StaticObject);
+			const float _dt = a_ctx.dt;
+
+			// 重力はシーンの設定(ScenePhysics)が物理空間へ流し込んだもの。
+			// 地面かどうかは、重力の逆向き(上)に面が向いているかで見る
+			const Math::Vector3 _gravity = _physicsWorld.GetGravity();
+			Math::Vector3 _upDir = -_gravity;
+			if (_upDir.LengthSquared() > 1e-8f) _upDir.Normalize();
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				Component::SimpleDeathMotionComponent&    _motion = a_motionArray[_i];
+				Component::LocalTransformComponent& _trans  = a_transArray[_i];
+				Component::ModelComponent&          _model  = a_modelArray[_i];
+				const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+
+				// 死んでからの上下はここが受け持つ。重力を持つもの(プレイヤー)の上下の目標速度を消し、
+				// GravitySystem の重力と二重に落ちたり、着地後に溜まり続けたりしないようにする
+				if (_motion.phase != Component::ESimpleDeathMotionPhase::Alive && _world.HasComponent<Component::DesiredVelocityComponent>(_self))
+				{
+					_world.RefData<Component::DesiredVelocityComponent>(_self)->value.y = 0.0f;
+				}
+
+				switch (_motion.phase)
+				{
+				//------------------------------------------------------
+				// 生きている : 死んだら落ち始める
+				//------------------------------------------------------
+				case Component::ESimpleDeathMotionPhase::Alive:
+				{
+					if (!a_healthArray[_i].isDead) break;
+
+					BeginFalling(_world, _self, _motion, _trans, _model, _upDir);
+					if (_motion.blackenTime <= 0.0f) ApplyBlacken(_model, _motion, 1.0f);
+					break;
+				}
+
+				//------------------------------------------------------
+				// 落ちている : 黒くしながら回して落とす
+				//------------------------------------------------------
+				case Component::ESimpleDeathMotionPhase::Falling:
+				{
+						UpdateFalling(_world, _physicsWorld, _self, _queryMask, _gravity, _upDir, _dt, _motion, _trans, _model);
+					break;
+				}
+
+				//------------------------------------------------------
+				// 地面についた : 時間で消える
+				//------------------------------------------------------
+				case Component::ESimpleDeathMotionPhase::Landed:
+				{
+						UpdateLanded(_world, _self, _dt, _motion, _trans);
+					break;
+				}
+
+				default:
+					break;
+				}
+			}
+		}
+
+		/// <summary>
+		/// 落下中の煙 : 親が落ちているあいだだけ出す
+		/// </summary>
+		void RunDeathSmoke(
+			Engine::ECS::Chunk* a_pChunk,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::DeathSmokeTag> /*a_tagArray*/,
+			std::span<const Engine::ECS::HierarchyComponent> a_hierarchyArray,
+			std::span<Component::EffectPlayRequestComponent> a_requestArray)
+		{
+			auto& _world = *a_ctx.pWorld;
+
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				const Engine::ECS::Entity _parent = a_hierarchyArray[_i].parentID;
+
+				if (_parent == Engine::ECS::Limits::INVALID_ENTITY || !_world.IsAliveEntity(_parent))
+				{
+					a_requestArray[_i].isPlay = false;
+					_world.ReserveReleaseEntity(a_pChunk->entityData[_i]);
+					continue;
+				}
+
+				const auto* _pMotion = _world.HasComponent<Component::SimpleDeathMotionComponent>(_parent)
+					? _world.RefData<Component::SimpleDeathMotionComponent>(_parent)
+					: nullptr;
+
+				a_requestArray[_i].isPlay = _pMotion && _pMotion->phase == Component::ESimpleDeathMotionPhase::Falling;
+			}
+		}
 	}
 
 	void SimpleDeathMotionSystem::Init(Engine::ECS::World& a_world)
@@ -205,41 +466,7 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::SimpleDeathMotionComponent>(
 			"SimpleDeathMotionFixupSystem",
-			[](
-				Engine::ECS::Chunk*               /*a_pChunk*/,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				Component::SimpleDeathMotionComponent*             a_motionArray
-			)
-			{
-				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
-				if (!_pResourceManager) return;
-
-				// 未設定ならハンドルを空に、設定されていれば取り直して先読みする
-				auto _acquire = [&](const Core::GUID& a_guid, Engine::Handle<Engine::Resource::EffectAsset>& a_handle)
-				{
-					if (a_guid == Core::DEFAULT_GUID)
-					{
-						a_handle = {};
-						return;
-					}
-					_pResourceManager->LoadImmediate(a_handle, a_guid);
-					App::Utility::WarmupEffectParticles(*a_ctx.pServices, a_handle);
-				};
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::SimpleDeathMotionComponent& _motion = a_motionArray[_i];
-
-					_motion.phase = Component::ESimpleDeathMotionPhase::Alive;
-					_motion.timer = 0.0f;
-					_motion.velocity = Math::Vector3(0.0f, 0.0f, 0.0f);
-
-					_acquire(_motion.explosionGUID, _motion.explosionHandle);
-					_acquire(_motion.landExplosionGUID, _motion.landExplosionHandle);
-					_acquire(_motion.smokeGUID, _motion.smokeHandle);
-				}
-			}
+			RunDeathMotionFixup
 		);
 
 		//--------------------------------------------------------------------------
@@ -250,163 +477,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::HealthComponent, Component::SimpleDeathMotionComponent, Component::LocalTransformComponent, Component::ModelComponent>(
 			Engine::ECS::ESystemPhase::Physics,
 			"SimpleDeathMotionSystem",
-			[](
-				Engine::ECS::Chunk*               a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::HealthComponent*            a_healthArray,
-				Component::SimpleDeathMotionComponent*             a_motionArray,
-				Component::LocalTransformComponent*          a_transArray,
-				Component::ModelComponent*                   a_modelArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<WorldResource::OneShotEffectEventResource>()) return;
-
-				const auto& _physicsWorld = _world.GetResource<Engine::Physics::PhysicsWorld>();
-				const uint32_t _queryMask = static_cast<uint32_t>(Component::ECollisionLayer::StaticObject);
-				const float _dt = a_ctx.dt;
-
-				// 重力はシーンの設定(ScenePhysics)が物理空間へ流し込んだもの。
-				// 地面かどうかは、重力の逆向き(上)に面が向いているかで見る
-				const Math::Vector3 _gravity = _physicsWorld.GetGravity();
-				Math::Vector3 _upDir = -_gravity;
-				if (_upDir.LengthSquared() > 1e-8f) _upDir.Normalize();
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					Component::SimpleDeathMotionComponent&    _motion = a_motionArray[_i];
-					Component::LocalTransformComponent& _trans  = a_transArray[_i];
-					Component::ModelComponent&          _model  = a_modelArray[_i];
-					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-
-					// 死んでからの上下はここが受け持つ。重力を持つもの(プレイヤー)の上下の目標速度を消し、
-					// GravitySystem の重力と二重に落ちたり、着地後に溜まり続けたりしないようにする
-					if (_motion.phase != Component::ESimpleDeathMotionPhase::Alive && _world.HasComponent<Component::DesiredVelocityComponent>(_self))
-					{
-						_world.RefData<Component::DesiredVelocityComponent>(_self)->value.y = 0.0f;
-					}
-
-					switch (_motion.phase)
-					{
-					//------------------------------------------------------
-					// 生きている : 死んだら落ち始める
-					//------------------------------------------------------
-					case Component::ESimpleDeathMotionPhase::Alive:
-					{
-						if (!a_healthArray[_i].isDead) break;
-
-						BeginFalling(_world, _self, _motion, _trans, _model, _upDir);
-						if (_motion.blackenTime <= 0.0f) ApplyBlacken(_model, _motion, 1.0f);
-						break;
-					}
-
-					//------------------------------------------------------
-					// 落ちている : 黒くしながら回して落とす
-					//------------------------------------------------------
-					case Component::ESimpleDeathMotionPhase::Falling:
-					{
-						_motion.timer += _dt;
-
-						const float _blackenRate = (_motion.blackenTime > 0.0f) ? (_motion.timer / _motion.blackenTime) : 1.0f;
-						ApplyBlacken(_model, _motion, _blackenRate);
-
-						// 回る : 自分で持っている向きを回して書き込む(向きを書き戻す側に上書きされない)
-						if (_motion.spinSpeedDeg != 0.0f)
-						{
-							const Math::Quaternion _spin = Math::Quaternion::CreateFromAxisAngle(
-								_motion.spinAxis, DirectX::XMConvertToRadians(_motion.spinSpeedDeg) * _dt);
-							_motion.rotation = _spin * _motion.rotation;
-							_motion.rotation.Normalize();
-						}
-						_trans.quat = _motion.rotation;
-
-						// 位置も自分で持っているものから進める(移動系・当たり判定が動かした分は捨てる)
-						_trans.pos = _motion.motionPos;
-						_trans.isDirty = true;
-
-						// 落ちる : 進む向きへ「進む量 + 接地面までの距離」のレイを打つ
-						_motion.velocity += _gravity * _motion.gravityScale * _dt;
-						const Math::Vector3 _move = _motion.velocity * _dt;
-						const float _moveLen = _move.Length();
-
-						bool _isBlocked = false;
-						if (_moveLen > 1e-5f)
-						{
-							Math::Ray _ray;
-							_ray.origin      = _trans.pos;
-							_ray.direction   = _move / _moveLen;
-							_ray.maxDistance = _moveLen + _motion.groundOffset;
-
-							Engine::Physics::RayHit _hit = {};
-							if (_physicsWorld.CastRay(_ray, _queryMask, _self, _hit) && _motion.velocity.Dot(_hit.normal) < 0.0f)
-							{
-								// 重力に向かい合う面なら地面。そこで止める
-								if (_hit.normal.Dot(_upDir) >= GROUND_NORMAL_DOT)
-								{
-									_trans.pos = _hit.position + _hit.normal * _motion.groundOffset;
-									_trans.isDirty = true;
-									Land(_world, _motion, _model, _trans, _hit.position);
-									break;
-								}
-
-								// 壁は抜けないよう、面に向かう速さだけ捨ててこのフレームは動かない
-								_motion.velocity -= _hit.normal * _motion.velocity.Dot(_hit.normal);
-								_isBlocked = true;
-							}
-						}
-
-						if (!_isBlocked)
-						{
-							_trans.pos += _move;
-						}
-						_motion.motionPos = _trans.pos;
-
-						// 地面が見つからないまま時間が過ぎたら、その場で着地した扱いにする
-						if (_motion.maxFallTime > 0.0f && _motion.timer >= _motion.maxFallTime)
-						{
-							Land(_world, _motion, _model, _trans, _trans.pos);
-						}
-						break;
-					}
-
-					//------------------------------------------------------
-					// 地面についた : 時間で消える
-					//------------------------------------------------------
-					case Component::ESimpleDeathMotionPhase::Landed:
-					{
-						// 着地した位置と向きに留める(惰性や向きを書き戻す側に動かされない)
-						_trans.pos = _motion.motionPos;
-						_trans.quat = _motion.rotation;
-						_trans.isDirty = true;
-
-						// マイナスは消えない
-						if (_motion.destroyTime < 0.0f) break;
-
-						_motion.timer += _dt;
-
-						// だんだん縮めて消す
-						if (_motion.isDestroyFade && _motion.destroyTime > 0.0f)
-						{
-							const float _rate = std::clamp(1.0f - _motion.timer / _motion.destroyTime, 0.0f, 1.0f);
-							_trans.scale = _motion.baseScale * _rate;
-							_trans.isDirty = true;
-						}
-
-						// 0 なら着地した次のフレームで消える。
-						// 解放予約したものは次の BeginFrame で ActiveTag が外れるので、二度は当たらない
-						if (_motion.timer >= _motion.destroyTime)
-						{
-							_world.ReserveReleaseEntity(_self);
-						}
-						break;
-					}
-
-					default:
-						break;
-					}
-				}
-			}
+			RunDeathMotion
 		)
 		// 物理空間へレイを撃つ
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
@@ -428,35 +499,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::DeathSmokeTag, const Engine::ECS::HierarchyComponent, Component::EffectPlayRequestComponent>(
 			Engine::ECS::ESystemPhase::Physics,
 			"DeathSmokeSystem",
-			[](
-				Engine::ECS::Chunk*               a_pChunk,
-				uint32_t                          a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::DeathSmokeTag*              /*a_tagArray*/,
-				const Engine::ECS::HierarchyComponent*         a_hierarchyArray,
-				Component::EffectPlayRequestComponent*       a_requestArray
-			)
-			{
-				auto& _world = *a_ctx.pWorld;
-
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Engine::ECS::Entity _parent = a_hierarchyArray[_i].parentID;
-
-					if (_parent == Engine::ECS::Limits::INVALID_ENTITY || !_world.IsAliveEntity(_parent))
-					{
-						a_requestArray[_i].isPlay = false;
-						_world.ReserveReleaseEntity(a_pChunk->entityData[_i]);
-						continue;
-					}
-
-					const auto* _pMotion = _world.HasComponent<Component::SimpleDeathMotionComponent>(_parent)
-						? _world.RefData<Component::SimpleDeathMotionComponent>(_parent)
-						: nullptr;
-
-					a_requestArray[_i].isPlay = _pMotion && _pMotion->phase == Component::ESimpleDeathMotionPhase::Falling;
-				}
-			}
+			RunDeathSmoke
 		)
 		// 順序 : 親の段は SimpleDeathMotionSystem が書くので、その後で読む
 		.After("SimpleDeathMotionSystem")

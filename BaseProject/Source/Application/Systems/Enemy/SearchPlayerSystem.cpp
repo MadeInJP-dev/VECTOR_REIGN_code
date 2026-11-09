@@ -66,6 +66,124 @@ namespace App::System
 				_prev = _p;
 			}
 		}
+
+		/// <summary>
+		/// ターゲットとの距離で索敵し、発見・攻撃圏・距離を書く
+		/// </summary>
+		void RunSearchPlayer(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::WorldMatrixComponent> a_worldMatArray,
+			std::span<Component::TargetEntityComponent> a_targetEntityArray)
+		{
+			for (size_t _i = 0; _i < a_count; ++_i)
+			{
+				const Component::WorldMatrixComponent& _worldComp = a_worldMatArray[_i];
+				Component::TargetEntityComponent&      _target    = a_targetEntityArray[_i];
+
+				//==================================================
+				// 探索対象(プレイヤー)の解決
+				//   1) 既に Entity が確定していればそれを使う
+				//   2) GUID 指定があれば GUID から解決してキャッシュ
+				//   3) どちらも無ければ PlayerControlTag から自動で 1 体拾う
+				//==================================================
+				Engine::ECS::Entity _playerEntity = _target.targetEntity;
+
+				if (_playerEntity == Engine::ECS::Limits::INVALID_ENTITY)
+				{
+					if (_target.targetGUID != Core::DEFAULT_GUID)
+					{
+						_playerEntity = a_ctx.pWorld->GetEntity(_target.targetGUID);
+					}
+					else
+					{
+						a_ctx.pWorld->ForEach<const Component::PlayerControlTag>(
+							[&_playerEntity](
+								Engine::ECS::Chunk* a_chunk,
+								uint32_t                     a_cnt,
+								const Component::PlayerControlTag*)
+							{
+								if (a_cnt > 0 && _playerEntity == Engine::ECS::Limits::INVALID_ENTITY)
+								{
+									_playerEntity = a_chunk->entityData[0];
+								}
+							});
+					}
+
+					// 見つかった Entity をキャッシュ(以降は GetEntity/ForEach を回さない)
+					_target.targetEntity = _playerEntity;
+				}
+
+				//==================================================
+				// ターゲット位置の取得
+				//==================================================
+				Math::Vector3 _selfPos   = Math::Matrix(_worldComp.worldMat).Translation();
+				bool          _hasTarget = false;
+				Math::Vector3 _playerPos = {};
+				if (_playerEntity != Engine::ECS::Limits::INVALID_ENTITY &&
+					a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_playerEntity))
+				{
+					if (const auto* _pPlayerWorld = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_playerEntity))
+					{
+						_playerPos = Math::Matrix(_pPlayerWorld->worldMat).Translation();
+						_hasTarget = true;
+					}
+				}
+
+				//==================================================
+				// 距離判定(2段階・それぞれヒステリシス付き)
+				//   発見    : 未発見 → 発見 は detectDistance 以内、
+				//             発見 → 未発見 は detectExitDistance より遠く
+				//   攻撃可能: 同じ形で attackDistance / attackExitDistance
+				//
+				// 攻撃可能は戦闘モードの内側でしか成立させない。発見していない相手を
+				// 距離だけで撃ち始めないようにするため。
+				//==================================================
+				if (!_hasTarget)
+				{
+					// 対象がいない間は戦闘に入らない
+					_target.isFind          = false;
+					_target.isInAttackRange = false;
+					_target.distance        = 0.0f;
+					continue;
+				}
+
+				float _dist = (_playerPos - _selfPos).Length();
+
+				const float _detect      = _target.detectDistance;
+				const float _detectExit  = (std::max)(_target.detectExitDistance, _detect);
+				const float _attack      = _target.attackDistance;
+				const float _attackExit  = (std::max)(_target.attackExitDistance, _attack);
+
+				// 直前の状態によって見る距離を切り替える(入る距離 / 抜ける距離)
+				_target.isFind = _target.isFind
+					? (_dist <= _detectExit)
+					: (_dist <= _detect);
+
+				_target.isInAttackRange = _target.isFind && (_target.isInAttackRange
+					? (_dist <= _attackExit)
+					: (_dist <= _attack));
+
+				_target.distance = _dist;
+
+				//==================================================
+				// 可視化
+				//   発見距離     : 赤=戦闘中 / 緑=非戦闘
+				//   解除距離     : 青(戦闘中のみ)
+				//   攻撃可能距離 : 黄(戦闘中のみ。圏内は破線ではなく色で判別できないので
+				//                  IsInAttackRange はインスペクタで見る)
+				//==================================================
+				auto* _pDebugDraw = a_ctx.pServices->pDebugDraw;
+				DrawRangeCircle(_pDebugDraw, _selfPos, _detect,
+					_target.isFind ? Engine::Color::RED : Engine::Color::GREEN);
+				if (_target.isFind)
+				{
+					DrawRangeCircle(_pDebugDraw, _selfPos, _detectExit, Engine::Color::BLUE);
+					DrawRangeCircle(_pDebugDraw, _selfPos, _attack, ATTACK_RANGE_COLOR);
+				}
+			}
+		}
 	}
 
 	void SearchPlayerSystem::Init(Engine::ECS::World& a_world)
@@ -73,121 +191,7 @@ namespace App::System
 		a_world.ActiveTask<const Component::WorldMatrixComponent, Component::TargetEntityComponent>(
 			Engine::ECS::ESystemPhase::PreUpdate,
 			"SearchPlayerSystem",
-			[](
-				Engine::ECS::Chunk*     /*a_pChunk*/,
-				uint32_t                         a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::WorldMatrixComponent*      a_worldMatArray,
-				Component::TargetEntityComponent*           a_targetEntityArray
-			)
-			{
-				for (size_t _i = 0; _i < a_count; ++_i)
-				{
-					const Component::WorldMatrixComponent& _worldComp = a_worldMatArray[_i];
-					Component::TargetEntityComponent&      _target    = a_targetEntityArray[_i];
-
-					//==================================================
-					// 探索対象(プレイヤー)の解決
-					//   1) 既に Entity が確定していればそれを使う
-					//   2) GUID 指定があれば GUID から解決してキャッシュ
-					//   3) どちらも無ければ PlayerControlTag から自動で 1 体拾う
-					//==================================================
-					Engine::ECS::Entity _playerEntity = _target.targetEntity;
-
-					if (_playerEntity == Engine::ECS::Limits::INVALID_ENTITY)
-					{
-						if (_target.targetGUID != Core::DEFAULT_GUID)
-						{
-							_playerEntity = a_ctx.pWorld->GetEntity(_target.targetGUID);
-						}
-						else
-						{
-							a_ctx.pWorld->ForEach<const Component::PlayerControlTag>(
-								[&_playerEntity](
-									Engine::ECS::Chunk* a_chunk,
-									uint32_t                     a_cnt,
-									const Component::PlayerControlTag*)
-								{
-									if (a_cnt > 0 && _playerEntity == Engine::ECS::Limits::INVALID_ENTITY)
-									{
-										_playerEntity = a_chunk->entityData[0];
-									}
-								});
-						}
-
-						// 見つかった Entity をキャッシュ(以降は GetEntity/ForEach を回さない)
-						_target.targetEntity = _playerEntity;
-					}
-
-					//==================================================
-					// ターゲット位置の取得
-					//==================================================
-					Math::Vector3 _selfPos   = Math::Matrix(_worldComp.worldMat).Translation();
-					bool          _hasTarget = false;
-					Math::Vector3 _playerPos = {};
-					if (_playerEntity != Engine::ECS::Limits::INVALID_ENTITY &&
-						a_ctx.pWorld->HasComponent<Component::WorldMatrixComponent>(_playerEntity))
-					{
-						if (const auto* _pPlayerWorld = a_ctx.pWorld->RefData<Component::WorldMatrixComponent>(_playerEntity))
-						{
-							_playerPos = Math::Matrix(_pPlayerWorld->worldMat).Translation();
-							_hasTarget = true;
-						}
-					}
-
-					//==================================================
-					// 距離判定(2段階・それぞれヒステリシス付き)
-					//   発見    : 未発見 → 発見 は detectDistance 以内、
-					//             発見 → 未発見 は detectExitDistance より遠く
-					//   攻撃可能: 同じ形で attackDistance / attackExitDistance
-					//
-					// 攻撃可能は戦闘モードの内側でしか成立させない。発見していない相手を
-					// 距離だけで撃ち始めないようにするため。
-					//==================================================
-					if (!_hasTarget)
-					{
-						// 対象がいない間は戦闘に入らない
-						_target.isFind          = false;
-						_target.isInAttackRange = false;
-						_target.distance        = 0.0f;
-						continue;
-					}
-
-					float _dist = (_playerPos - _selfPos).Length();
-
-					const float _detect      = _target.detectDistance;
-					const float _detectExit  = (std::max)(_target.detectExitDistance, _detect);
-					const float _attack      = _target.attackDistance;
-					const float _attackExit  = (std::max)(_target.attackExitDistance, _attack);
-
-					// 直前の状態によって見る距離を切り替える(入る距離 / 抜ける距離)
-					_target.isFind = _target.isFind
-						? (_dist <= _detectExit)
-						: (_dist <= _detect);
-
-					_target.isInAttackRange = _target.isFind && (_target.isInAttackRange
-						? (_dist <= _attackExit)
-						: (_dist <= _attack));
-
-					_target.distance = _dist;
-
-					//==================================================
-					// 可視化
-					//   発見距離     : 赤=戦闘中 / 緑=非戦闘
-					//   解除距離     : 青(戦闘中のみ)
-					//   攻撃可能距離 : 黄(戦闘中のみ。圏内は破線ではなく色で判別できないので
-					//                  IsInAttackRange はインスペクタで見る)
-					//==================================================
-					auto* _pDebugDraw = a_ctx.pServices->pDebugDraw;
-					DrawRangeCircle(_pDebugDraw, _selfPos, _detect,
-						_target.isFind ? Engine::Color::RED : Engine::Color::GREEN);
-					if (_target.isFind)
-					{
-						DrawRangeCircle(_pDebugDraw, _selfPos, _detectExit, Engine::Color::BLUE);
-						DrawRangeCircle(_pDebugDraw, _selfPos, _attack, ATTACK_RANGE_COLOR);
-					}
-				}
-			}
+			RunSearchPlayer
 		)
 		// 絞り込みに使わない読み : GUID からの解決とプレイヤーの自動検索、プレイヤーの位置
 		.Reads<Engine::ECS::GUIDComponent, Component::PlayerControlTag, Component::WorldMatrixComponent>();

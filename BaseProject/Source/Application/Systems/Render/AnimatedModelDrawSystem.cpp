@@ -1,7 +1,6 @@
 ﻿#include "AnimatedModelDrawSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Raytracing/RayEngine.h"
 
@@ -28,6 +27,56 @@ namespace App::System
 	// 頂点領域とBLASは描画の前(BaseScene::Draw の ProcessDynamicRaytracingInit)で用意済み。
 	// DrawSubmitter / RayEngine はスレッド安全でないので、どちらもメインスレッドで回す。
 	//==========================================================================================
+	namespace
+	{
+		/// <summary>
+		/// GPU スキニングのモデルをラスタライズへ積む
+		/// </summary>
+		void RunAnimatedModelDraw(
+			Engine::ECS::Chunk* /*a_pChunk*/,
+			uint32_t a_count,
+			const Engine::ECS::SystemContext& a_ctx,
+			std::span<const Component::WorldMatrixComponent> a_worldMatArray,
+			std::span<const Component::ModelComponent> a_modelArray,
+			std::span<const Component::SkeletonPoseComponent> a_skeletonArray,
+			std::span<const Component::DynamicRaytracingComponent> a_rayArray,
+			std::span<const Component::NodePoseComponent> a_nodePoseArray)
+		{
+			auto* _pGE = a_ctx.pServices->pGraphicsEngine;
+			if (!_pGE) return;
+
+			auto* _pSubmitter = _pGE->RefDrawSubmitter();
+
+			for (uint32_t _i = 0; _i < a_count; ++_i)
+			{
+				const Component::ModelComponent& _modelComp = a_modelArray[_i];
+
+				// GPU スキニング(ボーン行列 → アニメーション後の頂点)
+				Engine::Graphics::GPUSkiningSubmitDesc _skinDesc = {};
+				_skinDesc.pWorld         = a_ctx.pWorld;
+				_skinDesc.modelHandle    = _modelComp.handle;
+				_skinDesc.boneHandle     = a_skeletonArray[_i].skeletonPoseHandle;
+				_skinDesc.nodeposeHandle = a_nodePoseArray[_i].nodePoseHandle;
+				_skinDesc.rtAnimHandle   = a_rayArray[_i].dynamicInstanceHandle;
+				_pSubmitter->SubmitSkinning(_skinDesc);
+
+				// 描画。色設定はアニメーションしないモデルと同じくコンポーネントから渡す
+				Engine::Graphics::AnimationModelSubmitDesc _drawDesc = {};
+				_drawDesc.pWorld         = a_ctx.pWorld;
+				_drawDesc.modelHandle    = _modelComp.handle;
+				_drawDesc.worldMat       = a_worldMatArray[_i].worldMat;
+				_drawDesc.boneHandle     = a_skeletonArray[_i].skeletonPoseHandle;
+				_drawDesc.nodeposeHandle = a_nodePoseArray[_i].nodePoseHandle;
+				_drawDesc.rtAnimHandle   = a_rayArray[_i].dynamicInstanceHandle;
+				_drawDesc.colorScale     = _modelComp.colorScale;
+				_drawDesc.emissiveScale  = _modelComp.emissiveScale;
+				_drawDesc.bloomAdd       = _modelComp.GetEmissiveAdd();
+				_drawDesc.fade           = _modelComp.fade;
+				_pSubmitter->SubmitModel(_drawDesc);
+			}
+		}
+	}
+
 	void AnimatedModelDrawSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
@@ -42,50 +91,7 @@ namespace App::System
 		>(
 			Engine::ECS::ESystemPhase::Draw,
 			"AnimatedModelDrawSystem",
-			[](
-				Engine::ECS::Chunk* /*a_pChunk*/,
-				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx,
-				const Component::WorldMatrixComponent* a_worldMatArray,
-				const Component::ModelComponent* a_modelArray,
-				const Component::SkeletonPoseComponent* a_skeletonArray,
-				const Component::DynamicRaytracingComponent* a_rayArray,
-				const Component::NodePoseComponent* a_nodePoseArray
-			)
-			{
-				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
-				if (!_pGE) return;
-
-				auto* _pSubmitter = _pGE->RefDrawSubmitter();
-
-				for (uint32_t _i = 0; _i < a_count; ++_i)
-				{
-					const Component::ModelComponent& _modelComp = a_modelArray[_i];
-
-					// GPU スキニング(ボーン行列 → アニメーション後の頂点)
-					Engine::Graphics::GPUSkiningSubmitDesc _skinDesc = {};
-					_skinDesc.pWorld         = a_ctx.pWorld;
-					_skinDesc.modelHandle    = _modelComp.handle;
-					_skinDesc.boneHandle     = a_skeletonArray[_i].skeletonPoseHandle;
-					_skinDesc.nodeposeHandle = a_nodePoseArray[_i].nodePoseHandle;
-					_skinDesc.rtAnimHandle   = a_rayArray[_i].dynamicInstanceHandle;
-					_pSubmitter->SubmitSkinning(_skinDesc);
-
-					// 描画。色設定はアニメーションしないモデルと同じくコンポーネントから渡す
-					Engine::Graphics::AnimationModelSubmitDesc _drawDesc = {};
-					_drawDesc.pWorld         = a_ctx.pWorld;
-					_drawDesc.modelHandle    = _modelComp.handle;
-					_drawDesc.worldMat       = a_worldMatArray[_i].worldMat;
-					_drawDesc.boneHandle     = a_skeletonArray[_i].skeletonPoseHandle;
-					_drawDesc.nodeposeHandle = a_nodePoseArray[_i].nodePoseHandle;
-					_drawDesc.rtAnimHandle   = a_rayArray[_i].dynamicInstanceHandle;
-					_drawDesc.colorScale     = _modelComp.colorScale;
-					_drawDesc.emissiveScale  = _modelComp.emissiveScale;
-					_drawDesc.bloomAdd       = _modelComp.GetEmissiveAdd();
-					_drawDesc.fade           = _modelComp.fade;
-					_pSubmitter->SubmitModel(_drawDesc);
-				}
-			}
+			RunAnimatedModelDraw
 		);
 
 		//--------------------------------------------------------------------------
