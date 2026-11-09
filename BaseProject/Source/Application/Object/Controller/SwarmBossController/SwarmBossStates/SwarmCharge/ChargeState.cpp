@@ -3,17 +3,17 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../StateMachine.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 
 namespace App::Object
 {
@@ -28,12 +28,12 @@ namespace App::Object
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
 
-			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 				[&](
 					Engine::ECS::Chunk* a_pChunk,
 					uint32_t a_count,
 					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-					const Component::PlayerControllTag* /*a_playerTagArray*/
+					const Component::PlayerControlTag* /*a_playerTagArray*/
 				)
 				{
 					if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;

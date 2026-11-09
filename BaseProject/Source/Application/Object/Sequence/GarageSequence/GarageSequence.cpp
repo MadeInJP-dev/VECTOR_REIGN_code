@@ -1,8 +1,8 @@
 ﻿#include "GarageSequence.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
@@ -14,7 +14,7 @@
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "../../ObjectPicker.h"
+#include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/UIBase.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
@@ -35,7 +35,7 @@
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
 #include "Application/Components/Animation/StancePoseComponent.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
-#include "Application/InstanceResource/GameDataResource.h"
+#include "Application/WorldResource/GameDataResource.h"
 
 //==========================================================================================
 // GarageSequence
@@ -785,7 +785,7 @@ namespace App::Object
 	//======================================================================================
 	Core::GUID GarageSequence::GetLoadoutWeapon(Engine::GameObject::ObjectContext& a_context, Component::EWeaponMount a_mount) const
 	{
-		const Game::GlobalGameContext* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		const Game::GlobalGameContext* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		if (!_pGameData) return {};
 
 		const Game::PlayerLoadout& _loadout = _pGameData->loadout;
@@ -801,7 +801,7 @@ namespace App::Object
 
 	void GarageSequence::SetLoadoutWeapon(Engine::GameObject::ObjectContext& a_context, Component::EWeaponMount a_mount, const Core::GUID& a_prefabGUID)
 	{
-		Game::GlobalGameContext* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		Game::GlobalGameContext* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		if (!_pGameData) return;
 
 		Game::PlayerLoadout& _loadout = _pGameData->loadout;

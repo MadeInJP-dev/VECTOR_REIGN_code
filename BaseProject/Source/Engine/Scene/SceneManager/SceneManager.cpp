@@ -1,19 +1,19 @@
 ﻿#include "SceneManager.h"
 
-#include "../BaseScene/BaseScene.h"
-#include "../../ECS/World/World.h"	// unique_ptr<World> を扱うので完全型が要る
+#include "Engine/Scene/BaseScene/BaseScene.h"
+#include "Engine/ECS/World/World.h"	// unique_ptr<World> を扱うので完全型が要る
 
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 
-#include "../../Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "../../Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "../../Audio/AudioManager.h"
-#include "../../ECS/System/SystemContext.h"	// EngineServices
-#include "../../Graphics/Frame/DrawSubmitter/DrawSubmitter.h"
-#include "../../Graphics/Particle/ParticleBufferManager.h"
-#include "../../Resource/Data/Texture/IO/TextureIO.h"
+#include "Engine/Audio/AudioManager.h"
+#include "Engine/EngineServices.h"	// EngineServices
+#include "Engine/Graphics/Frame/DrawSubmitter/DrawSubmitter.h"
+#include "Engine/Graphics/Particle/ParticleBufferManager.h"
+#include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 #include "Engine/DevTool/IDevTool.h"
 

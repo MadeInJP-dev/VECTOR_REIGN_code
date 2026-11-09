@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "../BaseObject/BaseObject.h"
-#include "../ObjectMetaRegistry/ObjectMetaRegistry.h"
+#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Engine/GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
 
 namespace Engine::GameObject
 {

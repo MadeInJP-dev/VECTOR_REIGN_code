@@ -7,10 +7,10 @@
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/InstanceResource/BoundaryResource.h"
+#include "Application/WorldResource/BoundaryResource.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
 
@@ -153,10 +153,10 @@ namespace App::System
 
 				const auto& _physics = _world.GetResource<Engine::Physics::PhysicsWorld>();
 
-				const InstanceResource::BoundaryResource* _pBoundary = nullptr;
-				if (_world.HasResource<InstanceResource::BoundaryResource>())
+				const WorldResource::BoundaryResource* _pBoundary = nullptr;
+				if (_world.HasResource<WorldResource::BoundaryResource>())
 				{
-					const auto& _boundary = _world.GetResource<InstanceResource::BoundaryResource>();
+					const auto& _boundary = _world.GetResource<WorldResource::BoundaryResource>();
 					if (_boundary.isActive) _pBoundary = &_boundary;
 				}
 

@@ -10,7 +10,7 @@
 
 #include "Application/Object/UI/UIBase.h"	// UI を親の飾りへまとめる
 
-#include "../../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 
 //==========================================================================================
 // GameObjectHierarchyPanel

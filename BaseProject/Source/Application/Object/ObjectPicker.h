@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../../Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 #include "Engine/EditorField/EditorField.h"
 
 //==========================================================================================

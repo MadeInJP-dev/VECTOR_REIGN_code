@@ -6,7 +6,7 @@
 #include "Application/Components/Movement/BoostIntentComponent.h"
 #include "Application/Components/Movement/ChargeDashComponent.h"
 
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 
 #include "Application/Components/Movement/LookAngleComponent.h"
 
@@ -16,7 +16,7 @@ namespace App::System
 {
 	void InputMoveSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveTask<const Component::PlayerControllTag, Component::MoveIntentComponent, Component::LookAngleComponent, Component::BoostIntentComponent>(
+		a_world.ActiveTask<const Component::PlayerControlTag, Component::MoveIntentComponent, Component::LookAngleComponent, Component::BoostIntentComponent>(
 			Engine::ECS::ESystemPhase::Input,
 			"InputMoveSystem",
 			[]
@@ -24,7 +24,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlayerControllTag* /*a_tags*/,
+				const Component::PlayerControlTag* /*a_tags*/,
 				Component::MoveIntentComponent* a_moveIntentArray,
 				Component::LookAngleComponent* a_playerLookArray,
 				Component::BoostIntentComponent* a_boostArray

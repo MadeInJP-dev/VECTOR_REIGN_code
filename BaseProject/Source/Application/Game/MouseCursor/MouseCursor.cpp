@@ -17,7 +17,7 @@ namespace App::Game
 		constexpr const char* CONFIG_NAME = "CursorConfig";
 	}
 
-	void MouseCursor::Init(const Engine::ECS::EngineServices* a_pServices)
+	void MouseCursor::Init(const Engine::EngineServices* a_pServices)
 	{
 		m_pServices = a_pServices;
 

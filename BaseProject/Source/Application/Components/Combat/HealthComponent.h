@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Render/HitFlashComponent.h"
 
 namespace App::Component

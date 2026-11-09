@@ -2,11 +2,11 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Effect/EffectEventsComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/InstanceResource/DeathEventResource.h"
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/DeathEventResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
 namespace App::System
@@ -133,10 +133,10 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::DeathEventResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>()) return;
 
-				const auto& _deathEvents = a_ctx.pWorld->GetResource<InstanceResource::DeathEventResource>();
-				for (const InstanceResource::DeathEvent& _event : _deathEvents.events)
+				const auto& _deathEvents = a_ctx.pWorld->GetResource<WorldResource::DeathEventResource>();
+				for (const WorldResource::DeathEvent& _event : _deathEvents.events)
 				{
 					if (_event.entity == Engine::ECS::Limits::INVALID_ENTITY) continue;
 					if (!a_ctx.pWorld->HasComponent<Component::EffectEventsComponent>(_event.entity)) continue;
@@ -149,7 +149,7 @@ namespace App::System
 			}
 		)
 		// 死亡の一覧を読む(積むのは HealthSystem / ExplodeOnHitSystem)
-		.ReadsResource<InstanceResource::DeathEventResource>();
+		.ReadsResource<WorldResource::DeathEventResource>();
 
 		//------------------------------------------------------------------------------------------
 		// OnHit : 当たった位置へ
@@ -165,10 +165,10 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::HitEventResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::HitEventResource>()) return;
 
-				const auto& _hitEvents = a_ctx.pWorld->GetResource<InstanceResource::HitEventResource>();
-				for (const InstanceResource::HitEvent& _event : _hitEvents.events)
+				const auto& _hitEvents = a_ctx.pWorld->GetResource<WorldResource::HitEventResource>();
+				for (const WorldResource::HitEvent& _event : _hitEvents.events)
 				{
 					if (_event.victim == Engine::ECS::Limits::INVALID_ENTITY) continue;
 					if (!a_ctx.pWorld->HasComponent<Component::EffectEventsComponent>(_event.victim)) continue;
@@ -181,6 +181,6 @@ namespace App::System
 			}
 		)
 		// ヒットの一覧を読む(積むのは HitDetectSystem、消すのは次フレームの HitEventClearSystem)
-		.ReadsResource<InstanceResource::HitEventResource>();
+		.ReadsResource<WorldResource::HitEventResource>();
 	}
 }

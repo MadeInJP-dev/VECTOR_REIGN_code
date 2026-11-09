@@ -2,10 +2,10 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/BoundaryResource.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/WorldResource/BoundaryResource.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
-#include "Application/Components/Physics/CapsuleCollider.h"
+#include "Application/Components/Physics/CapsuleColliderComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
 namespace App::System
@@ -26,21 +26,21 @@ namespace App::System
 	//==============================================================================
 	void BoundaryClampSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveTask<const Component::PlayerControllTag, Component::LocalTransformComponent>(
+		a_world.ActiveTask<const Component::PlayerControlTag, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemPhase::Physics,
 			"BoundaryClampSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlayerControllTag* /*a_playerTagArray*/,
+				const Component::PlayerControlTag* /*a_playerTagArray*/,
 				Component::LocalTransformComponent* a_transArray
 				)
 			{
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<InstanceResource::BoundaryResource>()) return;
+				if (!_world.HasResource<WorldResource::BoundaryResource>()) return;
 
-				const auto& _boundary = _world.GetResource<InstanceResource::BoundaryResource>();
+				const auto& _boundary = _world.GetResource<WorldResource::BoundaryResource>();
 				if (!_boundary.isActive) return;
 
 				for (size_t _i = 0; _i < a_count; ++_i)
@@ -80,7 +80,7 @@ namespace App::System
 			}
 		)
 		// 順序 : 座標の書き手(積分・地面のレイ・押し出し)の一番後ろで挟む
-		.ReadsResource<InstanceResource::BoundaryResource>()
+		.ReadsResource<WorldResource::BoundaryResource>()
 		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
 		// 絞り込みに使わない読み : 天井で空ける高さ(カプセルを持たないものは足元で挟む)
 		.Reads<Component::CapsuleColliderComponent>()

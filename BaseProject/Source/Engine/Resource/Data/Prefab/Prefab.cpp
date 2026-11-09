@@ -1,13 +1,13 @@
 ﻿#include "Prefab.h"
 
 
-#include "../../../ECS/World/World.h"
+#include "Engine/ECS/World/World.h"
 
-#include "../../Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 // 実体化のたびにGUIDを振り直すために触る。
 // (World.h がフェーズタグを取り込んでいるのと同じで、ここも土台側のコンポーネント)
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 
 namespace Engine::Resource
 {

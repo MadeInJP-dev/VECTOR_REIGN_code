@@ -7,7 +7,7 @@
 #include "Parser/tinyGLTF/tinyGLTF.h"
 #include "Processor/ModelProcessor.h"
 
-#include "../../../Common/ScopedResourceBuild.h"
+#include "Engine/Resource/Common/ScopedResourceBuild.h"
 
 namespace Engine::Resource::ModelIO
 {

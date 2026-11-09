@@ -37,7 +37,8 @@
 //   DecorationArchive.cpp   … 保存
 //   DecorationInspector.cpp … インスペクター(エディター用)
 //==========================================================================================
-namespace Engine::ECS { struct EngineServices; }
+
+namespace Engine { struct EngineServices; }
 
 namespace App::Object::Decoration
 {
@@ -205,5 +206,5 @@ namespace App::Object::Decoration
 	/// </summary>
 	/// <param name="a_services">アセットの一覧と、選び直したときの読み込み先</param>
 	/// <returns>値が変わったら true</returns>
-	bool DrawDecorationInspector(Decoration& a_decoration, const Engine::ECS::EngineServices& a_services, bool a_isShowPreset = true);
+	bool DrawDecorationInspector(Decoration& a_decoration, const Engine::EngineServices& a_services, bool a_isShowPreset = true);
 }

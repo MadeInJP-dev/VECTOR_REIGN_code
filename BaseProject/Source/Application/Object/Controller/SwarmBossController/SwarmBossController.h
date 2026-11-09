@@ -104,7 +104,7 @@ namespace App::Object
 		bool CreateLeader(Engine::GameObject::ObjectContext& a_context);
 		bool CreatePlatoonLeaders(Engine::GameObject::ObjectContext& a_context);
 
-		// 小隊長1体ぶんのボイドを、その小隊長の BoidSpownerComponent の設定で出す
+		// 小隊長1体ぶんのボイドを、その小隊長の BoidSpawnerComponent の設定で出す
 		bool CreateBoids(
 			Engine::GameObject::ObjectContext& a_context,
 			Engine::ECS::Entity a_platoonLeader,
@@ -287,7 +287,7 @@ namespace App::Object
 		uint32_t m_maxPlatoonLeader = 100;								// 最大小隊長数
 
 		// 自身の体を構成しているボイド数 : タグをつけて収集 操作などはしない
-		// 出すボイドのプレハブと広さは小隊長プレハブの BoidSpownerComponent が持つ
+		// 出すボイドのプレハブと広さは小隊長プレハブの BoidSpawnerComponent が持つ
 		uint32_t m_currentBoids = 0;									// 残りの生存数 : HP代わり
 		uint32_t m_maxBoid = 4000;											// 最大生成数 : 小隊長の数で割って振り分ける
 
@@ -454,7 +454,7 @@ namespace App::Object
 		//------------------------------------------------------------------------------------------
 		// 潜る / 出るときの大きな砂埃(リーダーだけ)
 		//
-		// リーダーの SerchGroundComponent が「地上 ↔ 地中」で切り替わった瞬間に、
+		// リーダーの SearchGroundComponent が「地上 ↔ 地中」で切り替わった瞬間に、
 		// 真上(真下)の地表へエフェクトプレハブを炊く。潜るときも出るときも同じものを使う。
 		// エフェクトプレハブは時間で必ず消えるので、ここは炊くだけで後片付けは要らない。
 		// 地表すれすれを泳ぐと切り替わりが続くので、間隔(cooldown)を空ける
@@ -508,7 +508,7 @@ namespace App::Object
 		//
 		// 生成のときに小隊長へ EffectAssetComponent を付けておき、地上に出ている間だけ再生させる。
 		// 小隊長が多いと重いので m_flightEffectStride 体おきに付ける。
-		// 地面との関係を見るため、小隊長には SerchGroundComponent も付ける
+		// 地面との関係を見るため、小隊長には SearchGroundComponent も付ける
 		//------------------------------------------------------------------------------------------
 		// 出しっぱなしのエフェクト(EffectAsset)。既定は Asset/Effect/Worm/Worm_FlightGlow(光の粒・光の筋・瞬き)
 		Core::GUID m_flightEffectGUID = Core::GUID("5b70e3aa-ee18-4e1c-b2ed-279aaa5ff9ef");

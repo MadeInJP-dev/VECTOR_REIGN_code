@@ -5,7 +5,7 @@
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
 
 namespace App::System
 {
@@ -45,9 +45,9 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>()) return;
 
-				auto& _singleton = a_ctx.pWorld->RefResource<InstanceResource::SingletonEntityResource>();
+				auto& _singleton = a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>();
 
 				// 前のフレームの答えは捨てる。
 				// カメラが消えた/全部下ろされたフレームは
@@ -78,6 +78,6 @@ namespace App::System
 			}
 		)
 		// 答え(メインカメラ)の置き場
-		.WritesResource<InstanceResource::SingletonEntityResource>();
+		.WritesResource<WorldResource::SingletonEntityResource>();
 	}
 }

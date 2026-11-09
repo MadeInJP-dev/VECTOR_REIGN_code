@@ -13,7 +13,7 @@
 //==========================================================================================
 #include "CompositeNode.h"
 
-#include "../PassEditor/PassEditor.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/ResourceDraw/RenderingPipelineEdit/PassEditor/PassEditor.h"
 
 #include "Editor/Helper/EditorHelper.h"
 

@@ -159,7 +159,7 @@ namespace App::Object::Decoration
 	//======================================================================================
 	// インスペクター
 	//======================================================================================
-	bool UIDecorationElementBase::DrawInspector(const Engine::ECS::EngineServices& a_services)
+	bool UIDecorationElementBase::DrawInspector(const Engine::EngineServices& a_services)
 	{
 		bool _isChanged = false;
 		const PresetLink& _link = m_preset;

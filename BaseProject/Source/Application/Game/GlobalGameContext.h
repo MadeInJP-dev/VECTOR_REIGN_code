@@ -40,7 +40,7 @@ namespace App::Game
 	/// ワールド(ECS)のリソースはシーンを切り替えると作り直されるので、
 	/// リザルトへ持っていきたいものはここへ集める。
 	/// 実体は GameManager が1つだけ持っていて、
-	/// 各ワールドに置かれた入口(InstanceResource::GameDataResource::Find)から触る。
+	/// 各ワールドに置かれた入口(WorldResource::GameDataResource::Find)から触る。
 	///
 	/// 書く側 : ScoreSystem(スコア) / SceneSequence(タイム・結末・ウェーブ) / GameManager(出撃構成の初期値)
 	/// 読む側 : ScoreHUD、リザルトの表示物、PlayerSpawner(出撃構成)

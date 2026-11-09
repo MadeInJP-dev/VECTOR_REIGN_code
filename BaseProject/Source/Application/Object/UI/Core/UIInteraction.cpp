@@ -1,7 +1,7 @@
 #include "UIInteraction.h"
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"	// ObjectContext
-#include "Engine/ECS/System/SystemContext.h"			// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"			// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Input/InputManager/InputManager.h"		// カーソル位置の取得用
@@ -10,8 +10,8 @@
 #include "Engine/EditorField/EditorField.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/InstanceResource/UICursorResource.h"
-#include "Application/InstanceResource/UINavigationResource.h"
+#include "Application/WorldResource/UICursorResource.h"
+#include "Application/WorldResource/UINavigationResource.h"
 
 namespace App::Object
 {
@@ -72,32 +72,32 @@ namespace App::Object
 
 		if (!isCursorInside && !_isCapture) return;
 
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<InstanceResource::UICursorResource>()) return;
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UICursorResource>()) return;
 
-		a_context.pWorld->RefResource<InstanceResource::UICursorResource>().Claim(
+		a_context.pWorld->RefResource<WorldResource::UICursorResource>().Claim(
 			a_context.frameIndex, a_pOwner, a_layer, _isCapture);
 	}
 
 	bool UIInteraction::IsCursorOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const
 	{
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<InstanceResource::UICursorResource>()) return false;
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UICursorResource>()) return false;
 
 		// キー・パッドで選んでいる間は、カーソルは誰にも乗らない。
 		// 乗せると、選んでいる UI とカーソルの下の UI が両方光る
-		if (a_context.pWorld->HasResource<InstanceResource::UINavigationResource>()
-			&& a_context.pWorld->GetResource<InstanceResource::UINavigationResource>().IsCursorBlocked(a_context.frameIndex))
+		if (a_context.pWorld->HasResource<WorldResource::UINavigationResource>()
+			&& a_context.pWorld->GetResource<WorldResource::UINavigationResource>().IsCursorBlocked(a_context.frameIndex))
 		{
 			return false;
 		}
 
-		return a_context.pWorld->GetResource<InstanceResource::UICursorResource>().IsOwner(a_context.frameIndex, a_pOwner);
+		return a_context.pWorld->GetResource<WorldResource::UICursorResource>().IsOwner(a_context.frameIndex, a_pOwner);
 	}
 
 	bool UIInteraction::IsNavFocusedOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const
 	{
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<InstanceResource::UINavigationResource>()) return false;
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UINavigationResource>()) return false;
 
-		return a_context.pWorld->GetResource<InstanceResource::UINavigationResource>().IsFocused(a_context.frameIndex, a_pOwner);
+		return a_context.pWorld->GetResource<WorldResource::UINavigationResource>().IsFocused(a_context.frameIndex, a_pOwner);
 	}
 
 	//======================================================================================

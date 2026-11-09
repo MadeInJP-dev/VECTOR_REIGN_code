@@ -1,7 +1,7 @@
 ﻿#include "ModelConverter.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "../ModelIO.h"
+#include "Engine/Resource/Data/Model/IO/ModelIO.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 namespace Engine::Resource::Converter

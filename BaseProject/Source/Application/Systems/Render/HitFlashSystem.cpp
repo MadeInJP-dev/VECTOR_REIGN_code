@@ -5,7 +5,7 @@
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/HitFlashComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 
 namespace App::System
 {
@@ -44,7 +44,7 @@ namespace App::System
 					const bool _isHit = (_flash.prevHealth >= 0.0f && _health.currentHealth < _flash.prevHealth);
 					_flash.prevHealth = _health.currentHealth;
 
-					if (_isHit && !a_ctx.pWorld->HasComponent<Component::PlayerControllTag>(a_pChunk->entityData[_i]))
+					if (_isHit && !a_ctx.pWorld->HasComponent<Component::PlayerControlTag>(a_pChunk->entityData[_i]))
 					{
 						_flash.weight = 1.0f;
 					}
@@ -66,6 +66,6 @@ namespace App::System
 		// 順序 : 体力を減らした後に差を見る
 		.After({ "HealthSystem" })
 		// 絞り込みに使わない読み : プレイヤーかどうか
-		.Reads<Component::PlayerControllTag>();
+		.Reads<Component::PlayerControlTag>();
 	}
 }

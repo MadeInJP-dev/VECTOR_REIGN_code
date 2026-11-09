@@ -1,6 +1,6 @@
 ﻿#include "GameObjectManager.h"
 
-#include "../../ECS/World/World.h"
+#include "Engine/ECS/World/World.h"
 
 #include <nlohmannJSON/json.hpp>	// プレハブを置くときに GUID を振り直す
 

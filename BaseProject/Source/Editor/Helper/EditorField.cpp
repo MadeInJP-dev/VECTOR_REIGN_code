@@ -896,7 +896,7 @@ namespace Engine::EditorField
 	}
 
 	Math::Vector2 Image(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const Handle<Resource::Texture>& a_handle,
 		float a_width,
 		float a_height
@@ -941,7 +941,7 @@ namespace Engine::EditorField
 	// 置き場所と GUID はカーソルを乗せたときだけ出す
 	//======================================================================================
 	bool AssetPicker(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		Resource::EAssetType a_assetType,
 		const GUID& a_currentGUID,
@@ -1037,7 +1037,7 @@ namespace Engine::EditorField
 	}
 
 	bool AssetField(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		Resource::EAssetType a_assetType,
 		GUID& a_inoutGUID
@@ -1251,7 +1251,7 @@ namespace Engine::EditorField
 		// アニメーション選択コンボの本体
 		// 選択結果だけを返す(書き込むかどうかは呼ぶ側が決める)
 		bool ModelAnimationFieldImpl(
-			const ECS::EngineServices& a_services,
+			const Engine::EngineServices& a_services,
 			const char* a_label,
 			const Resource::Model* a_pModel,
 			const Handle<Resource::AnimationData>& a_currentHandle,
@@ -1329,7 +1329,7 @@ namespace Engine::EditorField
 	}
 
 	bool ModelAnimationField(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		const Resource::Model* a_pModel,
 		Handle<Resource::AnimationData>& a_inoutHandle

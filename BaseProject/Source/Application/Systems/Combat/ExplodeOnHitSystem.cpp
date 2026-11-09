@@ -1,12 +1,12 @@
 #include "ExplodeOnHitSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/CollisionEvent.h"
+#include "Engine/ECS/Components/CollisionEvent.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Combat/ExplodeOnHitComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
-#include "Application/InstanceResource/DeathEventResource.h"
+#include "Application/WorldResource/DeathEventResource.h"
 
 namespace App::System
 {
@@ -55,19 +55,19 @@ namespace App::System
 
 					// ---- 死亡を積む(エフェクトは EffectEventSystem が出す) ----
 					// 弾の場合は自分の位置ではなく当たった位置に出したいので hitPos を渡す
-					if (a_ctx.pWorld->HasResource<InstanceResource::DeathEventResource>())
+					if (a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>())
 					{
-						InstanceResource::DeathEvent _death = {};
+						WorldResource::DeathEvent _death = {};
 						_death.entity = _self;
 						_death.pos    = _event.hitPos;
 
-						a_ctx.pWorld->RefResource<InstanceResource::DeathEventResource>().Push(_death);
+						a_ctx.pWorld->RefResource<WorldResource::DeathEventResource>().Push(_death);
 					}
 				}
 			},
 			// 体力を持つものは HealthSystem が面倒を見る
 			Engine::ECS::Exclude<Component::HealthComponent>()
 		)
-		.WritesResource<InstanceResource::DeathEventResource>();
+		.WritesResource<WorldResource::DeathEventResource>();
 	}
 }

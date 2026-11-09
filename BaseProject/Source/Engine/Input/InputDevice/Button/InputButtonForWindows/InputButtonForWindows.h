@@ -2,7 +2,7 @@
 
 #include <list>
 
-#include "../InputButtonBase.h"
+#include "Engine/Input/InputDevice/Button/InputButtonBase.h"
 
 namespace Engine::Input
 {

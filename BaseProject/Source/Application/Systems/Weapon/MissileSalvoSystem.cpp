@@ -16,9 +16,9 @@
 #include "Application/Components/Weapon/Shoulder/MissileLockComponent.h"
 #include "Application/Components/Weapon/Shoulder/MissileFireComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
 
 #include "Application/Components/Input/ControllerDrivenTag.h"
 
@@ -77,10 +77,10 @@ namespace App::System
 
 				// どのカメラで映しているかは MainCameraSystem が決めて
 				// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
-				if (a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>())
+				if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
 				{
 					const Engine::ECS::Entity _camera =
-						a_ctx.pWorld->RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
+						a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
 
 					if (_camera != Engine::ECS::Limits::INVALID_ENTITY &&
 						a_ctx.pWorld->IsAliveEntity(_camera) &&
@@ -387,7 +387,7 @@ namespace App::System
 		// 絞り込みに使わない読み書き : カメラ・敵と小隊長の一覧と位置・狙点・死亡判定を読み、肩の武器へ要求を書く
 		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag, Component::PlatoonLeaderComponent, Component::AimPointComponent, Component::AimResultComponent, Component::HealthComponent>()
 		.Writes<Component::MissileFireComponent>()
-		.ReadsResource<InstanceResource::SingletonEntityResource>()
+		.ReadsResource<WorldResource::SingletonEntityResource>()
 		// 地形に隠れているかを見るレイ
 		.ReadsResource<Engine::Physics::PhysicsWorld>();
 	}

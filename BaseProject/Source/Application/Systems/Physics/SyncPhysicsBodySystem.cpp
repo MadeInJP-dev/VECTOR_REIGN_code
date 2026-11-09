@@ -2,14 +2,14 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
-#include "Application/Systems/Transform/HierarchyTransform.h"
+#include "Application/Utility/HierarchyTransform.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 
 namespace App::System
 {
@@ -43,7 +43,7 @@ namespace App::System
 
 					// ワールド行列は親を辿って組む(登録と同じ)
 					const Engine::ECS::Entity _entity = a_pChunk->entityData[_i];
-					const Math::Matrix _mat = App::System::HierarchyTransform::CalcWorldMatrix(*a_ctx.pWorld, _entity);
+					const Math::Matrix _mat = App::Utility::HierarchyTransform::CalcWorldMatrix(*a_ctx.pWorld, _entity);
 
 					_physicsWorld.SetBodyTransform(_collComp.physicsBody, _entity, _mat);
 				}

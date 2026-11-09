@@ -1,7 +1,7 @@
 #include "CollisionEventClearSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/CollisionEvent.h"
+#include "Engine/ECS/Components/CollisionEvent.h"
 
 namespace App::System
 {

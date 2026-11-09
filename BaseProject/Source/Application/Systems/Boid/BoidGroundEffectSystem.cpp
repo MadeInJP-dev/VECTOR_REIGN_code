@@ -4,8 +4,8 @@
 
 #include "Application/Components/Boid/WarmGroundEffectComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Physics/Collider.h"
-#include "Application/InstanceResource/WormGroundEffectResource.h"
+#include "Application/Components/Physics/ColliderComponent.h"
+#include "Application/WorldResource/WormGroundEffectResource.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
@@ -30,7 +30,7 @@ namespace App::System
 	//   間隔 0.5 秒なら小隊長 100 体で 1 フレームに 3〜4 体ほど(レイは最大でその2倍)。
 	// ・1 フレームに出す数が上限に達したら、そのフレームは打たずに時間だけ戻す(炊き損ねは捨てる)。
 	//   待たせると、先に並んだチャンクの小隊長ばかりが毎回炊くことになるため。
-	// ・地面として見るのは StaticObject だけ(SerchGroundSystem と同じ)。
+	// ・地面として見るのは StaticObject だけ(SearchGroundSystem と同じ)。
 	// ・エフェクトは遅延生成(ReserveSpawnEffectAt)。出し切ったら自分から消える。
 	//==============================================================================
 	namespace
@@ -59,8 +59,8 @@ namespace App::System
 				const Component::LocalTransformComponent*    a_transArray
 			)
 			{
-				if (!a_ctx.pWorld->HasResource<InstanceResource::WormGroundEffectResource>()) return;
-				auto& _res = a_ctx.pWorld->RefResource<InstanceResource::WormGroundEffectResource>();
+				if (!a_ctx.pWorld->HasResource<WorldResource::WormGroundEffectResource>()) return;
+				auto& _res = a_ctx.pWorld->RefResource<WorldResource::WormGroundEffectResource>();
 				if (!_res.isActive || _res.effectGUID == Core::DEFAULT_GUID) return;
 
 				ENGINE_PROFILE_SCOPE("Physics_BoidGroundEffectRay");
@@ -146,6 +146,6 @@ namespace App::System
 		)
 		// 物理空間へレイを撃つ
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
-		.WritesResource<InstanceResource::WormGroundEffectResource>();
+		.WritesResource<WorldResource::WormGroundEffectResource>();
 	}
 }

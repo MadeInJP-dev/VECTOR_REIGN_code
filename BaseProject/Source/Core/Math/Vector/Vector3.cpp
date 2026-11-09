@@ -1,7 +1,7 @@
 ﻿#include "Vector3.h"
 
-#include "../Quaternion.h"
-#include "../Matrix.h"
+#include "Core/Math/Quaternion.h"
+#include "Core/Math/Matrix.h"
 
 //==========================================================================================
 // 変換系は DirectXMath の SIMD をそのまま借りる。

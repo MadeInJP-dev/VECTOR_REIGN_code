@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
 

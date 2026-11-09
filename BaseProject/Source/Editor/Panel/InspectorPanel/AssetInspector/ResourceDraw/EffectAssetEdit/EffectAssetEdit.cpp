@@ -1,9 +1,9 @@
 ﻿#include "EffectAssetEdit.h"
 
-#include "../../../../../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 
-#include "../../AssetLink.h"
-#include "../../../../../EffectEditor/EffectEditor.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/AssetLink.h"
+#include "Editor/EffectEditor/EffectEditor.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/EffectAsset/IO/EffectAssetIO.h"
@@ -64,7 +64,7 @@ namespace Editor::Inspector
 		//-----------------------------------------------------------------------------------------
 		// パーティクル1件
 		//-----------------------------------------------------------------------------------------
-		bool ParticlePartEdit(const ECS::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectParticlePart& a_part)
+		bool ParticlePartEdit(const Engine::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectParticlePart& a_part)
 		{
 			bool _isChanged = false;
 
@@ -192,7 +192,7 @@ namespace Editor::Inspector
 		//-----------------------------------------------------------------------------------------
 		// メッシュ1件
 		//-----------------------------------------------------------------------------------------
-		bool MeshPartEdit(const ECS::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectMeshPart& a_part)
+		bool MeshPartEdit(const Engine::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectMeshPart& a_part)
 		{
 			bool _isChanged = false;
 
@@ -244,7 +244,7 @@ namespace Editor::Inspector
 		//-----------------------------------------------------------------------------------------
 		// サウンド1件
 		//-----------------------------------------------------------------------------------------
-		bool SoundPartEdit(const ECS::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectSoundPart& a_part)
+		bool SoundPartEdit(const Engine::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectSoundPart& a_part)
 		{
 			bool _isChanged = false;
 
@@ -356,7 +356,7 @@ namespace Editor::Inspector
 		//-----------------------------------------------------------------------------------------
 		// トレイル1件
 		//-----------------------------------------------------------------------------------------
-		bool TrailPartEdit(const ECS::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectTrailPart& a_part)
+		bool TrailPartEdit(const Engine::EngineServices& a_services, EditorContext* a_pEditContext, Resource::EffectTrailPart& a_part)
 		{
 			bool _isChanged = false;
 
@@ -421,7 +421,7 @@ namespace Editor::Inspector
 	// エフェクトアセットの編集・詳細表示
 	//-----------------------------------------------------------------------------------------
 	void EffectAssetEdit(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const Core::GUID& a_guid,
 		Resource::EffectAsset* a_pEffect,
 		bool a_isShowOpenEditorButton,

@@ -1,11 +1,11 @@
 ﻿#include "EffectPrefabIO.h"
-#include "../EffectPrefab.h"
-#include "../../Prefab/IO/PrefabIO.h"
+#include "Engine/Resource/Data/EffectPrefab/EffectPrefab.h"
+#include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 
-#include "../../../../ECS/World/World.h"
+#include "Engine/ECS/World/World.h"
 
-#include "../../../Manager/AssetDatabase/AssetDatabase.h"
-#include "../../../Common/ArchiveIO.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Common/ArchiveIO.h"
 
 namespace Engine::Resource::EffectPrefabIO
 {

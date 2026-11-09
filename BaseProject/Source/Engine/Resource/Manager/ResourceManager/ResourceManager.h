@@ -3,11 +3,11 @@
 #include "Core/Debug/DebugLog.h"
 
 // アセットデータベース
-#include "../AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
 // 各リソース
-#include "../../Data/AnimatorAsset/AnimatorAsset.h"
-#include "../../Data/Particles/ParticlesAsset.h"
+#include "Engine/Resource/Data/AnimatorAsset/AnimatorAsset.h"
+#include "Engine/Resource/Data/Particles/ParticlesAsset.h"
 
 // 読み込みの文脈(読み方の表 Internal/ResourceReaders.h は ResourceManager.cpp だけが読む)
 #include "Engine/Resource/Common/ResourceBuildContext.h"

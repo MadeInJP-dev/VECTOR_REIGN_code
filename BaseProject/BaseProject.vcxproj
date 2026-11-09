@@ -943,7 +943,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Core\GUIDFixupSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Entity\GUIDFixupSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1148,12 +1148,12 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Weapon\ProjectileSpawn.cpp">
+    <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Transform\HierarchyTransform.cpp">
+    <ClCompile Include="Source\Application\Utility\HierarchyTransform.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1198,7 +1198,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Core\LifeTimeSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Entity\LifeTimeSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1243,7 +1243,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Boid\SerchGroundSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Boid\SearchGroundSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1430,9 +1430,9 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.cpp" />
     <ClCompile Include="Source\Engine\Audio\AudioManager.cpp" />
-    <ClCompile Include="Source\Engine\ECS\Archetype\ArchetypeManager.cpp" />
-    <ClCompile Include="Source\Engine\ECS\Archetype\ChunkAllocator.cpp" />
-    <ClCompile Include="Source\Engine\ECS\Entity\EntityStorage.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityManager.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Device\AsyncGPUManager\AsyncGPUManager.cpp" />
     <ClCompile Include="Source\Engine\Graphics\D3D12\Builder\PipelineBuilder\RenderPipelineBuilder\RenderPipelineBuilder.cpp" />
     <ClCompile Include="Source\Engine\Graphics\D3D12\Builder\RootSignatureBuilder\RootSignatureBuilder.cpp" />
@@ -1455,12 +1455,23 @@
     <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\MegaBuffer\MegaBuffer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\StaticBuffer\StaticBuffer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\PipelineState\PipelineStateManager\PipelineStateManager.cpp" />
-    <ClCompile Include="Source\Engine\ECS\Component\ComponentMetaRegistry.cpp" />
-    <ClCompile Include="Source\Engine\ECS\Entity\EntityManager.cpp" />
-    <ClCompile Include="Source\Engine\ECS\System\SystemManager.cpp" />
+    <ClCompile Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityTable.cpp" />
+    <ClCompile Include="Source\Engine\ECS\Schedule\SystemSchedule.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\World.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\WorldLifecycle.cpp" />
-    <ClCompile Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\SystemRunner.cpp" />
+    <ClCompile Include="Source\Application\GameModule\RegisterSystems.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\GameModule\SetupWorldResources.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp" />
     <ClCompile Include="Source\Engine\ECS\ECSEngine.cpp" />
     <ClCompile Include="Source\Editor\Editor.cpp">
@@ -1715,7 +1726,7 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\GameObject\BaseObject\BaseObject.cpp" />
     <ClCompile Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.cpp" />
-    <ClCompile Include="Source\Application\ECS\World\WorldTypeRegister.cpp">
+    <ClCompile Include="Source\Application\GameModule\RegisterComponents.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -2154,9 +2165,9 @@
     <ClInclude Include="Source\Application\Components\Character\SimpleDeathMotionComponent.h" />
     <ClInclude Include="Source\Application\Components\Character\DeathMotionComponent.h" />
     <ClInclude Include="Source\Application\Components\Character\DeathSmokeTag.h" />
-    <ClInclude Include="Source\Application\ECS\Event\EffectEvent\EffectEvent.h" />
+    <ClInclude Include="Source\Application\WorldResource\OneShotEffectEventResource.h" />
     <ClInclude Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.h" />
-    <ClInclude Include="Source\Application\Components\Character\HPScaleEffect.h" />
+    <ClInclude Include="Source\Application\Components\Character\HPScaleEffectComponent.h" />
     <ClInclude Include="Source\Application\Systems\Character\HPScaleEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Character\DeathMotionSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidDeathLeaveSystem.h" />
@@ -2175,14 +2186,14 @@
     <ClInclude Include="Source\Application\Components\Camera\CameraFocusTargetComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraDeadZoneComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraCollisionComponent.h" />
-    <ClInclude Include="Source\Application\Components\Boid\BoidSpownerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidSpawnerComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\PlatoonLeaderComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\PlatoonSpinComponent.h" />
     <ClInclude Include="Source\Application\Components\Boss\SwarmBossWave.h" />
     <ClInclude Include="Source\Application\Components\Boid\WarmGroundEffectComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidWaveStateComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\SwarmBossBoidTag.h" />
-    <ClInclude Include="Source\Application\Components\Boid\SerchGroundComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\SearchGroundComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\TargetEntityComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\LockOnTargetComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\AimPointComponent.h" />
@@ -2258,23 +2269,23 @@
     <ClInclude Include="Source\Application\Components\Attachment\WeaponMountComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\Hand\WeaponStateComponent.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponTriggerComponent.h" />
-    <ClInclude Include="Source\Application\Components\Physics\CapsuleCollider.h" />
-    <ClInclude Include="Source\Application\Components\Physics\Collider.h" />
+    <ClInclude Include="Source\Application\Components\Physics\CapsuleColliderComponent.h" />
+    <ClInclude Include="Source\Application\Components\Physics\ColliderComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\ExplodeOnHitComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\ExplosionDamageComponent.h" />
-    <ClInclude Include="Source\Application\Components\Physics\RayCollider.h" />
+    <ClInclude Include="Source\Application\Components\Physics\RayColliderComponent.h" />
     <ClInclude Include="Source\Application\Components\Physics\GroundStateComponent.h" />
-    <ClInclude Include="Source\Application\Components\Physics\SphereCollider.h" />
+    <ClInclude Include="Source\Application\Components\Physics\SphereColliderComponent.h" />
     <ClInclude Include="Source\Application\Components\Movement\GravityComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\FollowAnimationNodeComponent.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\HierarchyComponent.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\HierarchyComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\JointSwayComponent.h" />
-    <ClInclude Include="Source\Application\Components\Core\SpawnerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Entity\SpawnerComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\ActionIntentComponent.h" />
     <ClInclude Include="Source\Application\Components\Movement\MoveIntentComponent.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\GUIDComponent.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\TransientTag.h" />
-    <ClInclude Include="Source\Application\Components\Core\NameComponent.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\GUIDComponent.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\TransientTag.h" />
+    <ClInclude Include="Source\Application\Components\Entity\NameComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\AnimatorComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\UpperAnimatorComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\LowerBodyTurnComponent.h" />
@@ -2286,28 +2297,28 @@
     <ClInclude Include="Source\Application\Components\Camera\CameraTag.h" />
     <ClInclude Include="Source\Application\Components\Enemy\EnemyTag.h" />
     <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileStateComponent.h" />
-    <ClInclude Include="Source\Application\Components\Input\PlayerControllTag.h" />
+    <ClInclude Include="Source\Application\Components\Input\PlayerControlTag.h" />
     <ClInclude Include="Source\Application\Components\Render\RayTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ActiveTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\AwakeTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\PostDeserializeTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ReleaseTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\StartTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\ActiveTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\AwakeTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\PostDeserializeTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\ReleaseTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\StartTag.h" />
     <ClInclude Include="Source\Application\Components\Transform\LocalTransformComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\PreviousWorldMatrixComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h" />
     <ClInclude Include="Source\Application\Editor\CompEditHelper\CompEditHelper.h" />
     <ClInclude Include="Source\Application\Game\GameManager\GameManager.h" />
-    <ClInclude Include="Source\Application\InstanceResource\AdditiveBoneEntry.h" />
-    <ClInclude Include="Source\Engine\ECS\Resource\HierarchyResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\SingletonEntityResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\PlayerHUDResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\UICursorResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\UINavigationResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\BoundaryResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\HitEventResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\WormWaveResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\RadialBlurShakeResource.h" />
+    <ClInclude Include="Source\Application\Components\Animation\AdditiveBoneEntry.h" />
+    <ClInclude Include="Source\Engine\ECS\World\HierarchyResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\SingletonEntityResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\UICursorResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\UINavigationResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\BoundaryResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\HitEventResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\WormWaveResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\RadialBlurShakeResource.h" />
     <ClInclude Include="Source\Application\Object\UI\HUD\CombatReticleHUD\CombatReticleHUD.h" />
     <ClInclude Include="Source\Application\Object\UI\HUD\TargetBoxHUD\TargetBoxHUD.h" />
     <ClInclude Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.h" />
@@ -2347,7 +2358,7 @@
     <ClInclude Include="Source\Application\Systems\Render\ApplyEmissiveOverrideSystem.h" />
     <ClInclude Include="Source\Application\Components\Render\PointLightComponent.h" />
     <ClInclude Include="Source\Application\Systems\Transform\HierarchyLinkSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Core\GUIDFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Entity\GUIDFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentSlotLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h" />
@@ -2388,21 +2399,21 @@
     <ClInclude Include="Source\Application\Systems\Transform\JointSwaySystem.h" />
     <ClInclude Include="Source\Application\Systems\Combat\LockOnTargetSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\MissileSalvoSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Weapon\ProjectileSpawn.h" />
-    <ClInclude Include="Source\Application\Systems\Transform\HierarchyTransform.h" />
+    <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h" />
+    <ClInclude Include="Source\Application\Utility\HierarchyTransform.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\MissileFireSystem.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidLeaderComponent.h" />
     <ClInclude Include="Source\Application\Systems\Combat\ExplodeOnHitSystem.h" />
     <ClInclude Include="Source\Application\Systems\Combat\ExplosionDamageSystem.h" />
     <ClInclude Include="Source\Application\Systems\Combat\HealthSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Core\LifeTimeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Entity\LifeTimeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Combat\DeathStateSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\GroundImpulseEmitSystem.h" />
-    <ClInclude Include="Source\Application\InstanceResource\WaveAnnounceResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\DeathEventResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\GameDataResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\UserDataResource.h" />
-    <ClInclude Include="Source\Application\Components\Core\LifeTimeComponent.h" />
+    <ClInclude Include="Source\Application\WorldResource\WaveAnnounceResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\DeathEventResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\GameDataResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\UserDataResource.h" />
+    <ClInclude Include="Source\Application\Components\Entity\LifeTimeComponent.h" />
     <ClInclude Include="Source\Application\Components\Effect\EffectComponent.h" />
     <ClInclude Include="Source\Application\Components\Effect\GroundImpulseEmitterComponent.h" />
     <ClInclude Include="Source\Application\Systems\Combat\HealthFixupSystem.h" />
@@ -2411,7 +2422,7 @@
     <ClInclude Include="Source\Application\Systems\Boid\SwarmLookSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\SwarmLeaderMoveSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidWaveSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Boid\SerchGroundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\SearchGroundSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\GroundDustEmitterSystem.h" />
     <ClInclude Include="Source\Application\Systems\Camera\SpeedLineSystem.h" />
     <ClInclude Include="Source\Application\Components\Effect\GroundDustEmitterComponent.h" />
@@ -2419,12 +2430,12 @@
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidGroundEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidContactDamageSystem.h" />
-    <ClInclude Include="Source\Application\InstanceResource\SwarmContactDamageResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\SwarmContactDamageResource.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidContactDamageComponent.h" />
     <ClInclude Include="Source\Application\Systems\Boid\SwarmMissileSystem.h" />
-    <ClInclude Include="Source\Application\InstanceResource\SwarmMissileResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\SwarmMissileResource.h" />
     <ClInclude Include="Source\Application\Components\Boid\SwarmMissileComponent.h" />
-    <ClInclude Include="Source\Application\InstanceResource\WormGroundEffectResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\WormGroundEffectResource.h" />
     <ClInclude Include="Source\Application\Utility\PrefabSpawnHelper.h" />
     <ClInclude Include="Source\Application\Utility\EffectSpawnHelper.h" />
     <ClInclude Include="Source\Application\Components\Combat\HealthComponent.h" />
@@ -2435,7 +2446,7 @@
     <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponRecoilComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\HitFlashComponent.h" />
-    <ClInclude Include="Source\Application\InstanceResource\CameraShakeResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\CameraShakeResource.h" />
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h" />
     <ClInclude Include="Source\Application\Components\Audio\AudioListenerComponent.h" />
     <ClInclude Include="Source\Application\Components\Audio\MissileLockSoundComponent.h" />
@@ -2462,8 +2473,8 @@
     <ClInclude Include="Source\Application\Systems\Animation\StateMachineCommitSystem.h" />
     <ClInclude Include="Source\Engine\Common\ID.h" />
     <ClInclude Include="Source\Engine\Common\Index.h" />
-    <ClInclude Include="Source\Engine\ECS\Archetype\ArchetypeManager.h" />
-    <ClInclude Include="Source\Engine\ECS\Archetype\ChunkAllocator.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\GraphHeap\GraphHeap.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Internal\AliasingBarrier.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Internal\CompiledPass.h" />
@@ -2583,28 +2594,33 @@
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\StaticStructuredBuffer.h" />
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\VertexBuffer\DynamicVertexBuffer.h" />
     <ClInclude Include="Source\Engine\Graphics\PipelineState\PipelineStateManager\PipelineStateManager.h" />
-    <ClInclude Include="Source\Engine\ECS\Archetype\Chunk.h" />
-    <ClInclude Include="Source\Engine\ECS\Query\QueryCache.h" />
-    <ClInclude Include="Source\Engine\ECS\Entity\CommandBuffer.h" />
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceStore.h" />
-    <ClInclude Include="Source\Engine\ECS\Entity\EntityStorage.h" />
-    <ClInclude Include="Source\Engine\ECS\Archetype\Archetype.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\ComponentMetaRegistry.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Chunk.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\QueryCache.h" />
+    <ClInclude Include="Source\Engine\ECS\World\CommandBuffer.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceStore.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityManager.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Archetype.h" />
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.h" />
     <ClInclude Include="Source\Engine\ECS\ECSCommon.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemTask.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\ScheduleReport.h" />
+    <ClInclude Include="Source\Engine\ECS\World\SystemRunner.h" />
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentTraits.h" />
+    <ClInclude Include="Source\Engine\EngineServices.h" />
     <ClInclude Include="Source\Engine\ECS\ECSSelfCheck.h" />
     <ClInclude Include="Source\Engine\ECS\ECSEngine.h" />
-    <ClInclude Include="Source\Engine\ECS\Entity\EntityManager.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\CollisionEvent.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\CompEditContext.h" />
-    <ClInclude Include="Source\Engine\ECS\Entity\EntityLocation.h" />
-    <ClInclude Include="Source\Engine\ECS\System\SystemCommon.h" />
-    <ClInclude Include="Source\Engine\ECS\System\SystemContext.h" />
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceTypeManager.h" />
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceWrapper.h" />
-    <ClInclude Include="Source\Engine\ECS\System\SystemManager.h" />
-    <ClInclude Include="Source\Engine\ECS\System\TaskAccess.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityTable.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\CollisionEvent.h" />
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\CompEditContext.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityLocation.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemPhase.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemContext.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTypeID.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceWrapper.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemSchedule.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\TaskAccess.h" />
     <ClInclude Include="Source\Engine\ECS\World\World.h" />
-    <ClInclude Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.h" />
+    <ClInclude Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.h" />
     <ClInclude Include="Source\Editor\Editor.h" />
     <ClInclude Include="Source\Editor\Helper\EditorHelper.h" />
     <ClInclude Include="Source\Engine\EditorField\EditorField.inl" />
@@ -2664,8 +2680,8 @@
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\DynamicStructuredBuffer.h" />
     <ClInclude Include="Source\Editor\Widget\StateGraphEditor\StateGraphEditor.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\LifecycleTag.h" />
-    <ClInclude Include="Source\Application\ECS\World\WorldTypeRegister.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\LifecycleTag.h" />
+    <ClInclude Include="Source\Application\GameModule\GameModule.h" />
     <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h" />
     <ClInclude Include="Source\Engine\Graphics\GraphicsEngine.h" />
     <ClInclude Include="Source\Engine\Graphics\LightManager\Core\Light.h" />
@@ -2711,7 +2727,7 @@
     <ClInclude Include="Source\Application\Game\DebugKeys\DebugKeys.h" />
     <ClInclude Include="Source\Application\Game\DebugKeys\DebugCommands.h" />
     <ClInclude Include="Source\Application\Game\FPSDisplay\FPSDisplay.h" />
-    <ClInclude Include="Source\Application\InstanceResource\DebugCommandResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\DebugCommandResource.h" />
     <ClInclude Include="Source\Engine\Graphics\Particle\Core\EmitterData.h" />
     <ClInclude Include="Source\Engine\Graphics\Particle\Core\ParticleData.h" />
     <ClInclude Include="Source\Engine\Graphics\Particle\GPU\EmitterSlotPool\EmitterSlotPool.h" />
@@ -2861,13 +2877,13 @@
     <ClInclude Include="Source\Application\Game\MouseCursor\CursorConfig.h" />
     <ClInclude Include="Source\Pch.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelReadyGateSystem.h" />
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceWaitResource.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceWaitResource.h" />
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentReadyGateSystem.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidSteeringParamsComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidMembershipComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidTargetComponent.h" />
-    <ClInclude Include="Source\Application\InstanceResource\BoidSnapshotResource.h" />
-    <ClInclude Include="Source\Application\InstanceResource\PlatoonAxisResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\BoidSnapshotResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\PlatoonAxisResource.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidSnapshotSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidSteeringSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\PlatoonAxisSystem.h" />

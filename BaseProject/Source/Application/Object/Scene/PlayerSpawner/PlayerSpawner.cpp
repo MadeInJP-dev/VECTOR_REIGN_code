@@ -2,9 +2,9 @@
 
 #include <cstring>
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
@@ -14,13 +14,13 @@
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 
 #include "Application/Components/Movement/LookAngleComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
 #include "Application/Components/Attachment/WeaponMountComponent.h"
 #include "Application/Components/Weapon/Hand/WeaponStateComponent.h"
 #include "Application/Components/Weapon/Shoulder/MissileStateComponent.h"
-#include "Application/InstanceResource/GameDataResource.h"
+#include "Application/WorldResource/GameDataResource.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 
 namespace App::Object
@@ -129,9 +129,9 @@ namespace App::Object
 		if (_pLoadout) AttachLoadoutWeapons(a_context, *_pLoadout, _bodyEntityVec);
 
 		// 見せるだけの機体は入力で動かさない(外れるのは次のフレームの頭)
-		if (!m_isControllable && _world.HasComponent<Component::PlayerControllTag>(m_playerEntity))
+		if (!m_isControllable && _world.HasComponent<Component::PlayerControlTag>(m_playerEntity))
 		{
-			_world.ReserveRemoveComponent(_world.GetCompTypeID<Component::PlayerControllTag>(), m_playerEntity);
+			_world.ReserveRemoveComponent(_world.GetCompTypeID<Component::PlayerControlTag>(), m_playerEntity);
 		}
 
 		LinkCamera(a_context);
@@ -144,7 +144,7 @@ namespace App::Object
 	const Game::PlayerLoadout* PlayerSpawner::FindLoadout(Engine::GameObject::ObjectContext& a_context) const
 	{
 		// エディターの確認用ワールドなど、記録の入口が無いワールドもある
-		const Game::GlobalGameContext* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		const Game::GlobalGameContext* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		if (!_pGameData || !_pGameData->loadout.IsValid()) return nullptr;
 
 		return &_pGameData->loadout;

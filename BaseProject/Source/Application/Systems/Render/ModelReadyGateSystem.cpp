@@ -5,7 +5,7 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Render/ModelComponent.h"
-#include "Engine/ECS/Resource/ResourceWaitResource.h"
+#include "Engine/ECS/World/ResourceWaitResource.h"
 
 namespace App::System
 {

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "../../../../Engine/GameObject/GameObjectManager/GameObjectManager.h"
-#include "../../../Game/Core/InputSettings.h"
+#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Application/Game/Core/InputSettings.h"
 
 namespace App::Object
 {

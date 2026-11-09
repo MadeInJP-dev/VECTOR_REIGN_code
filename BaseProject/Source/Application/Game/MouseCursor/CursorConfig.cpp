@@ -9,7 +9,7 @@ namespace
 	constexpr float MAX_SIZE = 512.0f;
 }
 
-void App::Game::CursorConfig::DrawEdit(const Engine::ECS::EngineServices& a_services)
+void App::Game::CursorConfig::DrawEdit(const Engine::EngineServices& a_services)
 {
 	Engine::EditorField::Field("Enable", isEnable);
 	Engine::EditorField::Tooltip("切るとOSのカーソルがそのまま出る");

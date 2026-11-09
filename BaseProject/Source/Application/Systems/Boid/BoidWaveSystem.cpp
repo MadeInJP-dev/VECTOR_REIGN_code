@@ -6,8 +6,8 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Boid/BoidWaveStateComponent.h"
 #include "Application/Components/Render/EmissiveOverrideComponent.h"
-#include "Application/InstanceResource/WormWaveResource.h"
-#include "Application/InstanceResource/PlatoonAxisResource.h"
+#include "Application/WorldResource/WormWaveResource.h"
+#include "Application/WorldResource/PlatoonAxisResource.h"
 
 namespace App::System
 {
@@ -69,19 +69,19 @@ namespace App::System
 			{
 				if (!a_ctx.pWorld) return;
 
-				const InstanceResource::WormWaveResource& _wave = a_ctx.pWorld->GetResource<InstanceResource::WormWaveResource>();
+				const WorldResource::WormWaveResource& _wave = a_ctx.pWorld->GetResource<WorldResource::WormWaveResource>();
 
 				// ボスが居ない(誰もウェーブを回していない)間は触らない。
 				// プレハブに設定された発光をそのまま残す
 				if (!_wave.isActive) return;
 
-				const InstanceResource::PlatoonAxisResource& _axisRes = a_ctx.pWorld->GetResource<InstanceResource::PlatoonAxisResource>();
+				const WorldResource::PlatoonAxisResource& _axisRes = a_ctx.pWorld->GetResource<WorldResource::PlatoonAxisResource>();
 				if (_axisRes.axisMap.empty()) return;
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
 					// 自分の小隊長の軸
-					const InstanceResource::PlatoonAxisResource::Axis* _pAxis = _axisRes.Find(a_memberArray[_i].platoonID);
+					const WorldResource::PlatoonAxisResource::Axis* _pAxis = _axisRes.Find(a_memberArray[_i].platoonID);
 					if (!_pAxis) continue;
 
 					//--------------------------------------------------------------
@@ -114,6 +114,6 @@ namespace App::System
 				}
 			}
 		).OnWorker()
-		.ReadsResource<InstanceResource::WormWaveResource, InstanceResource::PlatoonAxisResource>();
+		.ReadsResource<WorldResource::WormWaveResource, WorldResource::PlatoonAxisResource>();
 	}
 }

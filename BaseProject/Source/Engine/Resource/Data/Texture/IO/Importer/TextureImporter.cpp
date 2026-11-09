@@ -1,9 +1,9 @@
 ﻿#include "TextureImporter.h"
 
 #include "Engine/Graphics/GraphicsEngine.h"
-#include "../../../../../Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "../../../../Data/Texture/Texture.h"
+#include "Engine/Resource/Data/Texture/Texture.h"
 
 // DirectXTex はテクスチャの読み書きでしか使わない。
 // プリコンパイル済みヘッダーへ置くと全翻訳単位に広がるため

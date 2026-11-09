@@ -1,6 +1,6 @@
 #include "WaveAnnounceHUD.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Audio/AudioManager.h"
@@ -8,7 +8,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/WaveAnnounceResource.h"
+#include "Application/WorldResource/WaveAnnounceResource.h"
 
 namespace App::Object
 {
@@ -179,9 +179,9 @@ namespace App::Object
 
 		auto* _pWorld = a_context.pWorld;
 		if (!_pWorld) return;
-		if (!_pWorld->HasResource<InstanceResource::WaveAnnounceResource>()) return;
+		if (!_pWorld->HasResource<WorldResource::WaveAnnounceResource>()) return;
 
-		const InstanceResource::WaveAnnounceResource& _announce = _pWorld->GetResource<InstanceResource::WaveAnnounceResource>();
+		const WorldResource::WaveAnnounceResource& _announce = _pWorld->GetResource<WorldResource::WaveAnnounceResource>();
 
 		// まだ一度も出ていない
 		if (_announce.waveIndex < 0) return;

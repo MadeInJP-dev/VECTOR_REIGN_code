@@ -3,21 +3,21 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Common/Color.h"
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../StateMachine.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/Components/Boid/SerchGroundComponent.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Application/Components/Boid/SearchGroundComponent.h"
 
 namespace App::Object
 {
@@ -32,12 +32,12 @@ namespace App::Object
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
 
-			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 				[&](
 					Engine::ECS::Chunk* a_pChunk,
 					uint32_t a_count,
 					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-					const Component::PlayerControllTag* /*a_playerTagArray*/
+					const Component::PlayerControlTag* /*a_playerTagArray*/
 				)
 				{
 					if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
@@ -108,12 +108,12 @@ namespace App::Object
 			return;
 		}
 
-		// 地面との関係(SerchGroundSystem が書いた結果)。潜るのに使う
+		// 地面との関係(SearchGroundSystem が書いた結果)。潜るのに使う
 		m_isGroundFound = false;
 		m_isUnderGround = false;
-		if (_world.HasComponent<Component::SerchGroundComponent>(_leader))
+		if (_world.HasComponent<Component::SearchGroundComponent>(_leader))
 		{
-			const Component::SerchGroundComponent& _ground = *_world.RefData<Component::SerchGroundComponent>(_leader);
+			const Component::SearchGroundComponent& _ground = *_world.RefData<Component::SearchGroundComponent>(_leader);
 			m_isGroundFound = _ground.isFoundGround != 0;
 			m_isUnderGround = _ground.isUnderGround != 0;
 			if (m_isGroundFound)

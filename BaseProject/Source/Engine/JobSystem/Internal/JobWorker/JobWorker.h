@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "../JobContext.h"
-#include "../JobQueue/JobQueue.h"
-#include "../JobPool/JobPool.h"
+#include "Engine/JobSystem/Internal/JobContext.h"
+#include "Engine/JobSystem/Internal/JobQueue/JobQueue.h"
+#include "Engine/JobSystem/Internal/JobPool/JobPool.h"
 
 namespace Engine::Thread
 {

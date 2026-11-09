@@ -3,8 +3,8 @@
 #include "Engine/MainEngine.h"
 #include "Engine/DevTool/IDevTool.h"
 
-#include "../../UserData/UserData.h"
-#include "../../DebugKeys/DebugKeys.h"
+#include "Application/Game/UserData/UserData.h"
+#include "Application/Game/DebugKeys/DebugKeys.h"
 
 // エンジン側
 #include "Engine/Input/InputManager/InputManager.h"

@@ -2,7 +2,7 @@
 
 #include "Application/Object/UI/Option/ScrollPanelBase.h"
 
-#include "../../../../Game/Core/InputSettings.h"
+#include "Application/Game/Core/InputSettings.h"
 
 #include <bitset>	// キーの待ち受け : 前のフレームに押されていたキー
 

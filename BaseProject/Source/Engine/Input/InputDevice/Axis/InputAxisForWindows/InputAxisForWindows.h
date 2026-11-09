@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../InputAxisBase.h"
+#include "Engine/Input/InputDevice/Axis/InputAxisBase.h"
 
 namespace Engine::Input
 {

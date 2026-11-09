@@ -2,14 +2,14 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
-#include "Application/Systems/Transform/HierarchyTransform.h"
+#include "Application/Utility/HierarchyTransform.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 
 namespace App::System
 {
@@ -46,7 +46,7 @@ namespace App::System
 
 					// ワールド行列は親を辿って組む。
 					// Start の時点では WorldMatrixComponent がまだ空なので使えない
-					_desc.worldMat = App::System::HierarchyTransform::CalcWorldMatrix(*a_ctx.pWorld, _entity);
+					_desc.worldMat = App::Utility::HierarchyTransform::CalcWorldMatrix(*a_ctx.pWorld, _entity);
 
 					// 形状 : Mesh は判定メッシュ、それ以外は描画メッシュのAABBの箱。
 					// (Sphere/Box/Capsule の寸法はコンポーネントに無い。以前の自作判定もAABBで概算していた)

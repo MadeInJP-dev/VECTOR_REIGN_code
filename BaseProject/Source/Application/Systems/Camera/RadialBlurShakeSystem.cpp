@@ -3,7 +3,7 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/RadialBlurComponent.h"
-#include "Application/InstanceResource/RadialBlurShakeResource.h"
+#include "Application/WorldResource/RadialBlurShakeResource.h"
 
 namespace App::System
 {
@@ -53,7 +53,7 @@ namespace App::System
 			{
 				if (!a_ctx.pWorld) return;
 
-				const InstanceResource::RadialBlurShakeResource& _shake = a_ctx.pWorld->GetResource<InstanceResource::RadialBlurShakeResource>();
+				const WorldResource::RadialBlurShakeResource& _shake = a_ctx.pWorld->GetResource<WorldResource::RadialBlurShakeResource>();
 				const float _weight = std::clamp(_shake.weight, 0.0f, 1.0f);
 
 				for (size_t _i = 0; _i < a_count; ++_i)
@@ -82,6 +82,6 @@ namespace App::System
 				}
 			}
 		).OnWorker()
-		.ReadsResource<InstanceResource::RadialBlurShakeResource>();
+		.ReadsResource<WorldResource::RadialBlurShakeResource>();
 	}
 }

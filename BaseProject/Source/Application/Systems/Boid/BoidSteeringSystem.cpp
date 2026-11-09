@@ -8,7 +8,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 
-#include "Application/InstanceResource/BoidSnapshotResource.h"
+#include "Application/WorldResource/BoidSnapshotResource.h"
 
 namespace App::System
 {
@@ -48,7 +48,7 @@ namespace App::System
 				Component::DesiredVelocityComponent* a_velArray
 			)
 			{
-				const InstanceResource::BoidSnapshotResource& _snapshot = a_ctx.pWorld->GetResource<InstanceResource::BoidSnapshotResource>();
+				const WorldResource::BoidSnapshotResource& _snapshot = a_ctx.pWorld->GetResource<WorldResource::BoidSnapshotResource>();
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
@@ -63,7 +63,7 @@ namespace App::System
 					uint32_t _neighborCount = 0;
 
 					// 同じ小隊のボイドを検索する。小隊に属していなければ近傍は無し(Seek だけ効く)
-					for (const InstanceResource::BoidSnapshotResource::Entry& _other : _snapshot.Find(a_memberArray[_i].platoonID))
+					for (const WorldResource::BoidSnapshotResource::Entry& _other : _snapshot.Find(a_memberArray[_i].platoonID))
 					{
 						const Math::Vector3 _offset = _trsComp.pos - _other.position;
 						const float _distanceSquared = _offset.LengthSquared();
@@ -160,6 +160,6 @@ namespace App::System
 		// 順序 : 全員の更新前の値(写し)を作ってから操舵する。
 		// 写しは速度を読み、こちらは速度を書くので、読み書きだけでは循環する
 		.After("BoidSnapshotSystem")
-		.ReadsResource<InstanceResource::BoidSnapshotResource>();
+		.ReadsResource<WorldResource::BoidSnapshotResource>();
 	}
 }

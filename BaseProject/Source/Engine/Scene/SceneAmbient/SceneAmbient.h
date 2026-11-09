@@ -7,12 +7,10 @@
 #include "Engine/Graphics/Frame/SceneView/SkyData.h"
 #include "Engine/Scene/SceneAmbient/SceneAmbientMood.h"
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine
 {
-	namespace ECS
-	{
-		struct EngineServices;
-	}
 	namespace Graphics
 	{
 		class GraphicsEngine;
@@ -88,7 +86,7 @@ namespace Engine::Scene
 		//----------------------------------------------------------------------------------
 		// 編集UI(エディターの SceneSettingsPanel から呼ばれる)
 		//----------------------------------------------------------------------------------
-		void DrawEdit(const ECS::EngineServices& a_services);
+		void DrawEdit(const Engine::EngineServices& a_services);
 
 		// このシーンの環境設定を使うか。
 		// 切ると、下に重なっているシーンの環境設定がそのまま使われる
@@ -100,8 +98,8 @@ namespace Engine::Scene
 		void DrawLightingEdit();
 		void DrawShadowEdit();
 		void DrawFogEdit();
-		void DrawVolumetricFogEdit(const ECS::EngineServices& a_services);
-		void DrawSkyEdit(const ECS::EngineServices& a_services);
+		void DrawVolumetricFogEdit(const Engine::EngineServices& a_services);
+		void DrawSkyEdit(const Engine::EngineServices& a_services);
 
 	private:
 

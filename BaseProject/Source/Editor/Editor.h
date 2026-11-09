@@ -3,14 +3,11 @@
 #include "Editor/EditorCommon.h"
 #include "Engine/DevTool/IDevTool.h"
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::Graphics::D3D12
 {
 	class DescriptorHeapManager;
-}
-
-namespace Engine::ECS
-{
-	struct EngineServices;
 }
 
 namespace Editor
@@ -44,7 +41,7 @@ namespace Editor
 
 		// 初期化
 		// a_pServices : アプリ寿命のサービス一式(借り物)。パネルへはここから配る
-		bool Init(HWND a_hwnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, ECS::EngineServices* a_pServices) override;
+		bool Init(HWND a_hwnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, Engine::EngineServices* a_pServices) override;
 
 		// 解放
 		void Release() override;

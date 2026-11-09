@@ -3,12 +3,12 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../StateMachine.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/StateMachine.h"
 
 #include "Application/Components/Movement/MoveIntentComponent.h"
 

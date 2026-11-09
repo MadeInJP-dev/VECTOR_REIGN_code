@@ -1,7 +1,7 @@
 ﻿#include "ScenePreview.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "../../EditorCamera/EditorCamera.h"
+#include "Editor/EditorCamera/EditorCamera.h"
 
 #include "Engine/MainEngine.h"
 #include "Engine/ECS/World/World.h"
@@ -23,7 +23,7 @@ namespace Editor
 		const Math::Vector2 TOOL_BUTTON_SIZE = { 80.0f, 0.0f };
 	}
 
-	ScenePreview::ScenePreview(ECS::EngineServices* a_pServices)
+	ScenePreview::ScenePreview(Engine::EngineServices* a_pServices)
 		: m_pServices(a_pServices)
 	{}
 	ScenePreview::~ScenePreview() = default;

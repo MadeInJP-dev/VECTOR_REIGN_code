@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../../../../Internal/EditorContext.h"
+#include "Editor/Internal/EditorContext.h"
 #include "Editor/EditorCommon.h"
 
 namespace Editor::Inspector
@@ -25,7 +25,7 @@ namespace Editor::Inspector
 	/// (エフェクトエディターはインスペクターの選択を持たないため渡せない)
 	/// </remarks>
 	void EffectAssetEdit(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const Core::GUID& a_guid,
 		Resource::EffectAsset* a_pEffect,
 		bool a_isShowOpenEditorButton = true,

@@ -3,7 +3,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 
 #include "Application/Object/UI/Decoration/Internal/DecorationInternal.h"
@@ -65,7 +65,7 @@ namespace App::Object::Decoration
 	//----------------------------------------------------------------------------------
 	// インスペクター
 	//----------------------------------------------------------------------------------
-	bool UITextElement::DrawBodyInspector(const Engine::ECS::EngineServices& a_services)
+	bool UITextElement::DrawBodyInspector(const Engine::EngineServices& a_services)
 	{
 		bool _isChanged = false;
 

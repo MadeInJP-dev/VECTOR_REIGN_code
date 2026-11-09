@@ -3,7 +3,7 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Common/Color.h"
@@ -15,7 +15,7 @@
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
-#include "Application/Components/Boid/SerchGroundComponent.h"
+#include "Application/Components/Boid/SearchGroundComponent.h"
 
 namespace App::Object
 {
@@ -66,9 +66,9 @@ namespace App::Object
 		// 高さ : 地表から決まった高さか、地面に埋まらないように持ち上げるだけか
 		// (地面が見つからなければ今の高さのまま)
 		//------------------------------------------------------------------
-		if (_world.HasComponent<Component::SerchGroundComponent>(_leader))
+		if (_world.HasComponent<Component::SearchGroundComponent>(_leader))
 		{
-			const Component::SerchGroundComponent& _ground = *_world.RefData<Component::SerchGroundComponent>(_leader);
+			const Component::SearchGroundComponent& _ground = *_world.RefData<Component::SearchGroundComponent>(_leader);
 			if (_ground.isFoundGround)
 			{
 				m_center.y = (a_centerHeight >= 0.0f)

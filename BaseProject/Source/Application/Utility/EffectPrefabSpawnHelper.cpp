@@ -10,7 +10,7 @@
 #include "PrefabSpawnHelper.h"
 
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Core/LifeTimeComponent.h"
+#include "Application/Components/Entity/LifeTimeComponent.h"
 
 namespace App::Utility
 {

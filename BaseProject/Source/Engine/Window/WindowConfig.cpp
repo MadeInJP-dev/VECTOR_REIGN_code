@@ -2,10 +2,10 @@
 
 #include "NativeWindow.h"
 #include "Engine/MainEngine.h"
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 
-void Engine::Window::WindowConfig::DrawEdit(const ECS::EngineServices& a_services)
+void Engine::Window::WindowConfig::DrawEdit(const Engine::EngineServices& a_services)
 {
 	// 書き換えた値はその場でウィンドウへ送る
 	auto* _pWindow = a_services.pMainEngine ? a_services.pMainEngine->RefNativeWindow() : nullptr;

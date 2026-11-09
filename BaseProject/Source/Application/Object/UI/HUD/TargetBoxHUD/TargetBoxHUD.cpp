@@ -1,6 +1,6 @@
 ﻿#include "TargetBoxHUD.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -8,7 +8,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/PlayerHUDResource.h"
+#include "Application/WorldResource/PlayerHUDResource.h"
 
 namespace App::Object
 {
@@ -98,7 +98,7 @@ namespace App::Object
 
 		auto* _pWorld = a_context.pWorld;
 		if (!_pWorld) return;
-		if (!_pWorld->HasResource<InstanceResource::PlayerHUDResource>()) return;
+		if (!_pWorld->HasResource<WorldResource::PlayerHUDResource>()) return;
 
 		//==================================================================
 		// プレイヤーのロック結果を読む
@@ -106,7 +106,7 @@ namespace App::Object
 		// 射影(ワールド→スクリーン)もレティクル内の判定も LockOnTargetSystem が済ませ、
 		// HUDGatherSystem が PlayerHUDResource へまとめてある。ここは読むだけ
 		//==================================================================
-		const auto& _hud = _pWorld->GetResource<InstanceResource::PlayerHUDResource>();
+		const auto& _hud = _pWorld->GetResource<WorldResource::PlayerHUDResource>();
 
 		for (int _i = 0; _i < _hud.targetCount; ++_i)
 		{

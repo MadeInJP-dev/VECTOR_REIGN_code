@@ -3,7 +3,7 @@
 
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
-#include "../../../../../../Editor/Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 namespace Editor::Inspector

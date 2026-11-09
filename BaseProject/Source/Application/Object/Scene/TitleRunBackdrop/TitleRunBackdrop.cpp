@@ -1,16 +1,16 @@
 ﻿#include "TitleRunBackdrop.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 #include "Engine/Physics/PhysicsWorld.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "../../ObjectPicker.h"
+#include "Application/Object/ObjectPicker.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
@@ -18,9 +18,9 @@
 #include "Application/Components/Movement/BoostParamsComponent.h"
 #include "Application/Components/Movement/ChargeDashComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Camera/FocusParamComponent.h"
-#include "Application/Systems/Transform/HierarchyTransform.h"
+#include "Application/Utility/HierarchyTransform.h"
 
 namespace App::Object
 {
@@ -114,7 +114,7 @@ namespace App::Object
 	// 機体を走らせる
 	//--------------------------------------------------------------------------------------
 	// 入力の代わりに機体のコンポーネントへ直接書く。プレイヤーの入力(InputMoveSystem)は
-	// PlayerControllTag を持つものにしか書かないので、入力で動かない機体なら上書きされない。
+	// PlayerControlTag を持つものにしか書かないので、入力で動かない機体なら上書きされない。
 	// 書いた値は次のフレームの ECS が読む。
 	//
 	// ・チャージダッシュは溜めずに「出ている」状態にする。出ていなければ出た瞬間の印
@@ -254,7 +254,7 @@ namespace App::Object
 					return;
 				}
 				_physicsWorld.SetBodyTransform(
-					a_collider.physicsBody, a_entity, App::System::HierarchyTransform::CalcWorldMatrix(a_world, a_entity));
+					a_collider.physicsBody, a_entity, App::Utility::HierarchyTransform::CalcWorldMatrix(a_world, a_entity));
 			};
 
 		if (a_world.HasComponent<Component::ColliderComponent>(a_floor))

@@ -54,7 +54,7 @@ struct Engine::ECS::ComponentTraits<App::Component::ChargeDashSoundComponent>
 	//
 	// プールはアプリ寿命なので、消えるとき・外すとき・初期化へ入り直すときに必ず返す
 	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
+	static void Release(void* a_pData, const Engine::EngineServices& a_services)
 	{
 		App::Component::ChargeDashSoundComponent& _comp = Engine::EditorField::RefValue<App::Component::ChargeDashSoundComponent>(a_pData);
 		if (a_services.pAudioManager)

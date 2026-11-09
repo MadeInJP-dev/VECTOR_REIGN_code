@@ -138,7 +138,7 @@ namespace App::Object::Decoration
 		//----------------------------------------------------------------------------------
 		// 種類ごとの中身
 		//----------------------------------------------------------------------------------
-		bool DrawImageUI(Decoration& a_decoration, ImageData& a_image, const Engine::ECS::EngineServices& a_services)
+		bool DrawImageUI(Decoration& a_decoration, ImageData& a_image, const Engine::EngineServices& a_services)
 		{
 			bool _isChanged = false;
 
@@ -162,7 +162,7 @@ namespace App::Object::Decoration
 			return _isChanged;
 		}
 
-		bool DrawTextUI(Decoration& a_decoration, TextData& a_text, const Engine::ECS::EngineServices& a_services)
+		bool DrawTextUI(Decoration& a_decoration, TextData& a_text, const Engine::EngineServices& a_services)
 		{
 			bool _isChanged = false;
 
@@ -332,7 +332,7 @@ namespace App::Object::Decoration
 		return _isChanged;
 	}
 
-	bool DrawDecorationInspector(Decoration& a_decoration, const Engine::ECS::EngineServices& a_services, bool a_isShowPreset)
+	bool DrawDecorationInspector(Decoration& a_decoration, const Engine::EngineServices& a_services, bool a_isShowPreset)
 	{
 		bool _isChanged = false;
 		const PresetLink& _link = a_decoration.preset;

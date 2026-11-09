@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../GlobalGameContext.h"
+#include "Application/Game/GlobalGameContext.h"
 
 namespace Engine
 {

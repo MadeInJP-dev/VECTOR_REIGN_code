@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../IPanel.h"
+#include "Editor/Panel/IPanel.h"
 #include "Editor/EditorCommon.h"
 
 namespace Editor
@@ -30,7 +30,7 @@ namespace Editor
 		// アセットの種別 -> "生成処理" の辞書
 		// 同名チェック(アセットデータベース)や、作った中身の保存(リソースマネージャー)で使うので、
 		// サービス一式を呼ぶ側から渡す
-		using AssetCreateFunc = std::function<void(const ECS::EngineServices&, const std::string&, const std::string&)>;
+		using AssetCreateFunc = std::function<void(const Engine::EngineServices&, const std::string&, const std::string&)>;
 		std::unordered_map<Resource::EAssetType, AssetCreateFunc> m_assetCreateFuncs;
 	};
 }

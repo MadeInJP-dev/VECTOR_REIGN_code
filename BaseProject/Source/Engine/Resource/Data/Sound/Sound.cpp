@@ -1,7 +1,7 @@
 ﻿#include "Sound.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "../../../Audio/AudioManager.h"
+#include "Engine/Audio/AudioManager.h"
 
 namespace Engine::Resource
 {

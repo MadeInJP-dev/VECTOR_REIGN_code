@@ -27,7 +27,7 @@ namespace Editor
 	MainEditor::~MainEditor()
 	{}
 
-	bool MainEditor::Init(HWND a_hwnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, ECS::EngineServices* a_pServices)
+	bool MainEditor::Init(HWND a_hwnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, Engine::EngineServices* a_pServices)
 	{
 		if (m_isInit) return true;
 

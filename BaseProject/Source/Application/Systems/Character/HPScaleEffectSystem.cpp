@@ -3,11 +3,11 @@
 #include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "Application/Components/Character/HPScaleEffect.h"
+#include "Application/Components/Character/HPScaleEffectComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"

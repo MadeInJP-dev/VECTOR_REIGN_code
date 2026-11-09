@@ -1,6 +1,6 @@
 ﻿#include "AssetConvertView.h"
 
-#include "../Converter/AssetConverterRegistry.h"
+#include "Editor/Panel/BuildPanel/Converter/AssetConverterRegistry.h"
 
 #include "Editor/Internal/EditorContext.h"
 

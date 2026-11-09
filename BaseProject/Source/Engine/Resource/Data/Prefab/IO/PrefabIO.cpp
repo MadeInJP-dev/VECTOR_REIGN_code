@@ -1,11 +1,11 @@
 ﻿#include "PrefabIO.h"
-#include "../Prefab.h"
+#include "Engine/Resource/Data/Prefab/Prefab.h"
 
-#include "../../../../ECS/World/World.h"
-#include "../../../../Scene/SceneManager/SceneManager.h"
+#include "Engine/ECS/World/World.h"
+#include "Engine/Scene/SceneManager/SceneManager.h"
 
-#include "../../../Manager/AssetDatabase/AssetDatabase.h"
-#include "../../../Common/ArchiveIO.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Common/ArchiveIO.h"
 
 namespace Engine::Resource::PrefabIO
 {

@@ -2,7 +2,7 @@
 
 #include "Engine/EditorField/EditorField.inl"
 
-#include "../../AssetLink.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/AssetLink.h"
 #include "Engine/Resource/Data/Material/IO/MaterialIO.h"
 
 namespace Editor::Inspector

@@ -2,6 +2,8 @@
 
 #include "Engine/Config/BuildConfig.h"
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::DevTool
 {
 	class IDevTool;
@@ -42,7 +44,6 @@ namespace Engine
 
 	namespace ECS
 	{
-		struct EngineServices;
 		class ECSEngine;
 	}
 
@@ -141,8 +142,8 @@ namespace Engine
 		// ワールドはこれを写して持ち、エディターはこのポインタを持つ。
 		// 中身が揃うのは Init() の途中(グラフィックスエンジンの初期化の後)から
 		//----------------------------------------------------------------------------
-		const ECS::EngineServices& GetEngineServices() const { return *m_upEngineServices; }
-		ECS::EngineServices* RefEngineServices() { return m_upEngineServices.get(); }
+		const Engine::EngineServices& GetEngineServices() const { return *m_upEngineServices; }
+		Engine::EngineServices* RefEngineServices() { return m_upEngineServices.get(); }
 
 		// ECS のアプリで1つのもの。シーンごとのワールドはここから作る
 		ECS::ECSEngine* RefECSEngine() { return m_upECSEngine.get(); }
@@ -285,7 +286,7 @@ namespace Engine
 		std::unique_ptr<Graphics::GraphicsEngine> m_upGraphicsEngine = nullptr;			// 描画周りの管理クラス(パーティクル・レイトレもこの中)
 		std::unique_ptr<Thread::JobSystem> m_upJobSystem = nullptr;						// ジョブシステム
 		std::unique_ptr<Physics::PhysicsEngine> m_upPhysicsEngine = nullptr;			// Jolt 全体(シーンごとの空間は PhysicsWorld)
-		std::unique_ptr<ECS::EngineServices> m_upEngineServices = nullptr;				// アプリ寿命のサービス一式(正本)
+		std::unique_ptr<Engine::EngineServices> m_upEngineServices = nullptr;				// アプリ寿命のサービス一式(正本)
 
 		// エンジン設定
 		DevTool::IDevTool* m_pDevTool = nullptr;								// 開発ツール(借り物。無くてもよい)

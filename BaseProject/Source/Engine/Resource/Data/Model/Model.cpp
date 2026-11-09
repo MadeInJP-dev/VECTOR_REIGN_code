@@ -1,7 +1,7 @@
 ﻿#include "Model.h"
 
-#include "../../Manager/ResourceManager/ResourceManager.h"
-#include "../../Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
 #include "Core/BinaryHelper/BinaryHelper.h"
 

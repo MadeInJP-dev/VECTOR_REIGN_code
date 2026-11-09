@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../IState.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/IState.h"
 
 namespace App::Object
 {
@@ -13,7 +13,7 @@ namespace App::Object
 	/// ・出した直後に入る(コントローラーが生成のときに切り替える)。体は生成の時点で
 	///   地中に縦一列で並んでいるので、頭が真上へ進むと体がその軌跡をなぞって一本の柱になる。
 	///   デバッグで途中から入れたときは、その場から真上へ飛び出す。
-	/// ・飛び出すのは地表から m_riseHeight の高さまで(地表はリーダーの SerchGroundComponent)。
+	/// ・飛び出すのは地表から m_riseHeight の高さまで(地表はリーダーの SearchGroundComponent)。
 	///   地面が見つからなければ生成位置の高さを地表とみなす。
 	/// ・とぐろは、飛び出した柱を輪の縁に置いた水平の輪(半径 m_coilRadius)の上を回りながら、
 	///   m_coilDescendSpeed で少しずつ下がっていく螺旋。体はリーダーの軌跡をなぞるので、

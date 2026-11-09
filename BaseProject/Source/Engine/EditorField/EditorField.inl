@@ -15,7 +15,7 @@ namespace Engine::EditorField
 {
 	template<typename TResource, typename THandle>
 	bool AssetField(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		Core::GUID& a_inoutGUID,
 		THandle& a_inoutHandle

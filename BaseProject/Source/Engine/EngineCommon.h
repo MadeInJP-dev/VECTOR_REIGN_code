@@ -155,7 +155,8 @@ namespace Engine::Resource
 // 
 //==========================================================================================
 #include "Engine/ECS/ECSCommon.h"
-#include "ECS/Component/CompEditContext.h"
+#include "Engine/ECS/ComponentRegistry/ComponentTraits.h"
+#include "Engine/ECS/ComponentRegistry/CompEditContext.h"
 //==========================================================================================
 // 
 // リソース
@@ -228,7 +229,8 @@ namespace Engine::Resource
 // コンテキスト関係
 // 
 //==========================================================================================
-#include "ECS/System/SystemContext.h"			// ECSのシステム間の共通データ
+#include "Engine/EngineServices.h"
+#include "Engine/ECS/Schedule/SystemContext.h"			// ECSのシステム間の共通データ
 
 
 

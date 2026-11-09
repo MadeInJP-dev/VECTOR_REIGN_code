@@ -1,13 +1,13 @@
 ﻿#include "AimReticleHUD.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/PlayerHUDResource.h"
+#include "Application/WorldResource/PlayerHUDResource.h"
 
 namespace App::Object
 {
@@ -64,11 +64,11 @@ namespace App::Object
 
 		auto* _pWorld = a_context.pWorld;
 		if (!_pWorld) return;
-		if (!_pWorld->HasResource<InstanceResource::PlayerHUDResource>()) return;
+		if (!_pWorld->HasResource<WorldResource::PlayerHUDResource>()) return;
 
 		// 判定の円は LockOnTargetComponent のもの(HUDGatherSystem が集めてある)。
 		// ここからは書き込まない : 判定はゲーム側が持ち、UI は見た目を合わせるだけ
-		const auto& _hud = _pWorld->GetResource<InstanceResource::PlayerHUDResource>();
+		const auto& _hud = _pWorld->GetResource<WorldResource::PlayerHUDResource>();
 		if (!_hud.aimReticle.isValid) return;
 
 		m_reticleCenter = _hud.aimReticle.center;

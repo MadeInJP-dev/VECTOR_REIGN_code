@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../../../../Internal/EditorContext.h"
+#include "Editor/Internal/EditorContext.h"
 #include "Editor/EditorCommon.h"
 
 namespace Engine::ECS { class World; }

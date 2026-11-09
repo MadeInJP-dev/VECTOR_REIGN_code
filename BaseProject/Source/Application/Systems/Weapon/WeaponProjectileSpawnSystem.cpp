@@ -8,11 +8,11 @@
 #include "Application/Components/Weapon/Hand/WeaponStateComponent.h"
 #include "Application/Components/Combat/AimResultComponent.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Enemy/EnemyTag.h"
 
-#include "ProjectileSpawn.h"
+#include "Application/Utility/ProjectileSpawn.h"
 
 namespace App::System
 {
@@ -129,12 +129,12 @@ namespace App::System
 					if (_pAim && !_pAim->isValid) _pAim = nullptr;
 
 					// 生成はミサイルと共通のヘルパーへ(遅延生成コマンドに積まれる)
-					App::System::ProjectileSpawn::Spawn(
+					App::Utility::ProjectileSpawn::Spawn(
 						*a_ctx.pWorld,
 						_pPrefab,
 						_fireComp.spawnPos,
 						_fireComp.shootDir * _state.bulletSpeed,
-						App::System::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, _self),
+						App::Utility::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, _self),
 						ResolveHomingTarget(*a_ctx.pWorld, _self, _pAim),
 						_state.bulletAttack);
 				}

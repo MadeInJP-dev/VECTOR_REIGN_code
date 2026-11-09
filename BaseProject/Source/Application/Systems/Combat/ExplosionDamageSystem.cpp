@@ -1,14 +1,14 @@
 ﻿#include "ExplosionDamageSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/CollisionEvent.h"
+#include "Engine/ECS/Components/CollisionEvent.h"
 #include "Engine/Physics/PhysicsWorld.h"
 
 #include "Application/Components/Combat/ExplosionDamageComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 
 namespace App::System
 {
@@ -42,8 +42,8 @@ namespace App::System
 				const Component::ColliderComponent* a_collArray
 				)
 			{
-				if (!a_ctx.pWorld->HasResource<InstanceResource::HitEventResource>()) return;
-				InstanceResource::HitEventResource& _hitEvents = a_ctx.pWorld->RefResource<InstanceResource::HitEventResource>();
+				if (!a_ctx.pWorld->HasResource<WorldResource::HitEventResource>()) return;
+				WorldResource::HitEventResource& _hitEvents = a_ctx.pWorld->RefResource<WorldResource::HitEventResource>();
 				const auto& _physicsWorld = a_ctx.pWorld->GetResource<Engine::Physics::PhysicsWorld>();
 
 				// 巻き込んだ相手(使い回す)
@@ -91,14 +91,14 @@ namespace App::System
 						if (_dir.LengthSquared() > 1e-8f) _dir.Normalize();
 						else                               _dir = -Math::Vector3(_hit.normal);
 
-						InstanceResource::HitEvent _hitEvent = {};
+						WorldResource::HitEvent _hitEvent = {};
 						_hitEvent.attacker = _self;
 						_hitEvent.shooter  = _shooter;
 						_hitEvent.victim   = _hit.entity;
 						_hitEvent.hitPos   = _hit.position;
 						_hitEvent.hitDir   = _dir;
 						_hitEvent.damage   = _explosion.damage;
-						_hitEvent.type     = InstanceResource::EHitEventType::Explosion;
+						_hitEvent.type     = WorldResource::EHitEventType::Explosion;
 
 						_hitEvents.Push(_hitEvent);
 					}
@@ -109,6 +109,6 @@ namespace App::System
 		.Reads<Component::ProjectileComponent>()
 		// 物理空間へ重なりクエリを撃つ
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
-		.WritesResource<InstanceResource::HitEventResource>();
+		.WritesResource<WorldResource::HitEventResource>();
 	}
 }

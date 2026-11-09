@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/ECSEngine.h"
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/World/Profile/ECSWorldProfiler.h"
+#include "Engine/ECS/World/Profiler/ECSWorldProfiler.h"
 
 namespace
 {
@@ -30,7 +30,7 @@ namespace
 template<>
 struct Engine::ECS::ComponentTraits<SelfCheckBorrowed>
 {
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& /*a_services*/)
+	static void Release(void* a_pData, const Engine::EngineServices& /*a_services*/)
 	{
 		static_cast<SelfCheckBorrowed*>(a_pData)->handle = 0;
 		++s_releaseCount;
@@ -60,7 +60,7 @@ namespace Engine::ECS
 		}
 
 		template<typename Comp>
-		Comp* RefComp(EntityStorage& a_storage, const Entity& a_entity, ComponentTypeID a_typeID)
+		Comp* RefComp(EntityManager& a_storage, const Entity& a_entity, ComponentTypeID a_typeID)
 		{
 			return reinterpret_cast<Comp*>(a_storage.RefComponent(a_entity, a_typeID));
 		}
@@ -76,7 +76,7 @@ namespace Engine::ECS
 		}
 
 		// 削除 : 消えた ID は引けず、末尾から詰められた相手の住所が正しい
-		void CheckDestroy(EntityStorage& a_storage, const SelfCheckTypeIDs& a_ids)
+		void CheckDestroy(EntityManager& a_storage, const SelfCheckTypeIDs& a_ids)
 		{
 			const Signature _sig = MakeSignature({ a_ids.value });
 
@@ -98,7 +98,7 @@ namespace Engine::ECS
 		}
 
 		// 引っ越し : 残るものは値も借り物もそのまま、外すものだけ返す
-		void CheckMove(EntityStorage& a_storage, const SelfCheckTypeIDs& a_ids)
+		void CheckMove(EntityManager& a_storage, const SelfCheckTypeIDs& a_ids)
 		{
 			const Signature _baseSig = MakeSignature({ a_ids.value, a_ids.borrowed });
 			const Signature _addedSig = MakeSignature({ a_ids.value, a_ids.borrowed, a_ids.added });
@@ -199,7 +199,7 @@ namespace Engine::ECS
 
 		{
 			const EngineServices _services = {};
-			EntityStorage _storage;
+			EntityManager _storage;
 			_storage.Init(&_registry, &_services);
 
 			CheckDestroy(_storage, _ids);

@@ -6,7 +6,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
 
-#include "Application/InstanceResource/PlatoonAxisResource.h"
+#include "Application/WorldResource/PlatoonAxisResource.h"
 
 namespace App::System
 {
@@ -34,7 +34,7 @@ namespace App::System
 			{
 				if (!a_ctx.pWorld) return;
 
-				InstanceResource::PlatoonAxisResource& _axisRes = a_ctx.pWorld->RefResource<InstanceResource::PlatoonAxisResource>();
+				WorldResource::PlatoonAxisResource& _axisRes = a_ctx.pWorld->RefResource<WorldResource::PlatoonAxisResource>();
 				_axisRes.Clear();
 
 				a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlatoonLeaderComponent,
@@ -50,7 +50,7 @@ namespace App::System
 					{
 						for (uint32_t _i = 0; _i < a_count; ++_i)
 						{
-							InstanceResource::PlatoonAxisResource::Axis& _axis = _axisRes.axisMap[a_pChunk->entityData[_i]];
+							WorldResource::PlatoonAxisResource::Axis& _axis = _axisRes.axisMap[a_pChunk->entityData[_i]];
 							_axis.pos               = a_trsArray[_i].pos;
 							_axis.forward           = MakeLookForward(a_lookArray[_i]);
 							_axis.distanceAlongWorm = a_platoonArray[_i].distanceAlongWorm;
@@ -59,6 +59,6 @@ namespace App::System
 				);
 			}
 		)
-		.WritesResource<InstanceResource::PlatoonAxisResource>();
+		.WritesResource<WorldResource::PlatoonAxisResource>();
 	}
 }

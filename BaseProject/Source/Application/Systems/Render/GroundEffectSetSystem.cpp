@@ -5,7 +5,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "../../Components/Effect/GroundEffectTag.h"
+#include "Application/Components/Effect/GroundEffectTag.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 

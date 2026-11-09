@@ -1,9 +1,6 @@
 ﻿#pragma once
 
-namespace Engine::ECS
-{
-	struct EngineServices;
-}
+namespace Engine { struct EngineServices; }
 
 namespace Engine::Config
 {
@@ -68,7 +65,7 @@ namespace Engine::Config
 		// 設定画面・保存(ConfigRegistry から呼ばれる)
 		//-------------------------------------------------------------------------------------------
 
-		void DrawEdit(const ECS::EngineServices& a_services);
+		void DrawEdit(const Engine::EngineServices& a_services);
 
 		// 古い設定(buildMode だけのもの)は、そのモードのプリセットへ置き換えて読む
 		void Archive(Persistence::Archive& a_archive);

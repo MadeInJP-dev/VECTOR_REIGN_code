@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../../Engine/GameObject/BaseObject/BaseObject.h"
+#include "Engine/GameObject/BaseObject/BaseObject.h"
 
 namespace Engine::Audio { class AudioManager; }
 

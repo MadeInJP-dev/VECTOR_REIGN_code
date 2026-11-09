@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 
 namespace App::System
 {
@@ -17,11 +17,11 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::HitEventResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::HitEventResource>()) return;
 
-				a_ctx.pWorld->RefResource<InstanceResource::HitEventResource>().Clear();
+				a_ctx.pWorld->RefResource<WorldResource::HitEventResource>().Clear();
 			}
 		)
-		.WritesResource<InstanceResource::HitEventResource>();
+		.WritesResource<WorldResource::HitEventResource>();
 	}
 }

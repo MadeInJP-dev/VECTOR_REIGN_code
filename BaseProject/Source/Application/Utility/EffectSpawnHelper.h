@@ -148,7 +148,7 @@ namespace App::Utility
 	/// <param name="a_services"></param>
 	/// <param name="a_effectHandle"></param>
 	void WarmupEffectParticles(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Handle<Engine::Resource::EffectAsset> a_effectHandle
 	);
 
@@ -162,7 +162,7 @@ namespace App::Utility
 	/// 席を持っていなければ何もしない
 	/// </remarks>
 	void ReserveReturnEffectEmitterSlot(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Handle<Engine::Resource::EffectAsset> a_effectHandle,
 		Engine::Handle<Engine::Graphics::Particle::EmitterTransform>& a_emitterSlot
 	);
@@ -175,7 +175,7 @@ namespace App::Utility
 	/// (EffectRuntimeComponent の Release から呼ぶ)
 	/// </remarks>
 	void ReleaseEffectLights(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Effect::EffectInstance& a_instance
 	);
 
@@ -187,7 +187,7 @@ namespace App::Utility
 	/// EffectRuntimeComponent の Release から呼ぶ
 	/// </remarks>
 	void ReleaseEffectTrails(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Effect::EffectInstance& a_instance
 	);
 }

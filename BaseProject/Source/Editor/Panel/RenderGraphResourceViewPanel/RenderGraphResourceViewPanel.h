@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../IPanel.h"
+#include "Editor/Panel/IPanel.h"
 
 #include "Engine/Graphics/RenderingPipeline/RenderGraph/Diagnostics/AliasingReport.h"
 #include "Editor/EditorCommon.h"

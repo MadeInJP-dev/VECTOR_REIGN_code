@@ -1,17 +1,17 @@
 ﻿#include "PanelManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
-#include "../Panel/RenderGraphResourceViewPanel/RenderGraphResourceViewPanel.h"
-#include "../Panel/AssetDataBasePanel/AssetDataBasePanel.h"
-#include "../Panel/InspectorPanel/InspectorPanel.h"
-#include "../Panel/HierarchyPanel/HierarchyPanel.h"
-#include "../Panel/GameObjectHierarchyPanel/GameObjectHierarchyPanel.h"
-#include "../Panel/SceneViewPanel/SceneViewPanel.h"
-#include "../Panel/ConfigPanel/ConfigPanel.h"
-#include "../Panel/SceneSettingsPanel/SceneSettingsPanel.h"
-#include "../Panel/ProfilerPanel/ProfilerPanel.h"
-#include "../Panel/LogPanel/LogPanel.h"
-#include "../Panel/BuildPanel/BuildPanel.h"
+#include "Editor/Panel/RenderGraphResourceViewPanel/RenderGraphResourceViewPanel.h"
+#include "Editor/Panel/AssetDataBasePanel/AssetDataBasePanel.h"
+#include "Editor/Panel/InspectorPanel/InspectorPanel.h"
+#include "Editor/Panel/HierarchyPanel/HierarchyPanel.h"
+#include "Editor/Panel/GameObjectHierarchyPanel/GameObjectHierarchyPanel.h"
+#include "Editor/Panel/SceneViewPanel/SceneViewPanel.h"
+#include "Editor/Panel/ConfigPanel/ConfigPanel.h"
+#include "Editor/Panel/SceneSettingsPanel/SceneSettingsPanel.h"
+#include "Editor/Panel/ProfilerPanel/ProfilerPanel.h"
+#include "Editor/Panel/LogPanel/LogPanel.h"
+#include "Editor/Panel/BuildPanel/BuildPanel.h"
 
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/ECS/World/World.h"
@@ -19,7 +19,7 @@
 
 namespace Editor
 {
-	void PanelManager::Init(EditorCamera* a_pEditorCamera, EffectEditor* a_pEffectEditor, PrefabEditor* a_pPrefabEditor, Profiler* a_pProfiler, ECS::EngineServices* a_pServices)
+	void PanelManager::Init(EditorCamera* a_pEditorCamera, EffectEditor* a_pEffectEditor, PrefabEditor* a_pPrefabEditor, Profiler* a_pProfiler, Engine::EngineServices* a_pServices)
 	{
 		// 並びは画面の左から右、上から下の順。
 		// 同じ場所に入るパネルは、ここで先に登録したものが前のタブになる(DockLayout)。

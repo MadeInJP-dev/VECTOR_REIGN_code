@@ -3,8 +3,8 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/ScoreTargetComponent.h"
-#include "Application/InstanceResource/DeathEventResource.h"
-#include "Application/InstanceResource/GameDataResource.h"
+#include "Application/WorldResource/DeathEventResource.h"
+#include "Application/WorldResource/GameDataResource.h"
 
 namespace App::System
 {
@@ -53,16 +53,16 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::DeathEventResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>()) return;
 
-				auto* _pGameData = InstanceResource::GameDataResource::Find(a_ctx.pWorld);
+				auto* _pGameData = WorldResource::GameDataResource::Find(a_ctx.pWorld);
 				if (!_pGameData) return;
 				auto& _gameData = *_pGameData;
 
-				const auto& _deathEvents = a_ctx.pWorld->GetResource<InstanceResource::DeathEventResource>();
+				const auto& _deathEvents = a_ctx.pWorld->GetResource<WorldResource::DeathEventResource>();
 				if (_deathEvents.events.empty()) return;
 
-				for (const InstanceResource::DeathEvent& _event : _deathEvents.events)
+				for (const WorldResource::DeathEvent& _event : _deathEvents.events)
 				{
 					if (_event.entity == Engine::ECS::Limits::INVALID_ENTITY) continue;
 
@@ -82,8 +82,8 @@ namespace App::System
 			}
 		)
 		// 死亡の一覧を読む(積むのは HealthSystem / ExplodeOnHitSystem)
-		.ReadsResource<InstanceResource::DeathEventResource>()
+		.ReadsResource<WorldResource::DeathEventResource>()
 		// 数えた結果はシーンをまたぐ記録へ足す(書き先はリソースが指している GlobalGameContext)
-		.WritesResource<InstanceResource::GameDataResource>();
+		.WritesResource<WorldResource::GameDataResource>();
 	}
 }

@@ -10,7 +10,7 @@
 #include "Application/Components/Weapon/WeaponConfig/WeaponOverHeatComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponReloadComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 
 namespace App::System
 {

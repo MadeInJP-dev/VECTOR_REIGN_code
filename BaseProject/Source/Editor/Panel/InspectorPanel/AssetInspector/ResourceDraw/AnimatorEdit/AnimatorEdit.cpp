@@ -1,7 +1,7 @@
 ﻿#include "AnimatorEdit.h"
 
 #include "Engine/EditorField/EditorField.inl"
-#include "../../../../../Widget/StateGraphEditor/StateGraphEditor.h"
+#include "Editor/Widget/StateGraphEditor/StateGraphEditor.h"
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -51,7 +51,7 @@ namespace Editor::Inspector
 		// 保存 : ファイルパスはハンドル→GUID→パスで解決する
 		//----------------------------------------------------------------------------------
 		void DrawSave(
-			const ECS::EngineServices& a_services,
+			const Engine::EngineServices& a_services,
 			AnimatorAsset& a_animator,
 			const Handle<AnimatorAsset>& a_handle,
 			AnimatorEditorState& a_state)
@@ -180,7 +180,7 @@ namespace Editor::Inspector
 		Engine::EditorField::Line();
 
 		if (!a_editContext.pServices) return;
-		const ECS::EngineServices& _services = *a_editContext.pServices;
+		const Engine::EngineServices& _services = *a_editContext.pServices;
 
 		AnimatorEditorState& _state = RefEditorState(a_handle, *a_pAnimator);
 

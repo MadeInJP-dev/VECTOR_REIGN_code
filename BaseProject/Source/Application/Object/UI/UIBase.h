@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../../Engine/GameObject/BaseObject/BaseObject.h"
+#include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Application/Object/UI/Decoration/UIDecoration.h"
 #include "Application/Object/UI/Decoration/DecorationElement/UISpriteElement/UISpriteElement.h"
 #include "Application/Object/UI/Decoration/DecorationElement/UITextElement/UITextElement.h"

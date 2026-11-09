@@ -2,8 +2,8 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Engine/ECS/Resource/HierarchyResource.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Engine/ECS/World/HierarchyResource.h"
 
 namespace App::System
 {

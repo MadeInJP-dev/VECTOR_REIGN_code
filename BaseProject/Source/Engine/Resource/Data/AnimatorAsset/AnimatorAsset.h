@@ -17,10 +17,7 @@
 #include "Engine/Resource/StateGraph/StateGraph.h"
 #include "AdditivePoseTypes.h"
 
-namespace Engine::ECS
-{
-	struct EngineServices;
-}
+namespace Engine { struct EngineServices; }
 
 namespace Engine::Resource
 {

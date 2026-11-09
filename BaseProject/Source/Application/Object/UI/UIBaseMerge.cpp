@@ -13,7 +13,7 @@
 
 #include <nlohmannJSON/json.hpp>
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"	// 飾りを写すときのテクスチャ・フォントのハンドル
 

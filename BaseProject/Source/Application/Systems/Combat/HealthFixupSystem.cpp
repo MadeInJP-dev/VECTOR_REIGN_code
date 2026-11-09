@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
 
 namespace App::System

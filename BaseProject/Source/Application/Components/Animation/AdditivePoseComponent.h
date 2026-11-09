@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Engine/ECS/World/World.h"
-#include "Application/InstanceResource/AdditiveBoneEntry.h"
+#include "AdditiveBoneEntry.h"
 
 namespace App::Component
 {
@@ -17,7 +17,7 @@ namespace App::Component
 	struct AdditivePoseComponent
 	{
 		// --- 解決済みボーン配列(AdditivePoseLinkSystem が確保・解決する) ---
-		Engine::RangeHandle<InstanceResource::AdditiveBoneEntry> handle = {};
+		Engine::RangeHandle<Component::AdditiveBoneEntry> handle = {};
 
 		// --- 調整値 ---
 		float masterWeight	= 1.0f;		// エンティティ全体の効き(0で完全無効)
@@ -122,7 +122,7 @@ struct Engine::ECS::ComponentTraits<App::Component::AdditivePoseComponent>
 		// 解決済みボーンの確認(読み取り専用)
 		if (a_context.pWorld)
 		{
-			auto& _pool = a_context.pWorld->RefResource<Engine::Pool::RangePool<App::InstanceResource::AdditiveBoneEntry>>();
+			auto& _pool = a_context.pWorld->RefResource<Engine::Pool::RangePool<App::Component::AdditiveBoneEntry>>();
 			auto _entryVec = _pool.GetRange(_comp.handle);
 			if (_entryVec.empty())
 			{
@@ -130,7 +130,7 @@ struct Engine::ECS::ComponentTraits<App::Component::AdditivePoseComponent>
 			}
 			for (size_t _i = 0; _i < _entryVec.size(); ++_i)
 			{
-				const App::InstanceResource::AdditiveBoneEntry& _entry = _entryVec[_i];
+				const App::Component::AdditiveBoneEntry& _entry = _entryVec[_i];
 				Engine::EditorField::Text("[%zu] node=%d share=%.2f ch=%s", _i, _entry.nodeIdx, _entry.share, Resource::ToString(_entry.channel));
 			}
 		}

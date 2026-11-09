@@ -1,9 +1,6 @@
 ﻿#pragma once
 
-namespace Engine::ECS
-{
-	struct EngineServices;
-}
+namespace Engine { struct EngineServices; }
 
 namespace Engine::Config
 {
@@ -34,7 +31,7 @@ namespace Engine::Config
 		EConfigCategory category = EConfigCategory::Project;
 
 		std::function<void(Persistence::Archive&)> archiveFunc = nullptr;
-		std::function<void(const ECS::EngineServices&)> drawEditFunc = nullptr;
+		std::function<void(const Engine::EngineServices&)> drawEditFunc = nullptr;
 	};
 
 	//==========================================================================================
@@ -73,7 +70,7 @@ namespace Engine::Config
 			_section.owner = a_owner;
 			_section.category = a_category;
 			_section.archiveFunc = [pConfig = &a_config](Persistence::Archive& a_ar) { pConfig->Archive(a_ar); };
-			_section.drawEditFunc = [pConfig = &a_config](const ECS::EngineServices& a_services) { pConfig->DrawEdit(a_services); };
+			_section.drawEditFunc = [pConfig = &a_config](const Engine::EngineServices& a_services) { pConfig->DrawEdit(a_services); };
 			RegisterSection(std::move(_section));
 		}
 

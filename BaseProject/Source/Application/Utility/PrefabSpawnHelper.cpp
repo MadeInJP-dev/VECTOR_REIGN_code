@@ -7,12 +7,12 @@
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Core/SpawnerComponent.h"
+#include "Application/Components/Entity/SpawnerComponent.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
-#include "Engine/ECS/Component/TransientTag.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Engine/ECS/Components/TransientTag.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 
 namespace App::Utility
 {

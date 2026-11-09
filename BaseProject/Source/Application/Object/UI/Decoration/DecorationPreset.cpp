@@ -3,7 +3,7 @@
 
 #include <nlohmannJSON/json.hpp>
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
@@ -173,7 +173,7 @@ namespace App::Object::Decoration
 	//======================================================================================
 	// インスペクター
 	//======================================================================================
-	bool DrawPresetInspector(Decoration& a_decoration, const Engine::ECS::EngineServices& a_services)
+	bool DrawPresetInspector(Decoration& a_decoration, const Engine::EngineServices& a_services)
 	{
 		PresetLink& _link = a_decoration.preset;
 		bool _isChanged = false;

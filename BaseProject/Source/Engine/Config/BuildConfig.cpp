@@ -1,7 +1,7 @@
 ﻿#include "BuildConfig.h"
 
 #include "Engine/MainEngine.h"
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 
 namespace Engine::Config
@@ -129,7 +129,7 @@ namespace Engine::Config
 	//--------------------------------------------------------------------------------------
 	// 項目ごとに「いつ効くか」を横に出し、次の起動から効く項目が今と違えばそう出す
 	//======================================================================================
-	void BuildConfig::DrawEdit(const ECS::EngineServices& a_services)
+	void BuildConfig::DrawEdit(const Engine::EngineServices& a_services)
 	{
 		const BuildConfig* _pActive = a_services.pMainEngine ? &a_services.pMainEngine->GetBuildConfig() : nullptr;
 

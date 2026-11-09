@@ -1,12 +1,12 @@
 ﻿#include "ControllNavigation.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/EditorField/EditorField.h"
 
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/UIBase.h"
 #include "Engine/ECS/World/World.h"
-#include "Application/InstanceResource/UINavigationResource.h"	// 決定は項目移動で選べるときだけ出す
+#include "Application/WorldResource/UINavigationResource.h"	// 決定は項目移動で選べるときだけ出す
 
 namespace App::Object
 {
@@ -69,8 +69,8 @@ namespace App::Object
 		// グループは PreUpdate で名乗るので、このフレームの結果が見える
 		if (a_item.action == Game::EGameAction::Decide)
 		{
-			if (!a_context.pWorld || !a_context.pWorld->HasResource<InstanceResource::UINavigationResource>()) return false;
-			if (!a_context.pWorld->GetResource<InstanceResource::UINavigationResource>().HasOwner(a_context.frameIndex)) return false;
+			if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UINavigationResource>()) return false;
+			if (!a_context.pWorld->GetResource<WorldResource::UINavigationResource>().HasOwner(a_context.frameIndex)) return false;
 		}
 
 		if (!a_item.conditionGUID.IsValid()) return true;

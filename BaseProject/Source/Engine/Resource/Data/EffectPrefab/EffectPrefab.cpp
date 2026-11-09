@@ -1,6 +1,6 @@
 ﻿#include "EffectPrefab.h"
 
-#include "../../../ECS/World/World.h"
+#include "Engine/ECS/World/World.h"
 
 namespace Engine::Resource
 {

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../IState.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/IState.h"
 
 namespace App::Object
 {
@@ -10,7 +10,7 @@ namespace App::Object
 	/// <remarks>
 	/// 流れ : 潜る(Burrow) → 地中移動(Approach) → 突き上げ(Uper) → 余韻(Recover) → 徘徊へ
 	///
-	/// ・地面との関係はリーダーの SerchGroundComponent(SerchGroundSystem が上下にレイを打って書く)を読む。
+	/// ・地面との関係はリーダーの SearchGroundComponent(SearchGroundSystem が上下にレイを打って書く)を読む。
 	/// ・潜るときは地表から m_burrowDepth だけ下を狙う。体(小隊長・ボイド)はリーダーの軌跡を
 	///   なぞって付いてくるので、頭が十分深ければ地中移動の間に体が地表から出ない。
 	/// ・地中移動は地表の起伏に沿って同じ深さを保ったまま、プレイヤーの真下へ高速で向かう。

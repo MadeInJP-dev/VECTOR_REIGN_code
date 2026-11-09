@@ -2,14 +2,14 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Engine/Effect/EffectPlayer.h"
 #include "Application/Components/Effect/BoosterEffectComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/MuzzleComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponOverHeatComponent.h"
 
-#include "../../Utility/EffectSpawnHelper.h"
+#include "Application/Utility/EffectSpawnHelper.h"
 
 namespace App::System
 {

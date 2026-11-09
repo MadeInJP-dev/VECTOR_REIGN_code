@@ -5,14 +5,11 @@
 // 選択中のアセット(AssetProperty)の中身を触るので型だけ読む
 #include "Engine/Resource/Manager/AssetDatabase/AssetTypes.h"
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::GameObject
 {
 	class BaseObject;
-}
-
-namespace Engine::ECS
-{
-	struct EngineServices;
 }
 
 namespace Editor
@@ -263,7 +260,7 @@ namespace Editor
 
 		// アプリ寿命のサービス一式(借り物) : 正本は MainEngine が持っている。
 		// アセットデータベースやリソースマネージャーはここから引くこと
-		ECS::EngineServices* pServices = nullptr;
+		Engine::EngineServices* pServices = nullptr;
 
 		// プロファイラポインタ : 計測はプロファイラ側が行い、パネルは結果を読むだけ
 		Profiler* pProfiler = nullptr;

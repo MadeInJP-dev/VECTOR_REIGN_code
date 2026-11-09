@@ -5,7 +5,7 @@
 #include "Application/Components/Camera/ProjMatComponent.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
 
-#include "Engine/ECS/Component/Lifecycle/StartTag.h"
+#include "Engine/ECS/Components/Lifecycle/StartTag.h"
 
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/Frame/RenderContext/RenderContext.h"

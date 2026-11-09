@@ -1,6 +1,6 @@
 ﻿#include "HitEffectHUD.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -8,7 +8,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/PlayerHUDResource.h"
+#include "Application/WorldResource/PlayerHUDResource.h"
 
 namespace App::Object
 {
@@ -138,7 +138,7 @@ namespace App::Object
 
 		auto* _pWorld = a_context.pWorld;
 		if (!_pWorld) return;
-		if (!_pWorld->HasResource<InstanceResource::PlayerHUDResource>()) return;
+		if (!_pWorld->HasResource<WorldResource::PlayerHUDResource>()) return;
 
 		//==================================================================
 		// プレイヤーの弾が当たったか
@@ -147,7 +147,7 @@ namespace App::Object
 		// HUDGatherSystem が決めて、当たったフレームに hitSerial を1つ進める。
 		// ここは前に見た番号と比べるだけ。同じフレームに何発当たっても出し直しは1回
 		//==================================================================
-		const auto& _hud = _pWorld->GetResource<InstanceResource::PlayerHUDResource>();
+		const auto& _hud = _pWorld->GetResource<WorldResource::PlayerHUDResource>();
 
 		// 初めて見るフレームは合わせるだけ(途中から置かれたときに、出た瞬間に光らないように)
 		if (!m_isHitSerialSynced)

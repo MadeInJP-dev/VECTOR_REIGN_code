@@ -1,12 +1,9 @@
 ﻿#pragma once
 #include "Editor/EditorCommon.h"
-#include "../../../Widget/PopUp/Popup.h"
-#include "../../../Widget/PopUp/NameInputPopup/NameInputPopup.h"
+#include "Editor/Widget/PopUp/Popup.h"
+#include "Editor/Widget/PopUp/NameInputPopup/NameInputPopup.h"
 
-namespace Engine::ECS
-{
-	struct EngineServices;
-}
+namespace Engine { struct EngineServices; }
 
 namespace Editor
 {
@@ -32,7 +29,7 @@ namespace Editor
 		NON_COPYABLE_NON_MOVABLE(SceneFileMenu);
 
 		// a_pServices : アプリ寿命のサービス一式(借り物)
-		void Init(ECS::EngineServices* a_pServices);
+		void Init(Engine::EngineServices* a_pServices);
 
 		// 毎フレームの更新 : 保存先の取り直しと Ctrl+S。メニューを開いていなくても呼ぶ
 		void Update();
@@ -61,7 +58,7 @@ namespace Editor
 	private:
 
 		// アプリ寿命のサービス一式(借り物)
-		ECS::EngineServices* m_pServices = nullptr;
+		Engine::EngineServices* m_pServices = nullptr;
 
 		// 保存先(いま開いているシーン)
 		Core::GUID m_currentSceneGUID = Core::DEFAULT_GUID;

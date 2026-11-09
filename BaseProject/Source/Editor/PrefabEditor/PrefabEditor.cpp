@@ -1,9 +1,9 @@
 ﻿#include "PrefabEditor.h"
 
-#include "../Helper/EditorHelper.h"
-#include "../EditorCamera/EditorCamera.h"
+#include "Editor/Helper/EditorHelper.h"
+#include "Editor/EditorCamera/EditorCamera.h"
 
-#include "../Panel/InspectorPanel/AssetInspector/ResourceDraw/ResourceDraw.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/ResourceDraw/ResourceDraw.h"
 
 #include "Engine/ECS/World/World.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
@@ -11,11 +11,11 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Application/Components/Core/NameComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Application/Components/Entity/NameComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 #include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 
@@ -62,7 +62,7 @@ namespace Editor
 		}
 	}
 
-	PrefabEditor::PrefabEditor(ECS::EngineServices* a_pServices)
+	PrefabEditor::PrefabEditor(Engine::EngineServices* a_pServices)
 		: m_pServices(a_pServices)
 		, m_preview(a_pServices)
 		, m_popup(POPUP_NAME)

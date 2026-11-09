@@ -1,6 +1,6 @@
 ﻿#include "ScoreHUD.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/ECS/World/World.h"
@@ -8,7 +8,7 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Font/Font.h"
 
-#include "Application/InstanceResource/GameDataResource.h"
+#include "Application/WorldResource/GameDataResource.h"
 
 namespace App::Object
 {
@@ -62,7 +62,7 @@ namespace App::Object
 		// 飾りのアニメーションと演出を進める
 		UIBase::Update(a_context);
 
-		const Game::GlobalGameContext* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		const Game::GlobalGameContext* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		m_value = PickValue(_pGameData);
 
 		// 文字で出すときは、ここで流し込んでおく(描くのは飾りの側)
@@ -462,7 +462,7 @@ namespace App::Object
 		// 中身はシーンをまたぐグローバル側。ここでは表示と確認だけ
 		Engine::EditorField::Value("Value", "%d", m_value);
 
-		auto* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		auto* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		if (!_pGameData) return;
 		auto& _gameData = *_pGameData;
 

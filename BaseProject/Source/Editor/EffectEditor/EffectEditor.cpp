@@ -1,9 +1,9 @@
 ﻿#include "EffectEditor.h"
 
-#include "../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 
-#include "../Panel/InspectorPanel/AssetInspector/ResourceDraw/EffectAssetEdit/EffectAssetEdit.h"
-#include "../Panel/InspectorPanel/AssetInspector/ResourceDraw/ParticleEdit/ParticleEdit.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/ResourceDraw/EffectAssetEdit/EffectAssetEdit.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/ResourceDraw/ParticleEdit/ParticleEdit.h"
 
 #include "Engine/Effect/EffectPlayer.h"
 #include "Engine/ECS/World/World.h"
@@ -14,12 +14,12 @@
 #include "Engine/Resource/Data/Particles/ParticlesAsset.h"
 #include "Engine/Audio/AudioManager.h"
 
-#include "../Panel/InspectorPanel/AssetInspector/ResourceDraw/ResourceDraw.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/ResourceDraw/ResourceDraw.h"
 #include "Engine/Resource/Data/EffectPrefab/EffectPrefab.h"
 
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Core/LifeTimeComponent.h"
+#include "Application/Components/Entity/LifeTimeComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 #include "Application/Utility/EffectPrefabSpawnHelper.h"
 #include "Engine/Resource/Data/EffectPrefab/IO/EffectPrefabIO.h"
@@ -50,7 +50,7 @@ namespace Editor
 		bool IsValid() const { return pRuntime != nullptr && pRequest != nullptr; }
 	};
 
-	EffectEditor::EffectEditor(ECS::EngineServices* a_pServices)
+	EffectEditor::EffectEditor(Engine::EngineServices* a_pServices)
 		: m_pServices(a_pServices)
 		, m_preview(a_pServices)
 		, m_popup("Effect Editor")

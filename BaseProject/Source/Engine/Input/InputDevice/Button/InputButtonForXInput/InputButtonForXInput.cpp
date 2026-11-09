@@ -1,8 +1,8 @@
 ﻿#include "InputButtonForXInput.h"
 
-#include "../../../Core/GamepadKey.h"
-#include "../../../Internal/InputContext.h"
-#include "../../../InputDeviceManager.h"
+#include "Engine/Input/Core/GamepadKey.h"
+#include "Engine/Input/Internal/InputContext.h"
+#include "Engine/Input/InputDeviceManager.h"
 
 namespace Engine::Input
 {

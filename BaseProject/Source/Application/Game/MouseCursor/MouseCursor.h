@@ -4,14 +4,11 @@
 
 #include "Engine/Input/Core/InputDevice.h"	// 最後に触ったデバイス(コントローラーを触ったら消す)
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::Resource
 {
 	class Texture;
-}
-
-namespace Engine::ECS
-{
-	struct EngineServices;
 }
 
 namespace Engine::Graphics
@@ -40,7 +37,7 @@ namespace App::Game
 		// 初期化・解放
 		// a_pServices : カーソル画像の読み込み先・入力・ウィンドウ・設定の登録先を引く(借り物)。
 		// 設定はエンジン設定へ登録し、解放で外す
-		void Init(const Engine::ECS::EngineServices* a_pServices);
+		void Init(const Engine::EngineServices* a_pServices);
 		// テクスチャの参照を握っているので、リソースの解放より前に呼ぶこと
 		void Release();
 
@@ -78,7 +75,7 @@ namespace App::Game
 
 	private:
 
-		const Engine::ECS::EngineServices* m_pServices = nullptr;	// 借り物
+		const Engine::EngineServices* m_pServices = nullptr;	// 借り物
 
 		CursorConfig m_config = {};
 

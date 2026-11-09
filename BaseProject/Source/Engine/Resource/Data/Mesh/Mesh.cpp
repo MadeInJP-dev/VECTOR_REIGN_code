@@ -1,9 +1,9 @@
 ﻿#include "Mesh.h"
 
 
-#include "../../../Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "../../../MainEngine.h"
+#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
 

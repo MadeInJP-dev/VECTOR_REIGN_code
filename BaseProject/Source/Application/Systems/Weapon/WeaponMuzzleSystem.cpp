@@ -14,7 +14,7 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Combat/AimPointComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 
 namespace App::System
 {

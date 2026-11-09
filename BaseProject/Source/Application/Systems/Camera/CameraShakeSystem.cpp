@@ -2,8 +2,8 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/CameraShakeResource.h"
-#include "Application/InstanceResource/UserDataResource.h"
+#include "Application/WorldResource/CameraShakeResource.h"
+#include "Application/WorldResource/UserDataResource.h"
 #include "Application/Game/UserData/UserData.h"
 
 namespace App::System
@@ -38,7 +38,7 @@ namespace App::System
 		// ユーザー設定の「画面の揺れ」(0〜1)。設定が引けないワールドでは 100%
 		float GetUserShakeScale(Engine::ECS::World* a_pWorld)
 		{
-			const InstanceResource::UserDataResource* _pUserData = InstanceResource::UserDataResource::Find(a_pWorld);
+			const WorldResource::UserDataResource* _pUserData = WorldResource::UserDataResource::Find(a_pWorld);
 			if (!_pUserData || !_pUserData->pUserData) return 1.0f;
 
 			return static_cast<float>(_pUserData->pUserData->GetGraphicsSettings().screenShake) / 100.0f;
@@ -56,7 +56,7 @@ namespace App::System
 			{
 				if (!a_ctx.pWorld) return;
 
-				auto& _shake = a_ctx.pWorld->RefResource<InstanceResource::CameraShakeResource>();
+				auto& _shake = a_ctx.pWorld->RefResource<WorldResource::CameraShakeResource>();
 
 				// ---- 減らす ----
 				_shake.trauma = (std::max)(_shake.trauma - _shake.traumaDecay * a_ctx.dt, 0.0f);
@@ -95,7 +95,7 @@ namespace App::System
 					Math::Matrix::CreateTranslation(_pos);
 			}
 		)
-		.ReadsResource<InstanceResource::UserDataResource>()
-		.WritesResource<InstanceResource::CameraShakeResource>();
+		.ReadsResource<WorldResource::UserDataResource>()
+		.WritesResource<WorldResource::CameraShakeResource>();
 	}
 }

@@ -1,6 +1,6 @@
 ﻿#include "EffectAsset.h"
 
-#include "../../Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 namespace Engine::Resource
 {

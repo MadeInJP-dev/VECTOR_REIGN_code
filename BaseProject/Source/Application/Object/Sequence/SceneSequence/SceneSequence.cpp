@@ -1,19 +1,19 @@
 ﻿#include "SceneSequence.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/ECS/World/World.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/EditorField/EditorField.h"
 #include "Engine/Common/Color.h"
 
-#include "Application/Components/Core/SpawnerComponent.h"
+#include "Application/Components/Entity/SpawnerComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
-#include "Application/InstanceResource/WaveAnnounceResource.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/InstanceResource/GameDataResource.h"
-#include "Application/InstanceResource/DebugCommandResource.h"
+#include "Application/WorldResource/WaveAnnounceResource.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Application/WorldResource/GameDataResource.h"
+#include "Application/WorldResource/DebugCommandResource.h"
 #include "Application/Game/DebugKeys/DebugCommands.h"
 #include "Application/Object/ObjectPicker.h"
 #include "SequenceActor.h"
@@ -147,7 +147,7 @@ namespace App::Object
 	void SceneSequence::UpdateResultState(Engine::GameObject::ObjectContext& a_context)
 	{
 		// 記録の置き場(シーンをまたぐもの)。持ち主は GameManager で、ワールドに入口が置いてある
-		auto* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		auto* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		if (!_pGameData) return;
 		auto& _gameData = *_pGameData;
 
@@ -230,12 +230,12 @@ namespace App::Object
 		bool _isFound = false;
 		bool _isDead  = false;
 
-		a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+		a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-				const Component::PlayerControllTag* /*a_playerTagArray*/
+				const Component::PlayerControlTag* /*a_playerTagArray*/
 			)
 			{
 				for (uint32_t _i = 0; _i < a_count; ++_i)
@@ -568,9 +568,9 @@ namespace App::Object
 		// ここは「何番目が出たか」を置くだけで、見た目も音も持たない。
 		// 1体も出せなかったウェーブでも知らせる。ウェーブが進んだこと自体は
 		// 起きているので、黙って飛ばすと進行が止まったように見える
-		if (a_context.pWorld->HasResource<InstanceResource::WaveAnnounceResource>())
+		if (a_context.pWorld->HasResource<WorldResource::WaveAnnounceResource>())
 		{
-			a_context.pWorld->RefResource<InstanceResource::WaveAnnounceResource>().Push(
+			a_context.pWorld->RefResource<WorldResource::WaveAnnounceResource>().Push(
 				static_cast<int>(a_index), static_cast<int>(m_waves.size()));
 		}
 	}
@@ -590,7 +590,7 @@ namespace App::Object
 	//======================================================================================
 	void SceneSequence::ApplyReservedDebugSkip(Engine::GameObject::ObjectContext& a_context)
 	{
-		auto* _pDebug = InstanceResource::DebugCommandResource::Find(a_context.pWorld);
+		auto* _pDebug = WorldResource::DebugCommandResource::Find(a_context.pWorld);
 		if (!_pDebug || !_pDebug->pCommands) return;
 
 		const Game::DebugCommands& _commands = *_pDebug->pCommands;

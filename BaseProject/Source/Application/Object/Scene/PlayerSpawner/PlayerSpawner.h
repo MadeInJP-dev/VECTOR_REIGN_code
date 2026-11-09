@@ -36,7 +36,7 @@ namespace App::Object
 	//   (出撃構成を持たない起動のしかたでも、ゲームシーンを単体で試せるように)。
 	//
 	// 見せるだけの出し方(ガレージ)
-	// ・IsControllable を切ると、出したあと操作の印(PlayerControllTag)を外す。入力では動かない。
+	// ・IsControllable を切ると、出したあと操作の印(PlayerControlTag)を外す。入力では動かない。
 	// ・取り付け口の武器はあとから付け替えられる(ReplaceWeapon)。付け替えるのは出した機体の武器だけで、
 	//   出撃構成(GlobalGameContext::loadout)は呼んだ側が書き換える。
 	//======================================================================================
@@ -140,7 +140,7 @@ namespace App::Object
 		// 追従させるカメラ(エンティティの GUID)。未設定ならカメラは触らない
 		Core::GUID    m_cameraGUID = Core::DEFAULT_GUID;
 
-		// 入力で動かすか。切ると出したあと PlayerControllTag を外す(ガレージで見せるだけの機体)
+		// 入力で動かすか。切ると出したあと PlayerControlTag を外す(ガレージで見せるだけの機体)
 		bool          m_isControllable = true;
 
 		//-------------------------------------------------------------------

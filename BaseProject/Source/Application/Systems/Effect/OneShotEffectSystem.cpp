@@ -1,7 +1,7 @@
 ﻿#include "OneShotEffectSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/ECS/Event/EffectEvent/EffectEvent.h"
+#include "Application/WorldResource/OneShotEffectEventResource.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
 namespace App::System
@@ -34,9 +34,9 @@ namespace App::System
 		constexpr uint32_t MAX_SPAWN_PER_FRAME = 8;
 
 		// 近くで出たばかりか
-		bool IsRecentlySpawned(const ECS::OneShotEffectEventResource& a_res, const Core::GUID& a_guid, const Math::Vector3& a_pos, float a_scale)
+		bool IsRecentlySpawned(const WorldResource::OneShotEffectEventResource& a_res, const Core::GUID& a_guid, const Math::Vector3& a_pos, float a_scale)
 		{
-			for (const ECS::OneShotEffectRecent& _recent : a_res.recent)
+			for (const WorldResource::OneShotEffectRecent& _recent : a_res.recent)
 			{
 				if (_recent.effectGUID != a_guid) continue;
 
@@ -57,9 +57,9 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<ECS::OneShotEffectEventResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::OneShotEffectEventResource>()) return;
 
-				auto& _effectEvents = a_ctx.pWorld->RefResource<ECS::OneShotEffectEventResource>();
+				auto& _effectEvents = a_ctx.pWorld->RefResource<WorldResource::OneShotEffectEventResource>();
 
 				// 時刻は積まれていないフレームも進める(間引く時間を測るため)
 				_effectEvents.time += a_ctx.dt;
@@ -68,10 +68,10 @@ namespace App::System
 				// 間引く時間を過ぎたものは忘れる
 				const float _now = _effectEvents.time;
 				std::erase_if(_effectEvents.recent,
-					[_now](const ECS::OneShotEffectRecent& a_recent) { return (_now - a_recent.time) >= MERGE_TIME; });
+					[_now](const WorldResource::OneShotEffectRecent& a_recent) { return (_now - a_recent.time) >= MERGE_TIME; });
 
 				uint32_t _spawnedCount = 0;
-				for (const ECS::OneShotEffectEvent& _event : _effectEvents.events)
+				for (const WorldResource::OneShotEffectEvent& _event : _effectEvents.events)
 				{
 					if (_spawnedCount >= MAX_SPAWN_PER_FRAME) break;
 
@@ -92,6 +92,6 @@ namespace App::System
 			}
 		)
 		// 単発エフェクトの一覧を読んで空にする(積むのは SimpleDeathMotionSystem など)
-		.WritesResource<ECS::OneShotEffectEventResource>();
+		.WritesResource<WorldResource::OneShotEffectEventResource>();
 	}
 }

@@ -1,10 +1,10 @@
 ﻿#include "UIGauge.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/ECS/World/World.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/InstanceResource/PlayerHUDResource.h"
+#include "Application/WorldResource/PlayerHUDResource.h"
 
 //==========================================================================================
 // UIGauge
@@ -84,16 +84,16 @@ namespace App::Object
 	namespace
 	{
 		// 見る相手 : Manual は相手を持たない(値は SetValue で入れる)
-		bool ToHUDSubject(EGaugeTarget a_target, InstanceResource::EHUDSubject& a_outSubject)
+		bool ToHUDSubject(EGaugeTarget a_target, WorldResource::EHUDSubject& a_outSubject)
 		{
 			switch (a_target)
 			{
-			case EGaugeTarget::Player:				a_outSubject = InstanceResource::EHUDSubject::Player;		return true;
-			case EGaugeTarget::LockedEnemy:			a_outSubject = InstanceResource::EHUDSubject::LockedEnemy;	return true;
-			case EGaugeTarget::PlayerRightWeapon:	a_outSubject = InstanceResource::EHUDSubject::RightWeapon;	return true;
-			case EGaugeTarget::PlayerLeftWeapon:	a_outSubject = InstanceResource::EHUDSubject::LeftWeapon;	return true;
-			case EGaugeTarget::PlayerRightShoulderWeapon:	a_outSubject = InstanceResource::EHUDSubject::RightShoulderWeapon;	return true;
-			case EGaugeTarget::PlayerLeftShoulderWeapon:	a_outSubject = InstanceResource::EHUDSubject::LeftShoulderWeapon;	return true;
+			case EGaugeTarget::Player:				a_outSubject = WorldResource::EHUDSubject::Player;		return true;
+			case EGaugeTarget::LockedEnemy:			a_outSubject = WorldResource::EHUDSubject::LockedEnemy;	return true;
+			case EGaugeTarget::PlayerRightWeapon:	a_outSubject = WorldResource::EHUDSubject::RightWeapon;	return true;
+			case EGaugeTarget::PlayerLeftWeapon:	a_outSubject = WorldResource::EHUDSubject::LeftWeapon;	return true;
+			case EGaugeTarget::PlayerRightShoulderWeapon:	a_outSubject = WorldResource::EHUDSubject::RightShoulderWeapon;	return true;
+			case EGaugeTarget::PlayerLeftShoulderWeapon:	a_outSubject = WorldResource::EHUDSubject::LeftShoulderWeapon;	return true;
 
 			case EGaugeTarget::Manual:
 			default:								return false;
@@ -101,18 +101,18 @@ namespace App::Object
 		}
 
 		// 見る値 : Manual はコンポーネントを見ない
-		bool ToHUDGaugeKind(EGaugeSource a_source, InstanceResource::EHUDGaugeKind& a_outKind)
+		bool ToHUDGaugeKind(EGaugeSource a_source, WorldResource::EHUDGaugeKind& a_outKind)
 		{
 			switch (a_source)
 			{
-			case EGaugeSource::Health:		a_outKind = InstanceResource::EHUDGaugeKind::Health;		return true;
-			case EGaugeSource::BoostFuel:	a_outKind = InstanceResource::EHUDGaugeKind::BoostFuel;		return true;
-			case EGaugeSource::Overheat:	a_outKind = InstanceResource::EHUDGaugeKind::Overheat;		return true;
-			case EGaugeSource::ChargeDash:	a_outKind = InstanceResource::EHUDGaugeKind::ChargeDash;	return true;
-			case EGaugeSource::Magazine:	a_outKind = InstanceResource::EHUDGaugeKind::Magazine;		return true;
-			case EGaugeSource::Altitude:	a_outKind = InstanceResource::EHUDGaugeKind::Altitude;		return true;
-			case EGaugeSource::Speed:		a_outKind = InstanceResource::EHUDGaugeKind::Speed;			return true;
-			case EGaugeSource::FireInterval:	a_outKind = InstanceResource::EHUDGaugeKind::FireInterval;	return true;
+			case EGaugeSource::Health:		a_outKind = WorldResource::EHUDGaugeKind::Health;		return true;
+			case EGaugeSource::BoostFuel:	a_outKind = WorldResource::EHUDGaugeKind::BoostFuel;		return true;
+			case EGaugeSource::Overheat:	a_outKind = WorldResource::EHUDGaugeKind::Overheat;		return true;
+			case EGaugeSource::ChargeDash:	a_outKind = WorldResource::EHUDGaugeKind::ChargeDash;	return true;
+			case EGaugeSource::Magazine:	a_outKind = WorldResource::EHUDGaugeKind::Magazine;		return true;
+			case EGaugeSource::Altitude:	a_outKind = WorldResource::EHUDGaugeKind::Altitude;		return true;
+			case EGaugeSource::Speed:		a_outKind = WorldResource::EHUDGaugeKind::Speed;			return true;
+			case EGaugeSource::FireInterval:	a_outKind = WorldResource::EHUDGaugeKind::FireInterval;	return true;
 
 			case EGaugeSource::Manual:
 			default:						return false;
@@ -122,18 +122,18 @@ namespace App::Object
 
 	bool UIGauge::PickValue(Engine::GameObject::ObjectContext& a_context)
 	{
-		InstanceResource::EHUDSubject _subject = {};
-		InstanceResource::EHUDGaugeKind _kind = {};
+		WorldResource::EHUDSubject _subject = {};
+		WorldResource::EHUDGaugeKind _kind = {};
 		if (!ToHUDSubject(m_target, _subject)) return false;
 		if (!ToHUDGaugeKind(m_source, _kind)) return false;
 
 		auto* _pWorld = a_context.pWorld;
 		if (!_pWorld) return false;
-		if (!_pWorld->HasResource<InstanceResource::PlayerHUDResource>()) return false;
+		if (!_pWorld->HasResource<WorldResource::PlayerHUDResource>()) return false;
 
 		// 相手が居ない・そのコンポーネントを持っていないときは isValid が立っていない
-		const auto& _hud = _pWorld->GetResource<InstanceResource::PlayerHUDResource>();
-		const InstanceResource::HUDGaugeValue& _value = _hud.GetGauge(_subject, _kind);
+		const auto& _hud = _pWorld->GetResource<WorldResource::PlayerHUDResource>();
+		const WorldResource::HUDGaugeValue& _value = _hud.GetGauge(_subject, _kind);
 		if (!_value.isValid) return false;
 
 		m_current = _value.current;

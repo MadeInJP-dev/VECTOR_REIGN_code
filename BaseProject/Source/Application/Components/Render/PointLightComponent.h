@@ -56,7 +56,7 @@ struct Engine::ECS::ComponentTraits<App::Component::PointLightComponent>
 	// 返し忘れるとシーンを読み直すたびに席が減り、最後は上限に達して
 	// 新しいライトが1つも点かなくなる。
 	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
+	static void Release(void* a_pData, const Engine::EngineServices& a_services)
 	{
 		App::Component::PointLightComponent& _comp = Engine::EditorField::RefValue<App::Component::PointLightComponent>(a_pData);
 		if (!_comp.handle.IsValid()) return;

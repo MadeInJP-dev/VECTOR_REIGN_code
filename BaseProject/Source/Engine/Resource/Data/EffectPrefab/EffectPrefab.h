@@ -22,7 +22,7 @@
 //
 //==========================================================================================
 
-#include "../Prefab/Prefab.h"
+#include "Engine/Resource/Data/Prefab/Prefab.h"
 
 namespace Engine::Resource
 {

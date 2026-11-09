@@ -4,13 +4,13 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "../../Engine/MainEngine.h"
+#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Particle/ParticleBufferManager.h"
 #include "Engine/Graphics/Particle/GPU/EmitterSlotPool/EmitterSlotPool.h"
 #include "Engine/Graphics/LightManager/LightManager.h"
 #include "Engine/Effect/Trail/TrailNodePool.h"
-#include "../../Engine/Effect/EffectInstance.h"
+#include "Engine/Effect/EffectInstance.h"
 
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -18,8 +18,8 @@
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Application/Components/Effect/EffectOverrideComponent.h"
 #include "Application/Components/Effect/EffectComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Engine/ECS/Component/TransientTag.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Engine/ECS/Components/TransientTag.h"
 
 namespace App::Utility
 {
@@ -387,7 +387,7 @@ namespace App::Utility
 
 		return _entity;
 	}
-	void WarmupEffectParticles(const Engine::ECS::EngineServices& a_services, Engine::Handle<Engine::Resource::EffectAsset> a_effectHandle)
+	void WarmupEffectParticles(const Engine::EngineServices& a_services, Engine::Handle<Engine::Resource::EffectAsset> a_effectHandle)
 	{
 		if (!a_services.pResourceManager || !a_services.pMainEngine)  return;
 
@@ -411,7 +411,7 @@ namespace App::Utility
 		}
 	}
 	void ReserveReturnEffectEmitterSlot(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Handle<Engine::Resource::EffectAsset> a_effectHandle,
 		Engine::Handle<Engine::Graphics::Particle::EmitterTransform>& a_emitterSlot)
 	{
@@ -465,7 +465,7 @@ namespace App::Utility
 		_pSlotPool->ReserveReturn(_slot, _holdSeconds);
 	}
 	void ReleaseEffectLights(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Effect::EffectInstance& a_instance)
 	{
 		// 終了処理の順によっては、こちらが先に消えていることがある(PointLightComponent と同じ)
@@ -476,7 +476,7 @@ namespace App::Utility
 	}
 
 	void ReleaseEffectTrails(
-		const Engine::ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		Engine::Effect::EffectInstance& a_instance)
 	{
 		// ライトと同じく、終了処理の順によってはこちらが先に消えている

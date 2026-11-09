@@ -1,11 +1,11 @@
 ﻿#include "World.h"
 
-#include "Profile/ECSWorldProfiler.h"
+#include "Engine/ECS/World/Profiler/ECSWorldProfiler.h"
 
 #include "Engine/ECS/ECSEngine.h"
 
-#include "Engine/ECS/Resource/HierarchyResource.h"
-#include "Engine/ECS/Resource/ResourceWaitResource.h"
+#include "HierarchyResource.h"
+#include "ResourceWaitResource.h"
 
 namespace Engine::ECS
 {
@@ -23,7 +23,7 @@ namespace Engine::ECS
 		, m_pComponentRegistry(a_pComponentRegistry)
 		, m_engineServices(a_services)
 	{
-		m_storage.Init(m_pComponentRegistry, &m_engineServices);
+		m_entityManager.Init(m_pComponentRegistry, &m_engineServices);
 
 		// BeginFrame が毎フレーム引くので、無いと成立しない
 		AddResource<HierarchyResource>();
@@ -41,22 +41,22 @@ namespace Engine::ECS
 
 	const std::vector<EntityLocation>& World::GetEntityList() const
 	{
-		return m_storage.GetAllEntityLocation();
+		return m_entityManager.GetAllEntityLocation();
 	}
 
 	UINT World::GetAliveEntityCount() const
 	{
-		return m_storage.GetAliveEntityCount();
+		return m_entityManager.GetAliveEntityCount();
 	}
 
 	bool World::IsAliveEntity(const Entity& a_entity)
 	{
-		return m_storage.IsAlive(a_entity);
+		return m_entityManager.IsAlive(a_entity);
 	}
 
 	const EntityLocation& World::GetLocation(const Entity& a_entity) const
 	{
-		return m_storage.GetLocation(a_entity);
+		return m_entityManager.GetLocation(a_entity);
 	}
 
 	const Entity& World::GetEntity(const EntityLocation& a_location) const
@@ -68,7 +68,7 @@ namespace Engine::ECS
 
 	Signature World::GetSignature(const Entity& a_entity) const
 	{
-		return m_storage.GetSignature(a_entity);
+		return m_entityManager.GetSignature(a_entity);
 	}
 
 	bool World::HasComponent(const Entity& a_entity, const ComponentTypeID& a_comptype)
@@ -76,7 +76,7 @@ namespace Engine::ECS
 		// 未登録の型(INVALID)のまま test するとシグネチャの範囲外で例外になる
 		if (!IsValidTypeID(a_comptype)) return false;
 
-		return m_storage.GetSignature(a_entity).test(a_comptype);
+		return m_entityManager.GetSignature(a_entity).test(a_comptype);
 	}
 
 	//==============================================================================================
@@ -102,7 +102,7 @@ namespace Engine::ECS
 		_sig.set(GetCompTypeID<PostDeserializeTag>());
 		_sig.reset(GetCompTypeID<ActiveTag>());
 
-		return m_storage.Create(_sig);
+		return m_entityManager.Create(_sig);
 	}
 
 	//==============================================================================================
@@ -111,7 +111,7 @@ namespace Engine::ECS
 
 	void World::ReserveAddComponent(ComponentTypeID a_typeID, Entity a_entity, uint8_t* a_pData)
 	{
-		Signature _toSig = m_storage.GetSignature(a_entity);
+		Signature _toSig = m_entityManager.GetSignature(a_entity);
 		if (_toSig.test(a_typeID)) return;		// すでに持っている
 		_toSig.set(a_typeID);
 
@@ -152,7 +152,7 @@ namespace Engine::ECS
 
 	void World::ReserveRemoveComponent(ComponentTypeID a_typeID, Entity a_entity)
 	{
-		Signature _toSig = m_storage.GetSignature(a_entity);
+		Signature _toSig = m_entityManager.GetSignature(a_entity);
 		if (!_toSig.test(a_typeID)) return;		// 持っていない
 		_toSig.reset(a_typeID);
 
@@ -242,7 +242,7 @@ namespace Engine::ECS
 
 	uint8_t* World::NRefData(const Entity& a_entity, const ComponentTypeID& a_typeID)
 	{
-		return m_storage.RefComponent(a_entity, a_typeID);
+		return m_entityManager.RefComponent(a_entity, a_typeID);
 	}
 
 	//==============================================================================================
@@ -258,7 +258,7 @@ namespace Engine::ECS
 		_context.dt = a_dt;
 
 		const auto _begin = std::chrono::steady_clock::now();
-		m_systemManager.RunSystem(a_type, _context, m_upProfiler.get());
+		m_systemRunner.Run(a_type, m_systemSchedule, _context, m_upProfiler.get());
 		if (m_upProfiler) m_upProfiler->RecordPhaseTime(a_type, ElapsedMs(_begin));
 	}
 
@@ -274,7 +274,7 @@ namespace Engine::ECS
 
 	const std::unordered_map<ESystemPhase, std::vector<SystemTask*>>& World::GetCompileTaskMap() const
 	{
-		return m_systemManager.GetCompileTaskMap();
+		return m_systemSchedule.GetCompileTaskMap();
 	}
 
 	//==============================================================================================
@@ -297,7 +297,7 @@ namespace Engine::ECS
 			const Entity _entity = CreateEntity(_cmd.sig);
 			if (_entity == Limits::INVALID_ENTITY) continue;
 
-			m_storage.WriteComponentData(_entity, _cmd.dataMap);
+			m_entityManager.WriteComponentData(_entity, _cmd.dataMap);
 			OnEntityStructureChanged();
 		}
 
@@ -329,25 +329,25 @@ namespace Engine::ECS
 
 	void World::RemoveEntity(const Entity& a_entity)
 	{
-		// 借りているものは EntityStorage が解放フックを呼んで返す
-		m_storage.Destroy(a_entity);
+		// 借りているものは EntityManager が解放フックを呼んで返す
+		m_entityManager.Destroy(a_entity);
 	}
 
 	void World::ChangeSignature(const ChangeEntityCmd& a_cmd)
 	{
 		// 予約した後に消えたエンティティ(古いID)は動かしようがない
-		if (!m_storage.IsAlive(a_cmd.entity)) return;
+		if (!m_entityManager.IsAlive(a_cmd.entity)) return;
 
 		// 必ず一緒に持たせるもの(ComponentTraits<T>::Requires)を足す。
-		// 追加で増えたものは既定値で構築される(EntityStorage::Move)
+		// 追加で増えたものは既定値で構築される(EntityManager::Move)
 		Signature _toSig = a_cmd.toSig;
 		m_pComponentRegistry->ExpandRequired(_toSig);
 
 		// PostDeserialize へ入り直すなら、直後に取り直されるので今持っているものは全部返させる
 		// (返さないと二重に持つ)
 		const ComponentTypeID _postDeserializeID = GetCompTypeID<PostDeserializeTag>();
-		const bool _isReenteringInit = _toSig.test(_postDeserializeID) && !m_storage.GetSignature(a_cmd.entity).test(_postDeserializeID);
+		const bool _isReenteringInit = _toSig.test(_postDeserializeID) && !m_entityManager.GetSignature(a_cmd.entity).test(_postDeserializeID);
 
-		m_storage.Move(a_cmd.entity, _toSig, a_cmd.dataMap, _isReenteringInit);
+		m_entityManager.Move(a_cmd.entity, _toSig, a_cmd.dataMap, _isReenteringInit);
 	}
 }

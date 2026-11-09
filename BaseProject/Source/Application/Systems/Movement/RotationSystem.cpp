@@ -4,7 +4,7 @@
 
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 
 namespace App::System
 {
@@ -23,7 +23,7 @@ namespace App::System
 	// ・このエンジンは左手系でローカル +Z が前方。Vector3 オーバーロードは
 	//   (pitch,yaw,roll)順で軸が入れ替わるのでスカラー版を明示的に使う。
 	// ・プレイヤーは「撃っているか」で挙動を切り替える LockOnRotationSystem が
-	//   姿勢を書くので、二重書き込みにならないよう PlayerControllTag を除外する。
+	//   姿勢を書くので、二重書き込みにならないよう PlayerControlTag を除外する。
 	//==============================================================================
 	void RotationSystem::Init(Engine::ECS::World& a_world)
 	{
@@ -59,7 +59,7 @@ namespace App::System
 					_trs.isDirty = true;	// 停止中でも行列を再構築させる
 				}
 			},
-			Engine::ECS::Exclude<Component::PlayerControllTag>{}
+			Engine::ECS::Exclude<Component::PlayerControlTag>{}
 		).OnWorker()
 		// 順序 : 姿勢(LocalTransform)の書き手同士の並び
 		.After("BallisticSystem");

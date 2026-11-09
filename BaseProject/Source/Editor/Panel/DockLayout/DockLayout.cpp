@@ -1,6 +1,6 @@
 ﻿#include "DockLayout.h"
 
-#include "../IPanel.h"
+#include "Editor/Panel/IPanel.h"
 
 // ドックを組み立てる関数(DockBuilder*)は内部ヘッダーにしか無い。ここだけで読む
 #pragma warning(push, 0)

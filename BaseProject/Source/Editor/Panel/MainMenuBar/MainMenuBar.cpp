@@ -1,11 +1,11 @@
 ﻿#include "MainMenuBar.h"
 
-#include "../IPanel.h"
+#include "Editor/Panel/IPanel.h"
 #include "Engine/MainEngine.h"
 
 namespace Editor
 {
-	void MainMenuBar::Init(ECS::EngineServices* a_pServices)
+	void MainMenuBar::Init(Engine::EngineServices* a_pServices)
 	{
 		m_sceneFileMenu.Init(a_pServices);
 	}

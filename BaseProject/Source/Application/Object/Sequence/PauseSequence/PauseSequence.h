@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include "../../../../Engine/GameObject/BaseObject/BaseObject.h"
+#include "Engine/GameObject/BaseObject/BaseObject.h"
 
-#include "../../SequenceBgm.h"
+#include "Application/Object/SequenceBgm.h"
 
-#include "../../../Game/Core/InputSettings.h"
+#include "Application/Game/Core/InputSettings.h"
 
 namespace Engine::Scene
 {

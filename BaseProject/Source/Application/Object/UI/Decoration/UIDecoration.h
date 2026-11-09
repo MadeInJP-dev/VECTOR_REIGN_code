@@ -113,7 +113,7 @@ namespace App::Object::Decoration
 		/// インスペクター : 全体の設定・エレメントの一覧(追加・削除・並べ替え)・開いているエレメントの中身
 		/// </summary>
 		/// <returns>値が変わったら true</returns>
-		bool DrawInspector(const Engine::ECS::EngineServices& a_services);
+		bool DrawInspector(const Engine::EngineServices& a_services);
 
 		/// <summary>
 		/// ギズモ : 開いているエレメントの位置をシーンビュー上のハンドルで動かす
@@ -264,7 +264,7 @@ namespace App::Object::Decoration
 		static bool IsPresetPending(const PresetLink& a_link, Engine::Resource::ResourceManager* a_pResourceManager);
 
 		// プリセットのつながりのインスペクター : つながりが変わったら true
-		static bool DrawElementPresetInspector(UIDecorationElementBase& a_element, const Engine::ECS::EngineServices& a_services);
+		static bool DrawElementPresetInspector(UIDecorationElementBase& a_element, const Engine::EngineServices& a_services);
 
 		// 付いていく部分をプリセットへ書き戻す
 		static void PushElementToPreset(const UIDecorationElementBase& a_element, Engine::Resource::ResourceManager* a_pResourceManager);

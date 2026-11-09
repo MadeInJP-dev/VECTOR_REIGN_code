@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../../../../../Internal/EditorContext.h"
+#include "Editor/Internal/EditorContext.h"
 #include "Editor/EditorCommon.h"
 
 namespace Editor::Inspector
@@ -19,7 +19,7 @@ namespace Editor::Inspector
 	/// その場で詰められるように)の両方から呼ばれる
 	/// </remarks>
 	void ParticleEdit(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const Core::GUID& a_guid,
 		Resource::ParticlesAsset* a_pParticles,
 		EditorContext* a_pEditContext = nullptr);

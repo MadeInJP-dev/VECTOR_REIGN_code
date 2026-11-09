@@ -1,6 +1,42 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Source\Application\Components\Entity">
+      <UniqueIdentifier>{31a541fb-3cef-4eed-9235-870aa9728899}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\GameModule">
+      <UniqueIdentifier>{df14883c-fed8-49e8-af60-2f59b900c1e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Systems\Entity">
+      <UniqueIdentifier>{e4724119-12a3-4a5e-aa79-717308260bc4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\WorldResource">
+      <UniqueIdentifier>{94dc490f-45ff-4d9c-922a-e4d48fb978ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\ComponentRegistry">
+      <UniqueIdentifier>{639c044f-1ae0-4616-a4b4-f6cc54239b6b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\Components">
+      <UniqueIdentifier>{0bc571a9-fd66-4466-acb2-4b661afdcddc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\Components\Lifecycle">
+      <UniqueIdentifier>{21657817-9771-49e5-b1ec-dd7d30c2df5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\Schedule">
+      <UniqueIdentifier>{839382d4-a61c-4c7f-acce-2f23fefd9bdd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\World\EntityManager">
+      <UniqueIdentifier>{59c2a04b-f796-4929-a96b-67712c95f0de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage">
+      <UniqueIdentifier>{2b0d1b22-de68-41b9-a2a9-88cc7dd3c54a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\World\Profiler">
+      <UniqueIdentifier>{bdd65707-fea8-42f7-9821-b406af979913}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Engine\ECS\World\ResourceStore">
+      <UniqueIdentifier>{d662f9e4-9a14-41b0-ad20-36f33fd99f08}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource">
       <UniqueIdentifier>{45f13cbc-c71a-4e50-b94c-6eea2f9fd4b1}</UniqueIdentifier>
     </Filter>
@@ -256,12 +292,6 @@
     <Filter Include="Source\Application\Components\Combat">
       <UniqueIdentifier>{af94e1d5-6a0e-4c55-ad91-c9392e7452f9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Application\Components\Core">
-      <UniqueIdentifier>{0cf3e16a-4ed1-4fc5-9c3e-92f06075a611}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\Component\Lifecycle">
-      <UniqueIdentifier>{f014fb87-4a3a-4ca4-8adb-9e9eaf1a7035}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Application\Components\Enemy">
       <UniqueIdentifier>{9af02cea-064c-4af2-b19f-be8bb6d5cd01}</UniqueIdentifier>
     </Filter>
@@ -312,9 +342,6 @@
     </Filter>
     <Filter Include="Source\Application\Systems\Combat">
       <UniqueIdentifier>{00f85c57-eda5-49f7-8979-39f1bd9f624c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\Systems\Core">
-      <UniqueIdentifier>{0ead3a82-896e-4df6-a692-5502d5ae96d0}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Systems\Effect">
       <UniqueIdentifier>{1bfffa9b-f345-4d15-8d2a-f87ef4c2969f}</UniqueIdentifier>
@@ -622,23 +649,11 @@
     <Filter Include="Source\Application\Components\Transform">
       <UniqueIdentifier>{15c82016-4427-4fe7-a457-4e543116d420}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Application\ECS">
-      <UniqueIdentifier>{e7a44938-76dd-5a64-bfad-9571ac3b5632}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\ECS\World">
-      <UniqueIdentifier>{3dc837d5-152d-5fdf-8667-24d048cb9698}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Application\Components\Character">
       <UniqueIdentifier>{bfc73737-d2ae-4d1b-a494-9eafaa7c8a4f}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Systems\Character">
       <UniqueIdentifier>{0508b379-5732-4c0d-84b7-b69f02ad0981}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\ECS\Event">
-      <UniqueIdentifier>{c7a0dd29-433d-48ae-bd3e-d74a2e6acb3b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\ECS\Event\EffectEvent">
-      <UniqueIdentifier>{1b13c069-5cb5-48ef-819c-ccef92313762}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Editor">
       <UniqueIdentifier>{8ec41a0e-27a6-4a7b-95cf-00406d76aae9}</UniqueIdentifier>
@@ -651,9 +666,6 @@
     </Filter>
     <Filter Include="Source\Application\Game\GameManager">
       <UniqueIdentifier>{832ec651-f260-4ec2-ab6f-650cea1844ff}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\InstanceResource">
-      <UniqueIdentifier>{631cda0a-7bfc-472c-bc4e-6fd36f60cfbf}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Object">
       <UniqueIdentifier>{91fbd461-177e-4dd8-816b-0137e3bfd83f}</UniqueIdentifier>
@@ -895,29 +907,8 @@
     <Filter Include="Source\Engine\ECS">
       <UniqueIdentifier>{12c35b8e-1beb-4790-a19a-e2272c7f4387}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Engine\ECS\System">
-      <UniqueIdentifier>{30477082-dd3b-487a-bb4c-1689acad1fc6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\Archetype">
-      <UniqueIdentifier>{dee3b127-f895-4a13-a076-c223fa3791df}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\Component">
-      <UniqueIdentifier>{0929f936-e1ab-4fc2-9887-f870c13275fe}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\Entity">
-      <UniqueIdentifier>{e1c15fbb-4d31-46eb-ac28-5829e9d80086}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\Query">
-      <UniqueIdentifier>{962373da-aa39-4d84-9dce-a7f5dccf1bd5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\Resource">
-      <UniqueIdentifier>{2b039294-c78e-45f7-86f6-f9dd79fcae31}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Engine\ECS\World">
       <UniqueIdentifier>{a8bfb0ea-9994-4cff-ab08-9997f32b94bd}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Engine\ECS\World\Profile">
-      <UniqueIdentifier>{4dea8932-379a-4595-aa83-94f2c9fc8403}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Game\Core">
       <UniqueIdentifier>{bc46982f-9e0c-4d73-bf68-e60cbd003c73}</UniqueIdentifier>
@@ -1713,8 +1704,8 @@
     <ClCompile Include="Source\Application\App.cpp">
       <Filter>Source\Application</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\ECS\World\WorldTypeRegister.cpp">
-      <Filter>Source\Application\ECS\World</Filter>
+    <ClCompile Include="Source\Application\GameModule\RegisterComponents.cpp">
+      <Filter>Source\Application\GameModule</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Editor\CompEditHelper\CompEditHelper.cpp">
       <Filter>Source\Application\Editor\CompEditHelper</Filter>
@@ -1911,8 +1902,8 @@
     <ClCompile Include="Source\Application\Systems\Effect\EffectFixupSystem.cpp">
       <Filter>Source\Application\Systems\Effect</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Core\GUIDFixupSystem.cpp">
-      <Filter>Source\Application\Systems\Core</Filter>
+    <ClCompile Include="Source\Application\Systems\Entity\GUIDFixupSystem.cpp">
+      <Filter>Source\Application\Systems\Entity</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Combat\HealthFixupSystem.cpp">
       <Filter>Source\Application\Systems\Combat</Filter>
@@ -1953,14 +1944,14 @@
     <ClCompile Include="Source\Application\Systems\Audio\SoundFreeSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Transform\HierarchyTransform.cpp">
-      <Filter>Source\Application\Systems\Transform</Filter>
+    <ClCompile Include="Source\Application\Utility\HierarchyTransform.cpp">
+      <Filter>Source\Application\Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\MissileFireSystem.cpp">
       <Filter>Source\Application\Systems\Weapon</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Weapon\ProjectileSpawn.cpp">
-      <Filter>Source\Application\Systems\Weapon</Filter>
+    <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp">
+      <Filter>Source\Application\Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Camera\AimTargetSystem.cpp">
       <Filter>Source\Application\Systems\Camera</Filter>
@@ -2067,8 +2058,8 @@
     <ClCompile Include="Source\Application\Systems\Render\HitFlashSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Core\LifeTimeSystem.cpp">
-      <Filter>Source\Application\Systems\Core</Filter>
+    <ClCompile Include="Source\Application\Systems\Entity\LifeTimeSystem.cpp">
+      <Filter>Source\Application\Systems\Entity</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Combat\LockOnTargetSystem.cpp">
       <Filter>Source\Application\Systems\Combat</Filter>
@@ -2268,14 +2259,14 @@
     <ClCompile Include="Source\Engine\Graphics\PipelineState\PipelineStateManager\PipelineStateManager.cpp">
       <Filter>Source\Engine\Graphics\PipelineState\PipelineStateManager</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\Component\ComponentMetaRegistry.cpp">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClCompile Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.cpp">
+      <Filter>Source\Engine\ECS\ComponentRegistry</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\Entity\EntityManager.cpp">
-      <Filter>Source\Engine\ECS\Entity</Filter>
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityTable.cpp">
+      <Filter>Source\Engine\ECS\World\EntityManager</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\System\SystemManager.cpp">
-      <Filter>Source\Engine\ECS\System</Filter>
+    <ClCompile Include="Source\Engine\ECS\Schedule\SystemSchedule.cpp">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\ECS\World\World.cpp">
       <Filter>Source\Engine\ECS\World</Filter>
@@ -2283,14 +2274,23 @@
     <ClCompile Include="Source\Engine\ECS\World\WorldLifecycle.cpp">
       <Filter>Source\Engine\ECS\World</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\ECS\World\SystemRunner.cpp">
+      <Filter>Source\Engine\ECS\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\GameModule\RegisterSystems.cpp">
+      <Filter>Source\Application\GameModule</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\GameModule\SetupWorldResources.cpp">
+      <Filter>Source\Application\GameModule</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp">
       <Filter>Source\Engine\ECS</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\ECS\ECSEngine.cpp">
       <Filter>Source\Engine\ECS</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.cpp">
-      <Filter>Source\Engine\ECS\World\Profile</Filter>
+    <ClCompile Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.cpp">
+      <Filter>Source\Engine\ECS\World\Profiler</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Editor.cpp">
       <Filter>Source\Editor</Filter>
@@ -2985,7 +2985,7 @@
     <ClCompile Include="Source\Application\Systems\Boid\BoidGroundEffectSystem.cpp">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Boid\SerchGroundSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Boid\SearchGroundSystem.cpp">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Boid\BoidWaveSystem.cpp">
@@ -3018,14 +3018,14 @@
     <ClCompile Include="Source\Engine\Physics\Core\PysicsObjectLayerPairFilter\PysicsObjectLayerPairFilter.cpp">
       <Filter>Source\Engine\Physics\Core\PysicsObjectLayerPairFilter</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\Entity\EntityStorage.cpp">
-      <Filter>Source\Engine\ECS\Entity</Filter>
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityManager.cpp">
+      <Filter>Source\Engine\ECS\World\EntityManager</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\Archetype\ArchetypeManager.cpp">
-      <Filter>Source\Engine\ECS\Archetype</Filter>
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.cpp">
+      <Filter>Source\Engine\ECS\World\EntityManager\ArchetypeStorage</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\ECS\Archetype\ChunkAllocator.cpp">
-      <Filter>Source\Engine\ECS\Archetype</Filter>
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.cpp">
+      <Filter>Source\Engine\ECS\World\EntityManager\ArchetypeStorage</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.cpp">
       <Filter>Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack</Filter>
@@ -3275,13 +3275,13 @@
     <ClInclude Include="Source\Application\Components\Character\DeathSmokeTag.h">
       <Filter>Source\Application\Components\Character</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\ECS\Event\EffectEvent\EffectEvent.h">
-      <Filter>Source\Application\ECS\Event\EffectEvent</Filter>
+    <ClInclude Include="Source\Application\WorldResource\OneShotEffectEventResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.h">
       <Filter>Source\Application\Systems\Character</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Character\HPScaleEffect.h">
+    <ClInclude Include="Source\Application\Components\Character\HPScaleEffectComponent.h">
       <Filter>Source\Application\Components\Character</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Character\HPScaleEffectSystem.h">
@@ -3443,10 +3443,10 @@
     <ClInclude Include="Source\Application\Components\Weapon\Projectile\ProjectileComponent.h">
       <Filter>Source\Application\Components\Weapon\Projectile</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Physics\CapsuleCollider.h">
+    <ClInclude Include="Source\Application\Components\Physics\CapsuleColliderComponent.h">
       <Filter>Source\Application\Components\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Physics\Collider.h">
+    <ClInclude Include="Source\Application\Components\Physics\ColliderComponent.h">
       <Filter>Source\Application\Components\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Combat\ExplodeOnHitComponent.h">
@@ -3455,17 +3455,17 @@
     <ClInclude Include="Source\Application\Components\Combat\ExplosionDamageComponent.h">
       <Filter>Source\Application\Components\Combat</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Physics\RayCollider.h">
+    <ClInclude Include="Source\Application\Components\Physics\RayColliderComponent.h">
       <Filter>Source\Application\Components\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Physics\GroundStateComponent.h">
       <Filter>Source\Application\Components\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Physics\SphereCollider.h">
+    <ClInclude Include="Source\Application\Components\Physics\SphereColliderComponent.h">
       <Filter>Source\Application\Components\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\LifeTimeComponent.h">
-      <Filter>Source\Application\Components\Core</Filter>
+    <ClInclude Include="Source\Application\Components\Entity\LifeTimeComponent.h">
+      <Filter>Source\Application\Components\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Effect\EffectAssetComponent.h">
       <Filter>Source\Application\Components\Effect</Filter>
@@ -3485,14 +3485,14 @@
     <ClInclude Include="Source\Application\Components\Transform\FollowAnimationNodeComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\HierarchyComponent.h">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\HierarchyComponent.h">
+      <Filter>Source\Engine\ECS\Components</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Transform\JointSwayComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\SpawnerComponent.h">
-      <Filter>Source\Application\Components\Core</Filter>
+    <ClInclude Include="Source\Application\Components\Entity\SpawnerComponent.h">
+      <Filter>Source\Application\Components\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Combat\ActionIntentComponent.h">
       <Filter>Source\Application\Components\Combat</Filter>
@@ -3500,14 +3500,14 @@
     <ClInclude Include="Source\Application\Components\Movement\MoveIntentComponent.h">
       <Filter>Source\Application\Components\Movement</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\GUIDComponent.h">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\GUIDComponent.h">
+      <Filter>Source\Engine\ECS\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\TransientTag.h">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\TransientTag.h">
+      <Filter>Source\Engine\ECS\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\NameComponent.h">
-      <Filter>Source\Application\Components\Core</Filter>
+    <ClInclude Include="Source\Application\Components\Entity\NameComponent.h">
+      <Filter>Source\Application\Components\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Animation\AnimatorComponent.h">
       <Filter>Source\Application\Components\Animation</Filter>
@@ -3554,26 +3554,26 @@
     <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileStateComponent.h">
       <Filter>Source\Application\Components\Weapon\Shoulder</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Input\PlayerControllTag.h">
+    <ClInclude Include="Source\Application\Components\Input\PlayerControlTag.h">
       <Filter>Source\Application\Components\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Render\RayTag.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ActiveTag.h">
-      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\ActiveTag.h">
+      <Filter>Source\Engine\ECS\Components\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\AwakeTag.h">
-      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\AwakeTag.h">
+      <Filter>Source\Engine\ECS\Components\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\PostDeserializeTag.h">
-      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\PostDeserializeTag.h">
+      <Filter>Source\Engine\ECS\Components\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ReleaseTag.h">
-      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\ReleaseTag.h">
+      <Filter>Source\Engine\ECS\Components\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\StartTag.h">
-      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\StartTag.h">
+      <Filter>Source\Engine\ECS\Components\Lifecycle</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Transform\LocalTransformComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
@@ -3584,11 +3584,11 @@
     <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\LifecycleTag.h">
-      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\LifecycleTag.h">
+      <Filter>Source\Engine\ECS\Components\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\ECS\World\WorldTypeRegister.h">
-      <Filter>Source\Application\ECS\World</Filter>
+    <ClInclude Include="Source\Application\GameModule\GameModule.h">
+      <Filter>Source\Application\GameModule</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Editor\CompEditHelper\CompEditHelper.h">
       <Filter>Source\Application\Editor\CompEditHelper</Filter>
@@ -3599,53 +3599,53 @@
     <ClInclude Include="Source\Application\Game\GameManager\GameManager.h">
       <Filter>Source\Application\Game\GameManager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\AdditiveBoneEntry.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\Components\Animation\AdditiveBoneEntry.h">
+      <Filter>Source\Application\Components\Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\DeathEventResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\DeathEventResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\GameDataResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\GameDataResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\UserDataResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\UserDataResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\DebugCommandResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\DebugCommandResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Resource\HierarchyResource.h">
-      <Filter>Source\Engine\ECS\Resource</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\HierarchyResource.h">
+      <Filter>Source\Engine\ECS\World</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\WormWaveResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\WormWaveResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\RadialBlurShakeResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\RadialBlurShakeResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\HitEventResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\HitEventResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceWaitResource.h">
-      <Filter>Source\Engine\ECS\Resource</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\ResourceWaitResource.h">
+      <Filter>Source\Engine\ECS\World</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\SingletonEntityResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\SingletonEntityResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\PlayerHUDResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\UICursorResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\UICursorResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\UINavigationResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\UINavigationResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\BoundaryResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\BoundaryResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\WaveAnnounceResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\WaveAnnounceResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\ObjectPicker.h">
       <Filter>Source\Application\Object</Filter>
@@ -3851,8 +3851,8 @@
     <ClInclude Include="Source\Application\Systems\Effect\EffectFixupSystem.h">
       <Filter>Source\Application\Systems\Effect</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Core\GUIDFixupSystem.h">
-      <Filter>Source\Application\Systems\Core</Filter>
+    <ClInclude Include="Source\Application\Systems\Entity\GUIDFixupSystem.h">
+      <Filter>Source\Application\Systems\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Combat\HealthFixupSystem.h">
       <Filter>Source\Application\Systems\Combat</Filter>
@@ -3893,14 +3893,14 @@
     <ClInclude Include="Source\Application\Systems\Audio\SoundFreeSystem.h">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Transform\HierarchyTransform.h">
-      <Filter>Source\Application\Systems\Transform</Filter>
+    <ClInclude Include="Source\Application\Utility\HierarchyTransform.h">
+      <Filter>Source\Application\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\MissileFireSystem.h">
       <Filter>Source\Application\Systems\Weapon</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Weapon\ProjectileSpawn.h">
-      <Filter>Source\Application\Systems\Weapon</Filter>
+    <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h">
+      <Filter>Source\Application\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Camera\AimTargetSystem.h">
       <Filter>Source\Application\Systems\Camera</Filter>
@@ -4013,11 +4013,11 @@
     <ClInclude Include="Source\Application\Components\Render\HitFlashComponent.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\CameraShakeResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\CameraShakeResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Core\LifeTimeSystem.h">
-      <Filter>Source\Application\Systems\Core</Filter>
+    <ClInclude Include="Source\Application\Systems\Entity\LifeTimeSystem.h">
+      <Filter>Source\Application\Systems\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Combat\LockOnTargetSystem.h">
       <Filter>Source\Application\Systems\Combat</Filter>
@@ -4271,50 +4271,65 @@
     <ClInclude Include="Source\Engine\ECS\ECSCommon.h">
       <Filter>Source\Engine\ECS</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemTask.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\Schedule\ScheduleReport.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\World\SystemRunner.h">
+      <Filter>Source\Engine\ECS\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentTraits.h">
+      <Filter>Source\Engine\ECS\ComponentRegistry</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\EngineServices.h">
+      <Filter>Source\Engine</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\ECS\ECSSelfCheck.h">
       <Filter>Source\Engine\ECS</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\ECSEngine.h">
       <Filter>Source\Engine\ECS</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\ComponentMetaRegistry.h">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.h">
+      <Filter>Source\Engine\ECS\ComponentRegistry</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Entity\EntityManager.h">
-      <Filter>Source\Engine\ECS\Entity</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityTable.h">
+      <Filter>Source\Engine\ECS\World\EntityManager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\CollisionEvent.h">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClInclude Include="Source\Engine\ECS\Components\CollisionEvent.h">
+      <Filter>Source\Engine\ECS\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\CompEditContext.h">
-      <Filter>Source\Engine\ECS\Component</Filter>
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\CompEditContext.h">
+      <Filter>Source\Engine\ECS\ComponentRegistry</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Entity\EntityLocation.h">
-      <Filter>Source\Engine\ECS\Entity</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityLocation.h">
+      <Filter>Source\Engine\ECS\World\EntityManager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\System\SystemCommon.h">
-      <Filter>Source\Engine\ECS\System</Filter>
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemPhase.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\System\SystemContext.h">
-      <Filter>Source\Engine\ECS\System</Filter>
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemContext.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceTypeManager.h">
-      <Filter>Source\Engine\ECS\Resource</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTypeID.h">
+      <Filter>Source\Engine\ECS\World\ResourceStore</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceWrapper.h">
-      <Filter>Source\Engine\ECS\Resource</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceWrapper.h">
+      <Filter>Source\Engine\ECS\World\ResourceStore</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\System\SystemManager.h">
-      <Filter>Source\Engine\ECS\System</Filter>
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemSchedule.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\System\TaskAccess.h">
-      <Filter>Source\Engine\ECS\System</Filter>
+    <ClInclude Include="Source\Engine\ECS\Schedule\TaskAccess.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\World\World.h">
       <Filter>Source\Engine\ECS\World</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.h">
-      <Filter>Source\Engine\ECS\World\Profile</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.h">
+      <Filter>Source\Engine\ECS\World\Profiler</Filter>
     </ClInclude>
     <ClInclude Include="Source\Editor\Editor.h">
       <Filter>Source\Editor</Filter>
@@ -5192,7 +5207,7 @@
     <ClInclude Include="Source\Application\Systems\Boid\FollowLeaderSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Boid\BoidSpownerComponent.h">
+    <ClInclude Include="Source\Application\Components\Boid\BoidSpawnerComponent.h">
       <Filter>Source\Application\Components\Boid</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Boid\PlatoonLeaderComponent.h">
@@ -5216,8 +5231,8 @@
     <ClInclude Include="Source\Application\Systems\Boid\BoidContactDamageSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\SwarmContactDamageResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\SwarmContactDamageResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Boid\BoidContactDamageComponent.h">
       <Filter>Source\Application\Components\Boid</Filter>
@@ -5225,8 +5240,8 @@
     <ClInclude Include="Source\Application\Systems\Boid\SwarmMissileSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\SwarmMissileResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\SwarmMissileResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Boid\SwarmMissileComponent.h">
       <Filter>Source\Application\Components\Boid</Filter>
@@ -5234,10 +5249,10 @@
     <ClInclude Include="Source\Application\Systems\Boid\BoidGroundEffectSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\WormGroundEffectResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\WormGroundEffectResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Boid\SerchGroundSystem.h">
+    <ClInclude Include="Source\Application\Systems\Boid\SearchGroundSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Boid\BoidWaveSystem.h">
@@ -5285,29 +5300,29 @@
     <ClInclude Include="Source\Engine\Physics\Core\BodyID.h">
       <Filter>Source\Engine\Physics\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Archetype\Archetype.h">
-      <Filter>Source\Engine\ECS\Archetype</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Archetype.h">
+      <Filter>Source\Engine\ECS\World\EntityManager\ArchetypeStorage</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Query\QueryCache.h">
-      <Filter>Source\Engine\ECS\Query</Filter>
+    <ClInclude Include="Source\Engine\ECS\Schedule\QueryCache.h">
+      <Filter>Source\Engine\ECS\Schedule</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Entity\CommandBuffer.h">
-      <Filter>Source\Engine\ECS\Entity</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\CommandBuffer.h">
+      <Filter>Source\Engine\ECS\World</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Resource\ResourceStore.h">
-      <Filter>Source\Engine\ECS\Resource</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceStore.h">
+      <Filter>Source\Engine\ECS\World\ResourceStore</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Entity\EntityStorage.h">
-      <Filter>Source\Engine\ECS\Entity</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityManager.h">
+      <Filter>Source\Engine\ECS\World\EntityManager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Archetype\Chunk.h">
-      <Filter>Source\Engine\ECS\Archetype</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Chunk.h">
+      <Filter>Source\Engine\ECS\World\EntityManager\ArchetypeStorage</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Archetype\ArchetypeManager.h">
-      <Filter>Source\Engine\ECS\Archetype</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.h">
+      <Filter>Source\Engine\ECS\World\EntityManager\ArchetypeStorage</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Archetype\ChunkAllocator.h">
-      <Filter>Source\Engine\ECS\Archetype</Filter>
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.h">
+      <Filter>Source\Engine\ECS\World\EntityManager\ArchetypeStorage</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Boss\SwarmBossWave.h">
       <Filter>Source\Application\Components\Boss</Filter>
@@ -5369,7 +5384,7 @@
     <ClInclude Include="Source\Application\Components\Boid\SwarmBossBoidTag.h">
       <Filter>Source\Application\Components\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Boid\SerchGroundComponent.h">
+    <ClInclude Include="Source\Application\Components\Boid\SearchGroundComponent.h">
       <Filter>Source\Application\Components\Boid</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Boid\WarmGroundEffectComponent.h">
@@ -5387,11 +5402,11 @@
     <ClInclude Include="Source\Application\Components\Boid\BoidTargetComponent.h">
       <Filter>Source\Application\Components\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\BoidSnapshotResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\BoidSnapshotResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\PlatoonAxisResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Application\WorldResource\PlatoonAxisResource.h">
+      <Filter>Source\Application\WorldResource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Boid\BoidSnapshotSystem.h">
       <Filter>Source\Application\Systems\Boid</Filter>

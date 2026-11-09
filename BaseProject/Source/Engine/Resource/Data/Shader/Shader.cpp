@@ -1,6 +1,6 @@
 ﻿#include "Shader.h"
 
-#include "../../Data/Shader/IO/Importer/Rasterizer/RasterizerImport.h"
+#include "Engine/Resource/Data/Shader/IO/Importer/Rasterizer/RasterizerImport.h"
 
 void Engine::Resource::Shader::SetCompiled(const std::string& a_path, const ComPtr<ID3DBlob>& a_cpBlob, EShaderStage a_stage)
 {

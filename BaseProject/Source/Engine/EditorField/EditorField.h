@@ -35,16 +35,13 @@
 // アセット欄の種別(依存の無い小さなヘッダー)
 #include "Engine/Resource/Common/AssetType.h"
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::Resource
 {
 	class Model;
 	class Texture;
 	struct AnimationData;
-}
-
-namespace Engine::ECS
-{
-	struct EngineServices;
 }
 
 namespace Engine::EditorField
@@ -300,7 +297,7 @@ namespace Engine::EditorField
 	/// <param name="a_services">テクスチャの実体を引く先</param>
 	/// <returns>実際に描画したサイズ</returns>
 	Math::Vector2 Image(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const Handle<Resource::Texture>& a_handle,
 		float a_width = 0,
 		float a_height = 0
@@ -344,7 +341,7 @@ namespace Engine::EditorField
 	/// <param name="a_outSelectedGUID">選択されたGUIDの受け取り先</param>
 	/// <returns>選択されたら true</returns>
 	bool AssetPicker(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		Resource::EAssetType a_assetType,
 		const GUID& a_currentGUID,
@@ -358,7 +355,7 @@ namespace Engine::EditorField
 	/// </summary>
 	/// <returns>選択が変更されたら true</returns>
 	bool AssetField(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		Resource::EAssetType a_assetType,
 		GUID& a_inoutGUID
@@ -374,7 +371,7 @@ namespace Engine::EditorField
 	/// </remarks>
 	template<typename TResource, typename THandle>
 	bool AssetField(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		GUID& a_inoutGUID,
 		THandle& a_inoutHandle
@@ -410,7 +407,7 @@ namespace Engine::EditorField
 
 	/// モデルが持つアニメーションを選択する
 	bool ModelAnimationField(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const char* a_label,
 		const Resource::Model* a_pModel,
 		Handle<Resource::AnimationData>& a_inoutHandle

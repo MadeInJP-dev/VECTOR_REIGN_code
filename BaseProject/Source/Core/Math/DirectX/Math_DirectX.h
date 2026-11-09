@@ -1,13 +1,13 @@
 #pragma once
 
-#include "../Vector/Vector2.h"
-#include "../Vector/Vector3.h"
-#include "../Vector/Vector4.h"
+#include "Core/Math/Vector/Vector2.h"
+#include "Core/Math/Vector/Vector3.h"
+#include "Core/Math/Vector/Vector4.h"
 
-#include "../Matrix.h"
-#include "../Quaternion.h"
-#include "../Color.h"
-#include "../Ray.h"
+#include "Core/Math/Matrix.h"
+#include "Core/Math/Quaternion.h"
+#include "Core/Math/Color.h"
+#include "Core/Math/Ray.h"
 
 //==========================================================================================
 // DirectXMath との橋渡し。

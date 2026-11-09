@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "../Core/InputAction.h"
-#include "../Core/InputDevice.h"
-#include "../InputDevice/Button/InputButtonBase.h"
+#include "Engine/Input/Core/InputAction.h"
+#include "Engine/Input/Core/InputDevice.h"
+#include "Engine/Input/InputDevice/Button/InputButtonBase.h"
 
 namespace Engine::Input
 {

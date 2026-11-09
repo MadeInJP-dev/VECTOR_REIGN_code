@@ -9,7 +9,7 @@
 #include "Engine/Graphics/RenderingPipeline/Core/Pass/Pass.h"
 
 // D3D系
-#include "../../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 
 namespace Editor
 {

@@ -9,7 +9,7 @@
 #include "Application/Components/Combat/AimConfigComponent.h"
 #include "Application/Components/Combat/LockOnTargetComponent.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
 
 #include "Engine/MainEngine.h"
 #include "Engine/Physics/PhysicsWorld.h"
@@ -57,9 +57,9 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>()) return;
 
-				const auto& _singleton = a_ctx.pWorld->GetResource<InstanceResource::SingletonEntityResource>();
+				const auto& _singleton = a_ctx.pWorld->GetResource<WorldResource::SingletonEntityResource>();
 
 				const Engine::ECS::Entity _self = _singleton.mainCamera;
 				if (_self == Engine::ECS::Limits::INVALID_ENTITY) return;
@@ -237,6 +237,6 @@ namespace App::System
 		)
 		// 物理空間へレイを撃つ
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
-		.ReadsResource<InstanceResource::SingletonEntityResource>();
+		.ReadsResource<WorldResource::SingletonEntityResource>();
 	}
 }

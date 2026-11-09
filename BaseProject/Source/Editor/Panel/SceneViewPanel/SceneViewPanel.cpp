@@ -1,6 +1,6 @@
 ﻿#include "SceneViewPanel.h"
 #include "Engine/MainEngine.h"
-#include "Engine/ECS/Component/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Components/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
 #include "Engine/Graphics/GraphicsEngine.h"
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
@@ -8,13 +8,13 @@
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 
 #include "Engine/ECS/World/World.h"
-#include "../../EditorCamera/EditorCamera.h"
-#include "../../Helper/EditorHelper.h"
+#include "Editor/EditorCamera/EditorCamera.h"
+#include "Editor/Helper/EditorHelper.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Engine/ECS/Component/TransientTag.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Engine/ECS/Components/TransientTag.h"
 
 // HUD表示に使うコンポーネント群(オフセット・パーティクルの発生方向など)
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"

@@ -4,11 +4,11 @@
 
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Common/Color.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 
 namespace App::System
 {
@@ -90,7 +90,7 @@ namespace App::System
 					// 探索対象(プレイヤー)の解決
 					//   1) 既に Entity が確定していればそれを使う
 					//   2) GUID 指定があれば GUID から解決してキャッシュ
-					//   3) どちらも無ければ PlayerControllTag から自動で 1 体拾う
+					//   3) どちらも無ければ PlayerControlTag から自動で 1 体拾う
 					//==================================================
 					Engine::ECS::Entity _playerEntity = _target.targetEntity;
 
@@ -102,11 +102,11 @@ namespace App::System
 						}
 						else
 						{
-							a_ctx.pWorld->ForEach<const Component::PlayerControllTag>(
+							a_ctx.pWorld->ForEach<const Component::PlayerControlTag>(
 								[&_playerEntity](
 									Engine::ECS::Chunk* a_chunk,
 									uint32_t                     a_cnt,
-									const Component::PlayerControllTag*)
+									const Component::PlayerControlTag*)
 								{
 									if (a_cnt > 0 && _playerEntity == Engine::ECS::Limits::INVALID_ENTITY)
 									{
@@ -190,6 +190,6 @@ namespace App::System
 			}
 		)
 		// 絞り込みに使わない読み : GUID からの解決とプレイヤーの自動検索、プレイヤーの位置
-		.Reads<Engine::ECS::GUIDComponent, Component::PlayerControllTag, Component::WorldMatrixComponent>();
+		.Reads<Engine::ECS::GUIDComponent, Component::PlayerControlTag, Component::WorldMatrixComponent>();
 	}
 }

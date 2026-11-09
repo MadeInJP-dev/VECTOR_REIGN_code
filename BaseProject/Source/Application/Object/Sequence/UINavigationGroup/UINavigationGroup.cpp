@@ -1,13 +1,13 @@
 ﻿#include "UINavigationGroup.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイス(パッドを触ったら項目移動へ)
 #include "Engine/EditorField/EditorField.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/InstanceResource/UINavigationResource.h"
+#include "Application/WorldResource/UINavigationResource.h"
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/UIBase.h"
 
@@ -40,7 +40,7 @@ namespace App::Object
 		// マウスのクリックは Select がキーボード・マウス側から押されたことで見る
 		// (決定と同じキーに割り当てられていれば、決定のほうを優先する)
 		//==================================================================================
-		void UpdateSharedInput(Engine::GameObject::ObjectContext& a_context, InstanceResource::UINavigationResource& a_nav)
+		void UpdateSharedInput(Engine::GameObject::ObjectContext& a_context, WorldResource::UINavigationResource& a_nav)
 		{
 			if (a_nav.inputFrameIndex == a_context.frameIndex) return;
 			a_nav.inputFrameIndex = a_context.frameIndex;
@@ -165,8 +165,8 @@ namespace App::Object
 	//======================================================================================
 	void UINavigationGroup::PreUpdate(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<InstanceResource::UINavigationResource>()) return;
-		auto& _nav = a_context.pWorld->RefResource<InstanceResource::UINavigationResource>();
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UINavigationResource>()) return;
+		auto& _nav = a_context.pWorld->RefResource<WorldResource::UINavigationResource>();
 
 		UpdateSharedInput(a_context, _nav);
 

@@ -1,8 +1,8 @@
 ﻿#include "InputAxisForWindowsMouse.h"
 
-#include "../../../Internal/InputContext.h"
+#include "Engine/Input/Internal/InputContext.h"
 
-#include "../../Button/InputButtonForWindows/InputButtonForWindows.h"
+#include "Engine/Input/InputDevice/Button/InputButtonForWindows/InputButtonForWindows.h"
 
 namespace Engine::Input
 {

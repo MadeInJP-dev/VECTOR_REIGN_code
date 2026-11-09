@@ -1,6 +1,6 @@
 ﻿#include "SceneAmbient.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/EditorField/EditorField.h"
@@ -219,7 +219,7 @@ namespace Engine::Scene
 	//======================================================================================
 	// 編集UI
 	//======================================================================================
-	void SceneAmbient::DrawEdit(const ECS::EngineServices& a_services)
+	void SceneAmbient::DrawEdit(const Engine::EngineServices& a_services)
 	{
 		Engine::EditorField::Field("IsEnabled", m_isEnabled);
 		Engine::EditorField::Tooltip("切ると、下に重なっているシーンの環境設定をそのまま使う(ポーズ画面など)");
@@ -320,7 +320,7 @@ namespace Engine::Scene
 	// 効くのは、カメラのパイプラインに SceneVolumetricFogPass と SceneFogCompositePass が
 	// 置いてあるときだけ。パスの側に調整値は無い
 	//======================================================================================
-	void SceneAmbient::DrawVolumetricFogEdit(const ECS::EngineServices& a_services)
+	void SceneAmbient::DrawVolumetricFogEdit(const Engine::EngineServices& a_services)
 	{
 		Engine::EditorField::Header("VolumetricFog");
 		Engine::EditorField::HelpText("パイプラインに SceneVolumetricFogPass / SceneFogCompositePass があるときだけ効きます");
@@ -370,7 +370,7 @@ namespace Engine::Scene
 		}
 	}
 
-	void SceneAmbient::DrawSkyEdit(const ECS::EngineServices& a_services)
+	void SceneAmbient::DrawSkyEdit(const Engine::EngineServices& a_services)
 	{
 		Engine::EditorField::Header("Sky");
 

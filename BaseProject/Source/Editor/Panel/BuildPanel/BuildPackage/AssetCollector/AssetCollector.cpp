@@ -1,8 +1,8 @@
 ﻿#include "AssetCollector.h"
 
-#include "../../BuildContext.h"
-#include "../../BuildSettings.h"
-#include "../../Converter/AssetConverterRegistry.h"
+#include "Editor/Panel/BuildPanel/BuildContext.h"
+#include "Editor/Panel/BuildPanel/BuildSettings.h"
+#include "Editor/Panel/BuildPanel/Converter/AssetConverterRegistry.h"
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 

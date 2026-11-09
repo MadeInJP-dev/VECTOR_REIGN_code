@@ -17,7 +17,7 @@
 // アセット側(ランタイム)にエディターの都合を持たせることになる
 //
 //==========================================================================================
-#include "../../../Internal/EditorContext.h"
+#include "Editor/Internal/EditorContext.h"
 
 namespace Editor
 {

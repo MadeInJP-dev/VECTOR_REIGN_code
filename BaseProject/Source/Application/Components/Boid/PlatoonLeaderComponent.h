@@ -7,7 +7,7 @@ namespace App::Component
 	//==========================================================================================
 	// PlatoonLeaderComponent
 	//
-	// リーダーに連なって追従する小隊長。自分の周りのボイド(BoidSpownerComponent で出す)を率いる。
+	// リーダーに連なって追従する小隊長。自分の周りのボイド(BoidSpawnerComponent で出す)を率いる。
 	//
 	// ・一つ前の相手(preLeader)は生成する側(SwarmBossController)が書き込むランタイム値。
 	//   先頭の小隊長はリーダーを、それ以降は一つ前の小隊長を指す。

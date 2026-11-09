@@ -1,11 +1,11 @@
 ﻿#include "OptionDropdown.h"
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"	// ObjectContext
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/Input/InputManager/InputManager.h"
 
 #include "Application/Object/UI/UIBase.h"
-#include "../../../Game/Core/InputSettings.h"	// 押す・戻るのアクション
+#include "Application/Game/Core/InputSettings.h"	// 押す・戻るのアクション
 
 namespace App::Object
 {

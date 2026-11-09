@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "../Internal/EditorContext.h"
-#include "../Panel/IPanel.h"
+#include "Editor/Internal/EditorContext.h"
+#include "IPanel.h"
 #include "DockLayout/DockLayout.h"
 #include "MainMenuBar/MainMenuBar.h"
 #include "Editor/EditorCommon.h"
@@ -28,7 +28,7 @@ namespace Editor
 		/// <summary>
 		/// パネルの登録
 		/// </summary>
-		void Init(EditorCamera* a_pEditorCamera, EffectEditor* a_pEffectEditor, PrefabEditor* a_pPrefabEditor, Profiler* a_pProfiler, ECS::EngineServices* a_pServices);
+		void Init(EditorCamera* a_pEditorCamera, EffectEditor* a_pEffectEditor, PrefabEditor* a_pPrefabEditor, Profiler* a_pProfiler, Engine::EngineServices* a_pServices);
 
 		/// <summary>
 		/// パネルの描画

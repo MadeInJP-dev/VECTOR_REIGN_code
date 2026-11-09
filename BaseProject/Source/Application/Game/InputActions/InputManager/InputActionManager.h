@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../../Core/InputSettings.h"
+#include "Application/Game/Core/InputSettings.h"
 
 namespace Engine::Input
 {

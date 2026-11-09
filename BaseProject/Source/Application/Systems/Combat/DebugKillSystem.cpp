@@ -4,8 +4,8 @@
 
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/InstanceResource/DeathEventResource.h"
-#include "Application/InstanceResource/DebugCommandResource.h"
+#include "Application/WorldResource/DeathEventResource.h"
+#include "Application/WorldResource/DebugCommandResource.h"
 
 namespace App::System
 {
@@ -32,12 +32,12 @@ namespace App::System
 			Engine::ECS::WriteList<Component::HealthComponent>{},
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
-				auto* _pDebug = InstanceResource::DebugCommandResource::Find(a_ctx.pWorld);
+				auto* _pDebug = WorldResource::DebugCommandResource::Find(a_ctx.pWorld);
 				if (!_pDebug || _pDebug->killReservedVec.empty()) return;
 
 				auto& _world = *a_ctx.pWorld;
-				auto* _pDeathEvents = _world.HasResource<InstanceResource::DeathEventResource>()
-					? &_world.RefResource<InstanceResource::DeathEventResource>()
+				auto* _pDeathEvents = _world.HasResource<WorldResource::DeathEventResource>()
+					? &_world.RefResource<WorldResource::DeathEventResource>()
 					: nullptr;
 
 				for (const Engine::ECS::Entity _entity : _pDebug->killReservedVec)
@@ -55,7 +55,7 @@ namespace App::System
 
 					if (!_pDeathEvents) continue;
 
-					InstanceResource::DeathEvent _death = {};
+					WorldResource::DeathEvent _death = {};
 					_death.entity = _entity;
 					if (_world.HasComponent<Component::LocalTransformComponent>(_entity))
 					{
@@ -70,7 +70,7 @@ namespace App::System
 		// 順序 : 死亡を積む側同士の並び。死亡にした後で、消えるまでの時間を進める(DeathReleaseSystem)
 		.After("HealthSystem")
 		.Before("DeathReleaseSystem")
-		.WritesResource<InstanceResource::DebugCommandResource>()
-		.WritesResource<InstanceResource::DeathEventResource>();
+		.WritesResource<WorldResource::DebugCommandResource>()
+		.WritesResource<WorldResource::DeathEventResource>();
 	}
 }

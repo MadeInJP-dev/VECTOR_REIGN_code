@@ -13,7 +13,7 @@ namespace App::Component
 	// ・光らせるのは同じエンティティの ModelComponent の flashEmissive(実行中の値)。
 	//   プレハブの発光(emissiveColor / emissiveIntensity)には触らないので、元に戻す手間が無い。
 	// ・体力の必須コンポーネントなので、プレハブに書かなくても付く。
-	//   プレイヤー(PlayerControllTag を持つもの)は光らせない(被弾は画面効果で見せている)。
+	//   プレイヤー(PlayerControlTag を持つもの)は光らせない(被弾は画面効果で見せている)。
 	// ・書くのは HitFlashSystem。
 	//==========================================================================================
 	struct HitFlashComponent

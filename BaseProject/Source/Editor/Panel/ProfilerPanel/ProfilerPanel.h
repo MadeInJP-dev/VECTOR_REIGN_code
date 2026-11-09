@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../IPanel.h"
+#include "Editor/Panel/IPanel.h"
 #include "Editor/EditorCommon.h"
 #include "ProfilerView/IProfilerView.h"
 

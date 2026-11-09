@@ -1,10 +1,10 @@
 ﻿#include "World.h"
 
 #include "Engine/EditorField/EditorField.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Engine/ECS/Resource/HierarchyResource.h"
-#include "Engine/ECS/Resource/ResourceWaitResource.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "HierarchyResource.h"
+#include "ResourceWaitResource.h"
 
 namespace Engine::ECS
 {
@@ -29,7 +29,7 @@ namespace Engine::ECS
 		RefResource<HierarchyResource>().isDirty = false;
 
 		// システムのソート
-		m_systemManager.Sort();
+		m_systemSchedule.Sort();
 
 		// エンティティの一括作成
 		ApplyReservedCreate();
@@ -135,7 +135,7 @@ namespace Engine::ECS
 
 		// 後始末を通さずに残っているもの(Release フェーズへ乗らなかったもの)を片付ける
 		ApplyReservedChange();
-		for (const auto& _loca : m_storage.GetAllEntityLocation())
+		for (const auto& _loca : m_entityManager.GetAllEntityLocation())
 		{
 			if (!_loca.pChunk) continue;
 			ReserveRemoveEntity(_loca.pChunk->entityData[_loca.chunkIndex]);

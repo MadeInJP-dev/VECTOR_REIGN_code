@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../Parser/ParserStruct.h"
+#include "Engine/Resource/Data/Model/IO/Parser/ParserStruct.h"
 
 namespace Engine::Resource
 {

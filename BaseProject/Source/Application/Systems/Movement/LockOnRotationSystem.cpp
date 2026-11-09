@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/Components/Combat/AimResultComponent.h"
 #include "Application/Components/Combat/LockOnTargetComponent.h"
@@ -35,7 +35,7 @@ namespace App::System
 	// 上体だけの追従は AdditivePoseSystem が別に持っているので、
 	// ここで機体を向ければ「体で向く + 上体で微調整」の二段構えになる。
 	//
-	// 汎用の RotationSystem は PlayerControllTag を除外しているので姿勢は競合しない。
+	// 汎用の RotationSystem は PlayerControlTag を除外しているので姿勢は競合しない。
 	// 逆に言うと、プレイヤーの姿勢はこのシステムが全部を持つ。そのため
 	// 攻撃入力を持たないプレイヤー用に「従来通り」のタスクも登録しておく。
 	//==============================================================================
@@ -90,7 +90,7 @@ namespace App::System
 		//==========================================================================
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveTask<
-			const Component::PlayerControllTag,
+			const Component::PlayerControlTag,
 			const Component::ActionIntentComponent,
 			const Component::LookAngleComponent,
 			const Component::DesiredVelocityComponent,
@@ -102,7 +102,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlayerControllTag* /*a_playerTagArray*/,
+				const Component::PlayerControlTag* /*a_playerTagArray*/,
 				const Component::ActionIntentComponent* a_actionIntentArray,
 				const Component::LookAngleComponent* a_lookArray,
 				const Component::DesiredVelocityComponent* a_velocityArray,
@@ -212,11 +212,11 @@ namespace App::System
 		//==========================================================================
 		// 攻撃入力を持たないプレイヤー(従来通り進行方向を向くだけ)
 		//--------------------------------------------------------------------------
-		// RotationSystem が PlayerControllTag を除外している以上、
+		// RotationSystem が PlayerControlTag を除外している以上、
 		// ここで拾わないと一切旋回しなくなってしまう。
 		//==========================================================================
 		a_world.ActiveTask<
-			const Component::PlayerControllTag,
+			const Component::PlayerControlTag,
 			const Component::DesiredVelocityComponent,
 			Component::LocalTransformComponent>(
 			Engine::ECS::ESystemPhase::Update,
@@ -226,7 +226,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlayerControllTag* /*a_playerTagArray*/,
+				const Component::PlayerControlTag* /*a_playerTagArray*/,
 				const Component::DesiredVelocityComponent* a_velocityArray,
 				Component::LocalTransformComponent* a_trsArray
 			)

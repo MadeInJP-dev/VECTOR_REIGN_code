@@ -3,23 +3,23 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Common/Color.h"
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../StateMachine.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/Components/Boid/SerchGroundComponent.h"
-#include "Application/InstanceResource/SwarmMissileResource.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Application/Components/Boid/SearchGroundComponent.h"
+#include "Application/WorldResource/SwarmMissileResource.h"
 
 namespace App::Object
 {
@@ -34,12 +34,12 @@ namespace App::Object
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
 
-			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 				[&](
 					Engine::ECS::Chunk* a_pChunk,
 					uint32_t a_count,
 					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-					const Component::PlayerControllTag* /*a_playerTagArray*/
+					const Component::PlayerControlTag* /*a_playerTagArray*/
 				)
 				{
 					if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
@@ -119,11 +119,11 @@ namespace App::Object
 			? _world.RefData<Component::MovementParamsComponent>(_leader)->moveSpeed
 			: 0.0f;
 
-		// 地表の高さ(SerchGroundSystem が書いた結果)。
+		// 地表の高さ(SearchGroundSystem が書いた結果)。
 		// レイが届かない高さに居るフレームは最後に見た値のまま。一度も見ていなければプレイヤーの足元
-		if (_world.HasComponent<Component::SerchGroundComponent>(_leader))
+		if (_world.HasComponent<Component::SearchGroundComponent>(_leader))
 		{
-			const Component::SerchGroundComponent& _ground = *_world.RefData<Component::SerchGroundComponent>(_leader);
+			const Component::SearchGroundComponent& _ground = *_world.RefData<Component::SearchGroundComponent>(_leader);
 			if (_ground.isFoundGround)
 			{
 				m_groundHeight  = _ground.groundHeight;
@@ -296,7 +296,7 @@ namespace App::Object
 	{
 		if (!a_context.pPlatoonLeaders || a_context.pPlatoonLeaders->empty()) return;
 		auto& _world = *a_context.pObject->pWorld;
-		if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
+		if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return;
 
 		const auto& _platoons = *a_context.pPlatoonLeaders;
 		const size_t _count = _platoons.size();
@@ -311,7 +311,7 @@ namespace App::Object
 			if (!_world.IsAliveEntity(_platoon)) continue;
 
 			// ボイドが残っていなければ SwarmMissileSystem が捨てる
-			_world.RefResource<InstanceResource::SwarmMissileResource>().launchRequests.push_back(_platoon);
+			_world.RefResource<WorldResource::SwarmMissileResource>().launchRequests.push_back(_platoon);
 			++m_launchCount;
 			return;
 		}
@@ -320,9 +320,9 @@ namespace App::Object
 	void SwarmBossCoilAttackState::WriteMissileResource(SwarmBossStateContext& a_context)
 	{
 		auto& _world = *a_context.pObject->pWorld;
-		if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
+		if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return;
 
-		auto& _res = _world.RefResource<InstanceResource::SwarmMissileResource>();
+		auto& _res = _world.RefResource<WorldResource::SwarmMissileResource>();
 		_res.ringCenter    = m_center;
 		_res.launchSpeed   = m_missileLaunchSpeed;
 		_res.launchTime    = m_missileLaunchTime;

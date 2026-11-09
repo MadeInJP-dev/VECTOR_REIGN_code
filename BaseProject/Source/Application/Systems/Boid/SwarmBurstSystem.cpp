@@ -7,7 +7,7 @@
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 
 namespace App::System
 {
@@ -85,8 +85,8 @@ namespace App::System
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<InstanceResource::HitEventResource>()) return;
-				InstanceResource::HitEventResource& _hitEvents = _world.RefResource<InstanceResource::HitEventResource>();
+				if (!_world.HasResource<WorldResource::HitEventResource>()) return;
+				WorldResource::HitEventResource& _hitEvents = _world.RefResource<WorldResource::HitEventResource>();
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
@@ -98,19 +98,19 @@ namespace App::System
 					// 残りの体力ぶんのダメージを自分に積む(防御比率は爆散させるときに 1 へ戻してある)
 					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
 
-					InstanceResource::HitEvent _event = {};
+					WorldResource::HitEvent _event = {};
 					_event.attacker = _self;
 					_event.victim   = _self;
 					_event.hitPos   = a_trsArray[_i].pos;
 					_event.hitDir   = _burst.velocity;
 					_event.damage   = std::max(_health.currentHealth, 0.0f) + 1.0f;
-					_event.type     = InstanceResource::EHitEventType::Explosion;
+					_event.type     = WorldResource::EHitEventType::Explosion;
 					_hitEvents.Push(_event);
 
 					_burst.isExploded = true;
 				}
 			}
 		)
-		.WritesResource<InstanceResource::HitEventResource>();
+		.WritesResource<WorldResource::HitEventResource>();
 	}
 }

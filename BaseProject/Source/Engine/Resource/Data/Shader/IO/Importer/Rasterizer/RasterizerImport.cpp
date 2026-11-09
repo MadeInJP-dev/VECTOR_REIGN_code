@@ -1,5 +1,5 @@
 ﻿#include "RasterizerImport.h"
-#include "../../DXCCompiler/DXCCompiler.h"
+#include "Engine/Resource/Data/Shader/IO/DXCCompiler/DXCCompiler.h"
 
 // CD3DX12_* のヘルパーと、シェーダーのリフレクションはここだけで使う。
 // プリコンパイル済みヘッダーへ置くと全翻訳単位に広がるため

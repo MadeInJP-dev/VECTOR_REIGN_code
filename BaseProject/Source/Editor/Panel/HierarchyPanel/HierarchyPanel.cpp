@@ -1,7 +1,7 @@
 ﻿#include "HierarchyPanel.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Components/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
@@ -12,13 +12,13 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 
-#include "Application/Components/Core/NameComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
+#include "Application/Components/Entity/NameComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 
-#include "../../EditorCamera/EditorCamera.h"
-#include "../../Helper/EditorHelper.h"
+#include "Editor/EditorCamera/EditorCamera.h"
+#include "Editor/Helper/EditorHelper.h"
 
 namespace Editor
 {

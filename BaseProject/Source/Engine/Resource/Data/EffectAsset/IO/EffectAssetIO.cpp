@@ -1,6 +1,6 @@
 ﻿#include "EffectAssetIO.h"
-#include "../../../Manager/AssetDatabase/AssetDatabase.h"
-#include "../../../Common/ArchiveIO.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Common/ArchiveIO.h"
 
 namespace Engine::Resource::EffectAssetIO
 {

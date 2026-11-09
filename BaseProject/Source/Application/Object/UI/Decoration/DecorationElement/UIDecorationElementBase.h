@@ -7,9 +7,10 @@
 #include "Application/Object/UI/Decoration/DecorationDirection.h"
 #include "UIHitBody.h"
 
-#include "../UIDecorationDrawContext.h"
+#include "Application/Object/UI/Decoration/UIDecorationDrawContext.h"
 
-namespace Engine::ECS { struct EngineServices; }
+
+namespace Engine { struct EngineServices; }
 
 namespace App::Object::Decoration
 {
@@ -89,7 +90,7 @@ namespace App::Object::Decoration
 		/// </summary>
 		/// <remarks>プリセットのつながりは持ち主(UIDecoration)が出す。付いていく部分はここで触れなくする</remarks>
 		/// <returns>値が変わったら true</returns>
-		bool DrawInspector(const Engine::ECS::EngineServices& a_services);
+		bool DrawInspector(const Engine::EngineServices& a_services);
 
 		//----------------------------------------------------------------------------------
 		// 当たり判定
@@ -155,7 +156,7 @@ namespace App::Object::Decoration
 		virtual void ArchiveBody(Engine::Persistence::Archive& a_ar) = 0;
 
 		// 種類ごとの中身のインスペクター : 値が変わったら true
-		virtual bool DrawBodyInspector(const Engine::ECS::EngineServices& a_services) = 0;
+		virtual bool DrawBodyInspector(const Engine::EngineServices& a_services) = 0;
 
 		// 矩形の大きさ(pixelSize)を使うか : 文字は文字の大きさで決まるので使わない
 		virtual bool IsUsePixelSize() const { return true; }

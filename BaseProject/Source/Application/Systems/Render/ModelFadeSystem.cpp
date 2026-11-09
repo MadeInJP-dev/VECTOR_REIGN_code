@@ -4,12 +4,12 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Render/ModelComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Camera/TPSCameraStateComponent.h"
 #include "Application/Components/Camera/CameraCollisionComponent.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
 
 namespace App::System
 {
@@ -67,9 +67,9 @@ namespace App::System
 		FadeRequest GatherRequest(Engine::ECS::World& a_world)
 		{
 			FadeRequest _req = {};
-			if (!a_world.HasResource<InstanceResource::SingletonEntityResource>()) return _req;
+			if (!a_world.HasResource<WorldResource::SingletonEntityResource>()) return _req;
 
-			const Engine::ECS::Entity _camera = a_world.GetResource<InstanceResource::SingletonEntityResource>().mainCamera;
+			const Engine::ECS::Entity _camera = a_world.GetResource<WorldResource::SingletonEntityResource>().mainCamera;
 			if (_camera == Engine::ECS::Limits::INVALID_ENTITY) return _req;
 			if (!a_world.IsAliveEntity(_camera)) return _req;
 
@@ -218,6 +218,6 @@ namespace App::System
 		// 絞り込みに使わない読み : カメラの依頼と設定、親子、境界球の大きさに掛ける拡大率
 		.Reads<Component::TPSCameraStateComponent, Component::CameraCollisionComponent,
 			Engine::ECS::HierarchyComponent, Component::WorldMatrixComponent>()
-		.ReadsResource<InstanceResource::SingletonEntityResource>();
+		.ReadsResource<WorldResource::SingletonEntityResource>();
 	}
 }

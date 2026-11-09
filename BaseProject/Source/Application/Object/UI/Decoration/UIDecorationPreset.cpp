@@ -1,6 +1,6 @@
 ﻿#include "UIDecoration.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Object/UI/Decoration/Decoration.h"
@@ -258,7 +258,7 @@ namespace App::Object::Decoration
 	//======================================================================================
 	// エディター
 	//======================================================================================
-	bool UIDecoration::DrawElementPresetInspector(UIDecorationElementBase& a_element, const Engine::ECS::EngineServices& a_services)
+	bool UIDecoration::DrawElementPresetInspector(UIDecorationElementBase& a_element, const Engine::EngineServices& a_services)
 	{
 		// つながりの操作(指し替え・付いていく部分・切り離し・新しく作る)は旧の仕組みのまま。
 		// 新しく作るときに入れる中身も、今のエレメントの値から作る

@@ -2,8 +2,8 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Physics/Collider.h"
-#include "Application/Components/Physics/RayCollider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
+#include "Application/Components/Physics/RayColliderComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Physics/GroundStateComponent.h"

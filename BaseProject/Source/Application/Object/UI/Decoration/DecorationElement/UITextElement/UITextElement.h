@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "../UIDecorationElementBase.h"
+#include "Application/Object/UI/Decoration/DecorationElement/UIDecorationElementBase.h"
 #include "Engine/Graphics/Frame/DrawSubmitter/Descs/FontSubmitDesc.h"		// 行揃え(ETextAlign)
 
 namespace App::Object::Decoration
@@ -59,7 +59,7 @@ namespace App::Object::Decoration
 	protected:
 
 		void ArchiveBody(Engine::Persistence::Archive& a_ar) override;
-		bool DrawBodyInspector(const Engine::ECS::EngineServices& a_services) override;
+		bool DrawBodyInspector(const Engine::EngineServices& a_services) override;
 		bool IsUsePixelSize() const override { return false; }
 
 	private:

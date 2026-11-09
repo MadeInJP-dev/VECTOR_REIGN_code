@@ -1,7 +1,7 @@
 ﻿#include "SwarmBossController.h"
 
 // エンジン
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 #include "Engine/Resource/Data/EffectAsset/EffectAsset.h"
@@ -17,24 +17,24 @@
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../../../Utility/PrefabSpawnHelper.h"
-#include "../../../Utility/EffectPrefabSpawnHelper.h"
-#include "../../../Utility/EffectSpawnHelper.h"
+#include "Application/Utility/PrefabSpawnHelper.h"
+#include "Application/Utility/EffectPrefabSpawnHelper.h"
+#include "Application/Utility/EffectSpawnHelper.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Application/Components/Core/SpawnerComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Application/Components/Entity/SpawnerComponent.h"
 #include "Application/Components/Boid/SwarmBossBoidTag.h"
-#include "Application/Components/Physics/Collider.h"
-#include "Application/Components/Physics/SphereCollider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
+#include "Application/Components/Physics/SphereColliderComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Boid/BoidContactDamageComponent.h"
-#include "Application/Components/Physics/CapsuleCollider.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "../../../InstanceResource/SwarmContactDamageResource.h"
-#include "Engine/ECS/Component/CollisionEvent.h"
+#include "Application/Components/Physics/CapsuleColliderComponent.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Application/WorldResource/SwarmContactDamageResource.h"
+#include "Engine/ECS/Components/CollisionEvent.h"
 #include "Application/Components/Boid/BoidSteeringParamsComponent.h"
 #include "Application/Components/Boid/BoidWaveStateComponent.h"
 #include "Application/Components/Render/EmissiveOverrideComponent.h"
@@ -47,10 +47,10 @@
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
 #include "Application/Components/Boid/PlatoonSpinComponent.h"
 #include "Application/Components/Boid/PlatoonFormationComponent.h"
-#include "Application/Components/Boid/BoidSpownerComponent.h"
-#include "Application/Components/Boid/SerchGroundComponent.h"
-#include "../../../InstanceResource/WormWaveResource.h"
-#include "../../../InstanceResource/WormGroundEffectResource.h"
+#include "Application/Components/Boid/BoidSpawnerComponent.h"
+#include "Application/Components/Boid/SearchGroundComponent.h"
+#include "Application/WorldResource/WormWaveResource.h"
+#include "Application/WorldResource/WormGroundEffectResource.h"
 #include "Application/Components/Boid/WarmGroundEffectComponent.h"
 #include "Application/Components/Boid/SwarmMissileComponent.h"
 #include "Application/Components/Boid/BoidMembershipComponent.h"
@@ -59,10 +59,10 @@
 #include "Application/Components/Combat/AimPointComponent.h"
 #include "Application/Components/Boid/SwarmBurstComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
-#include "../../../InstanceResource/RadialBlurShakeResource.h"
+#include "Application/WorldResource/RadialBlurShakeResource.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Application/Object/SequenceBgm.h"
-#include "../../../InstanceResource/DebugCommandResource.h"
+#include "Application/WorldResource/DebugCommandResource.h"
 #include "Application/Game/DebugKeys/DebugCommands.h"
 
 namespace App::Object
@@ -124,8 +124,8 @@ namespace App::Object
 		bool FindPlayerPos(Engine::ECS::World& a_world, Math::Vector3& a_outPos)
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
-			a_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
-				[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Engine::ECS::ActiveTag*, const Component::PlayerControllTag*)
+			a_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
+				[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Engine::ECS::ActiveTag*, const Component::PlayerControlTag*)
 				{
 					if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
 					_player = a_pChunk->entityData[0];
@@ -289,9 +289,9 @@ namespace App::Object
 
 		// 鳴いている最中に消えても、画面の震えが残らないようにする
 		m_roarWeight = 0.0f;
-		if (a_context.pWorld && a_context.pWorld->HasResource<InstanceResource::RadialBlurShakeResource>())
+		if (a_context.pWorld && a_context.pWorld->HasResource<WorldResource::RadialBlurShakeResource>())
 		{
-			a_context.pWorld->RefResource<InstanceResource::RadialBlurShakeResource>().Clear();
+			a_context.pWorld->RefResource<WorldResource::RadialBlurShakeResource>().Clear();
 		}
 
 		// 面の点光源は LightManager の席なので返す(フォグの点光源と暗さは積まなくなれば消える)
@@ -696,14 +696,14 @@ namespace App::Object
 	//======================================================================================
 	// 飛んでいるか
 	//--------------------------------------------------------------------------------------
-	// 地面との関係は SerchGroundSystem が書く。レイ(上下 200m)が地面に届かないときは、
+	// 地面との関係は SearchGroundSystem が書く。レイ(上下 200m)が地面に届かないときは、
 	// 生成位置(地表あたり)より上なら空高く、下なら地中深くとみなす
 	//======================================================================================
 	bool SwarmBossController::IsPlatoonFlying(Engine::ECS::World& a_world, Engine::ECS::Entity a_platoon) const
 	{
-		if (!a_world.HasComponent<Component::SerchGroundComponent>(a_platoon)) return true;
+		if (!a_world.HasComponent<Component::SearchGroundComponent>(a_platoon)) return true;
 
-		const Component::SerchGroundComponent& _ground = *a_world.RefData<Component::SerchGroundComponent>(a_platoon);
+		const Component::SearchGroundComponent& _ground = *a_world.RefData<Component::SearchGroundComponent>(a_platoon);
 		if (_ground.isFoundGround) return _ground.isUnderGround == 0;
 
 		if (!a_world.HasComponent<Component::LocalTransformComponent>(a_platoon)) return true;
@@ -843,9 +843,9 @@ namespace App::Object
 	void SwarmBossController::UpdateRoarBlur(Engine::GameObject::ObjectContext& a_context)
 	{
 		if (!a_context.pWorld) return;
-		if (!a_context.pWorld->HasResource<InstanceResource::RadialBlurShakeResource>()) return;
+		if (!a_context.pWorld->HasResource<WorldResource::RadialBlurShakeResource>()) return;
 
-		auto& _res = a_context.pWorld->RefResource<InstanceResource::RadialBlurShakeResource>();
+		auto& _res = a_context.pWorld->RefResource<WorldResource::RadialBlurShakeResource>();
 		_res.weight         = m_roarWeight;
 		_res.strength       = m_roarBlurStrength;
 		_res.strengthJitter = m_roarBlurStrengthJitter;
@@ -890,7 +890,7 @@ namespace App::Object
 	//======================================================================================
 	void SwarmBossController::ApplyReservedDebugLowHealth(Engine::GameObject::ObjectContext& a_context)
 	{
-		const Game::DebugCommands* _pCommands = InstanceResource::DebugCommandResource::FindCommands(a_context.pWorld);
+		const Game::DebugCommands* _pCommands = WorldResource::DebugCommandResource::FindCommands(a_context.pWorld);
 		if (!_pCommands || !_pCommands->isBossLowHealthReserved) return;
 		if (m_isDying) return;
 
@@ -1482,7 +1482,7 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		// ECS側へ書き写す
 		//----------------------------------------------------------------------
-		auto& _waveRes = a_context.pWorld->RefResource<InstanceResource::WormWaveResource>();
+		auto& _waveRes = a_context.pWorld->RefResource<WorldResource::WormWaveResource>();
 
 		_waveRes.waves         = m_waveVec;
 		_waveRes.width         = m_waveWidth;
@@ -1514,9 +1514,9 @@ namespace App::Object
 	{
 		if (!a_context.pWorld) return;
 		auto& _world = *a_context.pWorld;
-		if (!_world.HasResource<InstanceResource::SwarmContactDamageResource>()) return;
+		if (!_world.HasResource<WorldResource::SwarmContactDamageResource>()) return;
 
-		auto& _res = _world.RefResource<InstanceResource::SwarmContactDamageResource>();
+		auto& _res = _world.RefResource<WorldResource::SwarmContactDamageResource>();
 		_res.damage     = m_contactDamage;
 		_res.cooldown   = m_contactDamageCooldown;
 		_res.boidRadius = m_boidColliderRadius;
@@ -1524,8 +1524,8 @@ namespace App::Object
 
 		// 操作しているプレイヤー
 		Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
-		_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
-			[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Engine::ECS::ActiveTag*, const Component::PlayerControllTag*)
+		_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
+			[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Engine::ECS::ActiveTag*, const Component::PlayerControlTag*)
 			{
 				if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
 				_player = a_pChunk->entityData[0];
@@ -1557,7 +1557,7 @@ namespace App::Object
 	//======================================================================================
 	// 潜る / 出るときの大きな砂埃
 	//--------------------------------------------------------------------------------------
-	// リーダーの地面との関係(SerchGroundSystem が書く)が切り替わった瞬間に、
+	// リーダーの地面との関係(SearchGroundSystem が書く)が切り替わった瞬間に、
 	// リーダーの真上(真下)の地表へエフェクトプレハブを炊く。
 	// 地面が見つからないフレームは切り替わりとして扱わない(レイの届かない高さに居るだけ)
 	//======================================================================================
@@ -1570,10 +1570,10 @@ namespace App::Object
 		m_burrowEffectTimer -= a_context.dt;
 
 		if (!_world.IsAliveEntity(m_leaderEntity)) return;
-		if (!_world.HasComponent<Component::SerchGroundComponent>(m_leaderEntity)) return;
+		if (!_world.HasComponent<Component::SearchGroundComponent>(m_leaderEntity)) return;
 		if (!_world.HasComponent<Component::LocalTransformComponent>(m_leaderEntity)) return;
 
-		const Component::SerchGroundComponent _ground = *_world.RefData<Component::SerchGroundComponent>(m_leaderEntity);
+		const Component::SearchGroundComponent _ground = *_world.RefData<Component::SearchGroundComponent>(m_leaderEntity);
 		if (!_ground.isFoundGround) return;
 
 		const bool _isUnderGround = _ground.isUnderGround != 0;
@@ -1618,9 +1618,9 @@ namespace App::Object
 	void SwarmBossController::UpdateGroundEffect(Engine::GameObject::ObjectContext& a_context)
 	{
 		if (!a_context.pWorld) return;
-		if (!a_context.pWorld->HasResource<InstanceResource::WormGroundEffectResource>()) return;
+		if (!a_context.pWorld->HasResource<WorldResource::WormGroundEffectResource>()) return;
 
-		auto& _res = a_context.pWorld->RefResource<InstanceResource::WormGroundEffectResource>();
+		auto& _res = a_context.pWorld->RefResource<WorldResource::WormGroundEffectResource>();
 
 		_res.effectGUID       = m_groundEffectGUID;
 		_res.maxHeight        = m_groundEffectMaxHeight;
@@ -1740,8 +1740,8 @@ namespace App::Object
 		EnsureRootComponent<Component::DesiredVelocityComponent>(_world, _instanceVec);
 		EnsureRootComponent<Component::BoidLeaderComponent>(_world, _instanceVec);
 
-		// 地面との関係(上下にレイを打つのは SerchGroundSystem)。アッパー攻撃で潜る深さに使う
-		EnsureRootComponent<Component::SerchGroundComponent>(_world, _instanceVec);
+		// 地面との関係(上下にレイを打つのは SearchGroundSystem)。アッパー攻撃で潜る深さに使う
+		EnsureRootComponent<Component::SearchGroundComponent>(_world, _instanceVec);
 
 		// 移動入力の受け皿。中身を書くのはこのクラス(UpdateLeaderBrain)
 		EnsureRootComponent<Component::MoveIntentComponent>(_world, _instanceVec);
@@ -1865,8 +1865,8 @@ namespace App::Object
 			// 群れの中心に近いボイドへ合わせるのは PlatoonAimPointSystem(小隊長はボイドより先に居るため)
 			EnsureRootComponent<Component::AimPointComponent>(_world, _instanceVec);
 
-			// 地面との関係(飛んでいるかを見る。レイを打つのは SerchGroundSystem)
-			EnsureRootComponent<Component::SerchGroundComponent>(_world, _instanceVec);
+			// 地面との関係(飛んでいるかを見る。レイを打つのは SearchGroundSystem)
+			EnsureRootComponent<Component::SearchGroundComponent>(_world, _instanceVec);
 
 			// 地面の近く・地面の中で砂埃を炊く番を待つ時間(BoidGroundEffectSystem)。
 			// ボイド1体ずつではなく小隊長ごとに炊く。
@@ -1959,9 +1959,9 @@ namespace App::Object
 		auto& _rm = *a_context.pServices->pResourceManager;
 
 		// 出すボイドの設定は小隊長が持っている
-		if (!_world.HasComponent<Component::BoidSpownerComponent>(a_platoonLeader))
+		if (!_world.HasComponent<Component::BoidSpawnerComponent>(a_platoonLeader))
 		{
-			ENGINE_WARNING("SwarmBossController : 小隊長のプレハブに BoidSpownerComponent がありません");
+			ENGINE_WARNING("SwarmBossController : 小隊長のプレハブに BoidSpawnerComponent がありません");
 			return false;
 		}
 
@@ -1970,10 +1970,10 @@ namespace App::Object
 		{
 			// この後エンティティを作るとチャンクが動くことがあるので、
 			// コンポーネントへのポインタはこのブロックの中だけで使う
-			Component::BoidSpownerComponent* _pSpowner = _world.RefData<Component::BoidSpownerComponent>(a_platoonLeader);
+			Component::BoidSpawnerComponent* _pSpowner = _world.RefData<Component::BoidSpawnerComponent>(a_platoonLeader);
 			if (!_pSpowner->boidPrefabGUID.IsValid())
 			{
-				ENGINE_WARNING("SwarmBossController : BoidSpownerComponent のボイドプレハブが設定されていません");
+				ENGINE_WARNING("SwarmBossController : BoidSpawnerComponent のボイドプレハブが設定されていません");
 				return false;
 			}
 
@@ -2343,7 +2343,7 @@ namespace App::Object
 		{
 			Engine::EditorField::HelpText("1小隊あたり %u 体(先頭から %u 小隊は +1)", m_maxBoid / m_maxPlatoonLeader, m_maxBoid % m_maxPlatoonLeader);
 		}
-		Engine::EditorField::HelpText("出すボイドのプレハブと広さ : 小隊長プレハブの BoidSpownerComponent");
+		Engine::EditorField::HelpText("出すボイドのプレハブと広さ : 小隊長プレハブの BoidSpawnerComponent");
 
 		Engine::EditorField::Field("ボイドの判定半径", m_boidColliderRadius, 0.05f, 0.0f);
 		Engine::EditorField::Field("ボイドの体力", m_boidHealth, 1.0f, 0.0f);

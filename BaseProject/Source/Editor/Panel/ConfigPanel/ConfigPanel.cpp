@@ -98,7 +98,7 @@ namespace Editor
 		}
 	}
 
-	void ConfigPanel::DrawSections(const Engine::Config::ConfigRegistry& a_registry, const Engine::ECS::EngineServices& a_services)
+	void ConfigPanel::DrawSections(const Engine::Config::ConfigRegistry& a_registry, const Engine::EngineServices& a_services)
 	{
 		bool _isAnyShown = false;
 		std::optional<Engine::Config::EConfigCategory> _opPrevCategory = std::nullopt;

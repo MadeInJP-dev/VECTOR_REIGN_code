@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "../Material/Material.h"
-#include "../Animation/Animation.h"
-#include "../Mesh/Mesh.h"
-#include "../Node/Node.h"
+#include "Engine/Resource/Data/Material/Material.h"
+#include "Engine/Resource/Data/Animation/Animation.h"
+#include "Engine/Resource/Data/Mesh/Mesh.h"
+#include "Engine/Resource/Data/Node/Node.h"
 
 namespace Engine::Resource
 {

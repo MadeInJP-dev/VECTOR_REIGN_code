@@ -1,11 +1,9 @@
 ﻿#pragma once
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine
 {
-	namespace ECS
-	{
-		struct EngineServices;
-	}
 }
 
 namespace Engine::Scene
@@ -81,7 +79,7 @@ namespace Engine::Scene
 		/// エディター用の編集欄
 		/// </summary>
 		/// <param name="a_isRecording">このシーンが計測中か(表示だけに使う)</param>
-		void DrawEdit(const ECS::EngineServices& a_services, bool a_isRecording);
+		void DrawEdit(const Engine::EngineServices& a_services, bool a_isRecording);
 
 		//------------------------------------------------------------------------------------------
 		// 計測フラグ

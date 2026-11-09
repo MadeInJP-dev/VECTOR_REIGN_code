@@ -1,9 +1,9 @@
 ﻿#include "TextureIO.h"
 
-#include "../../../Manager/AssetDatabase/AssetDatabase.h"
-#include "../../../Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "../../../Common/ScopedResourceBuild.h"
+#include "Engine/Resource/Common/ScopedResourceBuild.h"
 #include "Importer/TextureImporter.h"
 
 #pragma warning(push, 0)

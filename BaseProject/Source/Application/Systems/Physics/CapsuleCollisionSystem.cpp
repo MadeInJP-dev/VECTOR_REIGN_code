@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Physics/CapsuleCollider.h"
+#include "Application/Components/Physics/CapsuleColliderComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
 #include "Engine/MainEngine.h"

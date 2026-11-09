@@ -1,9 +1,6 @@
 #pragma once
 
-namespace Engine::ECS
-{
-	struct EngineServices;
-}
+namespace Engine { struct EngineServices; }
 
 namespace App::Game
 {
@@ -51,7 +48,7 @@ namespace App::Game
 		float fadeInSec = 0.08f;
 
 		// 設定画面・保存(ConfigRegistry から呼ばれる)
-		void DrawEdit(const Engine::ECS::EngineServices& a_services);
+		void DrawEdit(const Engine::EngineServices& a_services);
 		void Archive(Engine::Persistence::Archive& a_archive);
 	};
 }

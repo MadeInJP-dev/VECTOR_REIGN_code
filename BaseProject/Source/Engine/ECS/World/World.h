@@ -1,15 +1,16 @@
 ﻿#pragma once
 
-#include "../Entity/EntityStorage.h"
-#include "../Entity/CommandBuffer.h"
-#include "../Archetype/Chunk.h"
-#include "../Archetype/Archetype.h"
-#include "../Component/ComponentMetaRegistry.h"
-#include "../System/SystemManager.h"
-#include "../System/SystemCommon.h"
-#include "../System/TaskAccess.h"
-#include "../Resource/ResourceStore.h"
-#include "../Component/Lifecycle/LifecycleTag.h"
+#include "Engine/ECS/World/EntityManager/EntityManager.h"
+#include "CommandBuffer.h"
+#include "Engine/ECS/World/EntityManager/ArchetypeStorage/Chunk.h"
+#include "Engine/ECS/World/EntityManager/ArchetypeStorage/Archetype.h"
+#include "Engine/ECS/ComponentRegistry/ComponentMetaRegistry.h"
+#include "Engine/ECS/Schedule/SystemSchedule.h"
+#include "SystemRunner.h"
+#include "Engine/ECS/Schedule/SystemPhase.h"
+#include "Engine/ECS/Schedule/TaskAccess.h"
+#include "Engine/ECS/World/ResourceStore/ResourceStore.h"
+#include "Engine/ECS/Components/Lifecycle/LifecycleTag.h"
 
 namespace Engine::ECS
 {
@@ -30,7 +31,7 @@ namespace Engine::ECS
 	// ワールド
 	//
 	// ECS の窓口。エンティティ・コンポーネント・システム・リソースへの操作はすべてここを通す。
-	// 実処理は各部品(EntityStorage / CommandBuffer / SystemManager / ResourceStore)が持ち、
+	// 実処理は各部品(EntityManager / CommandBuffer / SystemSchedule / ResourceStore)が持ち、
 	// ワールドは「いつ・どの順で動かすか」を決める。
 	//
 	// 構造の変更(生成・削除・コンポーネントの付け外し)は反復中にできないので、
@@ -367,8 +368,9 @@ namespace Engine::ECS
 
 		// ※ 宣言順が生成・破棄の順になる
 
-		EntityStorage			m_storage;					// エンティティ(ID とチャンクの実体)
-		SystemManager			m_systemManager;			// システムのタスクと実行順
+		EntityManager			m_entityManager;					// エンティティ(ID とチャンクの実体)
+		SystemSchedule			m_systemSchedule;			// システムのタスクと実行順
+		SystemRunner			m_systemRunner;				// タスクを回す
 		ECSEngine*				m_pOwner = nullptr;				// 作ってくれたエンジン(借り物)
 		ComponentMetaRegistry*	m_pComponentRegistry = nullptr;	// コンポーネントの型情報(借り物。持ち主は ECSEngine)
 		EngineServices			m_engineServices = {};		// アプリ寿命のサービス(SystemContext で渡す)
@@ -455,7 +457,7 @@ namespace Engine::ECS
 	{
 		// const 付きの型でも同じ置き場所を読む
 		const ComponentTypeID _typeID = ComponentMetaRegistry::GetTypeID<Comp>();
-		return reinterpret_cast<Comp*>(m_storage.RefComponentArray(a_chunk, _typeID));
+		return reinterpret_cast<Comp*>(m_entityManager.RefComponentArray(a_chunk, _typeID));
 	}
 
 	//==============================================================================================
@@ -481,7 +483,7 @@ namespace Engine::ECS
 
 		// チャンクの一覧を作らずに、一致するアーキタイプのチャンクを直接たどる。
 		// システムの中(Job を含む)から入れ子で呼ばれるので、共有の置き場は持たない
-		for (const auto& _upArchetype : m_storage.GetArchetypeVec())
+		for (const auto& _upArchetype : m_entityManager.GetArchetypeVec())
 		{
 			const Signature& _sig = _upArchetype->signature;
 			if ((_sig & _querySig) != _querySig || (_sig & _excludeSig).any()) continue;
@@ -522,7 +524,7 @@ namespace Engine::ECS
 		// アーキタイプ : 増えた分だけ照合する(アーキタイプは消えないので前回までの結果はそのまま)
 		//------------------------------------------------------------------
 		bool _isArchetypeAdded = false;
-		const uint32_t _archetypeCount = m_storage.GetArchetypeCount();
+		const uint32_t _archetypeCount = m_entityManager.GetArchetypeCount();
 		if (a_cache.checkedArchetypeCount < _archetypeCount)
 		{
 			// 絞り込み側に未登録の型があれば、それを持つエンティティは居ない。
@@ -535,7 +537,7 @@ namespace Engine::ECS
 				BuildSignature<Excludes...>(_excludeSig);
 
 				const size_t _prevCount = a_cache.archetypeVec.size();
-				m_storage.MatchNewArchetypes(_querySig, _excludeSig, a_cache.checkedArchetypeCount, a_cache.archetypeVec);
+				m_entityManager.MatchNewArchetypes(_querySig, _excludeSig, a_cache.checkedArchetypeCount, a_cache.archetypeVec);
 				a_cache.checkedArchetypeCount = _archetypeCount;
 				_isArchetypeAdded = (a_cache.archetypeVec.size() != _prevCount);
 			}
@@ -544,10 +546,10 @@ namespace Engine::ECS
 		//------------------------------------------------------------------
 		// チャンク : 増減したら、一致済みのアーキタイプから並べ直すだけ(照合はしない)
 		//------------------------------------------------------------------
-		const uint64_t _generation = m_storage.GetArchetypeGeneration();
+		const uint64_t _generation = m_entityManager.GetArchetypeGeneration();
 		if (_isArchetypeAdded || a_cache.IsStale(_generation))
 		{
-			EntityStorage::GatherChunks(a_cache.archetypeVec, a_cache.chunkVec);
+			EntityManager::GatherChunks(a_cache.archetypeVec, a_cache.chunkVec);
 			a_cache.generation = _generation;
 		}
 		return a_cache.chunkVec;
@@ -653,7 +655,7 @@ namespace Engine::ECS
 				}
 			};
 
-		return TaskAccess(m_systemManager.AddSystemTask(a_phase, _task, a_taskName));
+		return TaskAccess(m_systemSchedule.AddSystemTask(a_phase, _task, a_taskName));
 	}
 
 	template<typename... Read, typename... Write, typename Func>
@@ -679,7 +681,7 @@ namespace Engine::ECS
 				a_func(a_context);
 			};
 
-		return TaskAccess(m_systemManager.AddSystemTask(a_phase, _task, a_taskName));
+		return TaskAccess(m_systemSchedule.AddSystemTask(a_phase, _task, a_taskName));
 	}
 
 	//==============================================================================================

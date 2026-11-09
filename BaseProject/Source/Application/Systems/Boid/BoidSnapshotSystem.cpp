@@ -6,7 +6,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 
-#include "Application/InstanceResource/BoidSnapshotResource.h"
+#include "Application/WorldResource/BoidSnapshotResource.h"
 
 namespace App::System
 {
@@ -33,7 +33,7 @@ namespace App::System
 			{
 				if (!a_ctx.pWorld) return;
 
-				InstanceResource::BoidSnapshotResource& _snapshot = a_ctx.pWorld->RefResource<InstanceResource::BoidSnapshotResource>();
+				WorldResource::BoidSnapshotResource& _snapshot = a_ctx.pWorld->RefResource<WorldResource::BoidSnapshotResource>();
 				_snapshot.Clear();
 
 				a_ctx.pWorld->ForEach<
@@ -62,6 +62,6 @@ namespace App::System
 					);
 			}
 		)
-		.WritesResource<InstanceResource::BoidSnapshotResource>();
+		.WritesResource<WorldResource::BoidSnapshotResource>();
 	}
 }

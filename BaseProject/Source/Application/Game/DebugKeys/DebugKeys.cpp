@@ -13,10 +13,10 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Object/UI/Decoration/DecorationDraw.h"
-#include "Engine/ECS/Component/Lifecycle/ActiveTag.h"
+#include "Engine/ECS/Components/Lifecycle/ActiveTag.h"
 #include "Application/Components/Boid/BoidMembershipComponent.h"
 
-#include "../UserData/UserData.h"
+#include "Application/Game/UserData/UserData.h"
 
 namespace App::Game
 {

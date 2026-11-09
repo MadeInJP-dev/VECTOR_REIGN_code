@@ -1,7 +1,7 @@
 ﻿#include "Texture.h"
 
-#include "../../Data/Texture/IO/Importer/TextureImporter.h"
-#include "../../Data/Texture/IO/Creater/TextureCreater.h"
+#include "Engine/Resource/Data/Texture/IO/Importer/TextureImporter.h"
+#include "Engine/Resource/Data/Texture/IO/Creater/TextureCreater.h"
 
 #include "Engine/Graphics/D3D12/DescriptorHeapManager/DescriptorHeapManager.h"
 

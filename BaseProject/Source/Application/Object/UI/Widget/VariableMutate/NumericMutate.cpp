@@ -1,12 +1,12 @@
 ﻿#include "NumericMutate.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/EditorField/EditorField.h"
 #include "Engine/Input/InputManager/InputManager.h"
 
 #include "Engine/ECS/World/World.h"
 #include "Application/Game/Core/InputSettings.h"			// 項目移動の軸(BottonMove)
-#include "Application/InstanceResource/UINavigationResource.h"	// 選ばれている間は左右での項目移動を止める
+#include "Application/WorldResource/UINavigationResource.h"	// 選ばれている間は左右での項目移動を止める
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/UIBase.h"
 #include "Application/Object/UI/Widget/UIGauge/UIGauge.h"
@@ -145,9 +145,9 @@ namespace App::Object
 		}
 
 		// 左右は値に使うので、項目移動には使わせない(次のフレームの移動から効く)
-		if (a_context.pWorld && a_context.pWorld->HasResource<InstanceResource::UINavigationResource>())
+		if (a_context.pWorld && a_context.pWorld->HasResource<WorldResource::UINavigationResource>())
 		{
-			a_context.pWorld->RefResource<InstanceResource::UINavigationResource>().LockHorizontal(a_context.frameIndex);
+			a_context.pWorld->RefResource<WorldResource::UINavigationResource>().LockHorizontal(a_context.frameIndex);
 		}
 
 		// 倒した瞬間に1つ動き、倒し続けると少し待ってから繰り返す(UINavigationGroup と同じ)

@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "../../../../Engine/GameObject/BaseObject/BaseObject.h"
+#include "Engine/GameObject/BaseObject/BaseObject.h"
 
-#include "../../SequenceBgm.h"
+#include "Application/Object/SequenceBgm.h"
 
 namespace Engine::Scene
 {

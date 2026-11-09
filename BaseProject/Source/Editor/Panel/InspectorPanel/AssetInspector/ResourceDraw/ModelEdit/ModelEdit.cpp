@@ -2,8 +2,8 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Model/IO/ModelConverter/ModelConverter.h"
 
-#include "../../AssetLink.h"
-#include "../MaterialEdit/MaterialEdit.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/AssetLink.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/ResourceDraw/MaterialEdit/MaterialEdit.h"
 
 namespace Editor::Inspector
 {

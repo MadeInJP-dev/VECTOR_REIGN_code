@@ -14,7 +14,8 @@
 //
 // 実装は DecorationPreset.cpp(写す・読み書き・インスペクター)
 //==========================================================================================
-namespace Engine::ECS { struct EngineServices; }
+
+namespace Engine { struct EngineServices; }
 
 namespace App::Object::Decoration
 {
@@ -102,5 +103,5 @@ namespace App::Object::Decoration
 	/// インスペクター : プリセットの指し替え・付いていく部分・書き戻し・新しく作る
 	/// </summary>
 	/// <returns>つながりが変わったら true</returns>
-	bool DrawPresetInspector(Decoration& a_decoration, const Engine::ECS::EngineServices& a_services);
+	bool DrawPresetInspector(Decoration& a_decoration, const Engine::EngineServices& a_services);
 }

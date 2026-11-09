@@ -4,13 +4,13 @@
 
 #include "Application/Components/Weapon/WeaponFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponRecoilComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 
-#include "Application/InstanceResource/CameraShakeResource.h"
+#include "Application/WorldResource/CameraShakeResource.h"
 
-#include "ProjectileSpawn.h"
+#include "Application/Utility/ProjectileSpawn.h"
 
 namespace App::System
 {
@@ -19,7 +19,7 @@ namespace App::System
 	//
 	// 撃った手持ちの武器(WeaponFireComponent::isFired)の反動を、CameraShakeResource へ足す。
 	//
-	// ・効くのはプレイヤー(PlayerControllTag を持つ本体)の武器だけ。
+	// ・効くのはプレイヤー(PlayerControlTag を持つ本体)の武器だけ。
 	//   武器は本体の子なので、弾の発射元と同じく親を辿って本体を引く(ResolveShooterEntity)。
 	// ・弾が出なかったフレームは WeaponProjectileSpawnSystem が isFired を下ろすので、その後に読む。
 	// ・共有のリソースへ足すのでメインスレッドで回す。
@@ -42,11 +42,11 @@ namespace App::System
 				{
 					if (!a_fireArray[_i].isFired) continue;
 
-					const Engine::ECS::Entity _owner = ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, a_pChunk->entityData[_i]);
-					if (!a_ctx.pWorld->HasComponent<Component::PlayerControllTag>(_owner)) continue;
+					const Engine::ECS::Entity _owner = Utility::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, a_pChunk->entityData[_i]);
+					if (!a_ctx.pWorld->HasComponent<Component::PlayerControlTag>(_owner)) continue;
 
 					const Component::WeaponRecoilComponent& _recoil = a_recoilArray[_i];
-					auto& _shake = a_ctx.pWorld->RefResource<InstanceResource::CameraShakeResource>();
+					auto& _shake = a_ctx.pWorld->RefResource<WorldResource::CameraShakeResource>();
 					_shake.AddTrauma(_recoil.shake);
 					_shake.AddKick(_recoil.kick);
 				}
@@ -55,7 +55,7 @@ namespace App::System
 		// 順序 : 弾が出なかった印(isFired を下ろす)が付いた後に読む
 		.After("WeaponProjectileSpawnSystem")
 		// 絞り込みに使わない読み : 親を辿った本体(ResolveShooterEntity)とプレイヤーの印
-		.Reads<Engine::ECS::HierarchyComponent, Component::ColliderComponent, Component::PlayerControllTag>()
-		.WritesResource<InstanceResource::CameraShakeResource>();
+		.Reads<Engine::ECS::HierarchyComponent, Component::ColliderComponent, Component::PlayerControlTag>()
+		.WritesResource<WorldResource::CameraShakeResource>();
 	}
 }

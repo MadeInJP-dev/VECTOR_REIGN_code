@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "../SceneAmbient/SceneAmbient.h"
-#include "../SceneAudio/SceneAudio.h"
-#include "../ScenePhysics/ScenePhysics.h"
-#include "../SceneConfig/SceneConfig.h"
+#include "Engine/Scene/SceneAmbient/SceneAmbient.h"
+#include "Engine/Scene/SceneAudio/SceneAudio.h"
+#include "Engine/Scene/ScenePhysics/ScenePhysics.h"
+#include "Engine/Scene/SceneConfig/SceneConfig.h"
 #include "Engine/Resource/Common/LoadScope.h"
 
 namespace Engine

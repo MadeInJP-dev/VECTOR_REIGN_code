@@ -1,9 +1,6 @@
 ﻿#pragma once
 
-namespace Engine::ECS
-{
-	struct EngineServices;
-}
+namespace Engine { struct EngineServices; }
 
 namespace Engine::Input
 {
@@ -44,7 +41,7 @@ namespace Engine::Input
 		int mouseDpi = 800;
 
 		// 設定画面・保存(ConfigRegistry から呼ばれる)
-		void DrawEdit(const ECS::EngineServices& a_services);
+		void DrawEdit(const Engine::EngineServices& a_services);
 		void Archive(Persistence::Archive& a_archive);
 	};
 }

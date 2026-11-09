@@ -1,9 +1,10 @@
 ﻿#pragma once
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::ECS
 {
 	class World;
-	struct EngineServices;
 }
 
 namespace Engine::GameObject
@@ -26,7 +27,7 @@ namespace Engine::GameObject
 		Engine::ECS::World* pWorld = nullptr;
 
 		// アプリ寿命のサービス群(グラフィックス・リソース・オプションなど)
-		Engine::ECS::EngineServices* pServices = nullptr;
+		Engine::EngineServices* pServices = nullptr;
 
 		// 自分を持っているマネージャー。
 		// オブジェクト同士を GUID で参照する(FindByGUID)ときに使う。

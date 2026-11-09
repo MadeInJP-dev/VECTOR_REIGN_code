@@ -10,7 +10,7 @@ namespace Engine::GameObject
 	struct ObjectContext;
 }
 
-namespace App::InstanceResource
+namespace App::WorldResource
 {
 	struct UserDataResource;
 }
@@ -221,7 +221,7 @@ namespace App::Object
 		//-----------------------------------------------------------------------
 
 		// ユーザーデータの入口を引く(ワールドに無ければ nullptr)
-		static InstanceResource::UserDataResource* FindUserData(Engine::GameObject::ObjectContext& a_context);
+		static WorldResource::UserDataResource* FindUserData(Engine::GameObject::ObjectContext& a_context);
 
 		// 行の中の UI 1つを保存する(a_name を頭に付けたキーで書く)
 		static void ArchiveItemUI(Engine::Persistence::Archive& a_ar, const std::string& a_name, OptionItemUI& a_item);

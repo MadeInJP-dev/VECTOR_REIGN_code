@@ -4,14 +4,14 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
 #include "Application/Components/Combat/LockOnTargetComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
 
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Common/Color.h"
@@ -44,14 +44,14 @@ namespace App::System
 	//==========================================================================================
 	void LockOnTargetSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveTask<const Component::PlayerControllTag, const Component::WorldMatrixComponent, Component::LockOnTargetComponent>(
+		a_world.ActiveTask<const Component::PlayerControlTag, const Component::WorldMatrixComponent, Component::LockOnTargetComponent>(
 			Engine::ECS::ESystemPhase::PostUpdate,
 			"LockOnTargetSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::PlayerControllTag* /*a_playerTagArray*/,
+				const Component::PlayerControlTag* /*a_playerTagArray*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				Component::LockOnTargetComponent* a_lockOnArray
 			)
@@ -74,10 +74,10 @@ namespace App::System
 
 				// どのカメラで映しているかは MainCameraSystem が決めて
 				// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
-				if (a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>())
+				if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
 				{
 					const Engine::ECS::Entity _camera =
-						a_ctx.pWorld->RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
+						a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
 
 					if (_camera != Engine::ECS::Limits::INVALID_ENTITY &&
 						a_ctx.pWorld->IsAliveEntity(_camera) &&
@@ -245,6 +245,6 @@ namespace App::System
 		)
 		// 絞り込みに使わない読み : カメラの射影と位置、敵の一覧(別の ForEach)と死亡判定
 		.Reads<Component::ProjMatComponent, Component::WorldMatrixComponent, Component::EnemyTag, Component::HealthComponent>()
-		.ReadsResource<InstanceResource::SingletonEntityResource>();
+		.ReadsResource<WorldResource::SingletonEntityResource>();
 	}
 }

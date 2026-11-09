@@ -1,6 +1,6 @@
 ﻿#include "SceneConfig.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/EditorField/EditorField.h"
 
@@ -99,7 +99,7 @@ namespace Engine::Scene
 	//======================================================================================
 	// エディター用の編集欄
 	//======================================================================================
-	void SceneConfig::DrawEdit(const ECS::EngineServices& a_services, bool a_isRecording)
+	void SceneConfig::DrawEdit(const Engine::EngineServices& a_services, bool a_isRecording)
 	{
 		Engine::EditorField::Header("Scene Fade");
 		Engine::EditorField::Field("Fade Out", m_fadeOut.isEnabled);

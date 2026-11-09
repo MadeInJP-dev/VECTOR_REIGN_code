@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "Editor/EditorCommon.h"
-#include "../Widget/ScenePreview/IPreviewEditor.h"
-#include "../Widget/ScenePreview/ScenePreview.h"
-#include "../Widget/PopUp/Popup.h"
-#include "../Widget/PopUp/ConfirmPopup/ConfirmPopup.h"
+#include "Editor/Widget/ScenePreview/IPreviewEditor.h"
+#include "Editor/Widget/ScenePreview/ScenePreview.h"
+#include "Editor/Widget/PopUp/Popup.h"
+#include "Editor/Widget/PopUp/ConfirmPopup/ConfirmPopup.h"
 
 namespace Engine
 {
@@ -51,7 +51,7 @@ namespace Editor
 	public:
 
 		// a_pServices : アプリ寿命のサービス一式(借り物)。アセットの読み込みに使う
-		explicit PrefabEditor(ECS::EngineServices* a_pServices);
+		explicit PrefabEditor(Engine::EngineServices* a_pServices);
 		~PrefabEditor() override;
 		NON_COPYABLE_NON_MOVABLE(PrefabEditor);
 
@@ -151,7 +151,7 @@ namespace Editor
 		uint64_t m_savedHash = 0;
 
 		// アプリ寿命のサービス一式(借り物)
-		ECS::EngineServices* m_pServices = nullptr;
+		Engine::EngineServices* m_pServices = nullptr;
 
 		// 確認用のワールド・カメラ・描画構成・再生と格子
 		ScenePreview m_preview;

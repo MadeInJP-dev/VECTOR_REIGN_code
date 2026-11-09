@@ -1,11 +1,11 @@
 ﻿#include "ScrollPanelBase.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/InstanceResource/UserDataResource.h"
+#include "Application/WorldResource/UserDataResource.h"
 
 #include "Application/Object/UI/UIBase.h"
 #include "Application/Object/ObjectPicker.h"
@@ -382,9 +382,9 @@ namespace App::Object
 		a_ui.SetWorldPixelRect(a_topLeft, a_size);
 	}
 
-	InstanceResource::UserDataResource* ScrollPanelBase::FindUserData(Engine::GameObject::ObjectContext& a_context)
+	WorldResource::UserDataResource* ScrollPanelBase::FindUserData(Engine::GameObject::ObjectContext& a_context)
 	{
-		return InstanceResource::UserDataResource::Find(a_context.pWorld);
+		return WorldResource::UserDataResource::Find(a_context.pWorld);
 	}
 
 	//======================================================================================

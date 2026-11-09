@@ -3,7 +3,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
@@ -12,8 +12,8 @@
 #include "Application/Components/Camera/FishEyeComponent.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
-#include "Application/InstanceResource/CameraShakeResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
+#include "Application/WorldResource/CameraShakeResource.h"
 
 #include "Engine/Graphics/Frame/RenderContext/RenderContext.h"
 #include "Engine/Graphics/GraphicsEngine.h"
@@ -65,9 +65,9 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>()) return;
 
-				const auto& _singleton = a_ctx.pWorld->GetResource<InstanceResource::SingletonEntityResource>();
+				const auto& _singleton = a_ctx.pWorld->GetResource<WorldResource::SingletonEntityResource>();
 
 				const Engine::ECS::Entity _camera = _singleton.mainCamera;
 				if (_camera == Engine::ECS::Limits::INVALID_ENTITY) return;
@@ -84,7 +84,7 @@ namespace App::System
 				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
 
 				// 撃った反動などの揺れ(CameraShakeSystem)は描画へ送る行列にだけ掛ける
-				const auto& _shake = a_ctx.pWorld->GetResource<InstanceResource::CameraShakeResource>();
+				const auto& _shake = a_ctx.pWorld->GetResource<WorldResource::CameraShakeResource>();
 				_pGE->RefSceneView()->SetCameraMat(_shake.Apply(_pWorldMat->worldMat));
 				_pGE->RefSceneView()->SetProjMat(_pProjMat->projMat);
 
@@ -151,7 +151,7 @@ namespace App::System
 				}
 			}
 		)
-		.ReadsResource<InstanceResource::SingletonEntityResource, InstanceResource::CameraShakeResource>();
+		.ReadsResource<WorldResource::SingletonEntityResource, WorldResource::CameraShakeResource>();
 
 		//--------------------------------------------------------------------------
 		// 描画構成を持つカメラ全部 : CameraPipelines へ
@@ -172,13 +172,13 @@ namespace App::System
 				auto* _pGE = a_ctx.pServices->pMainEngine->RefGraphicsEngine();
 				if (!_pGE) return;
 
-				const auto& _shake = a_ctx.pWorld->GetResource<InstanceResource::CameraShakeResource>();
+				const auto& _shake = a_ctx.pWorld->GetResource<WorldResource::CameraShakeResource>();
 
 				// 画面に出るカメラがどれかは MainCameraSystem が決めてある
 				Engine::ECS::Entity _mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
-				if (a_ctx.pWorld->HasResource<InstanceResource::SingletonEntityResource>())
+				if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
 				{
-					_mainCamera = a_ctx.pWorld->RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
+					_mainCamera = a_ctx.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
 				}
 
 				a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::CameraTag, const Component::CameraParamComponent, const Component::ProjMatComponent, const Component::WorldMatrixComponent>(
@@ -222,6 +222,6 @@ namespace App::System
 				);
 			}
 		)
-		.ReadsResource<InstanceResource::SingletonEntityResource, InstanceResource::CameraShakeResource>();
+		.ReadsResource<WorldResource::SingletonEntityResource, WorldResource::CameraShakeResource>();
 	}
 }

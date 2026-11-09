@@ -1,6 +1,6 @@
 ﻿#include "InputAxisForWindows.h"
 
-#include "../../Button/InputButtonForWindows/InputButtonForWindows.h"
+#include "Engine/Input/InputDevice/Button/InputButtonForWindows/InputButtonForWindows.h"
 
 namespace Engine::Input
 {

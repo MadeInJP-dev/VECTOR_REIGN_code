@@ -6,8 +6,8 @@
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Core/LifeTimeComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Entity/LifeTimeComponent.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
 

@@ -5,10 +5,10 @@
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Combat/DefenseRatioComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/InstanceResource/HitEventResource.h"
-#include "Application/InstanceResource/DeathEventResource.h"
-#include "Application/InstanceResource/DebugCommandResource.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Application/WorldResource/HitEventResource.h"
+#include "Application/WorldResource/DeathEventResource.h"
+#include "Application/WorldResource/DebugCommandResource.h"
 #include "Application/Game/DebugKeys/DebugCommands.h"
 
 namespace App::System
@@ -43,7 +43,7 @@ namespace App::System
 	// ・受けたダメージの合計には DefenseRatioComponent の比率を掛ける(持っていなければそのまま)。
 	//   0 なら無敵。ワームボスが小隊長を整理している間などに使う。
 	// ・デバッグキーの無敵(DebugCommands::isPlayerInvincible。Development まで)が立っていれば、
-	//   プレイヤー(PlayerControllTag)はダメージを食らわない。当たった演出はそのまま出る。
+	//   プレイヤー(PlayerControlTag)はダメージを食らわない。当たった演出はそのまま出る。
 	// ・PostUpdate 帯。ヒットを積むのは Physics 帯の HitDetectSystem、
 	//   消すのは次フレーム PreUpdate の HitEventClearSystem なので、その間で読む。
 	//==============================================================================
@@ -60,14 +60,14 @@ namespace App::System
 				const Component::LocalTransformComponent*    a_trsArray
 			)
 			{
-				if (!a_ctx.pWorld->HasResource<InstanceResource::HitEventResource>()) return;
-				const InstanceResource::HitEventResource& _hitEvents = a_ctx.pWorld->GetResource<InstanceResource::HitEventResource>();
+				if (!a_ctx.pWorld->HasResource<WorldResource::HitEventResource>()) return;
+				const WorldResource::HitEventResource& _hitEvents = a_ctx.pWorld->GetResource<WorldResource::HitEventResource>();
 
 				// ヒットが1件も無いフレームは何もしない
 				if (_hitEvents.events.empty()) return;
 
 				// デバッグキーの無敵(入口が無ければデバッグキーを切っているので効かない)
-				const Game::DebugCommands* _pDebug = InstanceResource::DebugCommandResource::FindCommands(a_ctx.pWorld);
+				const Game::DebugCommands* _pDebug = WorldResource::DebugCommandResource::FindCommands(a_ctx.pWorld);
 				const bool _isPlayerInvincible = _pDebug && _pDebug->isPlayerInvincible;
 
 				for (size_t _i = 0; _i < a_count; ++_i)
@@ -82,7 +82,7 @@ namespace App::System
 
 					// ---- 自分が受け手になっているヒットを全部食らう ----
 					float _damage = 0.0f;
-					for (const InstanceResource::HitEvent& _event : _hitEvents.events)
+					for (const WorldResource::HitEvent& _event : _hitEvents.events)
 					{
 						if (_event.victim != _self) continue;
 						_damage += _event.damage;
@@ -90,7 +90,7 @@ namespace App::System
 
 					if (_damage <= 0.0f) continue;
 
-					if (_isPlayerInvincible && a_ctx.pWorld->HasComponent<Component::PlayerControllTag>(_self)) continue;
+					if (_isPlayerInvincible && a_ctx.pWorld->HasComponent<Component::PlayerControlTag>(_self)) continue;
 
 					// 防御比率(1 : そのまま / 0 : 無敵)。持っていなければそのまま食らう
 					if (a_ctx.pWorld->HasComponent<Component::DefenseRatioComponent>(_self))
@@ -108,13 +108,13 @@ namespace App::System
 					_health.deathTimer    = 0.0f;
 
 					// 死亡を積む(エフェクトは EffectEventSystem が出す)
-					if (a_ctx.pWorld->HasResource<InstanceResource::DeathEventResource>())
+					if (a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>())
 					{
-						InstanceResource::DeathEvent _death = {};
+						WorldResource::DeathEvent _death = {};
 						_death.entity = _self;
 						_death.pos    = _trs.pos;
 
-						a_ctx.pWorld->RefResource<InstanceResource::DeathEventResource>().Push(_death);
+						a_ctx.pWorld->RefResource<WorldResource::DeathEventResource>().Push(_death);
 					}
 				}
 			}
@@ -123,8 +123,8 @@ namespace App::System
 		.After({ "ExplodeOnHitSystem", "ExplosionDamageSystem" })
 		// 絞り込みに使わない読み : 防御比率を RefData で読む
 		.Reads<Component::DefenseRatioComponent>()
-		.ReadsResource<InstanceResource::HitEventResource>()
-		.ReadsResource<InstanceResource::DebugCommandResource>()
-		.WritesResource<InstanceResource::DeathEventResource>();
+		.ReadsResource<WorldResource::HitEventResource>()
+		.ReadsResource<WorldResource::DebugCommandResource>()
+		.WritesResource<WorldResource::DeathEventResource>();
 	}
 }

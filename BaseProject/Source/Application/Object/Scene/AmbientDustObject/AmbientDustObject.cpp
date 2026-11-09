@@ -1,14 +1,14 @@
 ﻿#include "AmbientDustObject.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/EffectAsset/EffectAsset.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "../../../../Engine/ECS/World/World.h"
+#include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/SingletonEntityResource.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
@@ -135,10 +135,10 @@ namespace App::Object
 		Engine::GameObject::ObjectContext& a_context, Math::Vector3& a_outPos) const
 	{
 		if (!a_context.pWorld) return false;
-		if (!a_context.pWorld->HasResource<InstanceResource::SingletonEntityResource>()) return false;
+		if (!a_context.pWorld->HasResource<WorldResource::SingletonEntityResource>()) return false;
 
 		const Engine::ECS::Entity _camera =
-			a_context.pWorld->RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
+			a_context.pWorld->RefResource<WorldResource::SingletonEntityResource>().mainCamera;
 
 		if (!a_context.pWorld->IsAliveEntity(_camera)) return false;
 		if (!a_context.pWorld->HasComponent<Component::WorldMatrixComponent>(_camera)) return false;

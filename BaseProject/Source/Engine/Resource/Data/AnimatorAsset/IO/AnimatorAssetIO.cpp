@@ -1,8 +1,8 @@
 ﻿#include "AnimatorAssetIO.h"
-#include "../../../Data/AnimatorAsset/AnimatorAsset.h"
-#include "../../../Manager/AssetDatabase/AssetDatabase.h"
-#include "../../../Manager/ResourceManager/ResourceManager.h"
-#include "../../../Common/ArchiveIO.h"
+#include "Engine/Resource/Data/AnimatorAsset/AnimatorAsset.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Common/ArchiveIO.h"
 
 namespace Engine::Resource::AnimatorAssetIO
 {

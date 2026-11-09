@@ -1,15 +1,15 @@
 ﻿#include "InputManager.h"
 
-#include "../Internal/InputContext.h"
+#include "Engine/Input/Internal/InputContext.h"
 
-#include "../InputCollector/InputCollector.h"
-#include "../InputDeviceManager.h"
-#include "../InputDevice/Button/InputButtonBase.h"
-#include "../InputDevice/Button/InputButtonForWindowsChord/InputButtonForWindowsChord.h"
-#include "../InputDevice/Axis/InputAxisBase.h"
+#include "Engine/Input/InputCollector/InputCollector.h"
+#include "Engine/Input/InputDeviceManager.h"
+#include "Engine/Input/InputDevice/Button/InputButtonBase.h"
+#include "Engine/Input/InputDevice/Button/InputButtonForWindowsChord/InputButtonForWindowsChord.h"
+#include "Engine/Input/InputDevice/Axis/InputAxisBase.h"
 
-#include "../../MainEngine.h"
-#include "../../Window/NativeWindow.h"
+#include "Engine/MainEngine.h"
+#include "Engine/Window/NativeWindow.h"
 #include "InputManager.h"
 #include "InputManager.h"
 

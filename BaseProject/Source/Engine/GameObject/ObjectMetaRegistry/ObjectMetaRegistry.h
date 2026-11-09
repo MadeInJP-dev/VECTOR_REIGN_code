@@ -31,7 +31,7 @@
 //
 //==========================================================================================
 
-#include "../BaseObject/BaseObject.h"
+#include "Engine/GameObject/BaseObject/BaseObject.h"
 
 namespace Engine::GameObject
 {

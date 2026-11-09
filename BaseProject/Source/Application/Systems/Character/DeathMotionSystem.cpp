@@ -3,16 +3,16 @@
 #include <cstring>
 
 #include "Engine/ECS/World/World.h"
-#include "Application/ECS/Event/EffectEvent/EffectEvent.h"
+#include "Application/WorldResource/OneShotEffectEventResource.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 
 #include "Application/Components/Character/DeathMotionComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Effect/BallisticComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 
@@ -58,12 +58,12 @@ namespace App::System
 		{
 			if (a_guid == Core::DEFAULT_GUID) return;
 
-			ECS::OneShotEffectEvent _event = {};
+			WorldResource::OneShotEffectEvent _event = {};
 			_event.effectGUID = a_guid;
 			_event.worldMat = Math::Matrix::CreateTranslation(a_pos);
 			_event.scale = a_scale;
 
-			a_world.RefResource<ECS::OneShotEffectEventResource>().Push(_event);
+			a_world.RefResource<WorldResource::OneShotEffectEventResource>().Push(_event);
 		}
 
 		// 部位を切り離して飛ばす。戻り値は部位全体の中心(爆発の位置に使う)
@@ -222,7 +222,7 @@ namespace App::System
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<ECS::OneShotEffectEventResource>()) return;
+				if (!_world.HasResource<WorldResource::OneShotEffectEventResource>()) return;
 
 				auto* _pResourceManager = a_ctx.pServices->pResourceManager;
 				if (!_pResourceManager) return;
@@ -275,7 +275,7 @@ namespace App::System
 		// 物理空間の重力を読む
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
 		// 爆発を積む(出すのは OneShotEffectSystem)
-		.WritesResource<ECS::OneShotEffectEventResource>()
+		.WritesResource<WorldResource::OneShotEffectEventResource>()
 		// 絞り込みに使わない書き : 残った本体の上下の目標速度を消す
 		.Writes<Component::DesiredVelocityComponent>()
 		// 順序 : 姿勢(LocalTransform)の書き手同士。移動と押し出しの後に留め、闘技場の外へは境界面で押し戻す

@@ -3,17 +3,17 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../StateMachine.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
-#include "Application/Components/Boid/SerchGroundComponent.h"
+#include "Application/Components/Boid/SearchGroundComponent.h"
 
 namespace App::Object
 {
@@ -53,11 +53,11 @@ namespace App::Object
 			? _world.RefData<Component::MovementParamsComponent>(_leader)->moveSpeed
 			: 0.0f;
 
-		// 地表の高さ(SerchGroundSystem が書いた結果)。
+		// 地表の高さ(SearchGroundSystem が書いた結果)。
 		// レイが届かない高さに居るフレームは最後に見た値のまま。一度も見ていなければ生成位置の高さ
-		if (_world.HasComponent<Component::SerchGroundComponent>(_leader))
+		if (_world.HasComponent<Component::SearchGroundComponent>(_leader))
 		{
-			const Component::SerchGroundComponent& _ground = *_world.RefData<Component::SerchGroundComponent>(_leader);
+			const Component::SearchGroundComponent& _ground = *_world.RefData<Component::SearchGroundComponent>(_leader);
 			if (_ground.isFoundGround)
 			{
 				m_groundHeight  = _ground.groundHeight;

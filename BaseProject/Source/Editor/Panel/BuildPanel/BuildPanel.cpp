@@ -1,6 +1,6 @@
 ﻿#include "BuildPanel.h"
 
-#include "../../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 #include "Converter/AssetConverterRegistry.h"
 #include "BuildPackage/BuildPlan/BuildPlan.h"
 #include "BuildPackage/AssetCollector/AssetCollector.h"

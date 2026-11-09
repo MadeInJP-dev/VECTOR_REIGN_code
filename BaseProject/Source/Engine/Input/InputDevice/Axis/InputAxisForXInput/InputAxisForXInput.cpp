@@ -1,7 +1,7 @@
 ﻿#include "InputAxisForXInput.h"
 
-#include "../../../Internal/InputContext.h"
-#include "../../../InputDeviceManager.h"
+#include "Engine/Input/Internal/InputContext.h"
+#include "Engine/Input/InputDeviceManager.h"
 
 namespace Engine::Input
 {

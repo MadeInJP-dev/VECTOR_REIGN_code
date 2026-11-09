@@ -3,22 +3,22 @@
 #include "Engine/DevTool/IDevTool.h"
 
 // エンジン
-#include "../../../Engine/MainEngine.h"
+#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 
 // シーン関係
-#include "../../../Engine/Scene/SceneManager/SceneManager.h"
+#include "Engine/Scene/SceneManager/SceneManager.h"
 
 // ECS関係
 #include "Engine/ECS/ECSEngine.h"
 #include "Engine/ECS/World/World.h"
-#include "../../ECS/World/WorldTypeRegister.h"
-#include "../../InstanceResource/GameDataResource.h"
-#include "../../InstanceResource/UserDataResource.h"
-#include "../../InstanceResource/DebugCommandResource.h"
+#include "Application/GameModule/GameModule.h"
+#include "Application/WorldResource/GameDataResource.h"
+#include "Application/WorldResource/UserDataResource.h"
+#include "Application/WorldResource/DebugCommandResource.h"
 
 // ECS外オブジェクト(クラスメタマネージャー / 登録するクラス)
-#include "../../../Engine/GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
+#include "Engine/GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
 #include "Application/Object/UI/HUD/CombatReticleHUD/CombatReticleHUD.h"
 #include "Application/Object/UI/HUD/TargetBoxHUD/TargetBoxHUD.h"
 #include "Application/Object/UI/HUD/AimReticleHUD/AimReticleHUD.h"
@@ -40,8 +40,8 @@
 #include "Application/Object/Sequence/GarageSequence/GarageSequence.h"
 #include "Application/Object/Sequence/PauseSequence/PauseSequence.h"
 #include "Application/Object/Sequence/MissionSelect/MissionSelect.h"
-#include "../../Object/Scene/AmbientDustObject/AmbientDustObject.h"
-#include "../../Object/Scene/PlayerSpawner/PlayerSpawner.h"
+#include "Application/Object/Scene/AmbientDustObject/AmbientDustObject.h"
+#include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
 #include "Application/Object/Scene/TitleRunBackdrop/TitleRunBackdrop.h"
 #include "Application/Object/Scene/ControllNavigation/ControllNavigation.h"
 #include "Application/Object/Scene/Boundary/Boundary.h"
@@ -50,11 +50,11 @@
 #include "Application/Object/Controller/HumanoidBossController/HumanoidBossController.h"
 
 // App
-#include "../UserData/UserData.h"
-#include "../InputActions/InputManager/InputActionManager.h"
-#include "../MouseCursor/MouseCursor.h"
-#include "../DebugKeys/DebugKeys.h"
-#include "../FPSDisplay/FPSDisplay.h"
+#include "Application/Game/UserData/UserData.h"
+#include "Application/Game/InputActions/InputManager/InputActionManager.h"
+#include "Application/Game/MouseCursor/MouseCursor.h"
+#include "Application/Game/DebugKeys/DebugKeys.h"
+#include "Application/Game/FPSDisplay/FPSDisplay.h"
 
 // エディター
 
@@ -165,7 +165,7 @@ namespace App::Game
 		}
 
 		// ------------------------------------------------------------------
-		// ECS へゲーム側の登録の入口を渡す(中身は Application/ECS/World/WorldTypeRegister.cpp)。
+		// ECS へゲーム側の登録の入口を渡す(中身は Application/GameModule/)。
 		//
 		// シーンをまたぐ記録(m_gameData)の入口もここで各ワールドへ置く。
 		// 使う側(システム・オブジェクト)はワールドから GameDataResource で引く。
@@ -173,29 +173,29 @@ namespace App::Game
 		// デバッグキーの命令(Development まで)は DebugCommandResource で、キーを作ったときだけ置く
 		// ------------------------------------------------------------------
 		Engine::ECS::GameModule _gameModule = {};
-		_gameModule.registerComponents = &App::ECS::RegisterComponents;
-		_gameModule.registerSystems = &App::ECS::RegisterSystems;
+		_gameModule.registerComponents = &App::GameModule::RegisterComponents;
+		_gameModule.registerSystems = &App::GameModule::RegisterSystems;
 		_gameModule.setupWorld =
 			[pGameData = &m_gameData,
 			 pUserData = m_upUserData.get(),
 			 pInputActionManager = m_upInputActionManager.get(),
 			 pDebugCommands = m_upDebugKeys ? &m_upDebugKeys->GetCommands() : nullptr](Engine::ECS::World& a_world)
 			{
-				a_world.AddResource<App::InstanceResource::GameDataResource>();
-				a_world.RefResource<App::InstanceResource::GameDataResource>().pGameData = pGameData;
+				a_world.AddResource<App::WorldResource::GameDataResource>();
+				a_world.RefResource<App::WorldResource::GameDataResource>().pGameData = pGameData;
 
-				a_world.AddResource<App::InstanceResource::UserDataResource>();
-				auto& _userDataResource = a_world.RefResource<App::InstanceResource::UserDataResource>();
+				a_world.AddResource<App::WorldResource::UserDataResource>();
+				auto& _userDataResource = a_world.RefResource<App::WorldResource::UserDataResource>();
 				_userDataResource.pUserData = pUserData;
 				_userDataResource.pInputActionManager = pInputActionManager;
 
 				if (pDebugCommands)
 				{
-					a_world.AddResource<App::InstanceResource::DebugCommandResource>();
-					a_world.RefResource<App::InstanceResource::DebugCommandResource>().pCommands = pDebugCommands;
+					a_world.AddResource<App::WorldResource::DebugCommandResource>();
+					a_world.RefResource<App::WorldResource::DebugCommandResource>().pCommands = pDebugCommands;
 				}
 
-				App::ECS::SetupWorldResources(a_world);
+				App::GameModule::SetupWorldResources(a_world);
 			};
 		m_pEngine->RefECSEngine()->SetGameModule(std::move(_gameModule));
 

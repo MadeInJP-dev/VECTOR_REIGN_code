@@ -1,19 +1,19 @@
 ﻿#include "SimpleDeathMotionSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/ECS/Event/EffectEvent/EffectEvent.h"
+#include "Application/WorldResource/OneShotEffectEventResource.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 
 #include "Application/Components/Character/SimpleDeathMotionComponent.h"
 #include "Application/Components/Character/DeathSmokeTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
@@ -97,12 +97,12 @@ namespace App::System
 		{
 			if (a_guid == Core::DEFAULT_GUID) return;
 
-			ECS::OneShotEffectEvent _event = {};
+			WorldResource::OneShotEffectEvent _event = {};
 			_event.effectGUID = a_guid;
 			_event.worldMat = Math::Matrix::CreateTranslation(a_pos);
 			_event.scale = a_scale;
 
-			a_world.RefResource<ECS::OneShotEffectEventResource>().Push(_event);
+			a_world.RefResource<WorldResource::OneShotEffectEventResource>().Push(_event);
 		}
 
 		// 黒くする : 0 で元の色、1 で真っ黒(アルファと発光の色はそのまま)
@@ -147,7 +147,7 @@ namespace App::System
 
 			// 煙は子として出す(位置だけ付いて行く)。止めるのは DeathSmokeSystem。
 			// 千体が一気に落ちても重くならないよう、同時に出す数には上限がある
-			auto& _events = a_world.RefResource<ECS::OneShotEffectEventResource>();
+			auto& _events = a_world.RefResource<WorldResource::OneShotEffectEventResource>();
 			a_motion.hasSmoke = false;
 			if (a_motion.smokeGUID != Core::DEFAULT_GUID && _events.activeDeathSmoke < MAX_DEATH_SMOKE)
 			{
@@ -176,7 +176,7 @@ namespace App::System
 			if (a_motion.hasSmoke)
 			{
 				a_motion.hasSmoke = false;
-				auto& _events = a_world.RefResource<ECS::OneShotEffectEventResource>();
+				auto& _events = a_world.RefResource<WorldResource::OneShotEffectEventResource>();
 				if (_events.activeDeathSmoke > 0) --_events.activeDeathSmoke;
 			}
 
@@ -261,7 +261,7 @@ namespace App::System
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<ECS::OneShotEffectEventResource>()) return;
+				if (!_world.HasResource<WorldResource::OneShotEffectEventResource>()) return;
 
 				const auto& _physicsWorld = _world.GetResource<Engine::Physics::PhysicsWorld>();
 				const uint32_t _queryMask = static_cast<uint32_t>(Component::ECollisionLayer::StaticObject);
@@ -411,7 +411,7 @@ namespace App::System
 		// 物理空間へレイを撃つ
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
 		// 爆発を積む(出すのは OneShotEffectSystem)
-		.WritesResource<ECS::OneShotEffectEventResource>()
+		.WritesResource<WorldResource::OneShotEffectEventResource>()
 		// 絞り込みに使わない書き : 死んでからは上下の目標速度を消す
 		.Writes<Component::DesiredVelocityComponent>()
 		// 順序 : 姿勢(LocalTransform)の書き手同士。移動と押し出しの後に落とし、闘技場の外へは境界面で押し戻す

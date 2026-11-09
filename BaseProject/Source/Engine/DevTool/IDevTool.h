@@ -4,14 +4,11 @@
 #include "Engine/Graphics/D3D12/D3D12Types.h"
 #include "Core/Math/Matrix.h"
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::Graphics::D3D12
 {
 	class DescriptorHeapManager;
-}
-
-namespace Engine::ECS
-{
-	struct EngineServices;
 }
 
 namespace Engine::Scene
@@ -52,7 +49,7 @@ namespace Engine::DevTool
 		//------------------------------------------------------------------------------
 
 		// 初期化 : デバイス・ウィンドウ・サービスが揃った後に1回
-		virtual bool Init(HWND a_hWnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, ECS::EngineServices* a_pServices) = 0;
+		virtual bool Init(HWND a_hWnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, Engine::EngineServices* a_pServices) = 0;
 
 		// 解放
 		virtual void Release() = 0;

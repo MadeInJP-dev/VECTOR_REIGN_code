@@ -5,9 +5,9 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "Engine/ECS/Resource/ResourceWaitResource.h"
+#include "Engine/ECS/World/ResourceWaitResource.h"
 
 namespace App::System
 {

@@ -1,6 +1,6 @@
 ﻿#include "RaytracingMesh.h"
 
-#include "../../../../MainEngine.h"
+#include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
 #include "Engine/Graphics/Raytracing/BLASCompactor/BLASCompactor.h"

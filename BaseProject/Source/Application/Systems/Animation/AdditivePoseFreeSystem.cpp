@@ -3,7 +3,7 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Animation/AdditivePoseComponent.h"
-#include "Application/InstanceResource/AdditiveBoneEntry.h"
+#include "Application/Components/Animation/AdditiveBoneEntry.h"
 
 namespace App::System
 {
@@ -18,7 +18,7 @@ namespace App::System
 				Component::AdditivePoseComponent* a_additiveArray
 			)
 			{
-				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>();
+				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>();
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{

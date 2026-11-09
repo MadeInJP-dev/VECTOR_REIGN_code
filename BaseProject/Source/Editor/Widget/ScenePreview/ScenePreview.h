@@ -32,7 +32,7 @@ namespace Editor
 	public:
 
 		// a_pServices : アプリ寿命のサービス一式(借り物)
-		explicit ScenePreview(ECS::EngineServices* a_pServices);
+		explicit ScenePreview(Engine::EngineServices* a_pServices);
 		~ScenePreview();
 		NON_COPYABLE_NON_MOVABLE(ScenePreview);
 
@@ -129,7 +129,7 @@ namespace Editor
 	private:
 
 		// アプリ寿命のサービス一式(借り物)
-		ECS::EngineServices* m_pServices = nullptr;
+		Engine::EngineServices* m_pServices = nullptr;
 
 		// 確認用のワールド。
 		// 閉じても捨てずに使い回す(開くたびに組み立て直すと重い)。

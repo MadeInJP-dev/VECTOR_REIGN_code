@@ -1,6 +1,6 @@
 ﻿#include "Boundary.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
@@ -8,9 +8,9 @@
 #include "Engine/EditorField/EditorField.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/InstanceResource/SingletonEntityResource.h"
-#include "Application/InstanceResource/BoundaryResource.h"
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/WorldResource/SingletonEntityResource.h"
+#include "Application/WorldResource/BoundaryResource.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 
 //==========================================================================================
@@ -75,9 +75,9 @@ namespace App::Object
 	//======================================================================================
 	void Boundary::Release(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (a_context.pWorld && a_context.pWorld->HasResource<InstanceResource::BoundaryResource>())
+		if (a_context.pWorld && a_context.pWorld->HasResource<WorldResource::BoundaryResource>())
 		{
-			a_context.pWorld->RefResource<InstanceResource::BoundaryResource>().Clear();
+			a_context.pWorld->RefResource<WorldResource::BoundaryResource>().Clear();
 		}
 
 		BaseObject::Release(a_context);
@@ -202,9 +202,9 @@ namespace App::Object
 	void Boundary::WriteBoundaryResource(Engine::GameObject::ObjectContext& a_context) const
 	{
 		if (!a_context.pWorld) return;
-		if (!a_context.pWorld->HasResource<InstanceResource::BoundaryResource>()) return;
+		if (!a_context.pWorld->HasResource<WorldResource::BoundaryResource>()) return;
 
-		auto& _res = a_context.pWorld->RefResource<InstanceResource::BoundaryResource>();
+		auto& _res = a_context.pWorld->RefResource<WorldResource::BoundaryResource>();
 
 		// 見た目だけの壁(背景)なら押し戻さない。途中で切り替えたときのために外しておく
 		if (!m_isClampPlayer)
@@ -244,12 +244,12 @@ namespace App::Object
 
 		// プレイヤー
 		Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
-		_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+		_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-				const Component::PlayerControllTag* /*a_playerTagArray*/
+				const Component::PlayerControlTag* /*a_playerTagArray*/
 			)
 			{
 				if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
@@ -269,9 +269,9 @@ namespace App::Object
 		}
 
 		// メインカメラ
-		if (!_world.HasResource<InstanceResource::SingletonEntityResource>()) return false;
+		if (!_world.HasResource<WorldResource::SingletonEntityResource>()) return false;
 
-		const Engine::ECS::Entity _camera = _world.RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
+		const Engine::ECS::Entity _camera = _world.RefResource<WorldResource::SingletonEntityResource>().mainCamera;
 		if (!_world.IsAliveEntity(_camera)) return false;
 		if (!_world.HasComponent<Component::WorldMatrixComponent>(_camera)) return false;
 

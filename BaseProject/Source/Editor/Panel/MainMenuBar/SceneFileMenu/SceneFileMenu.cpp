@@ -32,7 +32,7 @@ namespace Editor
 			});
 	}
 
-	void SceneFileMenu::Init(ECS::EngineServices* a_pServices)
+	void SceneFileMenu::Init(Engine::EngineServices* a_pServices)
 	{
 		m_pServices = a_pServices;
 	}

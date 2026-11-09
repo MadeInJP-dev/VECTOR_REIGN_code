@@ -1,10 +1,10 @@
 ﻿#include "SoundOptionPanel.h"
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"	// ObjectContext
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/InstanceResource/UserDataResource.h"
+#include "Application/WorldResource/UserDataResource.h"
 
 namespace App::Object
 {

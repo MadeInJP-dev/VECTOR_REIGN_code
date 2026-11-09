@@ -1,17 +1,17 @@
 ﻿#include "HitDetectSystem.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/CollisionEvent.h"
+#include "Engine/ECS/Components/CollisionEvent.h"
 
 #include "Engine/MainEngine.h"
 #include "Engine/Physics/PhysicsWorld.h"
 
-#include "Application/Components/Physics/SphereCollider.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/SphereColliderComponent.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
 #include "Application/Components/Combat/ExplosionDamageComponent.h"
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 
 namespace App::System
 {
@@ -35,10 +35,10 @@ namespace App::System
 				const auto& _physicsWorld = a_ctx.pWorld->GetResource<Engine::Physics::PhysicsWorld>();
 
 				// ワールド側のヒット履歴(反応系が横から読む)
-				InstanceResource::HitEventResource* _pHitEvents = nullptr;
-				if (a_ctx.pWorld->HasResource<InstanceResource::HitEventResource>())
+				WorldResource::HitEventResource* _pHitEvents = nullptr;
+				if (a_ctx.pWorld->HasResource<WorldResource::HitEventResource>())
 				{
-					_pHitEvents = &a_ctx.pWorld->RefResource<InstanceResource::HitEventResource>();
+					_pHitEvents = &a_ctx.pWorld->RefResource<WorldResource::HitEventResource>();
 				}
 
 				for (size_t _i = 0; _i < a_count; ++_i)
@@ -147,7 +147,7 @@ namespace App::System
 					const bool _isExplosive = a_ctx.pWorld->HasComponent<Component::ExplosionDamageComponent>(_self);
 					if (_pHitEvents && !_isExplosive && _hit.entity != Engine::ECS::Limits::INVALID_ENTITY)
 					{
-						InstanceResource::HitEvent _event = {};
+						WorldResource::HitEvent _event = {};
 						_event.attacker = _self;
 						// 弾を撃った本体。ヒットマーカーのように「自分の弾が当たったか」を
 						// 見たい側は、弾(attacker)ではなくこちらで判定する
@@ -160,7 +160,7 @@ namespace App::System
 						_event.hitDir   = -_hit.normal;
 						// このタスクを通るのは球コライダー＋CollisionEvent を持つ弾だけなので Bullet 固定。
 						// 近接など別経路が増えたら、産む側で種別を指定すること。
-						_event.type     = InstanceResource::EHitEventType::Bullet;
+						_event.type     = WorldResource::EHitEventType::Bullet;
 
 						_pHitEvents->Push(_event);
 					}
@@ -171,6 +171,6 @@ namespace App::System
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
 		// 絞り込みに使わない書き込み : 弾の前フレーム位置と、当たった相手の CollisionEvent・ヒットの記録
 		.Writes<Component::ProjectileComponent, Engine::ECS::CollisionEvent>()
-		.WritesResource<InstanceResource::HitEventResource>();
+		.WritesResource<WorldResource::HitEventResource>();
 	}
 }

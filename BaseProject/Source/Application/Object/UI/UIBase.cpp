@@ -1,6 +1,6 @@
 ﻿#include "UIBase.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -9,7 +9,7 @@
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイス(コントローラー用の飾りへ切り替える)
 
-#include "Application/InstanceResource/UserDataResource.h"	// HUD を出すか(プレイヤーの設定)
+#include "Application/WorldResource/UserDataResource.h"	// HUD を出すか(プレイヤーの設定)
 #include "Application/Game/UserData/UserData.h"
 
 namespace App::Object
@@ -573,7 +573,7 @@ namespace App::Object
 		// 上へ重ねたシーン(リザルト)がまとめて隠している
 		if (s_isHUDSuppressed) return true;
 
-		const auto* _pUserDataResource = InstanceResource::UserDataResource::Find(a_context.pWorld);
+		const auto* _pUserDataResource = WorldResource::UserDataResource::Find(a_context.pWorld);
 		if (!_pUserDataResource || !_pUserDataResource->pUserData) return false;
 
 		return !_pUserDataResource->pUserData->GetGraphicsSettings().isHUDVisible;

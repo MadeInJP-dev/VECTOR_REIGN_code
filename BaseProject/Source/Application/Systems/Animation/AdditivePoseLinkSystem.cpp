@@ -7,7 +7,7 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/AdditivePoseComponent.h"
-#include "Application/InstanceResource/AdditiveBoneEntry.h"
+#include "Application/Components/Animation/AdditiveBoneEntry.h"
 
 namespace App::System
 {
@@ -24,7 +24,7 @@ namespace App::System
 				Component::AdditivePoseComponent* a_additiveArray
 			)
 			{
-				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>();
+				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>();
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
@@ -66,7 +66,7 @@ namespace App::System
 					{
 						const auto& _def = _defVec[_d];
 
-						InstanceResource::AdditiveBoneEntry _entry = {};
+						Component::AdditiveBoneEntry _entry = {};
 						_entry.share = _def.share;
 						_entry.axisScale = _def.axisScale;
 						_entry.channel = _def.channel;

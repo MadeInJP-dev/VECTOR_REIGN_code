@@ -2,9 +2,9 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
-#include "../../AssetLink.h"
+#include "Editor/Panel/InspectorPanel/AssetInspector/AssetLink.h"
 
-#include "../../../../../../Editor/Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 #include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
 
@@ -14,7 +14,7 @@ namespace Editor::Inspector
 	// パーティクルアセットの編集・詳細表示
 	//-----------------------------------------------------------------------------------------
 	void ParticleEdit(
-		const ECS::EngineServices& a_services,
+		const Engine::EngineServices& a_services,
 		const Core::GUID& a_guid,
 		Resource::ParticlesAsset* a_pParticles,
 		EditorContext* a_pEditContext)

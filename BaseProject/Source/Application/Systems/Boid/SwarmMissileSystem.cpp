@@ -14,11 +14,11 @@
 #include "Application/Components/Combat/DefenseRatioComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 
-#include "Application/InstanceResource/SwarmMissileResource.h"
-#include "Application/InstanceResource/SwarmContactDamageResource.h"
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/SwarmMissileResource.h"
+#include "Application/WorldResource/SwarmContactDamageResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
 
@@ -77,7 +77,7 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		// 切り離した直後に飛び出す向き : 輪の外側(水平)と上と決まった向きを重みで混ぜ、少しばらす
 		//--------------------------------------------------------------------------
-		Math::Vector3 MakeLaunchDir(const InstanceResource::SwarmMissileResource& a_res, const Math::Vector3& a_pos)
+		Math::Vector3 MakeLaunchDir(const WorldResource::SwarmMissileResource& a_res, const Math::Vector3& a_pos)
 		{
 			Math::Vector3 _out = a_pos - a_res.ringCenter;
 			_out.y = 0.0f;
@@ -149,9 +149,9 @@ namespace App::System
 			{
 				if (!a_ctx.pWorld) return;
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
+				if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return;
 
-				InstanceResource::SwarmMissileResource& _res = _world.RefResource<InstanceResource::SwarmMissileResource>();
+				WorldResource::SwarmMissileResource& _res = _world.RefResource<WorldResource::SwarmMissileResource>();
 				if (_res.launchRequests.empty()) return;
 
 				// 叶えた要求は無効値で潰していく
@@ -265,7 +265,7 @@ namespace App::System
 				}
 			}
 		)
-		.WritesResource<InstanceResource::SwarmMissileResource>();
+		.WritesResource<WorldResource::SwarmMissileResource>();
 
 		//--------------------------------------------------------------------------
 		// 飛行 : 打ち上げ → 誘導。目標速度だけを書く
@@ -286,11 +286,11 @@ namespace App::System
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
-				if (!_world.HasResource<InstanceResource::SwarmContactDamageResource>()) return;
+				if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return;
+				if (!_world.HasResource<WorldResource::SwarmContactDamageResource>()) return;
 
-				const InstanceResource::SwarmMissileResource& _res = _world.GetResource<InstanceResource::SwarmMissileResource>();
-				const InstanceResource::SwarmContactDamageResource& _player = _world.GetResource<InstanceResource::SwarmContactDamageResource>();
+				const WorldResource::SwarmMissileResource& _res = _world.GetResource<WorldResource::SwarmMissileResource>();
+				const WorldResource::SwarmContactDamageResource& _player = _world.GetResource<WorldResource::SwarmContactDamageResource>();
 
 				// 狙う点はカプセルの真ん中。プレイヤーが居なければまっすぐ飛ぶ
 				const bool _isFoundPlayer = _player.isActive && _player.player != Engine::ECS::Limits::INVALID_ENTITY;
@@ -348,7 +348,7 @@ namespace App::System
 				}
 			}
 		).OnWorker()
-		.ReadsResource<InstanceResource::SwarmMissileResource, InstanceResource::SwarmContactDamageResource>();
+		.ReadsResource<WorldResource::SwarmMissileResource, WorldResource::SwarmContactDamageResource>();
 
 		//--------------------------------------------------------------------------
 		// 自爆 : プレイヤーに近づいたら(か時間切れで)ダメージを積み、自分も落とす
@@ -367,13 +367,13 @@ namespace App::System
 			{
 				auto& _world = *a_ctx.pWorld;
 				if (!_world.HasResource<Engine::Physics::PhysicsWorld>()) return;
-				if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
-				if (!_world.HasResource<InstanceResource::SwarmContactDamageResource>()) return;
-				if (!_world.HasResource<InstanceResource::HitEventResource>()) return;
+				if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return;
+				if (!_world.HasResource<WorldResource::SwarmContactDamageResource>()) return;
+				if (!_world.HasResource<WorldResource::HitEventResource>()) return;
 
-				const InstanceResource::SwarmMissileResource& _res = _world.GetResource<InstanceResource::SwarmMissileResource>();
-				const InstanceResource::SwarmContactDamageResource& _player = _world.GetResource<InstanceResource::SwarmContactDamageResource>();
-				InstanceResource::HitEventResource& _hitEvents = _world.RefResource<InstanceResource::HitEventResource>();
+				const WorldResource::SwarmMissileResource& _res = _world.GetResource<WorldResource::SwarmMissileResource>();
+				const WorldResource::SwarmContactDamageResource& _player = _world.GetResource<WorldResource::SwarmContactDamageResource>();
+				WorldResource::HitEventResource& _hitEvents = _world.RefResource<WorldResource::HitEventResource>();
 				const Engine::Physics::PhysicsWorld& _physicsWorld = _world.GetResource<Engine::Physics::PhysicsWorld>();
 
 				// 地面と建造物だけに当たる(他のボイド・機体・弾は見ない)
@@ -413,13 +413,13 @@ namespace App::System
 							if (_distSq > 1e-8f) _dir /= std::sqrt(_distSq);
 							else _dir = _missile.dir;
 
-							InstanceResource::HitEvent _event = {};
+							WorldResource::HitEvent _event = {};
 							_event.attacker = _self;
 							_event.victim   = _player.player;
 							_event.hitPos   = _closest - _dir * _player.playerRadius;	// カプセルの表面
 							_event.hitDir   = _dir;
 							_event.damage   = _res.damage;
-							_event.type     = InstanceResource::EHitEventType::Explosion;
+							_event.type     = WorldResource::EHitEventType::Explosion;
 							_hitEvents.Push(_event);
 						}
 					}
@@ -456,21 +456,21 @@ namespace App::System
 					// 死亡状態へ入れるのも死亡エフェクトを出すのも HealthSystem 側に任せる
 					// (撃ち落とされたときと同じ流れになり、ボスの体力もそこで1減る)
 					//--------------------------------------------------------------
-					InstanceResource::HitEvent _selfEvent = {};
+					WorldResource::HitEvent _selfEvent = {};
 					_selfEvent.attacker = _self;
 					_selfEvent.victim   = _self;
 					_selfEvent.hitPos   = _pos;
 					_selfEvent.hitDir   = _missile.dir;
 					_selfEvent.damage   = std::max(_health.currentHealth, 0.0f) + 1.0f;
-					_selfEvent.type     = InstanceResource::EHitEventType::Explosion;
+					_selfEvent.type     = WorldResource::EHitEventType::Explosion;
 					_hitEvents.Push(_selfEvent);
 
 					_missile.isExploded = true;
 				}
 			}
 		)
-		.ReadsResource<InstanceResource::SwarmMissileResource, InstanceResource::SwarmContactDamageResource, Engine::Physics::PhysicsWorld>()
-		.WritesResource<InstanceResource::HitEventResource>()
+		.ReadsResource<WorldResource::SwarmMissileResource, WorldResource::SwarmContactDamageResource, Engine::Physics::PhysicsWorld>()
+		.WritesResource<WorldResource::HitEventResource>()
 		// 順序 : 位置(LocalTransform)の書き手同士。積分と押し出しの後で調べ、死亡モーション・行ける範囲より前で寄せる
 		.After({ "MovementIntegrationSystem", "PositionIntegrationSystem", "RayCollisionSystem", "CapsuleCollisionSystem", "SphereCollisionSystem" })
 		.Before({ "SimpleDeathMotionSystem", "BoundaryClampSystem" });

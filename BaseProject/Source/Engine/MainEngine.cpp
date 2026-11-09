@@ -594,11 +594,11 @@ namespace Engine
 	//======================================================================================
 	void MainEngine::BuildEngineServices()
 	{
-		if (!m_upEngineServices) m_upEngineServices = std::make_unique<ECS::EngineServices>();
+		if (!m_upEngineServices) m_upEngineServices = std::make_unique<Engine::EngineServices>();
 
 		auto& _resourceManager = *m_upResourceManager;
 
-		ECS::EngineServices& _services = *m_upEngineServices;
+		Engine::EngineServices& _services = *m_upEngineServices;
 		_services.pMainEngine		= this;
 		_services.pResourceManager	= &_resourceManager;
 		_services.pAssetDatabase	= &_resourceManager.RefAssetDatabase();

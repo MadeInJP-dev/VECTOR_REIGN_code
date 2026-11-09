@@ -1,7 +1,7 @@
 ﻿#include "AnimatorAsset.h"
 
-#include "../../Manager/AssetDatabase/AssetDatabase.h"
-#include "../../Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 namespace Engine::Resource
 {

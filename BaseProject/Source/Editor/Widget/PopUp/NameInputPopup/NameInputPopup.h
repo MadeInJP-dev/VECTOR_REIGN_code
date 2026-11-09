@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "../Popup.h"
+#include "Editor/Widget/PopUp/Popup.h"
 
 namespace Editor
 {

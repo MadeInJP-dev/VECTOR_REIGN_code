@@ -2,7 +2,7 @@
 
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/World/Profile/ECSWorldProfiler.h"
+#include "Engine/ECS/World/Profiler/ECSWorldProfiler.h"
 
 namespace Editor
 {

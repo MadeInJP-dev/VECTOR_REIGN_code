@@ -54,7 +54,7 @@ struct Engine::ECS::ComponentTraits<App::Component::EffectRuntimeComponent>
 	// ECS がエンティティを消すとき・コンポーネントを外すとき・
 	// PostDeserialize へ入り直すとき(fixup が取り直す)に必ず呼ぶ。
 	//----------------------------------------------------------------------------------
-	static void Release(void* a_pData, const Engine::ECS::EngineServices& a_services)
+	static void Release(void* a_pData, const Engine::EngineServices& a_services)
 	{
 		App::Component::EffectRuntimeComponent& _comp = Engine::EditorField::RefValue<App::Component::EffectRuntimeComponent>(a_pData);
 

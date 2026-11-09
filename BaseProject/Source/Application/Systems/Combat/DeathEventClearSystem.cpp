@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/InstanceResource/DeathEventResource.h"
+#include "Application/WorldResource/DeathEventResource.h"
 
 namespace App::System
 {
@@ -28,11 +28,11 @@ namespace App::System
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				if (!a_ctx.pWorld) return;
-				if (!a_ctx.pWorld->HasResource<InstanceResource::DeathEventResource>()) return;
+				if (!a_ctx.pWorld->HasResource<WorldResource::DeathEventResource>()) return;
 
-				a_ctx.pWorld->RefResource<InstanceResource::DeathEventResource>().Clear();
+				a_ctx.pWorld->RefResource<WorldResource::DeathEventResource>().Clear();
 			}
 		)
-		.WritesResource<InstanceResource::DeathEventResource>();
+		.WritesResource<WorldResource::DeathEventResource>();
 	}
 }

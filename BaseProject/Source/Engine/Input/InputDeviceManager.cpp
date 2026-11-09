@@ -1,7 +1,7 @@
 ﻿#include "InputDeviceManager.h"
 
-#include "../MainEngine.h"
-#include "../Window/NativeWindow.h"
+#include "Engine/MainEngine.h"
+#include "Engine/Window/NativeWindow.h"
 
 namespace Engine::Input
 {

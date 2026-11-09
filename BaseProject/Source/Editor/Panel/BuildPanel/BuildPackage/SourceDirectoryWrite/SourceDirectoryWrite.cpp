@@ -1,8 +1,8 @@
 ﻿#include "SourceDirectoryWrite.h"
 
-#include "../../BuildContext.h"
-#include "../../BuildSettings.h"
-#include "../BuildPlan/BuildPlan.h"
+#include "Editor/Panel/BuildPanel/BuildContext.h"
+#include "Editor/Panel/BuildPanel/BuildSettings.h"
+#include "Editor/Panel/BuildPanel/BuildPackage/BuildPlan/BuildPlan.h"
 
 namespace Editor::Build
 {

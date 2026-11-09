@@ -4,7 +4,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Components/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Effect/DebrisEmitterComponent.h"
 #include "Application/Components/Effect/BallisticComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"

@@ -1,13 +1,13 @@
 ﻿#include "InputOptionPanel.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイスと、コントローラーのボタンの待ち受け
 #include "Engine/EditorField/EditorField.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/InstanceResource/UserDataResource.h"
-#include "Application/InstanceResource/UINavigationResource.h"	// 待ち受けの間は項目移動を止める
+#include "Application/WorldResource/UserDataResource.h"
+#include "Application/WorldResource/UINavigationResource.h"	// 待ち受けの間は項目移動を止める
 #include "Application/Game/UserData/UserData.h"
 #include "Application/Game/InputActions/InputManager/InputActionManager.h"
 #include "Application/Game/DebugKeys/DebugKeys.h"
@@ -611,8 +611,8 @@ namespace App::Object
 
 	void InputOptionPanel::LockNavigation(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<InstanceResource::UINavigationResource>()) return;
-		a_context.pWorld->RefResource<InstanceResource::UINavigationResource>().LockMove(a_context.frameIndex);
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UINavigationResource>()) return;
+		a_context.pWorld->RefResource<WorldResource::UINavigationResource>().LockMove(a_context.frameIndex);
 	}
 
 	//======================================================================================

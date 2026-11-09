@@ -1,11 +1,11 @@
 ﻿#include "OptionHUD.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/InstanceResource/UserDataResource.h"
+#include "Application/WorldResource/UserDataResource.h"
 #include "Application/Game/UserData/UserData.h"
 
 #include "Application/Object/UI/Option/GameOptionPanel/GameOptionPanel.h"
@@ -159,7 +159,7 @@ namespace App::Object
 		if (m_isClosing) return;
 		m_isClosing = true;
 
-		auto* _pUserDataResource = InstanceResource::UserDataResource::Find(a_context.pWorld);
+		auto* _pUserDataResource = WorldResource::UserDataResource::Find(a_context.pWorld);
 		if (_pUserDataResource && _pUserDataResource->pUserData)
 		{
 			_pUserDataResource->pUserData->Save();

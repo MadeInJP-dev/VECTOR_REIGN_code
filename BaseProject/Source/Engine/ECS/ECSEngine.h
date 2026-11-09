@@ -1,10 +1,11 @@
 ﻿#pragma once
 
+namespace Engine { struct EngineServices; }
+
 namespace Engine::ECS
 {
 	class World;
 	class ComponentMetaRegistry;
-	struct EngineServices;
 
 	//==========================================================================================
 	// ゲーム側が ECS へ渡すもの

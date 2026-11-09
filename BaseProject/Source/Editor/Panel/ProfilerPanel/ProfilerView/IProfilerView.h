@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Editor/EditorCommon.h"
-#include "../../../Internal/EditorContext.h"
+#include "Editor/Internal/EditorContext.h"
 
 namespace Editor
 {

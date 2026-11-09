@@ -1,19 +1,19 @@
 ﻿#include "EntityInspector.h"
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Components/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "../../../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Core/NameComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Application/Components/Entity/NameComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Engine/ECS/Component/TransientTag.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Engine/ECS/Components/TransientTag.h"
 
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"

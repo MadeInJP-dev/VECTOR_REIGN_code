@@ -1,15 +1,15 @@
 ﻿#include "ResultSequence.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
+#include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "../../ObjectPicker.h"
+#include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/UIBase.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
-#include "../../../InstanceResource/GameDataResource.h"
+#include "Application/WorldResource/GameDataResource.h"
 
 //==========================================================================================
 // ResultSequence
@@ -112,7 +112,7 @@ namespace App::Object
 		if (m_clearUIGUID.IsValid() && !_pClear) return;
 		if (m_failedUIGUID.IsValid() && !_pFailed) return;
 
-		const auto* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld);
+		const auto* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld);
 		const bool _isFailed = _pGameData && (_pGameData->result == App::Game::EGameResult::GameOver);
 
 		if (_pClear) _pClear->SetVisible(!_isFailed);
@@ -259,7 +259,7 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		Engine::EditorField::Header("Carried Data");
 
-		if (const auto* _pGameData = InstanceResource::GameDataResource::Find(a_context.pWorld))
+		if (const auto* _pGameData = WorldResource::GameDataResource::Find(a_context.pWorld))
 		{
 			const auto& _gameData = *_pGameData;
 

@@ -3,7 +3,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 
 #include "Application/Object/UI/Decoration/Internal/DecorationInternal.h"
@@ -49,7 +49,7 @@ namespace App::Object::Decoration
 		bool DrawImageUI(
 			const char* a_label,
 			std::optional<UISpriteElement::Image>& a_opImage,
-			const Engine::ECS::EngineServices& a_services,
+			const Engine::EngineServices& a_services,
 			bool a_isLockContent,
 			bool a_isLockLook,
 			bool a_isShowUV)
@@ -194,7 +194,7 @@ namespace App::Object::Decoration
 	//======================================================================================
 	// インスペクター
 	//======================================================================================
-	bool UISpriteElement::DrawBodyInspector(const Engine::ECS::EngineServices& a_services)
+	bool UISpriteElement::DrawBodyInspector(const Engine::EngineServices& a_services)
 	{
 		bool _isChanged = false;
 		const bool _isLockLook = m_preset.IsLocked(EPresetPart::LOOK);

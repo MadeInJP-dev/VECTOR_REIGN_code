@@ -9,13 +9,13 @@
 #include "Application/Components/Weapon/Shoulder/MissileFireComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Combat/AimPointComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 
-#include "ProjectileSpawn.h"
+#include "Application/Utility/ProjectileSpawn.h"
 #include "WeaponMuzzleSystem.h"
 
 namespace App::System
@@ -202,7 +202,7 @@ namespace App::System
 					else                                 _aimDir = Math::Vector3(0.0f, 0.0f, 1.0f);
 
 					const float _spreadRad = DirectX::XMConvertToRadians((std::max)(_fire.spreadAngle, 0.0f));
-					const Engine::ECS::Entity _shooter = ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, _self);
+					const Engine::ECS::Entity _shooter = Utility::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, _self);
 
 					while (_fire.IsFiring() && (!_fire.isBurst || _rt.burstTimer <= 0.0f))
 					{
@@ -237,7 +237,7 @@ namespace App::System
 
 						const Math::Vector3 _shootDir = MakeSpreadDir(_baseDir, _spreadRad, _index, _rt.fireTotal);
 
-						ProjectileSpawn::Spawn(
+						Utility::ProjectileSpawn::Spawn(
 							*a_ctx.pWorld,
 							_pPrefab,
 							_spawnPos,

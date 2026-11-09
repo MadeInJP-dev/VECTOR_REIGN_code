@@ -5,7 +5,7 @@
 #include "Application/Components/Effect/GroundDustEmitterComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
 #include "Engine/Physics/PhysicsWorld.h"

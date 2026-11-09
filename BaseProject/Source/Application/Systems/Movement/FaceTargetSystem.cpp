@@ -22,7 +22,7 @@ namespace App::System
 	//   Yaw = atan2(dir.x, dir.z) で目標角を作り、Slerp で追従する。
 	// ・姿勢を書く他システムとの住み分け:
 	//     RotationSystem       … LookAngleComponent 保持者(プレイヤー以外)
-	//     LockOnRotationSystem … PlayerControllTag 保持者
+	//     LockOnRotationSystem … PlayerControlTag 保持者
 	//   ザコ敵は LookAngleComponent を持たないので、ここで quat を書いても競合しない。
 	//   逆に LookAngleComponent を持つ側(ボスなど)は、視線角を自分で更新して姿勢の
 	//   書き込みは RotationSystem に任せる作りになっているので、ここでは除外する。

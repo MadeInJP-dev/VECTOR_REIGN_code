@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Editor/EditorCommon.h"
-#include "../IProfilerView.h"
+#include "Editor/Panel/ProfilerPanel/ProfilerView/IProfilerView.h"
 
 namespace Engine::Thread
 {

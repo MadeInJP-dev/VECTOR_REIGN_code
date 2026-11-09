@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Input/PlayerControllTag.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Combat/LockOnTargetComponent.h"
 #include "Application/Components/Weapon/Shoulder/MissileLockComponent.h"
@@ -17,12 +17,12 @@
 #include "Application/Components/Movement/MovementParamsComponent.h"
 #include "Application/Components/Physics/GroundStateComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Physics/Collider.h"
+#include "Application/Components/Physics/ColliderComponent.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
 
-#include "Application/InstanceResource/HitEventResource.h"
-#include "Application/InstanceResource/PlayerHUDResource.h"
+#include "Application/WorldResource/HitEventResource.h"
+#include "Application/WorldResource/PlayerHUDResource.h"
 
 namespace App::System
 {
@@ -50,10 +50,10 @@ namespace App::System
 		void GatherFlight(
 			Engine::ECS::World* a_pWorld,
 			Engine::ECS::Entity a_player,
-			InstanceResource::PlayerHUDResource& a_hud)
+			WorldResource::PlayerHUDResource& a_hud)
 		{
-			using InstanceResource::EHUDGaugeKind;
-			using InstanceResource::EHUDSubject;
+			using WorldResource::EHUDGaugeKind;
+			using WorldResource::EHUDSubject;
 
 			if (a_pWorld->HasComponent<Component::ActualVelocityComponent>(a_player))
 			{
@@ -123,10 +123,10 @@ namespace App::System
 		void GatherGauges(
 			Engine::ECS::World* a_pWorld,
 			Engine::ECS::Entity a_entity,
-			InstanceResource::PlayerHUDResource& a_hud,
-			InstanceResource::EHUDSubject a_subject)
+			WorldResource::PlayerHUDResource& a_hud,
+			WorldResource::EHUDSubject a_subject)
 		{
-			using InstanceResource::EHUDGaugeKind;
+			using WorldResource::EHUDGaugeKind;
 
 			if (a_entity == Engine::ECS::Limits::INVALID_ENTITY) return;
 			if (!a_pWorld->IsAliveEntity(a_entity)) return;
@@ -194,8 +194,8 @@ namespace App::System
 
 					// 待ち時間の無い武器は常に満タン(最大が 0 だと空に見えるので 1 で割る)
 					a_hud.RefGauge(a_subject, EHUDGaugeKind::FireInterval) = (_wait > 0.0f)
-						? InstanceResource::HUDGaugeValue{ _current, _wait, true }
-						: InstanceResource::HUDGaugeValue{ _pFire->IsFiring() ? 0.0f : 1.0f, 1.0f, true };
+						? WorldResource::HUDGaugeValue{ _current, _wait, true }
+						: WorldResource::HUDGaugeValue{ _pFire->IsFiring() ? 0.0f : 1.0f, 1.0f, true };
 				}
 			}
 		}
@@ -226,7 +226,7 @@ namespace App::System
 			Engine::ECS::ESystemPhase::PostUpdate,
 			"HUDGatherSystem",
 			Engine::ECS::ReadList<
-				Component::PlayerControllTag,
+				Component::PlayerControlTag,
 				Component::LockOnTargetComponent,
 				Component::MissileLockComponent,
 				Component::AttachmentSlotsComponent,
@@ -246,20 +246,20 @@ namespace App::System
 			{
 				Engine::ECS::World* _pWorld = a_ctx.pWorld;
 				if (!_pWorld) return;
-				if (!_pWorld->HasResource<InstanceResource::PlayerHUDResource>()) return;
+				if (!_pWorld->HasResource<WorldResource::PlayerHUDResource>()) return;
 
-				auto& _hud = _pWorld->RefResource<InstanceResource::PlayerHUDResource>();
+				auto& _hud = _pWorld->RefResource<WorldResource::PlayerHUDResource>();
 				_hud.ClearFrame();
 
 				//==================================================================
 				// 操作しているプレイヤー(1体の想定。先に見つかったものを使う)
 				//==================================================================
-				_pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+				_pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 					[&_hud](
 						Engine::ECS::Chunk* a_pChunk,
 						uint32_t a_count,
 						const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-						const Component::PlayerControllTag* /*a_playerTagArray*/
+						const Component::PlayerControlTag* /*a_playerTagArray*/
 					)
 					{
 						if (_hud.HasPlayer() || a_count == 0) return;
@@ -286,11 +286,11 @@ namespace App::System
 						_hud.aimReticle = { Math::Vector2(_pLockOn->reticleCenter), _pLockOn->reticleRadius, true };
 
 						const int _count = std::clamp(
-							_pLockOn->targetCount, 0, InstanceResource::PlayerHUDResource::TARGET_MAX);
+							_pLockOn->targetCount, 0, WorldResource::PlayerHUDResource::TARGET_MAX);
 
 						for (int _i = 0; _i < _count; ++_i)
 						{
-							InstanceResource::HUDTargetMark& _mark = _hud.targets[_i];
+							WorldResource::HUDTargetMark& _mark = _hud.targets[_i];
 							_mark.screenPos = Math::Vector2(_pLockOn->screenPos[_i]);
 							_mark.isLocked = _pLockOn->IsLocked() && _pLockOn->targets[_i] == _pLockOn->lockedEntity;
 						}
@@ -323,7 +323,7 @@ namespace App::System
 							if (!_side.isCharging) continue;
 							for (int _i = 0; _i < _side.lockCount; ++_i)
 							{
-								if (_count >= InstanceResource::PlayerHUDResource::MISSILE_LOCK_MAX) break;
+								if (_count >= WorldResource::PlayerHUDResource::MISSILE_LOCK_MAX) break;
 								_hud.missileLockScreenPos[_count++] = Math::Vector2(_side.lockScreenPos[_i]);
 							}
 						}
@@ -353,12 +353,12 @@ namespace App::System
 					}
 				}
 
-				GatherGauges(_pWorld, _player, _hud, InstanceResource::EHUDSubject::Player);
-				GatherGauges(_pWorld, _lockedEnemy, _hud, InstanceResource::EHUDSubject::LockedEnemy);
-				GatherGauges(_pWorld, _rightWeapon, _hud, InstanceResource::EHUDSubject::RightWeapon);
-				GatherGauges(_pWorld, _leftWeapon, _hud, InstanceResource::EHUDSubject::LeftWeapon);
-				GatherGauges(_pWorld, _rightShoulderWeapon, _hud, InstanceResource::EHUDSubject::RightShoulderWeapon);
-				GatherGauges(_pWorld, _leftShoulderWeapon, _hud, InstanceResource::EHUDSubject::LeftShoulderWeapon);
+				GatherGauges(_pWorld, _player, _hud, WorldResource::EHUDSubject::Player);
+				GatherGauges(_pWorld, _lockedEnemy, _hud, WorldResource::EHUDSubject::LockedEnemy);
+				GatherGauges(_pWorld, _rightWeapon, _hud, WorldResource::EHUDSubject::RightWeapon);
+				GatherGauges(_pWorld, _leftWeapon, _hud, WorldResource::EHUDSubject::LeftWeapon);
+				GatherGauges(_pWorld, _rightShoulderWeapon, _hud, WorldResource::EHUDSubject::RightShoulderWeapon);
+				GatherGauges(_pWorld, _leftShoulderWeapon, _hud, WorldResource::EHUDSubject::LeftShoulderWeapon);
 
 				// 高度と速さ(高度は真下へレイを打つ)
 				GatherFlight(_pWorld, _player, _hud);
@@ -373,11 +373,11 @@ namespace App::System
 				// 壁や地面に当てても手応えが出ると、当たった合図として意味を成さないため。
 				// 同じフレームに何発当たっても進めるのは1回
 				//==================================================================
-				if (_pWorld->HasResource<InstanceResource::HitEventResource>())
+				if (_pWorld->HasResource<WorldResource::HitEventResource>())
 				{
-					const auto& _hitEvents = _pWorld->GetResource<InstanceResource::HitEventResource>();
+					const auto& _hitEvents = _pWorld->GetResource<WorldResource::HitEventResource>();
 
-					for (const InstanceResource::HitEvent& _event : _hitEvents.events)
+					for (const WorldResource::HitEvent& _event : _hitEvents.events)
 					{
 						if (_event.shooter != _player) continue;
 						if (_event.victim == Engine::ECS::Limits::INVALID_ENTITY) continue;
@@ -390,10 +390,10 @@ namespace App::System
 			}
 		)
 		// ヒットの一覧を読む(積むのは当たり判定系、消すのは次フレームの HitEventClearSystem)
-		.ReadsResource<InstanceResource::HitEventResource>()
+		.ReadsResource<WorldResource::HitEventResource>()
 		// 高度を測るレイを撃つ
 		.ReadsResource<Engine::Physics::PhysicsWorld>()
 		// 集めた答えの置き場
-		.WritesResource<InstanceResource::PlayerHUDResource>();
+		.WritesResource<WorldResource::PlayerHUDResource>();
 	}
 }

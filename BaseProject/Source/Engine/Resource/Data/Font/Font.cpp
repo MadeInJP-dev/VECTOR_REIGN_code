@@ -1,7 +1,7 @@
 ﻿#include "Font.h"
 
-#include "../../Common/ScopedResourceBuild.h"
-#include "../../Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Common/ScopedResourceBuild.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 // CD3DX12_* のヘルパーはここだけで使う。
 // プリコンパイル済みヘッダーへ置くと全翻訳単位に広がるため

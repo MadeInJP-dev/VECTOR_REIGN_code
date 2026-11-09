@@ -1,6 +1,6 @@
 ﻿#include "ScopeTimerProfilerView.h"
 
-#include "../../../../Profiler/Profiler.h"
+#include "Editor/Profiler/Profiler.h"
 
 namespace Editor
 {

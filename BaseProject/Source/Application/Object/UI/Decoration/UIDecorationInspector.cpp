@@ -1,6 +1,6 @@
 ﻿#include "UIDecoration.h"
 
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 #include "Engine/GameObject/BaseObject/BaseObject.h"	// ObjectGizmoContext
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -19,7 +19,7 @@ namespace App::Object::Decoration
 	// 開いている1つだけ中身を出す形にしてあるのは、エレメントが増えると
 	// 全部展開したときにインスペクターが縦に流れて使えなくなるため
 	//======================================================================================
-	bool UIDecoration::DrawInspector(const Engine::ECS::EngineServices& a_services)
+	bool UIDecoration::DrawInspector(const Engine::EngineServices& a_services)
 	{
 		bool _isChanged = false;
 

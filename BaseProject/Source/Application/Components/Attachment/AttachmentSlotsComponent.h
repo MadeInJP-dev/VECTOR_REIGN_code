@@ -2,8 +2,8 @@
 
 #include "Engine/ECS/World/World.h"
 #include "Engine/EditorField/EditorField.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Application/Components/Core/NameComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Application/Components/Entity/NameComponent.h"
 
 namespace App::Component
 {

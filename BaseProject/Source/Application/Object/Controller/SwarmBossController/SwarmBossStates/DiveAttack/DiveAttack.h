@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../IState.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/IState.h"
 
 namespace App::Object
 {
@@ -20,7 +20,7 @@ namespace App::Object
 	///   速さは移動入力の長さで上げる(SwarmLeaderMoveSystem は 入力 × moveSpeed)。
 	///   小隊長はリーダーの platoonSpeedScale 倍なので、それを超えると列が千切れる。
 	/// ・終点(プレイヤーが居た所)を通り過ぎたら、進んでいた向きのまま地面へ突っ込み、
-	///   地表から m_burrowDepth の深さまで潜る(地面との関係はリーダーの SerchGroundComponent)。
+	///   地表から m_burrowDepth の深さまで潜る(地面との関係はリーダーの SearchGroundComponent)。
 	///   体はリーダーの軌跡をなぞるので、頭に続いて体も地中へ入っていく。
 	///   潜ったら、その深さを保ったまま同じ向きへ少し進んでから徘徊へ戻る(余韻)。
 	/// ・狙いに入った瞬間に攻撃の鳴き声を頼む(画面は震わせない)。

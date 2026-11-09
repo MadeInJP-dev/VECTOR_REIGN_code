@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "../IState.h"
-#include "../Common/BallMotion.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/IState.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/Common/BallMotion.h"
 
 namespace App::Object
 {

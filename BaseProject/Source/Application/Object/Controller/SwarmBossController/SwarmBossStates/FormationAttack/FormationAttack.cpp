@@ -3,21 +3,21 @@
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/Persistence/Archive/Archive.h"
-#include "Engine/ECS/System/SystemContext.h"
+#include "Engine/ECS/Schedule/SystemContext.h"
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Common/Color.h"
 
 // App
 #include "Engine/ECS/World/World.h"
-#include "../StateMachine.h"
+#include "Application/Object/Controller/SwarmBossController/SwarmBossStates/StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/MovementParamsComponent.h"
-#include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/InstanceResource/SwarmMissileResource.h"
+#include "Application/Components/Input/PlayerControlTag.h"
+#include "Application/WorldResource/SwarmMissileResource.h"
 
 namespace App::Object
 {
@@ -32,12 +32,12 @@ namespace App::Object
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
 
-			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControlTag>(
 				[&](
 					Engine::ECS::Chunk* a_pChunk,
 					uint32_t a_count,
 					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
-					const Component::PlayerControllTag* /*a_playerTagArray*/
+					const Component::PlayerControlTag* /*a_playerTagArray*/
 				)
 				{
 					if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
@@ -366,7 +366,7 @@ namespace App::Object
 	{
 		if (!a_context.pPlatoonLeaders) return false;
 		auto& _world = *a_context.pObject->pWorld;
-		if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return false;
+		if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return false;
 
 		const auto& _platoons = *a_context.pPlatoonLeaders;
 		const size_t _count = _platoons.size();
@@ -381,7 +381,7 @@ namespace App::Object
 			if (!_world.IsAliveEntity(_platoon)) continue;
 
 			// ボイドが残っていなければ SwarmMissileSystem が捨てる
-			_world.RefResource<InstanceResource::SwarmMissileResource>().launchRequests.push_back(_platoon);
+			_world.RefResource<WorldResource::SwarmMissileResource>().launchRequests.push_back(_platoon);
 			++m_launchCount;
 			return true;
 		}
@@ -394,9 +394,9 @@ namespace App::Object
 		if (m_phase != EPhase::Windup && m_phase != EPhase::Fire && m_phase != EPhase::Recover) return;
 
 		auto& _world = *a_context.pObject->pWorld;
-		if (!_world.HasResource<InstanceResource::SwarmMissileResource>()) return;
+		if (!_world.HasResource<WorldResource::SwarmMissileResource>()) return;
 
-		auto& _res = _world.RefResource<InstanceResource::SwarmMissileResource>();
+		auto& _res = _world.RefResource<WorldResource::SwarmMissileResource>();
 		_res.ringCenter       = m_center;
 		_res.launchSpeed      = m_missileLaunchSpeed;
 		_res.launchTime       = m_missileLaunchTime;

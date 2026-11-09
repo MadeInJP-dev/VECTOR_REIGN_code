@@ -5,7 +5,7 @@
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
 #include "Application/Components/Combat/AimPointComponent.h"
 
-#include "Application/InstanceResource/BoidSnapshotResource.h"
+#include "Application/WorldResource/BoidSnapshotResource.h"
 
 namespace App::System
 {
@@ -39,13 +39,13 @@ namespace App::System
 				Component::AimPointComponent* a_aimPointArray
 			)
 			{
-				const InstanceResource::BoidSnapshotResource& _snapshot = a_ctx.pWorld->GetResource<InstanceResource::BoidSnapshotResource>();
+				const WorldResource::BoidSnapshotResource& _snapshot = a_ctx.pWorld->GetResource<WorldResource::BoidSnapshotResource>();
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
 					Component::AimPointComponent& _aimPoint = a_aimPointArray[_i];
 
-					const std::span<const InstanceResource::BoidSnapshotResource::Entry> _boids = _snapshot.Find(a_pChunk->entityData[_i]);
+					const std::span<const WorldResource::BoidSnapshotResource::Entry> _boids = _snapshot.Find(a_pChunk->entityData[_i]);
 					if (_boids.empty())
 					{
 						_aimPoint.isWorldPos = false;
@@ -75,6 +75,6 @@ namespace App::System
 		).OnWorker()
 		// 順序 : そのフレームの写しを作ってから引く
 		.After("BoidSnapshotSystem")
-		.ReadsResource<InstanceResource::BoidSnapshotResource>();
+		.ReadsResource<WorldResource::BoidSnapshotResource>();
 	}
 }

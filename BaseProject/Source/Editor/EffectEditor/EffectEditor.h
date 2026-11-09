@@ -1,9 +1,9 @@
 ﻿#pragma once
 
 #include "Editor/EditorCommon.h"
-#include "../Widget/ScenePreview/IPreviewEditor.h"
-#include "../Widget/ScenePreview/ScenePreview.h"
-#include "../Widget/PopUp/Popup.h"
+#include "Editor/Widget/ScenePreview/IPreviewEditor.h"
+#include "Editor/Widget/ScenePreview/ScenePreview.h"
+#include "Editor/Widget/PopUp/Popup.h"
 
 namespace Engine
 {
@@ -66,7 +66,7 @@ namespace Editor
 	public:
 
 		// a_pServices : アプリ寿命のサービス一式(借り物)。アセットの読み込みに使う
-		explicit EffectEditor(ECS::EngineServices* a_pServices);
+		explicit EffectEditor(Engine::EngineServices* a_pServices);
 		~EffectEditor() override;
 		NON_COPYABLE_NON_MOVABLE(EffectEditor);
 
@@ -157,7 +157,7 @@ namespace Editor
 		float m_prefabElapsed = 0.0f;	// エフェクトプレハブを炊いてからの経過時間(秒)
 
 		// アプリ寿命のサービス一式(借り物)
-		ECS::EngineServices* m_pServices = nullptr;
+		Engine::EngineServices* m_pServices = nullptr;
 
 		// 確認用のワールド・カメラ・描画構成・再生と格子
 		ScenePreview m_preview;

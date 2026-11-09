@@ -1,7 +1,7 @@
 ﻿#include "InputConfig.h"
 
 #include "InputManager.h"
-#include "Engine/ECS/System/SystemContext.h"	// EngineServices
+#include "Engine/EngineServices.h"	// EngineServices
 #include "Engine/EditorField/EditorField.h"
 
 namespace
@@ -28,7 +28,7 @@ namespace
 	}
 }
 
-void Engine::Input::InputConfig::DrawEdit(const ECS::EngineServices& a_services)
+void Engine::Input::InputConfig::DrawEdit(const Engine::EngineServices& a_services)
 {
 	//======================================================================
 	// カーソル

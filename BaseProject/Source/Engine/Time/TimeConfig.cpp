@@ -2,7 +2,7 @@
 
 #include "Engine/EditorField/EditorField.h"
 
-void Engine::Time::TimeConfig::DrawEdit(const ECS::EngineServices& /*a_services*/)
+void Engine::Time::TimeConfig::DrawEdit(const Engine::EngineServices& /*a_services*/)
 {
 	Engine::EditorField::Field("FPSRate", fpsRate);
 	Engine::EditorField::HelpText("プレイヤーが設定画面で選んだ値があればそちらが効く");

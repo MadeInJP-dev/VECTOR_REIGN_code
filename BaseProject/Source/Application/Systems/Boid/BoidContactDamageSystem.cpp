@@ -5,8 +5,8 @@
 #include "Application/Components/Boid/BoidContactDamageComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/InstanceResource/SwarmContactDamageResource.h"
-#include "Application/InstanceResource/HitEventResource.h"
+#include "Application/WorldResource/SwarmContactDamageResource.h"
+#include "Application/WorldResource/HitEventResource.h"
 
 namespace App::System
 {
@@ -55,11 +55,11 @@ namespace App::System
 			)
 			{
 				auto& _world = *a_ctx.pWorld;
-				if (!_world.HasResource<InstanceResource::SwarmContactDamageResource>()) return;
-				if (!_world.HasResource<InstanceResource::HitEventResource>()) return;
+				if (!_world.HasResource<WorldResource::SwarmContactDamageResource>()) return;
+				if (!_world.HasResource<WorldResource::HitEventResource>()) return;
 
-				const auto& _res = _world.GetResource<InstanceResource::SwarmContactDamageResource>();
-				auto& _hitEvents = _world.RefResource<InstanceResource::HitEventResource>();
+				const auto& _res = _world.GetResource<WorldResource::SwarmContactDamageResource>();
+				auto& _hitEvents = _world.RefResource<WorldResource::HitEventResource>();
 
 				const float _dt = a_ctx.dt;
 				const bool _isActive = _res.isActive && _res.player != Engine::ECS::Limits::INVALID_ENTITY;
@@ -93,20 +93,20 @@ namespace App::System
 					if (_distSq > 1e-8f) _dir /= std::sqrt(_distSq);
 					else _dir = Math::Vector3(0.0f, 1.0f, 0.0f);
 
-					InstanceResource::HitEvent _event = {};
+					WorldResource::HitEvent _event = {};
 					_event.attacker = a_pChunk->entityData[_i];
 					_event.victim   = _res.player;
 					_event.hitPos   = _closest - _dir * _res.playerRadius;	// カプセルの表面
 					_event.hitDir   = _dir;
 					_event.damage   = _res.damage;
-					_event.type     = InstanceResource::EHitEventType::Contact;
+					_event.type     = WorldResource::EHitEventType::Contact;
 					_hitEvents.Push(_event);
 
 					_contact.cooldownTimer = _res.cooldown;
 				}
 			}
 		)
-		.ReadsResource<InstanceResource::SwarmContactDamageResource>()
-		.WritesResource<InstanceResource::HitEventResource>();
+		.ReadsResource<WorldResource::SwarmContactDamageResource>()
+		.WritesResource<WorldResource::HitEventResource>();
 	}
 }

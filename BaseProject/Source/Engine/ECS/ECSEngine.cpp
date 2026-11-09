@@ -2,8 +2,8 @@
 
 #include "Engine/ECS/World/World.h"
 #include "Engine/EditorField/EditorField.h"
-#include "Engine/ECS/Component/GUIDComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 
 namespace Engine::ECS
 {

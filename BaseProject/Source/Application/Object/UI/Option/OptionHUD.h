@@ -3,7 +3,7 @@
 #include "Application/Object/UI/UIBase.h"
 #include "ScrollPanelBase.h"
 
-#include "../../../Game/Core/InputSettings.h"
+#include "Application/Game/Core/InputSettings.h"
 
 namespace App::Object
 {

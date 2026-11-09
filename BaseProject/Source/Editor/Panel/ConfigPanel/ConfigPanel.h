@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "../IPanel.h"
+#include "Editor/Panel/IPanel.h"
 #include "Editor/EditorCommon.h"
 #include "Engine/Config/ConfigRegistry.h"
 
@@ -29,7 +29,7 @@ namespace Editor
 		void DrawCategoryList(const Engine::Config::ConfigRegistry& a_registry);
 
 		// 右 : 選んだ分類の設定
-		void DrawSections(const Engine::Config::ConfigRegistry& a_registry, const Engine::ECS::EngineServices& a_services);
+		void DrawSections(const Engine::Config::ConfigRegistry& a_registry, const Engine::EngineServices& a_services);
 
 		// 今の分類と絞り込みに合うか
 		bool IsShown(const Engine::Config::ConfigSection& a_section) const;

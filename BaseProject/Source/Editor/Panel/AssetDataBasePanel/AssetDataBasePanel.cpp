@@ -7,7 +7,7 @@
 #include "Engine/Resource/Data/EffectPrefab/EffectPrefab.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
-#include "../../Helper/EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 
 #include "Engine/Scene/SceneManager/SceneManager.h"
 
@@ -22,44 +22,44 @@ namespace Editor
 {
 	AssetDataBasePanel::AssetDataBasePanel()
 	{
-		m_assetCreateFuncs[Resource::EAssetType::AnimatorAsset] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::AnimatorAsset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::AnimatorAssetIO::Create(*a_services.pResourceManager, path, name);
 			};
 
-		m_assetCreateFuncs[Resource::EAssetType::ParticlesAsset] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::ParticlesAsset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::ParticlesAssetIO::Create(*a_services.pAssetDatabase, path, name);
 			};
 
-		m_assetCreateFuncs[Resource::EAssetType::Prefab] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::Prefab] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::PrefabIO::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
 			};
 
-		m_assetCreateFuncs[Resource::EAssetType::EffectPrefab] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::EffectPrefab] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::EffectPrefabIO::Create(*a_services.pAssetDatabase, a_services.pSceneManager->RefWorld(), path, name);
 			};
 
-		m_assetCreateFuncs[Resource::EAssetType::EffectAsset] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::EffectAsset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::EffectAssetIO::Create(*a_services.pAssetDatabase, path, name);
 			};
 
-		m_assetCreateFuncs[Resource::EAssetType::UIMaterial] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::UIMaterial] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::UIMaterialIO::Create(*a_services.pAssetDatabase, path, name);
 			};
 
 		// UIプリセット : 既定の飾り(白い板ポリ)で作る。飾りから作るときは飾りのインスペクターの Save As Preset
-		m_assetCreateFuncs[Resource::EAssetType::UIPreset] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::UIPreset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			Resource::UIPresetIO::Create(*a_services.pAssetDatabase, path, name);
 			};
 
 		// レンダリングパイプライン : パスの一覧はグラフィックスエンジンが持っているので引いて渡す
-		m_assetCreateFuncs[Resource::EAssetType::RenderingPipelineAsset] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::RenderingPipelineAsset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			auto* _pGE = MainEngine::Instance().RefGraphicsEngine();
 			Graphics::Pipeline::RenderingPipelineAssetIO::Create(
 				*a_services.pAssetDatabase, path, name, _pGE ? _pGE->RefPassMetaRegistry() : nullptr);
 			};
 
 		// 空のシーン。作るだけで開かない(開くのはシーンビューのメニュー)
-		m_assetCreateFuncs[Resource::EAssetType::Scene] = [](const ECS::EngineServices& a_services, const std::string& path, const std::string& name) {
+		m_assetCreateFuncs[Resource::EAssetType::Scene] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
 			a_services.pSceneManager->CreateEmptyScene(*a_services.pAssetDatabase, path, name);
 			};
 	}

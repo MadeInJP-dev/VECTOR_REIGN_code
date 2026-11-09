@@ -2,7 +2,7 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
-#include "Engine/ECS/Component/HierarchyComponent.h"
+#include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"

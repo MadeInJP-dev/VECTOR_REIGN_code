@@ -15,7 +15,7 @@
 #include "Application/Components/Physics/GroundStateComponent.h"
 #include "Application/Components/Movement/BoostStateComponent.h"
 #include "Application/Components/Movement/ChargeDashComponent.h"
-#include "Application/InstanceResource/AdditiveBoneEntry.h"
+#include "Application/Components/Animation/AdditiveBoneEntry.h"
 
 namespace App::System
 {
@@ -124,7 +124,7 @@ namespace App::System
 				if (a_ctx.dt <= 0.0f) return;
 
 				auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
-				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>();
+				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>();
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
@@ -295,7 +295,7 @@ namespace App::System
 					// 着地・離陸でポーズが飛ばないよう、airBlend を時間で寄せて混ぜる。
 					//==========================================================================
 					const bool _hasAirChannel = std::any_of(_entryVec.begin(), _entryVec.end(),
-						[](const InstanceResource::AdditiveBoneEntry& a_entry)
+						[](const Component::AdditiveBoneEntry& a_entry)
 						{
 							return a_entry.channel == Engine::Resource::EAdditiveChannel::AimArm
 								|| a_entry.channel == Engine::Resource::EAdditiveChannel::LagBody;
@@ -398,7 +398,7 @@ namespace App::System
 					if (_weight <= 0.0f) continue;
 
 					// Lag 系の回転(モデル空間)。軸ごとの効きと倍率を掛けて作る
-					auto _MakeLagQuat = [&_lagAngle](const InstanceResource::AdditiveBoneEntry& a_entry, float a_scale)
+					auto _MakeLagQuat = [&_lagAngle](const Component::AdditiveBoneEntry& a_entry, float a_scale)
 						{
 							Math::Vector3 _axisScale(a_entry.axisScale);
 							return
@@ -416,7 +416,7 @@ namespace App::System
 					// 前のめり(LagBody)の回転(モデル空間)。
 					// 90度近くまで倒すので、X と Z を順に掛けず、1本の軸まわりの回転として作る
 					// (順に掛けると斜めへ進むときに向きがねじれる)
-					auto _MakeLeanQuat = [&_bodyLeanAngle](const InstanceResource::AdditiveBoneEntry& a_entry, float a_scale)
+					auto _MakeLeanQuat = [&_bodyLeanAngle](const Component::AdditiveBoneEntry& a_entry, float a_scale)
 						{
 							Math::Vector3 _axisScale(a_entry.axisScale);
 							Math::Vector3 _rot(
@@ -437,7 +437,7 @@ namespace App::System
 					Math::Quaternion _bodyLeanQuat = Math::Quaternion::Identity();
 					if (_airWeight > 0.0f)
 					{
-						for (const InstanceResource::AdditiveBoneEntry& _entry : _entryVec)
+						for (const Component::AdditiveBoneEntry& _entry : _entryVec)
 						{
 							if (_entry.channel != Engine::Resource::EAdditiveChannel::LagBody) continue;
 							_bodyLeanQuat = _bodyLeanQuat * _MakeLeanQuat(_entry, _entry.share * _airWeight);
@@ -445,7 +445,7 @@ namespace App::System
 						_bodyLeanQuat.Normalize();
 					}
 
-					for (const InstanceResource::AdditiveBoneEntry& _entry : _entryVec)
+					for (const Component::AdditiveBoneEntry& _entry : _entryVec)
 					{
 						if (_entry.nodeIdx < 0) continue;
 						if (static_cast<size_t>(_entry.nodeIdx) >= _nodePoseVec.size()) continue;

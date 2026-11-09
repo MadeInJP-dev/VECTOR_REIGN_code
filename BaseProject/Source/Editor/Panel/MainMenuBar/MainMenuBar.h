@@ -28,7 +28,7 @@ namespace Editor
 		NON_COPYABLE_NON_MOVABLE(MainMenuBar);
 
 		// a_pServices : アプリ寿命のサービス一式(借り物)
-		void Init(ECS::EngineServices* a_pServices);
+		void Init(Engine::EngineServices* a_pServices);
 
 		/// <summary>
 		/// メニューバーを描く(ドックの土台の窓の中から呼ぶ)
