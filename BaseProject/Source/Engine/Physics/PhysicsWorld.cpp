@@ -5,6 +5,7 @@
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
+#include <Jolt/Physics/Collision/Shape/HeightFieldShape.h>
 #include <Jolt/Physics/Collision/Shape/ScaledShape.h>
 #include <Jolt/Physics/Collision/Shape/ScaleHelpers.h>
 #include <Jolt/Physics/Collision/RayCast.h>
@@ -56,7 +57,8 @@ namespace Engine::Physics
 
 	namespace
 	{
-		// 形状が判定メッシュか(拡大率を被せたものは中身を見る)
+		// 形状が判定メッシュか(拡大率を被せたものは中身を見る)。
+		// 地形を置き換えた高さ場も、判定メッシュとして作ったものなので同じ扱いにする
 		bool IsMeshShape(const JPH::Shape* a_pShape)
 		{
 			if (!a_pShape) return false;
@@ -64,7 +66,8 @@ namespace Engine::Physics
 			{
 				a_pShape = static_cast<const JPH::ScaledShape*>(a_pShape)->GetInnerShape();
 			}
-			return a_pShape->GetSubType() == JPH::EShapeSubType::Mesh;
+			return a_pShape->GetSubType() == JPH::EShapeSubType::Mesh
+				|| a_pShape->GetSubType() == JPH::EShapeSubType::HeightField;
 		}
 
 		//----------------------------------------------------------------------------------
@@ -97,10 +100,13 @@ namespace Engine::Physics
 			bool m_onlyMesh = false;
 		};
 
-		// 形状の使い回しの鍵 : モデルのハンドル × 形状の種類
-		uint64_t MakeShapeKey(uint32_t a_modelId, EModelBodyShape a_shape)
+		// 形状の使い回しの鍵 : モデルのハンドル × 形状の種類 × 動くかどうか。
+		// 高さ場は動かないボディにしか使えないので、動くものとは形状を分ける
+		uint64_t MakeShapeKey(uint32_t a_modelId, EModelBodyShape a_shape, bool a_isMoving)
 		{
-			return (static_cast<uint64_t>(a_modelId) << 8) | static_cast<uint64_t>(a_shape);
+			return (static_cast<uint64_t>(a_modelId) << 8)
+				| (a_isMoving ? 0x80ull : 0ull)
+				| static_cast<uint64_t>(a_shape);
 		}
 
 		bool IsFinite(const Math::Vector3& a_value)
@@ -235,6 +241,211 @@ namespace Engine::Physics
 #ifdef _DEBUG
 			LogFaceOrientation(*_result.Get(), a_modelId, a_triangles.size());
 #endif
+			return _result.Get();
+		}
+
+		// 判定の中で一番三角形が多いメッシュ
+		struct LargestCollisionMesh
+		{
+			const Resource::Mesh*	pMesh = nullptr;
+			Math::Matrix			mat = Math::Matrix::Identity();		// ノードの行列
+			size_t					restTriangleNum = 0;				// それ以外のメッシュの三角形の合計
+		};
+
+		//----------------------------------------------------------------------------------
+		// モデルの判定ノードから、一番三角形が多いメッシュを探す
+		//----------------------------------------------------------------------------------
+		LargestCollisionMesh FindLargestCollisionMesh(
+			const Resource::ResourceManager& a_resourceManager,
+			const Resource::Model& a_model)
+		{
+			const auto& _nodeVec = a_model.GetOriginalNodeVec();
+			const auto& _meshHandles = a_model.GetMeshHandles();
+
+			LargestCollisionMesh _out = {};
+			size_t _totalNum = 0;
+			size_t _largestNum = 0;
+
+			for (int _nodeIdx : a_model.GetCollisionMeshNodeVec())
+			{
+				if (_nodeIdx < 0 || _nodeIdx >= static_cast<int>(_nodeVec.size())) continue;
+				const Resource::Node& _node = _nodeVec[_nodeIdx];
+
+				for (int _meshIdx : _node.meshIndices)
+				{
+					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshHandles.size())) continue;
+
+					const Resource::Mesh* _pMesh = a_resourceManager.Get(_meshHandles[_meshIdx]);
+					if (!_pMesh) continue;
+
+					const size_t _faceNum = _pMesh->GetFaceVec().size();
+					_totalNum += _faceNum;
+					if (_faceNum > _largestNum)
+					{
+						_largestNum = _faceNum;
+						_out.pMesh = _pMesh;
+						_out.mat = _node.worldTransform;
+					}
+				}
+			}
+
+			_out.restTriangleNum = _totalNum - _largestNum;
+			return _out;
+		}
+
+		// 高さ場の材料
+		struct HeightGrid
+		{
+			uint32_t			sampleCount = 0;	// 一辺の点の数
+			float				minX = 0.0f;
+			float				minZ = 0.0f;
+			float				stepX = 0.0f;
+			float				stepZ = 0.0f;
+			std::vector<float>	samples = {};		// [z * sampleCount + x] が高さ
+		};
+
+		//----------------------------------------------------------------------------------
+		// 頂点が XZ の正方形の格子に並んでいれば高さを取り出す。並んでいなければ false
+		//
+		// 間隔はまず最初の面の辺から大まかに取って点の数を決め、全体の幅から求め直す
+		// (1つの辺から取った間隔のまま掛け算すると、float の誤差が端で積み上がるため)。
+		// UV の継ぎ目で同じ位置に頂点が重なるのは、高さが同じなら構わない
+		//----------------------------------------------------------------------------------
+		bool BuildHeightGrid(const Resource::Mesh& a_mesh, const Math::Matrix& a_mat, HeightGrid& a_outGrid)
+		{
+			constexpr float MIN_STEP = 1e-3f;				// これより短い辺は間隔として数えない
+			constexpr float GRID_TOLERANCE_RATE = 0.05f;	// 格子の点からのずれの許容(間隔に対する割合)
+			constexpr float HEIGHT_TOLERANCE = 0.01f;		// 重なった頂点の高さの差の許容(m)
+
+			const auto& _vertices = a_mesh.GetVertexVec();
+			const auto& _faces = a_mesh.GetFaceVec();
+			if (_vertices.empty() || _faces.empty()) return false;
+
+			std::vector<Math::Vector3> _positions(_vertices.size());
+			float _minX = FLT_MAX, _maxX = -FLT_MAX, _minZ = FLT_MAX, _maxZ = -FLT_MAX;
+			for (size_t _v = 0; _v < _vertices.size(); ++_v)
+			{
+				_positions[_v] = Math::Vector3::TransformCoord(_vertices[_v].pos, a_mat);
+				_minX = std::min(_minX, _positions[_v].x);
+				_maxX = std::max(_maxX, _positions[_v].x);
+				_minZ = std::min(_minZ, _positions[_v].z);
+				_maxZ = std::max(_maxZ, _positions[_v].z);
+			}
+
+			// 最初の面の辺から大まかな間隔を取る
+			const Resource::MeshFace& _firstFace = _faces.front();
+			if (_firstFace.idx[0] >= _positions.size() || _firstFace.idx[1] >= _positions.size() || _firstFace.idx[2] >= _positions.size()) return false;
+
+			float _roughStepX = FLT_MAX;
+			float _roughStepZ = FLT_MAX;
+			for (int _i = 0; _i < 3; ++_i)
+			{
+				const Math::Vector3& _a = _positions[_firstFace.idx[_i]];
+				const Math::Vector3& _b = _positions[_firstFace.idx[(_i + 1) % 3]];
+				const float _dx = std::abs(_a.x - _b.x);
+				const float _dz = std::abs(_a.z - _b.z);
+				if (_dx > MIN_STEP) _roughStepX = std::min(_roughStepX, _dx);
+				if (_dz > MIN_STEP) _roughStepZ = std::min(_roughStepZ, _dz);
+			}
+			if (_roughStepX == FLT_MAX || _roughStepZ == FLT_MAX) return false;
+
+			// 点の数 : 正方形で、面の数が格子の分とちょうど合うこと(穴や余分な面が無い)
+			const long _countX = std::lround((_maxX - _minX) / _roughStepX) + 1;
+			const long _countZ = std::lround((_maxZ - _minZ) / _roughStepZ) + 1;
+			if (_countX != _countZ || _countX < 3) return false;
+
+			const size_t _cellNum = static_cast<size_t>(_countX - 1);
+			if (_faces.size() != _cellNum * _cellNum * 2) return false;
+
+			const float _stepX = (_maxX - _minX) / static_cast<float>(_cellNum);
+			const float _stepZ = (_maxZ - _minZ) / static_cast<float>(_cellNum);
+
+			const size_t _count = static_cast<size_t>(_countX);
+			std::vector<float> _samples(_count * _count, std::numeric_limits<float>::quiet_NaN());
+			size_t _filledNum = 0;
+
+			for (const Math::Vector3& _pos : _positions)
+			{
+				const float _fx = (_pos.x - _minX) / _stepX;
+				const float _fz = (_pos.z - _minZ) / _stepZ;
+				const long _x = std::lround(_fx);
+				const long _z = std::lround(_fz);
+
+				if (std::abs(_fx - static_cast<float>(_x)) > GRID_TOLERANCE_RATE) return false;
+				if (std::abs(_fz - static_cast<float>(_z)) > GRID_TOLERANCE_RATE) return false;
+
+				float& _sample = _samples[static_cast<size_t>(_z) * _count + static_cast<size_t>(_x)];
+				if (std::isnan(_sample))
+				{
+					_sample = _pos.y;
+					++_filledNum;
+				}
+				else if (std::abs(_sample - _pos.y) > HEIGHT_TOLERANCE)
+				{
+					return false;	// 同じ XZ に違う高さ = 高さ場で表せない(崖の裏側など)
+				}
+			}
+			if (_filledNum != _samples.size()) return false;
+
+			a_outGrid.sampleCount = static_cast<uint32_t>(_count);
+			a_outGrid.minX = _minX;
+			a_outGrid.minZ = _minZ;
+			a_outGrid.stepX = _stepX;
+			a_outGrid.stepZ = _stepZ;
+			a_outGrid.samples = std::move(_samples);
+			return true;
+		}
+
+		//----------------------------------------------------------------------------------
+		// 判定メッシュが格子の地形なら高さ場の形状を作る。違えば nullptr(呼ぶ側がメッシュで作る)
+		//
+		// メッシュ形状は作るときに三角形ごとの処理(頂点の溶接・重複の除去・木の構築)が要り、
+		// 200 万三角形の地形では数秒止まる。高さ場は点を順に見るだけで作れて、メモリも少ない。
+		// 動かないボディにしか使えない
+		//
+		// 地形以外の小さなメッシュが少し混ざっていても(置き忘れの板など)、それは判定から外して
+		// 高さ場にする。多いときはメッシュのままにする
+		//----------------------------------------------------------------------------------
+		JPH::RefConst<JPH::Shape> TryCreateHeightFieldShape(
+			const Resource::ResourceManager& a_resourceManager,
+			const Resource::Model& a_model,
+			uint32_t a_modelId)
+		{
+			constexpr size_t MIN_TRIANGLE_NUM = 10000;			// これより小さいものはメッシュのままで十分軽い
+			constexpr size_t MAX_IGNORED_TRIANGLE_NUM = 16;		// 判定から外してよい三角形の数
+			constexpr float MAX_HEIGHT_ERROR = 0.01f;			// 高さの圧縮で許す誤差(m)
+
+			const LargestCollisionMesh _largest = FindLargestCollisionMesh(a_resourceManager, a_model);
+			if (!_largest.pMesh) return nullptr;
+			if (_largest.pMesh->GetFaceVec().size() < MIN_TRIANGLE_NUM) return nullptr;
+			if (_largest.restTriangleNum > MAX_IGNORED_TRIANGLE_NUM) return nullptr;
+
+			HeightGrid _grid = {};
+			if (!BuildHeightGrid(*_largest.pMesh, _largest.mat, _grid)) return nullptr;
+
+			JPH::HeightFieldShapeSettings _settings(
+				_grid.samples.data(),
+				JPH::Vec3(_grid.minX, 0.0f, _grid.minZ),
+				JPH::Vec3(_grid.stepX, 1.0f, _grid.stepZ),
+				_grid.sampleCount);
+			_settings.SetEmbedded();
+			_settings.mBitsPerSample = _settings.CalculateBitsPerSampleForError(MAX_HEIGHT_ERROR);
+
+			const JPH::ShapeSettings::ShapeResult _result = _settings.Create();
+			if (_result.HasError())
+			{
+				ENGINE_WARNING("[Physics] 高さ場を作れなかったのでメッシュで作ります(model=0x%08x) : %s",
+					a_modelId, _result.GetError().c_str());
+				return nullptr;
+			}
+
+			if (_largest.restTriangleNum > 0)
+			{
+				ENGINE_WARNING("[Physics] 地形を高さ場にするため、ほかのメッシュの %zu 三角形を判定から外しました(model=0x%08x)",
+					_largest.restTriangleNum, a_modelId);
+			}
+			ENGINE_LOG("[Physics] 地形を高さ場にしました(model=0x%08x 一辺 %u 点)", a_modelId, _grid.sampleCount);
+
 			return _result.Get();
 		}
 
@@ -484,23 +695,35 @@ namespace Engine::Physics
 
 			// モデル空間の形状を使い回し、インスタンスの拡大縮小だけ被せる
 			auto& _cache = m_upDetail->modelShapeCache;
-			const uint64_t _key = MakeShapeKey(_modelId, a_desc.shape);
+			const uint64_t _key = MakeShapeKey(_modelId, a_desc.shape, a_desc.isMoving);
 			auto _it = _cache.find(_key);
 			if (_it == _cache.end())
 			{
 				// 遅いフレームの記録 : そのシーンで初めて出たモデルの形状づくり。
 				// 判定メッシュの三角形が多いと、出現したフレームが止まる(判定用の COL ノードで軽くできる)
 				size_t _triangleCount = 0;
+				bool _isHeightField = false;
 				ENGINE_HITCH_SCOPE("Physics", 0.0, "形状を作成 : " + _pModel->GetName()
-					+ (a_desc.shape == EModelBodyShape::CollisionMesh ? "(判定メッシュ 三角形 " + std::to_string(_triangleCount) + ")" : "(箱)"));
+					+ (_isHeightField ? std::string("(高さ場)")
+						: a_desc.shape == EModelBodyShape::CollisionMesh ? "(判定メッシュ 三角形 " + std::to_string(_triangleCount) + ")" : std::string("(箱)")));
 
 				JPH::RefConst<JPH::Shape> _modelShape;
 				if (a_desc.shape == EModelBodyShape::CollisionMesh)
 				{
-					JPH::TriangleList _triangles;
-					CollectModelTriangles(a_resourceManager, *_pModel, Math::Matrix::Identity(), _triangles);
-					_triangleCount = _triangles.size();
-					_modelShape = CreateMeshShape(_triangles, _modelId);
+					// 動かない格子の地形は高さ場にする
+					if (!a_desc.isMoving)
+					{
+						_modelShape = TryCreateHeightFieldShape(a_resourceManager, *_pModel, _modelId);
+						_isHeightField = (_modelShape.GetPtr() != nullptr);
+					}
+
+					if (!_isHeightField)
+					{
+						JPH::TriangleList _triangles;
+						CollectModelTriangles(a_resourceManager, *_pModel, Math::Matrix::Identity(), _triangles);
+						_triangleCount = _triangles.size();
+						_modelShape = CreateMeshShape(_triangles, _modelId);
+					}
 				}
 				else
 				{
