@@ -472,7 +472,7 @@ namespace Editor::Inspector
 	{
 		// ワールド取得
 		Engine::ECS::World* _pWorld = a_editContext.pServices->pSceneManager->RefWorld();
-		if (!_pWorld || !_pWorld->IsInit()) return;
+		if (!_pWorld) return;
 
 		// 削除は選択中のエンティティすべてが対象
 		const int _selectedCount = static_cast<int>(a_editContext.selectedEntities.size());

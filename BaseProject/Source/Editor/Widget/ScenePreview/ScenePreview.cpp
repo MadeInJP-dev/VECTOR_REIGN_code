@@ -108,22 +108,9 @@ namespace Editor
 		// ここで読んだもの(出したものの Fixup など)は、このプレビューの持ち物
 		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
-		// ---- ゲームのシーンと同じ順でフェーズを回す(BaseScene::Update と同じ) ----
-		// 当たり判定の空間もこのワールドの持ち物(CreateSceneWorld が足している)なので、
-		// ゲームのシーンと同じ手順をそのまま踏める
-		m_upWorld->BeginFrame();
-
-		m_upWorld->RunSystem(ECS::ESystemPhase::Input, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemPhase::PreUpdate, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemPhase::Update, a_dt);
-
-		// 判定クエリ(Physics)の前に物理空間を進める
-		m_upWorld->RefResource<Physics::PhysicsWorld>().Update(a_dt);
-
-		m_upWorld->RunSystem(ECS::ESystemPhase::Physics, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemPhase::Animation, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemPhase::Camera, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemPhase::PostUpdate, a_dt);
+		// ゲームのシーンと同じ順でフェーズを回す。
+		// 当たり判定の空間もこのワールドの持ち物(CreateSceneWorld が足している)
+		Scene::RunWorldUpdate(*m_upWorld, a_dt);
 	}
 
 	void ScenePreview::RunDraw()
@@ -132,15 +119,8 @@ namespace Editor
 
 		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
-		if (auto* _pGE = m_pServices->pMainEngine->RefGraphicsEngine())
-		{
-			// 確認用ワールドのアニメーションモデルの BLAS と頂点領域(PreDraw より前に)
-			_pGE->RefDrawSubmitter()->ProcessDynamicRaytracingInit(*m_upWorld);
-		}
-
-		m_upWorld->RunSystem(ECS::ESystemPhase::PreDraw, 0.0f);
-		m_upWorld->RunSystem(ECS::ESystemPhase::Draw, 0.0f);
-		m_upWorld->RunSystem(ECS::ESystemPhase::PostDraw, 0.0f);
+		// 確認用ワールドのアニメーションモデルの BLAS と頂点領域も、ここで用意される
+		Scene::RunWorldDraw(*m_upWorld);
 
 		//----------------------------------------------------------------------------------
 		// このプレビューのカメラを積む

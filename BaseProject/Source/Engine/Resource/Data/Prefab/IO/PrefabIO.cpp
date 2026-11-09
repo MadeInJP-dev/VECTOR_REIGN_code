@@ -27,7 +27,7 @@ namespace Engine::Resource::PrefabIO
 		//   ・エディターのインスペクターにも空のまま出るので、保存するとアセットが消える
 		// 黙って空を返すのがいちばん危ないため、必ず知らせる。
 		//----------------------------------------------------------------------------------
-		if (!a_pWorld || !a_pWorld->IsInit())
+		if (!a_pWorld)
 		{
 			ENGINE_WARNING("[Prefab] ワールドが無いので読み込めませんでした : %s", a_path.c_str());
 			return _prefab;
@@ -82,7 +82,7 @@ namespace Engine::Resource::PrefabIO
 	{
 		auto* _pSceneManager = a_pContext ? a_pContext->pSceneManager : nullptr;
 		ECS::World* _pWorld = _pSceneManager ? _pSceneManager->RefWorld() : nullptr;
-		return (_pWorld && _pWorld->IsInit()) ? _pWorld : nullptr;
+		return _pWorld;
 	}
 
 	void CreateDirectoryOf(const std::string& a_path)

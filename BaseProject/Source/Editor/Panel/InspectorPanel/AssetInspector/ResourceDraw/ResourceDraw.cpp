@@ -213,7 +213,7 @@ namespace Editor::Inspector
 
 		// コンポーネントのメタ情報・編集関数を引くために World が必要
 		ECS::World* _pWorld = a_editContext.pServices->pSceneManager->RefWorld();
-		if (!_pWorld || !_pWorld->IsInit())
+		if (!_pWorld)
 		{
 			Engine::EditorField::HelpText("No active World.");
 			Engine::EditorField::HelpText("Open a scene to edit effect prefab components.");
@@ -266,7 +266,7 @@ namespace Editor::Inspector
 
 		// コンポーネントのメタ情報・編集関数を引くために World が必要
 		ECS::World* _pWorld = a_editContext.pServices->pSceneManager->RefWorld();
-		if (!_pWorld || !_pWorld->IsInit())
+		if (!_pWorld)
 		{
 			Engine::EditorField::HelpText("No active World.");
 			Engine::EditorField::HelpText("Open a scene to edit prefab components.");

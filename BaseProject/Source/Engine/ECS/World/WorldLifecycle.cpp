@@ -9,22 +9,6 @@
 namespace Engine::ECS
 {
 	//======================================================================================
-	// エンジンが前提にしているコンポーネントの登録
-	//--------------------------------------------------------------------------------------
-	// 名前は保存データのキーなので変えない。登録済みなら何も起きない
-	//======================================================================================
-	void World::RegisterEngineComponents()
-	{
-		m_pComponentRegistry->RegisterType<PostDeserializeTag>("PostDeserializeTag");
-		m_pComponentRegistry->RegisterType<AwakeTag>("AwakeTag");
-		m_pComponentRegistry->RegisterType<StartTag>("StartTag");
-		m_pComponentRegistry->RegisterType<ActiveTag>("ActiveTag");
-		m_pComponentRegistry->RegisterType<ReleaseTag>("ReleaseTag");
-		m_pComponentRegistry->RegisterType<GUIDComponent>("GUIDComponent");
-		m_pComponentRegistry->RegisterType<HierarchyComponent>("HierarchyComponent");
-	}
-
-	//======================================================================================
 	// フレームの先頭処理
 	//--------------------------------------------------------------------------------------
 	// PostDeserialize -> Awake -> Start -> Active をこの1回で通しきる。

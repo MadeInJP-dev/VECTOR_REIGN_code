@@ -2,6 +2,8 @@
 
 #include "Profile/ECSWorldProfiler.h"
 
+#include "Engine/ECS/ECSEngine.h"
+
 #include "Engine/ECS/Resource/HierarchyResource.h"
 #include "Engine/ECS/Resource/ResourceWaitResource.h"
 
@@ -16,40 +18,21 @@ namespace Engine::ECS
 		}
 	}
 
-	World::World()
+	World::World(ECSEngine* a_pOwner, ComponentMetaRegistry* a_pComponentRegistry, const EngineServices& a_services)
+		: m_pOwner(a_pOwner)
+		, m_pComponentRegistry(a_pComponentRegistry)
+		, m_engineServices(a_services)
 	{
+		m_storage.Init(m_pComponentRegistry, &m_engineServices);
+
 		// BeginFrame が毎フレーム引くので、無いと成立しない
 		AddResource<HierarchyResource>();
 		AddResource<ResourceWaitResource>();
 	}
 
 	World::~World()
-	{}
-
-	//==============================================================================================
-	// ワールドの寿命
-	//==============================================================================================
-
-	void World::Init(ComponentMetaRegistry* a_pComponentRegistry)
 	{
-		ENGINE_ERRLOG(a_pComponentRegistry, "型情報(ComponentMetaRegistry)が渡されていません");
-		m_pComponentRegistry = a_pComponentRegistry;
-
-		RegisterEngineComponents();
-
-		m_storage.Init(m_pComponentRegistry, &m_engineServices);
-
-		m_isInit = true;
-	}
-
-	bool World::IsInit()
-	{
-		return m_isInit;
-	}
-
-	void World::RegisterGameTypes()
-	{
-		if (m_registerGameTypesFunc) m_registerGameTypesFunc(*this);
+		if (m_pOwner) m_pOwner->OnWorldDestroyed();
 	}
 
 	//==============================================================================================

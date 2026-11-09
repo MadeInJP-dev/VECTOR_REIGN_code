@@ -1,5 +1,6 @@
 ﻿#include "ECSSelfCheck.h"
 
+#include "Engine/ECS/ECSEngine.h"
 #include "Engine/ECS/World/World.h"
 #include "Engine/ECS/World/Profile/ECSWorldProfiler.h"
 
@@ -149,10 +150,11 @@ namespace Engine::ECS
 		}
 
 		// クエリのキャッシュ : 後から増えたアーキタイプも拾う
-		void CheckQueryCache(ComponentMetaRegistry& a_registry, const SelfCheckTypeIDs& a_ids)
+		void CheckQueryCache(ECSEngine& a_ecs, const SelfCheckTypeIDs& a_ids)
 		{
-			World _world;
-			_world.Init(&a_registry);
+			const EngineServices _services = {};
+			const std::unique_ptr<World> _upWorld = a_ecs.CreateWorld(_services);
+			World& _world = *_upWorld;
 
 			_world.ActiveTask<const SelfCheckValue>(
 				ESystemPhase::Update,
@@ -186,8 +188,9 @@ namespace Engine::ECS
 	{
 		s_failureCount = 0;
 
-		// 確認用の型だけを持つ型情報。関数を抜けると型ごとの番号も未登録へ戻る
-		ComponentMetaRegistry _registry;
+		// 確認用の ECSEngine。関数を抜けると型ごとの番号も未登録へ戻る
+		ECSEngine _ecs;
+		ComponentMetaRegistry& _registry = _ecs.RefComponentRegistry();
 
 		SelfCheckTypeIDs _ids = {};
 		_ids.value = _registry.RegisterType<SelfCheckValue>("SelfCheckValue");
@@ -203,7 +206,7 @@ namespace Engine::ECS
 			CheckMove(_storage, _ids);
 		}
 
-		CheckQueryCache(_registry, _ids);
+		CheckQueryCache(_ecs, _ids);
 
 		AppendECSProfileLog(s_failureCount == 0
 			? std::string("基盤の確認 : 合格")

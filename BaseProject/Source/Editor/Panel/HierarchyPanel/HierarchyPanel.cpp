@@ -29,7 +29,7 @@ namespace Editor
 
 		// ワールド取得
 		Engine::ECS::World* _pWorld = a_editContext.pServices->pSceneManager->RefWorld();
-		if (!_pWorld || !_pWorld->IsInit()) return;
+		if (!_pWorld) return;
 
 		// 全エンティティ取得
 		UINT _aliveEntityCount = _pWorld->GetAliveEntityCount();

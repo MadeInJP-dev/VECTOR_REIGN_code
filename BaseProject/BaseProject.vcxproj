@@ -1462,6 +1462,7 @@
     <ClCompile Include="Source\Engine\ECS\World\WorldLifecycle.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.cpp" />
     <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp" />
+    <ClCompile Include="Source\Engine\ECS\ECSEngine.cpp" />
     <ClCompile Include="Source\Editor\Editor.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
@@ -2591,6 +2592,7 @@
     <ClInclude Include="Source\Engine\ECS\Component\ComponentMetaRegistry.h" />
     <ClInclude Include="Source\Engine\ECS\ECSCommon.h" />
     <ClInclude Include="Source\Engine\ECS\ECSSelfCheck.h" />
+    <ClInclude Include="Source\Engine\ECS\ECSEngine.h" />
     <ClInclude Include="Source\Engine\ECS\Entity\EntityManager.h" />
     <ClInclude Include="Source\Engine\ECS\Component\CollisionEvent.h" />
     <ClInclude Include="Source\Engine\ECS\Component\CompEditContext.h" />

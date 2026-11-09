@@ -71,7 +71,7 @@ namespace Editor
 	{
 		Scene::SceneManager* _pSceneManager = a_editContext.pServices ? a_editContext.pServices->pSceneManager : nullptr;
 		ECS::World* _pWorld = _pSceneManager ? _pSceneManager->RefWorld() : nullptr;
-		if (!_pWorld || !_pWorld->IsInit())
+		if (!_pWorld)
 		{
 			Engine::EditorField::HelpText("World is not available.");
 			return;

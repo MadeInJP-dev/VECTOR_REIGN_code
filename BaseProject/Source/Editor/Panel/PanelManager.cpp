@@ -125,7 +125,7 @@ namespace Editor
 		// ECSエンティティ
 		//------------------------------------------------------------------
 		Engine::ECS::World* _pWorld = m_editContext.pServices->pSceneManager->RefWorld();
-		if (!_pWorld || !_pWorld->IsInit())
+		if (!_pWorld)
 		{
 			m_editContext.ClearEntitySelection();
 		}

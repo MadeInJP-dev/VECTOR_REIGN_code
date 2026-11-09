@@ -43,7 +43,7 @@ namespace Engine
 	namespace ECS
 	{
 		struct EngineServices;
-		class ComponentMetaRegistry;
+		class ECSEngine;
 	}
 
 	namespace GameObject
@@ -144,13 +144,8 @@ namespace Engine
 		const ECS::EngineServices& GetEngineServices() const { return *m_upEngineServices; }
 		ECS::EngineServices* RefEngineServices() { return m_upEngineServices.get(); }
 
-		//----------------------------------------------------------------------------
-		// コンポーネントの型情報(プロセスに1つ)
-		//
-		// どのワールドもこれを借りるので、同じ型はどのワールドでも同じタイプIDになる。
-		// 渡すのはワールドを作る所(CreateSceneWorld)だけ
-		//----------------------------------------------------------------------------
-		ECS::ComponentMetaRegistry* RefComponentRegistry() { return m_upComponentRegistry.get(); }
+		// ECS のアプリで1つのもの。シーンごとのワールドはここから作る
+		ECS::ECSEngine* RefECSEngine() { return m_upECSEngine.get(); }
 
 		/// <summary>
 		/// 起動設定を取得
@@ -275,9 +270,9 @@ namespace Engine
 		// リソースマネージャーより後ろに置き、先に壊れるようにする
 		std::unique_ptr<Audio::AudioManager> m_upAudioManager = nullptr;
 
-		// コンポーネントの型情報 : ワールドの解放(解放フックの呼び出し)で引くので、
+		// ECS : ワールドの解放(解放フックの呼び出し)で型情報を引くので、
 		// ワールドを持つどのメンバよりも後に壊れるよう、リソースマネージャーの次に置く
-		std::unique_ptr<ECS::ComponentMetaRegistry> m_upComponentRegistry = nullptr;
+		std::unique_ptr<ECS::ECSEngine> m_upECSEngine = nullptr;
 
 		// ECS外オブジェクトのクラス情報 : コンポーネントの型情報と同じく、シーンより後に壊れる位置に置く
 		std::unique_ptr<GameObject::ObjectMetaRegistry> m_upObjectRegistry = nullptr;

@@ -285,195 +285,195 @@
 
 namespace App::ECS
 {
-	void RegisterComponents(Engine::ECS::World& a_world)
+	void RegisterComponents(Engine::ECS::ComponentMetaRegistry& a_registry)
 	{
-		// ECSにコンポーネントを登録(フェーズタグ・GUID・親子はワールドが登録済み)
-		a_world.RegisterComponent<Component::EnemyTag>("EnemyTag");
+		// ECSにコンポーネントを登録(ライフサイクルのタグ・GUID・親子は ECSEngine が登録済み)
+		a_registry.RegisterType<Component::EnemyTag>("EnemyTag");
 
-		a_world.RegisterComponent<Component::RayTag>("RayTag");
+		a_registry.RegisterType<Component::RayTag>("RayTag");
 
-		a_world.RegisterComponent<Component::CameraTag>("CameraTag");
-		a_world.RegisterComponent<Component::PlayerControllTag>("PlayerControllTag");
+		a_registry.RegisterType<Component::CameraTag>("CameraTag");
+		a_registry.RegisterType<Component::PlayerControllTag>("PlayerControllTag");
 
-		a_world.RegisterComponent<Component::CameraParamComponent>("CameraParamComponent");
-		a_world.RegisterComponent<Component::ProjMatComponent>("ProjMatComponent");
-		a_world.RegisterComponent<Component::FocusParamComponent>("FocusParamComponent");
-		a_world.RegisterComponent<Component::RadialBlurComponent>("RadialBlurComponent");
+		a_registry.RegisterType<Component::CameraParamComponent>("CameraParamComponent");
+		a_registry.RegisterType<Component::ProjMatComponent>("ProjMatComponent");
+		a_registry.RegisterType<Component::FocusParamComponent>("FocusParamComponent");
+		a_registry.RegisterType<Component::RadialBlurComponent>("RadialBlurComponent");
 		// 速いときにカメラのまわりを流れる風の筋。量を書くのは SpeedLineSystem
-		a_world.RegisterComponent<Component::SpeedLineComponent>("SpeedLineComponent");
-		a_world.RegisterComponent<Component::FishEyeComponent>("FishEyeComponent");
-		a_world.RegisterComponent<Component::FollowTargetComponent>("FollowTargetComponent");
-		a_world.RegisterComponent<Component::DesiredVelocityComponent>("DesiredVelocityComponent");
-		a_world.RegisterComponent<Component::GravityComponent>("GravityComponent");
+		a_registry.RegisterType<Component::SpeedLineComponent>("SpeedLineComponent");
+		a_registry.RegisterType<Component::FishEyeComponent>("FishEyeComponent");
+		a_registry.RegisterType<Component::FollowTargetComponent>("FollowTargetComponent");
+		a_registry.RegisterType<Component::DesiredVelocityComponent>("DesiredVelocityComponent");
+		a_registry.RegisterType<Component::GravityComponent>("GravityComponent");
 		// 移動の設定(保存)と、加減速を掛けた実速度(設定の必須コンポーネント)
-		a_world.RegisterComponent<Component::MovementParamsComponent>("MovementParamsComponent");
-		a_world.RegisterComponent<Component::ActualVelocityComponent>("ActualVelocityComponent");
-		a_world.RegisterComponent<Component::LookAngleComponent>("LookAngleComponent");
-		a_world.RegisterComponent<Component::ColliderComponent>("ColliderComponent");
-		a_world.RegisterComponent<Component::RayColliderComponent>("RayColliderComponent");
-		a_world.RegisterComponent<Component::LocalTransformComponent>("LocalTransformComponent");
-		a_world.RegisterComponent<Component::WorldMatrixComponent>("WorldMatrixComponent");
-		a_world.RegisterComponent<Component::ModelComponent>("ModelComponent");
-		a_world.RegisterComponent<Component::AnimatorComponent>("AnimatorComponent");
+		a_registry.RegisterType<Component::MovementParamsComponent>("MovementParamsComponent");
+		a_registry.RegisterType<Component::ActualVelocityComponent>("ActualVelocityComponent");
+		a_registry.RegisterType<Component::LookAngleComponent>("LookAngleComponent");
+		a_registry.RegisterType<Component::ColliderComponent>("ColliderComponent");
+		a_registry.RegisterType<Component::RayColliderComponent>("RayColliderComponent");
+		a_registry.RegisterType<Component::LocalTransformComponent>("LocalTransformComponent");
+		a_registry.RegisterType<Component::WorldMatrixComponent>("WorldMatrixComponent");
+		a_registry.RegisterType<Component::ModelComponent>("ModelComponent");
+		a_registry.RegisterType<Component::AnimatorComponent>("AnimatorComponent");
 		// 基本レイヤーの上に重ねるアニメーター(アニメーションレイヤリング)
-		a_world.RegisterComponent<Component::UpperAnimatorComponent>("UpperAnimatorComponent");
+		a_registry.RegisterType<Component::UpperAnimatorComponent>("UpperAnimatorComponent");
 		// 腰から下だけを進行方向へ向ける(戦車のような脚)
-		a_world.RegisterComponent<Component::LowerBodyTurnComponent>("LowerBodyTurnComponent");
+		a_registry.RegisterType<Component::LowerBodyTurnComponent>("LowerBodyTurnComponent");
 		// クリップで組んだポーズの上から決まった構えを足す(ガレージの仁王立ちなど)
-		a_world.RegisterComponent<Component::StancePoseComponent>("StancePoseComponent");
-		a_world.RegisterComponent<Component::SkeletonPoseComponent>("SkeletonPoseComponent");
-		a_world.RegisterComponent<Component::NodePoseComponent>("NodePoseComponent");
-		a_world.RegisterComponent<Component::NameComponent>("NameComponent");
+		a_registry.RegisterType<Component::StancePoseComponent>("StancePoseComponent");
+		a_registry.RegisterType<Component::SkeletonPoseComponent>("SkeletonPoseComponent");
+		a_registry.RegisterType<Component::NodePoseComponent>("NodePoseComponent");
+		a_registry.RegisterType<Component::NameComponent>("NameComponent");
 		// 実行中にプレハブから出したものの印。シーンの保存(BaseScene::Archive)はこれを飛ばす
-		a_world.RegisterComponent<Engine::ECS::TransientTag>("TransientTag");
-		a_world.RegisterComponent<Component::JointSwayComponent>("JointSwayComponent");
+		a_registry.RegisterType<Engine::ECS::TransientTag>("TransientTag");
+		a_registry.RegisterType<Component::JointSwayComponent>("JointSwayComponent");
 		// 出現させた側(SceneSequence)の印。ウェーブの全滅判定に使う
-		a_world.RegisterComponent<Component::SpawnerComponent>("SpawnerComponent");
-		a_world.RegisterComponent<Component::FollowAnimationNodeComponent>("FollowAnimationNodeComponent");
-		a_world.RegisterComponent<Component::MoveIntentComponent>("MoveIntentComponent");
-		a_world.RegisterComponent<Component::PreviousWorldMatrixComponent>("PreviousWorldMatrixComponent");
+		a_registry.RegisterType<Component::SpawnerComponent>("SpawnerComponent");
+		a_registry.RegisterType<Component::FollowAnimationNodeComponent>("FollowAnimationNodeComponent");
+		a_registry.RegisterType<Component::MoveIntentComponent>("MoveIntentComponent");
+		a_registry.RegisterType<Component::PreviousWorldMatrixComponent>("PreviousWorldMatrixComponent");
 		// ブーストの設定(保存)と、入力・状態(設定の必須コンポーネント)
-		a_world.RegisterComponent<Component::BoostParamsComponent>("BoostParamsComponent");
-		a_world.RegisterComponent<Component::BoostIntentComponent>("BoostIntentComponent");
-		a_world.RegisterComponent<Component::BoostStateComponent>("BoostStateComponent");
-		a_world.RegisterComponent<Component::AttachmentSlotsComponent>("AttachmentSlotsComponent");
-		a_world.RegisterComponent<Component::TPSCameraStateComponent>("TPSCameraStateComponent");
-		a_world.RegisterComponent<Component::TPSFollowComponent>("TPSFollowComponent");
-		a_world.RegisterComponent<Component::CapsuleColliderComponent>("CapsuleColliderComponent");
-		a_world.RegisterComponent<Component::SphereColliderComponent>("SphereColliderComponent");
-		a_world.RegisterComponent<Component::ActionIntentComponent>("ActionIntentComponent");
+		a_registry.RegisterType<Component::BoostParamsComponent>("BoostParamsComponent");
+		a_registry.RegisterType<Component::BoostIntentComponent>("BoostIntentComponent");
+		a_registry.RegisterType<Component::BoostStateComponent>("BoostStateComponent");
+		a_registry.RegisterType<Component::AttachmentSlotsComponent>("AttachmentSlotsComponent");
+		a_registry.RegisterType<Component::TPSCameraStateComponent>("TPSCameraStateComponent");
+		a_registry.RegisterType<Component::TPSFollowComponent>("TPSFollowComponent");
+		a_registry.RegisterType<Component::CapsuleColliderComponent>("CapsuleColliderComponent");
+		a_registry.RegisterType<Component::SphereColliderComponent>("SphereColliderComponent");
+		a_registry.RegisterType<Component::ActionIntentComponent>("ActionIntentComponent");
 		//------------------------------------------------------------------
 		// 武器(Components/Weapon)
 		//------------------------------------------------------------------
 		// 武器が外から受け取る引き金。持ち主の命令と武器の挙動を分ける受け口
-		a_world.RegisterComponent<Component::WeaponTriggerComponent>("WeaponTriggerComponent");
+		a_registry.RegisterType<Component::WeaponTriggerComponent>("WeaponTriggerComponent");
 		// このフレームの発射の結果(撃ち方の必須コンポーネント)
-		a_world.RegisterComponent<Component::WeaponFireComponent>("WeaponFireComponent");
+		a_registry.RegisterType<Component::WeaponFireComponent>("WeaponFireComponent");
 		// 部品(WeaponConfig) : 銃口・撃ち方・熱・弾倉。手持ちにも肩にも付けられる
-		a_world.RegisterComponent<Component::MuzzleComponent>("MuzzleComponent");
+		a_registry.RegisterType<Component::MuzzleComponent>("MuzzleComponent");
 		// 撃ったときのカメラへの反動。撃ち方のコンポーネントの必須。揺らすのは WeaponRecoilSystem → CameraShakeSystem
-		a_world.RegisterComponent<Component::WeaponRecoilComponent>("WeaponRecoilComponent");
-		a_world.RegisterComponent<Component::AutoFireComponent>("AutoFireComponent");
-		a_world.RegisterComponent<Component::BurstFireComponent>("BurstFireComponent");
-		a_world.RegisterComponent<Component::SemiAutoFireComponent>("SemiAutoFireComponent");
-		a_world.RegisterComponent<Component::WeaponOverHeatComponent>("WeaponOverHeatComponent");
-		a_world.RegisterComponent<Component::WeaponAccuracyComponent>("WeaponAccuracyComponent");
-		a_world.RegisterComponent<Component::WeaponReloadComponent>("WeaponReloadComponent");
+		a_registry.RegisterType<Component::WeaponRecoilComponent>("WeaponRecoilComponent");
+		a_registry.RegisterType<Component::AutoFireComponent>("AutoFireComponent");
+		a_registry.RegisterType<Component::BurstFireComponent>("BurstFireComponent");
+		a_registry.RegisterType<Component::SemiAutoFireComponent>("SemiAutoFireComponent");
+		a_registry.RegisterType<Component::WeaponOverHeatComponent>("WeaponOverHeatComponent");
+		a_registry.RegisterType<Component::WeaponAccuracyComponent>("WeaponAccuracyComponent");
+		a_registry.RegisterType<Component::WeaponReloadComponent>("WeaponReloadComponent");
 		// 手に持つ武器(Hand) : 何を・どれくらいの速さと威力で撃つか
-		a_world.RegisterComponent<Component::WeaponStateComponent>("WeaponStateComponent");
+		a_registry.RegisterType<Component::WeaponStateComponent>("WeaponStateComponent");
 		// 肩の武器(Shoulder) : ミサイルのカタログと一斉射
-		a_world.RegisterComponent<Component::MissileStateComponent>("MissileStateComponent");
-		a_world.RegisterComponent<Component::MissileFireComponent>("MissileFireComponent");
+		a_registry.RegisterType<Component::MissileStateComponent>("MissileStateComponent");
+		a_registry.RegisterType<Component::MissileFireComponent>("MissileFireComponent");
 		// 機体の武器の取り付け口。出撃構成の武器を PlayerSpawner がここへ付ける
-		a_world.RegisterComponent<Component::WeaponMountComponent>("WeaponMountComponent");
-		a_world.RegisterComponent<Engine::ECS::CollisionEvent>("CollisionEvent");
-		a_world.RegisterComponent<Component::ExplodeOnHitComponent>("ExplodeOnHitComponent");
+		a_registry.RegisterType<Component::WeaponMountComponent>("WeaponMountComponent");
+		a_registry.RegisterType<Engine::ECS::CollisionEvent>("CollisionEvent");
+		a_registry.RegisterType<Component::ExplodeOnHitComponent>("ExplodeOnHitComponent");
 		// 当たったときの範囲ダメージ(ミサイル)。直撃のダメージの代わり
-		a_world.RegisterComponent<Component::ExplosionDamageComponent>("ExplosionDamageComponent");
-		a_world.RegisterComponent<Component::CameraFocusTargetComponent>("CameraFocusTargetComponent");
+		a_registry.RegisterType<Component::ExplosionDamageComponent>("ExplosionDamageComponent");
+		a_registry.RegisterType<Component::CameraFocusTargetComponent>("CameraFocusTargetComponent");
 		// TPSカメラの追従範囲。枠から出たぶんだけカメラを平行移動させる
-		a_world.RegisterComponent<Component::CameraDeadZoneComponent>("CameraDeadZoneComponent");
-		a_world.RegisterComponent<Component::AdditivePoseComponent>("AdditivePoseComponent");
+		a_registry.RegisterType<Component::CameraDeadZoneComponent>("CameraDeadZoneComponent");
+		a_registry.RegisterType<Component::AdditivePoseComponent>("AdditivePoseComponent");
 		// 狙点のレイの設定(保存)と、その結果(設定の必須コンポーネント)
-		a_world.RegisterComponent<Component::AimConfigComponent>("AimConfigComponent");
-		a_world.RegisterComponent<Component::AimResultComponent>("AimResultComponent");
+		a_registry.RegisterType<Component::AimConfigComponent>("AimConfigComponent");
+		a_registry.RegisterType<Component::AimResultComponent>("AimResultComponent");
 		// 近距離型の敵の「足を止めて撃つ / 撃たずに動き直す」のリズム
-		a_world.RegisterComponent<Component::CloseCombatComponent>("CloseCombatComponent");
-		a_world.RegisterComponent<Component::PatrolComponent>("PatrolComponent");
-		a_world.RegisterComponent<Component::DroneFlightComponent>("DroneFlightComponent");
-		a_world.RegisterComponent<Component::TargetEntityComponent>("TargetEntityComponent");
+		a_registry.RegisterType<Component::CloseCombatComponent>("CloseCombatComponent");
+		a_registry.RegisterType<Component::PatrolComponent>("PatrolComponent");
+		a_registry.RegisterType<Component::DroneFlightComponent>("DroneFlightComponent");
+		a_registry.RegisterType<Component::TargetEntityComponent>("TargetEntityComponent");
 		// プレイヤーのレティクル内の敵とロック対象。HUDと旋回が読む
-		a_world.RegisterComponent<Component::LockOnTargetComponent>("LockOnTargetComponent");
-		a_world.RegisterComponent<Component::AimPointComponent>("AimPointComponent");
+		a_registry.RegisterType<Component::LockOnTargetComponent>("LockOnTargetComponent");
+		a_registry.RegisterType<Component::AimPointComponent>("AimPointComponent");
 		// ミサイルの溜め(持ち主側)。コンバットレティクル内の敵を溜めて、肩の武器へ一斉射を要求する
-		a_world.RegisterComponent<Component::MissileLockComponent>("MissileLockComponent");
+		a_registry.RegisterType<Component::MissileLockComponent>("MissileLockComponent");
 		// 入力を作るのがシーンの持ち主のオブジェクト(HumanoidBossController など)である印。付けるのは出した持ち主
-		a_world.RegisterComponent<Component::ControllerDrivenTag>("ControllerDrivenTag");
-		a_world.RegisterComponent<Component::AudioListenerComponent>("AudioListenerComponent");
-		a_world.RegisterComponent<Component::ChargeDashSoundComponent>("ChargeDashSoundComponent");
-		a_world.RegisterComponent<Component::MissileLockSoundComponent>("MissileLockSoundComponent");
-		a_world.RegisterComponent<Component::MissileLaunchSoundComponent>("MissileLaunchSoundComponent");
-		a_world.RegisterComponent<Component::HealthComponent>("HealthComponent");
+		a_registry.RegisterType<Component::ControllerDrivenTag>("ControllerDrivenTag");
+		a_registry.RegisterType<Component::AudioListenerComponent>("AudioListenerComponent");
+		a_registry.RegisterType<Component::ChargeDashSoundComponent>("ChargeDashSoundComponent");
+		a_registry.RegisterType<Component::MissileLockSoundComponent>("MissileLockSoundComponent");
+		a_registry.RegisterType<Component::MissileLaunchSoundComponent>("MissileLaunchSoundComponent");
+		a_registry.RegisterType<Component::HealthComponent>("HealthComponent");
 		// 被弾で一瞬光らせる設定。体力の必須。光らせるのは HitFlashSystem
-		a_world.RegisterComponent<Component::HitFlashComponent>("HitFlashComponent");
+		a_registry.RegisterType<Component::HitFlashComponent>("HitFlashComponent");
 		// 体力の残りに応じて機体から火花・雷・黒煙を出す。動かすのは HPScaleEffectSystem
-		a_world.RegisterComponent<Component::HPScaleEffectComponent>("HPScaleEffectComponent");
-		a_world.RegisterComponent<Component::HPScaleSmokeTrailTag>("HPScaleSmokeTrailTag");
+		a_registry.RegisterType<Component::HPScaleEffectComponent>("HPScaleEffectComponent");
+		a_registry.RegisterType<Component::HPScaleSmokeTrailTag>("HPScaleSmokeTrailTag");
 		// 被弾したときの画面効果(DamageEffectPass)の設定。動かして送るのは HitDamageEffectSystem
-		a_world.RegisterComponent<Component::HitDamageEffectComponent>("HitDamageEffectComponent");
-		a_world.RegisterComponent<Component::EffectComponent>("EffectComponent");
+		a_registry.RegisterType<Component::HitDamageEffectComponent>("HitDamageEffectComponent");
+		a_registry.RegisterType<Component::EffectComponent>("EffectComponent");
 		// パーティクル+メッシュをまとめた EffectAsset を再生する
-		a_world.RegisterComponent<Component::EffectAssetComponent>("EffectAssetComponent");
+		a_registry.RegisterType<Component::EffectAssetComponent>("EffectAssetComponent");
 		// エフェクトの実行中の値(EffectAssetComponent の必須コンポーネント)
-		a_world.RegisterComponent<Component::EffectRuntimeComponent>("EffectRuntimeComponent");
-		a_world.RegisterComponent<Component::EffectPlayRequestComponent>("EffectPlayRequestComponent");
-		a_world.RegisterComponent<Component::EffectOverrideComponent>("EffectOverrideComponent");
-		a_world.RegisterComponent<Component::LifeTimeComponent>("LifeTimeComponent");
-		a_world.RegisterComponent<Component::HomingComponent>("HomingComponent");
-		a_world.RegisterComponent<Component::AlignToVelocityComponent>("AlignToVelocityComponent");
-		a_world.RegisterComponent<Component::ProjectileComponent>("ProjectileComponent");
+		a_registry.RegisterType<Component::EffectRuntimeComponent>("EffectRuntimeComponent");
+		a_registry.RegisterType<Component::EffectPlayRequestComponent>("EffectPlayRequestComponent");
+		a_registry.RegisterType<Component::EffectOverrideComponent>("EffectOverrideComponent");
+		a_registry.RegisterType<Component::LifeTimeComponent>("LifeTimeComponent");
+		a_registry.RegisterType<Component::HomingComponent>("HomingComponent");
+		a_registry.RegisterType<Component::AlignToVelocityComponent>("AlignToVelocityComponent");
+		a_registry.RegisterType<Component::ProjectileComponent>("ProjectileComponent");
 		// ※ 追加はここから下(末尾)へ。途中に挿すとコンポーネントのタイプIDがずれて
 		//    保存済みのプレハブ・シーンが全部壊れる
-		a_world.RegisterComponent<Component::BoosterEffectComponent>("BoosterEffectComponent");
+		a_registry.RegisterType<Component::BoosterEffectComponent>("BoosterEffectComponent");
 		// ジャンプ長押しで溜めて直進するチャージダッシュ
-		a_world.RegisterComponent<Component::ChargeDashComponent>("ChargeDashComponent");
+		a_registry.RegisterType<Component::ChargeDashComponent>("ChargeDashComponent");
 		// 倒す相手であることの印と、倒したときに入るスコア
-		a_world.RegisterComponent<Component::ScoreTargetComponent>("ScoreTargetComponent");
+		a_registry.RegisterType<Component::ScoreTargetComponent>("ScoreTargetComponent");
 		// エンティティの位置を光源にする点光源。実体は LightManager のプールにある
-		a_world.RegisterComponent<Component::PointLightComponent>("PointLightComponent");
+		a_registry.RegisterType<Component::PointLightComponent>("PointLightComponent");
 		// 群れの操舵の設定(保存)と、実行中の所属・目標地点(操舵の設定の必須コンポーネント)
-		a_world.RegisterComponent<Component::BoidSteeringParamsComponent>("BoidSteeringParamsComponent");
-		a_world.RegisterComponent<Component::BoidMembershipComponent>("BoidMembershipComponent");
-		a_world.RegisterComponent<Component::BoidTargetComponent>("BoidTargetComponent");
+		a_registry.RegisterType<Component::BoidSteeringParamsComponent>("BoidSteeringParamsComponent");
+		a_registry.RegisterType<Component::BoidMembershipComponent>("BoidMembershipComponent");
+		a_registry.RegisterType<Component::BoidTargetComponent>("BoidTargetComponent");
 		// 群れのボスの先頭(SwarmBossController が指示を出す相手)の印
-		a_world.RegisterComponent<Component::BoidLeaderComponent>("BoidLeaderComponent");
+		a_registry.RegisterType<Component::BoidLeaderComponent>("BoidLeaderComponent");
 		// リーダーに連なる小隊長。一つ前の相手は SwarmBossController が生成時に書き込む
-		a_world.RegisterComponent<Component::PlatoonLeaderComponent>("PlatoonLeaderComponent");
-		a_world.RegisterComponent<Component::PlatoonSpinComponent>("PlatoonSpinComponent");
+		a_registry.RegisterType<Component::PlatoonLeaderComponent>("PlatoonLeaderComponent");
+		a_registry.RegisterType<Component::PlatoonSpinComponent>("PlatoonSpinComponent");
 		// 小隊長への「円陣の置き場所へ行け」という命令(書くのは SwarmBossController)
-		a_world.RegisterComponent<Component::PlatoonFormationComponent>("PlatoonFormationComponent");
+		a_registry.RegisterType<Component::PlatoonFormationComponent>("PlatoonFormationComponent");
 		// 自分の周りに出すボイドの設定(数は出す側が決める)
-		a_world.RegisterComponent<Component::BoidSpownerComponent>("BoidSpownerComponent");
+		a_registry.RegisterType<Component::BoidSpownerComponent>("BoidSpownerComponent");
 		// 群れのボスの体を作っているボイドの印。数がそのままボスの体力
-		a_world.RegisterComponent<Component::SwarmBossBoidTag>("SwarmBossBoidTag");
+		a_registry.RegisterType<Component::SwarmBossBoidTag>("SwarmBossBoidTag");
 		// 上下にレイを打って地面との関係を持つ(今はワームボスのリーダーが使う)
-		a_world.RegisterComponent<Component::SerchGroundComponent>("SerchGroundComponent");
+		a_registry.RegisterType<Component::SerchGroundComponent>("SerchGroundComponent");
 		// ワームの体(ボイド)が砂埃を炊く番を待つ時間。付けるのは SwarmBossController
-		a_world.RegisterComponent<Component::WarmGroundEffectComponent>("WarmGroundEffectComponent");
+		a_registry.RegisterType<Component::WarmGroundEffectComponent>("WarmGroundEffectComponent");
 		// エフェクトプレハブ : 破片を撒く / 撒かれた破片を放物線で飛ばして着地させる
-		a_world.RegisterComponent<Component::DebrisEmitterComponent>("DebrisEmitterComponent");
-		a_world.RegisterComponent<Component::BallisticComponent>("BallisticComponent");
+		a_registry.RegisterType<Component::DebrisEmitterComponent>("DebrisEmitterComponent");
+		a_registry.RegisterType<Component::BallisticComponent>("BallisticComponent");
 		// 死んだら爆発 → 黒くなって回りながら落下 → 地面で爆発 / 落下中の煙の印(SimpleDeathMotionSystem が付ける)
-		a_world.RegisterComponent<Component::SimpleDeathMotionComponent>("SimpleDeathMotionComponent");
-		a_world.RegisterComponent<Component::DeathSmokeTag>("DeathSmokeTag");
+		a_registry.RegisterType<Component::SimpleDeathMotionComponent>("SimpleDeathMotionComponent");
+		a_registry.RegisterType<Component::DeathSmokeTag>("DeathSmokeTag");
 		// 死んだらモデルを消し、部位のプレハブの子をばらばらに吹き飛ばす(プレイヤー)
-		a_world.RegisterComponent<Component::DeathMotionComponent>("DeathMotionComponent");
+		a_registry.RegisterType<Component::DeathMotionComponent>("DeathMotionComponent");
 		// ワームの体(ボイド)の体当たり。持つのは次に判定するまでの待ち時間だけ
-		a_world.RegisterComponent<Component::BoidContactDamageComponent>("BoidContactDamageComponent");
+		a_registry.RegisterType<Component::BoidContactDamageComponent>("BoidContactDamageComponent");
 		// 足元の接地判定。書くのは RayCollisionSystem(StateMachineComponent から分けた)
-		a_world.RegisterComponent<Component::GroundStateComponent>("GroundStateComponent");
+		a_registry.RegisterType<Component::GroundStateComponent>("GroundStateComponent");
 		// ボイドの発光ウェーブの計算途中の値(BoidComponent から分けた)
-		a_world.RegisterComponent<Component::BoidWaveStateComponent>("BoidWaveStateComponent");
+		a_registry.RegisterType<Component::BoidWaveStateComponent>("BoidWaveStateComponent");
 		// 実行中の発光の差し替え。ModelComponent へ写すのは ApplyEmissiveOverrideSystem
-		a_world.RegisterComponent<Component::EmissiveOverrideComponent>("EmissiveOverrideComponent");
+		a_registry.RegisterType<Component::EmissiveOverrideComponent>("EmissiveOverrideComponent");
 		// アニメーションするモデルのレイトレ用インスタンス(AnimatorComponent から分けた)
-		a_world.RegisterComponent<Component::DynamicRaytracingComponent>("DynamicRaytracingComponent");
+		a_registry.RegisterType<Component::DynamicRaytracingComponent>("DynamicRaytracingComponent");
 		// ワームの体から切り離された自爆ミサイル。付けるのは SwarmMissileSystem
-		a_world.RegisterComponent<Component::SwarmMissileComponent>("SwarmMissileComponent");
+		a_registry.RegisterType<Component::SwarmMissileComponent>("SwarmMissileComponent");
 		// 受けたダメージに掛ける比率(0 で無敵)。掛けるのは HealthSystem
-		a_world.RegisterComponent<Component::DefenseRatioComponent>("DefenseRatioComponent");
+		a_registry.RegisterType<Component::DefenseRatioComponent>("DefenseRatioComponent");
 		// ワームボスの死亡で爆散して飛び散っているボイド。付けるのは SwarmBossController
-		a_world.RegisterComponent<Component::SwarmBurstComponent>("SwarmBurstComponent");
+		a_registry.RegisterType<Component::SwarmBurstComponent>("SwarmBurstComponent");
 		// グラウンドエフェクト用タグ
-		a_world.RegisterComponent<Component::GroundEffectTag>("GroundEffectTag");
+		a_registry.RegisterType<Component::GroundEffectTag>("GroundEffectTag");
 		// グラウンドフィールドへ衝撃を出す(テスト用)。出すのは GroundImpulseEmitSystem
-		a_world.RegisterComponent<Component::GroundImpulseEmitterComponent>("GroundImpulseEmitterComponent");
+		a_registry.RegisterType<Component::GroundImpulseEmitterComponent>("GroundImpulseEmitterComponent");
 		// 地面の近くを速く動く機体が地表へ炊く砂埃。炊くのは GroundDustEmitterSystem
-		a_world.RegisterComponent<Component::GroundDustEmitterComponent>("GroundDustEmitterComponent");
+		a_registry.RegisterType<Component::GroundDustEmitterComponent>("GroundDustEmitterComponent");
 		// 出来事(生まれた・死んだ・攻撃を受けた)→ エフェクトの対応表。出すのは EffectEventSystem
-		a_world.RegisterComponent<Component::EffectEventsComponent>("EffectEventsComponent");
+		a_registry.RegisterType<Component::EffectEventsComponent>("EffectEventsComponent");
 		// TPSカメラの地形との判定(障害物の押し出し・地面へのめり込み)。付けなければ TPSSystem は既定値で判定する
-		a_world.RegisterComponent<Component::CameraCollisionComponent>("CameraCollisionComponent");
+		a_registry.RegisterType<Component::CameraCollisionComponent>("CameraCollisionComponent");
 	}
 
 	void RegisterSystems(Engine::ECS::World& a_world)
@@ -707,18 +707,8 @@ namespace App::ECS
 		//-----------------------------------------------------------------------------------------------------
 		// インスタンスデータの登録
 		//-----------------------------------------------------------------------------------------------------
-		a_world.AddResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();				// アニメーターインスタンスプール
-
-		// アニメーション用バッファ
-		a_world.AddResource<Engine::Pool::RangePool<Engine::Resource::BoneMatrix>>();				// ボーン行列バッファ
-		a_world.AddResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();			// ノードポーズ行列バッファ
 		a_world.AddResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>();		// 加算行列用バッファ
 
-
-		a_world.AddResource<Engine::Pool::ItemPool<Engine::Graphics::Raytracing::DynamicRaytracingData>>();
-		a_world.AddResource<std::vector<Engine::Graphics::Raytracing::DynamicRaytracingInitRequest>>();
-		a_world.AddResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::SkinningMeshData>>();
-	
 
 		// シングルトンインスタンスの登録
 		a_world.AddResource<InstanceResource::SingletonEntityResource>();
@@ -751,13 +741,7 @@ namespace App::ECS
 		a_world.AddResource<ECS::OneShotEffectEventResource>();
 
 		// 初期化
-		a_world.RefResource<Engine::Pool::RangePool<Engine::Resource::BoneMatrix>>().Init(10000);
-		a_world.RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>().Init(10000);
 		a_world.RefResource<Engine::Pool::RangePool<InstanceResource::AdditiveBoneEntry>>().Init(10000);
-
-		a_world.RefResource<Engine::Pool::ItemPool<Engine::Graphics::Raytracing::DynamicRaytracingData>>().Reserve(100);
-		a_world.RefResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::SkinningMeshData>>().Reserve(100);
-		a_world.RefResource<std::vector<Engine::Graphics::Raytracing::DynamicRaytracingInitRequest>>();
 
 		a_world.RefResource<Engine::ECS::HierarchyResource>().isDirty = true;
 
@@ -770,12 +754,5 @@ namespace App::ECS
 		a_world.RefResource<InstanceResource::WormWaveResource>().Reserve(16);
 		// 切り離しの要求は1フレームに数件
 		a_world.RefResource<InstanceResource::SwarmMissileResource>().Reserve(16);
-	}
-
-	void RegisterGameTypes(Engine::ECS::World& a_world)
-	{
-		RegisterComponents(a_world);
-		RegisterSystems(a_world);
-		SetupWorldResources(a_world);
 	}
 }

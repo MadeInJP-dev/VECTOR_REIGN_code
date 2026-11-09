@@ -14,6 +14,7 @@
 namespace Engine::ECS
 {
 	class ECSWorldProfiler;
+	class ECSEngine;
 
 	// クエリから除外するコンポーネント
 	template<typename... Excludes> struct Exclude {};
@@ -45,10 +46,6 @@ namespace Engine::ECS
 	{
 	public:
 
-		// ゲーム固有の型を登録する関数(Application が渡す)
-		using RegisterGameTypesFunc = void(*)(World&);
-
-		World();
 		~World();
 
 		// コピー・ムーブ禁止(システムやシーンがポインタで持つため)
@@ -60,18 +57,6 @@ namespace Engine::ECS
 		//==========================================================================================
 		// ワールドの寿命
 		//==========================================================================================
-
-		// 初期化 : 生成後に1度だけ呼ぶ。
-		// 型情報はプロセスに1つ(持ち主は MainEngine)なので、借りてくる
-		void Init(ComponentMetaRegistry* a_pComponentRegistry);
-		bool IsInit();
-
-		// ゲーム固有の型を登録する関数を渡す
-		void SetRegisterGameTypesFunc(RegisterGameTypesFunc a_func) { m_registerGameTypesFunc = a_func; }
-
-		// ゲーム固有の型(コンポーネント / システム)を登録する。
-		// サービスとリソースを差し込んだ後に1度だけ呼ばれる
-		void RegisterGameTypes();
 
 		// フレームの先頭処理 : 予約を反映し、初期化フェーズを1フレームで通しきる
 		void BeginFrame();
@@ -162,10 +147,6 @@ namespace Engine::ECS
 		//==========================================================================================
 		// コンポーネント : 型情報
 		//==========================================================================================
-
-		// 型の登録(付随する処理 ComponentTraits も同時に登録する)
-		template<typename Comp>
-		ComponentTypeID RegisterComponent(const std::string& a_name);
 
 		// タイプIDの取得 : 未登録なら INVALID_COMPONENTTYPEID
 		template<typename Comp>
@@ -269,11 +250,10 @@ namespace Engine::ECS
 		//==========================================================================================
 		// サービス・リソース
 		//
-		// サービス : アプリ寿命(シーンをまたぐ)。合成はシーン側が行い、ここへ差し込む
+		// サービス : アプリ寿命(シーンをまたぐ)。ワールドを作るときに渡される
 		// リソース : ワールド寿命。型ごとに1つだけ持つ
 		//==========================================================================================
 
-		void SetEngineServices(const EngineServices& a_services) { m_engineServices = a_services; }
 		EngineServices* RefEngineServices() { return &m_engineServices; }
 
 		// 登録 : すでにあれば何もしない
@@ -310,12 +290,14 @@ namespace Engine::ECS
 		// プロファイラはワールドの中身を const で読む
 		friend class ECSWorldProfiler;
 
+		// ワールドは ECSEngine からだけ作れる
+		friend class ECSEngine;
+
+		World(ECSEngine* a_pOwner, ComponentMetaRegistry* a_pComponentRegistry, const EngineServices& a_services);
+
 		//==========================================================================================
 		// ライフサイクル(WorldLifecycle.cpp)
 		//==========================================================================================
-
-		// エンジンが前提にしているコンポーネント(フェーズタグ・GUID・親子)を登録する
-		void RegisterEngineComponents();
 
 		// エンティティの増減・引っ越しがあったので階層の作り直しを促す
 		void OnEntityStructureChanged();
@@ -387,15 +369,13 @@ namespace Engine::ECS
 
 		EntityStorage			m_storage;					// エンティティ(ID とチャンクの実体)
 		SystemManager			m_systemManager;			// システムのタスクと実行順
-		ComponentMetaRegistry*	m_pComponentRegistry = nullptr;	// コンポーネントの型情報(借り物。持ち主は MainEngine)
+		ECSEngine*				m_pOwner = nullptr;				// 作ってくれたエンジン(借り物)
+		ComponentMetaRegistry*	m_pComponentRegistry = nullptr;	// コンポーネントの型情報(借り物。持ち主は ECSEngine)
 		EngineServices			m_engineServices = {};		// アプリ寿命のサービス(SystemContext で渡す)
-		bool					m_isInit = false;			// 初期化済みか
 		CommandBuffer			m_commandBuffer;			// 構造変更の予約
 		ResourceStore			m_resourceStore;			// ワールド寿命のリソース
 
 		std::unique_ptr<ECSWorldProfiler> m_upProfiler = nullptr;	// 計測(任意。付けたときだけ持つ)
-
-		RegisterGameTypesFunc	m_registerGameTypesFunc = nullptr;	// ゲーム固有の型の登録(Application が渡す)
 
 		// GUID → Entity の索引。新しいエンティティが PostDeserialize を通るときに作り直す。
 		// 引っ越しでは ID が変わらず、消えたものは引くときに弾かれるので、それでは作り直さない
@@ -450,12 +430,6 @@ namespace Engine::ECS
 	//==============================================================================================
 	// コンポーネント
 	//==============================================================================================
-
-	template<typename Comp>
-	inline ComponentTypeID World::RegisterComponent(const std::string& a_name)
-	{
-		return m_pComponentRegistry->RegisterType<Comp>(a_name);
-	}
 
 	template<typename Comp>
 	inline ComponentTypeID World::GetCompTypeID() const

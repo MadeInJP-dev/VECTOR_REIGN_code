@@ -31,7 +31,7 @@
 
 #include "Physics/PhysicsEngine.h"
 
-#include "ECS/Component/ComponentMetaRegistry.h"
+#include "ECS/ECSEngine.h"
 #include "ECS/ECSSelfCheck.h"
 
 #include "GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
@@ -155,12 +155,12 @@ namespace Engine
 		// ResourceManager 側からエンジンのシングルトンを引かせないよう、ここで渡す
 		m_upResourceManager->SetJobSystem(m_upJobSystem.get());
 
-		// コンポーネントの型情報。中身の登録は最初のワールドを作ったとき(RegisterGameTypes)に行われる
-		m_upComponentRegistry = std::make_unique<ECS::ComponentMetaRegistry>();
-
 		// ECS 基盤の動作確認。結果は ECSProfileLog.txt に出る
-		// (確認用の型だけで行うので、上の型情報には触らない)
+		// (型ごとの番号はプロセスに1組なので、本物の ECSEngine を作る前に済ませる)
 		if (m_buildConfig.isECSProfileLog) ECS::RunSelfCheck();
+
+		// ECS のアプリで1つのもの。ゲーム側の登録は GameManager::Init が渡す
+		m_upECSEngine = std::make_unique<ECS::ECSEngine>();
 
 		// ECS外オブジェクトのクラス情報。中身の登録はゲーム側(GameManager::Init)が行う
 		m_upObjectRegistry = std::make_unique<GameObject::ObjectMetaRegistry>();

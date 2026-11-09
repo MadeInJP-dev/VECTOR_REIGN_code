@@ -517,22 +517,6 @@ namespace Engine::Scene
 			: (std::max)(_target, m_backdropBlur - _step);
 	}
 
-	void SceneManager::SetWorldFactory(WorldFactory a_factory)
-	{
-		m_worldFactory = std::move(a_factory);
-	}
-
-	std::unique_ptr<Engine::ECS::World> SceneManager::CreateWorld()
-	{
-		// ここで返せないとシーンがワールドを持てない。
-		// 差し込みはアプリ起動時に一度きりなので、起動直後に気付ける
-		ENGINE_ERRLOG(m_worldFactory != nullptr, "[SceneManager] ワールドの作り手が差し込まれていません");
-
-		if (!m_worldFactory) return nullptr;
-
-		return m_worldFactory();
-	}
-
 	//======================================================================================
 	// 空のシーンを作る
 	//======================================================================================

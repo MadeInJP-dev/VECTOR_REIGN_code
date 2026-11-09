@@ -235,7 +235,7 @@ namespace Editor
 
 		// ワールド取得
 		Engine::ECS::World* _pWorld = a_editContext.pServices->pSceneManager->RefWorld();
-		if (!_pWorld || !_pWorld->IsInit()) return;
+		if (!_pWorld) return;
 
 		// 現在の最終出力テクスチャを取得
 		// ウィンドウの Begin / End は PanelManager が持っている。

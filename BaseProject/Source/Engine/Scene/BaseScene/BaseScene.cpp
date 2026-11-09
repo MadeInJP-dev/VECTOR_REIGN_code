@@ -1,5 +1,7 @@
 ﻿#include "BaseScene.h"
 
+#include "Engine/ECS/ECSEngine.h"
+#include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
 #include "Engine/ECS/World/World.h"									// ECS
 #include "Engine/Scene/SceneManager/SceneManager.h"					// シーンマネージャー
 
@@ -76,6 +78,29 @@ namespace Engine::Scene
 	BaseScene::~BaseScene()
 	{}
 
+	namespace
+	{
+		//==================================================================================
+		// エンジンの描画が前提にしているリソース
+		//----------------------------------------------------------------------------------
+		// ゲーム側の登録に任せると、登録を忘れたときに描画の途中で止まる
+		//==================================================================================
+		void AddEngineResources(Engine::ECS::World& a_world)
+		{
+			a_world.AddResource<Pool::ItemPool<Resource::StateMachineInstance>>();			// アニメーターインスタンスプール
+			a_world.AddResource<Pool::RangePool<Resource::BoneMatrix>>();					// ボーン行列バッファ
+			a_world.AddResource<Pool::RangePool<Resource::NodePoseMatrix>>();				// ノードポーズ行列バッファ
+			a_world.AddResource<Pool::ItemPool<Graphics::Raytracing::DynamicRaytracingData>>();
+			a_world.AddResource<std::vector<Graphics::Raytracing::DynamicRaytracingInitRequest>>();
+			a_world.AddResource<Pool::ItemPool<Graphics::Animation::SkinningMeshData>>();
+
+			a_world.RefResource<Pool::RangePool<Resource::BoneMatrix>>().Init(10000);
+			a_world.RefResource<Pool::RangePool<Resource::NodePoseMatrix>>().Init(10000);
+			a_world.RefResource<Pool::ItemPool<Graphics::Raytracing::DynamicRaytracingData>>().Reserve(100);
+			a_world.RefResource<Pool::ItemPool<Graphics::Animation::SkinningMeshData>>().Reserve(100);
+		}
+	}
+
 	//======================================================================================
 	// シーン用ワールドの生成
 	//--------------------------------------------------------------------------------------
@@ -83,20 +108,10 @@ namespace Engine::Scene
 	//======================================================================================
 	std::unique_ptr<Engine::ECS::World> CreateSceneWorld(MainEngine& a_engine, bool a_isPreview)
 	{
-		// 作るのはゲーム側が差し込んだ作り手(ゲーム用のリソースを置くため)
-		auto* _pSceneManager = a_engine.RefSceneManager();
-		if (!_pSceneManager) return nullptr;
-
-		auto _upWorld = _pSceneManager->CreateWorld();
-		if (!_upWorld) return nullptr;
-
-		// 型情報はエンジンに1つ。どのワールドも同じものを借りるので、タイプIDが揃う
-		_upWorld->Init(a_engine.RefComponentRegistry());
-
-		// アプリ寿命のサービスを差し込む。
-		// 組むのは MainEngine::BuildEngineServices(合成の入り口)で、ここは写すだけ。
-		// 各システムは SystemContext 経由で受け取る。
-		_upWorld->SetEngineServices(a_engine.GetEngineServices());
+		// サービスは MainEngine::BuildEngineServices が組んだものを写す。
+		// 各システムは SystemContext 経由で受け取る
+		ECS::ECSEngine* _pECSEngine = a_engine.RefECSEngine();
+		std::unique_ptr<Engine::ECS::World> _upWorld = _pECSEngine->CreateWorld(a_engine.GetEngineServices());
 
 		// 物理空間(Jolt)。当たり判定はすべてここ。
 		//
@@ -114,11 +129,66 @@ namespace Engine::Scene
 			_upWorld->RefEngineServices()->pPhysicsEngine,
 			a_isPreview ? Physics::PhysicsWorldDesc::MakePreview() : Physics::PhysicsWorldDesc{});
 
-		// ゲーム固有のコンポーネントとシステムの登録。
-		// 何を登録するかはゲーム側が決める(World::SetRegisterGameTypesFunc)
-		_upWorld->RegisterGameTypes();
+		// エンジンの描画が前提にしているリソース
+		AddEngineResources(*_upWorld);
+
+		// ゲーム固有のシステムとリソース(何を入れるかはゲーム側の GameModule が決める)
+		_pECSEngine->InstallGameModule(*_upWorld);
 
 		return _upWorld;
+	}
+
+	void RunWorldUpdate(Engine::ECS::World& a_world, float a_dt)
+	{
+		using Engine::ECS::ESystemPhase;
+
+		// シーンの初めに一括でエンティティを生成・削除
+		// 解放処理と初期化処理も含まれているため、呼び出しはシングルスレッド限定
+		// (この中で Start フェーズが走り、コライダーのボディ登録もここで行われる)
+		a_world.BeginFrame();
+
+		// 入力フェーズはモードに関わらず毎フレーム回す。
+		// プレイモード以外では InputManager が無入力を返すので、入力フェーズの
+		// システムが MoveIntent などへ 0 を書き込み続けることになる。
+		// ここを止めてしまうと最後に書き込まれた入力がそのまま残り、
+		// エディターへ戻ってもプレイヤーが走り続ける(＝入力が残る)。
+		a_world.RunSystem(ESystemPhase::Input, a_dt);
+		a_world.RunSystem(ESystemPhase::PreUpdate, a_dt);
+		a_world.RunSystem(ESystemPhase::Update, a_dt);
+
+		// 物理空間を1ステップ進める。必ず Physics フェーズの前に置くこと。
+		//   ・上の BeginFrame(Start フェーズ)で作ったボディをここでまとめて空間へ入れるので、
+		//     置いたそのフレームから判定クエリに乗る
+		//   ・動くボディの位置合わせ(Update フェーズの SyncPhysicsBodySystem)の後なので、
+		//     判定クエリ(Physics フェーズ)は今フレームの位置を見る
+		{
+			ENGINE_PROFILE_SCOPE("Physics_Update");
+			a_world.RefResource<Physics::PhysicsWorld>().Update(a_dt);
+		}
+
+		a_world.RunSystem(ESystemPhase::Physics, a_dt);
+		a_world.RunSystem(ESystemPhase::Animation, a_dt);
+		a_world.RunSystem(ESystemPhase::Camera, a_dt);
+		a_world.RunSystem(ESystemPhase::PostUpdate, a_dt);
+	}
+
+	void RunWorldDraw(Engine::ECS::World& a_world)
+	{
+		using Engine::ECS::ESystemPhase;
+
+		// このワールドで出てきたアニメーションモデルの BLAS と頂点領域を用意する。
+		// 描画のシステムは用意された領域の位置を読むので、必ず PreDraw より前
+		if (auto* _pMainEngine = a_world.RefEngineServices()->pMainEngine)
+		{
+			if (auto* _pGE = _pMainEngine->RefGraphicsEngine())
+			{
+				_pGE->RefDrawSubmitter()->ProcessDynamicRaytracingInit(a_world);
+			}
+		}
+
+		a_world.RunSystem(ESystemPhase::PreDraw, 0.0f);
+		a_world.RunSystem(ESystemPhase::Draw, 0.0f);
+		a_world.RunSystem(ESystemPhase::PostDraw, 0.0f);
 	}
 
 	void BaseScene::Enter(MainEngine& a_engine)
@@ -455,41 +525,7 @@ namespace Engine::Scene
 
 		m_upGameObjectManager->PreUpdate();
 
-		// シーンの初めに一括でエンティティを生成・削除
-		// 解放処理と初期化処理も含まれているため、呼び出しはシングルスレッド限定
-		// (この中で Start フェーズが走り、コライダーのボディ登録もここで行われる)
-		m_upWorld->BeginFrame();
-
-		// シーンのシステム処理
-		//
-		// 入力フェーズはモードに関わらず毎フレーム回す。
-		// プレイモード以外では InputManager が無入力を返すので、入力フェーズの
-		// システムが MoveIntent などへ 0 を書き込み続けることになる。
-		// ここを止めてしまうと最後に書き込まれた入力がそのまま残り、
-		// エディターへ戻ってもプレイヤーが走り続ける(＝入力が残る)。
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Input, a_dt);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PreUpdate, a_dt);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Update, a_dt);
-
-		// 物理空間を1ステップ進める。必ず Physics フェーズの前に置くこと。
-		//   ・上の BeginFrame(Start フェーズ)で作ったボディをここでまとめて空間へ入れるので、
-		//     置いたそのフレームから判定クエリに乗る
-		//   ・動くボディの位置合わせ(Update フェーズの SyncPhysicsBodySystem)の後なので、
-		//     判定クエリ(Physics フェーズ)は今フレームの位置を見る
-		{
-			ENGINE_PROFILE_SCOPE("Physics_Update");
-			m_upWorld->RefResource<Physics::PhysicsWorld>().Update(a_dt);
-		}
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Physics, a_dt);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Animation, a_dt);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Camera, a_dt);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PostUpdate, a_dt);
+		RunWorldUpdate(*m_upWorld, a_dt);
 
 		m_upGameObjectManager->Update(a_dt);
 	}
@@ -511,21 +547,7 @@ namespace Engine::Scene
 		m_upWorld->RefResource<Engine::Physics::PhysicsWorld>()
 			.DrawDebug(m_upWorld->RefEngineServices()->pDebugDraw);
 
-		// このワールドで出てきたアニメーションモデルの BLAS と頂点領域を用意する。
-		// 描画のシステムは用意された領域の位置を読むので、必ず PreDraw より前
-		if (auto* _pMainEngine = m_upWorld->RefEngineServices()->pMainEngine)
-		{
-			if (auto* _pGE = _pMainEngine->RefGraphicsEngine())
-			{
-				_pGE->RefDrawSubmitter()->ProcessDynamicRaytracingInit(*m_upWorld);
-			}
-		}
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PreDraw, 0.0f);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Draw, 0.0f);
-
-		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PostDraw, 0.0f);
+		RunWorldDraw(*m_upWorld);
 
 		m_upGameObjectManager->Draw(0.0f);
 	}

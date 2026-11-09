@@ -40,10 +40,21 @@ namespace Engine::Scene
 	// 「ゲームのシーンと同じ環境で確認できる」ことが目的なので、
 	// 片方だけ登録漏れが起きない形にしておきたい。
 	//
-	// a_engine    : 型情報・サービス・ワールドの作り手(SceneManager)を借りる先
+	// a_engine    : ワールドを作る ECSEngine とサービスを借りる先
 	// a_isPreview : プレビュー用なら true。構成は同じで、物理空間の確保量だけ小さくする
 	//======================================================================================
 	std::unique_ptr<Engine::ECS::World> CreateSceneWorld(MainEngine& a_engine, bool a_isPreview = false);
+
+	/// <summary>
+	/// ワールドの更新を決まった順で回す(BeginFrame から PostUpdate まで)。
+	/// ゲームのシーンとエディターのプレビューで順番が食い違わないよう、ここだけに書く
+	/// </summary>
+	void RunWorldUpdate(Engine::ECS::World& a_world, float a_dt);
+
+	/// <summary>
+	/// ワールドの描画を決まった順で回す(PreDraw から PostDraw まで)
+	/// </summary>
+	void RunWorldDraw(Engine::ECS::World& a_world);
 
 	class BaseScene
 	{

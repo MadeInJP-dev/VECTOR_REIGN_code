@@ -10,6 +10,7 @@
 #include "../../../Engine/Scene/SceneManager/SceneManager.h"
 
 // ECS関係
+#include "Engine/ECS/ECSEngine.h"
 #include "Engine/ECS/World/World.h"
 #include "../../ECS/World/WorldTypeRegister.h"
 #include "../../InstanceResource/GameDataResource.h"
@@ -164,40 +165,39 @@ namespace App::Game
 		}
 
 		// ------------------------------------------------------------------
-		// シーンが持つワールドの作り手を差し込む。
-		//
-		// 何を登録するかはゲーム側が決める(中身は Application/ECS/World/WorldTypeRegister.cpp)。
+		// ECS へゲーム側の登録の入口を渡す(中身は Application/ECS/World/WorldTypeRegister.cpp)。
 		//
 		// シーンをまたぐ記録(m_gameData)の入口もここで各ワールドへ置く。
 		// 使う側(システム・オブジェクト)はワールドから GameDataResource で引く。
 		// ユーザーデータ(設定画面が書き換えるもの)も同じく UserDataResource で引かせる。
 		// デバッグキーの命令(Development まで)は DebugCommandResource で、キーを作ったときだけ置く
 		// ------------------------------------------------------------------
-		m_pEngine->RefSceneManager()->SetWorldFactory(
+		Engine::ECS::GameModule _gameModule = {};
+		_gameModule.registerComponents = &App::ECS::RegisterComponents;
+		_gameModule.registerSystems = &App::ECS::RegisterSystems;
+		_gameModule.setupWorld =
 			[pGameData = &m_gameData,
 			 pUserData = m_upUserData.get(),
 			 pInputActionManager = m_upInputActionManager.get(),
-			 pDebugCommands = m_upDebugKeys ? &m_upDebugKeys->GetCommands() : nullptr]() -> std::unique_ptr<Engine::ECS::World>
+			 pDebugCommands = m_upDebugKeys ? &m_upDebugKeys->GetCommands() : nullptr](Engine::ECS::World& a_world)
 			{
-				auto _upWorld = std::make_unique<Engine::ECS::World>();
-				_upWorld->SetRegisterGameTypesFunc(&App::ECS::RegisterGameTypes);
+				a_world.AddResource<App::InstanceResource::GameDataResource>();
+				a_world.RefResource<App::InstanceResource::GameDataResource>().pGameData = pGameData;
 
-				_upWorld->AddResource<App::InstanceResource::GameDataResource>();
-				_upWorld->RefResource<App::InstanceResource::GameDataResource>().pGameData = pGameData;
-
-				_upWorld->AddResource<App::InstanceResource::UserDataResource>();
-				auto& _userDataResource = _upWorld->RefResource<App::InstanceResource::UserDataResource>();
+				a_world.AddResource<App::InstanceResource::UserDataResource>();
+				auto& _userDataResource = a_world.RefResource<App::InstanceResource::UserDataResource>();
 				_userDataResource.pUserData = pUserData;
 				_userDataResource.pInputActionManager = pInputActionManager;
 
 				if (pDebugCommands)
 				{
-					_upWorld->AddResource<App::InstanceResource::DebugCommandResource>();
-					_upWorld->RefResource<App::InstanceResource::DebugCommandResource>().pCommands = pDebugCommands;
+					a_world.AddResource<App::InstanceResource::DebugCommandResource>();
+					a_world.RefResource<App::InstanceResource::DebugCommandResource>().pCommands = pDebugCommands;
 				}
-				return _upWorld;
-			}
-		);
+
+				App::ECS::SetupWorldResources(a_world);
+			};
+		m_pEngine->RefECSEngine()->SetGameModule(std::move(_gameModule));
 
 		// ------------------------------------------------------------------
 		// ロード画面

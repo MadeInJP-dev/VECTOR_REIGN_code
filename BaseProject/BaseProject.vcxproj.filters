@@ -2286,6 +2286,9 @@
     <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp">
       <Filter>Source\Engine\ECS</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\ECS\ECSEngine.cpp">
+      <Filter>Source\Engine\ECS</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.cpp">
       <Filter>Source\Engine\ECS\World\Profile</Filter>
     </ClCompile>
@@ -4269,6 +4272,9 @@
       <Filter>Source\Engine\ECS</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\ECSSelfCheck.h">
+      <Filter>Source\Engine\ECS</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\ECSEngine.h">
       <Filter>Source\Engine\ECS</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\Component\ComponentMetaRegistry.h">

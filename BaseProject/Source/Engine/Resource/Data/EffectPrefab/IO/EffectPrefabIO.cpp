@@ -20,7 +20,7 @@ namespace Engine::Resource::EffectPrefabIO
 		EffectPrefab _effectPrefab;
 
 		// 空のまま返すと、実体化しても何も出ず、保存するとアセットが消える。黙らずに知らせる
-		if (!a_pWorld || !a_pWorld->IsInit())
+		if (!a_pWorld)
 		{
 			ENGINE_WARNING("[EffectPrefab] ワールドが無いので読み込めませんでした : %s", a_path.c_str());
 			return _effectPrefab;
