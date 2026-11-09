@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -14,11 +14,11 @@ namespace App::System
 	//   CalcNodeSystem(local → world)
 	//
 	// AnimationSystem より前で書き込むとバインドポーズリセットで消える。
-	class AdditivePoseSystem : public App::ECS::APPISystem
+	class AdditivePoseSystem : public Engine::ECS::ISystem
 	{
 	public:
 
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

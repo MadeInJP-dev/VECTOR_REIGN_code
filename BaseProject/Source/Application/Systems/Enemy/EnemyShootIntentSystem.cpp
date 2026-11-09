@@ -1,6 +1,6 @@
 ﻿#include "EnemyShootIntentSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
@@ -36,7 +36,7 @@ namespace App::System
 	//   CloseCombatIntentSystem が同じ ActionIntentComponent を書くため、
 	//   両方が書き手になると登録順しだいで撃ちっぱなしになる。
 	//==============================================================================
-	void EnemyShootIntentSystem::Init(App::ECS::APPWorld& a_world)
+	void EnemyShootIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<const Component::EnemyTag, const Component::TargetEntityComponent, Component::ActionIntentComponent>(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -45,7 +45,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_activeTags*/,
+				Engine::ECS::ActiveTag*                        /*a_activeTags*/,
 				const Component::EnemyTag*                   /*a_enemyTags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::ActionIntentComponent*            a_intentArray

@@ -1,7 +1,7 @@
 ﻿#include "HierarchyTransform.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 namespace App::System::HierarchyTransform
 {
@@ -67,9 +67,9 @@ namespace App::System::HierarchyTransform
 
 			// これ以上辿らない条件。自分のローカルだけ返す
 			if (a_depth >= MAX_DEPTH) return _localMat;
-			if (!a_world.HasComponent<Component::HierarchyComponent>(a_entity)) return _localMat;
+			if (!a_world.HasComponent<Engine::ECS::HierarchyComponent>(a_entity)) return _localMat;
 
-			const auto* _pHierarchy = a_world.RefData<Component::HierarchyComponent>(a_entity);
+			const auto* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(a_entity);
 			if (!_pHierarchy) return _localMat;
 			if (_pHierarchy->parentID == Engine::ECS::Limits::INVALID_ENTITY) return _localMat;
 

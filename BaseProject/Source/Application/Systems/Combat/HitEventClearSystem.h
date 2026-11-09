@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -8,10 +8,10 @@ namespace App::System
 	// 「産む前に前フレーム分を消す」ため PreUpdate に置く。
 	// CollisionEventClearSystem と役割は同じだが、
 	// こちらはコンポーネントではなくワールドリソースを触るのでカスタムタスクで登録する。
-	class HitEventClearSystem : public App::ECS::APPISystem
+	class HitEventClearSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

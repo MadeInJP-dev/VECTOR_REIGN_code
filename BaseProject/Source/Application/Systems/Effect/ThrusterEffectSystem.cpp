@@ -1,6 +1,6 @@
 ﻿#include "ThrusterEffectSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
 #include "Application/Components/Movement/BoostParamsComponent.h"
@@ -46,7 +46,7 @@ namespace App::System
 	// 以前はブースターに ParticlesComponent を直に付けていて、
 	// それ向けの分岐もここにあったが、ブースターは全て EffectAsset へ移したので消した。
 	//==========================================================================================
-	void ThrusterEffectSystem::Init(App::ECS::APPWorld& a_world)
+	void ThrusterEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::AttachmentSlotsComponent, const Component::MoveIntentComponent, const Component::DesiredVelocityComponent, const Component::BoostParamsComponent, const Component::BoostIntentComponent, const Component::BoostStateComponent>(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -56,7 +56,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::AttachmentSlotsComponent* a_slotsArray,
 				const Component::MoveIntentComponent* a_moveArray,
 				const Component::DesiredVelocityComponent* a_velocityArray,

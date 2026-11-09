@@ -9,7 +9,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Core/SpawnerComponent.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
 #include "Engine/ECS/Component/GUIDComponent.h"
@@ -65,13 +65,13 @@ namespace App::Utility
 			const Engine::ECS::Entity _parent = a_entityVec[_data.parentIndex];
 			if (_parent == Engine::ECS::Limits::INVALID_ENTITY) return;
 
-			auto _it = _data.dataMap.find(a_world.GetCompTypeID<Component::HierarchyComponent>());
-			if (_it == _data.dataMap.end() || _it->second.size() < sizeof(Component::HierarchyComponent)) return;
+			auto _it = _data.dataMap.find(a_world.GetCompTypeID<Engine::ECS::HierarchyComponent>());
+			if (_it == _data.dataMap.end() || _it->second.size() < sizeof(Engine::ECS::HierarchyComponent)) return;
 
 			const Engine::Resource::PrefabInstanceData& _parentData = a_instanceVec[_data.parentIndex];
 			const bool _isParentHasGUID = _parentData.sig.test(a_world.GetCompTypeID<Engine::ECS::GUIDComponent>());
 
-			Component::HierarchyComponent _hierarchy = {};
+			Engine::ECS::HierarchyComponent _hierarchy = {};
 			std::memcpy(&_hierarchy, _it->second.data(), sizeof(_hierarchy));
 			_hierarchy.parentID   = _parent;
 			_hierarchy.parentGUID = _isParentHasGUID ? _parentData.guid : Core::DEFAULT_GUID;
@@ -302,11 +302,11 @@ namespace App::Utility
 		if (_instanceVec.empty()) return Engine::ECS::Limits::INVALID_ENTITY;
 
 		const Engine::ECS::ComponentTypeID _transientTypeID = a_world.GetCompTypeID<Engine::ECS::TransientTag>();
-		const Engine::ECS::ComponentTypeID _hierarchyTypeID = a_world.GetCompTypeID<Component::HierarchyComponent>();
+		const Engine::ECS::ComponentTypeID _hierarchyTypeID = a_world.GetCompTypeID<Engine::ECS::HierarchyComponent>();
 
 		// 親の深さ。子の深さはここからの相対で並べ直す
 		UINT _parentDepth = 0;
-		if (const auto* _pParentHierarchy = a_world.RefData<Component::HierarchyComponent>(a_parent))
+		if (const auto* _pParentHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(a_parent))
 		{
 			_parentDepth = _pParentHierarchy->depth;
 		}
@@ -329,7 +329,7 @@ namespace App::Utility
 				: ((_data.sig.test(_hierarchyTypeID) && _data.dataMap.count(_hierarchyTypeID)) ? _data.dataMap[_hierarchyTypeID].data() : nullptr);
 			if (!_pBuf) continue;
 
-			Component::HierarchyComponent _hierarchy = {};
+			Engine::ECS::HierarchyComponent _hierarchy = {};
 			std::memcpy(&_hierarchy, _pBuf, sizeof(_hierarchy));
 
 			if (_i == 0)

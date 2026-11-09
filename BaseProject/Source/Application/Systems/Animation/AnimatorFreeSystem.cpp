@@ -1,6 +1,6 @@
 #include "AnimatorFreeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/UpperAnimatorComponent.h"
@@ -21,7 +21,7 @@ namespace App::System
 		}
 	}
 
-	void AnimatorFreeSystem::Init(App::ECS::APPWorld& a_world)
+	void AnimatorFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ReleaseTask<Component::AnimatorComponent>(
 			Engine::ECS::ESystemType::Release,
@@ -30,7 +30,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ReleaseTag*,
+				Engine::ECS::ReleaseTag*,
 				Component::AnimatorComponent* a_animatorArray
 			)
 			{
@@ -53,7 +53,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ReleaseTag*,
+				Engine::ECS::ReleaseTag*,
 				Component::UpperAnimatorComponent* a_animatorArray
 			)
 			{

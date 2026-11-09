@@ -1,6 +1,6 @@
 ﻿#include "WeaponLimitSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Weapon/WeaponConfig/WeaponOverHeatComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponReloadComponent.h"
@@ -10,7 +10,7 @@
 
 namespace App::System
 {
-	void WeaponLimitSystem::Init(App::ECS::APPWorld& a_world)
+	void WeaponLimitSystem::Init(Engine::ECS::World& a_world)
 	{
 		//==================================================================================
 		// 熱 : 撃っていてもいなくても毎フレーム冷ます
@@ -22,7 +22,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::WeaponOverHeatComponent* a_heatArray
 			)
 			{
@@ -56,7 +56,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::WeaponReloadComponent* a_reloadArray
 			)
 			{
@@ -100,7 +100,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::WeaponOverHeatComponent* a_heatArray,
 				const Component::WorldMatrixComponent* a_worldMatArray
 			)

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -19,10 +19,10 @@ namespace App::System
 	// 実際の噴射はブースター子の EffectAssetComponent(EffectUpdateSystem / EffectDrawSystem)が行うため、
 	// パーティクルは「プレイヤーに付随したアタッチメントエンティティ」から出る。
 	//==========================================================================================
-	class ThrusterEffectSystem : public App::ECS::APPISystem
+	class ThrusterEffectSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

@@ -1,6 +1,6 @@
 #include "CloseCombatIntentSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Enemy/CloseCombatComponent.h"
 #include "Application/Components/Enemy/PatrolComponent.h"
@@ -36,7 +36,7 @@ namespace App::System
 	//   真横だけだと間合いがずれたまま戻らず、詰め/離しだけだと
 	//   ただの前後移動になって近距離戦らしくならない。
 	//==============================================================================
-	void CloseCombatIntentSystem::Init(App::ECS::APPWorld& a_world)
+	void CloseCombatIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::TargetEntityComponent, const Component::PatrolComponent, const Component::LocalTransformComponent,
 			Component::CloseCombatComponent, Component::MoveIntentComponent, Component::ActionIntentComponent>(
@@ -46,7 +46,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				const Component::PatrolComponent*            /*a_patrolArray*/,
 				const Component::LocalTransformComponent*    a_trsArray,

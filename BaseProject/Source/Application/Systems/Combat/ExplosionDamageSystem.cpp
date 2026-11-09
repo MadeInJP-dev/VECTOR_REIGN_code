@@ -1,6 +1,6 @@
 ﻿#include "ExplosionDamageSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/ECS/Component/CollisionEvent.h"
 #include "Engine/Physics/PhysicsWorld.h"
 
@@ -27,7 +27,7 @@ namespace App::System
 	// ・PostUpdate 帯。当たりは Physics 帯の HitDetectSystem が書き、
 	//   体力を減らす HealthSystem はこの後に読む。
 	//==============================================================================
-	void ExplosionDamageSystem::Init(App::ECS::APPWorld& a_world)
+	void ExplosionDamageSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Engine::ECS::CollisionEvent, Component::ExplosionDamageComponent, const Component::ColliderComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -37,7 +37,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Engine::ECS::CollisionEvent* a_eventArray,
 				Component::ExplosionDamageComponent* a_explosionArray,
 				const Component::ColliderComponent* a_collArray

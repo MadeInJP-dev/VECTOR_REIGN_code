@@ -1,15 +1,15 @@
 ﻿#include "ModelReadyGateSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/InstanceResource/ResourceWaitResource.h"
+#include "Engine/ECS/Resource/ResourceWaitResource.h"
 
 namespace App::System
 {
-	void ModelReadyGateSystem::Init(App::ECS::APPWorld& a_world)
+	void ModelReadyGateSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.AwakeTask<const Component::ModelComponent>(
 			Engine::ECS::ESystemType::Awake,
@@ -18,11 +18,11 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::AwakeTag* /*a_awakeTag*/,
+				Engine::ECS::AwakeTag* /*a_awakeTag*/,
 				const Component::ModelComponent* a_pModelArray
 			)
 			{
-				auto& _wait = a_ctx.pWorld->RefResource<InstanceResource::ResourceWaitResource>();
+				auto& _wait = a_ctx.pWorld->RefResource<Engine::ECS::ResourceWaitResource>();
 				auto& _resourceManager = *a_ctx.pServices->pResourceManager;
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
@@ -42,6 +42,6 @@ namespace App::System
 				}
 			}
 		)
-		.WritesResource<InstanceResource::ResourceWaitResource>();
+		.WritesResource<Engine::ECS::ResourceWaitResource>();
 	}
 }

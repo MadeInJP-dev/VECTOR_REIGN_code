@@ -259,7 +259,7 @@
     <Filter Include="Source\Application\Components\Core">
       <UniqueIdentifier>{0cf3e16a-4ed1-4fc5-9c3e-92f06075a611}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Application\Components\Core\PhaseTag">
+    <Filter Include="Source\Engine\ECS\Component\PhaseTag">
       <UniqueIdentifier>{f014fb87-4a3a-4ca4-8adb-9e9eaf1a7035}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Components\Enemy">
@@ -624,12 +624,6 @@
     </Filter>
     <Filter Include="Source\Application\ECS">
       <UniqueIdentifier>{e7a44938-76dd-5a64-bfad-9571ac3b5632}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\ECS\ISystem">
-      <UniqueIdentifier>{0c192006-9b44-5cb4-b5bf-393fefb2674a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Application\ECS\PhaseTag">
-      <UniqueIdentifier>{f1885027-fa5b-52dd-9144-ba7ea8762361}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\ECS\World">
       <UniqueIdentifier>{3dc837d5-152d-5fdf-8667-24d048cb9698}</UniqueIdentifier>
@@ -1719,9 +1713,6 @@
     <ClCompile Include="Source\Application\App.cpp">
       <Filter>Source\Application</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\ECS\World\APPWorld.cpp">
-      <Filter>Source\Application\ECS\World</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\ECS\World\WorldTypeRegister.cpp">
       <Filter>Source\Application\ECS\World</Filter>
     </ClCompile>
@@ -2287,6 +2278,9 @@
       <Filter>Source\Engine\ECS\System</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\ECS\World\World.cpp">
+      <Filter>Source\Engine\ECS\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\ECS\World\WorldLifecycle.cpp">
       <Filter>Source\Engine\ECS\World</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp">
@@ -3488,8 +3482,8 @@
     <ClInclude Include="Source\Application\Components\Transform\FollowAnimationNodeComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Transform\HierarchyComponent.h">
-      <Filter>Source\Application\Components\Transform</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\HierarchyComponent.h">
+      <Filter>Source\Engine\ECS\Component</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Transform\JointSwayComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
@@ -3563,20 +3557,20 @@
     <ClInclude Include="Source\Application\Components\Render\RayTag.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\PhaseTag\ActiveTag.h">
-      <Filter>Source\Application\Components\Core\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\ActiveTag.h">
+      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\PhaseTag\AwakeTag.h">
-      <Filter>Source\Application\Components\Core\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\AwakeTag.h">
+      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\PhaseTag\PostDeserializeTag.h">
-      <Filter>Source\Application\Components\Core\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\PostDeserializeTag.h">
+      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\PhaseTag\ReleaseTag.h">
-      <Filter>Source\Application\Components\Core\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\ReleaseTag.h">
+      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Core\PhaseTag\StartTag.h">
-      <Filter>Source\Application\Components\Core\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\StartTag.h">
+      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Transform\LocalTransformComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
@@ -3587,14 +3581,8 @@
     <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\ECS\ISystem\APPISystem.h">
-      <Filter>Source\Application\ECS\ISystem</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\ECS\PhaseTag\PhaseTag.h">
-      <Filter>Source\Application\ECS\PhaseTag</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\ECS\World\APPWorld.h">
-      <Filter>Source\Application\ECS\World</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\PhaseTag.h">
+      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\ECS\World\WorldTypeRegister.h">
       <Filter>Source\Application\ECS\World</Filter>
@@ -3623,8 +3611,8 @@
     <ClInclude Include="Source\Application\InstanceResource\DebugCommandResource.h">
       <Filter>Source\Application\InstanceResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\HierarchyResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Engine\ECS\Resource\HierarchyResource.h">
+      <Filter>Source\Engine\ECS\Resource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\InstanceResource\WormWaveResource.h">
       <Filter>Source\Application\InstanceResource</Filter>
@@ -3635,8 +3623,8 @@
     <ClInclude Include="Source\Application\InstanceResource\HitEventResource.h">
       <Filter>Source\Application\InstanceResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\InstanceResource\ResourceWaitResource.h">
-      <Filter>Source\Application\InstanceResource</Filter>
+    <ClInclude Include="Source\Engine\ECS\Resource\ResourceWaitResource.h">
+      <Filter>Source\Engine\ECS\Resource</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\InstanceResource\SingletonEntityResource.h">
       <Filter>Source\Application\InstanceResource</Filter>

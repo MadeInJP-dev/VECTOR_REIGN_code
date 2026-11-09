@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::Component
 {
@@ -25,11 +25,11 @@ namespace App::System
 	//   「どこから・どっちへ」は同じだから。撃ち方を足しても、ここは触らずに済む。
 	// ・狙点がある武器は銃口から狙点へ向けて撃つ。無い武器は銃口の向き(MuzzleComponent::dir)へ。
 	//==========================================================================================
-	class WeaponMuzzleSystem : public App::ECS::APPISystem
+	class WeaponMuzzleSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 
 	namespace WeaponMuzzle

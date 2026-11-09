@@ -1,15 +1,15 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
 	// CameraShakeResource の依頼(撃った反動など)を減らしながら、
 	// メインカメラへ掛ける揺れの行列を作るシステム。掛けるのは CameraSubmitSystem
-	class CameraShakeSystem : public App::ECS::APPISystem
+	class CameraShakeSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

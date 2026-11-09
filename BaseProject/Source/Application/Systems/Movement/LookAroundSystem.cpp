@@ -1,6 +1,6 @@
 ﻿#include "LookAroundSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Enemy/PatrolComponent.h"
@@ -47,7 +47,7 @@ namespace App::System
 		}
 	}
 
-	void LookAroundSystem::Init(App::ECS::APPWorld& a_world)
+	void LookAroundSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::TargetEntityComponent, const Component::PatrolComponent,
@@ -58,7 +58,7 @@ namespace App::System
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				const Component::PatrolComponent*            a_patrolArray,
 				Component::LocalTransformComponent*          a_trsArray

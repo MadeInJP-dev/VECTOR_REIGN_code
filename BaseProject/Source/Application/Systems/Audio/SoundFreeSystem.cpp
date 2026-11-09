@@ -1,13 +1,13 @@
 ﻿#include "SoundFreeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Effect/EffectRuntimeComponent.h"
 #include "Engine/Audio/AudioManager.h"
 
 namespace App::System
 {
-	void SoundFreeSystem::Init(App::ECS::APPWorld& a_world)
+	void SoundFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		// エフェクトのサウンドパーツぶんの声を返す。
 		// 返さないとプールに鳴りっぱなしの声が残り、
@@ -20,7 +20,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ReleaseTag* /*a_releaseTag*/,
+				Engine::ECS::ReleaseTag* /*a_releaseTag*/,
 				Component::EffectRuntimeComponent* a_effectArray
 				)
 			{

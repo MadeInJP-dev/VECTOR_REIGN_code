@@ -1,6 +1,6 @@
 ﻿#include "RayCollisionSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Physics/RayCollider.h"
@@ -27,7 +27,7 @@ namespace App::System
 	// ・以前は接地判定を StateMachineComponent::isGround に書いていた。
 	//   ステートマシンの書き手が増えると読みたいだけの側の宣言がぶつかるので、分けてある。
 	//==========================================================================================
-	void RayCollisionSystem::Init(App::ECS::APPWorld& a_world)
+	void RayCollisionSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// 接地判定の置き場を付ける(持っていないものだけ)
@@ -39,7 +39,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::StartTag*,
+				Engine::ECS::StartTag*,
 				const Component::RayColliderComponent*
 				)
 			{
@@ -65,7 +65,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_activeTag*/,
+				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::ColliderComponent* /*a_collArray*/,
 				const Component::RayColliderComponent* a_rayArray,
 				Component::LocalTransformComponent* a_transArray,

@@ -1,13 +1,13 @@
 ﻿#include "HPScaleEffectSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Character/HPScaleEffect.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
@@ -143,7 +143,7 @@ namespace App::System
 	//   軌道は箇所に1つずつ付けっぱなしにする。何度も出し直すと、重なった所だけ濃くなって縞になるため。
 	// ・死んだら止める。死亡の演出は DeathMotionComponent の仕事。
 	//==========================================================================================
-	void HPScaleEffectSystem::Init(App::ECS::APPWorld& a_world)
+	void HPScaleEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// エフェクトの先読み
@@ -158,7 +158,7 @@ namespace App::System
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag*          /*a_tag*/,
+				Engine::ECS::PostDeserializeTag*          /*a_tag*/,
 				Component::HPScaleEffectComponent*      a_effectArray
 			)
 			{
@@ -207,7 +207,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                      /*a_tags*/,
+				Engine::ECS::ActiveTag*                      /*a_tags*/,
 				Component::HPScaleEffectComponent*         a_effectArray,
 				const Component::HealthComponent*          a_healthArray,
 				const Component::ModelComponent*           a_modelArray,
@@ -310,7 +310,7 @@ namespace App::System
 		// 順序 : 減った後の体力を見る
 		.After({ "HealthSystem" })
 		// 絞り込みに使わない読み : 親子の深さ(付けて出すエフェクトの親として)
-		.Reads<Component::HierarchyComponent>();
+		.Reads<Engine::ECS::HierarchyComponent>();
 
 		//--------------------------------------------------------------------------
 		// [PostUpdate] 煙の軌道の片付け
@@ -318,16 +318,16 @@ namespace App::System
 		// 軌道は出しっぱなしで自分からは終わらない。親が死んだ・居なくなったら止めて消す
 		// (出した粒はワールド空間なので、消しても寿命まで残る)
 		//--------------------------------------------------------------------------
-		a_world.ActiveTask<const Component::HPScaleSmokeTrailTag, const Component::HierarchyComponent, Component::EffectPlayRequestComponent>(
+		a_world.ActiveTask<const Component::HPScaleSmokeTrailTag, const Engine::ECS::HierarchyComponent, Component::EffectPlayRequestComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
 			"HPScaleSmokeTrailSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HPScaleSmokeTrailTag*       /*a_tagArray*/,
-				const Component::HierarchyComponent*         a_hierarchyArray,
+				const Engine::ECS::HierarchyComponent*         a_hierarchyArray,
 				Component::EffectPlayRequestComponent*       a_requestArray
 			)
 			{

@@ -18,7 +18,7 @@
 
 namespace Engine
 {
-	namespace ECS { class APPWorld; }
+	namespace ECS { class World; }
 	namespace Graphics::Particle { struct EmitterTransform; }
 	namespace Effect { struct EffectInstance; }
 }

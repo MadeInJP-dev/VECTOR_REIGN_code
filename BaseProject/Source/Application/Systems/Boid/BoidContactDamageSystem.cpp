@@ -1,6 +1,6 @@
 ﻿#include "BoidContactDamageSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/BoidContactDamageComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
@@ -40,7 +40,7 @@ namespace App::System
 		}
 	}
 
-	void BoidContactDamageSystem::Init(App::ECS::APPWorld& a_world)
+	void BoidContactDamageSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::BoidContactDamageComponent, const Component::LocalTransformComponent, const Component::HealthComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -49,7 +49,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::BoidContactDamageComponent*       a_contactArray,
 				const Component::LocalTransformComponent*    a_transArray,
 				const Component::HealthComponent*            a_healthArray

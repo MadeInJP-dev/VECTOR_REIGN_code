@@ -1,6 +1,6 @@
 #include "LifeTimeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Core/LifeTimeComponent.h"
 
@@ -31,7 +31,7 @@ namespace App::System
 	//   生成は遅延コマンドで次フレームの BeginFrame に実体化されるので、
 	//   出たフレームにいきなり消えることはない。
 	//==============================================================================
-	void LifeTimeSystem::Init(App::ECS::APPWorld& a_world)
+	void LifeTimeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::LifeTimeComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -41,7 +41,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::LifeTimeComponent* a_lifeTimeArray
 				)
 			{

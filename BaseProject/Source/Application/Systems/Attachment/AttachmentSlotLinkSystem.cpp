@@ -1,12 +1,12 @@
 ﻿#include "AttachmentSlotLinkSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
 
 namespace App::System
 {
-	void AttachmentSlotLinkSystem::Init(App::ECS::APPWorld& a_world)
+	void AttachmentSlotLinkSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.AwakeTask<Component::AttachmentSlotsComponent>(
 			// AwakeTag を見るので Awake フェーズで回す
@@ -16,7 +16,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::AwakeTag* /*a_tag*/,
+				Engine::ECS::AwakeTag* /*a_tag*/,
 				Component::AttachmentSlotsComponent* a_slotsArray
 				)
 			{

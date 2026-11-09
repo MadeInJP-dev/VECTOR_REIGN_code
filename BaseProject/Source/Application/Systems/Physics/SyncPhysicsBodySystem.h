@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -12,10 +12,10 @@ namespace App::System
 	// 判定クエリ(Physics フェーズ)が見る姿勢は、ここで合わせた Update フェーズ時点のもの。
 	// 位置の積分(Physics フェーズ)より前なので1フレーム遅れるが、弾も同じ条件なので実用上問題ない
 	//==========================================================================================
-	class SyncPhysicsBodySystem : public App::ECS::APPISystem
+	class SyncPhysicsBodySystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

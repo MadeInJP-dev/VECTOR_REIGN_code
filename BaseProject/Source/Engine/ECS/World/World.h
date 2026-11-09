@@ -9,6 +9,7 @@
 #include "../System/SystemCommon.h"
 #include "../System/TaskAccess.h"
 #include "../Resource/ResourceStore.h"
+#include "../Component/PhaseTag/PhaseTag.h"
 
 namespace Engine::ECS
 {
@@ -31,15 +32,21 @@ namespace Engine::ECS
 	// 構造の変更(生成・削除・コンポーネントの付け外し)は反復中にできないので、
 	// Reserve* で予約し、BeginFrame(または ApplyReservedChange)でまとめて反映する。
 	//
-	// ライフサイクルの決めごと(初期化フェーズの進行など)は持たない。
-	// それを持つ層(App::ECS::APPWorld)が protected のフックを override する。
+	// ライフサイクルもここが持つ(実装は WorldLifecycle.cpp)。
+	//   ・フェーズ : PostDeserialize -> Awake -> Start -> Active / Release の進行
+	//   ・親子関係 : 親を消したら子も一緒に後始末を通してから消す
+	//   ・GUID     : 保存をまたいで残る識別子からエンティティを引く
+	//   ・リソース待ち : 実体が届くまで Start へ進めない
 	//==========================================================================================
-	class World
+	class World final
 	{
 	public:
 
+		// ゲーム固有の型を登録する関数(Application が渡す)
+		using RegisterGameTypesFunc = void(*)(World&);
+
 		World();
-		virtual ~World();
+		~World();
 
 		// コピー・ムーブ禁止(システムやシーンがポインタで持つため)
 		World(const World&) = delete;
@@ -56,20 +63,22 @@ namespace Engine::ECS
 		void Init(ComponentMetaRegistry* a_pComponentRegistry);
 		bool IsInit();
 
+		// ゲーム固有の型を登録する関数を渡す
+		void SetRegisterGameTypesFunc(RegisterGameTypesFunc a_func) { m_registerGameTypesFunc = a_func; }
+
 		// ゲーム固有の型(コンポーネント / システム)を登録する。
-		// サービスとリソースを差し込んだ後に1度だけ呼ばれる。中身は派生が持つ
-		virtual void RegisterGameTypes() {}
+		// サービスとリソースを差し込んだ後に1度だけ呼ばれる
+		void RegisterGameTypes();
 
-		// フレームの先頭処理 : 積まれた予約を 生成 → 引っ越し → 削除 → 作り直し の順に反映する
-		virtual void BeginFrame();
+		// フレームの先頭処理 : 予約を反映し、初期化フェーズを1フレームで通しきる
+		void BeginFrame();
 
-		// 解放 : エンティティを全部消す(借りているものは解放フックが返す)
-		virtual void Release();
+		// 解放 : 後始末のフェーズを通してから全部消す(借りているものは解放フックが返す)
+		void Release();
 
 		// まだ動き出していない(初期化のフェーズの途中で止まっている)エンティティの数。
-		// シーンの読み込みが済んだかの判定に使う。
-		// 初期化のフェーズを持つのは派生(タグの付け方を知っている層)なので、基盤は 0
-		virtual uint32_t GetPendingStartCount() { return 0; }
+		// PostDeserializeTag / AwakeTag / StartTag のどれかを持つもの。シーンの読み込みが済んだかの判定に使う
+		uint32_t GetPendingStartCount();
 
 		//==========================================================================================
 		// エンティティ : 参照
@@ -92,8 +101,10 @@ namespace Engine::ECS
 		const Entity& GetEntity(const EntityLocation& a_location) const;
 
 		// GUID からエンティティを探す。
-		// 基盤は識別子を持たないので常に INVALID_ENTITY。GUID を持つ層が override する
-		virtual Entity GetEntity(const Core::GUID& a_guid);
+		// 索引(GUID → Entity)を引く。新しいエンティティが来たフレームは最初の呼び出しで作り直す。
+		// 索引が引けない・古いときは全件を舐めて探す。
+		// 索引を書き換えるので、メインスレッドからだけ呼ぶこと(ジョブタスクの中では呼ばない)
+		Entity GetEntity(const Core::GUID& a_guid);
 
 		// シグネチャの取得 : 居なければ空
 		Signature GetSignature(const Entity& a_entity) const;
@@ -114,8 +125,9 @@ namespace Engine::ECS
 		Entity CreateEntity(const Signature& a_sig);
 
 		// 解放の予約 : 削除はすべてここを通す。
-		// 基盤は次の BeginFrame で消すだけ。後始末を通してから消したい層は override する
-		virtual void ReserveReleaseEntity(const Entity& a_entity);
+		// 次の BeginFrame で ActiveTag が外れて Release フェーズが走り、そのまま削除される。
+		// 借りているものを返してから消えるので、寿命切れの弾や撃破された敵で各種プールが漏れない
+		void ReserveReleaseEntity(const Entity& a_entity);
 
 		//==========================================================================================
 		// エンティティ : 構成の変更
@@ -244,6 +256,83 @@ namespace Engine::ECS
 		// フェーズごとの実行順(ソート済みのタスク)
 		const std::unordered_map<ESystemType, std::vector<SystemTask*>>& GetCompileTaskMap() const;
 
+		/// <summary>システムを生成して Init(タスク登録)まで済ませ、寿命を預かる</summary>
+		template<typename System>
+		void RegisterSystem();
+
+		//==================================================================================
+		//
+		// フェーズごとのタスク登録
+		//
+		// 先頭にフェーズタグを足して RegisterTask を呼ぶだけ。
+		// 戻り値(TaskAccess)で、絞り込みに使わない読み書きを追加で宣言できる。
+		// タグは絞り込みにしか使わないので依存(read/write)には数えられない
+		// (PhaseTag.h の IsQueryOnlyTag 特殊化を参照)。
+		//
+		//==================================================================================
+
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess PostDeserializeTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess AwakeTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess StartTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess ActiveTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess ReleaseTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+
+		// カスタムタスク(システム内で何度も ForEach を回すとき)。
+		// こちらはタグを足さないので、フェーズは第1引数だけで決まる
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess PostDeserializeCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess AwakeCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess StartCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess ActiveCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess ReleaseCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+
+		//==================================================================================
+		//
+		// フェーズごとのジョブタスク登録
+		//
+		// 上の各タスクと同じ登録を、ワーカースレッドで走らせる指定で行う。
+		// 自分とぶつかる(読み書きが重なる)タスクの直前まで待ち合わせないので、
+		// 間にある無関係なタスクと並行して進む。フェーズの終わりでは必ず待ち合わせる。
+		//
+		// ワーカーで走るため、中では次のことをしないこと
+		//   ・宣言していないコンポーネントへの読み書き
+		//   ・構造変更の予約(ReserveReleaseEntity / AddComponent 等)、リソースの追加
+		//   ・サービス(デバッグ描画・オーディオ・物理への submit 等)の呼び出し
+		//   ・ジョブの発行や完了待ち(子ジョブより先に自分が完了扱いになる / デッドロックする)
+		//
+		//==================================================================================
+
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess PostDeserializeJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess AwakeJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess StartJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess ActiveJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+		template<typename ...Components, typename... Excludes, typename Func>
+		TaskAccess ReleaseJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
+
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess PostDeserializeCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess AwakeCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess StartCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess ActiveCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+		template<typename ...Read, typename... Write, typename Func>
+		TaskAccess ReleaseCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
+
 		//==========================================================================================
 		// サービス・リソース
 		//
@@ -283,36 +372,40 @@ namespace Engine::ECS
 		ECSWorldProfiler* RefProfiler() { return m_upProfiler.get(); }
 		const ECSWorldProfiler* GetProfiler() const { return m_upProfiler.get(); }
 
-	protected:
+	private:
 
 		// プロファイラはワールドの中身を const で読む
 		friend class ECSWorldProfiler;
 
 		//==========================================================================================
-		// 派生へのフック
-		//
-		// 「生まれた直後に何を載せるか」「消える前に何を走らせるか」といった
-		// ライフサイクルの決めごとを持つ層が override する。
-		// タイプIDの取得(GetCompTypeID)が非constなので、フックも非constにしてある
+		// ライフサイクル(WorldLifecycle.cpp)
 		//==========================================================================================
 
-		// 新しく作るエンティティのシグネチャへ初期状態を載せる
-		virtual void OnCreateEntitySignature(Signature& a_sig) { (void)a_sig; }
+		// エンジンが前提にしているコンポーネント(フェーズタグ・GUID・親子)を登録する
+		void RegisterEngineComponents();
 
-		// 構成が変わったエンティティを初期化からやり直させる
-		virtual void OnReenterInitSignature(Signature& a_sig) { (void)a_sig; }
+		// エンティティの増減・引っ越しがあったので階層の作り直しを促す
+		void OnEntityStructureChanged();
 
-		// 初期化をやり直すか : true なら引っ越しの前に借りているものを全部返させる
-		virtual bool IsReenteringInit(const Signature& a_from, const Signature& a_to)
-		{
-			(void)a_from; (void)a_to; return false;
-		}
+		// 作り直しに回されたエンティティを、後始末を通して初期化へ戻す
+		void ApplyReservedRefresh();
 
-		// エンティティの増減・引っ越しがあった
-		virtual void OnEntityStructureChanged() {}
+		// 解放されるエンティティの子孫にも ReleaseTag を広げる。
+		// 親を消したのに子だけ残ると、宙に浮いた武器などが取り残されるので、削除の出口で面倒を見る。
+		// BeginFrame の「引っ越し」が済んだ直後(Release フェーズの前)に呼ぶこと
+		void PropagateReleaseToChildren();
 
-		// 作り直しの予約を反映する。基盤には作り直しの工程が無いので捨てるだけ
-		virtual void ApplyReservedRefresh();
+		// ReleaseTag が付いているものを削除予定へ積む
+		void CollectReleasedEntities();
+
+		// GUID の索引を全件から作り直す
+		void RebuildGuidIndex();
+
+		// 全件を舐めて GUID を探す(索引が使えないとき)
+		Entity FindEntityByScan(const Core::GUID& a_guid);
+
+		// 索引の答えが今も正しいか(生きていて、同じ GUID を持っている)
+		bool IsGuidIndexEntryValid(const Entity& a_entity, const Core::GUID& a_guid);
 
 		//==========================================================================================
 		// 予約の反映・即時操作
@@ -350,7 +443,7 @@ namespace Engine::ECS
 		template<typename... Components, typename Invoke>
 		void ForEachChunk(const std::vector<Chunk*>& a_chunkVec, Invoke&& a_invoke);
 
-	protected:
+	private:
 
 		// ※ 宣言順が生成・破棄の順になる
 
@@ -363,6 +456,13 @@ namespace Engine::ECS
 		ResourceStore			m_resourceStore;			// ワールド寿命のリソース
 
 		std::unique_ptr<ECSWorldProfiler> m_upProfiler = nullptr;	// 計測(任意。付けたときだけ持つ)
+
+		RegisterGameTypesFunc	m_registerGameTypesFunc = nullptr;	// ゲーム固有の型の登録(Application が渡す)
+
+		// GUID → Entity の索引。新しいエンティティが PostDeserialize を通るときに作り直す。
+		// 引っ越しでは ID が変わらず、消えたものは引くときに弾かれるので、それでは作り直さない
+		std::unordered_map<Core::GUID, Entity> m_guidIndexMap = {};
+		bool m_isGuidIndexDirty = true;
 	};
 
 	//==============================================================================================
@@ -699,5 +799,130 @@ namespace Engine::ECS
 	inline bool World::HasResource() const
 	{
 		return m_resourceStore.Has<ResourceType>();
+	}
+
+	//==============================================================================================
+	// システムとフェーズごとのタスクの登録
+	//==============================================================================================
+
+	template<typename System>
+	inline void World::RegisterSystem()
+	{
+		static_assert(std::is_base_of_v<ISystem, System>, "Engine::ECS::ISystem を継承していません");
+
+		// システム実体は Init でタスクを登録するだけの入れ物。
+		// 実行はタスク側で行うので、ここでは寿命を持つだけ
+		std::unique_ptr<System> _upSys = std::make_unique<System>();
+		_upSys->Init(*this);
+
+		HoldSystem(std::move(_upSys));
+	}
+
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::PostDeserializeTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<PostDeserializeTag, Components...>(a_phase, a_taskName, a_func, a_ex);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::AwakeTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<AwakeTag, Components...>(a_phase, a_taskName, a_func, a_ex);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::StartTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<StartTag, Components...>(a_phase, a_taskName, a_func, a_ex);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::ActiveTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<ActiveTag, Components...>(a_phase, a_taskName, a_func, a_ex);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::ReleaseTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<ReleaseTag, Components...>(a_phase, a_taskName, a_func, a_ex);
+	}
+
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::PostDeserializeCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::AwakeCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::StartCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::ActiveCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::ReleaseCustomTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func);
+	}
+
+	//--------------------------------------------------------------------------------------
+	// ジョブタスク
+	//--------------------------------------------------------------------------------------
+
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::PostDeserializeJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<PostDeserializeTag, Components...>(a_phase, a_taskName, a_func, a_ex, ETaskExec::Job);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::AwakeJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<AwakeTag, Components...>(a_phase, a_taskName, a_func, a_ex, ETaskExec::Job);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::StartJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<StartTag, Components...>(a_phase, a_taskName, a_func, a_ex, ETaskExec::Job);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::ActiveJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<ActiveTag, Components...>(a_phase, a_taskName, a_func, a_ex, ETaskExec::Job);
+	}
+	template<typename ...Components, typename ...Excludes, typename Func>
+	inline TaskAccess World::ReleaseJobTask(ESystemType a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex)
+	{
+		return RegisterTask<ReleaseTag, Components...>(a_phase, a_taskName, a_func, a_ex, ETaskExec::Job);
+	}
+
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::PostDeserializeCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func, ETaskExec::Job);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::AwakeCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func, ETaskExec::Job);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::StartCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func, ETaskExec::Job);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::ActiveCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func, ETaskExec::Job);
+	}
+	template<typename ...Read, typename ...Write, typename Func>
+	inline TaskAccess World::ReleaseCustomJobTask(ESystemType a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func)
+	{
+		return RegisterCustomTask(a_phase, a_taskName, ReadList<Read...>{}, WriteList<Write...>{}, a_func, ETaskExec::Job);
 	}
 }

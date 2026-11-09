@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -12,9 +12,9 @@ namespace App::System
 	// エフェクトの解決(PostDeserialize)を通らないので、今は銃口の必須コンポーネントとして最初から付け、
 	// 中身は MuzzleEffectFixupSystem が書く
 	//==========================================================================================
-	class MuzzleStartSystem : public App::ECS::APPISystem
+	class MuzzleStartSystem : public Engine::ECS::ISystem
 	{
 	public:
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

@@ -1,14 +1,14 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
-	class AttachmentNodeLinkSystem : public App::ECS::APPISystem
+	class AttachmentNodeLinkSystem : public Engine::ECS::ISystem
 	{
 	public:
 
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

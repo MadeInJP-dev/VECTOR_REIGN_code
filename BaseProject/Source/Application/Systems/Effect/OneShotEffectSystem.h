@@ -1,13 +1,13 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
 	// 単発エフェクトのイベント(OneShotEffectEventResource)を、まとめてエンティティとして出すシステム
-	class OneShotEffectSystem : public App::ECS::APPISystem
+	class OneShotEffectSystem : public Engine::ECS::ISystem
 	{
 	public:
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

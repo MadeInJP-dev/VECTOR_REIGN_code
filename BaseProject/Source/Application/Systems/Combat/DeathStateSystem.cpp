@@ -1,6 +1,6 @@
 ﻿#include "DeathStateSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
@@ -42,7 +42,7 @@ namespace App::System
 	//   ランタイムの ReserveAddComponent が「アーキタイプの引っ越し + PostDeserialize からやり直し」に
 	//   なるため。初期化系(StateMachineFixupSystem など)が死ぬたびに走り直してしまう。
 	//==============================================================================
-	void DeathStateSystem::Init(App::ECS::APPWorld& a_world)
+	void DeathStateSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// [Update] 死んでいるあいだの移動入力を消す
@@ -54,7 +54,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::MoveIntentComponent*              a_intentArray
 			)
@@ -86,7 +86,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::ActionIntentComponent*            a_intentArray
 			)
@@ -119,7 +119,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::BoostIntentComponent*             a_boostArray
 			)
@@ -147,7 +147,7 @@ namespace App::System
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::HealthComponent*                  a_healthArray
 			)
 			{

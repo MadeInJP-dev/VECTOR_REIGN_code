@@ -5,7 +5,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 #include "Application/Editor/CompEditHelper/CompEditHelper.h"
 

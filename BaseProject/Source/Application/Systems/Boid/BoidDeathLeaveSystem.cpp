@@ -1,6 +1,6 @@
 ﻿#include "BoidDeathLeaveSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/BoidSteeringParamsComponent.h"
 #include "Application/Components/Boid/BoidWaveStateComponent.h"
@@ -33,7 +33,7 @@ namespace App::System
 	// ・群れから外すと、このタスクの対象からも外れるので1回だけ走る。
 	//   構成の変更は予約なので、実際に外れるのは次の BeginFrame。
 	//==============================================================================
-	void BoidDeathLeaveSystem::Init(App::ECS::APPWorld& a_world)
+	void BoidDeathLeaveSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::HealthComponent, const Component::SimpleDeathMotionComponent, const Component::BoidSteeringParamsComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -42,7 +42,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				const Component::SimpleDeathMotionComponent*       /*a_motionArray*/,
 				const Component::BoidSteeringParamsComponent* /*a_steeringArray*/

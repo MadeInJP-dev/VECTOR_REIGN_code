@@ -1,6 +1,6 @@
 ﻿#include "PointLightSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 
 #include "Application/Components/Transform/WorldMatrixComponent.h"
@@ -20,7 +20,7 @@ namespace App::System
 	// 「ECSの描画フェーズ → ライトをGPUバッファへ詰め直す → レンダーグラフ実行」の順で回るため。
 	// これより後ろの帯に置くと、書いた値が乗るのが1フレーム遅れる。
 	//==========================================================================================
-	void PointLightSystem::Init(App::ECS::APPWorld& a_world)
+	void PointLightSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::WorldMatrixComponent, Component::PointLightComponent>(
 			Engine::ECS::ESystemType::PreDraw,
@@ -29,7 +29,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				Component::PointLightComponent* a_lightArray
 			)

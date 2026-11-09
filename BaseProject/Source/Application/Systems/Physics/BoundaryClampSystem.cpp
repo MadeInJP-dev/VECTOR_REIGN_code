@@ -1,6 +1,6 @@
 ﻿#include "BoundaryClampSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/InstanceResource/BoundaryResource.h"
 #include "Application/Components/Input/PlayerControllTag.h"
@@ -24,7 +24,7 @@ namespace App::System
 	// ・挟んだ軸は、外向きの実速度も捨てる。残すと押し付けている間も速さが溜まり、
 	//   壁から離れる向きへ切り返したときに、溜まった速さの分だけ遅れる。
 	//==============================================================================
-	void BoundaryClampSystem::Init(App::ECS::APPWorld& a_world)
+	void BoundaryClampSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControllTag, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Physics,
@@ -33,7 +33,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_activeTag*/,
+				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				Component::LocalTransformComponent* a_transArray
 				)

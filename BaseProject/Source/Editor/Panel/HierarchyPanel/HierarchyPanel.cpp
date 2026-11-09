@@ -1,7 +1,7 @@
 ﻿#include "HierarchyPanel.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/ECS/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Component/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
@@ -13,7 +13,7 @@
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 
 #include "Application/Components/Core/NameComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Engine/ECS/Component/GUIDComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 
@@ -116,7 +116,7 @@ namespace Editor
 		_sig.set(a_pWorld->GetCompTypeID<App::Component::WorldMatrixComponent>());
 		_sig.set(a_pWorld->GetCompTypeID<App::Component::NameComponent>());
 		_sig.set(a_pWorld->GetCompTypeID<Engine::ECS::GUIDComponent>());
-		_sig.set(a_pWorld->GetCompTypeID<App::Component::PostDeserializeTag>());
+		_sig.set(a_pWorld->GetCompTypeID<Engine::ECS::PostDeserializeTag>());
 		
 		// ---- カメラの正面にエンティティを出現させる ----
 		// データ配列用意
@@ -308,9 +308,9 @@ namespace Editor
 
 		UINT _depth = 1;
 		// 親がヒエラルキーを持っていたら情報を引き継ぐ
-		if (a_pWorld->HasComponent<App::Component::HierarchyComponent>(a_parent))
+		if (a_pWorld->HasComponent<Engine::ECS::HierarchyComponent>(a_parent))
 		{
-			auto* _pHieComp = a_pWorld->RefData<App::Component::HierarchyComponent>(a_parent);
+			auto* _pHieComp = a_pWorld->RefData<Engine::ECS::HierarchyComponent>(a_parent);
 			// 深度の更新
 			_depth = _pHieComp->depth + 1;
 		}
@@ -318,8 +318,8 @@ namespace Editor
 		else
 		{
 			// コンポーネントの追加
-			auto _compTypeID = a_pWorld->GetCompTypeID<App::Component::HierarchyComponent>();
-			App::Component::HierarchyComponent _initData = {};
+			auto _compTypeID = a_pWorld->GetCompTypeID<Engine::ECS::HierarchyComponent>();
+			Engine::ECS::HierarchyComponent _initData = {};
 			_initData.parentGUID = Core::DEFAULT_GUID;
 			_initData.parentID = ECS::Limits::INVALID_ENTITY;
 			_initData.depth = 0;
@@ -328,18 +328,18 @@ namespace Editor
 		}
 		// ヒエラルキーコンポーネントを持っていなかった場合
 		// 付与してデータを入れる
-		App::Component::HierarchyComponent _newComp = {};
+		Engine::ECS::HierarchyComponent _newComp = {};
 		_newComp.parentGUID = _parentGUID;
 		_newComp.parentID = a_parent;
 		_newComp.depth = _depth;
 
-		if (a_pWorld->HasComponent<App::Component::HierarchyComponent>(a_child))
+		if (a_pWorld->HasComponent<Engine::ECS::HierarchyComponent>(a_child))
 		{
-			*a_pWorld->RefData<App::Component::HierarchyComponent>(a_child) = _newComp;
+			*a_pWorld->RefData<Engine::ECS::HierarchyComponent>(a_child) = _newComp;
 		}
 		else
 		{
-			auto _compTypeID = a_pWorld->GetCompTypeID<App::Component::HierarchyComponent>();
+			auto _compTypeID = a_pWorld->GetCompTypeID<Engine::ECS::HierarchyComponent>();
 			a_pWorld->ReserveAddComponent(_compTypeID, a_child, reinterpret_cast<uint8_t*>(&_newComp));
 		}
 	}
@@ -355,9 +355,9 @@ namespace Editor
 	//======================================================================================
 	Editor::HierarchyPanel::EParentState Editor::HierarchyPanel::GetParentState(Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity) const
 	{
-		if (!a_pWorld->HasComponent<App::Component::HierarchyComponent>(a_entity)) return EParentState::None;
+		if (!a_pWorld->HasComponent<Engine::ECS::HierarchyComponent>(a_entity)) return EParentState::None;
 
-		const auto* _pHieComp = a_pWorld->RefData<App::Component::HierarchyComponent>(a_entity);
+		const auto* _pHieComp = a_pWorld->RefData<Engine::ECS::HierarchyComponent>(a_entity);
 		if (!_pHieComp) return EParentState::None;
 
 		if (_pHieComp->parentID != ECS::Limits::INVALID_ENTITY)
@@ -388,12 +388,12 @@ namespace Editor
 
 		// 親IDが付いていればそれで見る。付く前(読み込み直後の Awake 前)は GUID で見る。
 		// GUID を持たない親(スポナーが出したプレイヤー)の子は ID でしか引けない
-		a_pWorld->ForEach<App::Component::HierarchyComponent>(
-			[&](ECS::Chunk* a_pChunk, UINT a_count, App::Component::HierarchyComponent* a_hieArray)
+		a_pWorld->ForEach<Engine::ECS::HierarchyComponent>(
+			[&](ECS::Chunk* a_pChunk, UINT a_count, Engine::ECS::HierarchyComponent* a_hieArray)
 			{
 				for (UINT _i = 0; _i < a_count; ++_i)
 				{
-					const App::Component::HierarchyComponent& _hierarchy = a_hieArray[_i];
+					const Engine::ECS::HierarchyComponent& _hierarchy = a_hieArray[_i];
 
 					const bool _isChild = (_hierarchy.parentID != ECS::Limits::INVALID_ENTITY)
 						? (_hierarchy.parentID == a_parent)

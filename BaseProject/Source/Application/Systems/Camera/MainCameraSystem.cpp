@@ -1,6 +1,6 @@
 ﻿#include "MainCameraSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
@@ -35,7 +35,7 @@ namespace App::System
 	//   ActiveTask はチャンクごとに呼ばれるので、「最初の1台」を選ぶには
 	//   呼び出しをまたいだ状態が要るため。
 	//==========================================================================================
-	void MainCameraSystem::Init(App::ECS::APPWorld& a_world)
+	void MainCameraSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -54,11 +54,11 @@ namespace App::System
 				// 「メインカメラは居ない」が正しい状態になる
 				_singleton.mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
 
-				a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::CameraTag, const Component::CameraParamComponent>(
+				a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::CameraTag, const Component::CameraParamComponent>(
 					[&_singleton](
 						Engine::ECS::Chunk*   a_pChunk,
 						uint32_t                       a_count,
-						const Component::ActiveTag*               /*a_tags*/,
+						const Engine::ECS::ActiveTag*               /*a_tags*/,
 						const Component::CameraTag*               /*a_camTagArray*/,
 						const Component::CameraParamComponent*    a_camParamArray
 					)

@@ -1,15 +1,15 @@
 #pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
 	// CollisionEvent がヒットしているエンティティのうち ExplodeOnHitComponent を持つものが、
 	// 当たった位置に爆発/エフェクトプレハブを生成し、必要なら自分を消すシステム。
-	class ExplodeOnHitSystem : public App::ECS::APPISystem
+	class ExplodeOnHitSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

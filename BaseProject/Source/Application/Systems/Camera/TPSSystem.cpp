@@ -1,6 +1,6 @@
 ﻿#include "TPSSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/FollowTargetComponent.h"
 #include "Application/Components/Camera/TPSCameraStateComponent.h"
@@ -276,7 +276,7 @@ namespace App::System
 		}
 	}
 
-	void TPSSystem::Init(App::ECS::APPWorld& a_world)
+	void TPSSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 書くのはカメラ自身の姿勢(LocalTransform)・追従状態(TPSCameraState)・画角(CameraParam)だけ。
 		// FollowTarget / TPSFollow(位置と追従の設定)は読むだけなので const
@@ -287,7 +287,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::FollowTargetComponent* a_targetArray,
 				const Component::TPSFollowComponent* a_followParamArray,
 				Component::LocalTransformComponent* a_trsArray,

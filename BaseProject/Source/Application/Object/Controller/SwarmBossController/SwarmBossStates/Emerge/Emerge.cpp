@@ -7,7 +7,7 @@
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 
 // App
-#include "../../../../../ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "../StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"

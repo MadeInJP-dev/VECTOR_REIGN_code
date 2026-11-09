@@ -18,7 +18,7 @@
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Application/Components/Effect/EffectOverrideComponent.h"
 #include "Application/Components/Effect/EffectComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
 
 namespace App::Utility
@@ -231,10 +231,10 @@ namespace App::Utility
 		}
 
 		// ---- 親子 ----
-		Component::HierarchyComponent _hierarchy = {};
+		Engine::ECS::HierarchyComponent _hierarchy = {};
 		_hierarchy.parentID = a_parent;
 		_hierarchy.depth = 1;
-		if (const auto* _pParentHierarchy = a_world.RefData<Component::HierarchyComponent>(a_parent))
+		if (const auto* _pParentHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(a_parent))
 		{
 			_hierarchy.depth = _pParentHierarchy->depth + 1;
 		}
@@ -320,10 +320,10 @@ namespace App::Utility
 		}
 
 		// ---- 親子 ----
-		Component::HierarchyComponent _hierarchy = {};
+		Engine::ECS::HierarchyComponent _hierarchy = {};
 		_hierarchy.parentID = a_parent;
 		_hierarchy.depth = 1;
-		if (const auto* _pParentHierarchy = a_world.RefData<Component::HierarchyComponent>(a_parent))
+		if (const auto* _pParentHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(a_parent))
 		{
 			_hierarchy.depth = _pParentHierarchy->depth + 1;
 		}

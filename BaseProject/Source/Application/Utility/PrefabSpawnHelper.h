@@ -27,7 +27,7 @@
 
 namespace Engine
 {
-	namespace ECS { class APPWorld; }
+	namespace ECS { class World; }
 	namespace Resource { class ResourceManager; class Prefab; struct PrefabInstanceData; }
 }
 

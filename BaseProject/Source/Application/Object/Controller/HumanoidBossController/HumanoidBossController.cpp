@@ -7,7 +7,7 @@
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 
 // App
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 
 #include "Application/Components/Input/ControllerDrivenTag.h"

@@ -1,6 +1,6 @@
 ﻿#include "SwarmBurstSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/SwarmBurstComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
@@ -29,7 +29,7 @@ namespace App::System
 	//     以前は Update 帯で、位置を読むことで向き(SwarmLookSystem_Burst)→ 旋回 → 位置 → ここ と依存が一周していた。
 	//     Physics 帯なら位置は積分・押し出しの後の値を読むだけになる。
 	//==============================================================================
-	void SwarmBurstSystem::Init(App::ECS::APPWorld& a_world)
+	void SwarmBurstSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// 飛行 : 自分のチャンクの値だけを書くので、ワーカーで回す
@@ -41,7 +41,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::SwarmBurstComponent* a_burstArray,
 				Component::DesiredVelocityComponent* a_velArray,
 				const Component::HealthComponent* a_healthArray
@@ -80,7 +80,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::SwarmBurstComponent*              a_burstArray,
 				const Component::LocalTransformComponent*    a_trsArray,
 				const Component::HealthComponent*            a_healthArray

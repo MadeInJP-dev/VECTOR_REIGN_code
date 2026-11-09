@@ -1,5 +1,5 @@
 ﻿#include "PlayerIntentSystem.h"
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Combat/ActionIntentComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
@@ -29,7 +29,7 @@ namespace App::System
 	// AnimatorComponent はハンドルを読むだけなので const。
 	// 値を書き込むのはハンドルの先のインスタンス(プール)で、コンポーネント自体は触らない
 	//==========================================================================================
-	void PlayerIntentSystem::Init(App::ECS::APPWorld& a_world)
+	void PlayerIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::MoveIntentComponent, const Component::BoostParamsComponent, const Component::AnimatorComponent>(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -39,7 +39,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::MoveIntentComponent* a_moveIntentArray,
 				const Component::BoostParamsComponent* /*a_boostComp*/,
 				const Component::AnimatorComponent* a_animatorArray

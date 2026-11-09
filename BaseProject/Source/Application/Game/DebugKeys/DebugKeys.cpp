@@ -13,7 +13,7 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Object/UI/Decoration/DecorationDraw.h"
-#include "Application/Components/Core/PhaseTag/ActiveTag.h"
+#include "Engine/ECS/Component/PhaseTag/ActiveTag.h"
 #include "Application/Components/Boid/BoidMembershipComponent.h"
 
 #include "../UserData/UserData.h"
@@ -334,11 +334,11 @@ namespace App::Game
 			{
 				_entityCount = _pWorld->GetAliveEntityCount();
 
-				_pWorld->ForEach<const Component::ActiveTag, const Component::BoidMembershipComponent>(
+				_pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::BoidMembershipComponent>(
 					[&_boidCount](
 						Engine::ECS::Chunk* /*a_pChunk*/,
 						uint32_t a_count,
-						const Component::ActiveTag* /*a_activeTagArray*/,
+						const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 						const Component::BoidMembershipComponent* /*a_memberArray*/)
 					{
 						_boidCount += a_count;

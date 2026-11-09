@@ -7,7 +7,7 @@
 #include "Engine/EditorField/EditorField.h"	// コンポーネントの Traits が使うので先に置く
 
 // App
-#include "../../../../../ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "../StateMachine.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -28,11 +28,11 @@ namespace App::Object
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
 
-			a_context.pWorld->ForEach<const Component::ActiveTag, const Component::PlayerControllTag>(
+			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
 				[&](
 					Engine::ECS::Chunk* a_pChunk,
 					uint32_t a_count,
-					const Component::ActiveTag* /*a_activeTagArray*/,
+					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 					const Component::PlayerControllTag* /*a_playerTagArray*/
 				)
 				{

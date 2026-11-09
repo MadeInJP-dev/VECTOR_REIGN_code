@@ -1,6 +1,6 @@
 ﻿#include "SerchGroundSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/SerchGroundComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -23,7 +23,7 @@ namespace App::System
 	// ・どちらにも当たらなければ見つからなかった扱い(高さは前の値のまま)。
 	// ・位置は LocalTransform をそのまま使う。親を持たないもの(リーダー)が前提。
 	//==============================================================================
-	void SerchGroundSystem::Init(App::ECS::APPWorld& a_world)
+	void SerchGroundSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::SerchGroundComponent, const Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -32,7 +32,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::SerchGroundComponent*             a_serchArray,
 				const Component::LocalTransformComponent*    a_transArray
 			)

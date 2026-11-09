@@ -1,5 +1,5 @@
 ﻿#include "StateMachineCommitSystem.h"
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/UpperAnimatorComponent.h"
@@ -90,7 +90,7 @@ namespace App::System
 		}
 	}
 
-	void StateMachineCommitSystem::Init(App::ECS::APPWorld& a_world)
+	void StateMachineCommitSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクのステートだけを書く(定義とインスタンスは読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<Component::AnimatorComponent>(
@@ -101,7 +101,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::AnimatorComponent* a_animatorArray
 				)
 			{
@@ -123,7 +123,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::UpperAnimatorComponent* a_animatorArray
 				)
 			{

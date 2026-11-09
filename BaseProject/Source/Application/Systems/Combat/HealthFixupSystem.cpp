@@ -1,8 +1,8 @@
 #include "HealthFixupSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
 
 namespace App::System
@@ -15,7 +15,7 @@ namespace App::System
 	// シーンから読み込まれたエンティティも、プレハブから撃ち出されたエンティティも
 	// 必ず PostDeserialize を通るので、ここで初期化すれば取りこぼしがない。
 	//==============================================================================
-	void HealthFixupSystem::Init(App::ECS::APPWorld& a_world)
+	void HealthFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Component::HealthComponent>(
 			Engine::ECS::ESystemType::PostDeserialize,
@@ -25,7 +25,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::HealthComponent* a_healthArray
 				)
 			{

@@ -1,6 +1,6 @@
 ﻿#include "SyncPhysicsBodySystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Render/ModelComponent.h"
@@ -9,11 +9,11 @@
 #include "Application/Systems/Transform/HierarchyTransform.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 namespace App::System
 {
-	void SyncPhysicsBodySystem::Init(App::ECS::APPWorld& a_world)
+	void SyncPhysicsBodySystem::Init(Engine::ECS::World& a_world)
 	{
 		// 対象は動的レイヤーのコライダー(+ モデル + トランスフォーム)。
 		// ボイドの群れで数千体あり、1体ずつ別々のボディを動かすだけ(PhysicsWorld::SetBodyTransform は
@@ -26,7 +26,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::ColliderComponent* a_collArray,
 				const Component::ModelComponent*,
 				const Component::LocalTransformComponent*		// 行列は親を辿って組むのでここでは使わない
@@ -55,6 +55,6 @@ namespace App::System
 		.WritesResource<Engine::Physics::PhysicsWorld>()
 		.After("BallisticSystem")
 		// 絞り込みに使わない読み : 親を辿ってワールド行列を組む(HierarchyTransform)
-		.Reads<Component::HierarchyComponent>();
+		.Reads<Engine::ECS::HierarchyComponent>();
 	}
 }

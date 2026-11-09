@@ -1,6 +1,6 @@
 ﻿#include "SpeedLineSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/TPSCameraStateComponent.h"
 #include "Application/Components/Camera/SpeedLineComponent.h"
@@ -24,7 +24,7 @@ namespace App::System
 	// あちらで滑らかになっているので、ここではなまさない。
 	// TPSCameraStateComponent を読むので、それを書く TPSSystem より後ろに回る。
 	//==========================================================================================
-	void SpeedLineSystem::Init(App::ECS::APPWorld& a_world)
+	void SpeedLineSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書くので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::TPSCameraStateComponent, Component::SpeedLineComponent, Component::EffectOverrideComponent>(
@@ -34,7 +34,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::TPSCameraStateComponent* a_tpsStatArray,
 				Component::SpeedLineComponent* a_speedLineArray,
 				Component::EffectOverrideComponent* a_overrideArray

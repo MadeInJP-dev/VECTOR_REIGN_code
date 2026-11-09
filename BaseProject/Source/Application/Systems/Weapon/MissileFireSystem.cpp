@@ -1,6 +1,6 @@
 ﻿#include "MissileFireSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 
@@ -9,7 +9,7 @@
 #include "Application/Components/Weapon/Shoulder/MissileFireComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Combat/AimPointComponent.h"
@@ -88,7 +88,7 @@ namespace App::System
 		}
 	}
 
-	void MissileFireSystem::Init(App::ECS::APPWorld& a_world)
+	void MissileFireSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::MissileFireComponent, Component::MissileStateComponent,
 			const Component::MuzzleComponent, const Component::WorldMatrixComponent>(
@@ -98,7 +98,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::MissileFireComponent* a_fireArray,
 				Component::MissileStateComponent* a_stateArray,
 				const Component::MuzzleComponent* a_muzzleArray,
@@ -262,7 +262,7 @@ namespace App::System
 		// 順序 : 要求を出す側(プレイヤー・ボス)の後で受け取る(どちらも MissileFire を書く)
 		.After("MissileSalvoSystem")
 		// 絞り込みに使わない読み : 自分のモデル(銃口ノード)・狙う相手の位置・発射元(ProjectileSpawn)
-		.Reads<Component::ModelComponent, Component::WorldMatrixComponent, Component::ColliderComponent, Component::HierarchyComponent, Component::EnemyTag, Component::AimPointComponent>()
+		.Reads<Component::ModelComponent, Component::WorldMatrixComponent, Component::ColliderComponent, Engine::ECS::HierarchyComponent, Component::EnemyTag, Component::AimPointComponent>()
 		// 持ち主の生死(IsDeadSelfOrOwner)
 		.Reads<Component::HealthComponent>();
 	}

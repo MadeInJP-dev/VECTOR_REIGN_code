@@ -1,6 +1,6 @@
 #include "EnemyMovementSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Enemy/PatrolComponent.h"
@@ -22,7 +22,7 @@ namespace App::System
 	// ・y(重力/ジャンプ)は触らない。GravitySystem に任せる。ドローンの上下は DroneFlightSystem が書く。
 	// ・死亡中は DeathStateSystem が移動入力を消すので、ここで水平速度が 0 になる。
 	//==============================================================================
-	void EnemyMovementSystem::Init(App::ECS::APPWorld& a_world)
+	void EnemyMovementSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::MoveIntentComponent, const Component::PatrolComponent, const Component::MovementParamsComponent,
@@ -33,7 +33,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::MoveIntentComponent*        a_intentArray,
 				const Component::PatrolComponent*            /*a_patrolArray*/,
 				const Component::MovementParamsComponent*          a_movementArray,

@@ -10,16 +10,19 @@
 // Engine::Scene::SceneManager::SetWorldInitCallback へ差し込んでいたが、
 //   ・エンジンのシーン管理がゲーム側の登録処理を持ち回る形になっていた
 //   ・GameManager::Init が451行まで膨らんでいた
-// ため、App::ECS::APPWorld::RegisterGameTypes から直接呼ぶ形へ寄せている。
+// ため、World::RegisterGameTypes から呼ばれる関数として分けている。
 //
 // 新しいコンポーネントやシステムを足したら、ここに1行足すこと。
 //
 //==========================================================================================
 
+namespace Engine::ECS
+{
+	class World;
+}
+
 namespace App::ECS
 {
-	class APPWorld;
-
 	/// <summary>このゲームが使う型をワールドへ登録する</summary>
-	void RegisterGameTypes(APPWorld& a_world);
+	void RegisterGameTypes(Engine::ECS::World& a_world);
 }

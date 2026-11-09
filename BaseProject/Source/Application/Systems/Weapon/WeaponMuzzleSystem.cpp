@@ -1,6 +1,6 @@
 ﻿#include "WeaponMuzzleSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Model/Model.h"
 
@@ -14,7 +14,7 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Combat/AimPointComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 namespace App::System
 {
@@ -80,7 +80,7 @@ namespace App::System
 				}
 
 				// 親へ
-				const auto* _pHierarchy = a_world.RefData<Component::HierarchyComponent>(_entity);
+				const auto* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(_entity);
 				if (!_pHierarchy) break;
 				_entity = _pHierarchy->parentID;
 			}
@@ -136,7 +136,7 @@ namespace App::System
 		}
 	}
 
-	void WeaponMuzzleSystem::Init(App::ECS::APPWorld& a_world)
+	void WeaponMuzzleSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<Component::WeaponFireComponent, const Component::MuzzleComponent, const Component::WorldMatrixComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -145,7 +145,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::MuzzleComponent* a_muzzleArray,
 				const Component::WorldMatrixComponent* a_worldMatArray
@@ -249,7 +249,7 @@ namespace App::System
 		// 絞り込みに使わない読み : 自分の狙点(AttachmentDispatchSystem が配る)とモデル
 		.Reads<Component::AimResultComponent, Component::ModelComponent, Component::WeaponAccuracyComponent>()
 		// 狙点の無い撃ち手 : 親を辿った索敵結果と、捉えている相手の位置・狙われる点
-		.Reads<Component::TargetEntityComponent, Component::HierarchyComponent, Component::AimPointComponent>()
+		.Reads<Component::TargetEntityComponent, Engine::ECS::HierarchyComponent, Component::AimPointComponent>()
 		// 敵の先読み : 自分の弾の速さと相手の実速度
 		.Reads<Component::WeaponStateComponent, Component::ActualVelocityComponent>();
 	}

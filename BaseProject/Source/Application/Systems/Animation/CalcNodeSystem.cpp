@@ -1,6 +1,6 @@
 ﻿#include "CalcNodeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
@@ -9,7 +9,7 @@
 
 namespace App::System
 {
-	void CalcNodeSystem::Init(App::ECS::APPWorld& a_world)
+	void CalcNodeSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書くので、チャンクを分けてワーカーで回す
 		a_world.ActiveJobTask<const Component::ModelComponent,const Component::AnimatorComponent, Component::NodePoseComponent>(
@@ -19,7 +19,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx, 
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* /*a_animatorArray*/,
 				Component::NodePoseComponent* a_nodePoseArray

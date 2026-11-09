@@ -1,6 +1,6 @@
 ﻿#include "EffectDrawSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Particle/ParticleBufferManager.h"
@@ -39,7 +39,7 @@ namespace App::System
 	// パーツ側は「そこからどうずらすか」しか持たないので、
 	// 同じエフェクトを別の場所・別の相手に付け回せる。
 	//==========================================================================================
-	void EffectDrawSystem::Init(App::ECS::APPWorld& a_world)
+	void EffectDrawSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 発生源の席を取って持つので、EffectRuntimeComponent は書き込み
 		a_world.ActiveTask<Component::EffectRuntimeComponent, const Component::EffectOverrideComponent, const Component::WorldMatrixComponent>(
@@ -50,7 +50,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::EffectRuntimeComponent* a_runtimeArray,
 				const Component::EffectOverrideComponent* a_overrideArray,
 				const Component::WorldMatrixComponent* a_worldMatArray

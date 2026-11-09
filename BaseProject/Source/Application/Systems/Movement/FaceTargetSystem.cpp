@@ -1,6 +1,6 @@
 ﻿#include "FaceTargetSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
@@ -32,7 +32,7 @@ namespace App::System
 	//   HealthComponent を持たない敵は死なないので、常に旋回する。
 	// ・Update 帯に置く。書いた quat は PostUpdate の行列計算で反映される。
 	//==============================================================================
-	void FaceTargetSystem::Init(App::ECS::APPWorld& a_world)
+	void FaceTargetSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::TargetEntityComponent, Component::LocalTransformComponent>(
@@ -42,7 +42,7 @@ namespace App::System
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::LocalTransformComponent*          a_trsArray
 			)

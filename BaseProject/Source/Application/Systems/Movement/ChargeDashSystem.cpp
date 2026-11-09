@@ -1,6 +1,6 @@
 #include "ChargeDashSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
@@ -52,7 +52,7 @@ namespace App::System
 	//   (書き手同士の順序は登録順で決まる。読み手の MovementIntegrationSystem とは
 	//    Velocity の読み書きで辺が張られるので、登録位置に関わらず後ろへ回る)。
 	//==============================================================================
-	void ChargeDashSystem::Init(App::ECS::APPWorld& a_world)
+	void ChargeDashSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::ChargeDashComponent, Component::DesiredVelocityComponent, const Component::MoveIntentComponent,
 			const Component::LookAngleComponent>(
@@ -63,7 +63,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::ChargeDashComponent* a_dashArray,
 				Component::DesiredVelocityComponent* a_velArray,
 				const Component::MoveIntentComponent* a_moveIntentArray,

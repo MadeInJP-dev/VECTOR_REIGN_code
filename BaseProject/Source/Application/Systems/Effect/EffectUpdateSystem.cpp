@@ -1,6 +1,6 @@
 ﻿#include "EffectUpdateSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Application/Components/Effect/EffectOverrideComponent.h"
@@ -25,7 +25,7 @@ namespace App::System
 	// 実フレーム時間(a_ctx.dt)が要るので Update フェーズで回す
 	// (Draw フェーズは dt = 0 のため、ここでやらないと時間が進まない)。
 	//==========================================================================================
-	void EffectUpdateSystem::Init(App::ECS::APPWorld& a_world)
+	void EffectUpdateSystem::Init(Engine::ECS::World& a_world)
 	{
 		// EffectOverrideComponent は個体ごとのパラメータ(音量の倍率)を読む。EffectAssetComponent の必須なので対象は変わらない
 		a_world.ActiveTask<const Component::EffectAssetComponent, Component::EffectRuntimeComponent, const Component::EffectPlayRequestComponent, const Component::EffectOverrideComponent>(
@@ -36,7 +36,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::EffectAssetComponent* a_effectArray,
 				Component::EffectRuntimeComponent* a_runtimeArray,
 				const Component::EffectPlayRequestComponent* a_requestArray,

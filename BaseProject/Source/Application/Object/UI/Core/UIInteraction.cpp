@@ -9,7 +9,7 @@
 #include "Engine/Audio/AudioManager.h"					// 乗った音・押した音
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/InstanceResource/UICursorResource.h"
 #include "Application/InstanceResource/UINavigationResource.h"
 

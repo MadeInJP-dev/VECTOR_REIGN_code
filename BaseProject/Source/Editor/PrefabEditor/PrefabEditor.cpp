@@ -15,7 +15,7 @@
 #include "Application/Components/Core/NameComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 #include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 
@@ -295,12 +295,12 @@ namespace Editor
 
 		// 親の深さ(ルートは 0)
 		UINT _parentDepth = 0;
-		const ECS::ComponentTypeID _hierarchyTypeID = _world.GetCompTypeID<App::Component::HierarchyComponent>();
+		const ECS::ComponentTypeID _hierarchyTypeID = _world.GetCompTypeID<Engine::ECS::HierarchyComponent>();
 		if (a_parentIndex != Resource::Prefab::ROOT_NODE)
 		{
 			if (const uint8_t* _pParentHierarchy = _pPrefab->RefData(_hierarchyTypeID, a_parentIndex))
 			{
-				App::Component::HierarchyComponent _parentHierarchy = {};
+				Engine::ECS::HierarchyComponent _parentHierarchy = {};
 				std::memcpy(&_parentHierarchy, _pParentHierarchy, sizeof(_parentHierarchy));
 				_parentDepth = _parentHierarchy.depth;
 			}
@@ -338,7 +338,7 @@ namespace Editor
 
 		if (uint8_t* _pHierarchy = _pPrefab->RefData(_hierarchyTypeID, _childIndex))
 		{
-			App::Component::HierarchyComponent _hierarchy = {};
+			Engine::ECS::HierarchyComponent _hierarchy = {};
 			_hierarchy.parentGUID = _parentGUID;
 			_hierarchy.depth = _parentDepth + 1;
 			std::memcpy(_pHierarchy, &_hierarchy, sizeof(_hierarchy));

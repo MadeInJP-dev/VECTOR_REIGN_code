@@ -1,6 +1,6 @@
 ﻿#include "MissileSalvoSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 #include "Engine/Physics/PhysicsWorld.h"
@@ -43,7 +43,7 @@
 
 namespace App::System
 {
-	void MissileSalvoSystem::Init(App::ECS::APPWorld& a_world)
+	void MissileSalvoSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::MissileLockComponent, const Component::AttachmentSlotsComponent,
 			const Component::ActionIntentComponent, const Component::WorldMatrixComponent>(
@@ -53,7 +53,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::MissileLockComponent* a_missileArray,
 				const Component::AttachmentSlotsComponent* a_slotsArray,
 				const Component::ActionIntentComponent* a_intentArray,
@@ -258,11 +258,11 @@ namespace App::System
 							};
 
 							// 敵
-							a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
+							a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
 								[&](
 									Engine::ECS::Chunk* a_pEnemyChunk,
 									uint32_t a_enemyCount,
-									const Component::ActiveTag* /*a_activeTagArray*/,
+									const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 									const Component::EnemyTag* /*a_enemyTagArray*/,
 									const Component::WorldMatrixComponent* a_enemyWorldMatArray
 								)
@@ -279,11 +279,11 @@ namespace App::System
 							// 判定とロック枠は小隊長の狙点(PlatoonAimPointSystem が群れの中心に近いボイドへ合わせる)で取り、
 							// ミサイルも同じ点を追う(GetAimPointPos)。当たったボイドの爆風で周りごと削る。
 							// 小隊長は EnemyTag を持たない(敵の AI や弾の敵味方の判定が EnemyTag を見るので付けない)ので別に集める
-							a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::PlatoonLeaderComponent, const Component::WorldMatrixComponent>(
+							a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlatoonLeaderComponent, const Component::WorldMatrixComponent>(
 								[&](
 									Engine::ECS::Chunk* a_pLeaderChunk,
 									uint32_t a_leaderCount,
-									const Component::ActiveTag* /*a_activeTagArray*/,
+									const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 									const Component::PlatoonLeaderComponent* /*a_leaderArray*/,
 									const Component::WorldMatrixComponent* a_leaderWorldMatArray
 								)

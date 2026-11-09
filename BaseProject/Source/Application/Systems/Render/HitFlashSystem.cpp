@@ -1,6 +1,6 @@
 ﻿#include "HitFlashSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/HitFlashComponent.h"
@@ -20,7 +20,7 @@ namespace App::System
 	// ・プレイヤーは光らせない(被弾は DamageEffectPass で見せている)。
 	// ・自分のチャンクの値だけを書くのでワーカーで回す。
 	//==========================================================================================
-	void HitFlashSystem::Init(App::ECS::APPWorld& a_world)
+	void HitFlashSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<Component::HitFlashComponent, const Component::HealthComponent, Component::ModelComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -29,7 +29,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::HitFlashComponent* a_flashArray,
 				const Component::HealthComponent* a_healthArray,
 				Component::ModelComponent* a_modelArray

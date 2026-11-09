@@ -1,6 +1,6 @@
 ﻿#include "GroundDustEmitterSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Effect/GroundDustEmitterComponent.h"
 #include "Application/Components/Movement/ActualVelocityComponent.h"
@@ -34,7 +34,7 @@ namespace App::System
 	//   レイの始点が 1 フレーム遅れるだけなので、出る位置には効かない。
 	// ・エフェクトは遅延生成(ReserveSpawnEffectAt)。出し切ったら自分から消える。
 	//==============================================================================
-	void GroundDustEmitterSystem::Init(App::ECS::APPWorld& a_world)
+	void GroundDustEmitterSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::GroundDustEmitterComponent, const Component::WorldMatrixComponent, const Component::ActualVelocityComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -43,7 +43,7 @@ namespace App::System
 				Engine::ECS::Chunk*                         a_pChunk,
 				uint32_t                                    a_count,
 				const Engine::ECS::SystemContext&           a_ctx,
-				Component::ActiveTag*                       /*a_tags*/,
+				Engine::ECS::ActiveTag*                       /*a_tags*/,
 				Component::GroundDustEmitterComponent*      a_emitterArray,
 				const Component::WorldMatrixComponent*      a_worldMatArray,
 				const Component::ActualVelocityComponent*   a_velocityArray

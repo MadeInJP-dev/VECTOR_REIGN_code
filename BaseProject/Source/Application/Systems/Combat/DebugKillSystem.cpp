@@ -1,6 +1,6 @@
 ﻿#include "DebugKillSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -22,7 +22,7 @@ namespace App::System
 	// ・入口が無いワールド(デバッグキーを切っているとき)では何もしない。
 	// ・PostUpdate 帯。死亡を積む側の並び(HealthSystem の後)に置く。
 	//==============================================================================
-	void DebugKillSystem::Init(App::ECS::APPWorld& a_world)
+	void DebugKillSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
 		a_world.ActiveCustomTask(

@@ -1,8 +1,8 @@
 ﻿#include "EffectFixupSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Engine/Effect/EffectPlayer.h"
 #include "Application/Components/Effect/BoosterEffectComponent.h"
@@ -29,7 +29,7 @@ namespace App::System
 	// 踏み込んだ瞬間・撃った瞬間に読み込みが走らないよう、生成時に解決しておく。
 	// (出来事で出すもの(EffectEventsComponent)の解決は EffectEventSystem が持つ)
 	//==========================================================================================
-	void EffectFixupSystem::Init(App::ECS::APPWorld& a_world)
+	void EffectFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// 再生するエフェクト : ハンドルと進行状態
@@ -42,7 +42,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				const Component::EffectAssetComponent* a_effectArray,
 				Component::EffectRuntimeComponent* a_runtimeArray,
 				Component::EffectPlayRequestComponent* a_requestArray
@@ -113,7 +113,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::BoosterEffectComponent* a_boosterArray
 				)
 			{
@@ -174,7 +174,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::MuzzleComponent* a_muzzleArray,
 				Component::EffectAssetComponent* a_slotArray
 				)
@@ -226,7 +226,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::WeaponOverHeatComponent* a_heatArray
 				)
 			{

@@ -1,6 +1,6 @@
 #include "ExplodeOnHitSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/ECS/Component/CollisionEvent.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
@@ -23,7 +23,7 @@ namespace App::System
 	// 敵のように「殴られても耐える」ものまで一撃で消えてしまうため、
 	// 体力持ちの死亡は HealthSystem 側に一本化している。
 	//==============================================================================
-	void ExplodeOnHitSystem::Init(App::ECS::APPWorld& a_world)
+	void ExplodeOnHitSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Engine::ECS::CollisionEvent, Component::ExplodeOnHitComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -33,7 +33,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Engine::ECS::CollisionEvent* a_eventArray,
 				Component::ExplodeOnHitComponent* a_explodeArray
 				)

@@ -1,6 +1,6 @@
 ﻿#include "MissileSoundSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Audio/AudioManager.h"
 
 #include "Application/Components/Audio/MissileLockSoundComponent.h"
@@ -39,7 +39,7 @@ namespace App::System
 		}
 	}
 
-	void MissileSoundSystem::Init(App::ECS::APPWorld& a_world)
+	void MissileSoundSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// ロック音 : 増えたぶんを数えて、間を置いて順に鳴らす
@@ -52,7 +52,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::MissileLockComponent* a_lockArray,
 				Component::MissileLockSoundComponent* a_soundArray
 			)
@@ -97,7 +97,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::MissileFireComponent* a_fireArray,
 				Component::MissileLaunchSoundComponent* a_soundArray
 			)

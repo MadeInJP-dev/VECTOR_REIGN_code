@@ -1,6 +1,6 @@
 ﻿#include "HUDGatherSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Input/PlayerControllTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
@@ -220,7 +220,7 @@ namespace App::System
 	// ・カスタムタスクなのは、プレイヤー1体を起点に別エンティティ(ロック中の敵・武器)を
 	//   引くため。チャンクごとに呼ばれる普通のタスクでは組みにくい。
 	//==========================================================================================
-	void HUDGatherSystem::Init(App::ECS::APPWorld& a_world)
+	void HUDGatherSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -254,11 +254,11 @@ namespace App::System
 				//==================================================================
 				// 操作しているプレイヤー(1体の想定。先に見つかったものを使う)
 				//==================================================================
-				_pWorld->ForEach<const Component::ActiveTag, const Component::PlayerControllTag>(
+				_pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
 					[&_hud](
 						Engine::ECS::Chunk* a_pChunk,
 						uint32_t a_count,
-						const Component::ActiveTag* /*a_activeTagArray*/,
+						const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 						const Component::PlayerControllTag* /*a_playerTagArray*/
 					)
 					{

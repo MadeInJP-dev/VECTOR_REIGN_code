@@ -1,14 +1,14 @@
 ﻿#include "CalcMatrixSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 namespace App::System
 {
-	void CalcMatrixSystem::Init(App::ECS::APPWorld& a_world)
+	void CalcMatrixSystem::Init(Engine::ECS::World& a_world)
 	{
 		// ヒエラルキーがついていない単体オブジェクトに対して最終行列を作成する。
 		// 自分のチャンクの配列だけを書く(汚れ印も自分の分だけ)ので、チャンクを分けてワーカーで回す
@@ -19,7 +19,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::LocalTransformComponent* a_trsArray,
 				Component::WorldMatrixComponent* a_worldMatArray
 			)
@@ -48,7 +48,7 @@ namespace App::System
 					_trsComp.isDirty = false;
 				}
 			},
-			Engine::ECS::Exclude<Component::HierarchyComponent>()
+			Engine::ECS::Exclude<Engine::ECS::HierarchyComponent>()
 		)
 		// 汚れ印(LocalTransform::isDirty)を下ろすので書き込みも宣言する。
 		// クエリの型は const のまま(姿勢そのものは読むだけ)

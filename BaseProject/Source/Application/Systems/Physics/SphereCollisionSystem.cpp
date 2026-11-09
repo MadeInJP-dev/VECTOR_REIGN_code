@@ -1,6 +1,6 @@
 ﻿#include "SphereCollisionSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Physics/SphereCollider.h"
 #include "Application/Components/Physics/Collider.h"
@@ -13,7 +13,7 @@
 
 namespace App::System
 {
-	void SphereCollisionSystem::Init(App::ECS::APPWorld& a_world)
+	void SphereCollisionSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::SphereColliderComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Physics,
@@ -22,7 +22,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_activeTag*/,
+				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::SphereColliderComponent* a_sphereArray,
 				Component::LocalTransformComponent* a_transArray
 				)

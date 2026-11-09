@@ -1,6 +1,6 @@
 #include "ScoreSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/ScoreTargetComponent.h"
 #include "Application/InstanceResource/DeathEventResource.h"
@@ -42,7 +42,7 @@ namespace App::System
 	//   ワールドのリソースに置くと消えてしまう。
 	//   ワールドに置いてあるのは入口(GameDataResource)だけで、中身は GameManager の持ち物。
 	//==============================================================================
-	void ScoreSystem::Init(App::ECS::APPWorld& a_world)
+	void ScoreSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
 		a_world.ActiveCustomTask(

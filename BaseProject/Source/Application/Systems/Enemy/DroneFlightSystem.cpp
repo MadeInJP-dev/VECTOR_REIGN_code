@@ -1,6 +1,6 @@
 ﻿#include "DroneFlightSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Enemy/DroneFlightComponent.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
@@ -131,7 +131,7 @@ namespace App::System
 		}
 	}
 
-	void DroneFlightSystem::Init(App::ECS::APPWorld& a_world)
+	void DroneFlightSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::TargetEntityComponent, Component::DroneFlightComponent, Component::LocalTransformComponent,
 			Component::MoveIntentComponent, Component::DesiredVelocityComponent>(
@@ -141,7 +141,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::DroneFlightComponent*             a_flightArray,
 				Component::LocalTransformComponent*          a_trsArray,

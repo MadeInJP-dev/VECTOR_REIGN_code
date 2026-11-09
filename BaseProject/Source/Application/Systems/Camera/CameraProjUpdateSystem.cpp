@@ -1,6 +1,6 @@
 ﻿#include "CameraProjUpdateSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/CameraParamComponent.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
@@ -12,7 +12,7 @@ namespace App::System
 	//
 	// 画角(fovY + fovBoost)が動いたカメラの射影行列を作り直す。
 	//==========================================================================================
-	void CameraProjUpdateSystem::Init(App::ECS::APPWorld& a_world)
+	void CameraProjUpdateSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::CameraParamComponent, Component::ProjMatComponent>(
 			Engine::ECS::ESystemType::Camera,
@@ -21,7 +21,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::CameraParamComponent* a_camParamArray,
 				Component::ProjMatComponent* a_projMatArray
 			)

@@ -1,6 +1,6 @@
 #include "ApplyEmissiveOverrideSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Render/EmissiveOverrideComponent.h"
@@ -19,7 +19,7 @@ namespace App::System
 	//   更新系(Update〜PostUpdate)で ModelComponent を読む側は発光を使っていない。
 	// ・isOverride が立っていないものは触らない(プレハブの発光のまま)。
 	//==========================================================================================
-	void ApplyEmissiveOverrideSystem::Init(App::ECS::APPWorld& a_world)
+	void ApplyEmissiveOverrideSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの配列だけを書く(ボイド数千体ぶん)ので、チャンクを分けてワーカーで回す
 		a_world.ActiveJobTask<const Component::EmissiveOverrideComponent, Component::ModelComponent>(
@@ -29,7 +29,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext&,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::EmissiveOverrideComponent* a_overrideArray,
 				Component::ModelComponent* a_modelArray
 			)

@@ -1,6 +1,6 @@
 #include "BoidSteeringSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/BoidSteeringParamsComponent.h"
 #include "Application/Components/Boid/BoidMembershipComponent.h"
@@ -27,7 +27,7 @@ namespace App::System
 	//   「Velocity を読んで LocalTransform を書く」ものがいて、同じ帯に置くと依存が循環する。
 	// ・小隊の中は O(N^2) で近傍を探す。小隊が大きくなったら格子などへ置き換える想定。
 	//==============================================================================
-	void BoidSteeringSystem::Init(App::ECS::APPWorld& a_world)
+	void BoidSteeringSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<
 			const Component::BoidSteeringParamsComponent,
@@ -41,7 +41,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::BoidSteeringParamsComponent* a_paramsArray,
 				const Component::BoidMembershipComponent* a_memberArray,
 				const Component::BoidTargetComponent* a_targetArray,

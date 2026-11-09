@@ -1,11 +1,11 @@
 ﻿#include "CameraStartSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/ProjMatComponent.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
 
-#include "Application/Components/Core/PhaseTag/StartTag.h"
+#include "Engine/ECS/Component/PhaseTag/StartTag.h"
 
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/Frame/RenderContext/RenderContext.h"
@@ -14,7 +14,7 @@
 
 namespace App::System
 {
-	void CameraStartSystem::Init(App::ECS::APPWorld& a_world)
+	void CameraStartSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.StartTask<Component::CameraParamComponent,Component::ProjMatComponent>(
 			Engine::ECS::ESystemType::Start,
@@ -23,7 +23,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::StartTag* /*a_startTag*/,
+				Engine::ECS::StartTag* /*a_startTag*/,
 				Component::CameraParamComponent* a_camParamArray,
 				Component::ProjMatComponent* a_projMatArray
 			)

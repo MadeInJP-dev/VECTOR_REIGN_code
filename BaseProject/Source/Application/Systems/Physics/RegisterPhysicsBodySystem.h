@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -10,10 +10,10 @@ namespace App::System
 	// 動くボディの位置合わせは SyncPhysicsBodySystem(Update)。
 	// 消すのは PhysicsBodyFreeSystem(Release フェーズ)
 	//==========================================================================================
-	class RegisterPhysicsBodySystem : public App::ECS::APPISystem
+	class RegisterPhysicsBodySystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

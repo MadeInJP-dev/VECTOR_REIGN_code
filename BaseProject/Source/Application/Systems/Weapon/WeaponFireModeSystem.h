@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -18,10 +18,10 @@ namespace App::System
 	// ・書くのは自分の武器の値だけなのでチャンクを分けてワーカーで回す。
 	// ・銃口の位置と向きは WeaponMuzzleSystem、弾の生成は WeaponProjectileSpawnSystem。
 	//==========================================================================================
-	class WeaponFireModeSystem : public App::ECS::APPISystem
+	class WeaponFireModeSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

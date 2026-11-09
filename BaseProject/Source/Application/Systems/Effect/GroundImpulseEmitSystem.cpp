@@ -3,7 +3,7 @@
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Effect/GroundImpulseEmitterComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
@@ -21,7 +21,7 @@ namespace App::System
 	// ・エディターのボタン(Fire)は age を 0 へ戻すだけ。出し直しはここが拾う。
 	// ・PostUpdate 帯 : エディターで止めている間も dt が進むので、ボタンでも波が広がる
 	//==============================================================================
-	void GroundImpulseEmitSystem::Init(App::ECS::APPWorld& a_world)
+	void GroundImpulseEmitSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::GroundImpulseEmitterComponent, const Component::WorldMatrixComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -31,7 +31,7 @@ namespace App::System
 				Engine::ECS::Chunk*                 /*a_pChunk*/,
 				uint32_t                            a_count,
 				const Engine::ECS::SystemContext&   a_ctx,
-				Component::ActiveTag*                          /*a_tags*/,
+				Engine::ECS::ActiveTag*                          /*a_tags*/,
 				Component::GroundImpulseEmitterComponent*      a_emitterArray,
 				const Component::WorldMatrixComponent*         a_worldMatArray
 			)

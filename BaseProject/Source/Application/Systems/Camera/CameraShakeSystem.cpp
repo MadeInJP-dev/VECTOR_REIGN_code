@@ -1,6 +1,6 @@
 ﻿#include "CameraShakeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/InstanceResource/CameraShakeResource.h"
 #include "Application/InstanceResource/UserDataResource.h"
@@ -45,7 +45,7 @@ namespace App::System
 		}
 	}
 
-	void CameraShakeSystem::Init(App::ECS::APPWorld& a_world)
+	void CameraShakeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::Camera,

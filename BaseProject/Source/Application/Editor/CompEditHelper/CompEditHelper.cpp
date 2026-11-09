@@ -2,7 +2,7 @@
 
 #include "../../../Engine/ECS/World/World.h"
 
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 
 namespace App::Editor
@@ -19,7 +19,7 @@ namespace App::Editor
 		Engine::ECS::Entity _parentID = Engine::ECS::Limits::INVALID_ENTITY;
 		if (_pWorld && a_editContext.entity != Engine::ECS::Limits::INVALID_ENTITY)
 		{
-			auto* _pHierarchy = _pWorld->RefData<Component::HierarchyComponent>(a_editContext.entity);
+			auto* _pHierarchy = _pWorld->RefData<Engine::ECS::HierarchyComponent>(a_editContext.entity);
 			if (_pHierarchy) _parentID = _pHierarchy->parentID;
 		}
 

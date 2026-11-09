@@ -1,6 +1,6 @@
 ﻿#include "InputMoveSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
@@ -14,7 +14,7 @@
 
 namespace App::System
 {
-	void InputMoveSystem::Init(App::ECS::APPWorld& a_world)
+	void InputMoveSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControllTag, Component::MoveIntentComponent, Component::LookAngleComponent, Component::BoostIntentComponent>(
 			Engine::ECS::ESystemType::Input,
@@ -24,7 +24,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_ActiveTag*/,
+				Engine::ECS::ActiveTag* /*a_ActiveTag*/,
 				const Component::PlayerControllTag* /*a_tags*/,
 				Component::MoveIntentComponent* a_moveIntentArray,
 				Component::LookAngleComponent* a_playerLookArray,

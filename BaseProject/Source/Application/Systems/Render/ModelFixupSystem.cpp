@@ -1,14 +1,14 @@
 ﻿#include "ModelFixupSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 namespace App::System
 {
-	void ModelFixupSystem::Init(App::ECS::APPWorld& a_world)
+	void ModelFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Component::ModelComponent>(
 			Engine::ECS::ESystemType::PostDeserialize,
@@ -17,7 +17,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::ModelComponent* a_modelArray
 			)
 			{

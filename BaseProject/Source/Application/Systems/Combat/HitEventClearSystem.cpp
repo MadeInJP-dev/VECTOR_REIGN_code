@@ -1,12 +1,12 @@
 #include "HitEventClearSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/InstanceResource/HitEventResource.h"
 
 namespace App::System
 {
-	void HitEventClearSystem::Init(App::ECS::APPWorld& a_world)
+	void HitEventClearSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
 		a_world.RegisterCustomTask(

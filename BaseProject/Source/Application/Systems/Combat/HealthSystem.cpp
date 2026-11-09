@@ -1,6 +1,6 @@
 #include "HealthSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Combat/DefenseRatioComponent.h"
@@ -47,7 +47,7 @@ namespace App::System
 	// ・PostUpdate 帯。ヒットを積むのは Physics 帯の HitDetectSystem、
 	//   消すのは次フレーム PreUpdate の HitEventClearSystem なので、その間で読む。
 	//==============================================================================
-	void HealthSystem::Init(App::ECS::APPWorld& a_world)
+	void HealthSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::HealthComponent, const Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -56,7 +56,7 @@ namespace App::System
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::HealthComponent*                  a_healthArray,
 				const Component::LocalTransformComponent*    a_trsArray
 			)

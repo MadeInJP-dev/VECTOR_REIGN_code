@@ -1,6 +1,6 @@
 ﻿#include "SwarmMissileSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/SwarmMissileComponent.h"
 #include "Application/Components/Boid/SwarmBossBoidTag.h"
@@ -132,7 +132,7 @@ namespace App::System
 		};
 	}
 
-	void SwarmMissileSystem::Init(App::ECS::APPWorld& a_world)
+	void SwarmMissileSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// 切り離し : 要求された小隊長のボイドを1体ずつミサイルにする
@@ -162,7 +162,7 @@ namespace App::System
 				_launchVec.reserve(_remaining);
 
 				_world.ForEach<
-					const Component::ActiveTag,
+					const Engine::ECS::ActiveTag,
 					const Component::SwarmBossBoidTag,
 					const Component::BoidSteeringParamsComponent,
 					const Component::HealthComponent,
@@ -171,7 +171,7 @@ namespace App::System
 						[&](
 							Engine::ECS::Chunk* a_pChunk,
 							uint32_t a_count,
-							const Component::ActiveTag*,
+							const Engine::ECS::ActiveTag*,
 							const Component::SwarmBossBoidTag*,
 							const Component::BoidSteeringParamsComponent*,
 							const Component::HealthComponent* a_healthArray,
@@ -279,7 +279,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::SwarmMissileComponent* a_missileArray,
 				Component::DesiredVelocityComponent* a_velArray,
 				const Component::LocalTransformComponent* a_trsArray,
@@ -361,7 +361,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::SwarmMissileComponent*            a_missileArray,
 				Component::LocalTransformComponent*          a_trsArray,
 				const Component::HealthComponent*            a_healthArray

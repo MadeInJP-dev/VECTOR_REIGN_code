@@ -1,6 +1,6 @@
 ﻿#include "RegisterPhysicsBodySystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Render/ModelComponent.h"
@@ -9,11 +9,11 @@
 #include "Application/Systems/Transform/HierarchyTransform.h"
 
 #include "Engine/Physics/PhysicsWorld.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 namespace App::System
 {
-	void RegisterPhysicsBodySystem::Init(App::ECS::APPWorld& a_world)
+	void RegisterPhysicsBodySystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.StartTask<Component::ColliderComponent, const Component::ModelComponent, const Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Start,
@@ -22,7 +22,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::StartTag*,
+				Engine::ECS::StartTag*,
 				Component::ColliderComponent* a_collArray,
 				const Component::ModelComponent* a_modelArray,
 				const Component::LocalTransformComponent*		// 行列は親を辿って組むのでここでは使わない
@@ -68,6 +68,6 @@ namespace App::System
 		// 物理空間へボディを置く
 		.WritesResource<Engine::Physics::PhysicsWorld>()
 		// 絞り込みに使わない読み : 親を辿ってワールド行列を組む(HierarchyTransform)
-		.Reads<Component::HierarchyComponent>();
+		.Reads<Engine::ECS::HierarchyComponent>();
 	}
 }

@@ -1,6 +1,6 @@
 ﻿#include "HomingSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Weapon/Projectile/HomingComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
@@ -45,7 +45,7 @@ namespace App::System
 	//   外へ外れた時点で相手を捨てて直進する。通り過ぎた弾が回り込んで後ろから当たらないようにし、
 	//   ぎりぎりで横へ抜ける避け方が報われるようにするため。
 	//==============================================================================
-	void HomingSystem::Init(App::ECS::APPWorld& a_world)
+	void HomingSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<Component::HomingComponent, Component::DesiredVelocityComponent, const Component::LocalTransformComponent>(
@@ -55,7 +55,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::HomingComponent*                  a_homingArray,
 				Component::DesiredVelocityComponent*                a_velArray,
 				const Component::LocalTransformComponent*    a_trsArray

@@ -1,6 +1,6 @@
 ﻿#include "EnemyMoveIntentSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Enemy/PatrolComponent.h"
@@ -34,7 +34,7 @@ namespace App::System
 	//   (プレイヤーはカメラ相対。消費側が別システムなので解釈を分けてよい)。
 	//   実速度への変換は EnemyMovementSystem が行う。
 	//==============================================================================
-	void EnemyMoveIntentSystem::Init(App::ECS::APPWorld& a_world)
+	void EnemyMoveIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ターゲットは RefData で読むだけ)ので、ワーカーで回す。
 		// 徘徊の向きに使う Math::Random はスレッドごとにエンジンを持つので、ジョブから引いてよい
@@ -45,7 +45,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::PatrolComponent*                  a_patrolArray,
 				const Component::LocalTransformComponent*    a_trsArray,

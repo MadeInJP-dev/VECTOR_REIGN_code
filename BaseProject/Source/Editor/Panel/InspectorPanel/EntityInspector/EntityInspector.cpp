@@ -1,6 +1,6 @@
 ﻿#include "EntityInspector.h"
 #include "Engine/ECS/World/World.h"
-#include "Application/ECS/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Component/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
@@ -10,7 +10,7 @@
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Core/NameComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
 #include "Engine/ECS/Component/GUIDComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
@@ -71,10 +71,10 @@ namespace Editor::Inspector
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::NodePoseComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::SkeletonPoseComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::DynamicRaytracingComponent>());
-			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::PostDeserializeTag>());
-			if (_cmd.toSig.test(a_pWorld->GetCompTypeID<App::Component::ActiveTag>()))
+			_cmd.toSig.set(a_pWorld->GetCompTypeID<Engine::ECS::PostDeserializeTag>());
+			if (_cmd.toSig.test(a_pWorld->GetCompTypeID<Engine::ECS::ActiveTag>()))
 			{
-				_cmd.toSig.reset(a_pWorld->GetCompTypeID<App::Component::ActiveTag>());
+				_cmd.toSig.reset(a_pWorld->GetCompTypeID<Engine::ECS::ActiveTag>());
 			}
 			a_pWorld->ReserveChangeSignature(_cmd);
 		}
@@ -170,11 +170,11 @@ namespace Editor::Inspector
 	bool IsRuntimeOnlyTag(ECS::World* a_pWorld, ECS::ComponentTypeID a_typeID)
 	{
 		return
-			a_typeID == a_pWorld->GetCompTypeID<App::Component::PostDeserializeTag>() ||
-			a_typeID == a_pWorld->GetCompTypeID<App::Component::AwakeTag>() ||
-			a_typeID == a_pWorld->GetCompTypeID<App::Component::StartTag>() ||
-			a_typeID == a_pWorld->GetCompTypeID<App::Component::ActiveTag>() ||
-			a_typeID == a_pWorld->GetCompTypeID<App::Component::ReleaseTag>() ||
+			a_typeID == a_pWorld->GetCompTypeID<Engine::ECS::PostDeserializeTag>() ||
+			a_typeID == a_pWorld->GetCompTypeID<Engine::ECS::AwakeTag>() ||
+			a_typeID == a_pWorld->GetCompTypeID<Engine::ECS::StartTag>() ||
+			a_typeID == a_pWorld->GetCompTypeID<Engine::ECS::ActiveTag>() ||
+			a_typeID == a_pWorld->GetCompTypeID<Engine::ECS::ReleaseTag>() ||
 			a_typeID == a_pWorld->GetCompTypeID<Engine::ECS::TransientTag>();
 	}
 
@@ -255,15 +255,15 @@ namespace Editor::Inspector
 	{
 		std::unordered_map<ECS::Entity, std::vector<ECS::Entity>> _childMap = {};
 
-		a_pWorld->ForEach<const App::Component::HierarchyComponent>(
+		a_pWorld->ForEach<const Engine::ECS::HierarchyComponent>(
 			[&_childMap](
 				ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const App::Component::HierarchyComponent* a_hierarchyArray)
+				const Engine::ECS::HierarchyComponent* a_hierarchyArray)
 			{
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
-					const App::Component::HierarchyComponent& _hierarchy = a_hierarchyArray[_i];
+					const Engine::ECS::HierarchyComponent& _hierarchy = a_hierarchyArray[_i];
 					if (_hierarchy.parentID == ECS::Limits::INVALID_ENTITY) continue;
 
 					_childMap[_hierarchy.parentID].push_back(a_pChunk->entityData[_i]);
@@ -319,9 +319,9 @@ namespace Editor::Inspector
 			std::memcpy(_pGUIDData, &_guidComp, sizeof(_guidComp));
 		}
 		// 親はシーン上のエンティティを指しているので、ルート扱いへ戻す
-		if (uint8_t* _pHierarchyData = _prefab.RefData(a_pWorld->GetCompTypeID<App::Component::HierarchyComponent>()))
+		if (uint8_t* _pHierarchyData = _prefab.RefData(a_pWorld->GetCompTypeID<Engine::ECS::HierarchyComponent>()))
 		{
-			App::Component::HierarchyComponent _hierarchyComp = {};
+			Engine::ECS::HierarchyComponent _hierarchyComp = {};
 			std::memcpy(_pHierarchyData, &_hierarchyComp, sizeof(_hierarchyComp));
 		}
 
@@ -338,9 +338,9 @@ namespace Editor::Inspector
 
 		// ルートの深さ。子の depth をここからの相対に直すために使う
 		UINT _rootDepth = 0;
-		if (a_pWorld->HasComponent<App::Component::HierarchyComponent>(a_entity))
+		if (a_pWorld->HasComponent<Engine::ECS::HierarchyComponent>(a_entity))
 		{
-			if (const auto* _pRootHierarchy = a_pWorld->RefData<App::Component::HierarchyComponent>(a_entity))
+			if (const auto* _pRootHierarchy = a_pWorld->RefData<Engine::ECS::HierarchyComponent>(a_entity))
 			{
 				_rootDepth = _pRootHierarchy->depth;
 			}
@@ -379,11 +379,11 @@ namespace Editor::Inspector
 				// (親リンクは parentGUID から HierarchyLinkSystem が繋ぎ直す)
 				// depth も元の階層のままだと、プレハブから出したときに
 				// ルートが 0 なのに子だけ深いという食い違いが起きる。
-				auto _hierarchyIt = _prefabChild.dataMap.find(a_pWorld->GetCompTypeID<App::Component::HierarchyComponent>());
+				auto _hierarchyIt = _prefabChild.dataMap.find(a_pWorld->GetCompTypeID<Engine::ECS::HierarchyComponent>());
 				if (_hierarchyIt != _prefabChild.dataMap.end() &&
-					_hierarchyIt->second.size() >= sizeof(App::Component::HierarchyComponent))
+					_hierarchyIt->second.size() >= sizeof(Engine::ECS::HierarchyComponent))
 				{
-					App::Component::HierarchyComponent _hierarchyComp = {};
+					Engine::ECS::HierarchyComponent _hierarchyComp = {};
 					std::memcpy(&_hierarchyComp, _hierarchyIt->second.data(), sizeof(_hierarchyComp));
 
 					_hierarchyComp.parentID = ECS::Limits::INVALID_ENTITY;

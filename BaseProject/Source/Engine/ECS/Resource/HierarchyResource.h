@@ -1,5 +1,5 @@
 ﻿#pragma once
-namespace App::InstanceResource
+namespace Engine::ECS
 {
 	struct HierarchyResource
 	{

@@ -1,7 +1,10 @@
 ﻿#pragma once
 
-namespace App::Component
+#include "Engine/EditorField/EditorField.h"
+
+namespace Engine::ECS
 {
+	// 親子関係。親を消したら子も一緒に後始末を通すので、ワールドが前提にしている
 	// 復元時はGUIDからの復元
 	struct HierarchyComponent
 	{
@@ -18,18 +21,18 @@ namespace App::Component
 }
 
 template<>
-struct Engine::ECS::ComponentTraits<App::Component::HierarchyComponent>
+struct Engine::ECS::ComponentTraits<Engine::ECS::HierarchyComponent>
 {
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
-		App::Component::HierarchyComponent& _comp = Engine::EditorField::RefValue<App::Component::HierarchyComponent>(a_pData);
+		Engine::ECS::HierarchyComponent& _comp = Engine::EditorField::RefValue<Engine::ECS::HierarchyComponent>(a_pData);
 		a_ar.Field("parentGUID", _comp.parentGUID);
 		a_ar.Field("depth", _comp.depth);
 	}
 
 	static void Edit(CompEditContext& a_context)
 	{
-		App::Component::HierarchyComponent& _comp = Engine::EditorField::RefValue<App::Component::HierarchyComponent>(a_context.pData);
+		Engine::ECS::HierarchyComponent& _comp = Engine::EditorField::RefValue<Engine::ECS::HierarchyComponent>(a_context.pData);
 		Engine::EditorField::Value("ParentGUID", "%s", _comp.parentGUID.String().c_str());
 		Engine::EditorField::Value("ParentID", "%d", _comp.parentID);
 		Engine::EditorField::Value("Depth", "%d", _comp.depth);

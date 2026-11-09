@@ -1,6 +1,6 @@
 ﻿#include "BoostSoundSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/BoostParamsComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
@@ -34,7 +34,7 @@ namespace App::System
 	// ・機体自身にエフェクトを付けていない相手(ボスなど)は、クエリから外れて何もしない。
 	// ・以前は AudioBehavior アセット(Start / Loop / End)を AudioBehaviorComponent で鳴らしていた。
 	//==========================================================================================
-	void BoostSoundSystem::Init(App::ECS::APPWorld& a_world)
+	void BoostSoundSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::BoostParamsComponent, const Component::BoostIntentComponent, const Component::BoostStateComponent, Component::EffectPlayRequestComponent>(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -44,7 +44,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::BoostParamsComponent* a_boostArray,
 				const Component::BoostIntentComponent* a_boostIntentArray,
 				const Component::BoostStateComponent* a_boostStateArray,

@@ -1,6 +1,6 @@
 ﻿#include "AdditivePoseSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Render/ModelComponent.h"
@@ -94,7 +94,7 @@ namespace App::System
 		}
 	}
 
-	void AdditivePoseSystem::Init(App::ECS::APPWorld& a_world)
+	void AdditivePoseSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書く(別のエンティティは読むだけ)ので、
 		// チャンクを分けてワーカーで回す
@@ -112,7 +112,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* a_animatorArray,
 				const Component::LookAngleComponent* a_lookArray,

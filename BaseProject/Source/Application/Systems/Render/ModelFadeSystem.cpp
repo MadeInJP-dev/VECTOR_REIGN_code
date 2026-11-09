@@ -1,10 +1,10 @@
 #include "ModelFadeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Camera/TPSCameraStateComponent.h"
 #include "Application/Components/Camera/CameraCollisionComponent.h"
@@ -166,8 +166,8 @@ namespace App::System
 
 				// 親へ
 				if (!a_world.IsAliveEntity(_cur)) break;
-				if (!a_world.HasComponent<Component::HierarchyComponent>(_cur)) break;
-				const auto* _pHierarchy = a_world.RefData<Component::HierarchyComponent>(_cur);
+				if (!a_world.HasComponent<Engine::ECS::HierarchyComponent>(_cur)) break;
+				const auto* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(_cur);
 				if (!_pHierarchy) break;
 				_cur = _pHierarchy->parentID;
 			}
@@ -175,7 +175,7 @@ namespace App::System
 		}
 	}
 
-	void ModelFadeSystem::Init(App::ECS::APPWorld& a_world)
+	void ModelFadeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<Component::ModelComponent>(
 			Engine::ECS::ESystemType::Camera,
@@ -184,7 +184,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::ModelComponent* a_modelArray
 			)
 			{
@@ -218,7 +218,7 @@ namespace App::System
 		)
 		// 絞り込みに使わない読み : カメラの依頼と設定、親子、境界球の大きさに掛ける拡大率
 		.Reads<Component::TPSCameraStateComponent, Component::CameraCollisionComponent,
-			Component::HierarchyComponent, Component::WorldMatrixComponent>()
+			Engine::ECS::HierarchyComponent, Component::WorldMatrixComponent>()
 		.ReadsResource<InstanceResource::SingletonEntityResource>();
 	}
 }

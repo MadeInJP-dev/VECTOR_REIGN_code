@@ -1,6 +1,6 @@
 ﻿#include "RotationSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -25,7 +25,7 @@ namespace App::System
 	// ・プレイヤーは「撃っているか」で挙動を切り替える LockOnRotationSystem が
 	//   姿勢を書くので、二重書き込みにならないよう PlayerControllTag を除外する。
 	//==============================================================================
-	void RotationSystem::Init(App::ECS::APPWorld& a_world)
+	void RotationSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの配列だけを書くので、チャンクを分けてワーカーで回す
 		a_world.ActiveJobTask<const Component::LookAngleComponent, Component::LocalTransformComponent>(
@@ -36,7 +36,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::LookAngleComponent* a_lookArray,
 				Component::LocalTransformComponent* a_trsArray
 			)

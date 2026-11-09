@@ -1,6 +1,6 @@
 ﻿#include "SceneViewPanel.h"
 #include "Engine/MainEngine.h"
-#include "Application/ECS/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Component/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
 #include "Engine/Graphics/GraphicsEngine.h"
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
@@ -12,7 +12,7 @@
 #include "../../Helper/EditorHelper.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Engine/ECS/Component/GUIDComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
 
@@ -623,9 +623,9 @@ namespace Editor
 		ECS::Entity _current = a_entity;
 		for (int _i = 0; _i < MAX_DEPTH; ++_i)
 		{
-			if (!a_pWorld->HasComponent<App::Component::HierarchyComponent>(_current)) return false;
+			if (!a_pWorld->HasComponent<Engine::ECS::HierarchyComponent>(_current)) return false;
 
-			auto* _pHierarchy = a_pWorld->RefData<App::Component::HierarchyComponent>(_current);
+			auto* _pHierarchy = a_pWorld->RefData<Engine::ECS::HierarchyComponent>(_current);
 			if (!_pHierarchy) return false;
 
 			_current = _pHierarchy->parentID;
@@ -641,9 +641,9 @@ namespace Editor
 
 		if (!a_pWorld) return false;
 		if (a_entity == ECS::Limits::INVALID_ENTITY) return false;
-		if (!a_pWorld->HasComponent<App::Component::HierarchyComponent>(a_entity)) return false;
+		if (!a_pWorld->HasComponent<Engine::ECS::HierarchyComponent>(a_entity)) return false;
 
-		auto* _pHierarchy = a_pWorld->RefData<App::Component::HierarchyComponent>(a_entity);
+		auto* _pHierarchy = a_pWorld->RefData<Engine::ECS::HierarchyComponent>(a_entity);
 		if (!_pHierarchy) return false;
 
 		// 親はランタイム側のIDで引く(GUIDはPostDeserializeで解決済み)
@@ -1002,13 +1002,13 @@ namespace Editor
 		}
 
 		const auto _guidTypeID			= a_pWorld->GetCompTypeID<Engine::ECS::GUIDComponent>();
-		const auto _hierarchyTypeID		= a_pWorld->GetCompTypeID<App::Component::HierarchyComponent>();
+		const auto _hierarchyTypeID		= a_pWorld->GetCompTypeID<Engine::ECS::HierarchyComponent>();
 		const auto _localTransformTypeID = a_pWorld->GetCompTypeID<App::Component::LocalTransformComponent>();
 
-		const auto _postDeserializeTypeID	= a_pWorld->GetCompTypeID<App::Component::PostDeserializeTag>();
-		const auto _awakeTypeID				= a_pWorld->GetCompTypeID<App::Component::AwakeTag>();
-		const auto _startTypeID				= a_pWorld->GetCompTypeID<App::Component::StartTag>();
-		const auto _activeTypeID			= a_pWorld->GetCompTypeID<App::Component::ActiveTag>();
+		const auto _postDeserializeTypeID	= a_pWorld->GetCompTypeID<Engine::ECS::PostDeserializeTag>();
+		const auto _awakeTypeID				= a_pWorld->GetCompTypeID<Engine::ECS::AwakeTag>();
+		const auto _startTypeID				= a_pWorld->GetCompTypeID<Engine::ECS::StartTag>();
+		const auto _activeTypeID			= a_pWorld->GetCompTypeID<Engine::ECS::ActiveTag>();
 		const auto _transientTypeID			= a_pWorld->GetCompTypeID<Engine::ECS::TransientTag>();
 
 		for (const EntityCopyData& _copyData : m_copyBufferVec)
@@ -1030,9 +1030,9 @@ namespace Editor
 
 			// 親子関係の貼り直し
 			auto _hierarchyIt = _dataMap.find(_hierarchyTypeID);
-			if (_hierarchyIt != _dataMap.end() && _hierarchyIt->second.size() >= sizeof(App::Component::HierarchyComponent))
+			if (_hierarchyIt != _dataMap.end() && _hierarchyIt->second.size() >= sizeof(Engine::ECS::HierarchyComponent))
 			{
-				auto* _pHierarchyComp = reinterpret_cast<App::Component::HierarchyComponent*>(_hierarchyIt->second.data());
+				auto* _pHierarchyComp = reinterpret_cast<Engine::ECS::HierarchyComponent*>(_hierarchyIt->second.data());
 
 				// 親も一緒にコピーされているなら、新しく作られる親の方へ繋ぎ替える。
 				// コピー範囲の外にいる親はそのままなので、コピー元の兄弟として生成される。
@@ -1077,12 +1077,12 @@ namespace Editor
 		// 「親 → 子リスト」の対応表を一度だけ作る。
 		// 子をたどるたびに全エンティティを舐め直さないため。
 		std::unordered_map<ECS::Entity, std::vector<ECS::Entity>> _childMap = {};
-		a_pWorld->ForEach<App::Component::HierarchyComponent>(
+		a_pWorld->ForEach<Engine::ECS::HierarchyComponent>(
 			[&_childMap]
 			(
 				ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				App::Component::HierarchyComponent* a_hierarchyArray
+				Engine::ECS::HierarchyComponent* a_hierarchyArray
 				)
 			{
 				for (uint32_t _i = 0; _i < a_count; ++_i)

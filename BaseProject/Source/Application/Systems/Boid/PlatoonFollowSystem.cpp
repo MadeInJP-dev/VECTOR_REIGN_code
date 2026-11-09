@@ -1,6 +1,6 @@
 ﻿#include "PlatoonFollowSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
 #include "Application/Components/Boid/PlatoonFormationComponent.h"
@@ -71,7 +71,7 @@ namespace App::System
 		}
 	}
 
-	void PlatoonFollowSystem::Init(App::ECS::APPWorld& a_world)
+	void PlatoonFollowSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlatoonLeaderComponent, const Component::MovementParamsComponent, Component::DesiredVelocityComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -80,7 +80,7 @@ namespace App::System
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::PlatoonLeaderComponent*     a_platoonArray,
 				const Component::MovementParamsComponent*          a_movementArray,
 				Component::DesiredVelocityComponent*                a_velArray

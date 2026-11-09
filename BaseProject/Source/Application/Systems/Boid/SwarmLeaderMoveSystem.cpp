@@ -1,6 +1,6 @@
 ﻿#include "SwarmLeaderMoveSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/BoidLeaderComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
@@ -24,7 +24,7 @@ namespace App::System
 	//   入力が急に変わるとそのぶん速度も跳ねる(重力を持たせていないので問題にならない)。
 	// ・実際に座標を進めるのは MovementIntegrationSystem(Physics)。
 	//==============================================================================
-	void SwarmLeaderMoveSystem::Init(App::ECS::APPWorld& a_world)
+	void SwarmLeaderMoveSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::BoidLeaderComponent, const Component::MoveIntentComponent, const Component::MovementParamsComponent,
@@ -35,7 +35,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::BoidLeaderComponent*        /*a_leaderArray*/,
 				const Component::MoveIntentComponent*        a_intentArray,
 				const Component::MovementParamsComponent*          a_movementArray,

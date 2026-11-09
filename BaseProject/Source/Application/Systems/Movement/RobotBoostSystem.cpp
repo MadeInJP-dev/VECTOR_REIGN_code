@@ -1,6 +1,6 @@
 ﻿#include "RobotBoostSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Movement/BoostParamsComponent.h"
@@ -56,7 +56,7 @@ namespace App::System
 	//   踏み込みの向きは蹴り出したときのものを使う。毎フレーム入力から取り直すと、
 	//   途中でスティックを離した瞬間に「入力なし = 真上」へ向きが飛ぶ。
 	//==============================================================================
-	void RobotBoostSystem::Init(App::ECS::APPWorld& a_world)
+	void RobotBoostSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::BoostParamsComponent, const Component::BoostIntentComponent, Component::BoostStateComponent,
 			Component::DesiredVelocityComponent, const Component::MoveIntentComponent, const Component::LookAngleComponent>(
@@ -67,7 +67,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::BoostParamsComponent* a_boostArray,
 				const Component::BoostIntentComponent* a_intentArray,
 				Component::BoostStateComponent* a_stateArray,

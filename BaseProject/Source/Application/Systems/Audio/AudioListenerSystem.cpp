@@ -1,6 +1,6 @@
 ﻿#include "AudioListenerSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Audio/AudioManager.h"
 
 #include "Application/Components/Audio/AudioListenerComponent.h"
@@ -26,7 +26,7 @@ namespace App::System
 	//    今はフェーズのタグを依存に数えない(IsQueryOnlyTag)ので、その心配は無い。
 	//    以前あった FlyingSoundSystem も同じ経緯でカスタムタスクになっていた)
 	//==============================================================================
-	void AudioListenerSystem::Init(App::ECS::APPWorld& a_world)
+	void AudioListenerSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -42,11 +42,11 @@ namespace App::System
 
 				const float _dt = a_ctx.dt;
 
-				a_ctx.pWorld->ForEach<Component::ActiveTag, Component::AudioListenerComponent, Component::WorldMatrixComponent>(
+				a_ctx.pWorld->ForEach<Engine::ECS::ActiveTag, Component::AudioListenerComponent, Component::WorldMatrixComponent>(
 					[_pAudioManager, _dt](
 						Engine::ECS::Chunk* /*a_pChunk*/,
 						uint32_t                     a_count,
-						Component::ActiveTag*                   /*a_tags*/,
+						Engine::ECS::ActiveTag*                   /*a_tags*/,
 						Component::AudioListenerComponent*      a_listenerArray,
 						Component::WorldMatrixComponent*        a_worldMatArray)
 					{

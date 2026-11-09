@@ -4,7 +4,7 @@
 #include "Engine/EditorField/EditorField.h"
 #include "Engine/Input/InputManager/InputManager.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/Game/Core/InputSettings.h"			// 項目移動の軸(BottonMove)
 #include "Application/InstanceResource/UINavigationResource.h"	// 選ばれている間は左右での項目移動を止める
 #include "Application/Object/ObjectPicker.h"

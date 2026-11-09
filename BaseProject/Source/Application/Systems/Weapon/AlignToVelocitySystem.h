@@ -1,14 +1,14 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
 	// AlignToVelocityComponent を持つもの(細長い弾・ミサイル)の向きを、進む向きへ合わせるシステム。
-	class AlignToVelocitySystem : public App::ECS::APPISystem
+	class AlignToVelocitySystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

@@ -1,6 +1,6 @@
 #include "CharacterMovementSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Movement/MoveIntentComponent.h"
@@ -25,7 +25,7 @@ namespace App::System
 	//   (群れのリーダーのように、視点角と移動入力を持つがアニメーターを持たないものを外すため)。
 	//   書かないので const。書き込み扱いにすると、使ってもいないのに依存の辺が張られて循環の元になる
 	//==============================================================================
-	void CharacterMovementSystem::Init(App::ECS::APPWorld& a_world)
+	void CharacterMovementSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::LookAngleComponent, const Component::MoveIntentComponent, const Component::MovementParamsComponent,
@@ -37,7 +37,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::LookAngleComponent* a_lookArray,
 				const Component::MoveIntentComponent* a_intentArray,
 				const Component::MovementParamsComponent* a_movementArray,

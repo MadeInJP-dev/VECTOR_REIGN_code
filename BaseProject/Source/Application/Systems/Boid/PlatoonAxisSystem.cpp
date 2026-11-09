@@ -1,6 +1,6 @@
 #include "PlatoonAxisSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -23,7 +23,7 @@ namespace App::System
 	// ・Update 帯。小隊長の向きと位置を書くもの(SwarmLookSystem など)の後に並ぶのは、
 	//   読み書きの依存で決まる。
 	//==============================================================================
-	void PlatoonAxisSystem::Init(App::ECS::APPWorld& a_world)
+	void PlatoonAxisSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::Update,
@@ -37,12 +37,12 @@ namespace App::System
 				InstanceResource::PlatoonAxisResource& _axisRes = a_ctx.pWorld->RefResource<InstanceResource::PlatoonAxisResource>();
 				_axisRes.Clear();
 
-				a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::PlatoonLeaderComponent,
+				a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlatoonLeaderComponent,
 					const Component::LocalTransformComponent, const Component::LookAngleComponent>(
 					[&_axisRes](
 						Engine::ECS::Chunk* a_pChunk,
 						uint32_t a_count,
-						const Component::ActiveTag*,
+						const Engine::ECS::ActiveTag*,
 						const Component::PlatoonLeaderComponent* a_platoonArray,
 						const Component::LocalTransformComponent* a_trsArray,
 						const Component::LookAngleComponent* a_lookArray

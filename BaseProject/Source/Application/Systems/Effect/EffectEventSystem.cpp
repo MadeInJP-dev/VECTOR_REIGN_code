@@ -1,8 +1,8 @@
 #include "EffectEventSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Effect/EffectEventsComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/InstanceResource/DeathEventResource.h"
@@ -48,7 +48,7 @@ namespace App::System
 		}
 	}
 
-	void EffectEventSystem::Init(App::ECS::APPWorld& a_world)
+	void EffectEventSystem::Init(Engine::ECS::World& a_world)
 	{
 		//------------------------------------------------------------------------------------------
 		// Fixup : ハンドルの解決と先読み
@@ -64,7 +64,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::EffectEventsComponent* a_eventsArray
 				)
 			{
@@ -105,7 +105,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::EffectEventsComponent* a_eventsArray,
 				const Component::WorldMatrixComponent* a_worldMatArray
 				)

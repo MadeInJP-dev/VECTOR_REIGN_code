@@ -1,6 +1,6 @@
 ﻿#include "WeaponProjectileSpawnSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 
@@ -8,7 +8,7 @@
 #include "Application/Components/Weapon/Hand/WeaponStateComponent.h"
 #include "Application/Components/Combat/AimResultComponent.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Enemy/EnemyTag.h"
 
@@ -68,7 +68,7 @@ namespace App::System
 				}
 
 				// 親へ
-				const auto* _pHierarchy = a_world.RefData<Component::HierarchyComponent>(_entity);
+				const auto* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(_entity);
 				if (!_pHierarchy) break;
 				_entity = _pHierarchy->parentID;
 			}
@@ -80,7 +80,7 @@ namespace App::System
 		}
 	}
 
-	void WeaponProjectileSpawnSystem::Init(App::ECS::APPWorld& a_world)
+	void WeaponProjectileSpawnSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::WeaponStateComponent, Component::WeaponFireComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -90,7 +90,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::WeaponStateComponent* a_stateArray,
 				Component::WeaponFireComponent* a_fireArray
 			)
@@ -144,6 +144,6 @@ namespace App::System
 		// 順序 : 位置と向きが埋まった後に読み、弾が出なければ印を下ろす(どちらも WeaponFire を書く)
 		.After("WeaponMuzzleSystem")
 		// 絞り込みに使わない読み : 狙点・親を辿った索敵結果と発射元(ProjectileSpawn)
-		.Reads<Component::AimResultComponent, Component::TargetEntityComponent, Component::HierarchyComponent, Component::ColliderComponent, Component::EnemyTag>();
+		.Reads<Component::AimResultComponent, Component::TargetEntityComponent, Engine::ECS::HierarchyComponent, Component::ColliderComponent, Component::EnemyTag>();
 	}
 }

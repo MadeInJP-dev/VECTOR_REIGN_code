@@ -83,8 +83,7 @@ namespace Engine::Scene
 	//======================================================================================
 	std::unique_ptr<Engine::ECS::World> CreateSceneWorld(MainEngine& a_engine, bool a_isPreview)
 	{
-		// 実体を作るのは上位層(App::ECS::APPWorld)。
-		// エンジンは基盤の Engine::ECS::World としてしか触らない
+		// 作るのはゲーム側が差し込んだ作り手(ゲーム用のリソースを置くため)
 		auto* _pSceneManager = a_engine.RefSceneManager();
 		if (!_pSceneManager) return nullptr;
 
@@ -116,7 +115,7 @@ namespace Engine::Scene
 			a_isPreview ? Physics::PhysicsWorldDesc::MakePreview() : Physics::PhysicsWorldDesc{});
 
 		// ゲーム固有のコンポーネントとシステムの登録。
-		// 何を登録するかはワールドの実体(派生)が持っている
+		// 何を登録するかはゲーム側が決める(World::SetRegisterGameTypesFunc)
 		_upWorld->RegisterGameTypes();
 
 		return _upWorld;

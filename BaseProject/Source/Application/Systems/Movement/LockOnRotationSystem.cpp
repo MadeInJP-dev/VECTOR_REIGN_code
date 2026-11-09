@@ -1,6 +1,6 @@
 ﻿#include "LockOnRotationSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Input/PlayerControllTag.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
@@ -83,7 +83,7 @@ namespace App::System
 		}
 	}
 
-	void LockOnRotationSystem::Init(App::ECS::APPWorld& a_world)
+	void LockOnRotationSystem::Init(Engine::ECS::World& a_world)
 	{
 		//==========================================================================
 		// 攻撃入力を持つプレイヤー(本命)
@@ -102,7 +102,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				const Component::ActionIntentComponent* a_actionIntentArray,
 				const Component::LookAngleComponent* a_lookArray,
@@ -227,7 +227,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				const Component::DesiredVelocityComponent* a_velocityArray,
 				Component::LocalTransformComponent* a_trsArray

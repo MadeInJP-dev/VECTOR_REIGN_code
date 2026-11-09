@@ -1,6 +1,6 @@
 ﻿#include "CapsuleCollisionSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Physics/CapsuleCollider.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -39,7 +39,7 @@ namespace App::System
 		}
 	}
 
-	void CapsuleCollisionSystem::Init(App::ECS::APPWorld& a_world)
+	void CapsuleCollisionSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::CapsuleColliderComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Physics,
@@ -48,7 +48,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_activeTag*/,
+				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::CapsuleColliderComponent* a_capArray,
 				Component::LocalTransformComponent* a_transArray
 				)

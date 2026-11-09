@@ -1,6 +1,6 @@
 ﻿#include "JointSwaySystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Transform/JointSwayComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -20,7 +20,7 @@ namespace App::System
 	//
 	// 自分のチャンクの値だけを書くので、ワーカーで回す
 	//==========================================================================================
-	void JointSwaySystem::Init(App::ECS::APPWorld& a_world)
+	void JointSwaySystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<Component::JointSwayComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -29,7 +29,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::JointSwayComponent* a_swayArray,
 				Component::LocalTransformComponent* a_trsArray
 			)

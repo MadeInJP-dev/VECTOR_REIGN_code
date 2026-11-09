@@ -2,6 +2,9 @@
 
 #include "Profile/ECSWorldProfiler.h"
 
+#include "Engine/ECS/Resource/HierarchyResource.h"
+#include "Engine/ECS/Resource/ResourceWaitResource.h"
+
 namespace Engine::ECS
 {
 	namespace
@@ -14,7 +17,11 @@ namespace Engine::ECS
 	}
 
 	World::World()
-	{}
+	{
+		// BeginFrame が毎フレーム引くので、無いと成立しない
+		AddResource<HierarchyResource>();
+		AddResource<ResourceWaitResource>();
+	}
 
 	World::~World()
 	{}
@@ -28,6 +35,8 @@ namespace Engine::ECS
 		ENGINE_ERRLOG(a_pComponentRegistry, "型情報(ComponentMetaRegistry)が渡されていません");
 		m_pComponentRegistry = a_pComponentRegistry;
 
+		RegisterEngineComponents();
+
 		m_storage.Init(m_pComponentRegistry, &m_engineServices);
 		m_systemManager.Init();
 
@@ -39,45 +48,9 @@ namespace Engine::ECS
 		return m_isInit;
 	}
 
-	//----------------------------------------------------------------------------------------------
-	// フレームの先頭処理
-	//
-	// 基盤がやるのは、1フレームの間に積まれた予約を捌くところまで。
-	//   システムのソート → 生成 → 引っ越し → 削除 → 作り直し
-	// 初期化フェーズの進行などは、それを持つ層(App::ECS::APPWorld)が override して差し込む
-	//----------------------------------------------------------------------------------------------
-	void World::BeginFrame()
+	void World::RegisterGameTypes()
 	{
-		m_systemManager.Sort();
-
-		ApplyReservedCreate();
-		ApplyReservedChange();
-		ApplyReservedRemove();
-
-		// 作り直しはシグネチャの変更として積まれるので、続けて流す
-		ApplyReservedRefresh();
-		ApplyReservedChange();
-	}
-
-	//----------------------------------------------------------------------------------------------
-	// 解放
-	//
-	// 借りているもの(音のインスタンス・ライトなど)は削除時に解放フック(ComponentTraits<T>::Release)が返す。
-	// リソースは返さない : 寿命は読み込みの場が決め、捨てるのはシーンの切れ目(ResourceManager::SweepUnusedAll)
-	//----------------------------------------------------------------------------------------------
-	void World::Release()
-	{
-		// 積まれたままの引っ越しを片付けてから消す
-		ApplyReservedChange();
-
-		for (const auto& _loca : m_storage.GetAllEntityLocation())
-		{
-			if (!_loca.pChunk) continue;
-			ReserveRemoveEntity(_loca.pChunk->entityData[_loca.chunkIndex]);
-		}
-		ApplyReservedRemove();
-
-		ENGINE_LOG("Worldの解放");
+		if (m_registerGameTypesFunc) m_registerGameTypesFunc(*this);
 	}
 
 	//==============================================================================================
@@ -111,13 +84,6 @@ namespace Engine::ECS
 		return a_location.pChunk->entityData[a_location.chunkIndex];
 	}
 
-	Entity World::GetEntity(const Core::GUID& a_guid)
-	{
-		// 基盤のエンティティは番号でしかなく、保存をまたいで残る識別子は持たない
-		(void)a_guid;
-		return Limits::INVALID_ENTITY;
-	}
-
 	Signature World::GetSignature(const Entity& a_entity) const
 	{
 		return m_storage.GetSignature(a_entity);
@@ -149,18 +115,12 @@ namespace Engine::ECS
 		Signature _sig = a_sig;
 		m_pComponentRegistry->ExpandRequired(_sig);
 
-		// 生まれた直後に何を載せるかは派生が決める(初期化フェーズのタグなど)
-		OnCreateEntitySignature(_sig);
+		// 生まれたエンティティは必ず PostDeserialize から始める。
+		// 保存データに ActiveTag が入っていても、初期化を飛ばさせない
+		_sig.set(GetCompTypeID<PostDeserializeTag>());
+		_sig.reset(GetCompTypeID<ActiveTag>());
 
 		return m_storage.Create(_sig);
-	}
-
-	void World::ReserveReleaseEntity(const Entity& a_entity)
-	{
-		if (a_entity == Limits::INVALID_ENTITY) return;
-
-		// 基盤には後始末の工程が無いので、そのまま削除を予約する
-		ReserveRemoveEntity(a_entity);
 	}
 
 	//==============================================================================================
@@ -173,8 +133,13 @@ namespace Engine::ECS
 		if (_toSig.test(a_typeID)) return;		// すでに持っている
 		_toSig.set(a_typeID);
 
-		// 構成が変わったので初期化からやり直させる(判断と中身は派生が持つ)
-		OnReenterInitSignature(_toSig);
+		// 構成が変わったので、動いているものは初期化からやり直させる。
+		// まだ初期化中のものは、今いるフェーズをそのまま続けさせる
+		if (_toSig.test(GetCompTypeID<ActiveTag>()))
+		{
+			_toSig.set(GetCompTypeID<PostDeserializeTag>());
+			_toSig.reset(GetCompTypeID<ActiveTag>());
+		}
 
 		ChangeEntityCmd _cmd = {};
 		_cmd.entity = a_entity;
@@ -331,17 +296,6 @@ namespace Engine::ECS
 	}
 
 	//==============================================================================================
-	// 派生へのフック
-	//==============================================================================================
-
-	void World::ApplyReservedRefresh()
-	{
-		// 基盤には作り直しの工程が無いので捨てるだけ。
-		// 初期化フェーズを持つ層が override して、後始末を通してから初期化へ戻す
-		m_commandBuffer.TakeRefresh();
-	}
-
-	//==============================================================================================
 	// 予約の反映・即時操作
 	//==============================================================================================
 
@@ -407,9 +361,10 @@ namespace Engine::ECS
 		Signature _toSig = a_cmd.toSig;
 		m_pComponentRegistry->ExpandRequired(_toSig);
 
-		// 初期化へ入り直すなら、直後に取り直されるので今持っているものは全部返させる。
-		// 入り直すかどうかの判断は派生が持つ(基盤はフェーズを知らない)
-		const bool _isReenteringInit = IsReenteringInit(m_storage.GetSignature(a_cmd.entity), _toSig);
+		// PostDeserialize へ入り直すなら、直後に取り直されるので今持っているものは全部返させる
+		// (返さないと二重に持つ)
+		const ComponentTypeID _postDeserializeID = GetCompTypeID<PostDeserializeTag>();
+		const bool _isReenteringInit = _toSig.test(_postDeserializeID) && !m_storage.GetSignature(a_cmd.entity).test(_postDeserializeID);
 
 		m_storage.Move(a_cmd.entity, _toSig, a_cmd.dataMap, _isReenteringInit);
 	}

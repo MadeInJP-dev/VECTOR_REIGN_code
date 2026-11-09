@@ -1,6 +1,6 @@
 #include "StancePoseSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Render/ModelComponent.h"
@@ -48,7 +48,7 @@ namespace App::System
 		}
 	}
 
-	void StancePoseSystem::Init(App::ECS::APPWorld& a_world)
+	void StancePoseSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書くので、チャンクを分けてワーカーで回す
 		a_world.ActiveJobTask<
@@ -61,7 +61,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				Component::StancePoseComponent* a_stanceArray,
 				Component::NodePoseComponent* a_nodePoseArray

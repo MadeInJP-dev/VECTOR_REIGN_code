@@ -1,8 +1,8 @@
 ﻿#include "StateMachineFixupSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/UpperAnimatorComponent.h"
 
@@ -50,7 +50,7 @@ namespace App::System
 		}
 	}
 
-	void StateMachineFixupSystem::Init(App::ECS::APPWorld& a_world)
+	void StateMachineFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Component::AnimatorComponent>(
 			Engine::ECS::ESystemType::PostDeserialize,
@@ -60,7 +60,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::AnimatorComponent* a_animatorArray
 			)
 			{
@@ -80,7 +80,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::UpperAnimatorComponent* a_animatorArray
 			)
 			{

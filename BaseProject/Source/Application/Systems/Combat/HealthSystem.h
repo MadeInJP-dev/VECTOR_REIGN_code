@@ -1,14 +1,14 @@
 #pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
 	// 受けたヒットぶん体力を減らし、0 になったら自分を消すシステム。
-	class HealthSystem : public App::ECS::APPISystem
+	class HealthSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

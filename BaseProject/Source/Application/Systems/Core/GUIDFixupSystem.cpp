@@ -1,11 +1,11 @@
 ﻿#include "GUIDFixupSystem.h"
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Engine/ECS/Component/GUIDComponent.h"
 
 namespace App::System
 {
-	void GUIDFixupSystem::Init(App::ECS::APPWorld& a_world)
+	void GUIDFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Engine::ECS::GUIDComponent>(
 			Engine::ECS::ESystemType::PostDeserialize,
@@ -14,7 +14,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Engine::ECS::GUIDComponent* a_guidArray
 				)
 			{

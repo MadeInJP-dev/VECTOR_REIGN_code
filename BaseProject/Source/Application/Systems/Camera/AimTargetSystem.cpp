@@ -1,6 +1,6 @@
 ﻿#include "AimTargetSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
@@ -46,7 +46,7 @@ namespace App::System
 	//   RefData 越しでも書き込みには違いないので WriteList に挙げる
 	//   (挙げないと、同じフェーズに読み手や書き手が来たときに実行順も待ち合わせも付かない)。
 	//==========================================================================================
-	void AimTargetSystem::Init(App::ECS::APPWorld& a_world)
+	void AimTargetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::Camera,

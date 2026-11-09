@@ -1,6 +1,6 @@
 ﻿#include "FollowLeaderSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/BoidTargetComponent.h"
 #include "Application/Components/Boid/PlatoonSpinComponent.h"
@@ -59,7 +59,7 @@ namespace App::System
 		constexpr float SPIN_RADIUS_MIN_RATE = 0.6f;
 	}
 
-	void FollowLeaderSystem::Init(App::ECS::APPWorld& a_world)
+	void FollowLeaderSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveJobTask<const Component::FollowTargetComponent, Component::BoidTargetComponent>(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -68,7 +68,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_activeTags*/,
+				Engine::ECS::ActiveTag* /*a_activeTags*/,
 				const Component::FollowTargetComponent* a_followTargetArray,
 				Component::BoidTargetComponent* a_targetArray
 			)

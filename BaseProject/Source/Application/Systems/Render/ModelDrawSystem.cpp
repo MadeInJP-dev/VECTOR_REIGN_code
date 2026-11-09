@@ -1,6 +1,6 @@
 ﻿#include "ModelDrawSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Raytracing/RayEngine.h"
@@ -26,7 +26,7 @@ namespace App::System
 	//
 	// DrawSubmitter / RayEngine はスレッド安全でないので、どちらもメインスレッドで回す。
 	//==========================================================================================
-	void ModelDrawSystem::Init(App::ECS::APPWorld& a_world)
+	void ModelDrawSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// ラスタライズ
@@ -38,7 +38,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				const Component::ModelComponent* a_modelArray
 			)
@@ -75,7 +75,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::RayTag* /*a_rayTags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::WorldMatrixComponent* a_worldMatArray

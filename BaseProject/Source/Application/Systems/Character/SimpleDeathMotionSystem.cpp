@@ -1,16 +1,16 @@
 ﻿#include "SimpleDeathMotionSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/ECS/Event/EffectEvent/EffectEvent.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 
 #include "Application/Components/Character/SimpleDeathMotionComponent.h"
 #include "Application/Components/Character/DeathSmokeTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Physics/Collider.h"
@@ -195,7 +195,7 @@ namespace App::System
 		}
 	}
 
-	void SimpleDeathMotionSystem::Init(App::ECS::APPWorld& a_world)
+	void SimpleDeathMotionSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// [PostDeserialize] エフェクトのハンドルを取り、段を生きているところへ戻す
@@ -210,7 +210,7 @@ namespace App::System
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag*               /*a_tag*/,
+				Engine::ECS::PostDeserializeTag*               /*a_tag*/,
 				Component::SimpleDeathMotionComponent*             a_motionArray
 			)
 			{
@@ -256,7 +256,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::SimpleDeathMotionComponent*             a_motionArray,
 				Component::LocalTransformComponent*          a_transArray,
@@ -428,16 +428,16 @@ namespace App::System
 		// そこで煙の側から親の段を見て、再生の要求を書く。
 		// 親が居なくなっていたら(煙が出る前に親が消えた)自分も消える
 		//--------------------------------------------------------------------------
-		a_world.ActiveTask<const Component::DeathSmokeTag, const Component::HierarchyComponent, Component::EffectPlayRequestComponent>(
+		a_world.ActiveTask<const Component::DeathSmokeTag, const Engine::ECS::HierarchyComponent, Component::EffectPlayRequestComponent>(
 			Engine::ECS::ESystemType::Physics,
 			"DeathSmokeSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::DeathSmokeTag*              /*a_tagArray*/,
-				const Component::HierarchyComponent*         a_hierarchyArray,
+				const Engine::ECS::HierarchyComponent*         a_hierarchyArray,
 				Component::EffectPlayRequestComponent*       a_requestArray
 			)
 			{

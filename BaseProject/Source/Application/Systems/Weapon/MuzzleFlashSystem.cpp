@@ -1,6 +1,6 @@
 ﻿#include "MuzzleFlashSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Weapon/WeaponFireComponent.h"
@@ -29,7 +29,7 @@ namespace App::System
 	//   WeaponProjectileSpawnSystem が弾を出せなかったときに isFired を下ろすので、その後に読む。
 	// ・エフェクトの Play を直接呼ぶのでメインスレッドで回す。
 	//==========================================================================================
-	void MuzzleFlashSystem::Init(App::ECS::APPWorld& a_world)
+	void MuzzleFlashSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::MuzzleComponent, const Component::WeaponFireComponent, const Component::WorldMatrixComponent,
 			const Component::EffectAssetComponent, Component::EffectRuntimeComponent, Component::EffectPlayRequestComponent, Component::EffectOverrideComponent>(
@@ -40,7 +40,7 @@ namespace App::System
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::MuzzleComponent* a_muzzleArray,
 				const Component::WeaponFireComponent* a_fireArray,
 				const Component::WorldMatrixComponent* a_worldMatArray,

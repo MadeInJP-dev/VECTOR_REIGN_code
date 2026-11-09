@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
@@ -13,11 +13,11 @@ namespace App::System
 	//
 	// 遷移より前に走る必要があるため、Awake フェーズの先頭付近に登録すること
 	//==========================================================================================
-	class ModelReadyGateSystem : public App::ECS::APPISystem
+	class ModelReadyGateSystem : public Engine::ECS::ISystem
 	{
 	public:
 
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

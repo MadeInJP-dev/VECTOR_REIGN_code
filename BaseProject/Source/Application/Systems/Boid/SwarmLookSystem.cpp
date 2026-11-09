@@ -1,6 +1,6 @@
 ﻿#include "SwarmLookSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/Components/Boid/BoidMembershipComponent.h"
@@ -82,7 +82,7 @@ namespace App::System
 		}
 	}
 
-	void SwarmLookSystem::Init(App::ECS::APPWorld& a_world)
+	void SwarmLookSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// リーダー : 進んでいる向きへ
@@ -95,7 +95,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::BoidLeaderComponent*        a_leaderArray,
 				const Component::ActualVelocityComponent*    a_actualArray,
 				Component::LookAngleComponent*               a_lookArray
@@ -121,7 +121,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::PlatoonLeaderComponent*     a_platoonArray,
 				const Component::ActualVelocityComponent*    a_actualArray,
 				Component::LookAngleComponent*               a_lookArray
@@ -162,7 +162,7 @@ namespace App::System
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::BoidMembershipComponent*    a_memberArray,
 				const Component::BoidSteeringParamsComponent* a_paramsArray,
 				Component::LookAngleComponent*               a_lookArray
@@ -208,7 +208,7 @@ namespace App::System
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::SwarmMissileComponent*      a_missileArray,
 				Component::LookAngleComponent*               a_lookArray
 			)
@@ -239,7 +239,7 @@ namespace App::System
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::SwarmBurstComponent*        a_burstArray,
 				Component::LookAngleComponent*               a_lookArray
 			)

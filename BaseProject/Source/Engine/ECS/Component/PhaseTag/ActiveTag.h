@@ -1,7 +1,7 @@
 ﻿
 #pragma once
 
-namespace App::Component
+namespace Engine::ECS
 {
 	struct ActiveTag {};
 }

@@ -1,6 +1,6 @@
 #include "BoosterEffectSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Effect/BoosterEffectComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
@@ -47,7 +47,7 @@ namespace App::System
 	//   見せるには、絵の違うものが一度だけ弾ける方が伝わる。
 	//   出したものは destroyOnFinish で自分から消えるので後片付けは要らない。
 	//==========================================================================================
-	void BoosterEffectSystem::Init(App::ECS::APPWorld& a_world)
+	void BoosterEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::BoosterEffectComponent, const Component::EffectPlayRequestComponent, Component::EffectOverrideComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -56,7 +56,7 @@ namespace App::System
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::BoosterEffectComponent*           a_boosterArray,
 				const Component::EffectPlayRequestComponent* a_requestArray,
 				Component::EffectOverrideComponent*          a_overrideArray

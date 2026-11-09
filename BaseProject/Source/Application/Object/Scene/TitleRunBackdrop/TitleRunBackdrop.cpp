@@ -10,7 +10,7 @@
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
@@ -265,9 +265,9 @@ namespace App::Object
 			}
 		}
 
-		a_world.ForEach<const Component::ColliderComponent, const Component::HierarchyComponent>(
+		a_world.ForEach<const Component::ColliderComponent, const Engine::ECS::HierarchyComponent>(
 			[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count,
-				const Component::ColliderComponent* a_colliderArray, const Component::HierarchyComponent* a_hierarchyArray)
+				const Component::ColliderComponent* a_colliderArray, const Engine::ECS::HierarchyComponent* a_hierarchyArray)
 			{
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{

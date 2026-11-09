@@ -1,13 +1,13 @@
 #include "AdditivePoseFreeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Animation/AdditivePoseComponent.h"
 #include "Application/InstanceResource/AdditiveBoneEntry.h"
 
 namespace App::System
 {
-	void AdditivePoseFreeSystem::Init(App::ECS::APPWorld& a_world)
+	void AdditivePoseFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ReleaseTask<Component::AdditivePoseComponent>(
 			Engine::ECS::ESystemType::Release,
@@ -16,7 +16,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ReleaseTag* /*a_releaseTag*/,
+				Engine::ECS::ReleaseTag* /*a_releaseTag*/,
 				Component::AdditivePoseComponent* a_additiveArray
 			)
 			{

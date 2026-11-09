@@ -1,36 +1,36 @@
 ﻿#include "AttachmentReadyGateSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/InstanceResource/ResourceWaitResource.h"
+#include "Engine/ECS/Resource/ResourceWaitResource.h"
 
 namespace App::System
 {
-	void AttachmentReadyGateSystem::Init(App::ECS::APPWorld& a_world)
+	void AttachmentReadyGateSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.AwakeTask<const Component::FollowAnimationNodeComponent, const Component::HierarchyComponent>(
+		a_world.AwakeTask<const Component::FollowAnimationNodeComponent, const Engine::ECS::HierarchyComponent>(
 			Engine::ECS::ESystemType::Awake,
 			"AttachmentReadyGateSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::AwakeTag* /*a_awakeTag*/,
+				Engine::ECS::AwakeTag* /*a_awakeTag*/,
 				const Component::FollowAnimationNodeComponent* /*a_pFollowArray*/,
-				const Component::HierarchyComponent* a_pHierarchyArray
+				const Engine::ECS::HierarchyComponent* a_pHierarchyArray
 			)
 			{
-				auto& _wait = a_ctx.pWorld->RefResource<InstanceResource::ResourceWaitResource>();
+				auto& _wait = a_ctx.pWorld->RefResource<Engine::ECS::ResourceWaitResource>();
 				auto& _resourceManager = *a_ctx.pServices->pResourceManager;
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
-					const Component::HierarchyComponent& _hierarchyComp = a_pHierarchyArray[_i];
+					const Engine::ECS::HierarchyComponent& _hierarchyComp = a_pHierarchyArray[_i];
 
 					// 親がまだ結びついていない。
 					// 親を持つはずなのに解決されていないだけなので、繋がるまで待つ。
@@ -63,6 +63,6 @@ namespace App::System
 		.After("ModelReadyGateSystem")
 		// 絞り込みに使わない読み書き : 親のモデル、待ちの登録
 		.Reads<Component::ModelComponent>()
-		.WritesResource<InstanceResource::ResourceWaitResource>();
+		.WritesResource<Engine::ECS::ResourceWaitResource>();
 	}
 }

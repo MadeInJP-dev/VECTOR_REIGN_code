@@ -1,15 +1,15 @@
 #pragma once
 
-#include "Application/ECS/ISystem/APPISystem.h"
+#include "Engine/ECS/System/ISystem.h"
 
 namespace App::System
 {
 	// CameraParamComponent.isDirty が立っているカメラの射影行列を作り直すシステム。
 	// スピードに応じた画角の変化(TPSSystem が fovBoost を書く)を反映するために使う。
-	class CameraProjUpdateSystem : public App::ECS::APPISystem
+	class CameraProjUpdateSystem : public Engine::ECS::ISystem
 	{
 	public:
 
-		void Init(App::ECS::APPWorld& a_world) override;
+		void Init(Engine::ECS::World& a_world) override;
 	};
 }

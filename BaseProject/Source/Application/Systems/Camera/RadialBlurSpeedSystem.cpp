@@ -1,6 +1,6 @@
 ﻿#include "RadialBlurSpeedSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Camera/TPSCameraStateComponent.h"
 #include "Application/Components/Camera/RadialBlurComponent.h"
@@ -41,7 +41,7 @@ namespace App::System
 		}
 	}
 
-	void RadialBlurSpeedSystem::Init(App::ECS::APPWorld& a_world)
+	void RadialBlurSpeedSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::TPSCameraStateComponent, Component::RadialBlurComponent>(
@@ -51,7 +51,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::TPSCameraStateComponent* a_tpsStatArray,
 				Component::RadialBlurComponent* a_radialArray
 			)

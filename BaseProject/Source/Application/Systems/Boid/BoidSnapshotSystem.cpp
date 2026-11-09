@@ -1,6 +1,6 @@
 #include "BoidSnapshotSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/BoidMembershipComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -22,7 +22,7 @@ namespace App::System
 	//   (小隊の配列へ積むのは、チャンクを分けて同時にやると取り合いになる)。
 	// ・PreUpdate 帯。速度の書き手(HomingSystem など)の後に並ぶのは読み書きの依存で決まる。
 	//==============================================================================
-	void BoidSnapshotSystem::Init(App::ECS::APPWorld& a_world)
+	void BoidSnapshotSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PreUpdate,
@@ -37,14 +37,14 @@ namespace App::System
 				_snapshot.Clear();
 
 				a_ctx.pWorld->ForEach<
-					const Component::ActiveTag,
+					const Engine::ECS::ActiveTag,
 					const Component::BoidMembershipComponent,
 					const Component::LocalTransformComponent,
 					const Component::DesiredVelocityComponent>(
 						[&_snapshot](
 							Engine::ECS::Chunk*,
 							uint32_t a_count,
-							const Component::ActiveTag*,
+							const Engine::ECS::ActiveTag*,
 							const Component::BoidMembershipComponent* a_memberArray,
 							const Component::LocalTransformComponent* a_trsArray,
 							const Component::DesiredVelocityComponent* a_velArray

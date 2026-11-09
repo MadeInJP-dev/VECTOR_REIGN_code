@@ -1,6 +1,6 @@
 ﻿#include "AlignToVelocitySystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Weapon/Projectile/AlignToVelocityComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
@@ -18,7 +18,7 @@ namespace App::System
 	//   そのフレームの曲がった向きに合わせられる(LockOnRotationSystem と同じ帯)。
 	// ・上の向きはワールドの +Y。真上・真下へ飛ぶときは LookRotation が別の軸で作り直す。
 	//==============================================================================
-	void AlignToVelocitySystem::Init(App::ECS::APPWorld& a_world)
+	void AlignToVelocitySystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書くので、ワーカーで回す
 		a_world.ActiveJobTask<const Component::AlignToVelocityComponent, const Component::DesiredVelocityComponent, Component::LocalTransformComponent>(
@@ -28,7 +28,7 @@ namespace App::System
 				Engine::ECS::Chunk*                             /*a_pChunk*/,
 				uint32_t                                        a_count,
 				const Engine::ECS::SystemContext&               /*a_ctx*/,
-				Component::ActiveTag*                           /*a_tags*/,
+				Engine::ECS::ActiveTag*                           /*a_tags*/,
 				const Component::AlignToVelocityComponent*      a_alignArray,
 				const Component::DesiredVelocityComponent*      a_velArray,
 				Component::LocalTransformComponent*             a_trsArray

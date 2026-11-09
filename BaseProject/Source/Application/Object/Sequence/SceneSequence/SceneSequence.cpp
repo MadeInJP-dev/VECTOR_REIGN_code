@@ -1,7 +1,7 @@
 ﻿#include "SceneSequence.h"
 
 #include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/EditorField/EditorField.h"
@@ -230,11 +230,11 @@ namespace App::Object
 		bool _isFound = false;
 		bool _isDead  = false;
 
-		a_context.pWorld->ForEach<const Component::ActiveTag, const Component::PlayerControllTag>(
+		a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const Component::ActiveTag* /*a_activeTagArray*/,
+				const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/
 			)
 			{
@@ -414,11 +414,11 @@ namespace App::Object
 		const Core::GUID _selfGUID = GetGUID();
 		if (!_selfGUID.IsValid()) return;
 
-		a_context.pWorld->ForEach<const Component::ActiveTag, const Component::SpawnerComponent>(
+		a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::SpawnerComponent>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const Component::ActiveTag* /*a_activeTagArray*/,
+				const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 				const Component::SpawnerComponent* a_spawnerArray
 			)
 			{
@@ -619,11 +619,11 @@ namespace App::Object
 		const Core::GUID _selfGUID = GetGUID();
 		if (_selfGUID.IsValid())
 		{
-			a_context.pWorld->ForEach<const Component::ActiveTag, const Component::SpawnerComponent>(
+			a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::SpawnerComponent>(
 				[&](
 					Engine::ECS::Chunk* a_pChunk,
 					uint32_t a_count,
-					const Component::ActiveTag* /*a_activeTagArray*/,
+					const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 					const Component::SpawnerComponent* a_spawnerArray
 				)
 				{

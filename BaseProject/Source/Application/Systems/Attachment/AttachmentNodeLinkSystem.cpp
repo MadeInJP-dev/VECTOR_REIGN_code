@@ -1,32 +1,32 @@
 ﻿#include "AttachmentNodeLinkSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 
 namespace App::System
 {
-	void AttachmentNodeLinkSystem::Init(App::ECS::APPWorld& a_world)
+	void AttachmentNodeLinkSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.StartTask<Component::FollowAnimationNodeComponent, const Component::HierarchyComponent>(
+		a_world.StartTask<Component::FollowAnimationNodeComponent, const Engine::ECS::HierarchyComponent>(
 			Engine::ECS::ESystemType::Start,
 			"AttachmentNodeLinkSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::StartTag* /*a_tag*/,
+				Engine::ECS::StartTag* /*a_tag*/,
 				Component::FollowAnimationNodeComponent* a_followArray,
-				const Component::HierarchyComponent* a_hierarchyArray
+				const Engine::ECS::HierarchyComponent* a_hierarchyArray
 				)
 			{
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
 					Component::FollowAnimationNodeComponent& _followComp = a_followArray[_i];
-					const Component::HierarchyComponent& _hierarchyComp = a_hierarchyArray[_i];
+					const Engine::ECS::HierarchyComponent& _hierarchyComp = a_hierarchyArray[_i];
 
 					// 親エンティティはヒエラルキーから取得する
 					Engine::ECS::Entity _parentID = _hierarchyComp.parentID;

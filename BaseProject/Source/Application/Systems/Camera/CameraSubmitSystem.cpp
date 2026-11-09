@@ -1,9 +1,9 @@
 ﻿#include "CameraSubmitSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
@@ -21,7 +21,7 @@
 
 namespace App::System
 {
-	void CameraSubmitSystem::Init(App::ECS::APPWorld& a_world)
+	void CameraSubmitSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// 読み込んだカメラの描画構成のハンドルを取り直す
@@ -37,7 +37,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag* /*a_tag*/,
+				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::CameraParamComponent* a_array
 				)
 			{
@@ -183,11 +183,11 @@ namespace App::System
 					_mainCamera = a_ctx.pWorld->RefResource<InstanceResource::SingletonEntityResource>().mainCamera;
 				}
 
-				a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::CameraTag, const Component::CameraParamComponent, const Component::ProjMatComponent, const Component::WorldMatrixComponent>(
+				a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::CameraTag, const Component::CameraParamComponent, const Component::ProjMatComponent, const Component::WorldMatrixComponent>(
 					[&](
 						Engine::ECS::Chunk*		a_pChunk,
 						uint32_t							a_count,
-						const Component::ActiveTag*					/*a_tags*/,
+						const Engine::ECS::ActiveTag*					/*a_tags*/,
 						const Component::CameraTag*					/*a_camTagArray*/,
 						const Component::CameraParamComponent*			a_camParamArray,
 						const Component::ProjMatComponent*				a_projMatArray,

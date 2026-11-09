@@ -5,7 +5,7 @@
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイスと、コントローラーのボタンの待ち受け
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/InstanceResource/UserDataResource.h"
 #include "Application/InstanceResource/UINavigationResource.h"	// 待ち受けの間は項目移動を止める
 #include "Application/Game/UserData/UserData.h"

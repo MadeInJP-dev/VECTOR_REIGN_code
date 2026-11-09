@@ -1,6 +1,6 @@
 ﻿#include "OneShotEffectSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/ECS/Event/EffectEvent/EffectEvent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 
@@ -47,7 +47,7 @@ namespace App::System
 		}
 	}
 
-	void OneShotEffectSystem::Init(App::ECS::APPWorld& a_world)
+	void OneShotEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PostUpdate,

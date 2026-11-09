@@ -1,6 +1,6 @@
 ﻿#include "PlatoonAimPointSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Boid/PlatoonLeaderComponent.h"
 #include "Application/Components/Combat/AimPointComponent.h"
@@ -25,7 +25,7 @@ namespace App::System
 	// ・位置はボイドの写し(BoidSnapshotResource。PreUpdate の頭で作る)から引く。
 	//   誘導(HomingSystem)は同じ PreUpdate で読むので、遅れても1フレーム。
 	//==============================================================================
-	void PlatoonAimPointSystem::Init(App::ECS::APPWorld& a_world)
+	void PlatoonAimPointSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 書くのは自分のチャンクの狙点だけ、写しは読むだけなので、チャンクを分けてワーカーで回す
 		a_world.ActiveJobTask<const Component::PlatoonLeaderComponent, Component::AimPointComponent>(
@@ -35,7 +35,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::PlatoonLeaderComponent* /*a_leaderArray*/,
 				Component::AimPointComponent* a_aimPointArray
 			)

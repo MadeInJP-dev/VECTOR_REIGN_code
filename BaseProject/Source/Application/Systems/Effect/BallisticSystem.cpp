@@ -1,6 +1,6 @@
 ﻿#include "BallisticSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Effect/BallisticComponent.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
@@ -37,7 +37,7 @@ namespace App::System
 		constexpr float GROUND_NORMAL_Y = 0.3f;
 	}
 
-	void BallisticSystem::Init(App::ECS::APPWorld& a_world)
+	void BallisticSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::BallisticComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -46,7 +46,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::BallisticComponent*               a_ballisticArray,
 				Component::LocalTransformComponent*          a_transArray
 			)

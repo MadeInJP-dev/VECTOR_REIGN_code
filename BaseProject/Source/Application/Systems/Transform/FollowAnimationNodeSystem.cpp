@@ -1,17 +1,17 @@
 ﻿#include "FollowAnimationNodeSystem.h"
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
 namespace App::System
 {
-	void FollowAnimationNodeSystem::Init(App::ECS::APPWorld& a_world)
+	void FollowAnimationNodeSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveTask<const Component::FollowAnimationNodeComponent, const Component::HierarchyComponent, Component::LocalTransformComponent>(
+		a_world.ActiveTask<const Component::FollowAnimationNodeComponent, const Engine::ECS::HierarchyComponent, Component::LocalTransformComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
 			"FollowAnimationNodeSystem",
 			[]
@@ -19,16 +19,16 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::FollowAnimationNodeComponent* a_followArray,
-				const Component::HierarchyComponent* a_hierarchyArray,
+				const Engine::ECS::HierarchyComponent* a_hierarchyArray,
 				Component::LocalTransformComponent* a_transArray
 			)
 			{
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
 					const Component::FollowAnimationNodeComponent& _followComp = a_followArray[_i];
-					const Component::HierarchyComponent& _hierarchyComp = a_hierarchyArray[_i];
+					const Engine::ECS::HierarchyComponent& _hierarchyComp = a_hierarchyArray[_i];
 					Component::LocalTransformComponent& _trsComp = a_transArray[_i];
 
 					// 親エンティティはヒエラルキーから取得する

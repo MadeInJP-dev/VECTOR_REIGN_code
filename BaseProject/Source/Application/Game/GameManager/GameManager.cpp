@@ -9,8 +9,9 @@
 // シーン関係
 #include "../../../Engine/Scene/SceneManager/SceneManager.h"
 
-// ECS関係(ゲーム用のワールド)
-#include "../../ECS/World/APPWorld.h"
+// ECS関係
+#include "Engine/ECS/World/World.h"
+#include "../../ECS/World/WorldTypeRegister.h"
 #include "../../InstanceResource/GameDataResource.h"
 #include "../../InstanceResource/UserDataResource.h"
 #include "../../InstanceResource/DebugCommandResource.h"
@@ -165,10 +166,7 @@ namespace App::Game
 		// ------------------------------------------------------------------
 		// シーンが持つワールドの作り手を差し込む。
 		//
-		// エンジンは基盤の Engine::ECS::World としてしか触らないので、
-		// 「どの種類のワールドを立てるか」はゲーム側のここが決める。
-		// 何を登録するかは App::ECS::APPWorld::RegisterGameTypes が持っている
-		// (中身は Application/ECS/World/WorldTypeRegister.cpp)。
+		// 何を登録するかはゲーム側が決める(中身は Application/ECS/World/WorldTypeRegister.cpp)。
 		//
 		// シーンをまたぐ記録(m_gameData)の入口もここで各ワールドへ置く。
 		// 使う側(システム・オブジェクト)はワールドから GameDataResource で引く。
@@ -181,7 +179,9 @@ namespace App::Game
 			 pInputActionManager = m_upInputActionManager.get(),
 			 pDebugCommands = m_upDebugKeys ? &m_upDebugKeys->GetCommands() : nullptr]() -> std::unique_ptr<Engine::ECS::World>
 			{
-				auto _upWorld = std::make_unique<App::ECS::APPWorld>();
+				auto _upWorld = std::make_unique<Engine::ECS::World>();
+				_upWorld->SetRegisterGameTypesFunc(&App::ECS::RegisterGameTypes);
+
 				_upWorld->AddResource<App::InstanceResource::GameDataResource>();
 				_upWorld->RefResource<App::InstanceResource::GameDataResource>().pGameData = pGameData;
 

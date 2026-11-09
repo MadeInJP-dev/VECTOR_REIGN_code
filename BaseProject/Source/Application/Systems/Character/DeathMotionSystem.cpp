@@ -2,17 +2,17 @@
 
 #include <cstring>
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/ECS/Event/EffectEvent/EffectEvent.h"
 
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
 
 #include "Application/Components/Character/DeathMotionComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Effect/BallisticComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Utility/EffectSpawnHelper.h"
 #include "Application/Utility/PrefabSpawnHelper.h"
 
@@ -80,7 +80,7 @@ namespace App::System
 
 			const auto _transTypeID     = a_world.GetCompTypeID<Component::LocalTransformComponent>();
 			const auto _ballisticTypeID = a_world.GetCompTypeID<Component::BallisticComponent>();
-			const auto _hierarchyTypeID = a_world.GetCompTypeID<Component::HierarchyComponent>();
+			const auto _hierarchyTypeID = a_world.GetCompTypeID<Engine::ECS::HierarchyComponent>();
 
 			//------------------------------------------------------------------
 			// 姿勢をワールドへ直す : ルートの代わりは本体。親が子より前に並んでいる
@@ -163,7 +163,7 @@ namespace App::System
 		}
 	}
 
-	void DeathMotionSystem::Init(App::ECS::APPWorld& a_world)
+	void DeathMotionSystem::Init(Engine::ECS::World& a_world)
 	{
 		//--------------------------------------------------------------------------
 		// [PostDeserialize] プレハブとエフェクトのハンドルを取り、生きている状態へ戻す
@@ -178,7 +178,7 @@ namespace App::System
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::PostDeserializeTag*               /*a_tag*/,
+				Engine::ECS::PostDeserializeTag*               /*a_tag*/,
 				Component::DeathMotionComponent*             a_motionArray
 			)
 			{
@@ -218,7 +218,7 @@ namespace App::System
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*                        /*a_tags*/,
+				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::DeathMotionComponent*             a_motionArray,
 				Component::LocalTransformComponent*          a_transArray

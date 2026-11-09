@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Render/HitFlashComponent.h"
 
 namespace App::Component
@@ -61,7 +61,7 @@ namespace App::Component
 	//
 	// 武器は持ち主の子として付く(体力を持つのは持ち主)ので、武器から見て
 	// 「持ち主が死んでいるか」を知りたいときに使う。本体が武器を兼ねる敵は自分を見て終わる。
-	// 使う側は HealthComponent と HierarchyComponent の読みを宣言すること
+	// 使う側は HealthComponent と Engine::ECS::HierarchyComponent の読みを宣言すること
 	//==========================================================================================
 	inline bool IsDeadSelfOrOwner(Engine::ECS::World& a_world, Engine::ECS::Entity a_entity)
 	{
@@ -72,8 +72,8 @@ namespace App::Component
 		{
 			if (IsDeadEntity(a_world, a_entity)) return true;
 
-			if (!a_world.HasComponent<HierarchyComponent>(a_entity)) return false;
-			const HierarchyComponent* _pHierarchy = a_world.RefData<HierarchyComponent>(a_entity);
+			if (!a_world.HasComponent<Engine::ECS::HierarchyComponent>(a_entity)) return false;
+			const Engine::ECS::HierarchyComponent* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(a_entity);
 			if (!_pHierarchy) return false;
 
 			a_entity = _pHierarchy->parentID;

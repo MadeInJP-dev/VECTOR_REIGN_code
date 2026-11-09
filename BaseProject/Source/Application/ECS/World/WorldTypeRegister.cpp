@@ -1,13 +1,13 @@
 ﻿#include "WorldTypeRegister.h"
 
-#include "APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 // コンポーネント関係
 // システムフェーズタグ
-#include "Application/Components/Core/PhaseTag/PostDeserializeTag.h"
-#include "Application/Components/Core/PhaseTag/AwakeTag.h"
-#include "Application/Components/Core/PhaseTag/StartTag.h"
-#include "Application/Components/Core/PhaseTag/ActiveTag.h"
+#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/PhaseTag/AwakeTag.h"
+#include "Engine/ECS/Component/PhaseTag/StartTag.h"
+#include "Engine/ECS/Component/PhaseTag/ActiveTag.h"
 
 // コンポーネント
 #include "Application/Components/Render/RayTag.h"
@@ -43,7 +43,7 @@
 #include "Engine/ECS/Component/GUIDComponent.h"
 #include "Engine/ECS/Component/TransientTag.h"
 #include "Application/Components/Core/NameComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Transform/JointSwayComponent.h"
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
 #include "Application/Components/Core/SpawnerComponent.h"
@@ -264,9 +264,9 @@
 #include "Application/Systems/UI/HUDGatherSystem.h"
 
 // リソース関係
-#include "Application/InstanceResource/HierarchyResource.h"
+#include "Engine/ECS/Resource/HierarchyResource.h"
 #include "Application/InstanceResource/SingletonEntityResource.h"
-#include "Application/InstanceResource/ResourceWaitResource.h"
+#include "Engine/ECS/Resource/ResourceWaitResource.h"
 #include "../../InstanceResource/AdditiveBoneEntry.h"
 #include "Application/InstanceResource/HitEventResource.h"
 #include "Application/InstanceResource/WormWaveResource.h"
@@ -285,14 +285,9 @@
 
 namespace App::ECS
 {
-	void RegisterGameTypes(APPWorld& a_world)
+	void RegisterGameTypes(Engine::ECS::World& a_world)
 	{
-		// ECSにコンポーネントを登録
-		a_world.RegisterComponent<Component::PostDeserializeTag>("PostDeserializeTag");
-		a_world.RegisterComponent<Component::AwakeTag>("AwakeTag");
-		a_world.RegisterComponent<Component::StartTag>("StartTag");
-		a_world.RegisterComponent<Component::ActiveTag>("ActiveTag");
-		a_world.RegisterComponent<Component::ReleaseTag>("ReleaseTag");
+		// ECSにコンポーネントを登録(フェーズタグ・GUID・親子はワールドが登録済み)
 		a_world.RegisterComponent<Component::EnemyTag>("EnemyTag");
 
 		a_world.RegisterComponent<Component::RayTag>("RayTag");
@@ -329,10 +324,8 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::SkeletonPoseComponent>("SkeletonPoseComponent");
 		a_world.RegisterComponent<Component::NodePoseComponent>("NodePoseComponent");
 		a_world.RegisterComponent<Component::NameComponent>("NameComponent");
-		a_world.RegisterComponent<Engine::ECS::GUIDComponent>("GUIDComponent");
 		// 実行中にプレハブから出したものの印。シーンの保存(BaseScene::Archive)はこれを飛ばす
 		a_world.RegisterComponent<Engine::ECS::TransientTag>("TransientTag");
-		a_world.RegisterComponent<Component::HierarchyComponent>("HierarchyComponent");
 		a_world.RegisterComponent<Component::JointSwayComponent>("JointSwayComponent");
 		// 出現させた側(SceneSequence)の印。ウェーブの全滅判定に使う
 		a_world.RegisterComponent<Component::SpawnerComponent>("SpawnerComponent");
@@ -721,9 +714,7 @@ namespace App::ECS
 	
 
 		// シングルトンインスタンスの登録
-		a_world.AddResource<InstanceResource::HierarchyResource>();
 		a_world.AddResource<InstanceResource::SingletonEntityResource>();
-		a_world.AddResource<InstanceResource::ResourceWaitResource>();
 		a_world.AddResource<InstanceResource::HitEventResource>();
 		a_world.AddResource<InstanceResource::DeathEventResource>();
 		a_world.AddResource<InstanceResource::WaveAnnounceResource>();
@@ -761,7 +752,7 @@ namespace App::ECS
 		a_world.RefResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::SkinningMeshData>>().Reserve(100);
 		a_world.RefResource<std::vector<Engine::Graphics::Raytracing::DynamicRaytracingInitRequest>>();
 
-		a_world.RefResource<InstanceResource::HierarchyResource>().isDirty = true;
+		a_world.RefResource<Engine::ECS::HierarchyResource>().isDirty = true;
 
 		// 1フレーム分のヒット数はたかが知れているので少なめに確保
 		a_world.RefResource<InstanceResource::HitEventResource>().Reserve(256);

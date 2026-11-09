@@ -6,7 +6,7 @@
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイス(パッドを触ったら項目移動へ)
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/InstanceResource/UINavigationResource.h"
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/UIBase.h"

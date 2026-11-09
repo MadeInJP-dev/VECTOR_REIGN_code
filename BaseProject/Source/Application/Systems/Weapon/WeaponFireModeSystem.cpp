@@ -1,6 +1,6 @@
 ﻿#include "WeaponFireModeSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Weapon/WeaponTriggerComponent.h"
 #include "Application/Components/Weapon/WeaponFireComponent.h"
@@ -10,7 +10,7 @@
 #include "Application/Components/Weapon/WeaponConfig/WeaponOverHeatComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponReloadComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
 namespace App::System
 {
@@ -85,7 +85,7 @@ namespace App::System
 		}
 	}
 
-	void WeaponFireModeSystem::Init(App::ECS::APPWorld& a_world)
+	void WeaponFireModeSystem::Init(Engine::ECS::World& a_world)
 	{
 		//==================================================================================
 		// 連射 : 押している間、発射レートの間隔で撃ち続ける
@@ -97,7 +97,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::AutoFireComponent* a_autoArray,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponTriggerComponent* a_triggerArray
@@ -130,7 +130,7 @@ namespace App::System
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()
 		// 絞り込みに使わない読み : 持ち主の生死(IsDeadSelfOrOwner。死亡状態を書くのは PostUpdate 帯)
-		.Reads<Component::HealthComponent, Component::HierarchyComponent>();
+		.Reads<Component::HealthComponent, Engine::ECS::HierarchyComponent>();
 
 		//==================================================================================
 		// バースト : 一度始まったら引き金を離しても撃ち切り、撃ち切ったら waitTime あけて次へ
@@ -142,7 +142,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::BurstFireComponent* a_burstArray,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponTriggerComponent* a_triggerArray
@@ -190,7 +190,7 @@ namespace App::System
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem", "AutoFireSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()
 		// 絞り込みに使わない読み : 持ち主の生死(IsDeadSelfOrOwner。死亡状態を書くのは PostUpdate 帯)
-		.Reads<Component::HealthComponent, Component::HierarchyComponent>();
+		.Reads<Component::HealthComponent, Engine::ECS::HierarchyComponent>();
 
 		//==================================================================================
 		// 単発 : 引いた瞬間に1発。撃ってから waitTime たつまでは引き直しても撃たない
@@ -202,7 +202,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				Component::SemiAutoFireComponent* a_semiArray,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponTriggerComponent* a_triggerArray
@@ -237,6 +237,6 @@ namespace App::System
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem", "BurstFireSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()
 		// 絞り込みに使わない読み : 持ち主の生死(IsDeadSelfOrOwner。死亡状態を書くのは PostUpdate 帯)
-		.Reads<Component::HealthComponent, Component::HierarchyComponent>();
+		.Reads<Component::HealthComponent, Engine::ECS::HierarchyComponent>();
 	}
 }

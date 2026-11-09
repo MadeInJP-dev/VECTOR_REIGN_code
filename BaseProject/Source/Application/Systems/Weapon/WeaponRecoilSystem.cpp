@@ -1,11 +1,11 @@
 ﻿#include "WeaponRecoilSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Weapon/WeaponFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponRecoilComponent.h"
 #include "Application/Components/Input/PlayerControllTag.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Physics/Collider.h"
 
 #include "Application/InstanceResource/CameraShakeResource.h"
@@ -24,7 +24,7 @@ namespace App::System
 	// ・弾が出なかったフレームは WeaponProjectileSpawnSystem が isFired を下ろすので、その後に読む。
 	// ・共有のリソースへ足すのでメインスレッドで回す。
 	//==========================================================================================
-	void WeaponRecoilSystem::Init(App::ECS::APPWorld& a_world)
+	void WeaponRecoilSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::WeaponFireComponent, const Component::WeaponRecoilComponent>(
 			Engine::ECS::ESystemType::Update,
@@ -34,7 +34,7 @@ namespace App::System
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag*,
+				Engine::ECS::ActiveTag*,
 				const Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponRecoilComponent* a_recoilArray
 			)
@@ -56,7 +56,7 @@ namespace App::System
 		// 順序 : 弾が出なかった印(isFired を下ろす)が付いた後に読む
 		.After("WeaponProjectileSpawnSystem")
 		// 絞り込みに使わない読み : 親を辿った本体(ResolveShooterEntity)とプレイヤーの印
-		.Reads<Component::HierarchyComponent, Component::ColliderComponent, Component::PlayerControllTag>()
+		.Reads<Engine::ECS::HierarchyComponent, Component::ColliderComponent, Component::PlayerControllTag>()
 		.WritesResource<InstanceResource::CameraShakeResource>();
 	}
 }

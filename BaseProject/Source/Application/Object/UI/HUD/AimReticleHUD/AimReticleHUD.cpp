@@ -5,7 +5,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/InstanceResource/PlayerHUDResource.h"
 

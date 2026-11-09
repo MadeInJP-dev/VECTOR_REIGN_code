@@ -1,6 +1,6 @@
 ﻿#include "HitDamageEffectSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 
 #include "Application/Components/Combat/HealthComponent.h"
@@ -28,7 +28,7 @@ namespace App::System
 	//   PostUpdate : 体力を減らす HealthSystem の後で、強さを動かす
 	//   PreDraw    : SceneView へ送る(カメラの画面効果と同じ帯。EndFrame で消える)
 	//==========================================================================================
-	void HitDamageEffectSystem::Init(App::ECS::APPWorld& a_world)
+	void HitDamageEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::HitDamageEffectComponent, const Component::HealthComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -37,7 +37,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::HitDamageEffectComponent* a_effectArray,
 				const Component::HealthComponent* a_healthArray
 			)
@@ -104,7 +104,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::HitDamageEffectComponent* a_effectArray
 			)
 			{

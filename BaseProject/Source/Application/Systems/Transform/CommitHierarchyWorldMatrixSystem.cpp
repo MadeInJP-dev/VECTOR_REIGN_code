@@ -1,34 +1,34 @@
 ﻿#include "CommitHierarchyWorldMatrixSystem.h"
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 
-#include "Application/InstanceResource/HierarchyResource.h"
+#include "Engine/ECS/Resource/HierarchyResource.h"
 
 namespace App::System
 {
-	void CommitHierarchyWorldMatrixSystem::Init(App::ECS::APPWorld& a_world)
+	void CommitHierarchyWorldMatrixSystem::Init(Engine::ECS::World& a_world)
 	{
 		// ヒエラルキーがついていない単体オブジェクトに対して最終行列を作成する
 		a_world.ActiveCustomTask(
 			Engine::ECS::ESystemType::PostUpdate,
 			"CommitHierarchyWorldMatrixSystem",
-			Engine::ECS::ReadList<Component::LocalTransformComponent, Component::HierarchyComponent>{},
+			Engine::ECS::ReadList<Component::LocalTransformComponent, Engine::ECS::HierarchyComponent>{},
 			Engine::ECS::WriteList<Component::WorldMatrixComponent>{},
 			[](const Engine::ECS::SystemContext& a_ctx)
 			{
 				// 更新前にワールド行列のフラグを消しておく。
 				// 階層を持たないものの印は CalcMatrixSystem が組み直したかどうかで立てているので消さない
 				// (消すと、階層を持たない親に付けた子が親の移動に付いて来なくなる)
-				a_ctx.pWorld->ForEach<Component::WorldMatrixComponent, const Component::HierarchyComponent>(
+				a_ctx.pWorld->ForEach<Component::WorldMatrixComponent, const Engine::ECS::HierarchyComponent>(
 					[]
 					(
 						Engine::ECS::Chunk* /*a_pChunk*/,
 						uint32_t a_count,
 						Component::WorldMatrixComponent* a_worldMatArray,
-						const Component::HierarchyComponent* /*a_hArray*/
+						const Engine::ECS::HierarchyComponent* /*a_hArray*/
 						)
 					{
 						for (size_t _i = 0; _i < a_count; ++_i)
@@ -40,23 +40,23 @@ namespace App::System
 				);
 
 				// 深度ごとに親子階層の更新をする
-				auto& _hRes = a_ctx.pWorld->RefResource<InstanceResource::HierarchyResource>();
+				auto& _hRes = a_ctx.pWorld->RefResource<Engine::ECS::HierarchyResource>();
 				for (UINT _depth = 0; _depth <= _hRes.maxDepth; ++_depth)
 				{
-					a_ctx.pWorld->ForEach<Component::LocalTransformComponent, Component::WorldMatrixComponent, Component::HierarchyComponent>(
+					a_ctx.pWorld->ForEach<Component::LocalTransformComponent, Component::WorldMatrixComponent, Engine::ECS::HierarchyComponent>(
 						[_depth, &a_ctx]
 						(
 							Engine::ECS::Chunk* /*a_pChunk*/,
 							uint32_t a_count,
 							Component::LocalTransformComponent* a_trsArray,
 							Component::WorldMatrixComponent* a_worldMatArray,
-							Component::HierarchyComponent* a_hArray
+							Engine::ECS::HierarchyComponent* a_hArray
 							)
 						{
 
 							for (size_t _i = 0; _i < a_count; ++_i)
 							{
-								const Component::HierarchyComponent& _hComp = a_hArray[_i];
+								const Engine::ECS::HierarchyComponent& _hComp = a_hArray[_i];
 								if (_hComp.depth != _depth) continue;	// 深度値チェック
 
 								bool _isParentUpdated = false;
@@ -134,7 +134,7 @@ namespace App::System
 			}
 		)
 		// 階層の深さの上限を読む
-		.ReadsResource<InstanceResource::HierarchyResource>()
+		.ReadsResource<Engine::ECS::HierarchyResource>()
 		// 汚れ印(LocalTransform::isDirty)を下ろすので書き込みも宣言する
 		.Writes<Component::LocalTransformComponent>()
 		// 順序 : CalcMatrixSystem と互いに LocalTransform を読んで書く(対象は階層の有無で重ならない)。

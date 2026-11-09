@@ -1,7 +1,7 @@
 ﻿#include "UIGauge.h"
 
 #include "Engine/ECS/System/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/EditorField/EditorField.h"
 
 #include "Application/InstanceResource/PlayerHUDResource.h"

@@ -1,6 +1,6 @@
 ﻿#include "LockOnTargetSystem.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 
@@ -42,7 +42,7 @@ namespace App::System
 	// ・スクリーン座標もここで作って持たせる。HUD 側で射影をやり直すと、
 	//   条件のわずかな違いで「枠は出るのにロックされない」といったズレが起きる。
 	//==========================================================================================
-	void LockOnTargetSystem::Init(App::ECS::APPWorld& a_world)
+	void LockOnTargetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControllTag, const Component::WorldMatrixComponent, Component::LockOnTargetComponent>(
 			Engine::ECS::ESystemType::PostUpdate,
@@ -51,7 +51,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				Component::LockOnTargetComponent* a_lockOnArray
@@ -126,11 +126,11 @@ namespace App::System
 					// 画面中央にいちばん近いものを選ぶための最小値
 					float _nearestDist = FLT_MAX;
 
-					a_ctx.pWorld->ForEach<const Component::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
+					a_ctx.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::EnemyTag, const Component::WorldMatrixComponent>(
 						[&](
 							Engine::ECS::Chunk* a_pEnemyChunk,
 							uint32_t a_enemyCount,
-							const Component::ActiveTag* /*a_activeTagArray*/,
+							const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 							const Component::EnemyTag* /*a_enemyTagArray*/,
 							const Component::WorldMatrixComponent* a_enemyWorldMatArray
 						)

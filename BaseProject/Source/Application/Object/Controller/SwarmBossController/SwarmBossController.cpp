@@ -16,7 +16,7 @@
 #include "Engine/Scene/SceneManager/SceneManager.h"
 
 // App
-#include "../../../ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 #include "../../../Utility/PrefabSpawnHelper.h"
 #include "../../../Utility/EffectPrefabSpawnHelper.h"
 #include "../../../Utility/EffectSpawnHelper.h"
@@ -124,8 +124,8 @@ namespace App::Object
 		bool FindPlayerPos(Engine::ECS::World& a_world, Math::Vector3& a_outPos)
 		{
 			Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
-			a_world.ForEach<const Component::ActiveTag, const Component::PlayerControllTag>(
-				[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Component::ActiveTag*, const Component::PlayerControllTag*)
+			a_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+				[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Engine::ECS::ActiveTag*, const Component::PlayerControllTag*)
 				{
 					if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
 					_player = a_pChunk->entityData[0];
@@ -909,11 +909,11 @@ namespace App::Object
 
 		auto& _world = *a_context.pWorld;
 		const Core::GUID _self = m_guid;
-		_world.ForEach<const Component::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent, const Component::BoidMembershipComponent>(
+		_world.ForEach<const Engine::ECS::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent, const Component::BoidMembershipComponent>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const Component::ActiveTag*,
+				const Engine::ECS::ActiveTag*,
 				const Component::SwarmBossBoidTag*,
 				const Component::SpawnerComponent* a_spawnerArray,
 				const Component::BoidMembershipComponent*)
@@ -1210,12 +1210,12 @@ namespace App::Object
 		auto& _rayEngine = *a_context.pServices->pRayEngine;
 		const Core::GUID _self = m_guid;
 
-		_world.ForEach<const Component::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent,
+		_world.ForEach<const Engine::ECS::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent,
 			const Component::ModelComponent, const Component::WorldMatrixComponent>(
 			[&_world, &_rayEngine, &_self](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const Component::ActiveTag* /*a_activeTagArray*/,
+				const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 				const Component::SwarmBossBoidTag* /*a_boidTagArray*/,
 				const Component::SpawnerComponent* a_spawnerArray,
 				const Component::ModelComponent* a_modelArray,
@@ -1524,8 +1524,8 @@ namespace App::Object
 
 		// 操作しているプレイヤー
 		Engine::ECS::Entity _player = Engine::ECS::Limits::INVALID_ENTITY;
-		_world.ForEach<const Component::ActiveTag, const Component::PlayerControllTag>(
-			[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Component::ActiveTag*, const Component::PlayerControllTag*)
+		_world.ForEach<const Engine::ECS::ActiveTag, const Component::PlayerControllTag>(
+			[&](Engine::ECS::Chunk* a_pChunk, uint32_t a_count, const Engine::ECS::ActiveTag*, const Component::PlayerControllTag*)
 			{
 				if (_player != Engine::ECS::Limits::INVALID_ENTITY || a_count == 0) return;
 				_player = a_pChunk->entityData[0];
@@ -2130,11 +2130,11 @@ namespace App::Object
 		const Core::GUID _self = m_guid;
 
 		// 解放待ち(ActiveTag が外れたもの)は数えない
-		a_context.pWorld->ForEach<const Component::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent>(
+		a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent>(
 			[&_count, &_self, &a_context](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
-				const Component::ActiveTag* /*a_activeTagArray*/,
+				const Engine::ECS::ActiveTag* /*a_activeTagArray*/,
 				const Component::SwarmBossBoidTag* /*a_boidTagArray*/,
 				const Component::SpawnerComponent* a_spawnerArray)
 			{

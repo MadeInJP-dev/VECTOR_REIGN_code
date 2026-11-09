@@ -3,7 +3,7 @@
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"
 
-#include "Application/ECS/World/APPWorld.h"
+#include "Engine/ECS/World/World.h"
 
 #include "../../Components/Effect/GroundEffectTag.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
@@ -14,7 +14,7 @@
 #include "Application/Components/Animation/AnimatorComponent.h"
 namespace App::System
 {
-	void GroundEffectSetSystem::Init(App::ECS::APPWorld& a_world)
+	void GroundEffectSetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::GroundEffectTag,const Component::WorldMatrixComponent, const Component::ModelComponent>(
 			Engine::ECS::ESystemType::Draw,
@@ -24,7 +24,7 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::ActiveTag* /*a_tags*/,
+				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::GroundEffectTag* /*a_groundEffectTags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				const Component::ModelComponent* a_modelArray

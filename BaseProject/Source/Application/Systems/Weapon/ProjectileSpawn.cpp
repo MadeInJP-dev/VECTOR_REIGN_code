@@ -7,7 +7,7 @@
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Weapon/Projectile/HomingComponent.h"
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
-#include "Application/Components/Transform/HierarchyComponent.h"
+#include "Engine/ECS/Component/HierarchyComponent.h"
 #include "Application/Components/Physics/Collider.h"
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Render/ModelComponent.h"
@@ -39,8 +39,8 @@ namespace App::System::ProjectileSpawn
 
 				if (a_world.HasComponent<Component::EnemyTag>(_entity)) return Component::ECollisionLayer::EnemyProjectile;
 
-				if (!a_world.HasComponent<Component::HierarchyComponent>(_entity)) break;
-				const auto* _pHierarchy = a_world.RefData<Component::HierarchyComponent>(_entity);
+				if (!a_world.HasComponent<Engine::ECS::HierarchyComponent>(_entity)) break;
+				const auto* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(_entity);
 				if (!_pHierarchy) break;
 				_entity = _pHierarchy->parentID;
 			}
@@ -103,8 +103,8 @@ namespace App::System::ProjectileSpawn
 			if (a_world.HasComponent<Component::ColliderComponent>(_entity)) return _entity;
 
 			// 親へ
-			if (!a_world.HasComponent<Component::HierarchyComponent>(_entity)) break;
-			const auto* _pHierarchy = a_world.RefData<Component::HierarchyComponent>(_entity);
+			if (!a_world.HasComponent<Engine::ECS::HierarchyComponent>(_entity)) break;
+			const auto* _pHierarchy = a_world.RefData<Engine::ECS::HierarchyComponent>(_entity);
 			if (!_pHierarchy) break;
 			_entity = _pHierarchy->parentID;
 		}
