@@ -89,20 +89,19 @@ namespace App::System
 		// 攻撃入力を持つプレイヤー(本命)
 		//==========================================================================
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<
+		a_world.ActiveTask<
 			const Component::PlayerControllTag,
 			const Component::ActionIntentComponent,
 			const Component::LookAngleComponent,
 			const Component::DesiredVelocityComponent,
 			Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"LockOnRotationSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				const Component::ActionIntentComponent* a_actionIntentArray,
 				const Component::LookAngleComponent* a_lookArray,
@@ -202,7 +201,7 @@ namespace App::System
 					ApplyYawSlerp(_trs, _targetYaw, _turnSpeed, a_ctx.dt);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 姿勢の書き手同士の並びに加えて、PlatoonFollowSystem の後に置く。
 		// あちらは LocalTransform を読んで Velocity を書き、こちらは Velocity を読んで LocalTransform を書くので、
 		// 読み書きだけでは循環する(対象はプレイヤーと小隊長で重ならない)
@@ -216,18 +215,17 @@ namespace App::System
 		// RotationSystem が PlayerControllTag を除外している以上、
 		// ここで拾わないと一切旋回しなくなってしまう。
 		//==========================================================================
-		a_world.ActiveJobTask<
+		a_world.ActiveTask<
 			const Component::PlayerControllTag,
 			const Component::DesiredVelocityComponent,
 			Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"LockOnRotationSystem_NoActionIntent",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				const Component::DesiredVelocityComponent* a_velocityArray,
 				Component::LocalTransformComponent* a_trsArray
@@ -248,7 +246,7 @@ namespace App::System
 				}
 			},
 			Engine::ECS::Exclude<Component::ActionIntentComponent>()
-		)
+		).OnWorker()
 		// 順序 : 姿勢の書き手同士(攻撃入力の有無で対象は重ならない)
 		.After("LockOnRotationSystem")
 		// 絞り込みに使わない読み : 死亡判定(IsDeadEntity)

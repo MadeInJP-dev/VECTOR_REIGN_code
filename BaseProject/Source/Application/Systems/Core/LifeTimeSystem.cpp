@@ -34,14 +34,13 @@ namespace App::System
 	void LifeTimeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::LifeTimeComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"LifeTimeSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::LifeTimeComponent* a_lifeTimeArray
 				)
 			{

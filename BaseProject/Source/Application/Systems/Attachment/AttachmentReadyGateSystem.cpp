@@ -14,13 +14,11 @@ namespace App::System
 	void AttachmentReadyGateSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.AwakeTask<const Component::FollowAnimationNodeComponent, const Engine::ECS::HierarchyComponent>(
-			Engine::ECS::ESystemType::Awake,
 			"AttachmentReadyGateSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::AwakeTag* /*a_awakeTag*/,
 				const Component::FollowAnimationNodeComponent* /*a_pFollowArray*/,
 				const Engine::ECS::HierarchyComponent* a_pHierarchyArray
 			)

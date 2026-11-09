@@ -12,13 +12,11 @@ namespace App::System
 	void MuzzleStartSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.StartTask<Component::MuzzleComponent>(
-			Engine::ECS::ESystemType::Start,
 			"MuzzleStartSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::StartTag* /*a_tag*/,
 				Component::MuzzleComponent* a_muzzleArray
 				)
 			{

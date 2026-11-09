@@ -10,13 +10,11 @@ namespace App::System
 	{
 		a_world.AwakeTask<Component::AttachmentSlotsComponent>(
 			// AwakeTag を見るので Awake フェーズで回す
-			Engine::ECS::ESystemType::Awake,
 			"AttachmentSlotLinkSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::AwakeTag* /*a_tag*/,
 				Component::AttachmentSlotsComponent* a_slotsArray
 				)
 			{

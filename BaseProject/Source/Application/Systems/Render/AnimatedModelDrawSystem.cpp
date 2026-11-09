@@ -40,13 +40,12 @@ namespace App::System
 			const Component::DynamicRaytracingComponent,
 			const Component::NodePoseComponent
 		>(
-			Engine::ECS::ESystemType::Draw,
+			Engine::ECS::ESystemPhase::Draw,
 			"AnimatedModelDrawSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				const Component::ModelComponent* a_modelArray,
 				const Component::SkeletonPoseComponent* a_skeletonArray,
@@ -100,13 +99,12 @@ namespace App::System
 			const Component::NodePoseComponent,
 			const Component::SkeletonPoseComponent
 		>(
-			Engine::ECS::ESystemType::Draw,
+			Engine::ECS::ESystemPhase::Draw,
 			"AnimatedModelDrawSystem_Ray",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::RayTag* /*a_rayTags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::WorldMatrixComponent* a_worldMatArray,

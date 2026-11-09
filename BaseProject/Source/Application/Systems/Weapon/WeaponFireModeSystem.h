@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -18,10 +18,10 @@ namespace App::System
 	// ・書くのは自分の武器の値だけなのでチャンクを分けてワーカーで回す。
 	// ・銃口の位置と向きは WeaponMuzzleSystem、弾の生成は WeaponProjectileSpawnSystem。
 	//==========================================================================================
-	class WeaponFireModeSystem : public Engine::ECS::ISystem
+	class WeaponFireModeSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

@@ -154,27 +154,28 @@ namespace Engine::ECS
 			World _world;
 			_world.Init(&a_registry);
 
-			_world.RegisterTask<const SelfCheckValue>(
-				ESystemType::Update,
+			_world.ActiveTask<const SelfCheckValue>(
+				ESystemPhase::Update,
 				"SelfCheckTask",
 				[](Chunk* /*a_pChunk*/, uint32_t a_count, const SystemContext& /*a_ctx*/, const SelfCheckValue* /*a_valueArray*/)
 				{
 					s_taskEntityCount += a_count;
-				},
-				Exclude<>{}
+				}
 			);
 
 			_world.CreateEntity(MakeSignature({ a_ids.value }));
 			_world.BeginFrame();
 
 			s_taskEntityCount = 0;
-			_world.RunSystem(ESystemType::Update, 0.0f);
+			_world.RunSystem(ESystemPhase::Update, 0.0f);
 			Expect(s_taskEntityCount == 1, "クエリの結果が合わない");
 
+			// 生まれたエンティティは BeginFrame で Active へ進んでから対象になる
 			_world.CreateEntity(MakeSignature({ a_ids.value, a_ids.added }));
+			_world.BeginFrame();
 
 			s_taskEntityCount = 0;
-			_world.RunSystem(ESystemType::Update, 0.0f);
+			_world.RunSystem(ESystemPhase::Update, 0.0f);
 			Expect(s_taskEntityCount == 2, "後から増えたアーキタイプをクエリが拾っていない");
 
 			_world.Release();

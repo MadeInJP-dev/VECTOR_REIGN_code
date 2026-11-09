@@ -27,14 +27,13 @@ namespace App::System
 	void WeaponRecoilSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::WeaponFireComponent, const Component::WeaponRecoilComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"WeaponRecoilSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponRecoilComponent* a_recoilArray
 			)

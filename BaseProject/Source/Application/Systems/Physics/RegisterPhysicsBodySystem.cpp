@@ -16,13 +16,11 @@ namespace App::System
 	void RegisterPhysicsBodySystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.StartTask<Component::ColliderComponent, const Component::ModelComponent, const Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Start,
 			"RegisterPhysicsBodySystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::StartTag*,
 				Component::ColliderComponent* a_collArray,
 				const Component::ModelComponent* a_modelArray,
 				const Component::LocalTransformComponent*		// 行列は親を辿って組むのでここでは使わない

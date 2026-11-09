@@ -27,14 +27,13 @@ namespace App::System
 	void AttachmentDispatchSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::AttachmentSlotsComponent, const Component::ActionIntentComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"AttachmentDispatchSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::AttachmentSlotsComponent* a_slotsArray,
 				const Component::ActionIntentComponent* a_intentArray
 				)

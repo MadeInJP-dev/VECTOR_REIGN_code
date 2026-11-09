@@ -27,15 +27,14 @@ namespace App::System
 	void SwarmLeaderMoveSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::BoidLeaderComponent, const Component::MoveIntentComponent, const Component::MovementParamsComponent,
+		a_world.ActiveTask<const Component::BoidLeaderComponent, const Component::MoveIntentComponent, const Component::MovementParamsComponent,
 			Component::DesiredVelocityComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"SwarmLeaderMoveSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::BoidLeaderComponent*        /*a_leaderArray*/,
 				const Component::MoveIntentComponent*        a_intentArray,
 				const Component::MovementParamsComponent*          a_movementArray,
@@ -50,6 +49,6 @@ namespace App::System
 					a_velArray[_i].value = _intent.value * _move.moveSpeed;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

@@ -41,14 +41,13 @@ namespace App::System
 	void RadialBlurShakeSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(リソースは読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<Component::RadialBlurComponent>(
-			Engine::ECS::ESystemType::Camera,
+		a_world.ActiveTask<Component::RadialBlurComponent>(
+			Engine::ECS::ESystemPhase::Camera,
 			"RadialBlurShakeSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::RadialBlurComponent* a_radialArray
 			)
 			{
@@ -82,7 +81,7 @@ namespace App::System
 						ShakeNoise(_radial.shakeTime, _shake.frequency, 3.1f)) * (_shake.centerJitter * _weight);
 				}
 			}
-		)
+		).OnWorker()
 		.ReadsResource<InstanceResource::RadialBlurShakeResource>();
 	}
 }

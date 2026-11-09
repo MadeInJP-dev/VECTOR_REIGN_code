@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -11,10 +11,10 @@ namespace App::System
 	// ランタイムの Entity(id) を解決する。
 	// (HierarchyComponent の parentGUID -> parentID 解決と同じ流儀)
 	//==========================================================================================
-	class AttachmentSlotLinkSystem : public Engine::ECS::ISystem
+	class AttachmentSlotLinkSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

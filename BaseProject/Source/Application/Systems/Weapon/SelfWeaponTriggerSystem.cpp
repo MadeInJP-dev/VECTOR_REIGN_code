@@ -24,14 +24,13 @@ namespace App::System
 	void SelfWeaponTriggerSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::ActionIntentComponent, Component::WeaponTriggerComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<const Component::ActionIntentComponent, Component::WeaponTriggerComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"SelfWeaponTriggerSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::ActionIntentComponent*      a_intentArray,
 				Component::WeaponTriggerComponent*           a_triggerArray
 			)
@@ -41,7 +40,7 @@ namespace App::System
 					a_triggerArray[_i].isPulled = a_intentArray[_i].IsAnyWeaponShoot();
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 引き金(WeaponTrigger)の書き手同士。子の武器へ配る側と、本体が武器のものへ書く側で対象は重ならない
 		.After("AttachmentDispatchSystem");
 	}

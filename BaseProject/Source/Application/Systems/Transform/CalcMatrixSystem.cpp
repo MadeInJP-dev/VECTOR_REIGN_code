@@ -12,14 +12,13 @@ namespace App::System
 	{
 		// ヒエラルキーがついていない単体オブジェクトに対して最終行列を作成する。
 		// 自分のチャンクの配列だけを書く(汚れ印も自分の分だけ)ので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::LocalTransformComponent, Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.ActiveTask<const Component::LocalTransformComponent, Component::WorldMatrixComponent>(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"CalcMatrixSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::LocalTransformComponent* a_trsArray,
 				Component::WorldMatrixComponent* a_worldMatArray
 			)
@@ -49,7 +48,7 @@ namespace App::System
 				}
 			},
 			Engine::ECS::Exclude<Engine::ECS::HierarchyComponent>()
-		)
+		).OnWorker()
 		// 汚れ印(LocalTransform::isDirty)を下ろすので書き込みも宣言する。
 		// クエリの型は const のまま(姿勢そのものは読むだけ)
 		.Writes<Component::LocalTransformComponent>();

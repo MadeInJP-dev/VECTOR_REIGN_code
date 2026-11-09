@@ -25,15 +25,14 @@ namespace App::System
 	void EnemyMovementSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::MoveIntentComponent, const Component::PatrolComponent, const Component::MovementParamsComponent,
+		a_world.ActiveTask<const Component::MoveIntentComponent, const Component::PatrolComponent, const Component::MovementParamsComponent,
 			Component::DesiredVelocityComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"EnemyMovementSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::MoveIntentComponent*        a_intentArray,
 				const Component::PatrolComponent*            /*a_patrolArray*/,
 				const Component::MovementParamsComponent*          a_movementArray,
@@ -52,7 +51,7 @@ namespace App::System
 					// y は重力に任せる
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 目標速度(Velocity)の書き手を EnemyMovement → SwarmLeaderMove → CharacterMovement → PlatoonFollow の順に並べる
 		.Before("SwarmLeaderMoveSystem");
 	}

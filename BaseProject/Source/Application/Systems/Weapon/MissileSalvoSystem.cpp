@@ -47,13 +47,12 @@ namespace App::System
 	{
 		a_world.ActiveTask<Component::MissileLockComponent, const Component::AttachmentSlotsComponent,
 			const Component::ActionIntentComponent, const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"MissileSalvoSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::MissileLockComponent* a_missileArray,
 				const Component::AttachmentSlotsComponent* a_slotsArray,
 				const Component::ActionIntentComponent* a_intentArray,

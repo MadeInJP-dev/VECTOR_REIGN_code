@@ -1,15 +1,15 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// 球コライダーのテスト用システム
 	// 球をコリジョンワールドから押し出し、結果をデバッグワイヤーで表示する
-	class SphereCollisionSystem : public Engine::ECS::ISystem
+	class SphereCollisionSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

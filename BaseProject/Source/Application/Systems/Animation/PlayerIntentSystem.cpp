@@ -32,14 +32,13 @@ namespace App::System
 	void PlayerIntentSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::MoveIntentComponent, const Component::BoostParamsComponent, const Component::AnimatorComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"PlayerIntentSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::MoveIntentComponent* a_moveIntentArray,
 				const Component::BoostParamsComponent* /*a_boostComp*/,
 				const Component::AnimatorComponent* a_animatorArray

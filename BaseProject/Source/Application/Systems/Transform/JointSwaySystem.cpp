@@ -22,14 +22,13 @@ namespace App::System
 	//==========================================================================================
 	void JointSwaySystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<Component::JointSwayComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::JointSwayComponent, Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"JointSwaySystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::JointSwayComponent* a_swayArray,
 				Component::LocalTransformComponent* a_trsArray
 			)
@@ -63,6 +62,6 @@ namespace App::System
 					_trs.isDirty = true;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

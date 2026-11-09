@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -9,11 +9,11 @@ namespace App::System
 	/// AudioManager のプールはアプリ寿命なので、返さないとエンティティを消しても
 	/// インスタンスが残り続ける(シーンを跨ぐたびに増えていく)
 	/// </summary>
-	class SoundFreeSystem : public Engine::ECS::ISystem
+	class SoundFreeSystem
 	{
 	public:
 
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

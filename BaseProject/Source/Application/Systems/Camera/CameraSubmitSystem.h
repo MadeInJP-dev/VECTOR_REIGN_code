@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -16,10 +16,10 @@ namespace App::System
 	// 以前は CamSetShaderSystem / CameraPipelineSubmitSystem / CameraPipelineFixupSystem の3つだった。
 	// バックバッファへ出すのはまだ SceneView 側の経路なので、全パスの移植が済むまで2つの送り先が並走する。
 	//==========================================================================================
-	class CameraSubmitSystem : public Engine::ECS::ISystem
+	class CameraSubmitSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

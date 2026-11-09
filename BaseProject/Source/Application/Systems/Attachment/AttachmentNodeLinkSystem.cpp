@@ -12,13 +12,11 @@ namespace App::System
 	void AttachmentNodeLinkSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.StartTask<Component::FollowAnimationNodeComponent, const Engine::ECS::HierarchyComponent>(
-			Engine::ECS::ESystemType::Start,
 			"AttachmentNodeLinkSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::StartTag* /*a_tag*/,
 				Component::FollowAnimationNodeComponent* a_followArray,
 				const Engine::ECS::HierarchyComponent* a_hierarchyArray
 				)

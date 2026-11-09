@@ -60,14 +60,13 @@ namespace App::System
 	{
 		a_world.ActiveTask<const Component::BoostParamsComponent, const Component::BoostIntentComponent, Component::BoostStateComponent,
 			Component::DesiredVelocityComponent, const Component::MoveIntentComponent, const Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"RobotBoostSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::BoostParamsComponent* a_boostArray,
 				const Component::BoostIntentComponent* a_intentArray,
 				Component::BoostStateComponent* a_stateArray,

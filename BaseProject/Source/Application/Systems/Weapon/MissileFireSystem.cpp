@@ -92,13 +92,12 @@ namespace App::System
 	{
 		a_world.ActiveTask<Component::MissileFireComponent, Component::MissileStateComponent,
 			const Component::MuzzleComponent, const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"MissileFireSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::MissileFireComponent* a_fireArray,
 				Component::MissileStateComponent* a_stateArray,
 				const Component::MuzzleComponent* a_muzzleArray,

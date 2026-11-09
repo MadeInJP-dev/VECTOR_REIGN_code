@@ -27,14 +27,13 @@ namespace App::System
 	void SpeedLineSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書くので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::TPSCameraStateComponent, Component::SpeedLineComponent, Component::EffectOverrideComponent>(
-			Engine::ECS::ESystemType::Camera,
+		a_world.ActiveTask<const Component::TPSCameraStateComponent, Component::SpeedLineComponent, Component::EffectOverrideComponent>(
+			Engine::ECS::ESystemPhase::Camera,
 			"SpeedLineSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::TPSCameraStateComponent* a_tpsStatArray,
 				Component::SpeedLineComponent* a_speedLineArray,
 				Component::EffectOverrideComponent* a_overrideArray
@@ -55,6 +54,6 @@ namespace App::System
 					a_overrideArray[_i].params[0] = _speedLine.currentAmount;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

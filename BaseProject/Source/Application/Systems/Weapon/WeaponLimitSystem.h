@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -15,10 +15,10 @@ namespace App::System
 	// 熱を溜める・弾を減らすのは撃った瞬間の撃ち方のシステム(WeaponFireModeSystem)。
 	// こちらはその前に走り、今フレーム撃てるかを決める材料を整えておく。
 	//==========================================================================================
-	class WeaponLimitSystem : public Engine::ECS::ISystem
+	class WeaponLimitSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

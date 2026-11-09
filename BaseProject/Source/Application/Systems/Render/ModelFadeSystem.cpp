@@ -177,14 +177,13 @@ namespace App::System
 
 	void ModelFadeSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<Component::ModelComponent>(
-			Engine::ECS::ESystemType::Camera,
+		a_world.ActiveTask<Component::ModelComponent>(
+			Engine::ECS::ESystemPhase::Camera,
 			"ModelFadeSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::ModelComponent* a_modelArray
 			)
 			{
@@ -215,7 +214,7 @@ namespace App::System
 					_model.fade = std::clamp(_model.fade, 0.0f, 1.0f);
 				}
 			}
-		)
+		).OnWorker()
 		// 絞り込みに使わない読み : カメラの依頼と設定、親子、境界球の大きさに掛ける拡大率
 		.Reads<Component::TPSCameraStateComponent, Component::CameraCollisionComponent,
 			Engine::ECS::HierarchyComponent, Component::WorldMatrixComponent>()

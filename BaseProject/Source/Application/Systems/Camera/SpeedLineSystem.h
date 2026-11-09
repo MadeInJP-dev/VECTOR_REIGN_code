@@ -1,15 +1,15 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// カメラの速さ(TPSCameraStateComponent::currentSpeed01)から、
 	// カメラに付けたスピードラインのエフェクトへ出す量(params[0])を書くシステム
-	class SpeedLineSystem : public Engine::ECS::ISystem
+	class SpeedLineSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

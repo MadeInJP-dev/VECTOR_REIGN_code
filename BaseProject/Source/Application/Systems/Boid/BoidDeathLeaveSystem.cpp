@@ -36,13 +36,12 @@ namespace App::System
 	void BoidDeathLeaveSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::HealthComponent, const Component::SimpleDeathMotionComponent, const Component::BoidSteeringParamsComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"BoidDeathLeaveSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				const Component::SimpleDeathMotionComponent*       /*a_motionArray*/,
 				const Component::BoidSteeringParamsComponent* /*a_steeringArray*/

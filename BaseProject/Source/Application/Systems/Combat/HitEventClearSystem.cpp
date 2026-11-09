@@ -9,8 +9,8 @@ namespace App::System
 	void HitEventClearSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
-		a_world.RegisterCustomTask(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"HitEventClearSystem",
 			Engine::ECS::ReadList<>{},
 			Engine::ECS::WriteList<>{},

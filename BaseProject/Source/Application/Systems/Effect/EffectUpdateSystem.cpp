@@ -29,14 +29,13 @@ namespace App::System
 	{
 		// EffectOverrideComponent は個体ごとのパラメータ(音量の倍率)を読む。EffectAssetComponent の必須なので対象は変わらない
 		a_world.ActiveTask<const Component::EffectAssetComponent, Component::EffectRuntimeComponent, const Component::EffectPlayRequestComponent, const Component::EffectOverrideComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"EffectUpdateSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::EffectAssetComponent* a_effectArray,
 				Component::EffectRuntimeComponent* a_runtimeArray,
 				const Component::EffectPlayRequestComponent* a_requestArray,

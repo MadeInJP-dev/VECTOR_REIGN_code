@@ -37,8 +37,8 @@ namespace App::System
 	//==========================================================================================
 	void MainCameraSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"MainCameraSystem",
 			Engine::ECS::ReadList<Component::CameraTag, Component::CameraParamComponent>{},
 			Engine::ECS::WriteList<>{},

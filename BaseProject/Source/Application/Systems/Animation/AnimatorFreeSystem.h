@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -12,9 +12,9 @@ namespace App::System
 	// からは触れないので、Release フェーズのシステムで返す。
 	// 以前はどこからも返しておらず、エンティティを消すたびにプールへ残っていた。
 	//==========================================================================================
-	class AnimatorFreeSystem : public Engine::ECS::ISystem
+	class AnimatorFreeSystem
 	{
 	public:
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

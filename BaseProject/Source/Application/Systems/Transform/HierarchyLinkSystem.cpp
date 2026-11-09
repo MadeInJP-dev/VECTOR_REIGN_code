@@ -13,13 +13,11 @@ namespace App::System
 			// AwakeTag を見るので Awake フェーズで回す。
 			// 親IDを解決する側なので、これを待つ AttachmentReadyGateSystem より前に
 			// 走る必要がある(HierarchyComponent の読み書きで順序が確定する)
-			Engine::ECS::ESystemType::Awake,
 			"HierarchyLinkSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::AwakeTag* /*a_tag*/,
 				const Engine::ECS::GUIDComponent* /*a_guidArray*/,
 				Engine::ECS::HierarchyComponent* a_hierarchyArray
 				)

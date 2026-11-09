@@ -50,13 +50,12 @@ namespace App::System
 	void BoosterEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::BoosterEffectComponent, const Component::EffectPlayRequestComponent, Component::EffectOverrideComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"BoosterEffectSystem",
 			[](
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::BoosterEffectComponent*           a_boosterArray,
 				const Component::EffectPlayRequestComponent* a_requestArray,
 				Component::EffectOverrideComponent*          a_overrideArray

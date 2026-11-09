@@ -8,14 +8,13 @@ namespace App::System
 	void CollisionEventClearSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの配列を消すだけ(ボイド数千体ぶん)なので、ワーカーで回す
-		a_world.ActiveJobTask<Engine::ECS::CollisionEvent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<Engine::ECS::CollisionEvent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"CollisionEventClearSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Engine::ECS::CollisionEvent* a_eventArray
 				)
 			{
@@ -24,6 +23,6 @@ namespace App::System
 					a_eventArray[_i].other = Engine::ECS::Limits::INVALID_ENTITY;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

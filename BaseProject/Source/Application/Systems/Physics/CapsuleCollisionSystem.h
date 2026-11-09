@@ -1,15 +1,15 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// カプセルコライダーのテスト用システム
 	// カプセルをコリジョンワールドに問い合わせ、結果をデバッグワイヤーで表示する
-	class CapsuleCollisionSystem : public Engine::ECS::ISystem
+	class CapsuleCollisionSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

@@ -28,14 +28,13 @@ namespace App::System
 	void PlatoonAimPointSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 書くのは自分のチャンクの狙点だけ、写しは読むだけなので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::PlatoonLeaderComponent, Component::AimPointComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<const Component::PlatoonLeaderComponent, Component::AimPointComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"PlatoonAimPointSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::PlatoonLeaderComponent* /*a_leaderArray*/,
 				Component::AimPointComponent* a_aimPointArray
 			)
@@ -73,7 +72,7 @@ namespace App::System
 					_aimPoint.isWorldPos = true;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : そのフレームの写しを作ってから引く
 		.After("BoidSnapshotSystem")
 		.ReadsResource<InstanceResource::BoidSnapshotResource>();

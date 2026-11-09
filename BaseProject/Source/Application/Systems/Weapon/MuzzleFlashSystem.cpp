@@ -33,14 +33,13 @@ namespace App::System
 	{
 		a_world.ActiveTask<const Component::MuzzleComponent, const Component::WeaponFireComponent, const Component::WorldMatrixComponent,
 			const Component::EffectAssetComponent, Component::EffectRuntimeComponent, Component::EffectPlayRequestComponent, Component::EffectOverrideComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"MuzzleFlashSystem",
 			[]
 			(
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::MuzzleComponent* a_muzzleArray,
 				const Component::WeaponFireComponent* a_fireArray,
 				const Component::WorldMatrixComponent* a_worldMatArray,

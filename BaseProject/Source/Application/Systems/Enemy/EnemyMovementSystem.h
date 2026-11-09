@@ -1,12 +1,12 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	class EnemyMovementSystem : public Engine::ECS::ISystem
+	class EnemyMovementSystem
 	{
 	public:
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

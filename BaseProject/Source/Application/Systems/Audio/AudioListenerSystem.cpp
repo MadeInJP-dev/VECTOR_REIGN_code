@@ -28,8 +28,8 @@ namespace App::System
 	//==============================================================================
 	void AudioListenerSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"AudioListenerSystem",
 			Engine::ECS::ReadList<Component::WorldMatrixComponent>{},
 			Engine::ECS::WriteList<Component::AudioListenerComponent>{},

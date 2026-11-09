@@ -3,7 +3,7 @@
 namespace Engine::ECS
 {
 	// システムの種類
-	enum class ESystemType
+	enum class ESystemPhase
 	{
 		// 初期化
 		PostDeserialize,

@@ -428,7 +428,7 @@ namespace Editor
 		size_t _begin = 0;
 		while (_begin < _taskVec.size())
 		{
-			const ECS::ESystemType _phase = _taskVec[_begin].phase;
+			const ECS::ESystemPhase _phase = _taskVec[_begin].phase;
 
 			size_t _end = _begin;
 			double _phaseMs = 0.0;

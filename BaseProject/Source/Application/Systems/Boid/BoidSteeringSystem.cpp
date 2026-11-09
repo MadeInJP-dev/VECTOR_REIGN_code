@@ -29,19 +29,18 @@ namespace App::System
 	//==============================================================================
 	void BoidSteeringSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<
+		a_world.ActiveTask<
 			const Component::BoidSteeringParamsComponent,
 			const Component::BoidMembershipComponent,
 			const Component::BoidTargetComponent,
 			const Component::LocalTransformComponent,
 			Component::DesiredVelocityComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"BoidSteeringSystem",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::BoidSteeringParamsComponent* a_paramsArray,
 				const Component::BoidMembershipComponent* a_memberArray,
 				const Component::BoidTargetComponent* a_targetArray,
@@ -157,7 +156,7 @@ namespace App::System
 					}
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 全員の更新前の値(写し)を作ってから操舵する。
 		// 写しは速度を読み、こちらは速度を書くので、読み書きだけでは循環する
 		.After("BoidSnapshotSystem")

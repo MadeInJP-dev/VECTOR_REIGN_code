@@ -3,8 +3,6 @@
 #include "SystemCommon.h"
 #include "SystemContext.h"
 
-#include "ISystem.h"
-
 #include "../Component/ComponentMetaRegistry.h"
 #include "../Query/QueryCache.h"
 
@@ -134,22 +132,11 @@ namespace Engine::ECS
 	{
 	public:
 
-		// 初期化
-		void Init();
-
-		//----------------------------------------------------------------------------------
-		// システム実体の寿命を預かる
-		//
-		// タスクの登録(Init)は上位層が済ませてから渡す。基盤はシステムが
-		// 何を引数に取るかを知らないので、生成と初期化には関与しない。
-		//----------------------------------------------------------------------------------
-		void Hold(std::unique_ptr<ISystem> a_upSystem);
-
 		// システムの更新
 		// システムのフェーズを指定、コンテキストを入れる。
 		// プロファイラを渡したときだけタスクごとの時間を計って渡す(計測のみで実行には影響しない)
 		void RunSystem(
-			const ESystemType& a_type, const SystemContext& a_context, ECSWorldProfiler* a_pProfiler = nullptr
+			const ESystemPhase& a_type, const SystemContext& a_context, ECSWorldProfiler* a_pProfiler = nullptr
 		);
 
 		// 登録されたタスクをフェーズごとにソートする
@@ -157,17 +144,17 @@ namespace Engine::ECS
 
 		// タスクの登録 : 登録したタスクの実体を返す(依存の追加宣言に使う。アドレスは動かない)
 		SystemTask* AddSystemTask(
-			ESystemType a_systemType,const SystemTask& a_systemTask,const std::string& a_taskName
+			ESystemPhase a_systemType,const SystemTask& a_systemTask,const std::string& a_taskName
 		);
 
 		// ---- アクセサ ----
-		const std::unordered_map<ESystemType, std::vector<SystemTask*>>& GetCompileTaskMap() const;
+		const std::unordered_map<ESystemPhase, std::vector<SystemTask*>>& GetCompileTaskMap() const;
 
 		// 実行時の待ち合わせまで組んだもの(待つ相手の並び位置を持つ)
-		const std::unordered_map<ESystemType, std::vector<CompileTask>>& GetCompiledTaskMap() const { return m_compiledTaskMap; }
+		const std::unordered_map<ESystemPhase, std::vector<CompileTask>>& GetCompiledTaskMap() const { return m_compiledTaskMap; }
 
 		// 並びの診断
-		const std::unordered_map<ESystemType, PhaseScheduleReport>& GetScheduleReportMap() const { return m_scheduleReportMap; }
+		const std::unordered_map<ESystemPhase, PhaseScheduleReport>& GetScheduleReportMap() const { return m_scheduleReportMap; }
 
 	private:
 
@@ -182,7 +169,7 @@ namespace Engine::ECS
 		// ソート失敗(依存の循環)時に、巻き込まれたタスクをログへ出して
 		// 登録順で末尾へ足す。黙って実行されなくなるのを防ぐための後始末。
 		void ReportSortFailure(
-			ESystemType a_phase,
+			ESystemPhase a_phase,
 			const std::vector<SystemTask*>& a_allTaskVec,
 			std::vector<SystemTask*>& a_sortedTaskVec,
 			const ScheduleAdjacency& a_adj
@@ -190,7 +177,7 @@ namespace Engine::ECS
 
 		// 並びの診断を作る : 循環に巻き込まれたものと、前後が決まっていない衝突を集める
 		void BuildScheduleReport(
-			ESystemType a_phase,
+			ESystemPhase a_phase,
 			const std::vector<SystemTask*>& a_allTaskVec,
 			const std::vector<SystemTask*>& a_sortedTaskVec,
 			size_t a_sortedCount,
@@ -200,25 +187,22 @@ namespace Engine::ECS
 
 	private:
 
-		// 登録されているシステム実体(寿命の保持のみ)
-		std::vector<std::unique_ptr<ISystem>> m_upSystemVec;
-
 		// 登録されているタスク
 		//
 		// ソート結果は SystemTask* で持つので、実体のアドレスが動くと壊れる。
 		// 遅延初期化のシステムが実行中にタスクを積む経路があり、
 		// vector<SystemTask> のままだと push_back の再確保で
 		// ソート済みのポインタがぶら下がるため、実体を個別に確保する
-		std::unordered_map<ESystemType, std::vector<std::unique_ptr<SystemTask>>> m_systemTaskMap = {};
+		std::unordered_map<ESystemPhase, std::vector<std::unique_ptr<SystemTask>>> m_systemTaskMap = {};
 
 		// ソート後のタスク
-		std::unordered_map<ESystemType, std::vector<SystemTask*>> m_compileTaskMap = {};
+		std::unordered_map<ESystemPhase, std::vector<SystemTask*>> m_compileTaskMap = {};
 
 		// コンパイル済みタスク
-		std::unordered_map<ESystemType, std::vector<CompileTask>> m_compiledTaskMap = {};
+		std::unordered_map<ESystemPhase, std::vector<CompileTask>> m_compiledTaskMap = {};
 
 		// 並びの診断(Sort のたびに作り直す)
-		std::unordered_map<ESystemType, PhaseScheduleReport> m_scheduleReportMap = {};
+		std::unordered_map<ESystemPhase, PhaseScheduleReport> m_scheduleReportMap = {};
 
 		// 変更があるかどうか
 		bool m_isChange = false;

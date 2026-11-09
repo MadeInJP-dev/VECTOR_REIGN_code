@@ -8,7 +8,7 @@ namespace Engine::ECS
 	//==========================================================================================
 	// タスクの依存の追加宣言
 	//
-	// RegisterTask / RegisterCustomTask が返す。クエリ(絞り込み)には使わず、
+	// タスクの登録(ActiveTask / CustomTask など)が返す。クエリ(絞り込み)には使わず、
 	// 依存(実行順の辺とジョブの待ち合わせ)にだけ数える読み書きをここで足す。
 	//
 	//   a_world.ActiveTask<const A, B>(...)
@@ -32,6 +32,13 @@ namespace Engine::ECS
 
 		TaskAccess() = default;
 		explicit TaskAccess(SystemTask* a_pTask) : m_pTask(a_pTask) {}
+
+		// ワーカースレッドで走らせる。宣言したもの以外には触らないこと(World のタスクの登録を参照)
+		TaskAccess& OnWorker()
+		{
+			if (m_pTask) m_pTask->exec = ETaskExec::Job;
+			return *this;
+		}
 
 		// コンポーネントを読む(絞り込みには使わない)
 		template<typename... Comps>

@@ -23,13 +23,12 @@ namespace App::System
 	void PointLightSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::WorldMatrixComponent, Component::PointLightComponent>(
-			Engine::ECS::ESystemType::PreDraw,
+			Engine::ECS::ESystemPhase::PreDraw,
 			"PointLightSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				Component::PointLightComponent* a_lightArray
 			)

@@ -222,8 +222,8 @@ namespace App::System
 	//==========================================================================================
 	void HUDGatherSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"HUDGatherSystem",
 			Engine::ECS::ReadList<
 				Component::PlayerControllTag,

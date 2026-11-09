@@ -5,7 +5,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Application/ECS/Event/EffectEvent/EffectEvent.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 
 #include "Application/Components/Character/DeathMotionComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
@@ -172,13 +172,11 @@ namespace App::System
 		// 死んだ瞬間に読み込みが走らないよう、ここで読み切って先読みもしておく
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::DeathMotionComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"DeathMotionFixupSystem",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag*               /*a_tag*/,
 				Component::DeathMotionComponent*             a_motionArray
 			)
 			{
@@ -212,13 +210,12 @@ namespace App::System
 		// 爆発の積み込み・生成の予約をするのでメインスレッドで回す
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HealthComponent, Component::DeathMotionComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"DeathMotionSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::DeathMotionComponent*             a_motionArray,
 				Component::LocalTransformComponent*          a_transArray

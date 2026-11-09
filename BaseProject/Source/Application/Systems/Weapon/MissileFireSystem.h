@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -21,10 +21,10 @@ namespace App::System
 	//     要求を出す側(PostUpdate)の後ろへ回す。
 	// ・弾の生成は ProjectileSpawn 経由(遅延生成)なのでメインスレッドで回す。
 	//==========================================================================================
-	class MissileFireSystem : public Engine::ECS::ISystem
+	class MissileFireSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

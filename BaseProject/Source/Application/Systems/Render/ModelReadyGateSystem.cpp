@@ -12,13 +12,11 @@ namespace App::System
 	void ModelReadyGateSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.AwakeTask<const Component::ModelComponent>(
-			Engine::ECS::ESystemType::Awake,
 			"ModelReadyGateSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::AwakeTag* /*a_awakeTag*/,
 				const Component::ModelComponent* a_pModelArray
 			)
 			{

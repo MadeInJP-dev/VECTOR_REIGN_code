@@ -48,14 +48,13 @@ namespace App::System
 	void HomingSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<Component::HomingComponent, Component::DesiredVelocityComponent, const Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<Component::HomingComponent, Component::DesiredVelocityComponent, const Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"HomingSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::HomingComponent*                  a_homingArray,
 				Component::DesiredVelocityComponent*                a_velArray,
 				const Component::LocalTransformComponent*    a_trsArray
@@ -173,7 +172,7 @@ namespace App::System
 					_vel.value = _newDir * _speed;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 狙う点の書き手(小隊長の点を群れの中心へ寄せる PlatoonAimPointSystem)の後で読む。
 		// 書いていないと、群れの写し(BoidSnapshotSystem)が目標速度を読むことと型の上でつながり、
 		// 写し → 操舵 → 狙点 → 誘導 → 写し と依存が一周する(対象のエンティティは重ならない)

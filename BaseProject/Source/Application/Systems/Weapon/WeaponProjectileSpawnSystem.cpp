@@ -83,14 +83,13 @@ namespace App::System
 	void WeaponProjectileSpawnSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::WeaponStateComponent, Component::WeaponFireComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"WeaponProjectileSpawnSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::WeaponStateComponent* a_stateArray,
 				Component::WeaponFireComponent* a_fireArray
 			)

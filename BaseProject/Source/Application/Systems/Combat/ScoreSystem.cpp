@@ -45,8 +45,8 @@ namespace App::System
 	void ScoreSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"ScoreSystem",
 			Engine::ECS::ReadList<>{},
 			Engine::ECS::WriteList<Component::ScoreTargetComponent>{},

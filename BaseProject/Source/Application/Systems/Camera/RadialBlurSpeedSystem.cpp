@@ -44,14 +44,13 @@ namespace App::System
 	void RadialBlurSpeedSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::TPSCameraStateComponent, Component::RadialBlurComponent>(
-			Engine::ECS::ESystemType::Camera,
+		a_world.ActiveTask<const Component::TPSCameraStateComponent, Component::RadialBlurComponent>(
+			Engine::ECS::ESystemPhase::Camera,
 			"RadialBlurSpeedSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::TPSCameraStateComponent* a_tpsStatArray,
 				Component::RadialBlurComponent* a_radialArray
 			)
@@ -91,6 +90,6 @@ namespace App::System
 						* DampFactor(_radialComp.responseRate, a_ctx.dt);
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

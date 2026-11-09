@@ -22,14 +22,13 @@ namespace App::System
 	void ApplyEmissiveOverrideSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの配列だけを書く(ボイド数千体ぶん)ので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::EmissiveOverrideComponent, Component::ModelComponent>(
-			Engine::ECS::ESystemType::PreDraw,
+		a_world.ActiveTask<const Component::EmissiveOverrideComponent, Component::ModelComponent>(
+			Engine::ECS::ESystemPhase::PreDraw,
 			"ApplyEmissiveOverrideSystem",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext&,
-				Engine::ECS::ActiveTag*,
 				const Component::EmissiveOverrideComponent* a_overrideArray,
 				Component::ModelComponent* a_modelArray
 			)
@@ -44,6 +43,6 @@ namespace App::System
 					_model.emissiveIntensity = _override.emissiveIntensity;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

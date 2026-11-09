@@ -61,14 +61,13 @@ namespace App::System
 	{
 		// サウンドを鳴らすのでメインのタスクで回す(EffectUpdateSystem と同じ)
 		a_world.ActiveTask<const Component::ChargeDashComponent, Component::ChargeDashSoundComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"ChargeDashSoundSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ChargeDashComponent* a_dashArray,
 				Component::ChargeDashSoundComponent* a_soundArray
 			)

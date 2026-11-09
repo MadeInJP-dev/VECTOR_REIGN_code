@@ -18,13 +18,11 @@ namespace App::System
 	void AnimationMatrixFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ReleaseTask<const Component::ModelComponent, Component::DynamicRaytracingComponent, Component::NodePoseComponent, Component::SkeletonPoseComponent>(
-			Engine::ECS::ESystemType::Release,
 			"AnimationMatrixFreeSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ReleaseTag* /*a_releaseTag*/,
 				const Component::ModelComponent* /*a_pModelArray*/,
 				Component::DynamicRaytracingComponent* a_rayArray,
 				Component::NodePoseComponent* a_nodeArray,

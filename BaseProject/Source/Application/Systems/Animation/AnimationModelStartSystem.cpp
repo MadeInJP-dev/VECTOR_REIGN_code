@@ -20,13 +20,11 @@ namespace App::System
 			// アニメーターとポーズ領域を確保する側なので、これを使う
 			// AttachmentNodeLinkSystem / AdditivePoseLinkSystem より先に登録しておくこと
 			// (互いに読み書きが噛み合わないため、順序は登録順で決まる)
-			Engine::ECS::ESystemType::Start,
 			"AnimationModelStartSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::StartTag* /*a_startTag*/,
 				const Component::ModelComponent* a_pModelArray, 
 				const Component::AnimatorComponent*,		// アニメーションするモデルの目印
 				Component::NodePoseComponent* a_nodeArray,

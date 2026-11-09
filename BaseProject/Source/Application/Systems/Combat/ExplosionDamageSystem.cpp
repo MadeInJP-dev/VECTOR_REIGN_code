@@ -30,14 +30,13 @@ namespace App::System
 	void ExplosionDamageSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Engine::ECS::CollisionEvent, Component::ExplosionDamageComponent, const Component::ColliderComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"ExplosionDamageSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Engine::ECS::CollisionEvent* a_eventArray,
 				Component::ExplosionDamageComponent* a_explosionArray,
 				const Component::ColliderComponent* a_collArray

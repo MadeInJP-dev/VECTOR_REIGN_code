@@ -48,8 +48,8 @@ namespace App::System
 	//==========================================================================================
 	void AimTargetSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::Camera,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::Camera,
 			"AimTargetSystem",
 			Engine::ECS::ReadList<Component::CameraTag, Component::FollowTargetComponent, Component::LocalTransformComponent,
 				Component::TPSCameraStateComponent, Component::LockOnTargetComponent, Component::AimConfigComponent>{},

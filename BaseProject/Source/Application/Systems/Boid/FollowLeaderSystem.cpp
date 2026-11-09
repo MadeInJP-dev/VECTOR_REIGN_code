@@ -61,14 +61,13 @@ namespace App::System
 
 	void FollowLeaderSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<const Component::FollowTargetComponent, Component::BoidTargetComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<const Component::FollowTargetComponent, Component::BoidTargetComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"FollowLeaderSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_activeTags*/,
 				const Component::FollowTargetComponent* a_followTargetArray,
 				Component::BoidTargetComponent* a_targetArray
 			)
@@ -113,7 +112,7 @@ namespace App::System
 					_targetPosComp.targetPos += (_u * std::cos(_angle) + _v * std::sin(_angle)) * _radius;
 				}
 			}
-		)
+		).OnWorker()
 		// 絞り込みに使わない読み : 追従先の位置・回転の命令・向きを RefData で読む
 		.Reads<Component::LocalTransformComponent, Component::PlatoonSpinComponent, Component::LookAngleComponent>();
 	}

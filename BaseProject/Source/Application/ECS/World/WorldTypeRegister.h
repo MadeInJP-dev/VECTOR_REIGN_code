@@ -23,6 +23,15 @@ namespace Engine::ECS
 
 namespace App::ECS
 {
-	/// <summary>このゲームが使う型をワールドへ登録する</summary>
+	/// <summary>このゲームのコンポーネントを登録する</summary>
+	void RegisterComponents(Engine::ECS::World& a_world);
+
+	/// <summary>このゲームのシステムを登録する</summary>
+	void RegisterSystems(Engine::ECS::World& a_world);
+
+	/// <summary>このゲームのワールド寿命のリソースを置く</summary>
+	void SetupWorldResources(Engine::ECS::World& a_world);
+
+	/// <summary>このゲームが使う型をワールドへ登録する(上の3つを順に呼ぶ)</summary>
 	void RegisterGameTypes(Engine::ECS::World& a_world);
 }

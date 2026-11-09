@@ -2287,11 +2287,11 @@
     <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileStateComponent.h" />
     <ClInclude Include="Source\Application\Components\Input\PlayerControllTag.h" />
     <ClInclude Include="Source\Application\Components\Render\RayTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\ActiveTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\AwakeTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\PostDeserializeTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\ReleaseTag.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\StartTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ActiveTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\AwakeTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\PostDeserializeTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ReleaseTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\StartTag.h" />
     <ClInclude Include="Source\Application\Components\Transform\LocalTransformComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\PreviousWorldMatrixComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h" />
@@ -2601,7 +2601,6 @@
     <ClInclude Include="Source\Engine\ECS\Resource\ResourceWrapper.h" />
     <ClInclude Include="Source\Engine\ECS\System\SystemManager.h" />
     <ClInclude Include="Source\Engine\ECS\System\TaskAccess.h" />
-    <ClInclude Include="Source\Engine\ECS\System\ISystem.h" />
     <ClInclude Include="Source\Engine\ECS\World\World.h" />
     <ClInclude Include="Source\Engine\ECS\World\Profile\ECSWorldProfiler.h" />
     <ClInclude Include="Source\Editor\Editor.h" />
@@ -2663,7 +2662,7 @@
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\DynamicStructuredBuffer.h" />
     <ClInclude Include="Source\Editor\Widget\StateGraphEditor\StateGraphEditor.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h" />
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\PhaseTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\LifecycleTag.h" />
     <ClInclude Include="Source\Application\ECS\World\WorldTypeRegister.h" />
     <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h" />
     <ClInclude Include="Source\Engine\Graphics\GraphicsEngine.h" />

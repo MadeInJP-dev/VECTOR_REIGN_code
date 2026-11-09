@@ -49,14 +49,13 @@ namespace App::System
 	void ThrusterEffectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::AttachmentSlotsComponent, const Component::MoveIntentComponent, const Component::DesiredVelocityComponent, const Component::BoostParamsComponent, const Component::BoostIntentComponent, const Component::BoostStateComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"ThrusterEffectSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::AttachmentSlotsComponent* a_slotsArray,
 				const Component::MoveIntentComponent* a_moveArray,
 				const Component::DesiredVelocityComponent* a_velocityArray,

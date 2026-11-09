@@ -12,8 +12,8 @@ namespace App::System
 	void CommitHierarchyWorldMatrixSystem::Init(Engine::ECS::World& a_world)
 	{
 		// ヒエラルキーがついていない単体オブジェクトに対して最終行列を作成する
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"CommitHierarchyWorldMatrixSystem",
 			Engine::ECS::ReadList<Component::LocalTransformComponent, Engine::ECS::HierarchyComponent>{},
 			Engine::ECS::WriteList<Component::WorldMatrixComponent>{},

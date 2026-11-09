@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/UpperAnimatorComponent.h"
 
@@ -53,14 +53,12 @@ namespace App::System
 	void StateMachineFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Component::AnimatorComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"StateMachineFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::AnimatorComponent* a_animatorArray
 			)
 			{
@@ -73,14 +71,12 @@ namespace App::System
 
 		// 上に重ねるレイヤー
 		a_world.PostDeserializeTask<Component::UpperAnimatorComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"StateMachineFixupSystem_Upper",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::UpperAnimatorComponent* a_animatorArray
 			)
 			{

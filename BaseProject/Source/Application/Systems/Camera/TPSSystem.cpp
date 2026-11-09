@@ -281,13 +281,12 @@ namespace App::System
 		// 書くのはカメラ自身の姿勢(LocalTransform)・追従状態(TPSCameraState)・画角(CameraParam)だけ。
 		// FollowTarget / TPSFollow(位置と追従の設定)は読むだけなので const
 		a_world.ActiveTask<const Component::FollowTargetComponent, const Component::TPSFollowComponent, Component::LocalTransformComponent, Component::TPSCameraStateComponent, Component::CameraParamComponent>(
-			Engine::ECS::ESystemType::Camera,
+			Engine::ECS::ESystemPhase::Camera,
 			"TPSSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::FollowTargetComponent* a_targetArray,
 				const Component::TPSFollowComponent* a_followParamArray,
 				Component::LocalTransformComponent* a_trsArray,

@@ -21,14 +21,13 @@ namespace App::System
 	void AlignToVelocitySystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書くので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::AlignToVelocityComponent, const Component::DesiredVelocityComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::AlignToVelocityComponent, const Component::DesiredVelocityComponent, Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"AlignToVelocitySystem",
 			[](
 				Engine::ECS::Chunk*                             /*a_pChunk*/,
 				uint32_t                                        a_count,
 				const Engine::ECS::SystemContext&               /*a_ctx*/,
-				Engine::ECS::ActiveTag*                           /*a_tags*/,
 				const Component::AlignToVelocityComponent*      a_alignArray,
 				const Component::DesiredVelocityComponent*      a_velArray,
 				Component::LocalTransformComponent*             a_trsArray
@@ -45,7 +44,7 @@ namespace App::System
 					_trs.isDirty = true;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 目標速度を書く小隊長の追従(PlatoonFollowSystem)の後で読む。
 		// あちらは位置(LocalTransform)を読むので、書いていないと型の上で依存が一周する
 		// (弾と小隊長でエンティティは重ならない)

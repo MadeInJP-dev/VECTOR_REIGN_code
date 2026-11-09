@@ -42,13 +42,12 @@ namespace App::System
 	void CapsuleCollisionSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::CapsuleColliderComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"CapsuleCollisionSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::CapsuleColliderComponent* a_capArray,
 				Component::LocalTransformComponent* a_transArray
 				)

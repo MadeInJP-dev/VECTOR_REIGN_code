@@ -24,13 +24,11 @@ namespace App::System
 	void AnimatorFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ReleaseTask<Component::AnimatorComponent>(
-			Engine::ECS::ESystemType::Release,
 			"AnimatorFreeSystem",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ReleaseTag*,
 				Component::AnimatorComponent* a_animatorArray
 			)
 			{
@@ -47,13 +45,11 @@ namespace App::System
 
 		// 上に重ねるレイヤー
 		a_world.ReleaseTask<Component::UpperAnimatorComponent>(
-			Engine::ECS::ESystemType::Release,
 			"AnimatorFreeSystem_Upper",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ReleaseTag*,
 				Component::UpperAnimatorComponent* a_animatorArray
 			)
 			{

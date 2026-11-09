@@ -38,7 +38,6 @@ namespace Engine::ECS
 		RegisterEngineComponents();
 
 		m_storage.Init(m_pComponentRegistry, &m_engineServices);
-		m_systemManager.Init();
 
 		m_isInit = true;
 	}
@@ -267,7 +266,7 @@ namespace Engine::ECS
 	// システム
 	//==============================================================================================
 
-	void World::RunSystem(ESystemType a_type, float a_dt)
+	void World::RunSystem(ESystemPhase a_type, float a_dt)
 	{
 		// システムは無捕獲なので、必要な参照はすべてこのコンテキストから取る
 		SystemContext _context = {};
@@ -290,7 +289,7 @@ namespace Engine::ECS
 		m_upProfiler = std::make_unique<ECSWorldProfiler>(this);
 	}
 
-	const std::unordered_map<ESystemType, std::vector<SystemTask*>>& World::GetCompileTaskMap() const
+	const std::unordered_map<ESystemPhase, std::vector<SystemTask*>>& World::GetCompileTaskMap() const
 	{
 		return m_systemManager.GetCompileTaskMap();
 	}

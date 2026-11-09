@@ -37,13 +37,12 @@ namespace App::System
 	void GroundDustEmitterSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::GroundDustEmitterComponent, const Component::WorldMatrixComponent, const Component::ActualVelocityComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"GroundDustEmitterSystem",
 			[](
 				Engine::ECS::Chunk*                         a_pChunk,
 				uint32_t                                    a_count,
 				const Engine::ECS::SystemContext&           a_ctx,
-				Engine::ECS::ActiveTag*                       /*a_tags*/,
 				Component::GroundDustEmitterComponent*      a_emitterArray,
 				const Component::WorldMatrixComponent*      a_worldMatArray,
 				const Component::ActualVelocityComponent*   a_velocityArray

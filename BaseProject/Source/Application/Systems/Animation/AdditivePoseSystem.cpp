@@ -98,7 +98,7 @@ namespace App::System
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書く(別のエンティティは読むだけ)ので、
 		// チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<
+		a_world.ActiveTask<
 			const Component::ModelComponent,
 			const Component::AnimatorComponent,
 			const Component::LookAngleComponent,
@@ -106,13 +106,12 @@ namespace App::System
 			const Component::DesiredVelocityComponent,
 			Component::NodePoseComponent,
 			Component::AdditivePoseComponent>(
-			Engine::ECS::ESystemType::Animation,
+			Engine::ECS::ESystemPhase::Animation,
 			"AdditivePoseSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* a_animatorArray,
 				const Component::LookAngleComponent* a_lookArray,
@@ -505,7 +504,7 @@ namespace App::System
 					}
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : クリップ(基本レイヤー・上に重ねるレイヤー)を書き終えた後に足す。
 		// 上に重ねるレイヤーより先に足すと、上書きで狙いが消える
 		.After("UpperAnimationSystem")

@@ -92,7 +92,7 @@ namespace Engine::ECS
 		uint64_t _frameNum = 0;
 		for (const ECSPhaseTimeProfile& _phase : m_snapshot.phaseTimes)
 		{
-			if (_phase.phase == ESystemType::Update) _frameNum = _phase.callCount;
+			if (_phase.phase == ESystemPhase::Update) _frameNum = _phase.callCount;
 		}
 		if (_frameNum == 0) return;
 
@@ -174,7 +174,7 @@ namespace Engine::ECS
 		_timing.callCount++;
 	}
 
-	void ECSWorldProfiler::RecordPhaseTime(ESystemType a_phase, double a_ms)
+	void ECSWorldProfiler::RecordPhaseTime(ESystemPhase a_phase, double a_ms)
 	{
 		const size_t _index = static_cast<size_t>(a_phase);
 		if (_index >= m_phaseTimingArray.size()) return;
@@ -336,9 +336,9 @@ namespace Engine::ECS
 		_outVec.clear();
 
 		// フェーズの定義順に並べる
-		for (int _phase = 0; _phase < static_cast<int>(ESystemType::Num); ++_phase)
+		for (int _phase = 0; _phase < static_cast<int>(ESystemPhase::Num); ++_phase)
 		{
-			const ESystemType _type = static_cast<ESystemType>(_phase);
+			const ESystemPhase _type = static_cast<ESystemPhase>(_phase);
 
 			auto _it = _taskMap.find(_type);
 			if (_it == _taskMap.end()) continue;
@@ -441,9 +441,9 @@ namespace Engine::ECS
 		_outVec.clear();
 
 		// フェーズの定義順に並べる
-		for (int _phase = 0; _phase < static_cast<int>(ESystemType::Num); ++_phase)
+		for (int _phase = 0; _phase < static_cast<int>(ESystemPhase::Num); ++_phase)
 		{
-			const ESystemType _type = static_cast<ESystemType>(_phase);
+			const ESystemPhase _type = static_cast<ESystemPhase>(_phase);
 
 			auto _it = _reportMap.find(_type);
 			if (_it == _reportMap.end()) continue;
@@ -533,7 +533,7 @@ namespace Engine::ECS
 			if (_timing.callCount == 0) continue;
 
 			ECSPhaseTimeProfile& _out = _outVec.emplace_back();
-			_out.phase = static_cast<ESystemType>(_index);
+			_out.phase = static_cast<ESystemPhase>(_index);
 			_out.totalMs = _timing.totalMs;
 			_out.callCount = _timing.callCount;
 		}

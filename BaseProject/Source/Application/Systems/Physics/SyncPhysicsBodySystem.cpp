@@ -18,15 +18,14 @@ namespace App::System
 		// 対象は動的レイヤーのコライダー(+ モデル + トランスフォーム)。
 		// ボイドの群れで数千体あり、1体ずつ別々のボディを動かすだけ(PhysicsWorld::SetBodyTransform は
 		// ボディごとにロックを取る)なので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::ColliderComponent, const Component::ModelComponent, const Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::ColliderComponent, const Component::ModelComponent, const Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SyncPhysicsBodySystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::ColliderComponent* a_collArray,
 				const Component::ModelComponent*,
 				const Component::LocalTransformComponent*		// 行列は親を辿って組むのでここでは使わない
@@ -49,7 +48,7 @@ namespace App::System
 					_physicsWorld.SetBodyTransform(_collComp.physicsBody, _entity, _mat);
 				}
 			}
-		)
+		).OnWorker()
 		// 物理空間のボディを動かす。BallisticSystem のレイ(静的な地面だけを見る)は動かす前に撃たせる。
 		// あちらは LocalTransform を書いて物理空間を読み、こちらはその逆なので、向きを決めないと循環する
 		.WritesResource<Engine::Physics::PhysicsWorld>()

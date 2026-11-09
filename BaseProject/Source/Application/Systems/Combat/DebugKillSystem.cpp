@@ -25,8 +25,8 @@ namespace App::System
 	void DebugKillSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"DebugKillSystem",
 			Engine::ECS::ReadList<Component::LocalTransformComponent>{},
 			Engine::ECS::WriteList<Component::HealthComponent>{},

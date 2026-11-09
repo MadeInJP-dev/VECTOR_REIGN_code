@@ -276,14 +276,13 @@ namespace App::System
 	void AnimationSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書くので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::ModelComponent, Component::AnimatorComponent, Component::NodePoseComponent>(
-			Engine::ECS::ESystemType::Animation,
+		a_world.ActiveTask<const Component::ModelComponent, Component::AnimatorComponent, Component::NodePoseComponent>(
+			Engine::ECS::ESystemPhase::Animation,
 			"AnimationSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				Component::AnimatorComponent* a_animatorArray,
 				Component::NodePoseComponent* a_NodePoseArray
@@ -295,19 +294,18 @@ namespace App::System
 					UpdateBaseLayer(a_ctx, a_modelArray[_i], a_animatorArray[_i].baseLayer, a_NodePoseArray[_i]);
 				}
 			}
-		);
+		).OnWorker();
 
 		//--------------------------------------------------------------------------------------
 		// アニメーションレイヤリング : 基本レイヤーが書いた配列へ、上に重ねるレイヤーを書く
 		//--------------------------------------------------------------------------------------
-		a_world.ActiveJobTask<const Component::ModelComponent, Component::UpperAnimatorComponent, Component::NodePoseComponent>(
-			Engine::ECS::ESystemType::Animation,
+		a_world.ActiveTask<const Component::ModelComponent, Component::UpperAnimatorComponent, Component::NodePoseComponent>(
+			Engine::ECS::ESystemPhase::Animation,
 			"UpperAnimationSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				Component::UpperAnimatorComponent* a_upperArray,
 				Component::NodePoseComponent* a_NodePoseArray
@@ -318,7 +316,7 @@ namespace App::System
 					UpdateUpperLayer(a_ctx, a_modelArray[_i], a_upperArray[_i], a_NodePoseArray[_i]);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 基本レイヤーを書いた後に上書きする(書き手同士なので向きを決めておく)
 		.After("AnimationSystem");
 	}

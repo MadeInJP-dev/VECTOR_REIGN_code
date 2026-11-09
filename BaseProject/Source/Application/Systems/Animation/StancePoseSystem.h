@@ -1,14 +1,14 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// クリップで組んだポーズの上から、決まった構えを足す(StancePoseComponent)
-	class StancePoseSystem : public Engine::ECS::ISystem
+	class StancePoseSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

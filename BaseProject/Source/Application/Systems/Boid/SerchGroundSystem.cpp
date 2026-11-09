@@ -26,13 +26,12 @@ namespace App::System
 	void SerchGroundSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::SerchGroundComponent, const Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"SerchGroundSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::SerchGroundComponent*             a_serchArray,
 				const Component::LocalTransformComponent*    a_transArray
 			)

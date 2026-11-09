@@ -28,14 +28,13 @@ namespace App::System
 	{
 		// 自分のチャンクの配列だけを書くので、チャンクを分けてワーカーで回す。
 		// PositionIntegrationSystem とは対象のアーキタイプが重ならないので、同時に走る
-		a_world.ActiveJobTask<const Component::DesiredVelocityComponent, const Component::MovementParamsComponent, Component::ActualVelocityComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Physics,
+		a_world.ActiveTask<const Component::DesiredVelocityComponent, const Component::MovementParamsComponent, Component::ActualVelocityComponent, Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::Physics,
 			"MovementIntegrationSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::DesiredVelocityComponent* a_velocityArray,
 				const Component::MovementParamsComponent* a_movementArray,
 				Component::ActualVelocityComponent* a_actualArray,
@@ -101,7 +100,7 @@ namespace App::System
 					}
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 座標(LocalTransform)の書き手同士(加減速の有無で対象は重ならない)
 		.After("PositionIntegrationSystem");
 	}

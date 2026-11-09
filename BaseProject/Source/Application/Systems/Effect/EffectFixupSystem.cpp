@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
 #include "Engine/Effect/EffectPlayer.h"
 #include "Application/Components/Effect/BoosterEffectComponent.h"
@@ -35,14 +35,12 @@ namespace App::System
 		// 再生するエフェクト : ハンドルと進行状態
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<const Component::EffectAssetComponent, Component::EffectRuntimeComponent, Component::EffectPlayRequestComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"EffectFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				const Component::EffectAssetComponent* a_effectArray,
 				Component::EffectRuntimeComponent* a_runtimeArray,
 				Component::EffectPlayRequestComponent* a_requestArray
@@ -106,14 +104,12 @@ namespace App::System
 		// ブーストのスパーク : ハンドルを解決するだけ
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::BoosterEffectComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"BoosterSparkFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::BoosterEffectComponent* a_boosterArray
 				)
 			{
@@ -167,14 +163,12 @@ namespace App::System
 		// 奪うと元の演出が止まるので、気付けるように知らせる
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::MuzzleComponent, Component::EffectAssetComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"MuzzleEffectFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::MuzzleComponent* a_muzzleArray,
 				Component::EffectAssetComponent* a_slotArray
 				)
@@ -219,14 +213,12 @@ namespace App::System
 		// ここで読み込みとパーティクルの用意だけ済ませておく(上限に届いた瞬間に遅れないように)
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::WeaponOverHeatComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"HeatEffectFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::WeaponOverHeatComponent* a_heatArray
 				)
 			{

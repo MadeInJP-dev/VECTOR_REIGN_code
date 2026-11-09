@@ -32,13 +32,12 @@ namespace App::System
 		// ラスタライズ
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::WorldMatrixComponent, const Component::ModelComponent>(
-			Engine::ECS::ESystemType::Draw,
+			Engine::ECS::ESystemPhase::Draw,
 			"ModelDrawSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				const Component::ModelComponent* a_modelArray
 			)
@@ -69,13 +68,12 @@ namespace App::System
 		// レイトレのワールドへ載せる
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::RayTag, const Component::ModelComponent, const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::Draw,
+			Engine::ECS::ESystemPhase::Draw,
 			"ModelDrawSystem_Ray",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::RayTag* /*a_rayTags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::WorldMatrixComponent* a_worldMatArray

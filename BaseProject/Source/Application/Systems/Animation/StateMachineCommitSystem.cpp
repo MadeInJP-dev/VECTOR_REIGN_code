@@ -93,15 +93,14 @@ namespace App::System
 	void StateMachineCommitSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクのステートだけを書く(定義とインスタンスは読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<Component::AnimatorComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::AnimatorComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"StateMachineCommitSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::AnimatorComponent* a_animatorArray
 				)
 			{
@@ -110,20 +109,19 @@ namespace App::System
 					CommitLayer(a_ctx, a_animatorArray[_i].baseLayer);
 				}
 			}
-		)
+		).OnWorker()
 		// 遷移の条件に使うインスタンスの値を読む
 		.ReadsResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();
 
 		// 上に重ねるレイヤー
-		a_world.ActiveJobTask<Component::UpperAnimatorComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::UpperAnimatorComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"StateMachineCommitSystem_Upper",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::UpperAnimatorComponent* a_animatorArray
 				)
 			{
@@ -132,7 +130,7 @@ namespace App::System
 					CommitLayer(a_ctx, a_animatorArray[_i].layer);
 				}
 			}
-		)
+		).OnWorker()
 		// 遷移の条件に使うインスタンスの値を読む
 		.ReadsResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();
 	}

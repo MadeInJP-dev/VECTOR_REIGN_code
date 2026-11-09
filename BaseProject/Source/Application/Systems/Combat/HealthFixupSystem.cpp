@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Combat/HealthComponent.h"
 
 namespace App::System
@@ -18,14 +18,12 @@ namespace App::System
 	void HealthFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Component::HealthComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"HealthFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::HealthComponent* a_healthArray
 				)
 			{

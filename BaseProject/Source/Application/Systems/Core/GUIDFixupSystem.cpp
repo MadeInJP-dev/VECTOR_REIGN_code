@@ -8,13 +8,11 @@ namespace App::System
 	void GUIDFixupSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.PostDeserializeTask<Engine::ECS::GUIDComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"GUIDFixupSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Engine::ECS::GUIDComponent* a_guidArray
 				)
 			{

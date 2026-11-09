@@ -88,14 +88,13 @@ namespace App::System
 		// リーダー : 進んでいる向きへ
 		//--------------------------------------------------------------------------
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::BoidLeaderComponent, const Component::ActualVelocityComponent, Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::BoidLeaderComponent, const Component::ActualVelocityComponent, Component::LookAngleComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SwarmLookSystem_Leader",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::BoidLeaderComponent*        a_leaderArray,
 				const Component::ActualVelocityComponent*    a_actualArray,
 				Component::LookAngleComponent*               a_lookArray
@@ -108,20 +107,19 @@ namespace App::System
 						a_leaderArray[_i].turnSpeedDeg, a_ctx.dt);
 				}
 			}
-		);
+		).OnWorker();
 
 		//--------------------------------------------------------------------------
 		// 小隊長 : 進んでいる向きへ(円陣で向けと命じられていればその向きへ)
 		//--------------------------------------------------------------------------
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::PlatoonLeaderComponent, const Component::ActualVelocityComponent, Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::PlatoonLeaderComponent, const Component::ActualVelocityComponent, Component::LookAngleComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SwarmLookSystem_Platoon",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::PlatoonLeaderComponent*     a_platoonArray,
 				const Component::ActualVelocityComponent*    a_actualArray,
 				Component::LookAngleComponent*               a_lookArray
@@ -146,7 +144,7 @@ namespace App::System
 					TurnToVelocity(a_lookArray[_i], _dir, a_platoonArray[_i].turnSpeedDeg, a_ctx.dt);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 向き(LookAngle)はリーダー → 小隊長 → ボイドの順に決める
 		.After("SwarmLookSystem_Leader")
 		// 絞り込みに使わない読み : 円陣の命令(自分のもの)
@@ -155,14 +153,13 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		// ボイド : 所属している小隊長の向きへ
 		//--------------------------------------------------------------------------
-		a_world.ActiveJobTask<const Component::BoidMembershipComponent, const Component::BoidSteeringParamsComponent, Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::BoidMembershipComponent, const Component::BoidSteeringParamsComponent, Component::LookAngleComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SwarmLookSystem_Boid",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::BoidMembershipComponent*    a_memberArray,
 				const Component::BoidSteeringParamsComponent* a_paramsArray,
 				Component::LookAngleComponent*               a_lookArray
@@ -190,7 +187,7 @@ namespace App::System
 					_look.Pitch = std::clamp(_look.Pitch, -_look.maxPitch, _look.maxPitch);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : ボイドは小隊長の今フレームの向きへ寄せる
 		.After("SwarmLookSystem_Platoon")
 		// 絞り込みに使わない読み : 小隊長の向き(別のエンティティ)
@@ -201,14 +198,13 @@ namespace App::System
 		//
 		// 向きは SwarmMissileSystem が曲がれる角度の上限つきで回しているので、寄せずにそのまま向く
 		//--------------------------------------------------------------------------
-		a_world.ActiveJobTask<const Component::SwarmMissileComponent, Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::SwarmMissileComponent, Component::LookAngleComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SwarmLookSystem_Missile",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::SwarmMissileComponent*      a_missileArray,
 				Component::LookAngleComponent*               a_lookArray
 			)
@@ -225,21 +221,20 @@ namespace App::System
 					_look.Pitch = std::clamp(_pitch, -_look.maxPitch, _look.maxPitch);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 向き(LookAngle)の書き手同士(対象のアーキタイプは重ならない)
 		.After("SwarmLookSystem_Boid");
 
 		//--------------------------------------------------------------------------
 		// 爆散(死亡で飛び散ったボイド) : 飛んでいる向きへ
 		//--------------------------------------------------------------------------
-		a_world.ActiveJobTask<const Component::SwarmBurstComponent, Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::SwarmBurstComponent, Component::LookAngleComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SwarmLookSystem_Burst",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::SwarmBurstComponent*        a_burstArray,
 				Component::LookAngleComponent*               a_lookArray
 			)
@@ -256,7 +251,7 @@ namespace App::System
 					_look.Pitch = std::clamp(_pitch, -_look.maxPitch, _look.maxPitch);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 向き(LookAngle)の書き手同士(対象のアーキタイプは重ならない)
 		.After("SwarmLookSystem_Missile");
 	}

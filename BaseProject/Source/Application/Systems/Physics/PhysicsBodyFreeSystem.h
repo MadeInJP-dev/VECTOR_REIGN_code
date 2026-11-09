@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -11,10 +11,10 @@ namespace App::System
 	// 解放フック(ComponentTraits::Release)はワールドを受け取れないので、
 	// シーンごとの PhysicsWorld へ返すのはこちらで行う
 	//==========================================================================================
-	class PhysicsBodyFreeSystem : public Engine::ECS::ISystem
+	class PhysicsBodyFreeSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

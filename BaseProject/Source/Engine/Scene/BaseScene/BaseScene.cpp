@@ -467,11 +467,11 @@ namespace Engine::Scene
 		// システムが MoveIntent などへ 0 を書き込み続けることになる。
 		// ここを止めてしまうと最後に書き込まれた入力がそのまま残り、
 		// エディターへ戻ってもプレイヤーが走り続ける(＝入力が残る)。
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::Input, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Input, a_dt);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::PreUpdate, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PreUpdate, a_dt);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::Update, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Update, a_dt);
 
 		// 物理空間を1ステップ進める。必ず Physics フェーズの前に置くこと。
 		//   ・上の BeginFrame(Start フェーズ)で作ったボディをここでまとめて空間へ入れるので、
@@ -483,13 +483,13 @@ namespace Engine::Scene
 			m_upWorld->RefResource<Physics::PhysicsWorld>().Update(a_dt);
 		}
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::Physics, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Physics, a_dt);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::Animation, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Animation, a_dt);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::Camera, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Camera, a_dt);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::PostUpdate, a_dt);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PostUpdate, a_dt);
 
 		m_upGameObjectManager->Update(a_dt);
 	}
@@ -521,11 +521,11 @@ namespace Engine::Scene
 			}
 		}
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::PreDraw, 0.0f);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PreDraw, 0.0f);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::Draw, 0.0f);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::Draw, 0.0f);
 
-		m_upWorld->RunSystem(Engine::ECS::ESystemType::PostDraw, 0.0f);
+		m_upWorld->RunSystem(Engine::ECS::ESystemPhase::PostDraw, 0.0f);
 
 		m_upGameObjectManager->Draw(0.0f);
 	}

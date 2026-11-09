@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// AnimatorAsset が持つ加算ポーズのボーン定義を、
 	// モデルのノードインデックスへ解決してプールへ展開する。
-	class AdditivePoseLinkSystem : public Engine::ECS::ISystem
+	class AdditivePoseLinkSystem
 	{
 	public:
 
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

@@ -49,8 +49,8 @@ namespace App::System
 
 	void OneShotEffectSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"OneShotEffectSystem",
 			Engine::ECS::ReadList<>{},
 			Engine::ECS::WriteList<>{},

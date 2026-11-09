@@ -1,6 +1,6 @@
 ﻿#include "SceneViewPanel.h"
 #include "Engine/MainEngine.h"
-#include "Engine/ECS/Component/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Component/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
 #include "Engine/Graphics/GraphicsEngine.h"
 
 #include "Engine/Scene/BaseScene/BaseScene.h"

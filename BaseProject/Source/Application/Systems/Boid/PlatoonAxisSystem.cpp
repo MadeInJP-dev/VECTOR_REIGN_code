@@ -25,8 +25,8 @@ namespace App::System
 	//==============================================================================
 	void PlatoonAxisSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::Update,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::Update,
 			"PlatoonAxisSystem",
 			Engine::ECS::ReadList<Component::PlatoonLeaderComponent, Component::LocalTransformComponent, Component::LookAngleComponent>{},
 			Engine::ECS::WriteList<>{},

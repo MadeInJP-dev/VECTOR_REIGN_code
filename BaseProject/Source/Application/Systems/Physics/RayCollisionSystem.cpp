@@ -33,13 +33,11 @@ namespace App::System
 		// 接地判定の置き場を付ける(持っていないものだけ)
 		//--------------------------------------------------------------------------
 		a_world.StartTask<const Component::RayColliderComponent>(
-			Engine::ECS::ESystemType::Start,
 			"GroundStateAttachSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::StartTag*,
 				const Component::RayColliderComponent*
 				)
 			{
@@ -59,13 +57,12 @@ namespace App::System
 		// 足元のレイ
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::ColliderComponent, const Component::RayColliderComponent, Component::LocalTransformComponent, Component::DesiredVelocityComponent, Component::GroundStateComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"RayCollisionSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::ColliderComponent* /*a_collArray*/,
 				const Component::RayColliderComponent* a_rayArray,
 				Component::LocalTransformComponent* a_transArray,

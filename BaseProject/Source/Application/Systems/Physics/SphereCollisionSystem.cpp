@@ -16,13 +16,12 @@ namespace App::System
 	void SphereCollisionSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::SphereColliderComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"SphereCollisionSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_activeTag*/,
 				const Component::SphereColliderComponent* a_sphereArray,
 				Component::LocalTransformComponent* a_transArray
 				)

@@ -10,13 +10,11 @@ namespace App::System
 	void AdditivePoseFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ReleaseTask<Component::AdditivePoseComponent>(
-			Engine::ECS::ESystemType::Release,
 			"AdditivePoseFreeSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ReleaseTag* /*a_releaseTag*/,
 				Component::AdditivePoseComponent* a_additiveArray
 			)
 			{

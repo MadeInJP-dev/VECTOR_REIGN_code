@@ -45,14 +45,13 @@ namespace App::System
 		// ロック音 : 増えたぶんを数えて、間を置いて順に鳴らす
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::MissileLockComponent, Component::MissileLockSoundComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"MissileLockSoundSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::MissileLockComponent* a_lockArray,
 				Component::MissileLockSoundComponent* a_soundArray
 			)
@@ -90,14 +89,13 @@ namespace App::System
 		// 発射音 : 撃った数が増えたぶんだけ鳴らす
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::MissileFireComponent, Component::MissileLaunchSoundComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"MissileLaunchSoundSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::MissileFireComponent* a_fireArray,
 				Component::MissileLaunchSoundComponent* a_soundArray
 			)

@@ -50,15 +50,14 @@ namespace App::System
 	void LookAroundSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::TargetEntityComponent, const Component::PatrolComponent,
+		a_world.ActiveTask<const Component::TargetEntityComponent, const Component::PatrolComponent,
 			Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"LookAroundSystem",
 			[](
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				const Component::PatrolComponent*            a_patrolArray,
 				Component::LocalTransformComponent*          a_trsArray
@@ -148,7 +147,7 @@ namespace App::System
 				}
 			},
 			Engine::ECS::Exclude<Component::DroneFlightComponent>{}
-		)
+		).OnWorker()
 		// 順序 : 姿勢(LocalTransform)の書き手を FaceTarget → LookAround → Ballistic → Rotation → LockOnRotation の順に並べる
 		.After("FaceTargetSystem")
 		// 絞り込みに使わない読み : 死亡判定(IsDeadEntity)

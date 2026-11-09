@@ -28,16 +28,15 @@ namespace App::System
 	void CharacterMovementSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::LookAngleComponent, const Component::MoveIntentComponent, const Component::MovementParamsComponent,
+		a_world.ActiveTask<const Component::LookAngleComponent, const Component::MoveIntentComponent, const Component::MovementParamsComponent,
 			Component::DesiredVelocityComponent, const Component::AnimatorComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"CharacterMovementSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::LookAngleComponent* a_lookArray,
 				const Component::MoveIntentComponent* a_intentArray,
 				const Component::MovementParamsComponent* a_movementArray,
@@ -73,7 +72,7 @@ namespace App::System
 					_velComp.value.z = (_moveIntent.value.z * _cosY - _moveIntent.value.x * _sinY) * _speed;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 目標速度(Velocity)の書き手同士の並び
 		.After("SwarmLeaderMoveSystem")
 		// 絞り込みに使わない読み : 接地(地上では groundSpeed を使う)

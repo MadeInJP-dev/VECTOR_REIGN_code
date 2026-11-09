@@ -34,14 +34,13 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		// 飛行 : 自分のチャンクの値だけを書くので、ワーカーで回す
 		//--------------------------------------------------------------------------
-		a_world.ActiveJobTask<Component::SwarmBurstComponent, Component::DesiredVelocityComponent, const Component::HealthComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<Component::SwarmBurstComponent, Component::DesiredVelocityComponent, const Component::HealthComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"SwarmBurstFlightSystem",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::SwarmBurstComponent* a_burstArray,
 				Component::DesiredVelocityComponent* a_velArray,
 				const Component::HealthComponent* a_healthArray
@@ -68,19 +67,18 @@ namespace App::System
 					a_velArray[_i].value = _burst.velocity;
 				}
 			}
-		);
+		).OnWorker();
 
 		//--------------------------------------------------------------------------
 		// 落下 : 時間が来たら自分を落とす
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<Component::SwarmBurstComponent, const Component::LocalTransformComponent, const Component::HealthComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"SwarmBurstExplodeSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::SwarmBurstComponent*              a_burstArray,
 				const Component::LocalTransformComponent*    a_trsArray,
 				const Component::HealthComponent*            a_healthArray

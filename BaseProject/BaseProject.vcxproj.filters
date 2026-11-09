@@ -259,7 +259,7 @@
     <Filter Include="Source\Application\Components\Core">
       <UniqueIdentifier>{0cf3e16a-4ed1-4fc5-9c3e-92f06075a611}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Engine\ECS\Component\PhaseTag">
+    <Filter Include="Source\Engine\ECS\Component\Lifecycle">
       <UniqueIdentifier>{f014fb87-4a3a-4ca4-8adb-9e9eaf1a7035}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Application\Components\Enemy">
@@ -3557,20 +3557,20 @@
     <ClInclude Include="Source\Application\Components\Render\RayTag.h">
       <Filter>Source\Application\Components\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\ActiveTag.h">
-      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ActiveTag.h">
+      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\AwakeTag.h">
-      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\AwakeTag.h">
+      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\PostDeserializeTag.h">
-      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\PostDeserializeTag.h">
+      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\ReleaseTag.h">
-      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\ReleaseTag.h">
+      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\StartTag.h">
-      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\StartTag.h">
+      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Transform\LocalTransformComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
@@ -3581,8 +3581,8 @@
     <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h">
       <Filter>Source\Application\Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\Component\PhaseTag\PhaseTag.h">
-      <Filter>Source\Engine\ECS\Component\PhaseTag</Filter>
+    <ClInclude Include="Source\Engine\ECS\Component\Lifecycle\LifecycleTag.h">
+      <Filter>Source\Engine\ECS\Component\Lifecycle</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\ECS\World\WorldTypeRegister.h">
       <Filter>Source\Application\ECS\World</Filter>
@@ -4302,9 +4302,6 @@
       <Filter>Source\Engine\ECS\System</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\System\TaskAccess.h">
-      <Filter>Source\Engine\ECS\System</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\ECS\System\ISystem.h">
       <Filter>Source\Engine\ECS\System</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\World\World.h">

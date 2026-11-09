@@ -15,14 +15,13 @@ namespace App::System
 		//==================================================================================
 		// 熱 : 撃っていてもいなくても毎フレーム冷ます
 		//==================================================================================
-		a_world.ActiveJobTask<Component::WeaponOverHeatComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::WeaponOverHeatComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"WeaponOverHeatSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::WeaponOverHeatComponent* a_heatArray
 			)
 			{
@@ -44,19 +43,18 @@ namespace App::System
 					}
 				}
 			}
-		);
+		).OnWorker();
 
 		//==================================================================================
 		// リロード : 進めて、済んだら弾倉を満たす。空ならリロードに入る
 		//==================================================================================
-		a_world.ActiveJobTask<Component::WeaponReloadComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::WeaponReloadComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"WeaponReloadSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::WeaponReloadComponent* a_reloadArray
 			)
 			{
@@ -84,7 +82,7 @@ namespace App::System
 					_rt.usedCount = 0;
 				}
 			}
-		);
+		).OnWorker();
 
 		//==================================================================================
 		// オーバーヒートした瞬間のエフェクト
@@ -94,13 +92,12 @@ namespace App::System
 		// 生成の予約を積むのでメインスレッドで回す
 		//==================================================================================
 		a_world.ActiveTask<const Component::WeaponOverHeatComponent, const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"WeaponOverHeatEffectSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::WeaponOverHeatComponent* a_heatArray,
 				const Component::WorldMatrixComponent* a_worldMatArray
 			)

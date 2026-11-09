@@ -12,14 +12,13 @@ namespace App::System
 	void InputActionSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControllTag, Component::ActionIntentComponent>(
-			Engine::ECS::ESystemType::Input,
+			Engine::ECS::ESystemPhase::Input,
 			"InputActionSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_ActiveTag*/,
 				const Component::PlayerControllTag* /*a_tags*/,
 				Component::ActionIntentComponent* a_actionIntentArray
 				)

@@ -90,14 +90,13 @@ namespace App::System
 		//==================================================================================
 		// 連射 : 押している間、発射レートの間隔で撃ち続ける
 		//==================================================================================
-		a_world.ActiveJobTask<Component::AutoFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::AutoFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"AutoFireSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::AutoFireComponent* a_autoArray,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponTriggerComponent* a_triggerArray
@@ -125,7 +124,7 @@ namespace App::System
 					a_fireArray[_i].isFired = true;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 熱と弾倉の進行(冷却・リロード)を済ませてから判定し、撃ったぶんを書き足す
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()
@@ -135,14 +134,13 @@ namespace App::System
 		//==================================================================================
 		// バースト : 一度始まったら引き金を離しても撃ち切り、撃ち切ったら waitTime あけて次へ
 		//==================================================================================
-		a_world.ActiveJobTask<Component::BurstFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::BurstFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"BurstFireSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::BurstFireComponent* a_burstArray,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponTriggerComponent* a_triggerArray
@@ -185,7 +183,7 @@ namespace App::System
 					a_fireArray[_i].isFired = true;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 熱と弾倉の書き手同士。撃ち方どうしは対象が重ならないが、並びを決めておく
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem", "AutoFireSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()
@@ -195,14 +193,13 @@ namespace App::System
 		//==================================================================================
 		// 単発 : 引いた瞬間に1発。撃ってから waitTime たつまでは引き直しても撃たない
 		//==================================================================================
-		a_world.ActiveJobTask<Component::SemiAutoFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::SemiAutoFireComponent, Component::WeaponFireComponent, const Component::WeaponTriggerComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"SemiAutoFireSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::SemiAutoFireComponent* a_semiArray,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::WeaponTriggerComponent* a_triggerArray
@@ -233,7 +230,7 @@ namespace App::System
 					a_fireArray[_i].isFired = true;
 				}
 			}
-		)
+		).OnWorker()
 		.After({ "WeaponOverHeatSystem", "WeaponReloadSystem", "BurstFireSystem" })
 		.Writes<Component::WeaponOverHeatComponent, Component::WeaponReloadComponent>()
 		// 絞り込みに使わない読み : 持ち主の生死(IsDeadSelfOrOwner。死亡状態を書くのは PostUpdate 帯)

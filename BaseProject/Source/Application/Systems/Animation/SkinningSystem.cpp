@@ -15,14 +15,13 @@ namespace App::System
 		// 書き込み扱いにすると、ワールド行列を組む CalcNodeSystem / AdditivePoseSystem との間に
 		// 依存の辺が張られず、それより先に走って前フレームの行列でボーンを作ってしまう。
 		// 自分のチャンクとプールの自分の範囲だけを書くので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::ModelComponent, const Component::NodePoseComponent, Component::SkeletonPoseComponent>(
-			Engine::ECS::ESystemType::Animation,
+		a_world.ActiveTask<const Component::ModelComponent, const Component::NodePoseComponent, Component::SkeletonPoseComponent>(
+			Engine::ECS::ESystemPhase::Animation,
 			"SkinningSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::NodePoseComponent* a_nodePoseArray,
 				Component::SkeletonPoseComponent* a_skePoseArray
@@ -70,6 +69,6 @@ namespace App::System
 
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

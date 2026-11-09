@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -19,11 +19,11 @@ namespace App::System
 	//
 	// そこで親モデルが揃うまでこのエンティティを Start へ進めない
 	//==========================================================================================
-	class AttachmentReadyGateSystem : public Engine::ECS::ISystem
+	class AttachmentReadyGateSystem
 	{
 	public:
 
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

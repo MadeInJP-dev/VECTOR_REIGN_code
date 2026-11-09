@@ -18,14 +18,13 @@ namespace App::System
 	void HitDetectSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::SphereColliderComponent, Engine::ECS::CollisionEvent, const Component::LocalTransformComponent, const Component::ColliderComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"HitDetectSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::SphereColliderComponent* a_sphereArray,
 				Engine::ECS::CollisionEvent* a_eventArray,
 				const Component::LocalTransformComponent* a_transArray,

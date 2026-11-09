@@ -86,18 +86,7 @@ namespace Engine::ECS
 		}
 	}
 
-	void SystemManager::Hold(std::unique_ptr<ISystem> a_upSystem)
-	{
-		if (!a_upSystem) return;
-		m_upSystemVec.push_back(std::move(a_upSystem));
-	}
-
-	void SystemManager::Init()
-	{
-		m_upSystemVec.clear();
-	}
-
-	void SystemManager::RunSystem(const ESystemType& a_type, const SystemContext& a_context, ECSWorldProfiler* a_pProfiler)
+	void SystemManager::RunSystem(const ESystemPhase& a_type, const SystemContext& a_context, ECSWorldProfiler* a_pProfiler)
 	{
 		// フェーズ検索
 		auto _cit = m_compiledTaskMap.find(a_type);
@@ -518,7 +507,7 @@ namespace Engine::ECS
 	}
 
 	void SystemManager::ReportSortFailure(
-		ESystemType a_phase,
+		ESystemPhase a_phase,
 		const std::vector<SystemTask*>& a_allTaskVec,
 		std::vector<SystemTask*>& a_sortedTaskVec,
 		const ScheduleAdjacency& a_adj)
@@ -565,7 +554,7 @@ namespace Engine::ECS
 	// 拾えるのは宣言(read / write / TaskAccess)に出ているものだけ
 	//----------------------------------------------------------------------------------------------
 	void SystemManager::BuildScheduleReport(
-		ESystemType a_phase,
+		ESystemPhase a_phase,
 		const std::vector<SystemTask*>& a_allTaskVec,
 		const std::vector<SystemTask*>& a_sortedTaskVec,
 		size_t a_sortedCount,
@@ -640,7 +629,7 @@ namespace Engine::ECS
 		}
 	}
 
-	SystemTask* SystemManager::AddSystemTask(ESystemType a_systemType, const SystemTask & a_systemTask, const std::string& a_taskName)
+	SystemTask* SystemManager::AddSystemTask(ESystemPhase a_systemType, const SystemTask & a_systemTask, const std::string& a_taskName)
 	{
 		m_isChange = true;
 
@@ -658,7 +647,7 @@ namespace Engine::ECS
 		return _pTask;
 	}
 
-	const std::unordered_map<ESystemType, std::vector<SystemTask*>>& SystemManager::GetCompileTaskMap() const
+	const std::unordered_map<ESystemPhase, std::vector<SystemTask*>>& SystemManager::GetCompileTaskMap() const
 	{
 		return m_compileTaskMap;
 	}

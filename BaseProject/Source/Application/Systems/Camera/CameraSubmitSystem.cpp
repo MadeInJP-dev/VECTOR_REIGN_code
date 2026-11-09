@@ -3,7 +3,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Engine/MainEngine.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Camera/CameraTag.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Camera/CameraParamComponent.h"
@@ -30,14 +30,12 @@ namespace App::System
 		// (エディターのインスペクターから選んだ場合は、その場でハンドルまで入るのでここは通らない)
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::CameraParamComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"CameraSubmitSystem_Fixup",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::CameraParamComponent* a_array
 				)
 			{
@@ -59,8 +57,8 @@ namespace App::System
 		// どのカメラで映すかは MainCameraSystem が決めて
 		// SingletonEntityResource.mainCamera に置いてあるので、ここでは探さずに引くだけ。
 		//--------------------------------------------------------------------------
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PreDraw,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreDraw,
 			"CameraSubmitSystem_Main",
 			Engine::ECS::ReadList<Component::CameraTag, Component::ProjMatComponent, Component::WorldMatrixComponent, Component::FocusParamComponent, Component::RadialBlurComponent, Component::FishEyeComponent>{},
 			Engine::ECS::WriteList<>{},
@@ -161,8 +159,8 @@ namespace App::System
 		// 積まれなかったカメラは GraphicsEngine 側でフレームの終わりに捨てられるので、
 		// 毎フレーム送り直すこと。
 		//--------------------------------------------------------------------------
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PreDraw,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreDraw,
 			"CameraSubmitSystem_Pipeline",
 			Engine::ECS::ReadList<Component::CameraTag, Component::CameraParamComponent, Component::ProjMatComponent, Component::WorldMatrixComponent>{},
 			Engine::ECS::WriteList<>{},

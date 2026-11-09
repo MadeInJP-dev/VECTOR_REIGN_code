@@ -13,7 +13,7 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Application/Object/UI/Decoration/DecorationDraw.h"
-#include "Engine/ECS/Component/PhaseTag/ActiveTag.h"
+#include "Engine/ECS/Component/Lifecycle/ActiveTag.h"
 #include "Application/Components/Boid/BoidMembershipComponent.h"
 
 #include "../UserData/UserData.h"

@@ -14,15 +14,14 @@ namespace App::System
 	void RegisterPrevWorldMatSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの行列を写すだけ(ボイド数千体ぶん)なので、ワーカーで回す
-		a_world.ActiveJobTask<const Component::WorldMatrixComponent, Component::PreviousWorldMatrixComponent>(
-			Engine::ECS::ESystemType::PostDraw,
+		a_world.ActiveTask<const Component::WorldMatrixComponent, Component::PreviousWorldMatrixComponent>(
+			Engine::ECS::ESystemPhase::PostDraw,
 			"RegisterPrevWorldMatSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				Component::PreviousWorldMatrixComponent* a_prevWorldMatArray
 				)
@@ -35,6 +34,6 @@ namespace App::System
 					_prevWorldMatComp.worldMat = _worldMatComp.worldMat;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

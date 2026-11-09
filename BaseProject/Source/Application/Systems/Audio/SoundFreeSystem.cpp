@@ -13,14 +13,12 @@ namespace App::System
 		// 返さないとプールに鳴りっぱなしの声が残り、
 		// 出しては消える単発エフェクトのぶんだけ溜まっていく
 		a_world.ReleaseTask<Component::EffectRuntimeComponent>(
-			Engine::ECS::ESystemType::Release,
 			"EffectSoundFreeSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ReleaseTag* /*a_releaseTag*/,
 				Component::EffectRuntimeComponent* a_effectArray
 				)
 			{

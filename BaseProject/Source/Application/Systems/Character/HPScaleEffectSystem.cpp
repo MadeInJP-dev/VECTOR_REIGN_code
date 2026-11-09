@@ -152,13 +152,11 @@ namespace App::System
 		// 体力が減った瞬間に読み込みが走らないよう、ここで読み切って先読みもしておく
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::HPScaleEffectComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"HPScaleEffectFixupSystem",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag*          /*a_tag*/,
 				Component::HPScaleEffectComponent*      a_effectArray
 			)
 			{
@@ -201,13 +199,12 @@ namespace App::System
 			const Component::ModelComponent,
 			const Component::NodePoseComponent,
 			const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"HPScaleEffectSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                      /*a_tags*/,
 				Component::HPScaleEffectComponent*         a_effectArray,
 				const Component::HealthComponent*          a_healthArray,
 				const Component::ModelComponent*           a_modelArray,
@@ -319,13 +316,12 @@ namespace App::System
 		// (出した粒はワールド空間なので、消しても寿命まで残る)
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HPScaleSmokeTrailTag, const Engine::ECS::HierarchyComponent, Component::EffectPlayRequestComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"HPScaleSmokeTrailSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HPScaleSmokeTrailTag*       /*a_tagArray*/,
 				const Engine::ECS::HierarchyComponent*         a_hierarchyArray,
 				Component::EffectPlayRequestComponent*       a_requestArray

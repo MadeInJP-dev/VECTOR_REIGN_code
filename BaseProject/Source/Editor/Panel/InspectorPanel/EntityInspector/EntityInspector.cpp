@@ -1,6 +1,6 @@
 ﻿#include "EntityInspector.h"
 #include "Engine/ECS/World/World.h"
-#include "Engine/ECS/Component/PhaseTag/PhaseTag.h"	// ライフサイクルのフェーズタグ
+#include "Engine/ECS/Component/Lifecycle/LifecycleTag.h"	// ライフサイクルのフェーズタグ
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"

@@ -17,14 +17,13 @@ namespace App::System
 	void GroundEffectSetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::GroundEffectTag,const Component::WorldMatrixComponent, const Component::ModelComponent>(
-			Engine::ECS::ESystemType::Draw,
+			Engine::ECS::ESystemPhase::Draw,
 			"GroundEffectSetSystem",
 			[] 
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::GroundEffectTag* /*a_groundEffectTags*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				const Component::ModelComponent* a_modelArray

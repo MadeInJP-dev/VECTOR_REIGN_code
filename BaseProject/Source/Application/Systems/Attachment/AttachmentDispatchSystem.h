@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -16,10 +16,10 @@ namespace App::System
 	// 「今撃てるのか・何をどう撃つのか」(撃ち方のシステム + 武器側のコンポーネント)は、
 	// 子エンティティ側がすべて自分で判断する。
 	//==========================================================================================
-	class AttachmentDispatchSystem : public Engine::ECS::ISystem
+	class AttachmentDispatchSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

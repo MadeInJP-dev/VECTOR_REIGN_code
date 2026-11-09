@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
@@ -13,10 +13,10 @@ namespace App::System
 	/// ・溜まりきって押している間 : 待機の音(ループ。溜めの音とは別の音)
 	/// 離した・撃ち出したら、溜めの音と待機の音を止める
 	/// </summary>
-	class ChargeDashSoundSystem : public Engine::ECS::ISystem
+	class ChargeDashSoundSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

@@ -3,7 +3,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Application/ECS/Event/EffectEvent/EffectEvent.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 
 #include "Application/Components/Character/SimpleDeathMotionComponent.h"
 #include "Application/Components/Character/DeathSmokeTag.h"
@@ -204,13 +204,11 @@ namespace App::System
 		// 死んだ瞬間に読み込みが走って最初の爆発が遅れないよう、ここで読み切って先読みもしておく
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::SimpleDeathMotionComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"SimpleDeathMotionFixupSystem",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag*               /*a_tag*/,
 				Component::SimpleDeathMotionComponent*             a_motionArray
 			)
 			{
@@ -250,13 +248,12 @@ namespace App::System
 		// 爆発の積み込み・煙の生成・解放予約をするのでメインスレッドで回す
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HealthComponent, Component::SimpleDeathMotionComponent, Component::LocalTransformComponent, Component::ModelComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"SimpleDeathMotionSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::SimpleDeathMotionComponent*             a_motionArray,
 				Component::LocalTransformComponent*          a_transArray,
@@ -429,13 +426,12 @@ namespace App::System
 		// 親が居なくなっていたら(煙が出る前に親が消えた)自分も消える
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::DeathSmokeTag, const Engine::ECS::HierarchyComponent, Component::EffectPlayRequestComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"DeathSmokeSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::DeathSmokeTag*              /*a_tagArray*/,
 				const Engine::ECS::HierarchyComponent*         a_hierarchyArray,
 				Component::EffectPlayRequestComponent*       a_requestArray

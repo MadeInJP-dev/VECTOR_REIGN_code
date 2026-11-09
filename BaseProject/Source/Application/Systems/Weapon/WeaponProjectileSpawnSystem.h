@@ -1,13 +1,13 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// 撃った手持ちの武器から、WeaponStateComponent の弾を出すシステム(旧 GunProjectileSpawnSystem)
-	class WeaponProjectileSpawnSystem : public Engine::ECS::ISystem
+	class WeaponProjectileSpawnSystem
 	{
 	public:
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

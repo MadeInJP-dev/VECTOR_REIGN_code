@@ -54,14 +54,13 @@ namespace App::System
 	void BoidWaveSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 書くのは自分のチャンクの2つだけ(小隊長の軸は読むだけ)なので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::BoidMembershipComponent, const Component::LocalTransformComponent, Component::BoidWaveStateComponent, Component::EmissiveOverrideComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::BoidMembershipComponent, const Component::LocalTransformComponent, Component::BoidWaveStateComponent, Component::EmissiveOverrideComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"BoidWaveSystem",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				const Component::BoidMembershipComponent*    a_memberArray,
 				const Component::LocalTransformComponent*    a_localTRSArray,
 				Component::BoidWaveStateComponent*           a_waveStateArray,
@@ -114,7 +113,7 @@ namespace App::System
 					_emissive.isOverride        = true;
 				}
 			}
-		)
+		).OnWorker()
 		.ReadsResource<InstanceResource::WormWaveResource, InstanceResource::PlatoonAxisResource>();
 	}
 }

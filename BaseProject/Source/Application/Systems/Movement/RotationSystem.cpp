@@ -28,15 +28,14 @@ namespace App::System
 	void RotationSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの配列だけを書くので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::LookAngleComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<const Component::LookAngleComponent, Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"RotationSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::LookAngleComponent* a_lookArray,
 				Component::LocalTransformComponent* a_trsArray
 			)
@@ -61,7 +60,7 @@ namespace App::System
 				}
 			},
 			Engine::ECS::Exclude<Component::PlayerControllTag>{}
-		)
+		).OnWorker()
 		// 順序 : 姿勢(LocalTransform)の書き手同士の並び
 		.After("BallisticSystem");
 	}

@@ -24,8 +24,8 @@ namespace App::System
 	//==============================================================================
 	void BoidSnapshotSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"BoidSnapshotSystem",
 			Engine::ECS::ReadList<Component::BoidMembershipComponent, Component::LocalTransformComponent, Component::DesiredVelocityComponent>{},
 			Engine::ECS::WriteList<>{},

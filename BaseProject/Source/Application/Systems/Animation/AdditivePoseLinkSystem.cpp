@@ -14,13 +14,11 @@ namespace App::System
 	void AdditivePoseLinkSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.StartTask<const Component::ModelComponent, const Component::AnimatorComponent, Component::AdditivePoseComponent>(
-			Engine::ECS::ESystemType::Start,
 			"AdditivePoseLinkSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::StartTag* /*a_startTag*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* a_animatorArray,
 				Component::AdditivePoseComponent* a_additiveArray

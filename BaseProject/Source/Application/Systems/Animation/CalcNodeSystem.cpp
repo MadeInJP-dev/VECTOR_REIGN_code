@@ -12,14 +12,13 @@ namespace App::System
 	void CalcNodeSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書くので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::ModelComponent,const Component::AnimatorComponent, Component::NodePoseComponent>(
-			Engine::ECS::ESystemType::Animation,
+		a_world.ActiveTask<const Component::ModelComponent,const Component::AnimatorComponent, Component::NodePoseComponent>(
+			Engine::ECS::ESystemPhase::Animation,
 			"CalcNodeSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
-				const Engine::ECS::SystemContext& a_ctx, 
-				Engine::ECS::ActiveTag* /*a_tags*/,
+				const Engine::ECS::SystemContext& a_ctx,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* /*a_animatorArray*/,
 				Component::NodePoseComponent* a_nodePoseArray
@@ -51,7 +50,7 @@ namespace App::System
 					}
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : クリップと加算ポーズでローカルを組み終えてから、ワールドを組む
 		.After("AdditivePoseSystem");
 	}

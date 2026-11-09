@@ -48,13 +48,12 @@ namespace App::System
 		// [Update] 死んでいるあいだの移動入力を消す
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HealthComponent, Component::MoveIntentComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"DeathMoveIntentGateSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::MoveIntentComponent*              a_intentArray
 			)
@@ -80,13 +79,12 @@ namespace App::System
 		// 配る側はここが書いた ActionIntent を読むので、読み書きで自動的に後ろへ並ぶ
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HealthComponent, Component::ActionIntentComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"DeathActionIntentGateSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::ActionIntentComponent*            a_intentArray
 			)
@@ -113,13 +111,12 @@ namespace App::System
 		// MoveIntent を消しただけでは飛び続けてしまう
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<const Component::HealthComponent, Component::BoostIntentComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"DeathBoostGateSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::HealthComponent*            a_healthArray,
 				Component::BoostIntentComponent*             a_boostArray
 			)
@@ -141,13 +138,12 @@ namespace App::System
 		// [PostUpdate] 死亡してからの時間を進め、尽きたら解放予約する
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<Component::HealthComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"DeathReleaseSystem",
 			[](
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::HealthComponent*                  a_healthArray
 			)
 			{

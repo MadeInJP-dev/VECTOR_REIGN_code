@@ -74,13 +74,12 @@ namespace App::System
 	void PlatoonFollowSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlatoonLeaderComponent, const Component::MovementParamsComponent, Component::DesiredVelocityComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"PlatoonFollowSystem",
 			[](
 				Engine::ECS::Chunk*      a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::PlatoonLeaderComponent*     a_platoonArray,
 				const Component::MovementParamsComponent*          a_movementArray,
 				Component::DesiredVelocityComponent*                a_velArray

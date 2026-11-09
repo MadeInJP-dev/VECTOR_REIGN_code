@@ -85,7 +85,7 @@ namespace Engine::ECS
 	// システムのタスク1つ
 	struct ECSSystemTaskProfile
 	{
-		ESystemType					phase = ESystemType::Num;
+		ESystemPhase					phase = ESystemPhase::Num;
 		uint32_t					order = 0;				// フェーズ内の実行順
 		std::string					name = {};
 		std::vector<std::string>	readNames = {};			// 読み込みのコンポーネント
@@ -120,7 +120,7 @@ namespace Engine::ECS
 	// フェーズ1つぶんの実時間(メインスレッドから見た時間で、Job の待ちを含む)
 	struct ECSPhaseTimeProfile
 	{
-		ESystemType	phase = ESystemType::Num;
+		ESystemPhase	phase = ESystemPhase::Num;
 		double		totalMs = 0.0;
 		uint64_t	callCount = 0;
 	};
@@ -136,7 +136,7 @@ namespace Engine::ECS
 	// フェーズ1つぶんの並びの診断
 	struct ECSPhaseScheduleProfile
 	{
-		ESystemType									phase = ESystemType::Num;
+		ESystemPhase									phase = ESystemPhase::Num;
 		bool										isSorted = true;		// トポロジカルソートが成功したか
 		std::vector<std::string>					cyclicTaskNames = {};	// 循環に巻き込まれたもの
 		std::vector<ECSScheduleAmbiguityProfile>	ambiguities = {};
@@ -254,7 +254,7 @@ namespace Engine::ECS
 		void RecordTaskTime(const SystemTask* a_pTask, double a_ms);
 
 		// フェーズ1回ぶんの実時間
-		void RecordPhaseTime(ESystemType a_phase, double a_ms);
+		void RecordPhaseTime(ESystemPhase a_phase, double a_ms);
 
 		// 予約の反映
 		void RecordCreated(size_t a_num, double a_ms);
@@ -317,6 +317,6 @@ namespace Engine::ECS
 
 		// 計測を始めてからの合計(WriteReport が使う)
 		ECSStructuralTotalProfile m_structuralTotal = {};
-		std::array<PhaseTiming, static_cast<size_t>(ESystemType::Num)> m_phaseTimingArray = {};
+		std::array<PhaseTiming, static_cast<size_t>(ESystemPhase::Num)> m_phaseTimingArray = {};
 	};
 }

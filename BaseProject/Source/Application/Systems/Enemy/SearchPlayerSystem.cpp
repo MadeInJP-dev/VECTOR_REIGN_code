@@ -71,13 +71,12 @@ namespace App::System
 	void SearchPlayerSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::WorldMatrixComponent, Component::TargetEntityComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"SearchPlayerSystem",
 			[](
 				Engine::ECS::Chunk*     /*a_pChunk*/,
 				uint32_t                         a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                       /*a_tags*/,
 				const Component::WorldMatrixComponent*      a_worldMatArray,
 				Component::TargetEntityComponent*           a_targetEntityArray
 			)

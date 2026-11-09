@@ -10,14 +10,13 @@ namespace App::System
 	void UpdateHierarchyDepthSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Engine::ECS::HierarchyComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"UpdateHierarchyDepthSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Engine::ECS::HierarchyComponent* a_hierarychyArray
 			)
 			{

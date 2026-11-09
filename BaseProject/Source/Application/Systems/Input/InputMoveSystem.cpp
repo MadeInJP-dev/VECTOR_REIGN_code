@@ -17,14 +17,13 @@ namespace App::System
 	void InputMoveSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControllTag, Component::MoveIntentComponent, Component::LookAngleComponent, Component::BoostIntentComponent>(
-			Engine::ECS::ESystemType::Input,
+			Engine::ECS::ESystemPhase::Input,
 			"InputMoveSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_ActiveTag*/,
 				const Component::PlayerControllTag* /*a_tags*/,
 				Component::MoveIntentComponent* a_moveIntentArray,
 				Component::LookAngleComponent* a_playerLookArray,

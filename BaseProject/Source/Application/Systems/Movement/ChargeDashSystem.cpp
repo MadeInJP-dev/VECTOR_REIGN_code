@@ -56,14 +56,13 @@ namespace App::System
 	{
 		a_world.ActiveTask<Component::ChargeDashComponent, Component::DesiredVelocityComponent, const Component::MoveIntentComponent,
 			const Component::LookAngleComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"ChargeDashSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::ChargeDashComponent* a_dashArray,
 				Component::DesiredVelocityComponent* a_velArray,
 				const Component::MoveIntentComponent* a_moveIntentArray,

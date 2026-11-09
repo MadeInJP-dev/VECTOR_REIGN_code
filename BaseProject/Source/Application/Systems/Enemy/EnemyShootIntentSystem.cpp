@@ -38,14 +38,13 @@ namespace App::System
 	//==============================================================================
 	void EnemyShootIntentSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<const Component::EnemyTag, const Component::TargetEntityComponent, Component::ActionIntentComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<const Component::EnemyTag, const Component::TargetEntityComponent, Component::ActionIntentComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"EnemyShootIntentSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag*                        /*a_activeTags*/,
 				const Component::EnemyTag*                   /*a_enemyTags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::ActionIntentComponent*            a_intentArray
@@ -66,6 +65,6 @@ namespace App::System
 				}
 			},
 			Engine::ECS::Exclude<Component::ControllerDrivenTag, Component::CloseCombatComponent>{}
-		);
+		).OnWorker();
 	}
 }

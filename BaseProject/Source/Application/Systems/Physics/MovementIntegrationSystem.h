@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// MovementParamsComponent を持つエンティティの速度を加速度/減速度で目標速度へ追従させ、
 	// その実速度で座標を進めるシステム。
 	// MovementParamsComponent を持たないエンティティは PositionIntegrationSystem 側が処理する
-	class MovementIntegrationSystem : public Engine::ECS::ISystem
+	class MovementIntegrationSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

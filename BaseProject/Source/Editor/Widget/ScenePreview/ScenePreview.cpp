@@ -113,17 +113,17 @@ namespace Editor
 		// ゲームのシーンと同じ手順をそのまま踏める
 		m_upWorld->BeginFrame();
 
-		m_upWorld->RunSystem(ECS::ESystemType::Input, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemType::PreUpdate, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemType::Update, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::Input, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::PreUpdate, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::Update, a_dt);
 
 		// 判定クエリ(Physics)の前に物理空間を進める
 		m_upWorld->RefResource<Physics::PhysicsWorld>().Update(a_dt);
 
-		m_upWorld->RunSystem(ECS::ESystemType::Physics, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemType::Animation, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemType::Camera, a_dt);
-		m_upWorld->RunSystem(ECS::ESystemType::PostUpdate, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::Physics, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::Animation, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::Camera, a_dt);
+		m_upWorld->RunSystem(ECS::ESystemPhase::PostUpdate, a_dt);
 	}
 
 	void ScenePreview::RunDraw()
@@ -138,9 +138,9 @@ namespace Editor
 			_pGE->RefDrawSubmitter()->ProcessDynamicRaytracingInit(*m_upWorld);
 		}
 
-		m_upWorld->RunSystem(ECS::ESystemType::PreDraw, 0.0f);
-		m_upWorld->RunSystem(ECS::ESystemType::Draw, 0.0f);
-		m_upWorld->RunSystem(ECS::ESystemType::PostDraw, 0.0f);
+		m_upWorld->RunSystem(ECS::ESystemPhase::PreDraw, 0.0f);
+		m_upWorld->RunSystem(ECS::ESystemPhase::Draw, 0.0f);
+		m_upWorld->RunSystem(ECS::ESystemPhase::PostDraw, 0.0f);
 
 		//----------------------------------------------------------------------------------
 		// このプレビューのカメラを積む

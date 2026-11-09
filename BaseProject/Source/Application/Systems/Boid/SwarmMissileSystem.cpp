@@ -140,8 +140,8 @@ namespace App::System
 		// 要求は1フレームに数件なので、全ボイドを1回走査して拾う。
 		// 要求が無いフレームは走査しない。積む先(配列)を1本にするのでメインスレッドで回す
 		//--------------------------------------------------------------------------
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"SwarmMissileLaunchSystem",
 			Engine::ECS::ReadList<Component::SwarmBossBoidTag, Component::BoidSteeringParamsComponent, Component::HealthComponent, Component::LocalTransformComponent>{},
 			Engine::ECS::WriteList<Component::BoidMembershipComponent>{},
@@ -272,14 +272,13 @@ namespace App::System
 		//
 		// 自分のチャンクの値だけを書く(リソースは読むだけ)ので、ワーカーで回す
 		//--------------------------------------------------------------------------
-		a_world.ActiveJobTask<Component::SwarmMissileComponent, Component::DesiredVelocityComponent, const Component::LocalTransformComponent, const Component::HealthComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<Component::SwarmMissileComponent, Component::DesiredVelocityComponent, const Component::LocalTransformComponent, const Component::HealthComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"SwarmMissileFlightSystem",
 			[](
 				Engine::ECS::Chunk*,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::SwarmMissileComponent* a_missileArray,
 				Component::DesiredVelocityComponent* a_velArray,
 				const Component::LocalTransformComponent* a_trsArray,
@@ -348,20 +347,19 @@ namespace App::System
 					_vel.value = _missile.dir * _missile.speed;
 				}
 			}
-		)
+		).OnWorker()
 		.ReadsResource<InstanceResource::SwarmMissileResource, InstanceResource::SwarmContactDamageResource>();
 
 		//--------------------------------------------------------------------------
 		// 自爆 : プレイヤーに近づいたら(か時間切れで)ダメージを積み、自分も落とす
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<Component::SwarmMissileComponent, Component::LocalTransformComponent, const Component::HealthComponent>(
-			Engine::ECS::ESystemType::Physics,
+			Engine::ECS::ESystemPhase::Physics,
 			"SwarmMissileExplodeSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::SwarmMissileComponent*            a_missileArray,
 				Component::LocalTransformComponent*          a_trsArray,
 				const Component::HealthComponent*            a_healthArray

@@ -1,14 +1,14 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// プレイヤーの手持ちの武器が撃ったとき、反動(WeaponRecoilComponent)をカメラの揺れへ足すシステム
-	class WeaponRecoilSystem : public Engine::ECS::ISystem
+	class WeaponRecoilSystem
 	{
 	public:
 
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

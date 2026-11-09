@@ -77,19 +77,18 @@ namespace App::System
 	void LowerBodyTurnSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクとプールの自分の範囲だけを書くので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<
+		a_world.ActiveTask<
 			const Component::ModelComponent,
 			const Component::LocalTransformComponent,
 			const Component::DesiredVelocityComponent,
 			Component::LowerBodyTurnComponent,
 			Component::NodePoseComponent>(
-			Engine::ECS::ESystemType::Animation,
+			Engine::ECS::ESystemPhase::Animation,
 			"LowerBodyTurnSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::ModelComponent* a_modelArray,
 				const Component::LocalTransformComponent* a_trsArray,
 				const Component::DesiredVelocityComponent* a_velArray,
@@ -207,7 +206,7 @@ namespace App::System
 					}
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : クリップ(基本・上に重ねるレイヤー)と加算ポーズを書き終えた後、ワールドを組む前
 		.After("AdditivePoseSystem")
 		.Before("CalcNodeSystem")

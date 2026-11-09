@@ -40,13 +40,12 @@ namespace App::System
 	{
 		a_world.ActiveTask<const Component::TargetEntityComponent, const Component::PatrolComponent, const Component::LocalTransformComponent,
 			Component::CloseCombatComponent, Component::MoveIntentComponent, Component::ActionIntentComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"CloseCombatIntentSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				const Component::PatrolComponent*            /*a_patrolArray*/,
 				const Component::LocalTransformComponent*    a_trsArray,

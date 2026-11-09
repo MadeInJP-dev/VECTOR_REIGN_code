@@ -135,13 +135,12 @@ namespace App::System
 	{
 		a_world.ActiveTask<const Component::TargetEntityComponent, Component::DroneFlightComponent, Component::LocalTransformComponent,
 			Component::MoveIntentComponent, Component::DesiredVelocityComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"DroneFlightSystem",
 			[](
 				Engine::ECS::Chunk*               a_pChunk,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::DroneFlightComponent*             a_flightArray,
 				Component::LocalTransformComponent*          a_trsArray,

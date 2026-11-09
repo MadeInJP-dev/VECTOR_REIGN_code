@@ -30,13 +30,13 @@ namespace Engine::ECS
 	// PostDeserialize -> Awake -> Start -> Active をこの1回で通しきる。
 	// 各フェーズの遷移ごとに引っ越しを流し込むのがその要。
 	//
-	// TransitionPhase はタグの張り替えを「予約」するだけなので、流さないと反映が
+	// AdvanceLifecycle はタグの張り替えを「予約」するだけなので、流さないと反映が
 	// 次の BeginFrame になる。つまりフェーズが1段進むのに1フレームかかり、
 	// 生成命令を出してから描画されるまで4フレーム待たされていた
 	// (弾やエフェクトが遅れて見える原因)。
 	//
 	// システムが実行中に足したコンポーネントも、遷移の前に流しておくこと。
-	// TransitionPhase は張り替え先をその場のシグネチャから作るので、予約が
+	// AdvanceLifecycle は張り替え先をその場のシグネチャから作るので、予約が
 	// 残っていると後から流したほうに上書きされて消える。
 	//======================================================================================
 	void World::BeginFrame()
@@ -59,7 +59,7 @@ namespace Engine::ECS
 		PropagateReleaseToChildren();
 
 		// 削除前にリリース処理を走らせる
-		RunSystem(ESystemType::Release, 0.0f);
+		RunSystem(ESystemPhase::Release, 0.0f);
 		CollectReleasedEntities();
 
 		// エンティティの一括削除
@@ -88,14 +88,14 @@ namespace Engine::ECS
 		);
 		m_isGuidIndexDirty = m_isGuidIndexDirty || _hasNewEntity;
 
-		RunSystem(ESystemType::PostDeserialize, 0.0f);
+		RunSystem(ESystemPhase::PostDeserialize, 0.0f);
 		ApplyReservedChange();
-		TransitionPhase<PostDeserializeTag, AwakeTag>();
+		AdvanceLifecycle<PostDeserializeTag, AwakeTag>();
 		ApplyReservedChange();
 
 		m_isGuidIndexDirty = m_isGuidIndexDirty || _hasNewEntity;
 
-		RunSystem(ESystemType::Awake, 0.0f);
+		RunSystem(ESystemPhase::Awake, 0.0f);
 		ApplyReservedChange();
 
 		// リソースが揃ったエンティティだけ Start へ進める。
@@ -107,7 +107,7 @@ namespace Engine::ECS
 		{
 			auto& _waitRes = RefResource<ResourceWaitResource>();
 
-			TransitionPhase<AwakeTag, StartTag>(
+			AdvanceLifecycle<AwakeTag, StartTag>(
 				[&_waitRes](Entity a_entity)
 				{
 					return !_waitRes.IsWaiting(a_entity);
@@ -120,9 +120,9 @@ namespace Engine::ECS
 			_waitRes.waitingEntities.clear();
 		}
 
-		RunSystem(ESystemType::Start, 0.0f);
+		RunSystem(ESystemPhase::Start, 0.0f);
 		ApplyReservedChange();
-		TransitionPhase<StartTag, ActiveTag>();
+		AdvanceLifecycle<StartTag, ActiveTag>();
 		ApplyReservedChange();
 	}
 
@@ -139,11 +139,11 @@ namespace Engine::ECS
 	void World::Release()
 	{
 		// 動いているものを後始末へ回す
-		TransitionPhase<ActiveTag, ReleaseTag>();
+		AdvanceLifecycle<ActiveTag, ReleaseTag>();
 		ApplyReservedChange();
 
 		// 削除前にリリース処理を走らせる
-		RunSystem(ESystemType::Release, 0.0f);
+		RunSystem(ESystemPhase::Release, 0.0f);
 		CollectReleasedEntities();
 
 		// エンティティの一括削除
@@ -333,10 +333,10 @@ namespace Engine::ECS
 		}
 
 		// リリース処理
-		RunSystem(ESystemType::Release, 0.0f);
+		RunSystem(ESystemPhase::Release, 0.0f);
 
 		// リリースされたものを初期化処理に回す
-		TransitionPhase<ReleaseTag, PostDeserializeTag>();
+		AdvanceLifecycle<ReleaseTag, PostDeserializeTag>();
 	}
 
 	//======================================================================================

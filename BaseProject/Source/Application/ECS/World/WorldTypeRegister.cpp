@@ -4,10 +4,10 @@
 
 // コンポーネント関係
 // システムフェーズタグ
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
-#include "Engine/ECS/Component/PhaseTag/AwakeTag.h"
-#include "Engine/ECS/Component/PhaseTag/StartTag.h"
-#include "Engine/ECS/Component/PhaseTag/ActiveTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/AwakeTag.h"
+#include "Engine/ECS/Component/Lifecycle/StartTag.h"
+#include "Engine/ECS/Component/Lifecycle/ActiveTag.h"
 
 // コンポーネント
 #include "Application/Components/Render/RayTag.h"
@@ -285,7 +285,7 @@
 
 namespace App::ECS
 {
-	void RegisterGameTypes(Engine::ECS::World& a_world)
+	void RegisterComponents(Engine::ECS::World& a_world)
 	{
 		// ECSにコンポーネントを登録(フェーズタグ・GUID・親子はワールドが登録済み)
 		a_world.RegisterComponent<Component::EnemyTag>("EnemyTag");
@@ -474,8 +474,12 @@ namespace App::ECS
 		a_world.RegisterComponent<Component::EffectEventsComponent>("EffectEventsComponent");
 		// TPSカメラの地形との判定(障害物の押し出し・地面へのめり込み)。付けなければ TPSSystem は既定値で判定する
 		a_world.RegisterComponent<Component::CameraCollisionComponent>("CameraCollisionComponent");
+	}
 
-		// システム登録
+	void RegisterSystems(Engine::ECS::World& a_world)
+	{
+		// 登録の順番は実行順に効く(フェーズ内で依存の無いものは登録順に並ぶ)ので、
+		// 下のコメントの「この位置より下」などは守ること
 		a_world.RegisterSystem<System::ModelFixupSystem>();
 		a_world.RegisterSystem<System::GUIDFixupSystem>();
 		a_world.RegisterSystem<System::StateMachineFixupSystem>();
@@ -696,7 +700,10 @@ namespace App::ECS
 		// HUD が読む値を集めて PlayerHUDResource へ置く(HUD はワールドを直接見ない)。
 		// 読むだけで、書くのは自分のリソースだけなので、書く側の後ろへ自動で回る
 		a_world.RegisterSystem<System::HUDGatherSystem>();
+	}
 
+	void SetupWorldResources(Engine::ECS::World& a_world)
+	{
 		//-----------------------------------------------------------------------------------------------------
 		// インスタンスデータの登録
 		//-----------------------------------------------------------------------------------------------------
@@ -763,5 +770,12 @@ namespace App::ECS
 		a_world.RefResource<InstanceResource::WormWaveResource>().Reserve(16);
 		// 切り離しの要求は1フレームに数件
 		a_world.RefResource<InstanceResource::SwarmMissileResource>().Reserve(16);
+	}
+
+	void RegisterGameTypes(Engine::ECS::World& a_world)
+	{
+		RegisterComponents(a_world);
+		RegisterSystems(a_world);
+		SetupWorldResources(a_world);
 	}
 }

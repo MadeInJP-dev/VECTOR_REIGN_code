@@ -9,14 +9,13 @@ namespace App::System
 	void GravitySystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの配列だけを書くので、チャンクを分けてワーカーで回す
-		a_world.ActiveJobTask<const Component::GravityComponent, Component::DesiredVelocityComponent>(
-			Engine::ECS::ESystemType::Physics,
+		a_world.ActiveTask<const Component::GravityComponent, Component::DesiredVelocityComponent>(
+			Engine::ECS::ESystemPhase::Physics,
 			"GravitySystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
-				const Engine::ECS::SystemContext& /*a_ctx*/, 
-				Engine::ECS::ActiveTag* /*a_tags*/,
+				const Engine::ECS::SystemContext& /*a_ctx*/,
 				const Component::GravityComponent* a_gravityArray,
 				Component::DesiredVelocityComponent* a_velocityArray
 			)
@@ -28,6 +27,6 @@ namespace App::System
 					_velComp.value.y -= _gravComp.scale;
 				}
 			}
-		);
+		).OnWorker();
 	}
 }

@@ -20,8 +20,8 @@ namespace App::System
 	void DeathEventClearSystem::Init(Engine::ECS::World& a_world)
 	{
 		// コンポーネントを回さないのでカスタムタスクで登録する(フレームに1回だけ走る)
-		a_world.RegisterCustomTask(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"DeathEventClearSystem",
 			Engine::ECS::ReadList<>{},
 			Engine::ECS::WriteList<>{},

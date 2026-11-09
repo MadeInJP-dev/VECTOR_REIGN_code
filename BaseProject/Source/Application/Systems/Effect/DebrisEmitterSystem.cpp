@@ -4,7 +4,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Effect/DebrisEmitterComponent.h"
 #include "Application/Components/Effect/BallisticComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
@@ -55,13 +55,11 @@ namespace App::System
 		// 破片のハンドルを取る
 		//--------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::DebrisEmitterComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"DebrisEmitterFixupSystem",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag*               /*a_tag*/,
 				Component::DebrisEmitterComponent*           a_emitterArray
 			)
 			{
@@ -89,13 +87,12 @@ namespace App::System
 		// 撒く
 		//--------------------------------------------------------------------------
 		a_world.ActiveTask<Component::DebrisEmitterComponent, const Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Update,
+			Engine::ECS::ESystemPhase::Update,
 			"DebrisEmitterSystem",
 			[](
 				Engine::ECS::Chunk*               /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				Component::DebrisEmitterComponent*           a_emitterArray,
 				const Component::LocalTransformComponent*    a_transArray
 			)

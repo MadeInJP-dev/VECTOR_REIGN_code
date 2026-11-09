@@ -15,13 +15,12 @@ namespace App::System
 	void CameraProjUpdateSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<Component::CameraParamComponent, Component::ProjMatComponent>(
-			Engine::ECS::ESystemType::Camera,
+			Engine::ECS::ESystemPhase::Camera,
 			"CameraProjUpdateSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::CameraParamComponent* a_camParamArray,
 				Component::ProjMatComponent* a_projMatArray
 			)

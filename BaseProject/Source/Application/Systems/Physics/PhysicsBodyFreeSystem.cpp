@@ -11,14 +11,12 @@ namespace App::System
 	void PhysicsBodyFreeSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ReleaseTask<Component::ColliderComponent>(
-			Engine::ECS::ESystemType::Release,
 			"PhysicsBodyFreeSystem",
 			[]
 			(
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ReleaseTag*,
 				Component::ColliderComponent* a_collArray
 				)
 			{

@@ -1,14 +1,14 @@
 ﻿#pragma once
 
-#include "Engine/ECS/System/ISystem.h"
+namespace Engine::ECS { class World; }
 
 namespace App::System
 {
 	// アニメーションするモデルを描画へ積む(GPU スキニング・ラスタライズと、RayTag を持つものはレイトレのワールドへ)。
 	// アニメーションしないモデルは ModelDrawSystem
-	class AnimatedModelDrawSystem : public Engine::ECS::ISystem
+	class AnimatedModelDrawSystem
 	{
 	public:
-		void Init(Engine::ECS::World& a_world) override;
+		static void Init(Engine::ECS::World& a_world);
 	};
 }

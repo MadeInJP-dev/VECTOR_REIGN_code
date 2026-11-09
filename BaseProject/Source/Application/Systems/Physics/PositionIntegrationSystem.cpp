@@ -13,14 +13,13 @@ namespace App::System
 	{
 		// 自分のチャンクの配列だけを書くので、チャンクを分けてワーカーで回す。
 		// MovementIntegrationSystem とは対象のアーキタイプが重ならないので、同時に走る
-		a_world.ActiveJobTask<const Component::DesiredVelocityComponent, Component::LocalTransformComponent>(
-			Engine::ECS::ESystemType::Physics,
+		a_world.ActiveTask<const Component::DesiredVelocityComponent, Component::LocalTransformComponent>(
+			Engine::ECS::ESystemPhase::Physics,
 			"PositionIntegrationSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::DesiredVelocityComponent* a_velocityArray,
 				Component::LocalTransformComponent* a_trsArray
 			) 
@@ -45,6 +44,6 @@ namespace App::System
 			},
 			// 加減速を持つ側は MovementIntegrationSystem が実速度で進める
 			Engine::ECS::Exclude<Component::MovementParamsComponent>()
-		);
+		).OnWorker();
 	}
 }

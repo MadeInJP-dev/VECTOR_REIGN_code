@@ -47,8 +47,8 @@ namespace App::System
 
 	void CameraShakeSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::Camera,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::Camera,
 			"CameraShakeSystem",
 			Engine::ECS::ReadList<>{},
 			Engine::ECS::WriteList<>{},

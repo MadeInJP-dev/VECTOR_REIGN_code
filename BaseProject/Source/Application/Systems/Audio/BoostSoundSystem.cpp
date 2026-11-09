@@ -37,14 +37,13 @@ namespace App::System
 	void BoostSoundSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::BoostParamsComponent, const Component::BoostIntentComponent, const Component::BoostStateComponent, Component::EffectPlayRequestComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"BoostSoundSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::BoostParamsComponent* a_boostArray,
 				const Component::BoostIntentComponent* a_boostIntentArray,
 				const Component::BoostStateComponent* a_boostStateArray,

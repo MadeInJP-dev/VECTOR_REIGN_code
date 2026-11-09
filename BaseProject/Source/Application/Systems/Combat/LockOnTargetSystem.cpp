@@ -45,13 +45,12 @@ namespace App::System
 	void LockOnTargetSystem::Init(Engine::ECS::World& a_world)
 	{
 		a_world.ActiveTask<const Component::PlayerControllTag, const Component::WorldMatrixComponent, Component::LockOnTargetComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"LockOnTargetSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				const Component::PlayerControllTag* /*a_playerTagArray*/,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				Component::LockOnTargetComponent* a_lockOnArray

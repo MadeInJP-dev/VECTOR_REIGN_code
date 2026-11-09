@@ -38,14 +38,13 @@ namespace App::System
 	{
 		// 自分のチャンクの値だけを書く(ターゲットは RefData で読むだけ)ので、ワーカーで回す。
 		// 徘徊の向きに使う Math::Random はスレッドごとにエンジンを持つので、ジョブから引いてよい
-		a_world.ActiveJobTask<const Component::TargetEntityComponent, Component::PatrolComponent, const Component::LocalTransformComponent, Component::MoveIntentComponent>(
-			Engine::ECS::ESystemType::PreUpdate,
+		a_world.ActiveTask<const Component::TargetEntityComponent, Component::PatrolComponent, const Component::LocalTransformComponent, Component::MoveIntentComponent>(
+			Engine::ECS::ESystemPhase::PreUpdate,
 			"EnemyMoveIntentSystem",
 			[](
 				Engine::ECS::Chunk*      /*a_pChunk*/,
 				uint32_t                          a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*                        /*a_tags*/,
 				const Component::TargetEntityComponent*      a_targetArray,
 				Component::PatrolComponent*                  a_patrolArray,
 				const Component::LocalTransformComponent*    a_trsArray,
@@ -229,7 +228,7 @@ namespace App::System
 					_intent.value.z = _moveDir.z * _throttle;
 				}
 			}
-		)
+		).OnWorker()
 		// 絞り込みに使わない読み : ターゲットの位置を RefData で読む
 		.Reads<Component::WorldMatrixComponent>();
 	}

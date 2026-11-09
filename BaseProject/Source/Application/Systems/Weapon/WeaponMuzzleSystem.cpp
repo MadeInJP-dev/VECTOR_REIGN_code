@@ -138,14 +138,13 @@ namespace App::System
 
 	void WeaponMuzzleSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<Component::WeaponFireComponent, const Component::MuzzleComponent, const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::Update,
+		a_world.ActiveTask<Component::WeaponFireComponent, const Component::MuzzleComponent, const Component::WorldMatrixComponent>(
+			Engine::ECS::ESystemPhase::Update,
 			"WeaponMuzzleSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag*,
 				Component::WeaponFireComponent* a_fireArray,
 				const Component::MuzzleComponent* a_muzzleArray,
 				const Component::WorldMatrixComponent* a_worldMatArray
@@ -243,7 +242,7 @@ namespace App::System
 					_fire.muzzleLocalPos = _muzzleLocalPos;
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 撃つと決まった武器(撃ち方のシステムが書く)だけを埋める
 		.After({ "AutoFireSystem", "BurstFireSystem", "SemiAutoFireSystem" })
 		// 絞り込みに使わない読み : 自分の狙点(AttachmentDispatchSystem が配る)とモデル

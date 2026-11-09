@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Engine/ECS/Component/PhaseTag/PostDeserializeTag.h"
+#include "Engine/ECS/Component/Lifecycle/PostDeserializeTag.h"
 #include "Application/Components/Effect/EffectEventsComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/InstanceResource/DeathEventResource.h"
@@ -57,14 +57,12 @@ namespace App::System
 		// OnSpawn の印もここで下ろす(入り直したときにもう一度出す)
 		//------------------------------------------------------------------------------------------
 		a_world.PostDeserializeTask<Component::EffectEventsComponent>(
-			Engine::ECS::ESystemType::PostDeserialize,
 			"EffectEventFixupSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::PostDeserializeTag* /*a_tag*/,
 				Component::EffectEventsComponent* a_eventsArray
 				)
 			{
@@ -98,14 +96,13 @@ namespace App::System
 		// PostUpdate でワールド行列を読んでから出す(読むと宣言しているので CalcMatrix の後ろに並ぶ)
 		//------------------------------------------------------------------------------------------
 		a_world.ActiveTask<Component::EffectEventsComponent, const Component::WorldMatrixComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"EffectEventSpawnSystem",
 			[]
 			(
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::EffectEventsComponent* a_eventsArray,
 				const Component::WorldMatrixComponent* a_worldMatArray
 				)
@@ -128,8 +125,8 @@ namespace App::System
 		// 1フレームに1回だけ走らせたいのでカスタムタスク。
 		// 死んだ本人はこの時点ではまだ居るので、コンポーネントを引ける
 		//------------------------------------------------------------------------------------------
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"EffectEventDeathSystem",
 			Engine::ECS::ReadList<Component::EffectEventsComponent>{},
 			Engine::ECS::WriteList<>{},
@@ -160,8 +157,8 @@ namespace App::System
 		// 当てた側(弾)は当たった次の瞬間に消えるので、受けた側(victim)の表を見る。
 		// 連射を受けている間の鳴らしすぎは、音の側(AudioManager の最短間隔)で間引く
 		//------------------------------------------------------------------------------------------
-		a_world.ActiveCustomTask(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.CustomTask(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"EffectEventHitSystem",
 			Engine::ECS::ReadList<Component::EffectEventsComponent>{},
 			Engine::ECS::WriteList<>{},

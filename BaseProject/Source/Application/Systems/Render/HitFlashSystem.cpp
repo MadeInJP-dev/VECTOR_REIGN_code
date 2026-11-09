@@ -22,14 +22,13 @@ namespace App::System
 	//==========================================================================================
 	void HitFlashSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.ActiveJobTask<Component::HitFlashComponent, const Component::HealthComponent, Component::ModelComponent>(
-			Engine::ECS::ESystemType::PostUpdate,
+		a_world.ActiveTask<Component::HitFlashComponent, const Component::HealthComponent, Component::ModelComponent>(
+			Engine::ECS::ESystemPhase::PostUpdate,
 			"HitFlashSystem",
 			[](
 				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Engine::ECS::ActiveTag* /*a_tags*/,
 				Component::HitFlashComponent* a_flashArray,
 				const Component::HealthComponent* a_healthArray,
 				Component::ModelComponent* a_modelArray
@@ -63,7 +62,7 @@ namespace App::System
 					_flash.weight = (std::max)(_flash.weight - a_ctx.dt / (std::max)(_flash.duration, 1e-3f), 0.0f);
 				}
 			}
-		)
+		).OnWorker()
 		// 順序 : 体力を減らした後に差を見る
 		.After({ "HealthSystem" })
 		// 絞り込みに使わない読み : プレイヤーかどうか
