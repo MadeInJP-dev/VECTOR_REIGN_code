@@ -334,6 +334,24 @@
     <Filter Include="Source\Application\Systems\Boid">
       <UniqueIdentifier>{4bc78b54-9409-43c2-89c6-92033b15e67b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Application\Systems\Camera\PostCameraCoreSystems">
+      <UniqueIdentifier>{55a4c18a-ab86-4cbd-8cb5-84d921333cfc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Systems\Camera\CameraControlSystems">
+      <UniqueIdentifier>{221d4487-dc29-4824-bf38-0faca983cd96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Systems\Camera\CameraControlSystems\FPSSystems">
+      <UniqueIdentifier>{dc256c2f-e869-4a1f-8680-b22d2f2de918}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems">
+      <UniqueIdentifier>{3056d988-5cea-44a8-a500-2c65fb051630}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Systems\Camera\PreCameraCoreSystems">
+      <UniqueIdentifier>{2e9b4f70-6d13-4c8a-b5e2-91a7c3d40f68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems">
+      <UniqueIdentifier>{7c3e1a54-9b2f-4d6e-8a17-3f5c0d92b6e1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Application\Systems\Camera">
       <UniqueIdentifier>{06dc85fe-398d-4093-aa1f-4aedbd4a4f7d}</UniqueIdentifier>
     </Filter>
@@ -1923,8 +1941,8 @@
     <ClCompile Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.cpp">
       <Filter>Source\Application\Systems\Attachment</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraStartSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\PreCameraCoreSystems</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\MuzzleStartSystem.cpp">
       <Filter>Source\Application\Systems\Weapon</Filter>
@@ -1953,23 +1971,38 @@
     <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp">
       <Filter>Source\Application\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\AimTargetSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\PostCameraCoreSystems</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraProjUpdateSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\PostCameraCoreSystems</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\SpeedLineSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\RadialBlurSpeedSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\RadialBlurShakeSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\TPSSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\PreCameraCoreSystems</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\PostCameraCoreSystems</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Input\InputActionSystem.cpp">
       <Filter>Source\Application\Systems\Input</Filter>
@@ -2049,8 +2082,8 @@
     <ClCompile Include="Source\Application\Systems\Combat\HitDamageEffectSystem.cpp">
       <Filter>Source\Application\Systems\Combat</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraShakeSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.cpp">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.cpp">
       <Filter>Source\Application\Systems\Weapon</Filter>
@@ -2111,9 +2144,6 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\AlignToVelocitySystem.cpp">
       <Filter>Source\Application\Systems\Weapon</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\MainCameraSystem.cpp">
-      <Filter>Source\Application\Systems\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\UI\HUDGatherSystem.cpp">
       <Filter>Source\Application\Systems\UI</Filter>
@@ -2278,6 +2308,9 @@
       <Filter>Source\Engine\ECS\World</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\GameModule\RegisterSystems.cpp">
+      <Filter>Source\Application\GameModule</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\GameModule\RegisterResources.cpp">
       <Filter>Source\Application\GameModule</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\GameModule\SetupWorldResources.cpp">
@@ -3344,7 +3377,7 @@
     <ClInclude Include="Source\Application\App.h">
       <Filter>Source\Application</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Camera\CameraDeadZoneComponent.h">
+    <ClInclude Include="Source\Application\Components\Camera\CameraFramingComponent.h">
       <Filter>Source\Application\Components\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Camera\CameraCollisionComponent.h">
@@ -3360,6 +3393,12 @@
       <Filter>Source\Application\Components\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Camera\SpeedLineComponent.h">
+      <Filter>Source\Application\Components\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Camera\CameraFovResponseComponent.h">
+      <Filter>Source\Application\Components\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Camera\RadialBlurStateComponent.h">
       <Filter>Source\Application\Components\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Camera\RadialBlurComponent.h">
@@ -3544,6 +3583,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h">
       <Filter>Source\Application\Components\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Camera\CameraSpeedResponseComponent.h">
+      <Filter>Source\Application\Components\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Camera\CameraTag.h">
       <Filter>Source\Application\Components\Camera</Filter>
@@ -3872,8 +3914,8 @@
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.h">
       <Filter>Source\Application\Systems\Attachment</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraStartSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.h">
+      <Filter>Source\Application\Systems\Camera\PreCameraCoreSystems</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\MuzzleStartSystem.h">
       <Filter>Source\Application\Systems\Weapon</Filter>
@@ -3902,23 +3944,41 @@
     <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h">
       <Filter>Source\Application\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\AimTargetSystem.h">
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.h">
+      <Filter>Source\Application\Systems\Camera\PostCameraCoreSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.h">
+      <Filter>Source\Application\Systems\Camera\PostCameraCoreSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.h">
+      <Filter>Source\Application\Systems\Camera\PreCameraCoreSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.h">
+      <Filter>Source\Application\Systems\Camera\PostCameraCoreSystems</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraDamp.h">
       <Filter>Source\Application\Systems\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraProjUpdateSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\SpeedLineSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\RadialBlurSpeedSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\RadialBlurShakeSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\TPSSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\TPSSystems</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Input\InputActionSystem.h">
       <Filter>Source\Application\Systems\Input</Filter>
@@ -3998,8 +4058,8 @@
     <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h">
       <Filter>Source\Application\Systems\Combat</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraShakeSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.h">
+      <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h">
       <Filter>Source\Application\Systems\Weapon</Filter>
@@ -4069,9 +4129,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\AlignToVelocitySystem.h">
       <Filter>Source\Application\Systems\Weapon</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\MainCameraSystem.h">
-      <Filter>Source\Application\Systems\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\UI\HUDGatherSystem.h">
       <Filter>Source\Application\Systems\UI</Filter>
@@ -4312,6 +4369,12 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\Schedule\SystemContext.h">
       <Filter>Source\Engine\ECS\Schedule</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTraits.h">
+      <Filter>Source\Engine\ECS\World\ResourceStore</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceMetaRegistry.h">
+      <Filter>Source\Engine\ECS\World\ResourceStore</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTypeID.h">
       <Filter>Source\Engine\ECS\World\ResourceStore</Filter>

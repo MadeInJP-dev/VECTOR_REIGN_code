@@ -978,7 +978,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraStartSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1013,32 +1013,52 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\AimTargetSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\TPSSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraProjUpdateSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\RadialBlurSpeedSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\RadialBlurShakeSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\MainCameraSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1183,7 +1203,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraShakeSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1253,7 +1273,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\SpeedLineSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1463,6 +1483,11 @@
     <ClCompile Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\SystemRunner.cpp" />
     <ClCompile Include="Source\Application\GameModule\RegisterSystems.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\GameModule\RegisterResources.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -2184,7 +2209,7 @@
     <ClInclude Include="..\Library\Include\imnodes-master\imnodes.h" />
     <ClInclude Include="Source\Application\App.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraFocusTargetComponent.h" />
-    <ClInclude Include="Source\Application\Components\Camera\CameraDeadZoneComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraFramingComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraCollisionComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\BoidSpawnerComponent.h" />
     <ClInclude Include="Source\Application\Components\Boid\PlatoonLeaderComponent.h" />
@@ -2205,6 +2230,8 @@
     <ClInclude Include="Source\Application\Components\Camera\FocusParamComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\FollowTargetComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\ProjMatComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraFovResponseComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\RadialBlurStateComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\RadialBlurComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\FishEyeComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\TPSCameraStateComponent.h" />
@@ -2294,6 +2321,7 @@
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\NodePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraSpeedResponseComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraTag.h" />
     <ClInclude Include="Source\Application\Components\Enemy\EnemyTag.h" />
     <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileStateComponent.h" />
@@ -2367,17 +2395,22 @@
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\MuzzleStartSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseFreeSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\CameraStartSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.h" />
     <ClInclude Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimationMatrixFreeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Audio\SoundFreeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Physics\PhysicsBodyFreeSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\AimTargetSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\TPSSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\CameraProjUpdateSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\RadialBlurSpeedSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\RadialBlurShakeSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\MainCameraSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraDamp.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.h" />
     <ClInclude Include="Source\Application\Systems\UI\HUDGatherSystem.h" />
     <ClInclude Include="Source\Application\Systems\Input\InputActionSystem.h" />
     <ClInclude Include="Source\Application\Systems\Input\InputMoveSystem.h" />
@@ -2424,7 +2457,7 @@
     <ClInclude Include="Source\Application\Systems\Boid\BoidWaveSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\SearchGroundSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\GroundDustEmitterSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\SpeedLineSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.h" />
     <ClInclude Include="Source\Application\Components\Effect\GroundDustEmitterComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\SpeedLineComponent.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h" />
@@ -2441,7 +2474,7 @@
     <ClInclude Include="Source\Application\Components\Combat\HealthComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\HitDamageEffectComponent.h" />
     <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Camera\CameraShakeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponRecoilComponent.h" />
@@ -2598,6 +2631,8 @@
     <ClInclude Include="Source\Engine\ECS\Schedule\QueryCache.h" />
     <ClInclude Include="Source\Engine\ECS\World\CommandBuffer.h" />
     <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceStore.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTraits.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceMetaRegistry.h" />
     <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityManager.h" />
     <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Archetype.h" />
     <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.h" />

@@ -6,7 +6,7 @@ namespace App::Component
 	// CameraCollisionComponent
 	//
 	// TPSカメラが地形にめり込まないための設定。カメラ本体に付ける。
-	// 付いていないカメラも既定値で判定する(TPSSystem が既定値を使う)ので、
+	// 付いていないカメラも既定値で判定する(TPSCameraCollisionSystem が既定値を使う)ので、
 	// 調整したいときだけ付ければよい。
 	//
 	// ・障害物 : 自機(ピボットの高さ)からカメラへレイを撃ち、間に地形があれば

@@ -27,7 +27,7 @@ namespace App::System
 	// 銃はこの狙点へ向けて弾を飛ばす(WeaponMuzzleSystem)。
 	//
 	// ・Camera フェーズに置く理由
-	//     TPSSystem がカメラ姿勢を確定させた後に撃たないと、1フレーム前の向きで狙うことになる。
+	//     TPSCameraFollowSystem がカメラ姿勢を確定させた後に撃たないと、1フレーム前の向きで狙うことになる。
 	//     また動くボディの位置は Update フェーズ(SyncPhysicsBodySystem)で合わせ済みなので、
 	//     このフェーズなら静的地形も動く敵も両方拾える。
 	//   → 狙点が銃に届くのは次フレームの PreUpdate(AttachmentDispatchSystem)。
@@ -35,11 +35,11 @@ namespace App::System
 	// ・書き込み先はフォーカス対象エンティティなので、クエリ外への RefData 書き込みになる。
 	//   AttachmentDispatchSystem と同じやり方で、同フェーズに読み手がいないことが前提。
 	//
-	// ・撃つのはメインカメラの1台だけ。どれかは MainCameraSystem が決めて
+	// ・撃つのはメインカメラの1台だけ。どれかは CameraStartSystem が決めて
 	//   SingletonEntityResource.mainCamera に置いてあるので、ここでは引くだけにする。
 	//   カスタムタスクにしているのは、クエリを回さず1体だけ引く形になったため。
 	//   ReadList に LocalTransformComponent を挙げているのは
-	//   「カメラの姿勢を書く TPSSystem より後ろに並ぶ」ための依存で、
+	//   「カメラの姿勢を書く TPSCameraFollowSystem より後ろに並ぶ」ための依存で、
 	//   これが無いと1フレーム前の向きで狙うことになる。
 	//   TPSCameraState(フォーカス点)と LockOnTarget(ロック相手)も実際に読むので挙げてある。
 	// ・書き込むのはフォーカス対象の AimResultComponent。
@@ -69,12 +69,12 @@ namespace App::System
 			// そこから startOffset だけ先を始点にする。
 			// これならカメラ距離を変えても自動で追従する。
 			//============================================================
-			// フォーカス点は TPSSystem が解決済みの値をそのまま使う。
+			// フォーカス点は TPSCameraFollowSystem が解決済みの値をそのまま使う。
 			// offsetPos はカメラ空間(オービット基準)なので、ここで
 			// ワールド座標へ組み直すとオービットの式を二重に持つことになり、
 			// 片方だけ直したときに静かにズレる。
 			//
-			// TPSSystem はカメラの LocalTransform を書き、こちらはそれを読むので
+			// TPSCameraFollowSystem はカメラの LocalTransform を書き、こちらはそれを読むので
 			// RAW 依存でこのシステムが後になる = 同フレームの値が入っている。
 			// TPS 以外のカメラなど、状態が無い場合はフォーカス点を諦めて
 			// startOffset だけで撃つ(従来通り)。
@@ -87,7 +87,7 @@ namespace App::System
 					{
 						// カメラ前方軸への射影 = カメラからフォーカス点までの前方距離
 						float _proj =
-							(Math::Vector3(_pState->lookAtWorld) - Math::Vector3(a_trs.pos)).Dot(a_fwd);
+							(Math::Vector3(_pState->lookAtPosWorld) - Math::Vector3(a_trs.pos)).Dot(a_fwd);
 						_startDist = std::max(_proj, 0.0f) + a_config.startOffset;
 					}
 				}

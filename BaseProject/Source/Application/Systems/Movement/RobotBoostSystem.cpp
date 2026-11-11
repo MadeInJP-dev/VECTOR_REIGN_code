@@ -25,7 +25,7 @@ namespace App::System
 	//
 	//   水平前方 = (sinYaw, 0, cosYaw)
 	//   右       = (cosYaw, 0, -sinYaw)
-	//   左手系 +Z 前方で、TPSSystem がカメラ姿勢に使っている
+	//   左手系 +Z 前方で、TPSCameraFollowSystem がカメラ姿勢に使っている
 	//   CreateFromYawPitchRoll(Yaw, -Pitch, 0) と同じ向き(Pitch が正で上向き)。
 	//   水平成分だけ見れば CharacterMovementSystem の式と一致する。
 	//

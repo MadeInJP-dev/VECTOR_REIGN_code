@@ -20,9 +20,9 @@ namespace App::System
 	//
 	//   t = speedThreshold から 1 の区間を 0..1 へ引き伸ばしたもの
 	//
-	// 速さは TPSSystem が既になました currentSpeed01 を使う(ラジアルブラーと同じ)。
+	// 速さは TPSCameraFollowSystem が既になました currentSpeed01 を使う(ラジアルブラーと同じ)。
 	// あちらで滑らかになっているので、ここではなまさない。
-	// TPSCameraStateComponent を読むので、それを書く TPSSystem より後ろに回る。
+	// TPSCameraStateComponent を読むので、それを書く TPSCameraFollowSystem より後ろに回る。
 	//==========================================================================================
 	void SpeedLineSystem::Init(Engine::ECS::World& a_world)
 	{

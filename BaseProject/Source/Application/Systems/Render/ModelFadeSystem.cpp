@@ -18,7 +18,7 @@ namespace App::System
 	//
 	// モデルのフェード係数(ModelComponent::fade)を、メインカメラの依頼へ寄せる。
 	//
-	// ・依頼を作るのは TPSSystem で、メインカメラの TPSCameraStateComponent に置いてある。
+	// ・依頼を作るのは TPSCameraCollisionSystem で、メインカメラの TPSCameraStateComponent に置いてある。
 	//     fadeTarget / playerFade             … 自機。カメラとの距離で決まる
 	//     fadeObstacles / fadeObstacleValues  … 自機 → カメラのレイに掛かった地形。当たった点とカメラの距離で決まる
 	// ・依頼は「そのエンティティと子孫」に当てる。自機の武器や外装は別エンティティの子なので、
@@ -27,7 +27,7 @@ namespace App::System
 	//   地面や岩山まで消えて足元が抜けるのを防ぐ。
 	// ・依頼の無いモデルは 1(見える)へ戻す。消えるのは速く、戻るのはゆっくり補間する。
 	//
-	// TPSSystem(カメラの位置と依頼を書く)の後に回るよう、TPSCameraState を読むと宣言している。
+	// TPSCameraCollisionSystem(カメラの位置と依頼を書く)の後に回るよう、TPSCameraState を読むと宣言している。
 	// 書くのは自分のチャンクの ModelComponent だけなので、ワーカーで回す。
 	//==========================================================================================
 	namespace

@@ -9,7 +9,7 @@ namespace App::Component
 	//
 	// ・書くのは MovementIntegrationSystem(目標速度へ加減速で寄せる)と、
 	//   踏み込みの瞬間に直接入れる RobotBoostSystem / ChargeDashSystem。
-	//   読むのは向き(SwarmLookSystem)・カメラ(TPSSystem)・追従(PlatoonFollowSystem)など。
+	//   読むのは向き(SwarmLookSystem)・カメラ(TPSCameraFollowSystem)・追従(PlatoonFollowSystem)など。
 	// ・以前は MovementComponent::velocity として、読むだけの設定(moveSpeed など)と
 	//   同じ型に入っていた。設定を読むだけの側まで実速度の書き手とぶつかっていた。
 	// ・MovementParamsComponent の必須コンポーネントなので、プレハブに書かなくても付く。

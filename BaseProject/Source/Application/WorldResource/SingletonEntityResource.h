@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "Application/Editor/CompEditHelper/CompEditHelper.h"
+
 namespace App::WorldResource
 {
 	//==========================================================================================
@@ -11,7 +13,7 @@ namespace App::WorldResource
 	// 探し方(クエリの条件)が使う側ごとにばらけるので、
 	// 条件を1つ足し忘れただけで「片方のシステムだけ別のカメラを見ている」が起きる。
 	//
-	// ここに1本だけ答えを置き、決める係(MainCameraSystem など)が毎フレーム書く。
+	// ここに1本だけ答えを置き、決める係(CameraStartSystem など)が変わるときだけ書く。
 	// 使う側は entity を受け取って RefData で引くだけにする。
 	//
 	// ・ここに入るのは「役」であって「持ち物」ではない。
@@ -26,9 +28,11 @@ namespace App::WorldResource
 		//======================================================================================
 		// メインカメラ
 		//--------------------------------------------------------------------------------------
-		// 画面を映しているカメラ。MainCameraSystem が PreUpdate で毎フレーム決め直す。
-		// カメラが1台も居ないフレーム(シーン切り替えの間など)は INVALID_ENTITY のまま。
+		// 画面を映しているカメラ。CameraStartSystem が mainCameraGUID から決める。
+		// ゲーム中に切り替えるときは mainCamera だけを書き換える(GUID はシーン開始時の指定なので触らない)。
+		// カメラが居ないシーンや、シーン切り替えの間は INVALID_ENTITY のまま。
 		//======================================================================================
+		Core::GUID mainCameraGUID = {};		// シーン開始時に映すカメラ(シーンと一緒に保存する)
 		Engine::ECS::Entity mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
 
 		// メインカメラが居るかどうか
@@ -44,3 +48,28 @@ namespace App::WorldResource
 		}
 	};
 }
+
+template<>
+struct Engine::ECS::ResourceTraits<App::WorldResource::SingletonEntityResource>
+{
+	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
+	{
+		auto& _res = Engine::EditorField::RefValue<App::WorldResource::SingletonEntityResource>(a_pData);
+		a_ar.GUIDField("mainCameraGUID", _res.mainCameraGUID);
+	}
+
+	static void Edit(Engine::ECS::ResourceEditContext& a_context)
+	{
+		auto& _res = Engine::EditorField::RefValue<App::WorldResource::SingletonEntityResource>(a_context.pData);
+
+		// 選び直したら、開き直さなくてもそのカメラで映す
+		const Core::GUID _prevGUID = _res.mainCameraGUID;
+		App::Editor::CompEditHelper::SelectEntityGUID(*a_context.pWorld, "Main Camera", _res.mainCameraGUID);
+		if (_res.mainCameraGUID != _prevGUID)
+		{
+			_res.mainCamera = a_context.pWorld->GetEntity(_res.mainCameraGUID);
+		}
+	}
+};
+
+

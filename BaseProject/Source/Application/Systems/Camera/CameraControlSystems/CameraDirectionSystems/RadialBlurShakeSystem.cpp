@@ -2,7 +2,7 @@
 
 #include "Engine/ECS/World/World.h"
 
-#include "Application/Components/Camera/RadialBlurComponent.h"
+#include "Application/Components/Camera/RadialBlurStateComponent.h"
 #include "Application/WorldResource/RadialBlurShakeResource.h"
 
 namespace App::System
@@ -13,7 +13,7 @@ namespace App::System
 	// 画面のラジアルブラーを震わせる。
 	//
 	// 頼むのは RadialBlurShakeResource(今は SwarmBossController が咆哮の間だけ書く)。
-	// ここはカメラの RadialBlurComponent の実行中の値(shakeStrength / shakeCenterOffset)を書くだけで、
+	// ここはカメラの RadialBlurStateComponent の値(shakeStrength / shakeCenterOffset)を書くだけで、
 	// 速度ぶん(currentStrength)と足し合わせてシェーダーへ送るのは CameraSubmitSystem。
 	//
 	//   揺れ   = 周波数の違う3本の正弦波の和(-1〜1)。周期が揃わないので規則的に見えない
@@ -41,14 +41,14 @@ namespace App::System
 	void RadialBlurShakeSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(リソースは読むだけ)ので、ワーカーで回す
-		a_world.ActiveTask<Component::RadialBlurComponent>(
+		a_world.ActiveTask<Component::RadialBlurStateComponent>(
 			Engine::ECS::ESystemPhase::Camera,
 			"RadialBlurShakeSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				Component::RadialBlurComponent* a_radialArray
+				Component::RadialBlurStateComponent* a_radialArray
 			)
 			{
 				if (!a_ctx.pWorld) return;
@@ -58,7 +58,7 @@ namespace App::System
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
-					Component::RadialBlurComponent& _radial = a_radialArray[_i];
+					Component::RadialBlurStateComponent& _radial = a_radialArray[_i];
 
 					// 震えていなければ足しているぶんを戻す
 					if (_weight <= 0.0f || _shake.strength <= 0.0f)

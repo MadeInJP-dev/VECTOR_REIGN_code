@@ -769,7 +769,7 @@ namespace Editor
 
 		//==================================================================================
 		// カメラの注視点オフセット
-		// TPSSystem は offsetPos をカメラ空間(オービット基準)として扱い、
+		// TPSCameraFollowSystem は offsetPos をカメラ空間(オービット基準)として扱い、
 		// 注視点 = ターゲット座標 + オービットで回したオフセット で求める。
 		// (左手系なので +X が画面右、+Y が画面上、+Z が視線の奥)
 		//
@@ -788,7 +788,7 @@ namespace Editor
 					if (auto* _pLookAng = a_pWorld->RefData<App::Component::LookAngleComponent>(a_entity))
 					{
 						// 角度は度で保持されている。Vector3 オーバーロードは軸が
-						// 入れ替わるのでスカラー版を明示的に使う(TPSSystem と同じ式)。
+						// 入れ替わるのでスカラー版を明示的に使う(TPSCameraFollowSystem と同じ式)。
 						_orbit = Math::Quaternion::CreateFromYawPitchRoll(
 							DirectX::XMConvertToRadians(_pLookAng->Yaw),
 							DirectX::XMConvertToRadians(-_pLookAng->Pitch),
@@ -806,7 +806,7 @@ namespace Editor
 
 		//==================================================================================
 		// TPSカメラのオフセット
-		// y はピボットの高さ、z は引きの距離として使われる(TPSSystem)。
+		// y はピボットの高さ、z は引きの距離として使われる(TPSCameraFollowSystem)。
 		// 追従ターゲットが引ければピボット位置を、引けなければ自分基準のオフセットを出す。
 		//==================================================================================
 		if (a_pWorld->HasComponent<App::Component::TPSFollowComponent>(a_entity))

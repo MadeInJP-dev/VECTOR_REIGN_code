@@ -31,10 +31,8 @@ namespace App::Component
 		//     カメラの設定を見ているつもりでも切り替えは別の場所を触ることになる
 		// ので、カメラ自身の持ち物にした。
 		//
-		// 実際にどれが映すかは MainCameraSystem が毎フレーム見て、
-		// SingletonEntityResource.mainCamera へ書き込む。
-		// 立っているカメラが複数あったときは先に見つかったものが勝つので、
-		// 切り替えるときは前のカメラを false にすること。
+		// 今どのカメラで映すかは SingletonEntityResource.mainCameraGUID(シーンと一緒に保存)が決める。
+		// これは GUID を持たない古いシーンだけ CameraStartSystem が見る(.ob* の並びがあるので残している)。
 		//======================================================================================
 		bool isActive = true;
 
@@ -99,9 +97,6 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraParamComponent>
 		App::Component::CameraParamComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraParamComponent>(a_context.pData);
 
 		bool _isEdit = false;
-
-		// 映すかどうかの切り替え。射影行列には関係しないので _isEdit には混ぜない
-		Engine::EditorField::Field("IsActive", _comp.isActive);
 
 		// 描画構成 : 空なら従来のレンダーグラフだけが動く
 		Engine::EditorField::AssetField<Engine::Graphics::Pipeline::RenderingPipelineAsset>(

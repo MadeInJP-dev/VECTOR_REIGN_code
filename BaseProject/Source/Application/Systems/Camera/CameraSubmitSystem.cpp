@@ -8,6 +8,7 @@
 #include "Application/Components/Camera/CameraParamComponent.h"
 #include "Application/Components/Camera/FocusParamComponent.h"
 #include "Application/Components/Camera/RadialBlurComponent.h"
+#include "Application/Components/Camera/RadialBlurStateComponent.h"
 #include "Application/Components/Camera/FishEyeComponent.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
 
@@ -79,19 +80,21 @@ namespace App::System
 			// ラジアルブラー
 			if (a_ctx.pWorld->HasComponent<Component::RadialBlurComponent>(a_camera))
 			{
-				if (const auto* _pRadial = a_ctx.pWorld->RefData<Component::RadialBlurComponent>(a_camera))
+				const auto* _pRadial = a_ctx.pWorld->RefData<Component::RadialBlurComponent>(a_camera);
+				const auto* _pRadialState = a_ctx.pWorld->RefData<Component::RadialBlurStateComponent>(a_camera);
+				if (_pRadial && _pRadialState)
 				{
 					Engine::Graphics::RadialBlurOptionCB _radialCB = {};
 					// 中心は震え(RadialBlurShakeSystem)のぶんずらす
-					const Math::Vector2 _center = _pRadial->GetCenter();
+					const Math::Vector2 _center = _pRadial->GetCenter(*_pRadialState);
 					_radialCB.blurCenter	= { _center.x, _center.y };
 					// 速度から作った量 + 常時掛かる量 + 震えのぶん。
 					// 速度ぶんを書いているのは RadialBlurSpeedSystem、震えは RadialBlurShakeSystem(どちらも Camera帯)
-					_radialCB.strength		= _pRadial->GetStrength();
+					_radialCB.strength		= _pRadial->GetStrength(*_pRadialState);
 					_radialCB.sampleCount	= _pRadial->sampleCount;
 					_radialCB.radius		= _pRadial->radius;
 					_radialCB.falloff		= _pRadial->falloff;
-					_radialCB.enable		= _pRadial->IsActive() ? 1 : 0;
+					_radialCB.enable		= _pRadial->IsActive(*_pRadialState) ? 1 : 0;
 					a_pGE->RefSceneView()->SetRadialBlurData(_radialCB);
 				}
 			}
@@ -155,7 +158,7 @@ namespace App::System
 
 			const auto& _shake = a_ctx.pWorld->GetResource<WorldResource::CameraShakeResource>();
 
-			// 画面に出るカメラがどれかは MainCameraSystem が決めてある
+			// 画面に出るカメラがどれかは CameraStartSystem が決めてある
 			Engine::ECS::Entity _mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
 			if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
 			{
@@ -220,13 +223,13 @@ namespace App::System
 		//--------------------------------------------------------------------------
 		// メインカメラ : ビュー/射影行列と画面効果を SceneView へ
 		//
-		// どのカメラで映すかは MainCameraSystem が決めて
+		// どのカメラで映すかは CameraStartSystem が決めて
 		// SingletonEntityResource.mainCamera に置いてあるので、ここでは探さずに引くだけ。
 		//--------------------------------------------------------------------------
 		a_world.CustomTask(
 			Engine::ECS::ESystemPhase::PreDraw,
 			"CameraSubmitSystem_Main",
-			Engine::ECS::ReadList<Component::CameraTag, Component::ProjMatComponent, Component::WorldMatrixComponent, Component::FocusParamComponent, Component::RadialBlurComponent, Component::FishEyeComponent>{},
+			Engine::ECS::ReadList<Component::CameraTag, Component::ProjMatComponent, Component::WorldMatrixComponent, Component::FocusParamComponent, Component::RadialBlurComponent, Component::RadialBlurStateComponent, Component::FishEyeComponent>{},
 			Engine::ECS::WriteList<>{},
 			RunSubmitMainCamera
 		)

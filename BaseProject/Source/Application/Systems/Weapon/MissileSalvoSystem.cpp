@@ -85,7 +85,7 @@ namespace App::System
 			Math::Vector3 _cameraPos = {};
 			bool _hasCamera = false;
 
-			// どのカメラで映しているかは MainCameraSystem が決めて
+			// どのカメラで映しているかは CameraStartSystem が決めて
 			// SingletonEntityResource へ置いてあるので、ここでは探さずに引くだけ
 			if (a_ctx.pWorld->HasResource<WorldResource::SingletonEntityResource>())
 			{

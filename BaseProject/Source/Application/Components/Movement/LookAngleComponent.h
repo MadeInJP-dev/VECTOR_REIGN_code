@@ -9,7 +9,7 @@ namespace App::Component
 	// プレイヤー専用ではないので、敵など視線を持つキャラクターにも同じ意味で付けられる。
 	//
 	// ・プレイヤーは InputMoveSystem がマウス/スティック入力で更新する。
-	// ・TPSSystem(カメラ姿勢)、AdditivePoseSystem(上体の狙い)、
+	// ・TPSCameraFollowSystem(カメラ姿勢)、AdditivePoseSystem(上体の狙い)、
 	//   CharacterMovementSystem(移動の基準軸)がこの角度を読む。
 	//
 	// 体(LocalTransform)の向きをこの角度へ合わせるのは RotationSystem。

@@ -4,6 +4,7 @@
 
 #include "Application/Components/Camera/TPSCameraStateComponent.h"
 #include "Application/Components/Camera/RadialBlurComponent.h"
+#include "Application/Components/Camera/RadialBlurStateComponent.h"
 
 namespace App::System
 {
@@ -12,7 +13,7 @@ namespace App::System
 	//
 	// 自機の速さに応じてラジアルブラーの強さを動かす。
 	//
-	// 速さは自前で測らず、TPSSystem が既に作っている正規化済みの値
+	// 速さは自前で測らず、TPSCameraFollowSystem が既に作っている正規化済みの値
 	// (TPSCameraStateComponent::currentSpeed01)をそのまま使う。
 	// あちらは MovementParamsComponent の実速度を上下成分の重み込みで合成し、
 	// speedReference で 0..1 へ正規化してから指数減衰でなましたもの。
@@ -25,7 +26,7 @@ namespace App::System
 	// しきい値を切っているのは、巡航中にうっすら滲み続けると画面が汚いため。
 	// 「速いときだけ効く」ほうが速度差が分かりやすい。
 	//
-	// TPSCameraStateComponent を読むので、それを書く TPSSystem より後ろに回る。
+	// TPSCameraStateComponent を読むので、それを書く TPSCameraFollowSystem より後ろに回る。
 	// この2つを両方持つカメラだけが対象になるので、TPSでないカメラは素通りする
 	// (その場合 currentStrength は 0 のまま = baseStrength だけが効く)。
 	//==========================================================================================
@@ -44,7 +45,7 @@ namespace App::System
 	void RadialBlurSpeedSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書く(ほかのエンティティは RefData で読むだけ)ので、ワーカーで回す
-		a_world.ActiveTask<const Component::TPSCameraStateComponent, Component::RadialBlurComponent>(
+		a_world.ActiveTask<const Component::TPSCameraStateComponent, const Component::RadialBlurComponent, Component::RadialBlurStateComponent>(
 			Engine::ECS::ESystemPhase::Camera,
 			"RadialBlurSpeedSystem",
 			[](
@@ -52,19 +53,21 @@ namespace App::System
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
 				const Component::TPSCameraStateComponent* a_tpsStatArray,
-				Component::RadialBlurComponent* a_radialArray
+				const Component::RadialBlurComponent* a_radialArray,
+				Component::RadialBlurStateComponent* a_radialStateArray
 			)
 			{
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
 					const Component::TPSCameraStateComponent&	_statComp	= a_tpsStatArray[_i];
-					Component::RadialBlurComponent&			_radialComp	= a_radialArray[_i];
+					const Component::RadialBlurComponent&		_radialComp	= a_radialArray[_i];
+					Component::RadialBlurStateComponent&		_radialState = a_radialStateArray[_i];
 
 					// 無効なら残っている強さを戻しておく。
 					// 0 にしないと、切った瞬間の値のまま次に入れたとき飛んで見える
 					if (!_radialComp.enable)
 					{
-						_radialComp.currentStrength = 0.0f;
+						_radialState.currentStrength = 0.0f;
 						continue;
 					}
 
@@ -85,8 +88,8 @@ namespace App::System
 					// ここでは速度ぶんだけを作る(送るときに CameraSubmitSystem が足す)
 					const float _goalStrength = _radialComp.strengthAtSpeed * _t;
 
-					_radialComp.currentStrength +=
-						(_goalStrength - _radialComp.currentStrength)
+					_radialState.currentStrength +=
+						(_goalStrength - _radialState.currentStrength)
 						* DampFactor(_radialComp.responseRate, a_ctx.dt);
 				}
 			}

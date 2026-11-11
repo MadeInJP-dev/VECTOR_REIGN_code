@@ -6,7 +6,7 @@
 #include "Application/Systems/Render/ModelReadyGateSystem.h"
 #include "Application/Systems/Attachment/AttachmentReadyGateSystem.h"
 #include "Application/Systems/Transform/HierarchyLinkSystem.h"
-#include "Application/Systems/Camera/CameraStartSystem.h"
+#include "Application/Systems/Camera/PreCameraCoreSystems/CameraStartSystem.h"
 #include "Application/Systems/Animation/AnimationModelStartSystem.h"
 #include "Application/Systems/Physics/RegisterPhysicsBodySystem.h"
 #include "Application/Systems/Attachment/AttachmentNodeLinkSystem.h"
@@ -18,14 +18,16 @@
 #include "Application/Systems/Physics/RayCollisionSystem.h"
 #include "Application/Systems/Physics/PositionIntegrationSystem.h"
 #include "Application/Systems/Physics/MovementIntegrationSystem.h"
-#include "Application/Systems/Camera/TPSSystem.h"
-#include "Application/Systems/Camera/MainCameraSystem.h"
-#include "Application/Systems/Camera/CameraProjUpdateSystem.h"
-#include "Application/Systems/Camera/RadialBlurSpeedSystem.h"
-#include "Application/Systems/Camera/RadialBlurShakeSystem.h"
-#include "Application/Systems/Camera/CameraShakeSystem.h"
-#include "Application/Systems/Camera/SpeedLineSystem.h"
-#include "Application/Systems/Camera/AimTargetSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/TPSSystems/CameraDeadZoneSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/TPSSystems/TPSCameraFollowSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/TPSSystems/TPSCameraCollisionSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/TPSSystems/TPSSystem.h"
+#include "Application/Systems/Camera/PostCameraCoreSystems/CameraProjUpdateSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/CameraDirectionSystems/RadialBlurSpeedSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/CameraDirectionSystems/RadialBlurShakeSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/CameraDirectionSystems/CameraShakeSystem.h"
+#include "Application/Systems/Camera/CameraControlSystems/CameraDirectionSystems/SpeedLineSystem.h"
+#include "Application/Systems/Camera/PostCameraCoreSystems/AimTargetSystem.h"
 #include "Application/Systems/Render/ModelFadeSystem.h"
 #include "Application/Systems/Transform/CalcMatrixSystem.h"
 #include "Application/Systems/Transform/JointSwaySystem.h"
@@ -214,27 +216,31 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::CharacterMovementSystem>();
 		a_world.RegisterSystem<System::DroneFlightSystem>();
 		a_world.RegisterSystem<System::EnemyMovementSystem>();
+		// デッドゾーンを持つカメラのピボットを動かす(そこからカメラの位置を作る TPSCameraFollowSystem の前)
+		a_world.RegisterSystem<System::CameraDeadZoneSystem>();
+		// 視点角と自機からカメラの向きと位置を作る
+		a_world.RegisterSystem<System::TPSCameraFollowSystem>();
+		// 作った位置を地形に合わせて直し、フェードの依頼を書く
+		a_world.RegisterSystem<System::TPSCameraCollisionSystem>();
+		// 速さに合わせて画角を動かす
 		a_world.RegisterSystem<System::TPSSystem>();
 		// スピードで動く画角(TPSSystem が fovBoost を書く)を射影行列へ反映する。
 		// CameraParamComponent を読むので TPSSystem より後に回る
 		a_world.RegisterSystem<System::CameraProjUpdateSystem>();
 		// スピードに応じたラジアルブラーの強さ。
-		// 画角と同じ speed01 を読むので、それを書く TPSSystem より後に回る
+		// 画角と同じ speed01 を読むので、それを書く TPSCameraFollowSystem より後に回る
 		a_world.RegisterSystem<System::RadialBlurSpeedSystem>();
 		// ボスの咆哮などで画面のラジアルブラーを震わせる(速度ぶんとは別に持ち、送るときに足す)
 		a_world.RegisterSystem<System::RadialBlurShakeSystem>();
 		// 撃った反動などでメインカメラを揺らす行列を作る(掛けるのは CameraSubmitSystem)
 		a_world.RegisterSystem<System::CameraShakeSystem>();
 		// スピードラインの量(カメラのエフェクトの params[0])。
-		// 画角・ブラーと同じ speed01 を読むので、それを書く TPSSystem より後に回る
+		// 画角・ブラーと同じ speed01 を読むので、それを書く TPSCameraFollowSystem より後に回る
 		a_world.RegisterSystem<System::SpeedLineSystem>();
-		// 映すカメラを1台選んで SingletonEntityResource へ置く。
-		// 使う側(狙点・ロックオン・描画のカメラ設定)より手前の帯(PreUpdate)で回る
-		a_world.RegisterSystem<System::MainCameraSystem>();
-		// カメラ姿勢が確定した後に狙点レイを撃つ(TPSSystem より後に登録すること)
+		// カメラ姿勢が確定した後に狙点レイを撃つ(TPSCameraCollisionSystem より後に回る)
 		a_world.RegisterSystem<System::AimTargetSystem>();
-		// モデルのフェード係数を TPSSystem の依頼(手前の障害物・カメラに近い自機)へ寄せる。
-		// 依頼(TPSCameraState)を読むので TPSSystem より後に登録すること
+		// モデルのフェード係数を TPSCameraCollisionSystem の依頼(手前の障害物・カメラに近い自機)へ寄せる。
+		// 依頼(TPSCameraState)を読むので TPSCameraCollisionSystem より後に回る
 		a_world.RegisterSystem<System::ModelFadeSystem>();
 		a_world.RegisterSystem<System::CalcMatrixSystem>();
 		// レティクル内の敵集めとロック。ワールド行列を読むので
