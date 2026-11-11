@@ -1,11 +1,11 @@
-#pragma once
+﻿#pragma once
 
 namespace App::Component
 {
 	//==========================================================================================
-	// CameraDeadZoneComponent
+	// CameraFramingComponent
 	//
-	// TPSカメラに付ける「自機を追いかける範囲」の設定。カメラ本体に付ける。
+	// カメラの画面の中での自機の収まり方(デッドゾーン・奥行き・構図の追従)の設定。カメラ本体に付ける。
 	//
 	// 自機が画面のデッドゾーン(中央付近の矩形)の中に居る間、カメラは追いかけない。
 	// 枠から出たぶんだけカメラを平行移動させて、自機を枠の内側へ押し戻す。
@@ -20,10 +20,8 @@ namespace App::Component
 	//     0.0 → 常に追従(デッドゾーン無し)
 	//   解像度が変わっても構図が変わらないよう、ピクセルではなく比率で持っている。
 	//==========================================================================================
-	struct CameraDeadZoneComponent
+	struct CameraFramingComponent
 	{
-		// ---- 設定(保存される) ----
-
 		// デッドゾーンの半径(NDC : 画面中心が 0、画面端が 1)
 		Math::Vector2 halfExtents = { 0.22f, 0.16f };
 
@@ -43,9 +41,8 @@ namespace App::Component
 		// テレポートやリスポーンでカメラが置き去りになるのを防ぐ保険。0 以下なら無効
 		float snapDistance = 30.0f;
 
-		// ---- ランタイム(保存しない。確認用) ----
-		Math::Vector2 currentNdc = { 0.0f, 0.0f };	// いまの自機の画面位置(NDC)
-		bool          isOutside  = false;			// 枠の外に出ているか
+		// 構図(注視点オフセット)の追従レート
+		float lookAtRate = 12.0f;
 
 		// 枠の半径。負の値やゼロ除算になる値は入れさせない
 		Math::Vector2 GetSafeHalfExtents() const
@@ -59,21 +56,22 @@ namespace App::Component
 }
 
 template<>
-struct Engine::ECS::ComponentTraits<App::Component::CameraDeadZoneComponent>
+struct Engine::ECS::ComponentTraits<App::Component::CameraFramingComponent>
 {
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
-		App::Component::CameraDeadZoneComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraDeadZoneComponent>(a_pData);
+		App::Component::CameraFramingComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraFramingComponent>(a_pData);
 		a_ar.Field("halfExtents",     _comp.halfExtents);
 		a_ar.Field("followRate",      _comp.followRate);
 		a_ar.Field("depthTolerance",  _comp.depthTolerance);
 		a_ar.Field("depthFollowRate", _comp.depthFollowRate);
 		a_ar.Field("snapDistance",    _comp.snapDistance);
+		a_ar.Field("lookAtRate",      _comp.lookAtRate);
 	}
 
 	static void Edit(CompEditContext& a_context)
 	{
-		App::Component::CameraDeadZoneComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraDeadZoneComponent>(a_context.pData);
+		App::Component::CameraFramingComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraFramingComponent>(a_context.pData);
 
 		Engine::EditorField::Header("Dead Zone");
 		Engine::EditorField::Field("HalfExtents (NDC)", _comp.halfExtents, 0.01f, 0.0f, 1.0f);
@@ -84,15 +82,13 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraDeadZoneComponent>
 		Engine::EditorField::Field("DepthTolerance (m)", _comp.depthTolerance, 0.1f, 0.0f);
 		Engine::EditorField::Field("DepthFollowRate", _comp.depthFollowRate, 0.1f, 0.0f, 60.0f);
 
+		Engine::EditorField::Header("Composition");
+		Engine::EditorField::Field("LookAtRate", _comp.lookAtRate, 0.1f, 0.0f, 60.0f);
+		Engine::EditorField::Tooltip("既定の構図は CameraFocusTargetComponent の OffsetPos");
+
 		Engine::EditorField::Line();
 
 		Engine::EditorField::Field("SnapDistance (m)", _comp.snapDistance, 0.5f, 0.0f);
 		Engine::EditorField::Tooltip("これ以上離れたら枠を無視して一気に寄せます");
-
-		// 結果は毎フレーム上書きされるので表示のみ
-		Engine::EditorField::Line();
-		Engine::EditorField::Value("ScreenNDC", "%.2f, %.2f", _comp.currentNdc.x, _comp.currentNdc.y);
-		Engine::EditorField::Value("Outside", "%s", _comp.isOutside ? "yes" : "no");
-		Engine::EditorField::Tooltip("既定の構図は CameraFocusTargetComponent の OffsetPos");
 	}
 };

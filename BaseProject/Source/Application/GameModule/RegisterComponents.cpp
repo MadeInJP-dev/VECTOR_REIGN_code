@@ -11,6 +11,7 @@
 #include "Application/Components/Camera/CameraParamComponent.h"
 #include "Application/Components/Camera/FocusParamComponent.h"
 #include "Application/Components/Camera/RadialBlurComponent.h"
+#include "Application/Components/Camera/RadialBlurStateComponent.h"
 #include "Application/Components/Camera/SpeedLineComponent.h"
 #include "Application/Components/Camera/FishEyeComponent.h"
 #include "Application/Components/Camera/ProjMatComponent.h"
@@ -73,7 +74,9 @@
 #include "Application/Components/Combat/ExplodeOnHitComponent.h"
 #include "Application/Components/Combat/ExplosionDamageComponent.h"
 #include "Application/Components/Camera/CameraFocusTargetComponent.h"
-#include "Application/Components/Camera/CameraDeadZoneComponent.h"
+#include "Application/Components/Camera/CameraFramingComponent.h"
+#include "Application/Components/Camera/CameraSpeedResponseComponent.h"
+#include "Application/Components/Camera/CameraFovResponseComponent.h"
 #include "Application/Components/Camera/CameraCollisionComponent.h"
 #include "Application/Components/Animation/AdditivePoseComponent.h"
 #include "Application/Components/Combat/AimConfigComponent.h"
@@ -140,6 +143,7 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::ProjMatComponent>("ProjMatComponent");
 		a_registry.RegisterType<Component::FocusParamComponent>("FocusParamComponent");
 		a_registry.RegisterType<Component::RadialBlurComponent>("RadialBlurComponent");
+		a_registry.RegisterType<Component::RadialBlurStateComponent>("RadialBlurStateComponent");
 		// 速いときにカメラのまわりを流れる風の筋。量を書くのは SpeedLineSystem
 		a_registry.RegisterType<Component::SpeedLineComponent>("SpeedLineComponent");
 		a_registry.RegisterType<Component::FishEyeComponent>("FishEyeComponent");
@@ -213,7 +217,9 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::ExplosionDamageComponent>("ExplosionDamageComponent");
 		a_registry.RegisterType<Component::CameraFocusTargetComponent>("CameraFocusTargetComponent");
 		// TPSカメラの追従範囲。枠から出たぶんだけカメラを平行移動させる
-		a_registry.RegisterType<Component::CameraDeadZoneComponent>("CameraDeadZoneComponent");
+		a_registry.RegisterType<Component::CameraFramingComponent>("CameraFramingComponent");
+		a_registry.RegisterType<Component::CameraSpeedResponseComponent>("CameraSpeedResponseComponent");
+		a_registry.RegisterType<Component::CameraFovResponseComponent>("CameraFovResponseComponent");
 		a_registry.RegisterType<Component::AdditivePoseComponent>("AdditivePoseComponent");
 		// 狙点のレイの設定(保存)と、その結果(設定の必須コンポーネント)
 		a_registry.RegisterType<Component::AimConfigComponent>("AimConfigComponent");
@@ -313,7 +319,7 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::GroundDustEmitterComponent>("GroundDustEmitterComponent");
 		// 出来事(生まれた・死んだ・攻撃を受けた)→ エフェクトの対応表。出すのは EffectEventSystem
 		a_registry.RegisterType<Component::EffectEventsComponent>("EffectEventsComponent");
-		// TPSカメラの地形との判定(障害物の押し出し・地面へのめり込み)。付けなければ TPSSystem は既定値で判定する
+		// TPSカメラの地形との判定(障害物の押し出し・地面へのめり込み)。付けなければ TPSCameraCollisionSystem は既定値で判定する
 		a_registry.RegisterType<Component::CameraCollisionComponent>("CameraCollisionComponent");
 	}
 }

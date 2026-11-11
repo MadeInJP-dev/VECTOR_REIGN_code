@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "Application/Components/Camera/RadialBlurStateComponent.h"
+
 namespace App::Component
 {
 	//==========================================================================================
@@ -23,9 +25,9 @@ namespace App::Component
 	// 画角の広がり(fovBoost)と同じ元から効かせることで、両方の演出が足並みを揃える。
 	//
 	//   t        = speedThreshold から 1 の区間を 0..1 へ引き伸ばしたもの
-	//   currentStrength → baseStrength + strengthAtSpeed * t へ responseRate でなまして寄る
+	//   RadialBlurStateComponent::currentStrength → strengthAtSpeed * t へ responseRate でなまして寄る
 	//
-	// 実際に currentStrength を書くのは RadialBlurSpeedSystem。
+	// 実行時の値は RadialBlurStateComponent が持ち、書くのは RadialBlurSpeedSystem。
 	// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
 	// RadialBlurPass が定数バッファとして受け取る。
 	//==========================================================================================
@@ -60,7 +62,7 @@ namespace App::Component
 		float speedThreshold		= 0.35f;
 
 		// 強さそのものの追従レート(1秒あたりの指数減衰)。
-		// speed01 は TPSFollowComponent 側で既になまされているが、
+		// speed01 は CameraSpeedResponseComponent の設定で既になまされているが、
 		// ブラーの立ち上がりは画角とは別に詰めたいので独立して持つ。
 		// 0 以下にすると速度レスポンスが止まる
 		float responseRate			= 5.0f;
@@ -68,34 +70,22 @@ namespace App::Component
 		// false なら流さずそのまま通す
 		bool  enable				= false;
 
-		// ---- ランタイム(保存しない。確認用) ----
-
-		// 速さから作った今の引きずり量。RadialBlurSpeedSystem が毎フレーム書く
-		float currentStrength		= 0.0f;
-
-		// 震え(ボスの咆哮など)で足す引きずり量と、中心のずれ(UV)。
-		// RadialBlurShakeSystem が RadialBlurShakeResource から毎フレーム書く
-		float shakeStrength			= 0.0f;
-		Math::Vector2 shakeCenterOffset = { 0.0f, 0.0f };
-		float shakeTime				= 0.0f;	// 揺れの位相を進める時計(秒)
-
-		// 震えているか。震えている間は enable が false でも掛ける
-		bool IsShaking() const { return shakeStrength > 0.0f; }
-
-		// シェーダーへ送るか
-		bool IsActive() const { return enable || IsShaking(); }
+		// シェーダーへ送るか。震えている間は enable が false でも掛ける
+		bool IsActive(const RadialBlurStateComponent& a_state) const { return enable || a_state.IsShaking(); }
 
 		// 実際にシェーダーへ送る引きずり量。切っているカメラは震えのぶんだけ
-		float GetStrength() const { return (enable ? baseStrength + currentStrength : 0.0f) + shakeStrength; }
+		float GetStrength(const RadialBlurStateComponent& a_state) const { return (enable ? baseStrength + a_state.currentStrength : 0.0f) + a_state.shakeStrength; }
 
 		// 実際にシェーダーへ送る中心(UV)
-		Math::Vector2 GetCenter() const { return blurCenter + shakeCenterOffset; }
+		Math::Vector2 GetCenter(const RadialBlurStateComponent& a_state) const { return blurCenter + a_state.shakeCenterOffset; }
 	};
 }
 
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::RadialBlurComponent>
 {
+	using Requires = Engine::ECS::RequireComponents<App::Component::RadialBlurStateComponent>;
+
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{
 		App::Component::RadialBlurComponent& _comp = Engine::EditorField::RefValue<App::Component::RadialBlurComponent>(a_pData);
@@ -130,12 +120,6 @@ struct Engine::ECS::ComponentTraits<App::Component::RadialBlurComponent>
 		Engine::EditorField::Field("SpeedThreshold", _comp.speedThreshold, 0.01f, 0.0f, 1.0f);
 		Engine::EditorField::Tooltip("これ以下の速さでは掛からない");
 		Engine::EditorField::Field("ResponseRate", _comp.responseRate, 0.1f, 0.0f, 60.0f);
-		Engine::EditorField::Tooltip("速さの基準は TPSFollowComponent の SpeedReference");
-
-		// システムが毎フレーム上書きするので表示のみ
-		Engine::EditorField::Line();
-		Engine::EditorField::Value("CurrentStrength", "%.3f", _comp.currentStrength);
-		Engine::EditorField::Value("ShakeStrength", "%.3f", _comp.shakeStrength);
-		Engine::EditorField::Value("SendStrength", "%.3f", _comp.GetStrength());
+		Engine::EditorField::Tooltip("速さの基準は CameraSpeedResponseComponent の SpeedReference");
 	}
 };

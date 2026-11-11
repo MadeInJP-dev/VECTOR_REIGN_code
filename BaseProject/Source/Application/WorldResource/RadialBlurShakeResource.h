@@ -7,7 +7,7 @@ namespace App::WorldResource
 	// 画面のラジアルブラーを震わせる依頼(ボスの咆哮など)。
 	//
 	// 頼む側(今は SwarmBossController)が毎フレーム強さ(weight)と見た目の調整値を書き、
-	// RadialBlurShakeSystem がカメラの RadialBlurComponent へ震えを足す。
+	// RadialBlurShakeSystem がカメラの RadialBlurStateComponent へ震えを足す。
 	// カメラは頼む側から見えない(どのカメラで映すかはシステム側が決める)ので、間にこれを挟む。
 	//
 	// ・頼むのをやめるときは weight を 0 に戻す。書きっぱなしにすると震えが残り続ける。

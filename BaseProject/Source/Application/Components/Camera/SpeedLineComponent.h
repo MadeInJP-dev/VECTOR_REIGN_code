@@ -48,7 +48,7 @@ struct Engine::ECS::ComponentTraits<App::Component::SpeedLineComponent>
 		App::Component::SpeedLineComponent& _comp = Engine::EditorField::RefValue<App::Component::SpeedLineComponent>(a_context.pData);
 
 		Engine::EditorField::Field("SpeedThreshold", _comp.speedThreshold, 0.01f, 0.0f, 1.0f);
-		Engine::EditorField::Tooltip("これ以下の速さ(0..1)では筋は出ない。速さの基準は TPSFollowComponent の SpeedReference");
+		Engine::EditorField::Tooltip("これ以下の速さ(0..1)では筋は出ない。速さの基準は CameraSpeedResponseComponent の SpeedReference");
 		Engine::EditorField::HelpText("筋はカメラの EffectAssetComponent が出す。量は params[0] の結び付けで決まる");
 
 		// システムが毎フレーム上書きするので表示のみ
