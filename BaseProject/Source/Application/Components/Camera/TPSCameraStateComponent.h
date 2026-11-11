@@ -14,6 +14,7 @@ namespace App::Component
 
 		// 現在の目標地点
 		Math::Vector3 currentGoalPos  = { 0.0f, 0.0f, 0.0f };			// 現在の目標地点のワールド座標
+		Math::Vector3 currentFramingOffset = { 0.0f, 0.0f, 0.0f };		// ピボットの自機からのずれ(カメラ空間)。デッドゾーンが書き、追従が今の向きでワールドへ戻す
 		float currentPullBack = 0.0f;									// 現在の引き量(m)。速度に応じて伸びる
 
 		// 速度レスポンスの実行時値(保存しない)

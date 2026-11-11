@@ -58,6 +58,11 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
+		// 全開とみなす速度(m/s)がこれ以下なら、速度レスポンスを止める
+		constexpr float MIN_SPEED_REFERENCE = 0.0001f;
+		// 回転の長さの二乗がこれ以下なら、まだ作られていないとみなす
+		constexpr float MIN_ORBIT_LENGTH_SQ = 0.000001f;
+
 		/// <summary>
 		/// カメラ自身が持っていれば、そのコンポーネントを返す
 		/// </summary>
@@ -183,7 +188,7 @@ namespace App::System
 				a_targetData.velocity.z).Length();
 
 			// 正規化。speedReference が 0 以下なら速度レスポンスなし
-			if (a_speedResponse.speedReference > 1e-4f)
+			if (a_speedResponse.speedReference > MIN_SPEED_REFERENCE)
 			{
 				return std::clamp(_rawSpeed / a_speedResponse.speedReference, 0.0f, 1.0f);
 			}
@@ -240,6 +245,7 @@ namespace App::System
 			if (a_stat.isInitialized) return;
 
 			a_stat.currentGoalPos		= a_goal.pos;
+			a_stat.currentFramingOffset	= { 0.0f, 0.0f, 0.0f };
 			a_stat.currentLookAtPos	= a_goal.lookPosLocal;
 			a_stat.currentOrbit			= a_goal.orbit;
 			a_stat.currentPullBack		= a_goal.pullBack;
@@ -276,7 +282,7 @@ namespace App::System
 			// 向きの補間を Lerp + 正規化にすると、ほぼ反対を向いた瞬間に破綻して
 			// 高速に180度反転する。Slerp は最短経路で回るのでこの破綻が無い
 			Math::Quaternion _curOrbit = a_stat.currentOrbit;
-			if (_curOrbit.LengthSquared() < 1e-6f) _curOrbit = a_targetRot;	// 未初期化保険
+			if (_curOrbit.LengthSquared() < MIN_ORBIT_LENGTH_SQ) _curOrbit = a_targetRot;	// 未初期化保険
 
 			Math::Quaternion _orbit = Math::Quaternion::Slerp(
 				_curOrbit, a_targetRot, Camera::DampFactor(a_followParam.orbitRate, a_dt));
@@ -310,12 +316,16 @@ namespace App::System
 			const Component::CameraFramingComponent* a_pFraming,
 			const Component::TPSFollowComponent& a_followParam,
 			Component::TPSCameraStateComponent& a_stat,
-			const Math::Vector3& a_goalPivot)
+			const Math::Vector3& a_goalPivot,
+			const Math::Quaternion& a_orbit)
 		{
-			// デッドゾーンを持つカメラのピボットは、CameraDeadZoneSystem が先に動かしてある
+			// デッドゾーンを持つカメラ : CameraDeadZoneSystem が決めたずれ(カメラ空間)を
+			// 今のフレームの向きでワールドへ戻す。ずれがカメラと一緒に回るので、視点を回しても距離が変わらない
 			if (a_pFraming)
 			{
-				return a_stat.currentGoalPos;
+				const Math::Vector3 _framedPivot = a_goalPivot + Math::Vector3::Transform(a_stat.currentFramingOffset, a_orbit);
+				a_stat.currentGoalPos = _framedPivot;
+				return _framedPivot;
 			}
 
 			// デッドゾーンを持たないカメラは指数減衰で自機へ寄せる
@@ -366,7 +376,7 @@ namespace App::System
 				const float _distanceToCamera	= UpdatePullBack(a_followParam, a_stat, _goal.pullBack, a_ctx.dt);
 				const Math::Quaternion _orbit	= UpdateOrbit(a_followParam, a_stat, _goal.orbit, a_ctx.dt);
 				const Math::Vector3 _lookAtLocal = UpdateLookAtLocal(_pFraming, a_stat, _goal.lookPosLocal, a_ctx.dt);
-				const Math::Vector3 _pivot		= UpdatePivot(a_ctx, _pFraming, a_followParam, a_stat, _goal.pos);
+				const Math::Vector3 _pivot		= UpdatePivot(a_ctx, _pFraming, a_followParam, a_stat, _goal.pos, _orbit);
 
 				// カメラ空間の3軸(この回転で作った基底)
 				const Math::Vector3 _camRight   = Math::Vector3::Transform(Math::Vector3::Right(), _orbit);
@@ -375,12 +385,14 @@ namespace App::System
 
 				// カメラ位置 : ピボットの後方へ距離d、そこから構図オフセットぶんカメラ空間でずらす。
 				// 注視点を「カメラをずらす量」として使うので、どれだけ上下を向いても姿勢は視点角のまま = 横にそれない
-				a_trs.pos =
-					_pivot
-					+ _camForward * _distanceToCamera
-					+ _camRight * _lookAtLocal.x
-					+ _camUp * _lookAtLocal.y
-					+ _camForward * _lookAtLocal.z;
+
+				// カメラをピボット位置からカメラの前方向に現在保とうとしている距離分離れる
+				a_trs.pos = _pivot + _camForward * _distanceToCamera;
+
+				// 注視点分ずらして追従対象をカメラ内に収める
+				a_trs.pos += _camRight * _lookAtLocal.x;		// 横方向に注視点分ずらす
+				a_trs.pos += _camUp * _lookAtLocal.y;			// 縦方向に注視点分ずらす
+				a_trs.pos += _camForward * _lookAtLocal.z;		// 後ろ方向に注視点分ずらす
 
 				// カメラの姿勢はオービット回転そのもの。LookAt を通さないので、真上/真下でも破綻しない
 				a_trs.quat = _orbit;
@@ -390,6 +402,7 @@ namespace App::System
 
 				// 解決後の注視点(他システム参照用)。カメラが実際に向いている先
 				a_stat.lookAtPosWorld = _pivot + Math::Vector3::Transform(_lookAtLocal, _orbit);
+
 			}
 		)
 		// 絞り込みに使わない読み : 追従先の位置・視点角・構図・速さ、自分の速度レスポンス・画角・構図の設定

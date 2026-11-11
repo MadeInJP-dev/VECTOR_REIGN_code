@@ -23,15 +23,33 @@ namespace App::System
 	// 出たぶんだけカメラ空間で平行移動させて枠の内側へ押し戻す。
 	// 向きは触らないので、追従中も照準はブレない。
 	//
-	// 動かすのは TPSCameraStateComponent::currentGoalPos だけで、カメラの位置は
-	// その後に回る TPSCameraFollowSystem が作る。ピボットをカメラの位置より先に決める必要があるので
-	// TPSCameraFollowSystem の前に置く。そのため向き・構図・引きは前のフレームの値を使う。
+	// 結果はピボットの自機からのずれ(TPSCameraStateComponent::currentFramingOffset)として
+	// カメラ空間で持ち、その後に回る TPSCameraFollowSystem が今のフレームの向きでワールドへ戻す。
+	// ずれをワールドで持つと、視点を回したときに横や縦のずれが前後のずれに化け、
+	// 前後の許容(depthTolerance)の内側に残ってカメラが近づいてしまう。
+	// 枠の判定は前のフレームの向き・構図・引きで行う(カメラの位置より先に決める必要があるため)。
 	//
 	// デバッグ描画(線を積む設定 drawWire が on のとき)では、枠を自機の奥行きの面に四角で出す。
 	// 描画に使うカメラから描くので、カメラの位置が決まった後(TPSCameraCollisionSystem の後)に回す。
 	//==========================================================================================
 	namespace
 	{
+		// 自機の奥行き(m)がこれ以下なら、カメラの前に居ないとみなす
+		constexpr float MIN_FRONT_DEPTH = 0.001f;
+		// 画角の半分の tan がこれ以下なら、NDC へ直せないとみなす
+		constexpr float MIN_HALF_FOV_TAN = 0.000001f;
+		// アスペクト比の下限(0 で割らないため)
+		constexpr float MIN_ASPECT_RATIO = 0.0001f;
+
+		/// <summary>
+		/// ピボットからカメラまでの距離(符号付き)
+		/// </summary>
+		float CalcDistanceToCamera(const Component::TPSFollowComponent& a_followParam, const Component::TPSCameraStateComponent& a_stat)
+		{
+			const float _distanceSign = (a_followParam.offset.z < 0.0f) ? -1.0f : 1.0f;
+			return a_followParam.offset.z + _distanceSign * a_stat.currentPullBack;
+		}
+
 		/// <summary>
 		/// 自機が画面の枠から出たぶんだけ、ピボットを押し戻す
 		/// </summary>
@@ -52,26 +70,28 @@ namespace App::System
 			const Math::Quaternion _orbit = a_ioStat.currentOrbit;
 			const Math::Vector3 _lookAtLocal = a_ioStat.currentLookAtPos;
 
+			//------------------------------------------------------------------------------
+			// カメラか見た追従対象の位置を求める
 			// ピボットからカメラまでの距離(符号付き)
-			const float _distanceSign = (a_followParam.offset.z < 0.0f) ? -1.0f : 1.0f;
-			const float _distanceToCamera = a_followParam.offset.z + _distanceSign * a_ioStat.currentPullBack;
+			const float _distanceToCamera = CalcDistanceToCamera(a_followParam, a_ioStat);
 
 			// ---- 画面のどこに映っているかを求める ----
 			// カメラは pivot から見て「構図オフセット + 後方へ距離」の位置にある。
 			// 自機(=goalPivot)をカメラ空間へ落とせば、割り算だけで NDC が出る。
 			Math::Vector3 _pivot = a_ioStat.currentGoalPos;
-			Math::Vector3 _targetCam = Math::Vector3::Transform(a_goalPivot - _pivot, _orbit.Conjugate());
+			Math::Vector3 _targetCam = Math::Vector3::Transform(a_goalPivot - _pivot, _orbit.Conjugate());		// ワールド空間のピボット位置の位置をカメラ空間へ変換
 
 			// カメラ自身のずれ(構図オフセットと引き)を引いて、カメラ原点基準にする
 			_targetCam -= _lookAtLocal;
 			_targetCam.z -= _distanceToCamera;
-
+			//------------------------------------------------------------------------------
 			// 画角から NDC へ。z が手前(0以下)のときは計算できないので追従だけさせる
 			const float _tanY = std::tan(DirectX::XMConvertToRadians(a_camParam.GetFovY()) * 0.5f);
-			const float _tanX = _tanY * std::max(a_camParam.aspectRatio, 1e-4f);
+			const float _tanX = _tanY * std::max(a_camParam.aspectRatio, MIN_ASPECT_RATIO);
+
 
 			Math::Vector2 _ndc = { 0.0f, 0.0f };
-			const bool _isFront = (_targetCam.z > 1e-3f) && (_tanX > 1e-6f) && (_tanY > 1e-6f);
+			const bool _isFront = (_targetCam.z > MIN_FRONT_DEPTH) && (_tanX > MIN_HALF_FOV_TAN) && (_tanY > MIN_HALF_FOV_TAN);			// 追従対象が前方向にいるかどうか
 			if (_isFront)
 			{
 				_ndc.x = (_targetCam.x / _targetCam.z) / _tanX;
@@ -89,22 +109,26 @@ namespace App::System
 				// はみ出し量(NDC) → カメラ空間の距離
 				if (_ndc.x > _half.x)
 				{
+					// 右側にはみ出したため左側に押し戻す
 					_pushCam.x = (_ndc.x - _half.x) * _tanX * _targetCam.z;
 					_isOutside = true;
 				}
 				else if (_ndc.x < -_half.x)
 				{
+					// 左側にはみ出したため右側に押し戻す
 					_pushCam.x = (_ndc.x + _half.x) * _tanX * _targetCam.z;
 					_isOutside = true;
 				}
 
 				if (_ndc.y > _half.y)
 				{
+					// 上側にはみ出したため下側に押し戻す
 					_pushCam.y = (_ndc.y - _half.y) * _tanY * _targetCam.z;
 					_isOutside = true;
 				}
 				else if (_ndc.y < -_half.y)
 				{
+					// 下側にはみ出したため上側に押し戻す
 					_pushCam.y = (_ndc.y + _half.y) * _tanY * _targetCam.z;
 					_isOutside = true;
 				}
@@ -112,9 +136,9 @@ namespace App::System
 			else
 			{
 				// 後ろに回り込まれた。枠では直せないので水平だけ一気に合わせる
-				_pushCam.x = _targetCam.x;
-				_pushCam.y = _targetCam.y;
-				_isOutside = true;
+				//_pushCam.x = _targetCam.x;
+				//_pushCam.y = _targetCam.y;
+				//_isOutside = true;
 			}
 
 			// ---- 奥行き ----
@@ -144,6 +168,10 @@ namespace App::System
 			}
 
 			a_ioStat.currentGoalPos = _pivot;
+
+			// ずれはカメラ空間で覚える。TPSCameraFollowSystem が今のフレームの向きでワールドへ戻すので、
+			// 視点を回しても自機の映る位置とカメラとの距離が変わらない
+			a_ioStat.currentFramingOffset = Math::Vector3::Transform(_pivot - a_goalPivot, _orbit.Conjugate());
 
 			// 確認用に結果を残す
 			a_ioStat.currentNdc = _ndc;
@@ -185,9 +213,10 @@ namespace App::System
 			const float _depth = std::max((a_goalPivot - _camPos).Dot(_camForward), a_camParam.nearZ + 0.5f);
 
 			const float _tanY = std::tan(DirectX::XMConvertToRadians(a_camParam.GetFovY()) * 0.5f);
-			const float _tanX = _tanY * std::max(a_camParam.aspectRatio, 1e-4f);
+			const float _tanX = _tanY * std::max(a_camParam.aspectRatio, MIN_ASPECT_RATIO);
 			const Math::Vector2 _half = a_framing.GetSafeHalfExtents();
 
+			// 枠の中心は画面の中心(判定と同じ)
 			const Math::Vector3 _center = _camPos + _camForward * _depth;
 			const Math::Vector3 _right  = _camRight * (_half.x * _tanX * _depth);
 			const Math::Vector3 _up     = _camUp * (_half.y * _tanY * _depth);
