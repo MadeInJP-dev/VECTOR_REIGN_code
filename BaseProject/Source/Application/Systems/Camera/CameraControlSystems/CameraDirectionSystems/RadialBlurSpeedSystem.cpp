@@ -32,6 +32,9 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
+		// しきい値から全開までの幅(0..1)がこれ以下なら、どの速さでも掛けない
+		constexpr float MIN_SPEED_RANGE = 0.0001f;
+
 		//--------------------------------------------------------------------------------------
 		// 指数減衰の補間係数。rate が 0 以下なら追従しない。
 		//--------------------------------------------------------------------------------------
@@ -80,7 +83,7 @@ namespace App::System
 					const float _threshold	= std::clamp(_radialComp.speedThreshold, 0.0f, 1.0f);
 					const float _range		= 1.0f - _threshold;
 
-					const float _t = (_range > 1e-4f)
+					const float _t = (_range > MIN_SPEED_RANGE)
 						? std::clamp((_statComp.currentSpeed01 - _threshold) / _range, 0.0f, 1.0f)
 						: 0.0f;
 

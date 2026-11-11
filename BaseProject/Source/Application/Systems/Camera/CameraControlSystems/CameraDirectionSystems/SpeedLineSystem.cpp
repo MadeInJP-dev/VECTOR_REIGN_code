@@ -24,6 +24,12 @@ namespace App::System
 	// あちらで滑らかになっているので、ここではなまさない。
 	// TPSCameraStateComponent を読むので、それを書く TPSCameraFollowSystem より後ろに回る。
 	//==========================================================================================
+	namespace
+	{
+		// しきい値から全開までの幅(0..1)がこれ以下なら、どの速さでも出さない
+		constexpr float MIN_SPEED_RANGE = 0.0001f;
+	}
+
 	void SpeedLineSystem::Init(Engine::ECS::World& a_world)
 	{
 		// 自分のチャンクの値だけを書くので、ワーカーで回す
@@ -47,7 +53,7 @@ namespace App::System
 					const float _threshold = std::clamp(_speedLine.speedThreshold, 0.0f, 1.0f);
 					const float _range = 1.0f - _threshold;
 
-					_speedLine.currentAmount = (_range > 1e-4f)
+					_speedLine.currentAmount = (_range > MIN_SPEED_RANGE)
 						? std::clamp((a_tpsStatArray[_i].currentSpeed01 - _threshold) / _range, 0.0f, 1.0f)
 						: 0.0f;
 

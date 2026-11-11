@@ -32,6 +32,9 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
+		// 距離(m)がこれ以下なら長さが無いとみなす(向きが決まらない・レイを撃たない)
+		constexpr float MIN_DISTANCE = 0.0001f;
+
 		//--------------------------------------------------------------------------------------
 		// 地形との判定用の補間係数。rate が 0 以下なら補間せずにすぐ合わせる
 		// (DampFactor と違い「追従しない」にはしない。めり込んだまま止まるのを防ぐため)
@@ -78,7 +81,7 @@ namespace App::System
 
 			const Math::Vector3 _toCamera = a_ioPos - a_origin;
 			const float _fullDistance = _toCamera.Length();
-			if (!(_fullDistance > 1e-4f))
+			if (!(_fullDistance > MIN_DISTANCE))
 			{
 				a_ioState.currentCollisionPull = 0.0f;
 				a_ioState.isObstacleHit = false;
@@ -191,7 +194,7 @@ namespace App::System
 			_ray.maxDistance	= _probeUp + _clearance;
 
 			Engine::Physics::RayHit _hit = {};
-			a_ioState.isGroundHit = (_ray.maxDistance > 1e-4f) && a_physicsWorld.CastRay(
+			a_ioState.isGroundHit = (_ray.maxDistance > MIN_DISTANCE) && a_physicsWorld.CastRay(
 				_ray, static_cast<uint32_t>(Component::ECollisionLayer::StaticObject), a_target, _hit);
 
 			// ---- 目標の押し上げ量 ----

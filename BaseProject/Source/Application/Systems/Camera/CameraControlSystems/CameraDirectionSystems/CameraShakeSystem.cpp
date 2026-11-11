@@ -23,6 +23,9 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
+		// 跳ね上げ(度)がこれより小さくなったら 0 にそろえる
+		constexpr float MIN_KICK = 0.001f;
+
 		//--------------------------------------------------------------------------------------
 		// 周波数の違う3本の正弦波の和(-1〜1)。a_seed で組をずらす
 		//--------------------------------------------------------------------------------------
@@ -61,7 +64,7 @@ namespace App::System
 				// ---- 減らす ----
 				_shake.trauma = (std::max)(_shake.trauma - _shake.traumaDecay * a_ctx.dt, 0.0f);
 				_shake.kick *= std::exp(-_shake.kickReturn * a_ctx.dt);
-				if (_shake.kick < 1e-3f) _shake.kick = 0.0f;
+				if (_shake.kick < MIN_KICK) _shake.kick = 0.0f;
 
 				const float _userScale = std::clamp(GetUserShakeScale(a_ctx.pWorld), 0.0f, 2.0f);
 				if ((_shake.trauma <= 0.0f && _shake.kick <= 0.0f) || _userScale <= 0.0f)

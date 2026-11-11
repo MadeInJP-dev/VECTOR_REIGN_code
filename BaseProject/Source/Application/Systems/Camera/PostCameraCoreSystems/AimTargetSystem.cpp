@@ -48,6 +48,11 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
+		// ロック相手までの長さの二乗がこれ以下なら、向きが決まらないとみなす
+		constexpr float MIN_LOCK_LENGTH_SQ = 0.000001f;
+		// カメラ正面の長さの二乗がこれ以下なら、向きが決まらないとみなす
+		constexpr float MIN_FORWARD_LENGTH_SQ = 0.00000001f;
+
 		/// <summary>
 		/// レイの始点までの距離を、カメラが見ている点から決める
 		/// </summary>
@@ -177,7 +182,7 @@ namespace App::System
 
 						// 長さのチェックは NaN も弾ける形で書くこと
 						float _toLockLenSq = _toLock.LengthSquared();
-						if (_toLockLenSq > 1e-6f)
+						if (_toLockLenSq > MIN_LOCK_LENGTH_SQ)
 						{
 							a_pAim->pos       = _pLockOn->lockedPos;
 							a_pAim->dir       = _toLock / std::sqrt(_toLockLenSq);
@@ -278,7 +283,7 @@ namespace App::System
 				// (NaN は比較が常に false になるので「_lenSq < 閾値 なら continue」だけだと素通りし、
 				//  正規化しても NaN のまま Raycast へ流れて XMVector3IsUnit のアサートで落ちる)
 				float _fwdLenSq = _fwd.LengthSquared();
-				if (!(_fwdLenSq > 1e-8f)) return;
+				if (!(_fwdLenSq > MIN_FORWARD_LENGTH_SQ)) return;
 				_fwd /= std::sqrt(_fwdLenSq);
 
 				const float _startDist = CalcRayStartDistance(a_ctx, _self, _trsComp, _config, _fwd);
