@@ -41,5 +41,17 @@ namespace App::Editor
 			UINT& a_nodeNameHash,
 			UINT& a_nodeIndex
 		);
+
+		/// <summary>
+		/// エンティティを番号で選び、GUID で持つ欄
+		/// </summary>
+		/// <param name="a_world">エンティティのいるワールド</param>
+		/// <param name="a_label">欄の名前</param>
+		/// <param name="a_inoutGUID">選んだエンティティの GUID</param>
+		static void SelectEntityGUID(
+			Engine::ECS::World& a_world,
+			const char* a_label,
+			Core::GUID& a_inoutGUID
+		);
 	};
 }

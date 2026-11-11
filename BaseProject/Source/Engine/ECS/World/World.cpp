@@ -18,9 +18,10 @@ namespace Engine::ECS
 		}
 	}
 
-	World::World(ECSEngine* a_pOwner, ComponentMetaRegistry* a_pComponentRegistry, const EngineServices& a_services)
+	World::World(ECSEngine* a_pOwner, ComponentMetaRegistry* a_pComponentRegistry, const ResourceMetaRegistry* a_pResourceRegistry, const EngineServices& a_services)
 		: m_pOwner(a_pOwner)
 		, m_pComponentRegistry(a_pComponentRegistry)
+		, m_pResourceRegistry(a_pResourceRegistry)
 		, m_engineServices(a_services)
 	{
 		m_entityManager.Init(m_pComponentRegistry, &m_engineServices);

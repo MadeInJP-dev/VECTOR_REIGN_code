@@ -10,6 +10,7 @@
 #include "Engine/ECS/Schedule/SystemPhase.h"
 #include "Engine/ECS/Schedule/TaskAccess.h"
 #include "Engine/ECS/World/ResourceStore/ResourceStore.h"
+#include "Engine/ECS/World/ResourceStore/ResourceMetaRegistry.h"
 #include "Engine/ECS/Components/Lifecycle/LifecycleTag.h"
 
 namespace Engine::ECS
@@ -280,6 +281,12 @@ namespace Engine::ECS
 		template<typename ResourceType>
 		bool HasResource() const;
 
+		// 番号からの参照(型を知らない保存・編集の処理用) : 無ければ nullptr
+		void* NRefResource(ResourceTypeID a_id) { return m_resourceStore.NRef(a_id); }
+
+		// 保存と編集の対象にするリソースの一覧
+		const ResourceMetaRegistry& GetResourceRegistry() const { return *m_pResourceRegistry; }
+
 		//==========================================================================================
 		// プロファイラ(任意)
 		//
@@ -302,7 +309,7 @@ namespace Engine::ECS
 		// ワールドは ECSEngine からだけ作れる
 		friend class ECSEngine;
 
-		World(ECSEngine* a_pOwner, ComponentMetaRegistry* a_pComponentRegistry, const EngineServices& a_services);
+		World(ECSEngine* a_pOwner, ComponentMetaRegistry* a_pComponentRegistry, const ResourceMetaRegistry* a_pResourceRegistry, const EngineServices& a_services);
 
 		//==========================================================================================
 		// ライフサイクル(WorldLifecycle.cpp)
@@ -379,13 +386,12 @@ namespace Engine::ECS
 
 	private:
 
-		// ※ 宣言順が生成・破棄の順になる
-
 		EntityManager			m_entityManager;					// エンティティ(ID とチャンクの実体)
 		SystemSchedule			m_systemSchedule;			// システムのタスクと実行順
 		SystemRunner			m_systemRunner;				// タスクを回す
 		ECSEngine*				m_pOwner = nullptr;				// 作ってくれたエンジン(借り物)
 		ComponentMetaRegistry*	m_pComponentRegistry = nullptr;	// コンポーネントの型情報(借り物。持ち主は ECSEngine)
+		const ResourceMetaRegistry*	m_pResourceRegistry = nullptr;	// 保存と編集の対象のリソース(借り物。持ち主は ECSEngine)
 		EngineServices			m_engineServices = {};		// アプリ寿命のサービス(SystemContext で渡す)
 		CommandBuffer			m_commandBuffer;			// 構造変更の予約
 		ResourceStore			m_resourceStore;			// ワールド寿命のリソース

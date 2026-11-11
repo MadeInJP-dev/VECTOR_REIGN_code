@@ -32,6 +32,12 @@ namespace Engine::ECS
 		template<typename ResourceType>
 		bool Has() const;
 
+		// 番号からの参照(型を知らない保存・編集の処理用) : 無ければ nullptr
+		void* NRef(ResourceTypeID a_id)
+		{
+			return (a_id < m_resourceArray.size() && m_resourceArray[a_id]) ? m_resourceArray[a_id]->RefData() : nullptr;
+		}
+
 		// 登録されている全リソース : 添え字が ResourceTypeID、未登録は nullptr。参照のみ(プロファイラ用)
 		const auto& GetResourceArray() const { return m_resourceArray; }
 

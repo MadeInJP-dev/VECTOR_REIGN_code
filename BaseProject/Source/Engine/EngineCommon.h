@@ -156,6 +156,7 @@ namespace Engine::Resource
 //==========================================================================================
 #include "Engine/ECS/ECSCommon.h"
 #include "Engine/ECS/ComponentRegistry/ComponentTraits.h"
+#include "Engine/ECS/World/ResourceStore/ResourceTraits.h"
 #include "Engine/ECS/ComponentRegistry/CompEditContext.h"
 //==========================================================================================
 // 

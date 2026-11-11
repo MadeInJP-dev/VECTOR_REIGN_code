@@ -9,6 +9,7 @@ namespace Engine::ECS
 {
 	ECSEngine::ECSEngine()
 		: m_upRegistry(std::make_unique<ComponentMetaRegistry>())
+		, m_upResourceRegistry(std::make_unique<ResourceMetaRegistry>())
 	{
 		RegisterEngineComponents();
 	}
@@ -43,6 +44,11 @@ namespace Engine::ECS
 		{
 			m_gameModule.registerComponents(*m_upRegistry);
 		}
+
+		if (m_gameModule.registerResources)
+		{
+			m_gameModule.registerResources(*m_upResourceRegistry);
+		}
 	}
 
 	std::unique_ptr<World> ECSEngine::CreateWorld(const EngineServices& a_services)
@@ -50,7 +56,7 @@ namespace Engine::ECS
 		++m_liveWorldCount;
 
 		// World のコンストラクタは ECSEngine にだけ公開しているので make_unique は使えない
-		return std::unique_ptr<World>(new World(this, m_upRegistry.get(), a_services));
+		return std::unique_ptr<World>(new World(this, m_upRegistry.get(), m_upResourceRegistry.get(), a_services));
 	}
 
 	void ECSEngine::InstallGameModule(World& a_world)

@@ -3,10 +3,24 @@
 #include "Engine/ECS/World/World.h"
 
 #include "Engine/ECS/Components/HierarchyComponent.h"
+#include "Engine/ECS/Components/GUIDComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 
 namespace App::Editor
 {
+	void CompEditHelper::SelectEntityGUID(Engine::ECS::World& a_world, const char* a_label, Core::GUID& a_inoutGUID)
+	{
+		Engine::ECS::Entity _entity = a_world.GetEntity(a_inoutGUID);
+		if (Engine::EditorField::Field(a_label, _entity))
+		{
+			if (a_world.IsAliveEntity(_entity) && a_world.HasComponent<Engine::ECS::GUIDComponent>(_entity))
+			{
+				a_inoutGUID = a_world.RefData<Engine::ECS::GUIDComponent>(_entity)->guid;
+			}
+		}
+		Engine::EditorField::Text("%s", a_inoutGUID.String().c_str());
+	}
+
 	void App::Editor::CompEditHelper::SelectParentModelNode(
 		Engine::ECS::CompEditContext& a_editContext,
 		UINT& a_nodeNameHash, 

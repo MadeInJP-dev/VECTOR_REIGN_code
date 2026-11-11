@@ -89,9 +89,6 @@ namespace App::Object
 		// 走らせる機体(スポナーが出したもの)。まだ出ていなければ INVALID
 		Engine::ECS::Entity FindRunner(Engine::GameObject::ObjectContext& a_context) const;
 
-		// エンティティを番号で選び、GUID で持つ欄
-		static void DrawEntityGUIDField(Engine::ECS::World& a_world, const char* a_label, Core::GUID& a_inoutGUID);
-
 	private:
 
 		//-------------------------------------------------------------------

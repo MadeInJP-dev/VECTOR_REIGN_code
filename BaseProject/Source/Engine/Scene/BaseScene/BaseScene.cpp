@@ -692,6 +692,17 @@ namespace Engine::Scene
 			a_ar.EndGroup();
 		}
 
+		// ---------------------------------------------------------
+		// ワールドのリソース(登録されたものだけ)
+		// 音量と同じく後から足したので区切りで囲む : 無いファイルは既定値のまま
+		// ---------------------------------------------------------
+		if (a_ar.BeginGroup("Resources"))
+		{
+			Persistence::ArchiveSection _section(a_ar, "SceneResources");
+			if (!a_ar.IsLegacyLayout()) ArchiveWorldResources(a_ar);
+			a_ar.EndGroup();
+		}
+
 		if (a_ar.IsLoading())
 		{
 			if (auto* _pServices = m_upWorld->RefEngineServices(); _pServices && _pServices->pResourceManager)
@@ -699,5 +710,49 @@ namespace Engine::Scene
 				m_ambient.RequestLoadAssets(*_pServices->pResourceManager);
 			}
 		}
+	}
+
+	//======================================================================================
+	// ワールドのリソースの読み書き
+	//--------------------------------------------------------------------------------------
+	// エンティティの ComponentNames と同じく名前で引く。1件ずつ区切りで囲むので、
+	// 今は登録されていないリソースがファイルにあっても読み飛ばせる
+	//======================================================================================
+	void BaseScene::ArchiveWorldResources(Persistence::Archive& a_ar)
+	{
+		const ECS::ResourceMetaRegistry& _registry = m_upWorld->GetResourceRegistry();
+
+		// セーブ時のみ : 保存できるものを集める
+		std::vector<const ECS::ResourceMeta*> _saveVec = {};
+		if (a_ar.GetMode() == Persistence::Archive::EMode::Save)
+		{
+			for (const ECS::ResourceMeta& _meta : _registry.GetAll())
+			{
+				if (_meta.func.archive && m_upWorld->NRefResource(_meta.typeID)) _saveVec.push_back(&_meta);
+			}
+		}
+
+		size_t _count = _saveVec.size();
+		if (!a_ar.BeginArray("Entries", _count)) return;
+
+		for (size_t _i = 0; _i < _count; ++_i)
+		{
+			if (!a_ar.BeginObject(_i)) continue;
+
+			{
+				std::string _name = (a_ar.GetMode() == Persistence::Archive::EMode::Save) ? _saveVec[_i]->name : std::string{};
+				a_ar.Field("Name", _name);
+
+				Persistence::ArchiveSection _entry(a_ar, "SceneResource");
+
+				const ECS::ResourceMeta* _pMeta = _registry.Find(_name);
+				void* _pData = _pMeta ? m_upWorld->NRefResource(_pMeta->typeID) : nullptr;
+				if (_pData && _pMeta->func.archive) _pMeta->func.archive(a_ar, _pData);
+			}
+
+			a_ar.EndObject();
+		}
+
+		a_ar.EndArray();
 	}
 }

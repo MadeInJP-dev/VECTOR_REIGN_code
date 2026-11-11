@@ -164,6 +164,12 @@ namespace Engine::Scene
 		bool UpdateSettle(Resource::ResourceManager& a_resourceManager);						// 全エンティティが動き出したら true
 		void UpdatePreLoadWait(Resource::ResourceManager& a_resourceManager);					// 先読みのうち届いたものを数える
 
+		/// <summary>
+		/// 保存の対象に登録されたワールドのリソースを読み書きする
+		/// </summary>
+		/// <param name="a_ar">アーカイブ</param>
+		void ArchiveWorldResources(Persistence::Archive& a_ar);
+
 	private:
 
 		//-------------------------------------------------------------------

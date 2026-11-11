@@ -6,6 +6,7 @@ namespace Engine::ECS
 {
 	class World;
 	class ComponentMetaRegistry;
+	class ResourceMetaRegistry;
 
 	//==========================================================================================
 	// ゲーム側が ECS へ渡すもの
@@ -13,6 +14,7 @@ namespace Engine::ECS
 	struct GameModule
 	{
 		void (*registerComponents)(ComponentMetaRegistry&) = nullptr;	// コンポーネントの登録(プロセスで1回)
+		void (*registerResources)(ResourceMetaRegistry&) = nullptr;		// 保存と編集の対象にするリソースの登録(プロセスで1回)
 		void (*registerSystems)(World&) = nullptr;						// システムの登録(ワールドごと)
 		std::function<void(World&)> setupWorld = nullptr;				// ゲーム用のリソースを置く(ワールドごと)
 	};
@@ -67,6 +69,7 @@ namespace Engine::ECS
 	private:
 
 		std::unique_ptr<ComponentMetaRegistry> m_upRegistry;	// コンポーネントの型情報
+		std::unique_ptr<ResourceMetaRegistry> m_upResourceRegistry;	// 保存と編集の対象にするリソース
 		GameModule	m_gameModule = {};							// ゲーム側の登録の入口
 		int			m_liveWorldCount = 0;						// 生きているワールドの数
 	};

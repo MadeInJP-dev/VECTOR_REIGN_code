@@ -2,6 +2,7 @@
 
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/Scene/BaseScene/BaseScene.h"
+#include "Engine/ECS/World/World.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Editor/Panel/BuildPanel/BuildPackage/AssetCollector/AssetCollector.h"
 
@@ -53,6 +54,12 @@ namespace Editor
 			ImGui::EndTabItem();
 		}
 
+		if (ImGui::BeginTabItem("Resources"))
+		{
+			DrawResourcesTab(_pScene);
+			ImGui::EndTabItem();
+		}
+
 		if (ImGui::BeginTabItem("Preload"))
 		{
 			DrawPreloadTab(a_editContext, _pScene);
@@ -94,6 +101,37 @@ namespace Editor
 		}
 
 		a_pScene->RefAmbient().DrawEdit(*a_editContext.pServices);
+	}
+
+	//======================================================================================
+	// ワールドのリソース
+	//
+	// 何を出すかは ResourceMetaRegistry が持っているので、ここは型を知らずに並べるだけ
+	//======================================================================================
+	void SceneSettingsPanel::DrawResourcesTab(Engine::Scene::BaseScene* a_pScene)
+	{
+		Engine::ECS::World* _pWorld = a_pScene->RefWorld();
+		if (!_pWorld) return;
+
+		bool _isDrawn = false;
+		for (const Engine::ECS::ResourceMeta& _meta : _pWorld->GetResourceRegistry().GetAll())
+		{
+			void* _pData = _pWorld->NRefResource(_meta.typeID);
+			if (!_meta.func.edit || !_pData) continue;
+
+			Engine::EditorField::Header(_meta.name.c_str());
+
+			ImGui::PushID(_meta.name.c_str());
+			Engine::ECS::ResourceEditContext _context = {};
+			_context.pData = _pData;
+			_context.pWorld = _pWorld;
+			_meta.func.edit(_context);
+			ImGui::PopID();
+
+			_isDrawn = true;
+		}
+
+		if (!_isDrawn) Engine::EditorField::HelpText("(編集できるリソースはありません)");
 	}
 
 	//======================================================================================

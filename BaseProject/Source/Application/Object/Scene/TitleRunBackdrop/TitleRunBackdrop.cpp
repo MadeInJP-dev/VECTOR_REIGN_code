@@ -6,6 +6,7 @@
 #include "Engine/Physics/PhysicsWorld.h"
 #include "Engine/EditorField/EditorField.h"
 
+#include "Application/Editor/CompEditHelper/CompEditHelper.h"
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
 
@@ -529,7 +530,7 @@ namespace App::Object
 		Picker::DrawCombo<PlayerSpawner>("Spawner", a_context.pObjectManager, m_spawnerGUID);
 		Engine::EditorField::Tooltip("走らせる機体を出すスポナー。Controllable を切っておく(入力で上書きされないように)");
 
-		DrawEntityGUIDField(_world, "Floor Entity", m_floorGUID);
+		App::Editor::CompEditHelper::SelectEntityGUID(_world, "Floor Entity", m_floorGUID);
 		Engine::EditorField::Tooltip("足元へ寄せる地面。直下の子(タイル)も一緒に動き、当たり判定も合わせる");
 		if (Engine::EditorField::Field("Floor Snap", m_floorSnap, 0.5f, 1.0f, 10000.0f))
 		{
@@ -537,7 +538,7 @@ namespace App::Object
 		}
 		Engine::EditorField::Tooltip("地面を寄せる刻み(m)。タイルを並べた間隔の倍数にする(砂のタイルは 199m 間隔)");
 
-		DrawEntityGUIDField(_world, "Camera Entity", m_cameraGUID);
+		App::Editor::CompEditHelper::SelectEntityGUID(_world, "Camera Entity", m_cameraGUID);
 
 		Engine::EditorField::Header("走り方");
 		Engine::EditorField::Field("Turn Rate", m_turnRate, 0.1f);
@@ -589,18 +590,5 @@ namespace App::Object
 		Engine::EditorField::Value("Runner", "%llu", static_cast<unsigned long long>(FindRunner(a_context)));
 		Engine::EditorField::Value("Shot", "%d (%.1f s)", static_cast<int>(m_shot), m_shotTimer);
 		Engine::EditorField::Value("Floor", "%.1f, %.1f", m_floorPos.x, m_floorPos.z);
-	}
-
-	void TitleRunBackdrop::DrawEntityGUIDField(Engine::ECS::World& a_world, const char* a_label, Core::GUID& a_inoutGUID)
-	{
-		Engine::ECS::Entity _entity = a_world.GetEntity(a_inoutGUID);
-		if (Engine::EditorField::Field(a_label, _entity))
-		{
-			if (a_world.IsAliveEntity(_entity) && a_world.HasComponent<Engine::ECS::GUIDComponent>(_entity))
-			{
-				a_inoutGUID = a_world.RefData<Engine::ECS::GUIDComponent>(_entity)->guid;
-			}
-		}
-		Engine::EditorField::Text("%s", a_inoutGUID.String().c_str());
 	}
 }

@@ -174,6 +174,7 @@ namespace App::Game
 		// ------------------------------------------------------------------
 		Engine::ECS::GameModule _gameModule = {};
 		_gameModule.registerComponents = &App::GameModule::RegisterComponents;
+		_gameModule.registerResources = &App::GameModule::RegisterResources;
 		_gameModule.registerSystems = &App::GameModule::RegisterSystems;
 		_gameModule.setupWorld =
 			[pGameData = &m_gameData,

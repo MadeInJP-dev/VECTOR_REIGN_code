@@ -12,6 +12,9 @@ namespace Engine::ECS
 		// 型の情報(プロファイラ用)
 		virtual std::string_view GetTypeName() const = 0;	// 型名
 		virtual size_t GetTypeSize() const = 0;				// sizeof
+
+		// 中身の先頭(型を知らない保存・編集の処理に渡す)
+		virtual void* RefData() = 0;
 	};
 
 	template<typename T>
@@ -28,5 +31,6 @@ namespace Engine::ECS
 
 		std::string_view GetTypeName() const override { return TypeInfo::GetTypeName<T>(); }
 		size_t GetTypeSize() const override { return sizeof(T); }
+		void* RefData() override { return &data; }
 	};
 }

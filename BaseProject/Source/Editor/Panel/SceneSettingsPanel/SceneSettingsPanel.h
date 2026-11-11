@@ -18,6 +18,7 @@ namespace Editor
 	//             ボリュメトリックフォグ・空。パスやオブジェクトではなくここから編集する
 	//   Sound   : シーンの音量(Engine::Scene::SceneAudio)
 	//   Physics : 物理の設定(Engine::Scene::ScenePhysics。重力)
+	//   Resources : ワールドのリソースのうち、ResourceTraits::Edit を書いて登録されたもの
 	//   Preload : 設定(Engine::Scene::SceneConfig)。先読み一覧の確認・手直しと、
 	//             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)。
 	//             シーンファイルから辿って集める(Build::AssetCollector)のと、
@@ -43,6 +44,12 @@ namespace Editor
 		// タブの中身
 		void DrawAmbientTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
 		void DrawPreloadTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
+
+		/// <summary>
+		/// 登録されたワールドのリソースの編集欄を並べる
+		/// </summary>
+		/// <param name="a_pScene">今のシーン</param>
+		void DrawResourcesTab(Engine::Scene::BaseScene* a_pScene);
 
 		/// <summary>
 		/// シーンファイルの中身から参照を辿って先読み一覧へ足すボタン
