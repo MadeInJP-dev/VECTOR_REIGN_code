@@ -11,6 +11,8 @@ namespace Engine::Resource
 
 namespace Engine::Graphics::Animation
 {
+	class AnimatorInstance;
+
 	/// <summary>
 	/// アセットとして保存されるアニメータークラス(設計図)
 	///

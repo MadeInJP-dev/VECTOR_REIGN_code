@@ -29,7 +29,7 @@
         "textureGUID": "eaa92474-cfe9-4399-bc6e-9078675e454b"
     },
     "DebugDrawConfig": {
-        "drawWire": false
+        "drawWire": true
     },
     "InputConfig": {
         "isCursorLockedToCenter": true,

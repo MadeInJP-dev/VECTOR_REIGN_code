@@ -21,6 +21,8 @@
 #include "Application/WorldResource/RadialBlurShakeResource.h"
 #include "Application/WorldResource/CameraShakeResource.h"
 
+#include "../../Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
+
 namespace App::GameModule
 {
 	void SetupWorldResources(Engine::ECS::World& a_world)
@@ -29,6 +31,9 @@ namespace App::GameModule
 		// インスタンスデータの登録
 		//-----------------------------------------------------------------------------------------------------
 		a_world.AddResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>();		// 加算行列用バッファ
+
+		// アニメーション用
+		a_world.AddResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>(); // アニメーターインスタンスバッファ
 
 
 		// シングルトンインスタンスの登録
