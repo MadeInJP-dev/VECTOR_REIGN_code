@@ -2,6 +2,8 @@
 
 #include "Engine/ECS/ECSEngine.h"
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
+#include "Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
+#include "Engine/Graphics/Animation/Animator/IO/LegacyAnimatorCache.h"
 #include "Engine/ECS/World/World.h"									// ECS
 #include "Engine/Scene/SceneManager/SceneManager.h"					// シーンマネージャー
 
@@ -88,6 +90,8 @@ namespace Engine::Scene
 		void AddEngineResources(Engine::ECS::World& a_world)
 		{
 			a_world.AddResource<Pool::ItemPool<Resource::StateMachineInstance>>();			// アニメーターインスタンスプール
+			a_world.AddResource<Pool::ItemPool<Graphics::Animation::AnimatorInstance>>();	// アニメーターの実行中のデータ
+			a_world.AddResource<Graphics::Animation::LegacyAnimatorCache>();				// 移行の間だけ : 旧アニメーターを変換したもの
 			a_world.AddResource<Pool::RangePool<Resource::BoneMatrix>>();					// ボーン行列バッファ
 			a_world.AddResource<Pool::RangePool<Resource::NodePoseMatrix>>();				// ノードポーズ行列バッファ
 			a_world.AddResource<Pool::ItemPool<Graphics::Raytracing::DynamicRaytracingData>>();

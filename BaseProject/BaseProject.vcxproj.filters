@@ -2064,7 +2064,7 @@
     <ClCompile Include="Source\Application\Systems\Animation\StancePoseSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AnimationSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Audio\AudioListenerSystem.cpp">
@@ -2222,9 +2222,6 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Movement\RotationSystem.cpp">
       <Filter>Source\Application\Systems\Movement</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\StateMachineCommitSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Physics\SyncPhysicsBodySystem.cpp">
       <Filter>Source\Application\Systems\Physics</Filter>
@@ -3234,6 +3231,9 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.cpp">
+      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClCompile>
@@ -4067,7 +4067,7 @@
     <ClInclude Include="Source\Application\Systems\Animation\StancePoseSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\AnimationSystem.h">
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h">
@@ -4237,9 +4237,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Movement\RotationSystem.h">
       <Filter>Source\Application\Systems\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\StateMachineCommitSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Physics\SyncPhysicsBodySystem.h">
       <Filter>Source\Application\Systems\Physics</Filter>
@@ -5716,6 +5713,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h">
       <Filter>Source\Engine\Graphics\Animation\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.h">
+      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>

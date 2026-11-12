@@ -16,38 +16,12 @@
 #include "Application/Components/Movement/BoostStateComponent.h"
 #include "Application/Components/Movement/ChargeDashComponent.h"
 #include "Application/Components/Animation/AdditiveBoneEntry.h"
+#include "Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
 
 namespace App::System
 {
 	namespace
 	{
-		//----------------------------------------------------------------------------------
-		// ステートごとの加算ポーズの効き。遷移中は消えていくステートの効きと混ぜる
-		// (引けるノードが無ければ効かせきる)
-		//----------------------------------------------------------------------------------
-		float CalcStateAdditiveWeight(const Engine::Resource::AnimatorAsset& a_animator, const Component::AnimatorLayer& a_layer)
-		{
-			float _weight = 1.0f;
-			bool _hasWeight = false;
-
-			auto _Mix = [&](UINT a_stateHash, float a_rate)
-				{
-					const auto* _pNode = a_animator.GetStateNode(a_stateHash);
-					if (!_pNode) return;
-					_weight = _hasWeight ? std::lerp(_weight, _pNode->additiveWeight, a_rate) : _pNode->additiveWeight;
-					_hasWeight = true;
-				};
-
-			for (uint32_t _i = 0; _i < a_layer.fadeCount; ++_i)
-			{
-				const Component::AnimatorFade& _fade = a_layer.fades[_i];
-				_Mix(_fade.stateHash, Component::CalcTransitionRate(_fade.transitionTime, _fade.maxTransitionTime));
-			}
-			_Mix(a_layer.currentStateHash, Component::CalcTransitionRate(a_layer.transitionTime, a_layer.maxTransitionTime));
-
-			return _weight;
-		}
-
 		//----------------------------------------------------------------------------------
 		// 回転行列の前方ベクトルから Yaw / Pitch(ラジアン)を取り出す。
 		// このエンジンは行ベクトル規約なので、前方ベクトルは行列の第3行になる。
@@ -526,6 +500,7 @@ namespace App::System
 
 				auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
 				auto& _entryPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>();
+				const auto& _instancePool = a_ctx.pWorld->GetResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>();
 
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
@@ -574,11 +549,15 @@ namespace App::System
 					const Math::Vector3 _bodyLeanAngle(_addComp.bodyLeanAngle);
 
 					// 効きが0でも上の状態更新は済ませてある(復帰時に飛ばないようにするため)
-					// ステートごとの効きは今のステートのノードから引く(引けなければ効かせきる)
+					// ステートごとの効きは、基本レイヤーの今のノード(遷移中は消えていくノードと混ぜる)から引く。
+					// 引けなければ効かせきる
 					float _stateWeight = 1.0f;
-					if (const auto* _pAnimator = a_ctx.pServices->pResourceManager->Get(_animComp.baseLayer.animatorHandle))
+					if (_animComp.pAnimator)
 					{
-						_stateWeight = CalcStateAdditiveWeight(*_pAnimator, _animComp.baseLayer);
+						if (const auto* _pInstance = _instancePool.Get(_animComp.instanceHandle))
+						{
+							_stateWeight = _pInstance->CalcAdditiveWeight(*_animComp.pAnimator, 0);
+						}
 					}
 					float _weight = std::clamp(_addComp.masterWeight * _stateWeight, 0.0f, 1.0f);
 					if (_weight <= 0.0f) continue;
@@ -589,7 +568,9 @@ namespace App::System
 		).OnWorker()
 		// 順序 : クリップ(基本レイヤー・上に重ねるレイヤー)を書き終えた後に足す。
 		// 上に重ねるレイヤーより先に足すと、上書きで狙いが消える
-		.After("UpperAnimationSystem")
+		.After("AnimatorSystem")
+		// ステートごとの効きをインスタンスから読む
+		.ReadsResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>()
 		// 絞り込みに使わない読み : ロック相手・実速度・接地(空中の切り替え)
 		.Reads<Component::LockOnTargetComponent, Component::ActualVelocityComponent, Component::GroundStateComponent, Component::BoostStateComponent, Component::ChargeDashComponent>();
 	}

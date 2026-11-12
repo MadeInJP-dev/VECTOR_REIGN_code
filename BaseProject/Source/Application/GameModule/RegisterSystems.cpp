@@ -33,7 +33,7 @@
 #include "Application/Systems/Transform/JointSwaySystem.h"
 #include "Application/Systems/Combat/LockOnTargetSystem.h"
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
-#include "Application/Systems/Animation/AnimationSystem.h"
+#include "Application/Systems/Animation/AnimatorSystem.h"
 #include "Application/Systems/Animation/SkinningSystem.h"
 #include "Application/Systems/Animation/CalcNodeSystem.h"
 #include "Application/Systems/Transform/FollowAnimationNodeSystem.h"
@@ -47,7 +47,6 @@
 #include "Application/Systems/Animation/AnimatorFreeSystem.h"
 #include "Application/Systems/Render/RegisterPrevWorldMatSystem.h"
 #include "Application/Systems/Animation/StateMachineFixupSystem.h"
-#include "Application/Systems/Animation/StateMachineCommitSystem.h"
 #include "Application/Systems/Animation/PlayerIntentSystem.h"
 #include "Application/Systems/Movement/RobotBoostSystem.h"
 #include "Application/Systems/Movement/ChargeDashSystem.h"
@@ -180,7 +179,6 @@ namespace App::GameModule
 		// EnemyMoveIntentSystem が書いた移動入力を攻撃圏の中だけ上書きするので、
 		// 必ずあちらの後ろに置くこと(PatrolComponent を読んで辺は張ってある)
 		a_world.RegisterSystem<System::CloseCombatIntentSystem>();
-		a_world.RegisterSystem<System::StateMachineCommitSystem>();
 		// コライダーを物理空間(Jolt)へ登録する(静的も動くものも)
 		a_world.RegisterSystem<System::RegisterPhysicsBodySystem>();
 		a_world.RegisterSystem<System::CameraStartSystem>();
@@ -203,8 +201,9 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::FaceTargetSystem>();
 		// 見失い探索中の旋回。視認中(FaceTargetSystem)とは条件が排他
 		a_world.RegisterSystem<System::LookAroundSystem>();
-		a_world.RegisterSystem<System::AnimationSystem>();
-		// AnimationSystem がバインドポーズでリセットした後、
+		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成(旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem)
+		a_world.RegisterSystem<System::AnimatorSystem>();
+		// AnimatorSystem がバインドポーズから local を組んだ後、
 		// CalcNodeSystem が local→world を組む前に加算する必要がある
 		a_world.RegisterSystem<System::AdditivePoseSystem>();
 		a_world.RegisterSystem<System::LowerBodyTurnSystem>();

@@ -7,6 +7,7 @@
 #include "Application/Components/Render/DynamicRaytracingComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
 #include "Application/Components/Animation/SkeletonPoseComponent.h"
+#include "Application/Components/Animation/AnimatorComponent.h"
 
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
@@ -19,7 +20,7 @@ namespace App::System
 		a_world.ReleaseTask<const Component::ModelComponent, Component::DynamicRaytracingComponent, Component::NodePoseComponent, Component::SkeletonPoseComponent>(
 			"AnimationMatrixFreeSystem",
 			[](
-				Engine::ECS::Chunk* /*a_pChunk*/,
+				Engine::ECS::Chunk* a_pChunk,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
 				const Component::ModelComponent* /*a_pModelArray*/,
@@ -45,8 +46,16 @@ namespace App::System
 					auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
 					auto& _boneMatPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::BoneMatrix>>();
 
-					_nodePosePool.FreeRange(_nodeComp.nodePoseHandle);
-					_boneMatPool.FreeRange(_poseComp.skeletonPoseHandle);
+					// アニメーターのインスタンスが持つ範囲は、AnimatorFreeSystem がインスタンスと一緒に返す
+					const auto* _pAnimComp = a_ctx.pWorld->RefData<Component::AnimatorComponent>(a_pChunk->entityData[_i]);
+					const bool _isOwnedByInstance = _pAnimComp && _pAnimComp->instanceHandle.IsValid();
+					if (!_isOwnedByInstance)
+					{
+						_nodePosePool.FreeRange(_nodeComp.nodePoseHandle);
+						_boneMatPool.FreeRange(_poseComp.skeletonPoseHandle);
+					}
+					_nodeComp.nodePoseHandle = {};
+					_poseComp.skeletonPoseHandle = {};
 
 					// アニメーション用頂点データの解放
 					auto& _dynamicRaytracingData = a_ctx.pWorld->RefResource<Engine::Pool::ItemPool<Engine::Graphics::Raytracing::DynamicRaytracingData>>();
@@ -66,6 +75,9 @@ namespace App::System
 					ENGINE_LOG("アニメーションデータの解放");
 				}
 			}
-		);
+		)
+		// 絞り込みに使わない読み : 範囲をインスタンスが持っているか。
+		// 先に AnimatorFreeSystem が返していても、FreeRange は世代で見分けるので二重には返らない
+		.Reads<Component::AnimatorComponent>();
 	}
 }

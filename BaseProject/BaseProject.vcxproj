@@ -457,6 +457,7 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.cpp" />
@@ -1137,7 +1138,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AnimationSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1448,11 +1449,6 @@
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Movement\RotationSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\StateMachineCommitSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -2175,6 +2171,7 @@
     <ClInclude Include="Source\Engine\EditorField\EditorField.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.h" />
@@ -2442,7 +2439,7 @@
     <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\LowerBodyTurnSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\StancePoseSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\AnimationSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\CalcNodeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.h" />
@@ -2521,7 +2518,6 @@
     <ClInclude Include="Source\Application\Systems\Movement\RobotBoostSystem.h" />
     <ClInclude Include="Source\Application\Systems\Movement\ChargeDashSystem.h" />
     <ClInclude Include="Source\Application\Systems\Movement\RotationSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\StateMachineCommitSystem.h" />
     <ClInclude Include="Source\Engine\Common\ID.h" />
     <ClInclude Include="Source\Engine\Common\Index.h" />
     <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.h" />

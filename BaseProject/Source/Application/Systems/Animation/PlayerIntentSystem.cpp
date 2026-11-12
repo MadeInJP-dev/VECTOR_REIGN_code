@@ -1,30 +1,25 @@
 ﻿#include "PlayerIntentSystem.h"
+#include "Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
 #include "Engine/ECS/World/World.h"
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Combat/ActionIntentComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
-#include "Application/Components/Animation/UpperAnimatorComponent.h"
 #include "Application/Components/Movement/BoostParamsComponent.h"
 #include "Application/Components/Movement/BoostStateComponent.h"
 #include "Application/Components/Movement/ChargeDashComponent.h"
 #include "Application/Components/Physics/GroundStateComponent.h"
 
-#include "Engine/Resource/Data/AnimatorAsset/AnimatorAsset.h"
 
 namespace App::System
 {
 	//==========================================================================================
 	// PlayerIntentSystem
 	//
-	// 入力・状態から、アニメーター(AnimatorAsset)のパラメータを毎フレーム更新する。
+	// 入力・状態から、アニメーターのインスタンスのパラメータを毎フレーム更新する。
 	//
-	// パラメータは AnimatorAsset::SetXxxParam 経由で書き込む。
-	// これは「設計図の定義に無ければ定義を追加してから値を入れる」ので、
-	// プログラム側から足したパラメータもそのままエディターの一覧に出る。
-	// (定義済みならエディターで設定した型/デフォルト値をそのまま使う)
-	//
-	// 上に重ねるレイヤー(UpperAnimatorComponent)を持っていれば、そちらのインスタンスにも同じ値を書く。
-	// (レイヤーごとに設計図もパラメータの実体も別なので、両方へ書かないと上のレイヤーが遷移しない)
+	// パラメータは全レイヤーで共有なので、インスタンスへ1回書けば上半身のレイヤーにも効く。
+	// 実行中に設計図の定義は足さない(ワーカーと設計図を取り合わないため)。
+	// 遷移に使うパラメータは、設計図の定義に入れておくこと
 	//
 	// AnimatorComponent はハンドルを読むだけなので const。
 	// 値を書き込むのはハンドルの先のインスタンス(プール)で、コンポーネント自体は触らない
@@ -50,7 +45,7 @@ namespace App::System
 			static const UINT IS_BOOST_HASH = Core::String::ToHash("IsBoost");
 			static const UINT IS_CHARGE_BOOST_HASH = Core::String::ToHash("IsChargeBoost");
 
-			auto& _stateInstancePool = a_ctx.pWorld->RefResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();
+			auto& _instancePool = a_ctx.pWorld->RefResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>();
 
 			for (size_t _i = 0; _i < a_count; ++_i)
 			{
@@ -116,38 +111,20 @@ namespace App::System
 					}
 				}
 
-				// レイヤー1枚ぶんのインスタンスへ書く
-				auto _WriteParams = [&](const Component::AnimatorLayer& a_layer)
-					{
-						// インスタンスの実体を取得
-						auto* _pInstance = _stateInstancePool.Ref(a_layer.instanceHandle);
-						if (!_pInstance) return;
+				// インスタンスへ書く(パラメーターは全レイヤーで共有なので1回でよい)。
+				// 定義に無い名前は書いても遷移には使われない(実行中に定義は足さない)
+				auto* _pInstance = _instancePool.Ref(_animComp.instanceHandle);
+				if (!_pInstance) continue;
 
-						// 設計図(パラメータ定義を足すので Ref で可変参照を取る)
-						auto* _pAnimator = a_ctx.pServices->pResourceManager->Ref(a_layer.animatorHandle);
-						if (!_pAnimator) return;
-
-						_pAnimator->SetFloatParam(*_pInstance, SPEED_HASH, "Speed", _speed);
-						_pAnimator->SetBoolParam(*_pInstance, JUMP_HASH, "Jump", _isJump);
-						_pAnimator->SetBoolParam(*_pInstance, IS_GROUND_HASH, "IsGround", _isGround);
-						_pAnimator->SetBoolParam(*_pInstance, IS_BOOST_HASH, "IsBoost", _isBoost);
-						_pAnimator->SetBoolParam(*_pInstance, IS_CHARGE_BOOST_HASH, "IsChargeBoost", _isChargeBoost);
-						if (_pActionIntent)
-						{
-							_pAnimator->SetBoolParam(*_pInstance, IS_SHOOT_HASH, "IsShoot", _pActionIntent->IsAnyWeaponShoot());
-						}
-					};
-
-				// 基本レイヤー
-				_WriteParams(_animComp.baseLayer);
-
-				// 上に重ねるレイヤー
-				if (a_ctx.pWorld->HasComponent<Component::UpperAnimatorComponent>(_self))
+				Engine::Graphics::Animation::ParamSet& _rParam = _pInstance->RefParam();
+				_rParam.SetFloat(SPEED_HASH, _speed);
+				_rParam.SetBool(JUMP_HASH, _isJump);
+				_rParam.SetBool(IS_GROUND_HASH, _isGround);
+				_rParam.SetBool(IS_BOOST_HASH, _isBoost);
+				_rParam.SetBool(IS_CHARGE_BOOST_HASH, _isChargeBoost);
+				if (_pActionIntent)
 				{
-					if (const auto* _pUpper = a_ctx.pWorld->RefData<Component::UpperAnimatorComponent>(_self))
-					{
-						_WriteParams(_pUpper->layer);
-					}
+					_rParam.SetBool(IS_SHOOT_HASH, _pActionIntent->IsAnyWeaponShoot());
 				}
 			}
 		}
@@ -162,6 +139,8 @@ namespace App::System
 		)
 		// 絞り込みに使わない読み : 持っているときだけ RefData で読む。
 		// 宣言しないと ActionIntent を書くジョブ(EnemyShootIntentSystem)と同時に走りうる
-		.Reads<Component::ActionIntentComponent, Component::GroundStateComponent, Component::UpperAnimatorComponent, Component::BoostStateComponent, Component::ChargeDashComponent>();
+		.Reads<Component::ActionIntentComponent, Component::GroundStateComponent, Component::BoostStateComponent, Component::ChargeDashComponent>()
+		// パラメーターをアニメーターのインスタンスへ書く
+		.WritesResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>();
 	}
 }

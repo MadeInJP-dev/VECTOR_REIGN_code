@@ -9,6 +9,9 @@
 #include "SkeletonPoseComponent.h"
 #include "Application/Components/Render/DynamicRaytracingComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
+#include "Engine/Graphics/Animation/Animator/Animator.h"
+#include "Engine/Graphics/Animation/Animator/AnimatorLayer/AnimatorGraph/AnimatorGraph.h"
+#include "Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
 
 namespace Engine::Resource
 {
@@ -43,6 +46,11 @@ namespace App::Component
 	// AnimatorLayer
 	//
 	// アニメーター(設計図 = AnimatorAsset)1枚ぶんの実行中の状態。
+	//
+	// 【移行中】遷移とクリップは AnimatorInstance(AnimatorComponent::instanceHandle)へ移した。
+	// ここで今も使うのは animatorGUID / animatorHandle / boneMaskHash だけで、
+	// ステート・時間・フェード・instanceHandle は使っていない(旧アセットを消す計画の Step 9 で消す)。
+	// 以下は移す前の説明。
 	//
 	// ・ステートの遷移は StateMachineCommitSystem、クリップの再生は AnimationSystem が進める。
 	// ・遷移の矢印にブレンド時間があれば、消えていくステートを fades に積んでクロスフェードする。
@@ -104,14 +112,6 @@ namespace App::Component
 			a_layer.animatorHandle
 		);
 
-		// 現在のステートを表示
-		const auto* _pAnimator = _services.pResourceManager->Get(a_layer.animatorHandle);
-		if (_pAnimator)
-		{
-			std::string _nodeNameStr(_pAnimator->GetNodeName(a_layer.currentStateHash));
-			Engine::EditorField::Value("Current Node", "%s", _nodeNameStr.c_str());
-		}
-
 		// ボーンレイヤー : 自身のモデルが持つものから選ぶ
 		if (a_isMasked)
 		{
@@ -120,8 +120,30 @@ namespace App::Component
 			Engine::EditorField::ModelBoneMaskField("Bone Layer", _pModel, a_layer.boneMaskHash);
 		}
 
-		Engine::EditorField::Value("State Time", "%.2f s", a_layer.stateTime);
-		Engine::EditorField::Value("Clip Time", "%.2f", a_layer.clipTime);
+	}
+
+	//----------------------------------------------------------------------------------
+	// 実行中のアニメーターの状態の表示(レイヤーごとの今のノードと時間)
+	//----------------------------------------------------------------------------------
+	inline void EditAnimatorInstanceState(Engine::ECS::CompEditContext& a_context, const Engine::Graphics::Animation::Animator* a_pAnimator, const Engine::Handle<Engine::Graphics::Animation::AnimatorInstance>& a_instanceHandle)
+	{
+		namespace Anim = Engine::Graphics::Animation;
+
+		if (!a_pAnimator) return;
+		const auto& _instancePool = a_context.pWorld->RefResource<Engine::Pool::ItemPool<Anim::AnimatorInstance>>();
+		const Anim::AnimatorInstance* _pInstance = _instancePool.Get(a_instanceHandle);
+		if (!_pInstance) return;
+
+		for (size_t _i = 0; _i < _pInstance->GetLayerCount(); ++_i)
+		{
+			const Anim::AnimatorLayer* _pLayer = a_pAnimator->GetLayer(_i);
+			const Anim::LayerState* _pState = _pInstance->GetLayerState(_i);
+			if (!_pLayer || !_pState) continue;
+
+			Engine::EditorField::IDScope _idScope(static_cast<int>(_i));
+			const Anim::AnimatorNode* _pNode = _pInstance->GetCurrentNode(*a_pAnimator, _i);
+			Engine::EditorField::Value(_pLayer->GetName().c_str(), "%s  (%.2f s / clip %.2f)", _pNode ? _pNode->name.c_str() : "-", _pState->stateTime, _pState->clipTime);
+		}
 	}
 
 	//==========================================================================================
@@ -137,6 +159,17 @@ namespace App::Component
 	{
 		// 基本レイヤー : 全身にかかる
 		AnimatorLayer baseLayer = {};
+
+		//------------------------------------------------------------------------------
+		// 実行中の値(保存しない)
+		//------------------------------------------------------------------------------
+
+		// 実行中のデータ(ワールドの ItemPool<AnimatorInstance>)。Start で作り、Release で返す。
+		// エンティティを写しても共有しないよう、Start で必ず作り直す
+		Engine::Handle<Engine::Graphics::Animation::AnimatorInstance> instanceHandle = {};
+
+		// 移行の間だけ : 旧アセットを変換したアニメーター(LegacyAnimatorCache が持つ)
+		const Engine::Graphics::Animation::Animator* pAnimator = nullptr;
 	};
 }
 
@@ -163,5 +196,8 @@ struct Engine::ECS::ComponentTraits<App::Component::AnimatorComponent>
 
 		// 基本レイヤーは全身にかかるので、ボーンレイヤーは選ばせない
 		EditAnimatorLayer(a_context, "Base Layer", _comp.baseLayer, false);
+
+		// 実行中のレイヤーごとの状態
+		App::Component::EditAnimatorInstanceState(a_context, _comp.pAnimator, _comp.instanceHandle);
 	}
 };

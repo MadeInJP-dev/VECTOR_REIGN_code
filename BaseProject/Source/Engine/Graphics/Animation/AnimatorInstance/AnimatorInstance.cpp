@@ -197,6 +197,7 @@ namespace Engine::Graphics::Animation
 
 		// ポーズ処理の列(ApplyPoseModifiers)は計画の Step 6 でここへ入る
 
+		if (!a_ctx.isBuildPose) return;
 		BuildWorld(*a_ctx.pModel, a_nodePose);
 		BuildBones(*a_ctx.pModel, a_nodePose, a_bones);
 	}
@@ -601,5 +602,34 @@ namespace Engine::Graphics::Animation
 	{
 		const AnimatorNode* _pNode = GetCurrentNode(a_animator, a_layerIndex);
 		return _pNode && _pNode->nameHash == a_nodeNameHash;
+	}
+
+	float AnimatorInstance::CalcAdditiveWeight(const Animator& a_animator, size_t a_layerIndex) const
+	{
+		const AnimatorLayer* _pLayer = a_animator.GetLayer(a_layerIndex);
+		const LayerState* _pState = GetLayerState(a_layerIndex);
+		if (!_pLayer || !_pState || _pLayer->GetKind() != ELayerKind::StateGraph) return 1.0f;
+
+		const AnimatorGraph& _graph = _pLayer->GetGraph();
+		float _weight = 1.0f;
+		bool _hasWeight = false;
+
+		// 旧 AdditivePoseSystem と同じ混ぜ方 : 古い順に重ね、後のものを入り具合で混ぜる
+		auto _Mix = [&](uint32_t a_nodeIndex, float a_rate)
+			{
+				const AnimatorNode* _pNode = _graph.GetNode(a_nodeIndex);
+				if (!_pNode) return;
+				_weight = _hasWeight ? std::lerp(_weight, _pNode->additiveWeight, a_rate) : _pNode->additiveWeight;
+				_hasWeight = true;
+			};
+
+		for (uint32_t _f = 0; _f < _pState->fadeCount; ++_f)
+		{
+			const AnimationFade& _fade = _pState->fades[_f];
+			_Mix(_fade.nodeIndex, CalcTransitionRate(_fade.transitionTime, _fade.maxTransitionTime));
+		}
+		_Mix(_pState->currentNodeIndex, CalcTransitionRate(_pState->transitionTime, _pState->maxTransitionTime));
+
+		return _weight;
 	}
 }

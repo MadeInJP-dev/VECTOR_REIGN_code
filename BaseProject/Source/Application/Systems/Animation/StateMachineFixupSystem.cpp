@@ -12,41 +12,19 @@ namespace App::System
 {
 	namespace
 	{
-		// レイヤー1枚ぶんの入り直し : ステートを最初からにし、設計図とパラメータの実体を取り直す
-		void FixupLayer(const Engine::ECS::SystemContext& a_ctx, Component::AnimatorLayer& a_layer)
+		/// <summary>
+		/// 旧アセットのハンドルを GUID から引く
+		/// </summary>
+		/// <remarks>
+		/// 移行の間は、遷移とレイヤーはアニメーターのインスタンス(AnimationModelStartSystem で作る)が持つ。
+		/// ここで引くのは、変換の元と、加算ポーズのボーン定義(AdditivePoseLinkSystem が読む)のため
+		/// </remarks>
+		/// <param name="a_ctx">システムの文脈</param>
+		/// <param name="a_rLayer">旧レイヤー</param>
+		void FixupLayer(const Engine::ECS::SystemContext& a_ctx, Component::AnimatorLayer& a_rLayer)
 		{
-			// 入り直し(設計図の差し替えなど)に備えて、ステートは最初からやり直す。
-			// 前の設計図のステートのハッシュが残っていると、新しい設計図では引けない
-			a_layer.prevStateHash = 0;
-			a_layer.currentStateHash = 0;
-			a_layer.stateTime = 0.0f;
-			a_layer.clipTime = 0.0f;
-			a_layer.fadeCount = 0;
-			a_layer.transitionTime = 0.0f;
-			a_layer.maxTransitionTime = 0.0f;
-
-			// 設計図をGUIDから取得してロードした結果のハンドルを取得
-			if (a_layer.animatorGUID != Core::DEFAULT_GUID)
-			{
-				// 設計図ロード
-				a_ctx.pServices->pResourceManager->LoadImmediate(
-					a_layer.animatorHandle, a_layer.animatorGUID);
-
-				// パラメータの実体。
-				// 入り直しで前の実体がまだ残っていれば(Release フェーズを通らなかった)、
-				// 作り直さずに中身だけ初期化して使い回す
-				auto& _stateInstancePool =
-					a_ctx.pWorld->RefResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();
-				if (auto* _pInstance = _stateInstancePool.Ref(a_layer.instanceHandle))
-				{
-					*_pInstance = {};
-				}
-				else
-				{
-					Engine::Resource::StateMachineInstance _instance = {};
-					a_layer.instanceHandle = _stateInstancePool.Add(std::move(_instance));
-				}
-			}
+			if (a_rLayer.animatorGUID == Core::DEFAULT_GUID) return;
+			a_ctx.pServices->pResourceManager->LoadImmediate(a_rLayer.animatorHandle, a_rLayer.animatorGUID);
 		}
 	}
 

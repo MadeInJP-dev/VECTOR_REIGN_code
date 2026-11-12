@@ -79,6 +79,10 @@ namespace Engine::Graphics::Animation
 		const Resource::Model* pModel = nullptr;						// エンティティのモデル(設計図と同じモデル)
 		const Resource::ResourceManager* pResourceManager = nullptr;	// クリップを引く
 		float dt = 0.0f;												// 経過時間(秒)。0 のときは状態を進めず、ポーズだけ作る
+
+		// world とボーン行列まで作るか。
+		// 移行の間は false にして local までを作り、旧システム(加算・腰のひねり・構え・CalcNode・Skinning)を後ろで掛ける
+		bool isBuildPose = true;
 	};
 
 	//===========================================
@@ -191,6 +195,14 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_nodeNameHash">ノード名のハッシュ</param>
 		/// <returns>いれば true</returns>
 		bool IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const;
+
+		/// <summary>
+		/// ステートごとの加算の効き(ノードの additiveWeight)を、遷移中は消えていくノードと入り具合で混ぜて返す
+		/// </summary>
+		/// <param name="a_animator">設計図</param>
+		/// <param name="a_layerIndex">レイヤーの番号(ふつうは基本レイヤーの 0)</param>
+		/// <returns>効き。引けるノードが無ければ 1(効かせきる)</returns>
+		float CalcAdditiveWeight(const Animator& a_animator, size_t a_layerIndex) const;
 
 		/// <summary>作った時点の設計図の構成の版数を返す</summary>
 		uint32_t GetStructureVersion() const { return m_structureVersion; }
