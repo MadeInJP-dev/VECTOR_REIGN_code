@@ -249,12 +249,12 @@ namespace Engine::Graphics::Animation
 		Animation::InitParamSet(m_params, a_rParamSet);
 	}
 
-	uint32_t Animator::EvaluateTransition(size_t a_layerIndex, uint32_t a_currentIndex, ParamSet& a_rParamSet, float* a_pOutBlendDuration) const
+	uint32_t Animator::EvaluateTransition(size_t a_layerIndex, uint32_t a_currentIndex, ParamSet& a_rParamSet, float a_normalizedTime, float* a_pOutBlendDuration) const
 	{
 		const AnimatorLayer* _pLayer = GetLayer(a_layerIndex);
 		if (!_pLayer || _pLayer->GetKind() != ELayerKind::StateGraph) return a_currentIndex;
 
-		return _pLayer->GetGraph().EvaluateTransition(a_currentIndex, m_params, a_rParamSet, a_pOutBlendDuration);
+		return _pLayer->GetGraph().EvaluateTransition(a_currentIndex, m_params, a_rParamSet, a_normalizedTime, a_pOutBlendDuration);
 	}
 
 	//======================================================================================

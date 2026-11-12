@@ -40,9 +40,10 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_currentIndex">今のステートの番号</param>
 		/// <param name="a_params">パラメーターの定義(アニメーター全体で共通)</param>
 		/// <param name="a_rParamSet">パラメーターの値</param>
+		/// <param name="a_normalizedTime">今のステートに入ってからの再生量をクリップの長さで割った値(終了時間の判定に使う)</param>
 		/// <param name="a_pOutBlendDuration">渡すと、遷移したときに矢印のブレンド時間(秒)を書く</param>
 		/// <returns>次のステートの番号。遷移しなければ a_currentIndex</returns>
-		uint32_t EvaluateTransition(uint32_t a_currentIndex, const std::vector<AnimatorParam>& a_params, ParamSet& a_rParamSet, float* a_pOutBlendDuration = nullptr) const;
+		uint32_t EvaluateTransition(uint32_t a_currentIndex, const std::vector<AnimatorParam>& a_params, ParamSet& a_rParamSet, float a_normalizedTime, float* a_pOutBlendDuration = nullptr) const;
 
 		/// <summary>開始ステートの番号を返す</summary>
 		/// <returns>番号。ノードが無ければ ANIMATOR_INVALID_INDEX</returns>

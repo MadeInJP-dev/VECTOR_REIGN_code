@@ -7,14 +7,14 @@ namespace Engine::Graphics::Animation
 	//======================================================================================
 	// 遷移評価
 	//======================================================================================
-	uint32_t AnimatorGraph::EvaluateTransition(uint32_t a_currentIndex, const std::vector<AnimatorParam>& a_params, ParamSet& a_rParamSet, float* a_pOutBlendDuration) const
+	uint32_t AnimatorGraph::EvaluateTransition(uint32_t a_currentIndex, const std::vector<AnimatorParam>& a_params, ParamSet& a_rParamSet, float a_normalizedTime, float* a_pOutBlendDuration) const
 	{
 		if (a_currentIndex >= m_nodes.size()) return a_currentIndex;
 
 		for (const auto& _arrow : m_nodes[a_currentIndex].outArrows)
 		{
 			if (_arrow.dstNodeIndex >= m_nodes.size()) continue;
-			if (!IsArrowSatisfied(_arrow, a_params, a_rParamSet)) continue;
+			if (!IsArrowSatisfied(_arrow, a_params, a_rParamSet, a_normalizedTime)) continue;
 
 			ConsumeTriggers(_arrow, a_params, a_rParamSet);
 			if (a_pOutBlendDuration) *a_pOutBlendDuration = _arrow.blendDuration;

@@ -144,9 +144,10 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_layerIndex">レイヤーの番号。グラフを持たない種類なら遷移しない</param>
 		/// <param name="a_currentIndex">今のステートの番号</param>
 		/// <param name="a_rParamSet">パラメーターの値(使った Trigger は false に戻る)</param>
+		/// <param name="a_normalizedTime">今のステートに入ってからの再生量をクリップの長さで割った値(終了時間の判定に使う)</param>
 		/// <param name="a_pOutBlendDuration">渡すと、遷移したときに矢印のブレンド時間(秒)を書く</param>
 		/// <returns>次のステートの番号。遷移しなければ a_currentIndex</returns>
-		uint32_t EvaluateTransition(size_t a_layerIndex, uint32_t a_currentIndex, ParamSet& a_rParamSet, float* a_pOutBlendDuration = nullptr) const;
+		uint32_t EvaluateTransition(size_t a_layerIndex, uint32_t a_currentIndex, ParamSet& a_rParamSet, float a_normalizedTime, float* a_pOutBlendDuration = nullptr) const;
 
 		//--------------------------------------------------------------------------------------------
 		// 名前・モデル

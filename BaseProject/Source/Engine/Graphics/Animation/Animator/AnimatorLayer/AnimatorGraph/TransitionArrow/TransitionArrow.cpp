@@ -59,6 +59,8 @@ namespace Engine::Graphics::Animation
 
 		a_ar.GUIDField("dstNodeGUID", dstNodeGUID);
 		a_ar.Field("blendDuration", blendDuration);
+		a_ar.Field("hasExitTime", hasExitTime);
+		a_ar.Field("exitTime", exitTime);
 
 		size_t _size = conditions.size();
 		if (a_ar.BeginArray("conditions", _size))
@@ -120,10 +122,17 @@ namespace Engine::Graphics::Animation
 		return false;
 	}
 
-	bool IsArrowSatisfied(const TransitionArrow& a_arrow, const std::vector<AnimatorParam>& a_params, const ParamSet& a_paramSet)
+	bool IsArrowSatisfied(const TransitionArrow& a_arrow, const std::vector<AnimatorParam>& a_params, const ParamSet& a_paramSet, float a_normalizedTime)
 	{
-		// 条件の無い矢印は遷移しない(旧仕様のまま。終了時間での遷移を足すときはここを変える)
-		if (a_arrow.conditions.empty()) return false;
+		if (a_arrow.hasExitTime)
+		{
+			if (a_normalizedTime < a_arrow.exitTime) return false;
+		}
+		else if (a_arrow.conditions.empty())
+		{
+			// 終了時間も条件も無い矢印は遷移しない(旧仕様のまま)
+			return false;
+		}
 
 		for (const auto& _condition : a_arrow.conditions)
 		{

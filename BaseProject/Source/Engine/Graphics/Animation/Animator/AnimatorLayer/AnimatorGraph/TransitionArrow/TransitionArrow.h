@@ -25,7 +25,6 @@ namespace Engine::Graphics::Animation
 	{
 		UINT paramHash = 0;						// パラメータ名ハッシュ
 		ECompareOp op = ECompareOp::None;		// 比較演算子
-		bool isOneAnimated = false;				// 遷移してから一回アニメーションしたら変わる条件だったら
 
 		// 比較する閾値
 		float thresholdFloat = 0.0f;	// Float のとき
@@ -51,8 +50,14 @@ namespace Engine::Graphics::Animation
 	{
 		Core::GUID dstNodeGUID = {};	// 遷移先
 
-		// すべての遷移条件 : すべて満たしたら遷移。空の矢印は遷移しない
+		// すべての遷移条件 : すべて満たしたら遷移。
+		// 空の矢印は、終了時間を持つときだけ遷移する(「1周したら戻る」)
 		std::vector<TransitionCondition> conditions = {};
+
+		// 終了時間 : 遷移元のクリップをここまで再生するまで遷移しない
+		// (0〜1 が1周の中の位置。1 で1周、2 で2周。ループしないクリップは終わりで止まるので 1 まで)
+		bool hasExitTime = false;
+		float exitTime = 1.0f;
 
 		// 遷移時間 : アニメーションブレンドに使用する(秒)
 		float blendDuration = 0.0f;
@@ -81,13 +86,18 @@ namespace Engine::Graphics::Animation
 	bool IsConditionMet(const TransitionCondition& a_condition, const std::vector<AnimatorParam>& a_params, const ParamSet& a_paramSet);
 
 	/// <summary>
-	/// 矢印の条件をすべて満たすか
+	/// 矢印で遷移してよいか
 	/// </summary>
+	/// <remarks>
+	/// 終了時間を持つ矢印は、遷移元を exitTime まで再生するまで遷移しない。
+	/// 条件の無い矢印は、終了時間を持つときだけ遷移する(終了時間も条件も無い矢印は遷移しない)
+	/// </remarks>
 	/// <param name="a_arrow">矢印</param>
 	/// <param name="a_params">パラメーターの定義</param>
 	/// <param name="a_paramSet">パラメーターの値</param>
-	/// <returns>条件が1つ以上あり、すべて満たしていれば true</returns>
-	bool IsArrowSatisfied(const TransitionArrow& a_arrow, const std::vector<AnimatorParam>& a_params, const ParamSet& a_paramSet);
+	/// <param name="a_normalizedTime">遷移元のステートに入ってからの再生量。クリップの長さで割った値(1 で1周)</param>
+	/// <returns>遷移してよければ true</returns>
+	bool IsArrowSatisfied(const TransitionArrow& a_arrow, const std::vector<AnimatorParam>& a_params, const ParamSet& a_paramSet, float a_normalizedTime);
 
 	/// <summary>
 	/// 矢印の条件に使われた Trigger を false に戻す

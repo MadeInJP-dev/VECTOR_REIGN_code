@@ -1,55 +1,99 @@
 ﻿#pragma once
 
 #include "../Animator/AnimatorParam.h"
+#include "../BlendBuffer/AnimationBlendBuffer.h"
+
+namespace Engine::Resource
+{
+	class Model;
+	class ResourceManager;
+	struct AnimationData;
+}
 
 namespace Engine::Graphics::Animation
 {
 	class Animator;
+	struct AnimatorNode;
 
 	/// <summary>
 	/// 遷移のブレンドで消えていくノード一つ分
 	/// </summary>
 	struct AnimationFade
 	{
-		uint32_t nodeID = 0;
+		uint32_t nodeIndex = ANIMATOR_INVALID_INDEX;	// グラフの中のノードの番号
 		float clipTime = 0.0f;		// クリップの再生位置(消えるまで進める)
 
-		// このステート自身が入ってくる途中で次へ遷移したときの入り初めの時間
+		// このステート自身が入ってくる途中で次へ遷移したときの入り具合
 		float transitionTime = 0.0f;
 		float maxTransitionTime = 0.0f;
 	};
 
 	/// <summary>
-	/// 実行時の各レイヤーの状態
+	/// 単発レイヤーの再生の状態
 	/// </summary>
-	struct LayerState
+	struct OneShotState
 	{
-		uint32_t prevStateNode = 0;		// 前回のノード
-		uint32_t currentStateNode = 0;	// 現在のノード
-		float stateTime = 0.0f;			// 現在のノードに入ってからの経過時間
-
-		float clipTime = 0.0f;			// 現在のアニメーションのクリップタイム
-
-		// 遷移
-		float maxTransitionTime = 0.0f;		// 次のステートへ遷移するための必要時間
-		float transitionTime = 0.0f;		// 次のステートへ移行中の経過時間
-
-		std::vector<AnimationFade> fades = {};		// 現在の遷移過程の情報 : 要素数0ならば遷移中ではない
-
-		// ワールド状態 : 戦車挙動用など
-		float rate = 0.0f;					// ワールドで向いている向きに対する依存度
-		Math::Quaternion worldRot = {};		// レイヤー全体にかかるワールドで向いている向き
+		bool isPlaying = false;		// 再生中か
+		float clipTime = 0.0f;		// クリップの再生位置
+		float fadeInRate = 0.0f;	// 入りの進み具合(0〜1)
+		float weight = 0.0f;		// 今の効き(入りと終わりのフェードを掛けた値)
 	};
 
 	/// <summary>
-	/// アニメータークラスから生成されるインスタンス
-	/// 
-	/// エンティティが使う際に発行されてエンティティごとの現在のデータを管理する
-	/// コンポーネントには含めずにリソースとしてプールに入れて管理して
-	/// そのハンドルをコンポーネントに持たせることで解決する。
-	/// レイヤーごとに合成する処理もここで行うためバッファも持つ
-	/// アニメーターから生成される
+	/// 実行時の各レイヤーの状態
 	/// </summary>
+	/// <remarks>
+	/// 毎フレーム ECS から来る値(機体のワールドの向きなど)はここに置かず AnimatorInput へ、
+	/// 作り手が決める値はレイヤーの設定(AnimatorLayer)へ置く
+	/// </remarks>
+	struct LayerState
+	{
+		// 消えていくノードを重ねる上限。積みきれないときは一番古いものを捨てる
+		static constexpr uint32_t FADE_MAX = 3;
+
+		uint32_t prevNodeIndex = ANIMATOR_INVALID_INDEX;		// 前回のノード
+		uint32_t currentNodeIndex = ANIMATOR_INVALID_INDEX;		// 現在のノード
+
+		float stateTime = 0.0f;		// 現在のノードに入ってからの経過時間(秒)
+		float clipTime = 0.0f;		// 現在のアニメーションの再生位置(ループで頭へ戻る)
+		float playedLength = 0.0f;	// 現在のノードに入ってからの再生量(ループしても戻らない。終了時間の判定に使う)
+
+		// 遷移
+		float maxTransitionTime = 0.0f;		// 今のノードへ入りきるまでの時間
+		float transitionTime = 0.0f;		// 今のノードへ入り始めてからの時間
+
+		// 消えていくノード。古い順に並ぶ。0 個なら遷移中ではない
+		std::array<AnimationFade, FADE_MAX> fades = {};
+		uint32_t fadeCount = 0;
+
+		// 単発レイヤーのとき
+		OneShotState oneShot = {};
+	};
+
+	/// <summary>
+	/// 1フレーム進めるのに要るもの(呼ぶ側がハンドルから引いて渡す)
+	/// </summary>
+	struct AnimatorUpdateContext
+	{
+		const Animator* pAnimator = nullptr;							// 設計図
+		const Resource::Model* pModel = nullptr;						// エンティティのモデル(設計図と同じモデル)
+		const Resource::ResourceManager* pResourceManager = nullptr;	// クリップを引く
+		float dt = 0.0f;												// 経過時間(秒)。0 のときは状態を進めず、ポーズだけ作る
+	};
+
+	//===========================================
+	// アニメーターから生成されるインスタンス
+	//
+	// エンティティが使う際に発行されてエンティティごとの現在のデータを管理する。
+	// コンポーネントには含めずにリソースとしてプールに入れて管理し、
+	// そのハンドルをコンポーネントに持たせる。
+	// レイヤーごとに合成する処理もここで行うためバッファも持つ。
+	//
+	// ・設計図・モデル・出力先は引数で受け取り、ワールドもリソースマネージャーの持ち主も知らない
+	// ・出力は今のプール(ノードポーズ・ボーン行列)の自分の範囲。描画は範囲のハンドルを引いて積む
+	// ・Init / Release はメインスレッド(プールを伸ばす)、Update はワーカーから呼んでよい
+	//   (1体のインスタンスに触るワーカーは1つだけ。ハンドルを2体で共有しないこと)
+	//===========================================
 	class AnimatorInstance
 	{
 	public:
@@ -57,59 +101,181 @@ namespace Engine::Graphics::Animation
 		AnimatorInstance() = default;
 		~AnimatorInstance() = default;
 
-		/// <summary>
-		/// 初期化 : アニメーターアセット側で呼ばれるためシステム側で呼ぶ必要はない
-		/// </summary>
-		void Init();
+		//--------------------------------------------------------------------------------------------
+		// 生成・破棄(メインスレッド)
+		//--------------------------------------------------------------------------------------------
 
 		/// <summary>
-		/// 解放処理 : 使わなくなったのなら必ず呼ぶ
-		/// ハンドルの返却
+		/// 作る・作り直す。出力先の範囲を確保し直し、バッファをノード数ぶん用意し、
+		/// パラメーターを既定値に、各レイヤーを開始ノードに戻す
 		/// </summary>
-		void Release(ECS::World& a_world);
+		/// <remarks>
+		/// プールを伸ばすのでメインスレッドから呼ぶ。設計図の構成が変わったら(IsStale)呼び直す
+		/// </remarks>
+		/// <param name="a_animator">設計図</param>
+		/// <param name="a_model">エンティティのモデル</param>
+		/// <param name="a_rNodePosePool">ノードポーズのプール</param>
+		/// <param name="a_rBonePool">ボーン行列のプール</param>
+		void Init(
+			const Animator& a_animator,
+			const Resource::Model& a_model,
+			Pool::RangePool<Resource::NodePoseMatrix>& a_rNodePosePool,
+			Pool::RangePool<Resource::BoneMatrix>& a_rBonePool);
 
 		/// <summary>
-		/// インスタンスごとにパラメータをセットさせる
+		/// 出力先の範囲を返し、中身を空にする。ItemPool から消す前に必ず呼ぶ
 		/// </summary>
-		/// <returns>パラメーターバッファの参照</returns>
-		ParamSet& IntentParam() { return m_param; }
+		/// <param name="a_rNodePosePool">ノードポーズのプール</param>
+		/// <param name="a_rBonePool">ボーン行列のプール</param>
+		void Release(
+			Pool::RangePool<Resource::NodePoseMatrix>& a_rNodePosePool,
+			Pool::RangePool<Resource::BoneMatrix>& a_rBonePool);
+
+		/// <summary>設計図の構成が作った時から変わっていて、Init で作り直す必要があるか</summary>
+		/// <param name="a_animator">設計図</param>
+		/// <returns>作り直しが要れば true(まだ作っていないときも true)</returns>
+		bool IsStale(const Animator& a_animator) const;
+
+		//--------------------------------------------------------------------------------------------
+		// 更新(ワーカー可)
+		//--------------------------------------------------------------------------------------------
 
 		/// <summary>
-		/// 設定されたパラメータからクリップ評価とレイヤーを合成する
+		/// 1フレーム進める : ステート遷移 → レイヤーの評価と合成 → 再生位置を進める → world → ボーン行列
 		/// </summary>
-		void Evaluation(float a_dt);
+		/// <remarks>
+		/// 状態(遷移・再生位置)を進めるのは dt &gt; 0 のときだけ。ポーズは毎回作る。
+		/// 作り直しが要る(IsStale)ときは何もしない(ワーカーではプールを伸ばせないため)
+		/// </remarks>
+		/// <param name="a_ctx">設計図・モデル・リソースの持ち主・経過時間</param>
+		/// <param name="a_nodePose">出力先 : 自分のノードポーズの範囲</param>
+		/// <param name="a_bones">出力先 : 自分のボーン行列の範囲</param>
+		void Update(const AnimatorUpdateContext& a_ctx, std::span<Resource::NodePoseMatrix> a_nodePose, std::span<Resource::BoneMatrix> a_bones);
 
-		/// <summary>
-		/// スキニング用行列を作成
-		/// </summary>
-		void CalcSkeltonPoseMatrices();
+		//--------------------------------------------------------------------------------------------
+		// パラメーター
+		//--------------------------------------------------------------------------------------------
 
-		/// <summary>
-		/// アニメーション描画コマンドを代わりに積む
-		/// </summary>
-		void SubmitDrawCmd(ECS::World& a_world);
+		/// <summary>パラメーターの値を返す(遷移の前、PreUpdate で書く)</summary>
+		ParamSet& RefParam() { return m_param; }
+
+		/// <summary>パラメーターの値を返す</summary>
+		const ParamSet& GetParam() const { return m_param; }
+
+		//--------------------------------------------------------------------------------------------
+		// 取得
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>レイヤーの数を返す</summary>
+		size_t GetLayerCount() const { return m_layerStates.size(); }
+
+		/// <summary>レイヤーの状態を返す(エディターの表示用)</summary>
+		/// <param name="a_layerIndex">レイヤーの番号</param>
+		/// <returns>状態。範囲外なら nullptr</returns>
+		const LayerState* GetLayerState(size_t a_layerIndex) const;
+
+		/// <summary>レイヤーの今のノードの番号を返す</summary>
+		/// <param name="a_layerIndex">レイヤーの番号</param>
+		/// <returns>番号。範囲外や単発レイヤーなら ANIMATOR_INVALID_INDEX</returns>
+		uint32_t GetCurrentNodeIndex(size_t a_layerIndex) const;
+
+		/// <summary>レイヤーの今のノードを返す(速度・加算の効きなどを見る)</summary>
+		/// <param name="a_animator">設計図</param>
+		/// <param name="a_layerIndex">レイヤーの番号</param>
+		/// <returns>ノード。無ければ nullptr</returns>
+		const AnimatorNode* GetCurrentNode(const Animator& a_animator, size_t a_layerIndex) const;
+
+		/// <summary>レイヤーが今そのステートにいるか</summary>
+		/// <param name="a_animator">設計図</param>
+		/// <param name="a_layerIndex">レイヤーの番号</param>
+		/// <param name="a_nodeNameHash">ノード名のハッシュ</param>
+		/// <returns>いれば true</returns>
+		bool IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const;
+
+		/// <summary>作った時点の設計図の構成の版数を返す</summary>
+		uint32_t GetStructureVersion() const { return m_structureVersion; }
+
+		/// <summary>出力先のノードポーズの範囲を返す(追従・描画・レイトレが読む)</summary>
+		const RangeHandle<Resource::NodePoseMatrix>& GetNodePoseHandle() const { return m_nodePoseHandle; }
+
+		/// <summary>出力先のボーン行列の範囲を返す(スキニングが読む)</summary>
+		const RangeHandle<Resource::BoneMatrix>& GetSkeletonPoseHandle() const { return m_skeletonPoseHandle; }
 
 	private:
 
-		// 自身の元となったアセットハンドル
-		Handle<Animator> m_animatorHandle = {};
+		//--------------------------------------------------------------------------------------------
+		// 更新の段
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>全レイヤーのステート遷移と、単発レイヤーのきっかけを見る</summary>
+		/// <param name="a_ctx">更新に要るもの</param>
+		void AdvanceStates(const AnimatorUpdateContext& a_ctx);
+
+		/// <summary>レイヤーを並び順に評価して、ノードポーズの local へ合成する</summary>
+		/// <param name="a_ctx">更新に要るもの</param>
+		/// <param name="a_nodePose">出力先のノードポーズ</param>
+		void EvaluateLayers(const AnimatorUpdateContext& a_ctx, std::span<Resource::NodePoseMatrix> a_nodePose);
+
+		/// <summary>再生位置・遷移・単発の効きを進める</summary>
+		/// <param name="a_ctx">更新に要るもの</param>
+		void AdvanceTimes(const AnimatorUpdateContext& a_ctx);
+
+		/// <summary>local を親から順に掛けて world を組む(モデル空間)</summary>
+		/// <param name="a_model">モデル</param>
+		/// <param name="a_nodePose">ノードポーズ</param>
+		void BuildWorld(const Resource::Model& a_model, std::span<Resource::NodePoseMatrix> a_nodePose) const;
+
+		/// <summary>world とバインドの逆行列からボーン行列を作る</summary>
+		/// <param name="a_model">モデル</param>
+		/// <param name="a_nodePose">ノードポーズ</param>
+		/// <param name="a_bones">出力先のボーン行列</param>
+		void BuildBones(const Resource::Model& a_model, std::span<const Resource::NodePoseMatrix> a_nodePose, std::span<Resource::BoneMatrix> a_bones) const;
+
+		//--------------------------------------------------------------------------------------------
+		// 補助
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>
+		/// 今のノードを消えていく側へ積み、次のノードへ入るブレンドを始める(今のノードを書き換える前に呼ぶ)
+		/// </summary>
+		/// <param name="a_rState">レイヤーの状態</param>
+		/// <param name="a_blendDuration">入りきるまでの時間(秒)。0 以下ならブレンドしない</param>
+		static void BeginTransition(LayerState& a_rState, float a_blendDuration);
+
+		/// <summary>レイヤーの重み(固定値 × 重みのパラメーター)を返す</summary>
+		/// <param name="a_animator">設計図</param>
+		/// <param name="a_layerIndex">レイヤーの番号</param>
+		/// <returns>0〜1</returns>
+		float CalcLayerWeight(const Animator& a_animator, size_t a_layerIndex) const;
+
+	private:
+
+		//-------------------------------------------
+		// 状態
+		//-------------------------------------------
 
 		// パラメーター現在値
 		ParamSet m_param = {};
 
-		// アニメーターが持つ各レイヤーの状態
+		// アニメーターが持つ各レイヤーの状態(設計図のレイヤーと同じ並び)
 		std::vector<LayerState> m_layerStates = {};
 
-		// モデルを構成する各ノードの姿勢データバッファ
-		std::vector<Resource::NodePoseMatrix> m_accumulationBuffer;		// 最終ポーズの蓄積 下のハンドルで賄えるかも
-		std::vector<Resource::NodePoseMatrix> m_layerBuffer;			// レイヤー評価用
-		std::vector<Resource::NodePoseMatrix> m_blendBuffer;			// 遷移ブレンド用
+		// 作った時点の設計図の構成の版数
+		uint32_t m_structureVersion = 0;
+		bool m_isInitialized = false;
 
-		// ノード姿勢を階層構造に従って評価したボーンに対応する姿勢
-		std::vector<Resource::BoneMatrix> m_localPoseMatrices;			// 最終的なローカル姿勢 下のバッファハンドルで賄えるかも
+		//-------------------------------------------
+		// 合成の作業用バッファ(Init でノード数ぶん確保し、毎フレームは確保しない)
+		//-------------------------------------------
 
-		// 最終結果を入れる描画用バッファへのハンドル
-		Engine::RangeHandle<Engine::Resource::NodePoseMatrix> nodePoseHandle;
-		Engine::RangeHandle<Engine::Resource::BoneMatrix> skeletonPoseHandle;
+		BlendBuffer m_blendBuffer;									// 1レイヤーぶんのクリップと遷移のブレンド
+		std::vector<Math::Matrix> m_additiveReference = {};			// 加算レイヤーの基準のポーズ(クリップの最初のフレーム)
+
+		//-------------------------------------------
+		// 出力先(最終結果はここへ直接書く)
+		//-------------------------------------------
+
+		RangeHandle<Resource::NodePoseMatrix> m_nodePoseHandle = {};
+		RangeHandle<Resource::BoneMatrix> m_skeletonPoseHandle = {};
 	};
 }

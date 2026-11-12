@@ -49,7 +49,7 @@ namespace Engine::Graphics::Animation
 
 		if (m_boneMaskHash != 0 && !a_model.FindBoneMask(m_boneMaskHash))
 		{
-			ENGINE_WARNING("[Animator] レイヤー %s のボーンレイヤー %s がモデルにありません(全身に効きます)", m_name.c_str(), m_boneMaskName.c_str());
+			ENGINE_WARNING("[Animator] レイヤー %s のボーンレイヤー %s がモデルにありません(このレイヤーは効きません)", m_name.c_str(), m_boneMaskName.c_str());
 		}
 	}
 
