@@ -35,7 +35,6 @@
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
 #include "Application/Systems/Animation/AnimatorSystem.h"
 #include "Application/Systems/Animation/AnimatorInputSystem.h"
-#include "Application/Systems/Animation/AnimatorShadowCompareSystem.h"
 #include "Application/Systems/Animation/SkinningSystem.h"
 #include "Application/Systems/Animation/CalcNodeSystem.h"
 #include "Application/Systems/Transform/FollowAnimationNodeSystem.h"
@@ -79,11 +78,6 @@
 #include "Application/Systems/Effect/ThrusterEffectSystem.h"
 #include "Application/Systems/Attachment/AttachmentSlotLinkSystem.h"
 #include "Application/Systems/Physics/SyncPhysicsBodySystem.h"
-#include "Application/Systems/Animation/AdditivePoseLinkSystem.h"
-#include "Application/Systems/Animation/AdditivePoseSystem.h"
-#include "Application/Systems/Animation/LowerBodyTurnSystem.h"
-#include "Application/Systems/Animation/StancePoseSystem.h"
-#include "Application/Systems/Animation/AdditivePoseFreeSystem.h"
 #include "Application/Systems/Enemy/SearchPlayerSystem.h"
 #include "Application/Systems/Movement/FaceTargetSystem.h"
 #include "Application/Systems/Enemy/EnemyMoveIntentSystem.h"
@@ -186,7 +180,6 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::CameraStartSystem>();
 		a_world.RegisterSystem<System::AnimationModelStartSystem>();
 		a_world.RegisterSystem<System::AttachmentNodeLinkSystem>();
-		a_world.RegisterSystem<System::AdditivePoseLinkSystem>();
 		// カメラを GraphicsEngine へ送る : メインカメラ1台(SceneView)と、描画構成を持つカメラ全部(新レンダーグラフ)
 		a_world.RegisterSystem<System::CameraSubmitSystem>();
 		// 点光源の位置と設定値を LightManager へ送る。
@@ -203,17 +196,11 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::FaceTargetSystem>();
 		// 見失い探索中の旋回。視認中(FaceTargetSystem)とは条件が排他
 		a_world.RegisterSystem<System::LookAroundSystem>();
-		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成(旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem)
 		// ポーズ処理へ渡す入力(機体の向き・照準・速度・接地など)
 		a_world.RegisterSystem<System::AnimatorInputSystem>();
+		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成・ポーズ処理(加算・腰のひねり・構え)。
+		// 旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem・AdditivePoseSystem・LowerBodyTurnSystem・StancePoseSystem
 		a_world.RegisterSystem<System::AnimatorSystem>();
-		// AnimatorSystem がバインドポーズから local を組んだ後、
-		// CalcNodeSystem が local→world を組む前に加算する必要がある
-		a_world.RegisterSystem<System::AdditivePoseSystem>();
-		a_world.RegisterSystem<System::LowerBodyTurnSystem>();
-		a_world.RegisterSystem<System::StancePoseSystem>();
-		// 移行の間だけ : ポーズ処理を旧システムと影で比べる(Debug、または環境変数 VR_ANIMATOR_SHADOW)
-		a_world.RegisterSystem<System::AnimatorShadowCompareSystem>();
 		a_world.RegisterSystem<System::CalcNodeSystem>();
 		a_world.RegisterSystem<System::SkinningSystem>();
 		a_world.RegisterSystem<System::PositionIntegrationSystem>();
@@ -271,7 +258,6 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::EffectDrawSystem>();
 		a_world.RegisterSystem<System::AnimationMatrixFreeSystem>();
 		a_world.RegisterSystem<System::AnimatorFreeSystem>();
-		a_world.RegisterSystem<System::AdditivePoseFreeSystem>();
 		a_world.RegisterSystem<System::SoundFreeSystem>();
 		a_world.RegisterSystem<System::PhysicsBodyFreeSystem>();
 		a_world.RegisterSystem<System::RegisterPrevWorldMatSystem>();

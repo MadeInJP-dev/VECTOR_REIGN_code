@@ -32,7 +32,7 @@ namespace App::Object
 	};
 
 	/// <summary>
-	/// 構えの1本ぶん(ガレージの機体に足すポーズ)。中身は StancePoseComponent へ流し込む
+	/// 構えの1本ぶん。【移行中】構えはアニメーター(PlayerBase の FixedPose)へ移したので、シーンの読み込みのために残してあるだけ
 	/// </summary>
 	struct GarageStanceBone
 	{
@@ -76,7 +76,7 @@ namespace App::Object
 	//   性能を出す。飾り : "StatName"(武器名)/ "StatMode"(撃ち方)/ 項目ごとに
 	//   "StatLabel0〜4"(項目名)/ "StatValue0〜4"(値)/ "StatBarBg0〜4"(棒の枠。この幅が満タン)/
 	//   "StatBar0〜4"(棒。一覧の中の一番よい値を満タンにした長さ)/ "StatEquip0〜4"(今付いている武器の長さ)。
-	// ・機体には構え(仁王立ちで銃を構える)を StancePoseComponent で足す。角度はここで持つ。
+	// ・機体には構え(仁王立ちで銃を構える)を、アニメーターのパラメーター StanceWeight で効かせる。角度はアニメーターが持つ。
 	// ・引き出し線は飾りではなく、ここが毎フレーム描く(端が機体の動きについていくため)。
 	// ・カメラはシーンのカメラ(エンティティの GUID)を直接動かす。全体の構図は読み込んだときの位置と向き。
 	// ・機体は入力で動かないよう、PlayerSpawner の Controllable を切って置くこと。
@@ -176,7 +176,7 @@ namespace App::Object
 		// 構え
 		//-------------------------------------------------------------------
 
-		// 出した機体に構え(StancePoseComponent)を付け、中身を書き直す
+		// 出した機体のアニメーターへ、構えを効かせるか(StanceWeight)を書く
 		void UpdateStance(Engine::GameObject::ObjectContext& a_context);
 
 		//-------------------------------------------------------------------
@@ -236,7 +236,7 @@ namespace App::Object
 		// 性能の板(UI 1枚。寄りの一覧のパネルの下に置くと、寄りのときだけ出る)
 		Core::GUID m_statPanelGUID = {};
 
-		// 構え(仁王立ちで銃を構える)。機体の StancePoseComponent へ流し込む
+		// 構え(仁王立ちで銃を構える)。【移行中】使わない。シーンの読み込み(保存値の並び)のために残してある(計画の Step 9 で消す)
 		bool m_isStanceEnabled = true;
 		std::vector<GarageStanceBone> m_stanceBoneVec = {};
 

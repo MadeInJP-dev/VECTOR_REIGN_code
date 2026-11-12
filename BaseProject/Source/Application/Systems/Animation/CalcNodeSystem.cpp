@@ -52,6 +52,6 @@ namespace App::System
 			}
 		).OnWorker()
 		// 順序 : クリップと加算ポーズでローカルを組み終えてから、ワールドを組む
-		.After("AdditivePoseSystem");
+		.After("AnimatorSystem");
 	}
 }

@@ -80,7 +80,6 @@ namespace App::System
 				Engine::Graphics::Animation::AnimatorUpdateContext _updateCtx;
 				_updateCtx.pResourceManager = a_ctx.pServices->pResourceManager;
 				_updateCtx.dt = a_ctx.dt;
-				_updateCtx.isApplyPoseModifiers = false;	// 加算・腰のひねり・構えは、移行の間は旧システムが掛ける
 				_updateCtx.isBuildPose = false;		// world とボーン行列は、移行の間は CalcNode / Skinning が作る
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)

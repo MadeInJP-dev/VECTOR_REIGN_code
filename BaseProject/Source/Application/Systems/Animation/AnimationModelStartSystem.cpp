@@ -32,14 +32,16 @@ namespace App::System
 		/// <param name="a_ctx">システムの文脈</param>
 		/// <param name="a_entity">エンティティ(上半身のレイヤーを引く)</param>
 		/// <param name="a_model">エンティティのモデル</param>
+		/// <param name="a_modelGUID">エンティティのモデルの GUID(アニメーターの参照モデルと一致するかを見る)</param>
 		/// <param name="a_rAnimComp">アニメーター。インスタンスのハンドルと変換したアニメーターを書く</param>
 		/// <param name="a_rNodeComp">ノードポーズ。インスタンスの範囲を入れる</param>
 		/// <param name="a_rPoseComp">ボーン行列。インスタンスの範囲を入れる</param>
-		/// <returns>作れたら true。アニメーターが無い・読めないときは false</returns>
+		/// <returns>作れたら true。アニメーターが無い・読めない・モデルが違うときは false</returns>
 		bool StartAnimatorInstance(
 			const Engine::ECS::SystemContext& a_ctx,
 			const Engine::ECS::Entity& a_entity,
 			const Engine::Resource::Model& a_model,
+			const Core::GUID& a_modelGUID,
 			Component::AnimatorComponent& a_rAnimComp,
 			Component::NodePoseComponent& a_rNodeComp,
 			Component::SkeletonPoseComponent& a_rPoseComp)
@@ -58,6 +60,13 @@ namespace App::System
 			auto& _cache = a_ctx.pWorld->RefResource<Engine::Graphics::Animation::LegacyAnimatorCache>();
 			const auto* _pAnimator = _cache.Request(*a_ctx.pServices->pResourceManager, a_rAnimComp.baseLayer.animatorGUID, _upperGUID, _upperMaskHash, _upperWeight);
 			if (!_pAnimator) return false;
+
+			// アニメーターはモデル依存(ノードの番号・ボーンレイヤー)なので、違うモデルでは動かさない
+			if (!(_pAnimator->GetModelGUID() == a_modelGUID))
+			{
+				ENGINE_ERROR("[Animator] %s の参照モデルとエンティティのモデルが違うので動かしません", _pAnimator->GetName().c_str());
+				return false;
+			}
 
 			Engine::Graphics::Animation::AnimatorInstance _instance;
 			_instance.Init(*_pAnimator, a_model, a_ctx.pWorld->RefResource<NodePosePool>(), a_ctx.pWorld->RefResource<BonePool>());
@@ -137,7 +146,7 @@ namespace App::System
 
 					// アニメーターのインスタンス(ポーズの範囲もインスタンスが取る)。
 					// 設計図が無ければ、範囲だけ取ってバインドポーズで描く
-					if (!StartAnimatorInstance(a_ctx, a_pChunk->entityData[_i], *_pModel, a_animatorArray[_i], _nodeComp, _poseComp))
+					if (!StartAnimatorInstance(a_ctx, a_pChunk->entityData[_i], *_pModel, _modelComp.modelGUID, a_animatorArray[_i], _nodeComp, _poseComp))
 					{
 						AllocatePoseRanges(a_ctx, *_pModel, _nodeComp, _poseComp);
 					}

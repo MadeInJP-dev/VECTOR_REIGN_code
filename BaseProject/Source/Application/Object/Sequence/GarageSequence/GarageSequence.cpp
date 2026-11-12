@@ -33,7 +33,8 @@
 #include "Application/Components/Weapon/WeaponConfig/WeaponOverHeatComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponReloadComponent.h"
 #include "Application/Components/Weapon/Projectile/ProjectileComponent.h"
-#include "Application/Components/Animation/StancePoseComponent.h"
+#include "Application/Components/Animation/AnimatorComponent.h"
+#include "Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
 #include "Application/Components/Movement/LookAngleComponent.h"
 #include "Application/WorldResource/GameDataResource.h"
 
@@ -725,11 +726,11 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 構え : 出した機体に StancePoseComponent を付け、中身を書き直す
+	// 構え : 出した機体のアニメーターのパラメーター StanceWeight を書く
 	//--------------------------------------------------------------------------------------
-	// 付けるのは予約なので、付くのは次のフレームの頭。付いたら毎フレーム中身を書き直す
-	// (インスペクターで角度をいじると、その場で見た目に出る)。
-	// 機体は TransientTag 付きなので、付けたものがシーンへ保存されることはない
+	// 構えの中身(どのボーンをどれだけ回すか)はアニメーター(PlayerBase の FixedPose)が持つ。
+	// ここは効かせるか(1)・効かせないか(0)だけを毎フレーム書く。寄せる速さもアニメーター側。
+	// シーンに残っている構えのボーン(m_stanceBoneVec)は読み込みのために残してあるだけで使わない
 	//======================================================================================
 	void GarageSequence::UpdateStance(Engine::GameObject::ObjectContext& a_context)
 	{
@@ -757,26 +758,15 @@ namespace App::Object
 			}
 		}
 
-		if (!_world.HasComponent<Component::StancePoseComponent>(_player))
+		// 効かせるかをアニメーターのパラメーターへ書く(遷移には使わない連続値なので、毎フレーム書いてよい)
+		static const UINT STANCE_WEIGHT_HASH = Core::String::ToHash("StanceWeight");
+		const auto* _pAnimComp = _world.RefData<Component::AnimatorComponent>(_player);
+		if (!_pAnimComp) return;
+
+		auto& _instancePool = _world.RefResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>();
+		if (auto* _pInstance = _instancePool.Ref(_pAnimComp->instanceHandle))
 		{
-			if (!m_isStanceEnabled || m_stanceBoneVec.empty()) return;
-			if (m_stanceRequestedEntity == _player) return;
-
-			_world.ReserveAddComponent(_world.GetCompTypeID<Component::StancePoseComponent>(), _player);
-			m_stanceRequestedEntity = _player;
-			return;
-		}
-
-		auto* _pStance = _world.RefData<Component::StancePoseComponent>(_player);
-		if (!_pStance) return;
-
-		_pStance->weight = m_isStanceEnabled ? 1.0f : 0.0f;
-		_pStance->boneCount = static_cast<uint32_t>((std::min)(m_stanceBoneVec.size(), static_cast<size_t>(Component::StancePoseComponent::BONE_MAX)));
-		for (uint32_t _i = 0; _i < _pStance->boneCount; ++_i)
-		{
-			_pStance->boneArray[_i].nodeHash = Core::String::ToHash(m_stanceBoneVec[_i].nodeName);
-			_pStance->boneArray[_i].rotationDeg = m_stanceBoneVec[_i].rotationDeg;
-			_pStance->boneArray[_i].offset = m_stanceBoneVec[_i].offset;
+			_pInstance->RefParam().SetFloat(STANCE_WEIGHT_HASH, m_isStanceEnabled ? 1.0f : 0.0f);
 		}
 	}
 
@@ -1217,22 +1207,8 @@ namespace App::Object
 
 		Engine::EditorField::Header("Stance");
 		Engine::EditorField::Field("Enabled", m_isStanceEnabled);
-		Engine::EditorField::Tooltip("機体に構え(仁王立ちで銃を構える)を足すか");
-		int _removeStance = -1;
-		for (size_t _i = 0; _i < m_stanceBoneVec.size(); ++_i)
-		{
-			Engine::EditorField::IDScope _id(static_cast<int>(1000 + _i));
-			GarageStanceBone& _bone = m_stanceBoneVec[_i];
-			Engine::EditorField::Field("Node", _bone.nodeName);
-			Engine::EditorField::Field("Rotation (deg)", _bone.rotationDeg, 0.5f, -180.0f, 180.0f);
-			Engine::EditorField::Field("Offset (m)", _bone.offset, 0.005f);
-			if (Engine::EditorField::DeleteSmallButton("Remove")) _removeStance = static_cast<int>(_i);
-		}
-		if (_removeStance >= 0) m_stanceBoneVec.erase(m_stanceBoneVec.begin() + _removeStance);
-		if (m_stanceBoneVec.size() < Component::StancePoseComponent::BONE_MAX && Engine::EditorField::CreateButton("Add Bone")) m_stanceBoneVec.push_back({});
-		Engine::EditorField::SameLine();
-		if (Engine::EditorField::Button("Reset Default")) m_stanceBoneVec = MakeDefaultStance();
-		Engine::EditorField::HelpText("回転はモデル空間(X → Y → Z)。上から順に掛ける(親を先に)");
+		Engine::EditorField::Tooltip("機体に構え(仁王立ちで銃を構える)を効かせるか。アニメーターのパラメーター StanceWeight を 1 / 0 にする");
+		Engine::EditorField::HelpText("構えの角度はアニメーター(PlayerBase の Pose Modifiers の FixedPose)で直す");
 
 		Engine::EditorField::Header("Line");
 		Engine::EditorField::Field("LineWidth", m_lineWidth, 0.1f, 0.5f, 20.0f);

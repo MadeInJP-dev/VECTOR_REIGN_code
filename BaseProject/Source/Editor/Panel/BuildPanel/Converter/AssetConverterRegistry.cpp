@@ -80,6 +80,7 @@ namespace Editor::Build
 				_vec.push_back(CreateShaderConverter());
 				_vec.push_back(CreateMaterialConverter());
 				_vec.push_back(CreateAnimatorConverter());
+				_vec.push_back(CreateLayeredAnimatorConverter());
 				_vec.push_back(CreateParticlesConverter());
 				_vec.push_back(CreateEffectAssetConverter());
 				_vec.push_back(CreateUIMaterialConverter());

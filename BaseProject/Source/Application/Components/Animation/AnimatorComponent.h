@@ -174,6 +174,25 @@ namespace App::Component
 	};
 }
 
+namespace App::Component
+{
+	/// <summary>
+	/// アニメーターが、有効な腰のひねり(LowerBodyTurn)を持つか
+	/// </summary>
+	/// <remarks>脚が進行方向を向く機体か。旋回(LockOnRotationSystem)が「常に狙い方向を向く」かどうかを決めるのに使う</remarks>
+	/// <param name="a_comp">アニメーター</param>
+	/// <returns>持っていれば true</returns>
+	inline bool HasLowerBodyTurn(const AnimatorComponent& a_comp)
+	{
+		if (!a_comp.pAnimator) return false;
+		for (const auto& _modifier : a_comp.pAnimator->GetPoseModifiers())
+		{
+			if (_modifier.isEnabled && std::holds_alternative<Engine::Graphics::Animation::LowerBodyTurnSettings>(_modifier.settings)) return true;
+		}
+		return false;
+	}
+}
+
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::AnimatorComponent>
 {
