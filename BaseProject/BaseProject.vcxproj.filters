@@ -2400,6 +2400,9 @@
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.cpp">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\LayeredAnimatorEdit.cpp">
+      <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.cpp">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
     </ClCompile>
@@ -4503,6 +4506,9 @@
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit</Filter>
     </ClInclude>
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h">
+      <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\LayeredAnimatorEdit.h">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
     </ClInclude>
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h">

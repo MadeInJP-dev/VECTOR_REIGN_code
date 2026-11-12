@@ -14,6 +14,7 @@
 
 // 持つ型のうち、Engine::Resource の外に居るもの
 #include "Engine/Graphics/RenderingPipeline/RenderingPipelineAsset/RenderingPipelineAsset.h"
+#include "Engine/Graphics/Animation/Animator/Animator.h"
 
 // 持つ型の一覧と、型からアセットの種別を引く表(各リソースの型が見えている必要がある)
 #include "ResourceTypeList.h"

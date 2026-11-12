@@ -2,9 +2,12 @@
 //==========================================================================================
 // LegacyAnimatorCache
 //
-// 移行の間だけ使う、旧アニメーターを変換したものの置き場(ワールドのリソース)。
-// アセットのファイルを書き換えずに新しいアニメーターで動かすため、旧アセットを読み込み時に
-// メモリの中で変換して持つ。同じ組み合わせ(基本+上半身+ボーンレイヤー+重み)は1つを共有する。
+// 移行の間だけ使う、旧アニメーター(プレハブが指している .ojstet)から新しいアニメーターを引く場所(ワールドのリソース)。
+// 同じ組み合わせ(基本+上半身+ボーンレイヤー+重み)は1つを共有する。
+//
+// ・旧ファイルの隣に新しい形式(同じ名前の .ojanim)があれば、それをアセットとして読んで使う。
+//   エディターで編集・保存したものがそのままゲームに効く(上半身のレイヤーは .ojanim の中にある)
+// ・無ければ旧アセットをメモリの中で変換して持つ(ファイルは書き換えない)
 //
 // ・Request はメインスレッドから(Start)。旧アセット・モデルを LoadImmediate で読み、参照も解決する
 // ・返すポインタはワールドがある間ずっと有効(要素は unique_ptr で持ち、消さない)
@@ -73,6 +76,14 @@ namespace Engine::Graphics::Animation
 
 	private:
 
-		std::unordered_map<Key, std::unique_ptr<Animator>, KeyHash> m_animators = {};
+		// 引いた結果 : アセット(.ojanim)ならハンドル、メモリの中で変換したものなら持ち主
+		struct Entry
+		{
+			Handle<Animator> assetHandle = {};
+			std::unique_ptr<Animator> upConverted = nullptr;
+			const Animator* pAnimator = nullptr;
+		};
+
+		std::unordered_map<Key, Entry, KeyHash> m_animators = {};
 	};
 }

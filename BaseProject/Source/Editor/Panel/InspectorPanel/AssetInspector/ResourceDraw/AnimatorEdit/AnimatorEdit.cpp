@@ -6,6 +6,7 @@
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
+#include "Engine/Graphics/Animation/Animator/IO/AnimatorLegacyConvert.h"
 
 namespace Editor::Inspector
 {
@@ -27,6 +28,12 @@ namespace Editor::Inspector
 			// 最後に座標を反映したときのアセットの読み込み回数
 			// 読み直されていたら、保存されていた座標をノードエディタへ流し直す
 			uint32_t appliedLoadCount = (std::numeric_limits<uint32_t>::max)();
+
+			// 新しい形式への書き出しで、上に重ねるレイヤーにするアニメーター
+			Core::GUID exportUpperGUID = {};
+			Handle<AnimatorAsset> exportUpperHandle = {};
+			UINT exportUpperMaskHash = 0;
+			float exportUpperWeight = 1.0f;
 		};
 
 		std::unordered_map<Resource::ID, AnimatorEditorState>& RefEditorStates()
@@ -65,6 +72,37 @@ namespace Editor::Inspector
 			auto _path = a_services.pAssetDatabase->GetFilePathFromGUID(_guid);
 			Resource::AnimatorAssetIO::Write(_path, a_animator, *a_services.pResourceManager);
 			ENGINE_LOG("%s : Save AnimatorAsset", _path.c_str());
+		}
+
+		/// <summary>
+		/// 新しい形式(レイヤーを持つアニメーター .ojanim)への書き出し。旧ファイルの隣に同じ名前で作る
+		/// </summary>
+		/// <remarks>
+		/// 上半身などを別のアニメーターで重ねていた(UpperAnimatorComponent)ときは、それを2枚目のレイヤーとして選ぶ。
+		/// 書き出した .ojanim があれば、ゲームは旧ファイルの代わりにそちらを使う
+		/// </remarks>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_animator">旧アニメーター</param>
+		/// <param name="a_handle">旧アニメーターのハンドル</param>
+		/// <param name="a_rState">エディターの状態(上のレイヤーの選択)</param>
+		void DrawExportLayered(const Engine::EngineServices& a_services, AnimatorAsset& a_animator, const Handle<AnimatorAsset>& a_handle, AnimatorEditorState& a_rState)
+		{
+			if (!Engine::EditorField::CollapsingHeader("Export as Layered Animator (.ojanim)")) return;
+
+			Engine::EditorField::AssetField<AnimatorAsset>(a_services, "Upper Layer", a_rState.exportUpperGUID, a_rState.exportUpperHandle);
+			if (a_rState.exportUpperGUID.IsValid())
+			{
+				const auto* _pModel = a_services.pResourceManager->Get(a_animator.RefModelHandle());
+				Engine::EditorField::ModelBoneMaskField("Upper Bone Layer", _pModel, a_rState.exportUpperMaskHash);
+				Engine::EditorField::Slider("Upper Weight", a_rState.exportUpperWeight, 0.0f, 1.0f, "%.2f");
+			}
+
+			if (Engine::EditorField::Button("Export"))
+			{
+				const auto _guid = a_services.pResourceManager->GetCache<AnimatorAsset>(a_handle);
+				Graphics::Animation::AnimatorLegacyConvert::ExportNextToLegacy(
+					*a_services.pResourceManager, _guid, a_rState.exportUpperGUID, a_rState.exportUpperMaskHash, a_rState.exportUpperWeight);
+			}
 		}
 
 		//----------------------------------------------------------------------------------
@@ -185,6 +223,9 @@ namespace Editor::Inspector
 		AnimatorEditorState& _state = RefEditorState(a_handle, *a_pAnimator);
 
 		DrawSave(_services, *a_pAnimator, a_handle, _state);
+		Engine::EditorField::Line();
+
+		DrawExportLayered(_services, *a_pAnimator, a_handle, _state);
 		Engine::EditorField::Line();
 
 		// アニメを付随させるための参照モデル

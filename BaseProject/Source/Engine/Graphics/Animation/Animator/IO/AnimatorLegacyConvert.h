@@ -14,6 +14,7 @@ namespace Engine::Resource
 {
 	class AnimatorAsset;
 	class Model;
+	class ResourceManager;
 }
 
 namespace Engine::Graphics::Animation
@@ -45,5 +46,25 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_rOut">書き込み先。中身は作り直す</param>
 		/// <returns>変換できたら true。ボーンレイヤーの名前が引けないなど、写せないものがあったら false(ログに出す)</returns>
 		bool Convert(const Resource::AnimatorAsset& a_base, const LegacyUpperLayer* a_pUpper, const Resource::Model* a_pModel, Animator& a_rOut);
+
+		/// <summary>
+		/// 旧アセットを変換し、旧ファイルの隣へ新しい形式(.ojanim / .obanim)で書き出す
+		/// </summary>
+		/// <remarks>
+		/// 旧アセット・モデルを LoadImmediate で読むのでメインスレッドから呼ぶ。
+		/// 書き出したファイルのメタ(GUID)は AssetDatabase の監視が作る。同じ名前の .ojanim があれば上書きする
+		/// </remarks>
+		/// <param name="a_rResourceManager">旧アセットとモデルを読む先(ファイルのパスもここのデータベースから引く)</param>
+		/// <param name="a_baseGUID">基本のアニメーター</param>
+		/// <param name="a_upperGUID">上に重ねていたアニメーター。無ければ無効な GUID</param>
+		/// <param name="a_upperBoneMaskHash">上のレイヤーのボーンレイヤー</param>
+		/// <param name="a_upperWeight">上のレイヤーの効き</param>
+		/// <returns>書き出したファイルのパス(拡張子なし)。読めなかったときは空</returns>
+		std::string ExportNextToLegacy(
+			Resource::ResourceManager& a_rResourceManager,
+			const Core::GUID& a_baseGUID,
+			const Core::GUID& a_upperGUID,
+			UINT a_upperBoneMaskHash,
+			float a_upperWeight);
 	}
 }

@@ -18,6 +18,7 @@
 #include "Engine/Resource/Data/Model/IO/ModelIO.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 #include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
+#include "Engine/Graphics/Animation/Animator/IO/AnimatorIO.h"
 #include "Engine/Resource/Data/Shader/IO/ShaderIO.h"
 #include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
 #include "Engine/Resource/Data/Material/IO/MaterialIO.h"
@@ -68,6 +69,10 @@ namespace Engine::Resource
 	template<> struct ResourceReader<AnimatorAsset>
 	{
 		static AnimatorAsset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return AnimatorAssetIO::Read(a_path); }
+	};
+	template<> struct ResourceReader<Graphics::Animation::Animator>
+	{
+		static Graphics::Animation::Animator Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return Graphics::Animation::AnimatorIO::Read(a_path); }
 	};
 	template<> struct ResourceReader<ParticlesAsset>
 	{

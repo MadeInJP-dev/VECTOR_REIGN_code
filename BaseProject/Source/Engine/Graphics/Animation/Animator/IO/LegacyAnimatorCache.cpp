@@ -5,6 +5,7 @@
 #include "Engine/Resource/Data/AnimatorAsset/AnimatorAsset.h"
 #include "Engine/Resource/Data/Model/Model.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
 namespace Engine::Graphics::Animation
 {
@@ -29,7 +30,27 @@ namespace Engine::Graphics::Animation
 		_key.upperWeight = _hasUpper ? a_upperWeight : 0.0f;
 
 		auto _it = m_animators.find(_key);
-		if (_it != m_animators.end()) return _it->second.get();
+		if (_it != m_animators.end()) return _it->second.pAnimator;
+
+		// 旧ファイルの隣に新しい形式があれば、アセットとして読んで使う
+		const std::string _legacyPath = a_rResourceManager.RefAssetDatabase().GetFilePathFromGUID(a_baseGUID);
+		if (!_legacyPath.empty())
+		{
+			const std::string _layeredPath = Core::File::GetDirFromPath(_legacyPath) + Core::File::GetFileNameWithoutExtension(_legacyPath) + ".ojanim";
+			const Core::GUID _layeredGUID = a_rResourceManager.RefAssetDatabase().GetGUIDFromFilePath(_layeredPath);
+			if (_layeredGUID.IsValid())
+			{
+				Entry _entry;
+				_entry.assetHandle = a_rResourceManager.LoadImmediate<Animator>(_layeredGUID);
+				_entry.pAnimator = a_rResourceManager.Get(_entry.assetHandle);
+				if (_entry.pAnimator)
+				{
+					const Animator* _pAnimator = _entry.pAnimator;
+					m_animators.emplace(_key, std::move(_entry));
+					return _pAnimator;
+				}
+			}
+		}
 
 		// 旧アセットとモデルを読む
 		const auto _baseHandle = a_rResourceManager.LoadImmediate<Resource::AnimatorAsset>(a_baseGUID);
@@ -59,8 +80,12 @@ namespace Engine::Graphics::Animation
 		}
 		_upAnimator->ResolveReferences(a_rResourceManager);
 
-		const Animator* _pAnimator = _upAnimator.get();
-		m_animators.emplace(_key, std::move(_upAnimator));
+		Entry _entry;
+		_entry.pAnimator = _upAnimator.get();
+		_entry.upConverted = std::move(_upAnimator);
+
+		const Animator* _pAnimator = _entry.pAnimator;
+		m_animators.emplace(_key, std::move(_entry));
 		return _pAnimator;
 	}
 }

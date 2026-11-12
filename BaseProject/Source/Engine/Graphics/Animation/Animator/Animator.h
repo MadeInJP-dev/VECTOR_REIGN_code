@@ -65,6 +65,12 @@ namespace Engine::Graphics::Animation
 		/// <remarks>エディターでレイヤー・ノード・矢印・条件・パラメーターを変えた後に呼ぶ</remarks>
 		void RebuildReferences();
 
+		/// <summary>
+		/// 条件が指すパラメーターの番号だけを作り直す。版数は上げない
+		/// </summary>
+		/// <remarks>条件のパラメーターを選び直しただけのときに呼ぶ(インスタンスを作り直さずに済む)</remarks>
+		void ResolveParamIndices();
+
 		//--------------------------------------------------------------------------------------------
 		// レイヤー(エディター)
 		//--------------------------------------------------------------------------------------------
@@ -169,6 +175,12 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_guid">モデルの GUID</param>
 		void SetModelGUID(const Core::GUID& a_guid) { m_modelGUID = a_guid; }
 
+		/// <summary>参照するモデルの GUID を返す(エディターで書き換える。変えたら ResolveReferences を呼び直す)</summary>
+		Core::GUID& RefModelGUID() { return m_modelGUID; }
+
+		/// <summary>参照するモデルのハンドルを返す(エディターで書き換える)</summary>
+		Handle<Resource::Model>& RefModelHandle() { return m_modelHandle; }
+
 		/// <summary>参照するモデルのハンドル(ResolveReferences で引く)</summary>
 		const Handle<Resource::Model>& GetModelHandle() const { return m_modelHandle; }
 
@@ -176,7 +188,7 @@ namespace Engine::Graphics::Animation
 		// 版数
 		//--------------------------------------------------------------------------------------------
 
-		/// <summary>構成の版数。RebuildReferences のたびに上がる。インスタンスはこれが変わったら作り直す</summary>
+		/// <summary>構成の版数。RebuildReferences のたびに、全アニメーターで重ならない新しい値になる。インスタンスはこれが変わったら作り直す</summary>
 		uint32_t GetStructureVersion() const { return m_structureVersion; }
 
 		/// <summary>読み込んだ回数。エディターが読み直されたかを見て、ノードの位置を反映し直すのに使う</summary>

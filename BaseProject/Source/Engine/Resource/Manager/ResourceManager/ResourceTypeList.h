@@ -34,6 +34,10 @@ namespace Engine::Resource
 	template<> struct AssetTraits<Font>				{ static constexpr EAssetType TYPE = EAssetType::Font; };
 	template<> struct AssetTraits<UIMaterial>		{ static constexpr EAssetType TYPE = EAssetType::UIMaterial; };
 	template<> struct AssetTraits<UIPreset>			{ static constexpr EAssetType TYPE = EAssetType::UIPreset; };
+	template<> struct AssetTraits<Graphics::Animation::Animator>
+	{
+		static constexpr EAssetType TYPE = EAssetType::Animator;
+	};
 	template<> struct AssetTraits<Graphics::Pipeline::RenderingPipelineAsset>
 	{
 		static constexpr EAssetType TYPE = EAssetType::RenderingPipelineAsset;
@@ -73,6 +77,7 @@ namespace Engine::Resource
 		EffectPrefab,
 		ParticlesAsset,
 		AnimatorAsset,
+		Graphics::Animation::Animator,
 		Font,
 		UIMaterial,
 		UIPreset,

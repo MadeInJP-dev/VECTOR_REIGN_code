@@ -6,6 +6,22 @@
 
 namespace Engine::Graphics::Animation
 {
+	namespace
+	{
+		/// <summary>
+		/// 構成の版数を振る。アニメーターをまたいで重ならない値にする
+		/// </summary>
+		/// <remarks>
+		/// アセットが読み直されて同じ場所に別の中身が入っても、インスタンスが前の版数と取り違えないように
+		/// </remarks>
+		/// <returns>新しい版数(0 は使わない)</returns>
+		uint32_t IssueStructureVersion()
+		{
+			static std::atomic<uint32_t> s_counter = 0;
+			return ++s_counter;
+		}
+	}
+
 	//======================================================================================
 	// 保存・参照の解決
 	//======================================================================================
@@ -118,7 +134,15 @@ namespace Engine::Graphics::Animation
 		m_modelHandle = {};
 		m_upLayers.clear();
 		m_params.clear();
-		++m_structureVersion;
+		m_structureVersion = IssueStructureVersion();
+	}
+
+	void Animator::ResolveParamIndices()
+	{
+		for (auto& _upLayer : m_upLayers)
+		{
+			_upLayer->ResolveParamIndices(m_params);
+		}
 	}
 
 	void Animator::RebuildReferences()
@@ -127,7 +151,7 @@ namespace Engine::Graphics::Animation
 		{
 			_upLayer->ResolveParamIndices(m_params);
 		}
-		++m_structureVersion;
+		m_structureVersion = IssueStructureVersion();
 	}
 
 	//======================================================================================

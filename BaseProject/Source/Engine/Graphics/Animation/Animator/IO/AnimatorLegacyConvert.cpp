@@ -4,6 +4,9 @@
 #include "../AnimatorLayer/AnimatorGraph/AnimatorGraph.h"
 #include "Engine/Resource/Data/AnimatorAsset/AnimatorAsset.h"
 #include "Engine/Resource/Data/Model/Model.h"
+#include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
+#include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
+#include "AnimatorIO.h"
 
 namespace Engine::Graphics::Animation::AnimatorLegacyConvert
 {
@@ -205,5 +208,48 @@ namespace Engine::Graphics::Animation::AnimatorLegacyConvert
 		// 条件 → パラメーターの番号を作り直す
 		a_rOut.RebuildReferences();
 		return _isComplete;
+	}
+
+	std::string ExportNextToLegacy(
+		Resource::ResourceManager& a_rResourceManager,
+		const Core::GUID& a_baseGUID,
+		const Core::GUID& a_upperGUID,
+		UINT a_upperBoneMaskHash,
+		float a_upperWeight)
+	{
+		const auto _baseHandle = a_rResourceManager.LoadImmediate<Resource::AnimatorAsset>(a_baseGUID);
+		const Resource::AnimatorAsset* _pBase = a_rResourceManager.Get(_baseHandle);
+		if (!_pBase) return {};
+
+		const Resource::AnimatorAsset* _pUpper = nullptr;
+		if (a_upperGUID.IsValid())
+		{
+			const auto _upperHandle = a_rResourceManager.LoadImmediate<Resource::AnimatorAsset>(a_upperGUID);
+			_pUpper = a_rResourceManager.Get(_upperHandle);
+		}
+
+		const auto _modelHandle = a_rResourceManager.LoadImmediate<Resource::Model>(_pBase->GetModelGUID());
+		const Resource::Model* _pModel = a_rResourceManager.Get(_modelHandle);
+
+		LegacyUpperLayer _upper;
+		_upper.pAsset = _pUpper;
+		_upper.boneMaskHash = a_upperBoneMaskHash;
+		_upper.weight = a_upperWeight;
+
+		Animator _animator;
+		if (!Convert(*_pBase, _pUpper ? &_upper : nullptr, _pModel, _animator))
+		{
+			ENGINE_WARNING("[AnimatorConvert] %s の変換で写せなかったものがあります(ログを参照)", _pBase->GetName().c_str());
+		}
+
+		// 旧ファイルと同じフォルダ・同じ名前で、拡張子だけ新しい形式にする。
+		// 変換したままのアニメーターはハンドルを持たないので、番号のまま書く
+		const std::string _legacyPath = a_rResourceManager.RefAssetDatabase().GetFilePathFromGUID(a_baseGUID);
+		if (_legacyPath.empty()) return {};
+
+		const std::string _path = Core::File::GetDirFromPath(_legacyPath) + Core::File::GetFileNameWithoutExtension(_legacyPath);
+		AnimatorIO::WriteRaw(_path, _animator);
+		ENGINE_LOG("[AnimatorConvert] %s を書き出しました", _path.c_str());
+		return _path;
 	}
 }

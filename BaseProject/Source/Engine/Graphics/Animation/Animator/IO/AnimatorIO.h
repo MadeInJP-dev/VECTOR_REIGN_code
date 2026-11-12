@@ -5,8 +5,9 @@
 //   Write : データ → ファイル(.oj* と .ob* の両方)
 // 参照の解決(GUID → ハンドル)は読み込み側が Animator::ResolveReferences で行う。
 //
-// 拡張子は旧 AnimatorAsset と同じ .ojstet / .obstet。中身の版(Animator::FORMAT_VERSION)で見分け、
-// 版を持たない旧形式は読まない(旧形式は AnimatorLegacyConvert で変換する)。
+// 拡張子は .ojanim / .obanim(アセットの種別 Animator)。旧 AnimatorAsset(.ojstet)とは別のファイルにして、
+// 移行の間も main(旧形式で読む)が動くようにした。旧形式は AnimatorLegacyConvert で変換する。
+// 中身の版(Animator::FORMAT_VERSION)が違うものは読まない。
 //==========================================================================================
 namespace Engine::Resource { class ResourceManager; }
 
@@ -16,8 +17,8 @@ namespace Engine::Graphics::Animation
 
 	namespace AnimatorIO
 	{
-		// 種別の拡張子の残り(.ojstet / .obstet)
-		inline constexpr const char* EXTENSION = "stet";
+		// 種別の拡張子の残り(.ojanim / .obanim)
+		inline constexpr const char* EXTENSION = "anim";
 
 		/// <summary>
 		/// 読み込み(参照モデルとアニメーションは Animator::ResolveReferences で引く)
@@ -41,5 +42,13 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_path">ファイルパス(拡張子は無視する)</param>
 		/// <param name="a_rAnimator">書くアニメーター</param>
 		void WriteRaw(const std::string& a_path, Animator& a_rAnimator);
+
+		/// <summary>
+		/// 作成 : 基本レイヤーを1枚持つ空のアニメーターを書き出す(メタファイルは AssetDatabase の監視が作る)
+		/// </summary>
+		/// <param name="a_rResourceManager">同名のものが無いかを見る先</param>
+		/// <param name="a_path">Asset/StateMachine/ の下のフォルダ名</param>
+		/// <param name="a_name">ファイルとアニメーターの名前</param>
+		void Create(Resource::ResourceManager& a_rResourceManager, const std::string& a_path, const std::string& a_name);
 	}
 }

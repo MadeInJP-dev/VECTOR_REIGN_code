@@ -25,7 +25,8 @@ namespace Engine::Resource
 		Mesh,						// メッシュ(モデルの中だけ。ファイルは持たない)
 		Material,					// マテリアル(モデルの中のものと、マテリアルアセットのファイル)
 		Animation,					// アニメーション(モデルの中だけ。ファイルは持たない)
-		AnimatorAsset,				// アニメーター(アニメ用のステートマシン)
+		AnimatorAsset,				// アニメーター(アニメ用のステートマシン)。旧形式。Animator へ移し終えたら消す
+		Animator,					// アニメーター(レイヤーを持つ新しい形式。Engine::Graphics::Animation::Animator)
 		ParticlesAsset,				// パーティクル
 		Texture,					// テクスチャ
 		Shader,						// シェーダー
@@ -75,6 +76,7 @@ namespace Engine::Resource
 		inline constexpr std::string_view MODEL_EXT[]				= { ".gltf" };
 		inline constexpr std::string_view MATERIAL_PRIOR_EXT[]		= { ".obmtrl", ".ojmtrl" };
 		inline constexpr std::string_view ANIMATOR_PRIOR_EXT[]		= { ".obstet", ".ojstet" };
+		inline constexpr std::string_view LAYERED_ANIMATOR_PRIOR_EXT[]	= { ".obanim", ".ojanim" };
 		inline constexpr std::string_view PARTICLES_PRIOR_EXT[]		= { ".obptic", ".ojptic" };
 		inline constexpr std::string_view TEXTURE_EXT[]				= { ".png", ".jpg", ".tga", ".dds" };
 		inline constexpr std::string_view SHADER_EXT[]				= { ".hlsl", ".cso" };
@@ -106,6 +108,7 @@ namespace Engine::Resource
 		{ EAssetType::Material,					"Material",					Internal::MATERIAL_PRIOR_EXT,	{},								false,	true  },
 		{ EAssetType::Animation,				"Animation",				{},								{},								false,	true  },
 		{ EAssetType::AnimatorAsset,			"AnimatorAsset",			Internal::ANIMATOR_PRIOR_EXT,	{},								false,	true  },
+		{ EAssetType::Animator,				"Animator",					Internal::LAYERED_ANIMATOR_PRIOR_EXT,	{},						false,	true  },
 		{ EAssetType::ParticlesAsset,			"ParticlesAsset",			Internal::PARTICLES_PRIOR_EXT,	{},								false,	true  },
 		{ EAssetType::Texture,					"Texture",					{},								Internal::TEXTURE_EXT,			true,	true  },
 		{ EAssetType::Shader,					"Shader",					{},								Internal::SHADER_EXT,			false,	false },
