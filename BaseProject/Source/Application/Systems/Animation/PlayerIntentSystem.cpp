@@ -48,6 +48,7 @@ namespace App::System
 			static const UINT IS_GROUND_HASH = Core::String::ToHash("IsGround");
 			static const UINT IS_SHOOT_HASH = Core::String::ToHash("IsShoot");
 			static const UINT IS_BOOST_HASH = Core::String::ToHash("IsBoost");
+			static const UINT IS_CHARGE_BOOST_HASH = Core::String::ToHash("IsChargeBoost");
 
 			auto& _stateInstancePool = a_ctx.pWorld->RefResource<Engine::Pool::ItemPool<Engine::Resource::StateMachineInstance>>();
 
@@ -101,6 +102,7 @@ namespace App::System
 				// 必ず付いているが、絞り込みの配列には入れていないのでエンティティ単位で引く
 				//--------------------------------------------------------------------------
 				bool _isBoost = false;
+				bool _isChargeBoost = false;
 				if (const auto* _pBoostState = a_ctx.pWorld->RefData<Component::BoostStateComponent>(_self))
 				{
 					_isBoost = _pBoostState->isBoosting || (_pBoostState->tapBoostTimer > 0.0f);
@@ -110,6 +112,7 @@ namespace App::System
 					if (const auto* _pDash = a_ctx.pWorld->RefData<Component::ChargeDashComponent>(_self))
 					{
 						_isBoost |= _pDash->isDashing;
+						_isChargeBoost = _pDash->isDashing;
 					}
 				}
 
@@ -128,6 +131,7 @@ namespace App::System
 						_pAnimator->SetBoolParam(*_pInstance, JUMP_HASH, "Jump", _isJump);
 						_pAnimator->SetBoolParam(*_pInstance, IS_GROUND_HASH, "IsGround", _isGround);
 						_pAnimator->SetBoolParam(*_pInstance, IS_BOOST_HASH, "IsBoost", _isBoost);
+						_pAnimator->SetBoolParam(*_pInstance, IS_CHARGE_BOOST_HASH, "IsChargeBoost", _isChargeBoost);
 						if (_pActionIntent)
 						{
 							_pAnimator->SetBoolParam(*_pInstance, IS_SHOOT_HASH, "IsShoot", _pActionIntent->IsAnyWeaponShoot());

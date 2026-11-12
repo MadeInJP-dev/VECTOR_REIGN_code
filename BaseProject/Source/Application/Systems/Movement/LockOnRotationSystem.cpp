@@ -11,6 +11,7 @@
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
 #include "Application/Components/Animation/LowerBodyTurnComponent.h"
+#include "Application/Components/Movement/ChargeDashComponent.h"
 
 namespace App::System
 {
@@ -242,6 +243,13 @@ namespace App::System
 					// 死んだら向きを変えない
 					if (Component::IsDeadEntity(*a_ctx.pWorld, a_pChunk->entityData[_i])) continue;
 
+					// チャージダッシュ中は向きを変えない
+					// (持っていないエンティティもいるので、絞り込みではなくエンティティ単位で引く)
+					if (const auto* _pDash = a_ctx.pWorld->RefData<Component::ChargeDashComponent>(a_pChunk->entityData[_i]))
+					{
+						if (_pDash->isDashing) continue;
+					}
+
 					float _targetYaw = 0.0f;
 					if (!CalcYawFromDir(Math::Vector3(_velComp.value), _targetYaw)) continue;
 
@@ -252,7 +260,7 @@ namespace App::System
 		).OnWorker()
 		// 順序 : 姿勢の書き手同士(攻撃入力の有無で対象は重ならない)
 		.After("LockOnRotationSystem")
-		// 絞り込みに使わない読み : 死亡判定(IsDeadEntity)
-		.Reads<Component::HealthComponent>();
+		// 絞り込みに使わない読み : 死亡判定(IsDeadEntity)・チャージダッシュ中か
+		.Reads<Component::HealthComponent, Component::ChargeDashComponent>();
 	}
 }
