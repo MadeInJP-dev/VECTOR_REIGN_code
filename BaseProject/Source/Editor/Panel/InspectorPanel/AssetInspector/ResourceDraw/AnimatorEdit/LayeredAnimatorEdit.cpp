@@ -259,6 +259,202 @@ namespace Editor::Inspector
 		}
 
 		//----------------------------------------------------------------------------------
+		// ポーズ処理の列
+		//----------------------------------------------------------------------------------
+
+		/// <summary>ノードを名前で選ぶ欄(参照モデルのノードから)</summary>
+		/// <param name="a_label">欄の名前</param>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rName">ノード名</param>
+		/// <returns>選び直したら true</returns>
+		bool NodeNameField(const char* a_label, const Resource::Model* a_pModel, std::string& a_rName)
+		{
+			UINT _hash = a_rName.empty() ? 0 : Core::String::ToHash(a_rName);
+			return Engine::EditorField::ModelNodeField(a_label, a_pModel, a_rName, _hash);
+		}
+
+		/// <summary>加算の設定</summary>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rSettings">設定</param>
+		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		void DrawAdditivePoseSettings(const Resource::Model* a_pModel, Anim::AdditivePoseSettings& a_rSettings, bool& a_rIsNodeChanged)
+		{
+			Engine::EditorField::Field("Master Weight", a_rSettings.masterWeight, 0.01f, 0.0f, 1.0f);
+			Engine::EditorField::Field("Yaw Limit (deg)", a_rSettings.yawLimitDeg, 0.5f, 0.0f, 180.0f);
+			Engine::EditorField::Field("Pitch Limit (deg)", a_rSettings.pitchLimitDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Follow Rate", a_rSettings.followRate, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lag Stiffness", a_rSettings.lagStiffness, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lag Damping", a_rSettings.lagDamping, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lag Scale", a_rSettings.lagScale, 0.001f, 0.0f);
+			Engine::EditorField::Field("Lag Limit (deg)", a_rSettings.lagLimitDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lag Arm Scale", a_rSettings.lagArmScale, 0.01f, 0.0f);
+			Engine::EditorField::Field("Lag Leg Scale", a_rSettings.lagLegScale, 0.01f, 0.0f);
+			Engine::EditorField::Field("Air Blend Rate", a_rSettings.airBlendRate, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lean Normal (deg)", a_rSettings.leanNormalDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lean Boost (deg)", a_rSettings.leanBoostDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lean Dash (deg)", a_rSettings.leanDashDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lean Full Speed", a_rSettings.leanFullSpeed, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lean Stiffness", a_rSettings.leanStiffness, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lean Damping", a_rSettings.leanDamping, 0.1f, 0.0f);
+
+			Engine::EditorField::Header("Bones");
+			int _remove = -1;
+			for (size_t _b = 0; _b < a_rSettings.bones.size(); ++_b)
+			{
+				Anim::AdditivePoseSettings::Bone& _bone = a_rSettings.bones[_b];
+				Engine::EditorField::IDScope _id(static_cast<int>(_b));
+				a_rIsNodeChanged |= NodeNameField("Node", a_pModel, _bone.nodeName);
+				Engine::EditorField::Field("Channel", _bone.channel);
+				Engine::EditorField::Field("Share", _bone.share, 0.01f, 0.0f, 1.0f);
+				if (_bone.channel != Anim::EAdditiveChannel::Aim && _bone.channel != Anim::EAdditiveChannel::AimArm)
+				{
+					Engine::EditorField::Field("Axis Scale", _bone.axisScale, 0.01f);
+				}
+				if (Engine::EditorField::DeleteSmallButton("Remove Bone")) _remove = static_cast<int>(_b);
+				Engine::EditorField::Line();
+			}
+			if (_remove >= 0) a_rSettings.bones.erase(a_rSettings.bones.begin() + _remove);
+			if (Engine::EditorField::CreateButton("Add Bone"))
+			{
+				a_rSettings.bones.emplace_back();
+				a_rIsNodeChanged = true;
+			}
+		}
+
+		/// <summary>腰のひねりの設定</summary>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rSettings">設定</param>
+		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		void DrawLowerBodyTurnSettings(const Resource::Model* a_pModel, Anim::LowerBodyTurnSettings& a_rSettings, bool& a_rIsNodeChanged)
+		{
+			a_rIsNodeChanged |= NodeNameField("Pivot Node", a_pModel, a_rSettings.pivotNodeName);
+			a_rIsNodeChanged |= NodeNameField("Counter Node", a_pModel, a_rSettings.counterNodeName);
+			Engine::EditorField::Slider("Turn Rate", a_rSettings.turnRate, 0.0f, 30.0f, "%.1f");
+			Engine::EditorField::Slider("Min Move Speed", a_rSettings.minMoveSpeed, 0.0f, 5.0f, "%.2f");
+		}
+
+		/// <summary>構えの設定</summary>
+		/// <param name="a_animator">アニメーター(効きのパラメーターを選ぶ)</param>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rSettings">設定</param>
+		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		void DrawFixedPoseSettings(const Anim::Animator& a_animator, const Resource::Model* a_pModel, Anim::FixedPoseSettings& a_rSettings, bool& a_rIsNodeChanged)
+		{
+			Engine::EditorField::Slider("Weight", a_rSettings.weight, 0.0f, 1.0f, "%.2f");
+			ParamCombo("Weight Param", a_animator, a_rSettings.weightParamHash, [](Anim::EParamType a_type) { return a_type == Anim::EParamType::Float; }, true);
+			Engine::EditorField::Slider("Blend Rate", a_rSettings.blendRate, 0.0f, 30.0f, "%.1f");
+
+			Engine::EditorField::Header("Bones");
+			int _remove = -1;
+			for (size_t _b = 0; _b < a_rSettings.bones.size(); ++_b)
+			{
+				Anim::FixedPoseSettings::Bone& _bone = a_rSettings.bones[_b];
+				Engine::EditorField::IDScope _id(static_cast<int>(_b));
+				a_rIsNodeChanged |= NodeNameField("Node", a_pModel, _bone.nodeName);
+				Engine::EditorField::Field("Rotation (deg)", _bone.rotationDeg);
+				Engine::EditorField::Field("Offset (m)", _bone.offset, 0.005f);
+				if (Engine::EditorField::DeleteSmallButton("Remove Bone")) _remove = static_cast<int>(_b);
+				Engine::EditorField::Line();
+			}
+			if (_remove >= 0) a_rSettings.bones.erase(a_rSettings.bones.begin() + _remove);
+			if (Engine::EditorField::CreateButton("Add Bone"))
+			{
+				a_rSettings.bones.emplace_back();
+				a_rIsNodeChanged = true;
+			}
+		}
+
+		/// <summary>ポーズ処理の列(追加・削除・並べ替え・有効・種類ごとの設定)</summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_rAnimator">アニメーター</param>
+		void DrawPoseModifiers(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator)
+		{
+			if (!Engine::EditorField::CollapsingHeader("Pose Modifiers")) return;
+			Engine::EditorField::HelpText("Applied in order after the layers are composited.");
+
+			const Resource::Model* _pModel = GetModel(a_services, a_rAnimator);
+			auto& _modifiers = a_rAnimator.RefPoseModifiers();
+
+			bool _isStructureChanged = false;
+			bool _isNodeChanged = false;
+			int _moveFrom = -1;
+			int _moveTo = -1;
+			int _remove = -1;
+			for (size_t _i = 0; _i < _modifiers.size(); ++_i)
+			{
+				Anim::PoseModifier& _modifier = _modifiers[_i];
+				Engine::EditorField::IDScope _id(static_cast<int>(_i));
+
+				if (Engine::EditorField::SmallButton("^") && _i > 0) { _moveFrom = static_cast<int>(_i); _moveTo = static_cast<int>(_i) - 1; }
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::SmallButton("v") && _i + 1 < _modifiers.size()) { _moveFrom = static_cast<int>(_i); _moveTo = static_cast<int>(_i) + 1; }
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::DeleteSmallButton("x")) _remove = static_cast<int>(_i);
+				Engine::EditorField::SameLine();
+
+				const std::string _label = std::to_string(_i) + " : " + _modifier.name + "  [" + Anim::GetPoseModifierTypeName(_modifier.settings) + "]";
+				if (!ImGui::TreeNode(_label.c_str())) continue;
+
+				Engine::EditorField::Field("Name", _modifier.name);
+				Engine::EditorField::Field("Enabled", _modifier.isEnabled);
+
+				struct Visitor
+				{
+					const Anim::Animator& animator;
+					const Resource::Model* pModel;
+					bool& rIsNodeChanged;
+
+					void operator()(Anim::AdditivePoseSettings& a_rSettings) const { DrawAdditivePoseSettings(pModel, a_rSettings, rIsNodeChanged); }
+					void operator()(Anim::LowerBodyTurnSettings& a_rSettings) const { DrawLowerBodyTurnSettings(pModel, a_rSettings, rIsNodeChanged); }
+					void operator()(Anim::FixedPoseSettings& a_rSettings) const { DrawFixedPoseSettings(animator, pModel, a_rSettings, rIsNodeChanged); }
+				};
+				std::visit(Visitor{ a_rAnimator, _pModel, _isNodeChanged }, _modifier.settings);
+
+				ImGui::TreePop();
+			}
+
+			if (_moveFrom >= 0)
+			{
+				std::swap(_modifiers[static_cast<size_t>(_moveFrom)], _modifiers[static_cast<size_t>(_moveTo)]);
+				_isStructureChanged = true;
+			}
+			if (_remove >= 0)
+			{
+				_modifiers.erase(_modifiers.begin() + _remove);
+				_isStructureChanged = true;
+			}
+
+			// 追加 : 種類を選んで足す
+			static int s_newType = 0;
+			const char* const TYPE_NAMES[] = { "AdditivePose", "LowerBodyTurn", "FixedPose" };
+			Engine::EditorField::Combo("New Type", s_newType, TYPE_NAMES);
+			Engine::EditorField::SameLine();
+			if (Engine::EditorField::CreateButton("Add Modifier"))
+			{
+				Anim::PoseModifier _modifier;
+				_modifier.name = TYPE_NAMES[s_newType];
+				switch (s_newType)
+				{
+				case 0: _modifier.settings = Anim::AdditivePoseSettings{}; break;
+				case 1: _modifier.settings = Anim::LowerBodyTurnSettings{}; break;
+				default: _modifier.settings = Anim::FixedPoseSettings{}; break;
+				}
+				_modifiers.push_back(std::move(_modifier));
+				_isStructureChanged = true;
+			}
+
+			// 並びや数が変わったら、再生中のインスタンスの状態を作り直す。ノードを変えたら番号を引き直す
+			if (_isStructureChanged || _isNodeChanged)
+			{
+				a_rAnimator.ResolvePoseModifierNodes(*a_services.pResourceManager);
+			}
+			if (_isStructureChanged)
+			{
+				a_rAnimator.RebuildReferences();
+			}
+		}
+
+		//----------------------------------------------------------------------------------
 		// レイヤー
 		//----------------------------------------------------------------------------------
 
@@ -727,6 +923,9 @@ namespace Editor::Inspector
 		Engine::EditorField::Line();
 
 		DrawParams(*a_pAnimator);
+		Engine::EditorField::Line();
+
+		DrawPoseModifiers(_services, *a_pAnimator);
 		Engine::EditorField::Line();
 
 		DrawLayerList(*a_pAnimator, _state);

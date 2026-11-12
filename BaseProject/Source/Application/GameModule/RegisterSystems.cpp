@@ -34,6 +34,8 @@
 #include "Application/Systems/Combat/LockOnTargetSystem.h"
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
 #include "Application/Systems/Animation/AnimatorSystem.h"
+#include "Application/Systems/Animation/AnimatorInputSystem.h"
+#include "Application/Systems/Animation/AnimatorShadowCompareSystem.h"
 #include "Application/Systems/Animation/SkinningSystem.h"
 #include "Application/Systems/Animation/CalcNodeSystem.h"
 #include "Application/Systems/Transform/FollowAnimationNodeSystem.h"
@@ -202,12 +204,16 @@ namespace App::GameModule
 		// 見失い探索中の旋回。視認中(FaceTargetSystem)とは条件が排他
 		a_world.RegisterSystem<System::LookAroundSystem>();
 		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成(旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem)
+		// ポーズ処理へ渡す入力(機体の向き・照準・速度・接地など)
+		a_world.RegisterSystem<System::AnimatorInputSystem>();
 		a_world.RegisterSystem<System::AnimatorSystem>();
 		// AnimatorSystem がバインドポーズから local を組んだ後、
 		// CalcNodeSystem が local→world を組む前に加算する必要がある
 		a_world.RegisterSystem<System::AdditivePoseSystem>();
 		a_world.RegisterSystem<System::LowerBodyTurnSystem>();
 		a_world.RegisterSystem<System::StancePoseSystem>();
+		// 移行の間だけ : ポーズ処理を旧システムと影で比べる(Debug、または環境変数 VR_ANIMATOR_SHADOW)
+		a_world.RegisterSystem<System::AnimatorShadowCompareSystem>();
 		a_world.RegisterSystem<System::CalcNodeSystem>();
 		a_world.RegisterSystem<System::SkinningSystem>();
 		a_world.RegisterSystem<System::PositionIntegrationSystem>();

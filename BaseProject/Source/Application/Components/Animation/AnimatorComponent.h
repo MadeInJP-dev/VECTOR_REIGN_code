@@ -7,6 +7,7 @@
 
 #include "NodePoseComponent.h"
 #include "SkeletonPoseComponent.h"
+#include "AnimatorInputComponent.h"
 #include "Application/Components/Render/DynamicRaytracingComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Engine/Graphics/Animation/Animator/Animator.h"
@@ -177,7 +178,7 @@ template<>
 struct Engine::ECS::ComponentTraits<App::Component::AnimatorComponent>
 {
 	// ポーズの置き場・レイトレ用インスタンスは実行中の値なので、プレハブに書かずに自動で付ける
-	using Requires = Engine::ECS::RequireComponents<App::Component::NodePoseComponent, App::Component::SkeletonPoseComponent, App::Component::DynamicRaytracingComponent>;
+	using Requires = Engine::ECS::RequireComponents<App::Component::NodePoseComponent, App::Component::SkeletonPoseComponent, App::Component::DynamicRaytracingComponent, App::Component::AnimatorInputComponent>;
 
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{

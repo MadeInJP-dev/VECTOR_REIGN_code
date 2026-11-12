@@ -3,6 +3,7 @@
 #include "../Animator/Animator.h"
 #include "../Animator/AnimatorLayer/AnimatorGraph/AnimatorGraph.h"
 #include "../AnimationEvaluator/AnimationEvaluator.h"
+#include "../Animator/PoseModifier/PoseModifierApply.h"
 #include "Engine/Resource/Data/Model/Model.h"
 #include "Engine/Resource/Data/Animation/Animation.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -149,6 +150,13 @@ namespace Engine::Graphics::Animation
 			m_layerStates[_i].prevNodeIndex = m_layerStates[_i].currentNodeIndex;
 		}
 
+		// ポーズ処理の状態
+		m_modifierStates.clear();
+		for (const auto& _modifier : a_animator.GetPoseModifiers())
+		{
+			m_modifierStates.push_back(CreatePoseModifierState(_modifier));
+		}
+
 		// 作業用バッファはここで確保しておき、ワーカーの中では確保しない
 		m_additiveReference.assign(_nodeCount, Math::Matrix::Identity());
 		m_blendBuffer.Evaluate({}, std::span<const Resource::Node>(_nodes.data(), _nodes.size()), _nodeCount);
@@ -168,6 +176,7 @@ namespace Engine::Graphics::Animation
 
 		m_param = {};
 		m_layerStates.clear();
+		m_modifierStates.clear();
 		m_additiveReference.clear();
 		m_isInitialized = false;
 	}
@@ -195,7 +204,18 @@ namespace Engine::Graphics::Animation
 		EvaluateLayers(a_ctx, a_nodePose);
 		if (_isAdvance) AdvanceTimes(a_ctx);
 
-		// ポーズ処理の列(ApplyPoseModifiers)は計画の Step 6 でここへ入る
+		// ポーズ処理の列 : レイヤーの合成の後、world を組む前に掛ける
+		if (a_ctx.isApplyPoseModifiers && a_ctx.pInput)
+		{
+			PoseModifierContext _modifierCtx;
+			_modifierCtx.pInput = a_ctx.pInput;
+			_modifierCtx.pModel = a_ctx.pModel;
+			_modifierCtx.pParams = &a_ctx.pAnimator->GetParams();
+			_modifierCtx.pParamSet = &m_param;
+			_modifierCtx.dt = a_ctx.dt;
+			_modifierCtx.stateAdditiveWeight = CalcAdditiveWeight(*a_ctx.pAnimator, 0);
+			ApplyPoseModifiers(a_ctx.pAnimator->GetPoseModifiers(), m_modifierStates, _modifierCtx, a_nodePose);
+		}
 
 		if (!a_ctx.isBuildPose) return;
 		BuildWorld(*a_ctx.pModel, a_nodePose);

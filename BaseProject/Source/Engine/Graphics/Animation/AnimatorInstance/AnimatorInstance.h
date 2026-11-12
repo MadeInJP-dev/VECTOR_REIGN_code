@@ -2,6 +2,8 @@
 
 #include "../Animator/AnimatorParam.h"
 #include "../BlendBuffer/AnimationBlendBuffer.h"
+#include "../Animator/PoseModifier/PoseModifier.h"
+#include "../Animator/PoseModifier/AnimatorInput.h"
 
 namespace Engine::Resource
 {
@@ -80,8 +82,15 @@ namespace Engine::Graphics::Animation
 		const Resource::ResourceManager* pResourceManager = nullptr;	// クリップを引く
 		float dt = 0.0f;												// 経過時間(秒)。0 のときは状態を進めず、ポーズだけ作る
 
+		// ポーズ処理(加算・腰のひねり・構え)に渡す入力。無ければポーズ処理は掛けない
+		const AnimatorInput* pInput = nullptr;
+
+		// ポーズ処理の列を掛けるか。
+		// 移行の間は false にして、旧システム(加算・腰のひねり・構え)を後ろで掛ける
+		bool isApplyPoseModifiers = true;
+
 		// world とボーン行列まで作るか。
-		// 移行の間は false にして local までを作り、旧システム(加算・腰のひねり・構え・CalcNode・Skinning)を後ろで掛ける
+		// 移行の間は false にして local までを作り、旧システム(CalcNode・Skinning)を後ろで掛ける
 		bool isBuildPose = true;
 	};
 
@@ -271,6 +280,9 @@ namespace Engine::Graphics::Animation
 
 		// アニメーターが持つ各レイヤーの状態(設計図のレイヤーと同じ並び)
 		std::vector<LayerState> m_layerStates = {};
+
+		// ポーズ処理ごとの状態(設計図のポーズ処理の列と同じ並び)
+		std::vector<PoseModifierState> m_modifierStates = {};
 
 		// 作った時点の設計図の構成の版数
 		uint32_t m_structureVersion = 0;

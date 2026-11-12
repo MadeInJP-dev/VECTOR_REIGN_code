@@ -92,6 +92,26 @@ namespace Engine::Graphics::Animation
 			m_upLayers.clear();
 		}
 
+		// ポーズ処理(後から足した項目。区切りの末尾に置く)
+		size_t _modifierSize = m_poseModifiers.size();
+		if (a_ar.BeginArray("poseModifiers", _modifierSize))
+		{
+			if (a_ar.IsLoading()) m_poseModifiers.resize(_modifierSize);
+			for (size_t _i = 0; _i < _modifierSize; ++_i)
+			{
+				if (a_ar.BeginObject(_i))
+				{
+					m_poseModifiers[_i].Archive(a_ar);
+					a_ar.EndObject();
+				}
+			}
+			a_ar.EndArray();
+		}
+		else if (a_ar.IsLoading())
+		{
+			m_poseModifiers.clear();
+		}
+
 		if (a_ar.IsLoading())
 		{
 			RebuildReferences();
@@ -114,6 +134,21 @@ namespace Engine::Graphics::Animation
 		{
 			_upLayer->ResolveAnimations(*_pModel);
 		}
+		for (auto& _modifier : m_poseModifiers)
+		{
+			Animation::ResolvePoseModifierNodes(_modifier, *_pModel);
+		}
+	}
+
+	void Animator::ResolvePoseModifierNodes(const Resource::ResourceManager& a_resourceManager)
+	{
+		const Resource::Model* _pModel = a_resourceManager.Get(m_modelHandle);
+		if (!_pModel) return;
+
+		for (auto& _modifier : m_poseModifiers)
+		{
+			Animation::ResolvePoseModifierNodes(_modifier, *_pModel);
+		}
 	}
 
 	void Animator::SyncAnimationIDs(const Resource::ResourceManager& a_resourceManager)
@@ -134,6 +169,7 @@ namespace Engine::Graphics::Animation
 		m_modelHandle = {};
 		m_upLayers.clear();
 		m_params.clear();
+		m_poseModifiers.clear();
 		m_structureVersion = IssueStructureVersion();
 	}
 
@@ -236,6 +272,10 @@ namespace Engine::Graphics::Animation
 		{
 			_upLayer->RemoveParamReferences(a_hash);
 		}
+		for (auto& _modifier : m_poseModifiers)
+		{
+			RemovePoseModifierParamReferences(_modifier, a_hash);
+		}
 		RebuildReferences();
 	}
 
@@ -254,6 +294,10 @@ namespace Engine::Graphics::Animation
 		for (auto& _upLayer : m_upLayers)
 		{
 			_upLayer->ReplaceParamReferences(a_hash, _newHash);
+		}
+		for (auto& _modifier : m_poseModifiers)
+		{
+			ReplacePoseModifierParamReferences(_modifier, a_hash, _newHash);
 		}
 		RebuildReferences();
 		return true;

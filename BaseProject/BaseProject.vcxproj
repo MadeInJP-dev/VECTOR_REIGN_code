@@ -457,6 +457,8 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.cpp" />
@@ -1139,6 +1141,16 @@
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorInputSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -2176,6 +2188,9 @@
     <ClInclude Include="Source\Engine\EditorField\EditorField.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.h" />
@@ -2445,6 +2460,9 @@
     <ClInclude Include="Source\Application\Systems\Animation\LowerBodyTurnSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\StancePoseSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h" />
+    <ClInclude Include="Source\Application\Components\Animation\AnimatorInputComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorInputSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\CalcNodeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.h" />

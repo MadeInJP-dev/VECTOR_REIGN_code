@@ -7,6 +7,7 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Animation/NodePoseComponent.h"
+#include "Application/Components/Animation/AnimatorInputComponent.h"
 #include "Application/Components/Animation/SkeletonPoseComponent.h"
 
 namespace App::System
@@ -60,7 +61,7 @@ namespace App::System
 
 		// ノードポーズは書くので非 const(後ろの加算・腰のひねり・構えとの順序の辺はこれで張られる)。
 		// 自分のチャンクのインスタンスとプールの自分の範囲だけを書くので、ワーカーで回す
-		a_world.ActiveTask<const Component::ModelComponent, const Component::AnimatorComponent, Component::NodePoseComponent>(
+		a_world.ActiveTask<const Component::ModelComponent, const Component::AnimatorComponent, const Component::AnimatorInputComponent, Component::NodePoseComponent>(
 			Engine::ECS::ESystemPhase::Animation,
 			"AnimatorSystem",
 			[](
@@ -69,6 +70,7 @@ namespace App::System
 				const Engine::ECS::SystemContext& a_ctx,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* a_animatorArray,
+				const Component::AnimatorInputComponent* a_inputArray,
 				Component::NodePoseComponent* a_nodePoseArray
 			)
 			{
@@ -78,6 +80,7 @@ namespace App::System
 				Engine::Graphics::Animation::AnimatorUpdateContext _updateCtx;
 				_updateCtx.pResourceManager = a_ctx.pServices->pResourceManager;
 				_updateCtx.dt = a_ctx.dt;
+				_updateCtx.isApplyPoseModifiers = false;	// 加算・腰のひねり・構えは、移行の間は旧システムが掛ける
 				_updateCtx.isBuildPose = false;		// world とボーン行列は、移行の間は CalcNode / Skinning が作る
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
@@ -93,6 +96,7 @@ namespace App::System
 
 					_updateCtx.pAnimator = _animComp.pAnimator;
 					_updateCtx.pModel = _pModel;
+					_updateCtx.pInput = &a_inputArray[_i].input;
 					_pInstance->Update(_updateCtx, _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle), {});
 				}
 			}

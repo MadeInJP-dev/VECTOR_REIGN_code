@@ -4,6 +4,9 @@
     <Filter Include="Source\Application\Components\Entity">
       <UniqueIdentifier>{31a541fb-3cef-4eed-9235-870aa9728899}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Graphics\Animation\Animator\PoseModifier">
+      <UniqueIdentifier>{03d8484c-bc14-47fc-8238-744adc52c64c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Application\GameModule">
       <UniqueIdentifier>{df14883c-fed8-49e8-af60-2f59b900c1e2}</UniqueIdentifier>
     </Filter>
@@ -2067,6 +2070,12 @@
     <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.cpp">
+      <Filter>Source\Application\Systems\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorInputSystem.cpp">
+      <Filter>Source\Application\Systems\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Audio\AudioListenerSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClCompile>
@@ -3234,6 +3243,12 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.cpp">
+      <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp">
+      <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClCompile>
@@ -4071,6 +4086,15 @@
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h">
+      <Filter>Source\Application\Systems\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Animation\AnimatorInputComponent.h">
+      <Filter>Source\Application\Components\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.h">
+      <Filter>Source\Application\Systems\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorInputSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h">
@@ -5719,6 +5743,15 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h">
       <Filter>Source\Engine\Graphics\Animation\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.h">
+      <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.h">
+      <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.h">
+      <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.h">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>

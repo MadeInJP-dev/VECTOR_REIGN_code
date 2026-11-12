@@ -2,6 +2,7 @@
 
 #include "AnimatorParam.h"
 #include "AnimatorLayer/AnimatorLayer.h"
+#include "PoseModifier/PoseModifier.h"
 
 namespace Engine::Resource
 {
@@ -139,6 +140,26 @@ namespace Engine::Graphics::Animation
 		const std::vector<AnimatorParam>& GetParams() const { return m_params; }
 
 		//--------------------------------------------------------------------------------------------
+		// ポーズ処理の列(エディター)
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>ポーズ処理の列を返す(レイヤーの合成の後に、並び順に掛ける)</summary>
+		const std::vector<PoseModifier>& GetPoseModifiers() const { return m_poseModifiers; }
+
+		/// <summary>
+		/// ポーズ処理の列を返す(エディターで書き換える)
+		/// </summary>
+		/// <remarks>
+		/// 足す・消す・並べ替える・種類を変えたら RebuildReferences を、
+		/// ノード名を変えたら ResolvePoseModifierNodes を呼ぶ
+		/// </remarks>
+		std::vector<PoseModifier>& RefPoseModifiers() { return m_poseModifiers; }
+
+		/// <summary>ポーズ処理のノード名を、参照モデルのノード番号へ直す(モデルが無ければ何もしない)</summary>
+		/// <param name="a_resourceManager">モデルを引く先</param>
+		void ResolvePoseModifierNodes(const Resource::ResourceManager& a_resourceManager);
+
+		//--------------------------------------------------------------------------------------------
 		// 実行(インスタンスから呼ぶ)
 		//--------------------------------------------------------------------------------------------
 
@@ -225,6 +246,9 @@ namespace Engine::Graphics::Animation
 
 		// パラメーター : 全レイヤーで共通
 		std::vector<AnimatorParam> m_params = {};
+
+		// ポーズ処理 : レイヤーの合成の後に、並び順に掛ける
+		std::vector<PoseModifier> m_poseModifiers = {};
 
 		//-------------------------------------------
 		// 版数
