@@ -75,6 +75,12 @@ namespace Engine::Resource
 		// エディター用 : 設計図を直接書き換える
 		//----------------------------------------------------------------------------------
 		Graph& RefGraph() { return m_graph; }
+
+		/// <summary>設計図を読むだけで返す(新しい形式への変換で使う)</summary>
+		const Graph& GetGraph() const { return m_graph; }
+
+		/// <summary>参照モデルの GUID を返す</summary>
+		const Core::GUID& GetModelGUID() const { return m_modelGUID; }
 		Core::GUID& RefModelGUID() { return m_modelGUID; }
 		Handle<Model>& RefModelHandle() { return m_modelHandle; }
 		std::vector<AdditiveBoneDef>& RefAdditiveBones() { return m_additiveBones; }

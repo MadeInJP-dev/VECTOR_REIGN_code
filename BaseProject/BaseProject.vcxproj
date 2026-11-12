@@ -457,6 +457,8 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorNode\AnimatorNode.cpp" />
@@ -2173,6 +2175,8 @@
     <ClInclude Include="Source\Engine\EditorField\EditorField.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorNode\AnimatorNode.h" />

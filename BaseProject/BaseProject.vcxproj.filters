@@ -1606,6 +1606,9 @@
     <Filter Include="Source\Engine\Graphics\Animation\Animator">
       <UniqueIdentifier>{76a38315-1b44-4637-b21a-3af8eeca3430}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Engine\Graphics\Animation\Animator\IO">
+      <UniqueIdentifier>{5d8c2b17-3e9a-4f61-a2c4-7b0e9d1f6a83}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Engine\Graphics\Animation\AnimatorInstance">
       <UniqueIdentifier>{9b2e4d71-5a3c-4f80-b6d2-1e7c8a4f3b65}</UniqueIdentifier>
     </Filter>
@@ -3230,6 +3233,12 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp">
+      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.cpp">
+      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp">
       <Filter>Source\Engine\Graphics\Animation\AnimatorInstance</Filter>
@@ -5707,6 +5716,12 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h">
       <Filter>Source\Engine\Graphics\Animation\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h">
+      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.h">
+      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h">
       <Filter>Source\Engine\Graphics\Animation\AnimatorInstance</Filter>
