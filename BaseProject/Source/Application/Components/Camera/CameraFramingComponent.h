@@ -74,6 +74,7 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraFramingComponent>
 	{
 		App::Component::CameraFramingComponent& _comp = Engine::EditorField::RefValue<App::Component::CameraFramingComponent>(a_pData);
 		a_ar.Field("halfExtents",     _comp.halfExtents);
+		a_ar.Field("screenHalf",	  _comp.screenHalf);
 		a_ar.Field("followRate",      _comp.followRate);
 		a_ar.Field("depthTolerance",  _comp.depthTolerance);
 		a_ar.Field("depthFollowRate", _comp.depthFollowRate);
@@ -89,6 +90,9 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraFramingComponent>
 		Engine::EditorField::Field("HalfExtents (NDC)", _comp.halfExtents, 0.01f, 0.0f, 1.0f);
 		Engine::EditorField::Tooltip("0 = 常に追従 / 1 = 画面端まで自由");
 		Engine::EditorField::Field("FollowRate", _comp.followRate, 0.1f, 0.0f, 60.0f);
+
+		Engine::EditorField::Field("スクリーン領域 (NDC)", _comp.screenHalf, 0.01f, 0.0f, 1.0f);
+		Engine::EditorField::Tooltip("この領域からは機体が絶対に出ない");
 
 		Engine::EditorField::Header("Depth");
 		Engine::EditorField::Field("DepthTolerance (m)", _comp.depthTolerance, 0.1f, 0.0f);
