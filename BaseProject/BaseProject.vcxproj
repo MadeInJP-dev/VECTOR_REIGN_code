@@ -1431,6 +1431,7 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.cpp" />
     <ClCompile Include="Source\Engine\Audio\AudioManager.cpp" />
+    <ClCompile Include="Source\Engine\Audio\AudioConfig.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.cpp" />
     <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityManager.cpp" />
@@ -2571,6 +2572,7 @@
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Common\AnimatedMeshVertex.h" />
     <ClInclude Include="Source\Engine\Audio\AudioManager.h" />
+    <ClInclude Include="Source\Engine\Audio\AudioConfig.h" />
     <ClInclude Include="Source\Engine\Common\Color.h" />
     <ClInclude Include="Source\Engine\Common\EngineConfigTypes.h" />
     <ClInclude Include="Source\Engine\Common\Handle.h" />
