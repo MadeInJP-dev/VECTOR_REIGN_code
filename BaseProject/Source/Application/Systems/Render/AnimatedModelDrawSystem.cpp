@@ -8,8 +8,7 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Render/RayTag.h"
 #include "Application/Components/Render/DynamicRaytracingComponent.h"
-#include "Application/Components/Animation/SkeletonPoseComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
+#include "Application/Components/Animation/AnimatorComponent.h"
 
 namespace App::System
 {
@@ -38,9 +37,8 @@ namespace App::System
 			const Engine::ECS::SystemContext& a_ctx,
 			std::span<const Component::WorldMatrixComponent> a_worldMatArray,
 			std::span<const Component::ModelComponent> a_modelArray,
-			std::span<const Component::SkeletonPoseComponent> a_skeletonArray,
 			std::span<const Component::DynamicRaytracingComponent> a_rayArray,
-			std::span<const Component::NodePoseComponent> a_nodePoseArray)
+			std::span<const Component::AnimatorComponent> a_animatorArray)
 		{
 			auto* _pGE = a_ctx.pServices->pGraphicsEngine;
 			if (!_pGE) return;
@@ -51,12 +49,16 @@ namespace App::System
 			{
 				const Component::ModelComponent& _modelComp = a_modelArray[_i];
 
+				// ポーズの範囲はアニメーターのインスタンスが持つ(まだ作られていなければ描かない)
+				const auto* _pInstance = Component::FindAnimatorInstance(*a_ctx.pWorld, a_animatorArray[_i]);
+				if (!_pInstance) continue;
+
 				// GPU スキニング(ボーン行列 → アニメーション後の頂点)
 				Engine::Graphics::GPUSkiningSubmitDesc _skinDesc = {};
 				_skinDesc.pWorld         = a_ctx.pWorld;
 				_skinDesc.modelHandle    = _modelComp.handle;
-				_skinDesc.boneHandle     = a_skeletonArray[_i].skeletonPoseHandle;
-				_skinDesc.nodeposeHandle = a_nodePoseArray[_i].nodePoseHandle;
+				_skinDesc.boneHandle     = _pInstance->GetSkeletonPoseHandle();
+				_skinDesc.nodeposeHandle = _pInstance->GetNodePoseHandle();
 				_skinDesc.rtAnimHandle   = a_rayArray[_i].dynamicInstanceHandle;
 				_pSubmitter->SubmitSkinning(_skinDesc);
 
@@ -65,8 +67,8 @@ namespace App::System
 				_drawDesc.pWorld         = a_ctx.pWorld;
 				_drawDesc.modelHandle    = _modelComp.handle;
 				_drawDesc.worldMat       = a_worldMatArray[_i].worldMat;
-				_drawDesc.boneHandle     = a_skeletonArray[_i].skeletonPoseHandle;
-				_drawDesc.nodeposeHandle = a_nodePoseArray[_i].nodePoseHandle;
+				_drawDesc.boneHandle     = _pInstance->GetSkeletonPoseHandle();
+				_drawDesc.nodeposeHandle = _pInstance->GetNodePoseHandle();
 				_drawDesc.rtAnimHandle   = a_rayArray[_i].dynamicInstanceHandle;
 				_drawDesc.colorScale     = _modelComp.colorScale;
 				_drawDesc.emissiveScale  = _modelComp.emissiveScale;
@@ -85,14 +87,15 @@ namespace App::System
 		a_world.ActiveTask<
 			const Component::WorldMatrixComponent,
 			const Component::ModelComponent,
-			const Component::SkeletonPoseComponent,
 			const Component::DynamicRaytracingComponent,
-			const Component::NodePoseComponent
+			const Component::AnimatorComponent
 		>(
 			Engine::ECS::ESystemPhase::Draw,
 			"AnimatedModelDrawSystem",
 			RunAnimatedModelDraw
-		);
+		)
+		// アニメーターのインスタンス(ポーズの範囲のハンドル)
+		.ReadsResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>();
 
 		//--------------------------------------------------------------------------
 		// レイトレのワールドへ載せる(スキニング後の頂点で BLAS を組む)
@@ -102,8 +105,7 @@ namespace App::System
 			const Component::ModelComponent,
 			const Component::WorldMatrixComponent,
 			const Component::DynamicRaytracingComponent,
-			const Component::NodePoseComponent,
-			const Component::SkeletonPoseComponent
+			const Component::AnimatorComponent
 		>(
 			Engine::ECS::ESystemPhase::Draw,
 			"AnimatedModelDrawSystem_Ray",
@@ -115,8 +117,7 @@ namespace App::System
 				const Component::ModelComponent* a_modelArray,
 				const Component::WorldMatrixComponent* a_worldMatArray,
 				const Component::DynamicRaytracingComponent* a_rayArray,
-				const Component::NodePoseComponent* a_nodePoseArray,
-				const Component::SkeletonPoseComponent* /*a_skeletonArray*/
+				const Component::AnimatorComponent* a_animatorArray
 			)
 			{
 				for (uint32_t _i = 0; _i < a_count; ++_i)
@@ -124,18 +125,23 @@ namespace App::System
 					const Component::ModelComponent& _modelComp = a_modelArray[_i];
 					if (!a_ctx.pServices->pResourceManager->Get(_modelComp.handle)) continue;
 
+					const auto* _pInstance = Component::FindAnimatorInstance(*a_ctx.pWorld, a_animatorArray[_i]);
+					if (!_pInstance) continue;
+
 					a_ctx.pServices->pRayEngine->RegisterSkinningModel(
 						*a_ctx.pWorld,
 						a_worldMatArray[_i].worldMat,
 						_modelComp.handle,
 						a_rayArray[_i].dynamicInstanceHandle,
-						a_nodePoseArray[_i].nodePoseHandle,
+						_pInstance->GetNodePoseHandle(),
 						_modelComp.colorScale,
 						_modelComp.emissiveScale,
 						_modelComp.GetEmissiveAdd()
 					);
 				}
 			}
-		);
+		)
+		// アニメーターのインスタンス(ポーズの範囲のハンドル)
+		.ReadsResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>();
 	}
 }

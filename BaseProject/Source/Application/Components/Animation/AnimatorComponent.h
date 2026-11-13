@@ -176,6 +176,32 @@ namespace App::Component
 
 namespace App::Component
 {
+	/// <summary>アニメーターのインスタンスを引く</summary>
+	/// <param name="a_world">ワールド(インスタンスのプールを持つ)</param>
+	/// <param name="a_comp">アニメーター</param>
+	/// <returns>インスタンス。まだ作られていなければ nullptr</returns>
+	inline const Engine::Graphics::Animation::AnimatorInstance* FindAnimatorInstance(const Engine::ECS::World& a_world, const AnimatorComponent& a_comp)
+	{
+		return a_world.GetResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>().Get(a_comp.instanceHandle);
+	}
+
+	/// <summary>
+	/// アニメーターが組んだノードのポーズ(local と、モデル空間の world)を引く
+	/// </summary>
+	/// <remarks>
+	/// 読むシステムは ReadsResource&lt;ItemPool&lt;AnimatorInstance&gt;, RangePool&lt;NodePoseMatrix&gt;&gt; を宣言すること
+	/// (書くのは AnimatorSystem。宣言しないと前のフレームの値を読むことがある)
+	/// </remarks>
+	/// <param name="a_world">ワールド</param>
+	/// <param name="a_comp">アニメーター</param>
+	/// <returns>モデルのノードと同じ並びのポーズ。インスタンスが無ければ空</returns>
+	inline std::span<const Engine::Resource::NodePoseMatrix> GetAnimatorNodePose(const Engine::ECS::World& a_world, const AnimatorComponent& a_comp)
+	{
+		const auto* _pInstance = FindAnimatorInstance(a_world, a_comp);
+		if (!_pInstance) return {};
+		return a_world.GetResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>().GetRange(_pInstance->GetNodePoseHandle());
+	}
+
 	/// <summary>
 	/// アニメーターが、有効な腰のひねり(LowerBodyTurn)を持つか
 	/// </summary>

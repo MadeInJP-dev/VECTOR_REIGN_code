@@ -35,8 +35,6 @@
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
 #include "Application/Systems/Animation/AnimatorSystem.h"
 #include "Application/Systems/Animation/AnimatorInputSystem.h"
-#include "Application/Systems/Animation/SkinningSystem.h"
-#include "Application/Systems/Animation/CalcNodeSystem.h"
 #include "Application/Systems/Transform/FollowAnimationNodeSystem.h"
 #include "Application/Systems/Camera/CameraSubmitSystem.h"
 #include "Application/Systems/Render/PointLightSystem.h"
@@ -201,8 +199,6 @@ namespace App::GameModule
 		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成・ポーズ処理(加算・腰のひねり・構え)。
 		// 旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem・AdditivePoseSystem・LowerBodyTurnSystem・StancePoseSystem
 		a_world.RegisterSystem<System::AnimatorSystem>();
-		a_world.RegisterSystem<System::CalcNodeSystem>();
-		a_world.RegisterSystem<System::SkinningSystem>();
 		a_world.RegisterSystem<System::PositionIntegrationSystem>();
 		a_world.RegisterSystem<System::MovementIntegrationSystem>();
 		a_world.RegisterSystem<System::CharacterMovementSystem>();

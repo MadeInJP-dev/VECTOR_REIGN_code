@@ -3,7 +3,7 @@
 
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
 #include "Engine/ECS/Components/HierarchyComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
+#include "Application/Components/Animation/AnimatorComponent.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 
@@ -34,13 +34,11 @@ namespace App::System
 					Engine::ECS::Entity _parentID = _hierarchyComp.parentID;
 					if (_parentID == Engine::ECS::Limits::INVALID_ENTITY) continue;
 
-					// 親のノードポーズ配列を取得
-					auto* _pNodePoseComp = a_ctx.pWorld->RefData<Component::NodePoseComponent>(_parentID);
-					if (!_pNodePoseComp) continue;
+					// 親のアニメーターが組んだノードのポーズ
+					const auto* _pAnimComp = a_ctx.pWorld->RefData<Component::AnimatorComponent>(_parentID);
+					if (!_pAnimComp) continue;
 
-					// ノード行列配列取得
-					auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
-					auto _nodePoseVec = _nodePosePool.RefRange(_pNodePoseComp->nodePoseHandle);
+					const auto _nodePoseVec = Component::GetAnimatorNodePose(*a_ctx.pWorld, *_pAnimComp);
 					if (_nodePoseVec.empty()) continue;
 					if (_followComp.targetNodeIdx >= _nodePoseVec.size()) continue;
 
@@ -65,7 +63,8 @@ namespace App::System
 				}
 			}
 		)
-		// 絞り込みに使わない読み : 親のノードポーズ
-		.Reads<Component::NodePoseComponent>();
+		// 絞り込みに使わない読み : 親のアニメーターと、それが組んだノードのポーズ
+		.Reads<Component::AnimatorComponent>()
+		.ReadsResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>, Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
 	}
 }

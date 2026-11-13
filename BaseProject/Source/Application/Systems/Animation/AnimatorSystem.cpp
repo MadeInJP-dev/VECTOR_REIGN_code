@@ -6,9 +6,7 @@
 
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
 #include "Application/Components/Animation/AnimatorInputComponent.h"
-#include "Application/Components/Animation/SkeletonPoseComponent.h"
 
 namespace App::System
 {
@@ -19,10 +17,10 @@ namespace App::System
 		using BonePool = Engine::Pool::RangePool<Engine::Resource::BoneMatrix>;
 
 		//--------------------------------------------------------------------------------------
-		// 作り直し : エディターで設計図の構成(レイヤー・ノード)を変えたら、インスタンスを作り直す。
-		// プールを伸ばすのでメインスレッドで、進める前に行う
+		// 作り直し : エディターで設計図の構成(レイヤー・ノード・ポーズ処理)を変えたら、インスタンスを作り直す。
+		// 範囲も取り直してプールを伸ばすのでメインスレッドで、進める前に行う
 		//--------------------------------------------------------------------------------------
-		a_world.ActiveTask<const Component::ModelComponent, const Component::AnimatorComponent, Component::NodePoseComponent, Component::SkeletonPoseComponent>(
+		a_world.ActiveTask<const Component::ModelComponent, const Component::AnimatorComponent>(
 			Engine::ECS::ESystemPhase::Animation,
 			"AnimatorSystem_Rebuild",
 			[](
@@ -30,9 +28,7 @@ namespace App::System
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
 				const Component::ModelComponent* a_modelArray,
-				const Component::AnimatorComponent* a_animatorArray,
-				Component::NodePoseComponent* a_nodePoseArray,
-				Component::SkeletonPoseComponent* a_skeletonArray
+				const Component::AnimatorComponent* a_animatorArray
 			)
 			{
 				auto& _instancePool = a_ctx.pWorld->RefResource<InstancePool>();
@@ -48,20 +44,19 @@ namespace App::System
 					const auto* _pModel = a_ctx.pServices->pResourceManager->Get(a_modelArray[_i].handle);
 					if (!_pModel) continue;
 
-					// 範囲も取り直すので、ポーズのコンポーネントのハンドルも差し替える
 					_pInstance->Init(*_animComp.pAnimator, *_pModel, a_ctx.pWorld->RefResource<NodePosePool>(), a_ctx.pWorld->RefResource<BonePool>());
-					a_nodePoseArray[_i].nodePoseHandle = _pInstance->GetNodePoseHandle();
-					a_skeletonArray[_i].skeletonPoseHandle = _pInstance->GetSkeletonPoseHandle();
 				}
 			}
 		)
 		.WritesResource<InstancePool, NodePosePool, BonePool>()
 		.Before("AnimatorSystem");
 
-
-		// ノードポーズは書くので非 const(後ろの加算・腰のひねり・構えとの順序の辺はこれで張られる)。
-		// 自分のチャンクのインスタンスとプールの自分の範囲だけを書くので、ワーカーで回す
-		a_world.ActiveTask<const Component::ModelComponent, const Component::AnimatorComponent, const Component::AnimatorInputComponent, Component::NodePoseComponent>(
+		//--------------------------------------------------------------------------------------
+		// 1フレーム進める : 遷移・クリップ・レイヤーの合成・ポーズ処理・world・ボーン行列。
+		// 書くのは自分のインスタンスと、プールの中の自分の範囲だけなのでワーカーで回す。
+		// ポーズを読む側(追従・損傷エフェクト・描画)は、ReadsResource でこのタスクの後ろに並ぶ
+		//--------------------------------------------------------------------------------------
+		a_world.ActiveTask<const Component::ModelComponent, const Component::AnimatorComponent, const Component::AnimatorInputComponent>(
 			Engine::ECS::ESystemPhase::Animation,
 			"AnimatorSystem",
 			[](
@@ -70,17 +65,16 @@ namespace App::System
 				const Engine::ECS::SystemContext& a_ctx,
 				const Component::ModelComponent* a_modelArray,
 				const Component::AnimatorComponent* a_animatorArray,
-				const Component::AnimatorInputComponent* a_inputArray,
-				Component::NodePoseComponent* a_nodePoseArray
+				const Component::AnimatorInputComponent* a_inputArray
 			)
 			{
 				auto& _instancePool = a_ctx.pWorld->RefResource<InstancePool>();
 				auto& _nodePosePool = a_ctx.pWorld->RefResource<NodePosePool>();
+				auto& _bonePool = a_ctx.pWorld->RefResource<BonePool>();
 
 				Engine::Graphics::Animation::AnimatorUpdateContext _updateCtx;
 				_updateCtx.pResourceManager = a_ctx.pServices->pResourceManager;
 				_updateCtx.dt = a_ctx.dt;
-				_updateCtx.isBuildPose = false;		// world とボーン行列は、移行の間は CalcNode / Skinning が作る
 
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
@@ -96,11 +90,13 @@ namespace App::System
 					_updateCtx.pAnimator = _animComp.pAnimator;
 					_updateCtx.pModel = _pModel;
 					_updateCtx.pInput = &a_inputArray[_i].input;
-					_pInstance->Update(_updateCtx, _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle), {});
+					_pInstance->Update(_updateCtx,
+						_nodePosePool.RefRange(_pInstance->GetNodePoseHandle()),
+						_bonePool.RefRange(_pInstance->GetSkeletonPoseHandle()));
 				}
 			}
 		).OnWorker()
-		// インスタンスの状態を進める(パラメーターは PreUpdate で書かれている)
-		.WritesResource<InstancePool>();
+		// インスタンスの状態と、プールの自分の範囲(ノードポーズ・ボーン行列)を書く
+		.WritesResource<InstancePool, NodePosePool, BonePool>();
 	}
 }

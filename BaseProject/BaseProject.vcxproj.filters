@@ -2079,9 +2079,6 @@
     <ClCompile Include="Source\Application\Systems\Audio\AudioListenerSystem.cpp">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\CalcNodeSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.cpp">
       <Filter>Source\Application\Systems\Transform</Filter>
     </ClCompile>
@@ -2138,9 +2135,6 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Combat\DebugKillSystem.cpp">
       <Filter>Source\Application\Systems\Combat</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\SkinningSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Attachment\AttachmentDispatchSystem.cpp">
       <Filter>Source\Application\Systems\Attachment</Filter>
@@ -4100,9 +4094,6 @@
     <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h">
       <Filter>Source\Application\Systems\Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\CalcNodeSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.h">
       <Filter>Source\Application\Systems\Transform</Filter>
     </ClInclude>
@@ -4168,9 +4159,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Combat\DebugKillSystem.h">
       <Filter>Source\Application\Systems\Combat</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\SkinningSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentDispatchSystem.h">
       <Filter>Source\Application\Systems\Attachment</Filter>

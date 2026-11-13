@@ -71,6 +71,7 @@ namespace Editor::Inspector
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::NodePoseComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::SkeletonPoseComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::DynamicRaytracingComponent>());
+			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::AnimatorInputComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<Engine::ECS::PostDeserializeTag>());
 			if (_cmd.toSig.test(a_pWorld->GetCompTypeID<Engine::ECS::ActiveTag>()))
 			{

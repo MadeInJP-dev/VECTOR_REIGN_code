@@ -6,7 +6,7 @@
 #include "Application/Components/Character/HPScaleEffectComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
+#include "Application/Components/Animation/AnimatorComponent.h"
 #include "Engine/ECS/Components/HierarchyComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Effect/EffectPlayRequestComponent.h"
@@ -226,11 +226,10 @@ namespace App::System
 			std::span<Component::HPScaleEffectComponent> a_effectArray,
 			std::span<const Component::HealthComponent> a_healthArray,
 			std::span<const Component::ModelComponent> a_modelArray,
-			std::span<const Component::NodePoseComponent> a_nodePoseArray,
+			std::span<const Component::AnimatorComponent> a_animatorArray,
 			std::span<const Component::WorldMatrixComponent> a_worldMatArray)
 		{
 			auto& _world = *a_ctx.pWorld;
-			auto& _nodePosePool = _world.RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
 
 			for (size_t _i = 0; _i < a_count; ++_i)
 			{
@@ -265,7 +264,7 @@ namespace App::System
 				const auto* _pParam = FindLevelParam(_effect);
 				if (!_pParam || _effect.pointCount <= 0) continue;
 
-				auto _nodePoseVec = _nodePosePool.RefRange(a_nodePoseArray[_i].nodePoseHandle);
+				const auto _nodePoseVec = Component::GetAnimatorNodePose(_world, a_animatorArray[_i]);
 				if (_nodePoseVec.empty()) continue;
 
 				// 付けたエフェクトは親の拡縮を継がないので、ノードの位置には機体のスケールを掛けて渡す
@@ -349,7 +348,7 @@ namespace App::System
 			Component::HPScaleEffectComponent,
 			const Component::HealthComponent,
 			const Component::ModelComponent,
-			const Component::NodePoseComponent,
+			const Component::AnimatorComponent,
 			const Component::WorldMatrixComponent>(
 			Engine::ECS::ESystemPhase::PostUpdate,
 			"HPScaleEffectSystem",
@@ -358,7 +357,9 @@ namespace App::System
 		// 順序 : 減った後の体力を見る
 		.After({ "HealthSystem" })
 		// 絞り込みに使わない読み : 親子の深さ(付けて出すエフェクトの親として)
-		.Reads<Engine::ECS::HierarchyComponent>();
+		.Reads<Engine::ECS::HierarchyComponent>()
+		// アニメーターが組んだノードのポーズ
+		.ReadsResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>, Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
 
 		//--------------------------------------------------------------------------
 		// [PostUpdate] 煙の軌道の片付け
