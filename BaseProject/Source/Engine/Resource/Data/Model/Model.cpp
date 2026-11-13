@@ -19,6 +19,20 @@ namespace Engine::Resource
 		}
 		return 0;
 	}
+	uint32_t Model::AddAnimation(const Handle<AnimationData>& a_handle, const std::string& a_name)
+	{
+		const uint32_t _id = MakeSubAssetIDs("Animation", { a_name }).front();
+		if (GetAnimationHandleFromID(_id).IsValid())
+		{
+			ENGINE_WARNING("[Model] %s にはアニメーション %s がすでにあります", m_AssetData.name.c_str(), a_name.c_str());
+			return 0;
+		}
+
+		m_AssetData.animationIDs.push_back(_id);
+		m_runtimeData.animations.push_back(a_handle);
+		return _id;
+	}
+
 	Handle<AnimationData> Model::GetAnimationHandleFromID(uint32_t a_id) const
 	{
 		if (a_id == 0) return {};

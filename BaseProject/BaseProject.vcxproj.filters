@@ -2100,6 +2100,9 @@
     <ClCompile Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.cpp">
       <Filter>Source\Application\Systems\Weapon</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponBodyRecoilSystem.cpp">
+      <Filter>Source\Application\Systems\Weapon</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\HitFlashSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
@@ -4059,6 +4062,12 @@
       <Filter>Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h">
+      <Filter>Source\Application\Systems\Weapon</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\BodyRecoilComponent.h">
+      <Filter>Source\Application\Components\Weapon\WeaponConfig</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponBodyRecoilSystem.h">
       <Filter>Source\Application\Systems\Weapon</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h">

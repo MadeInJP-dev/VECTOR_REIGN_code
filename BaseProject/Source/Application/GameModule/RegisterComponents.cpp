@@ -57,6 +57,7 @@
 #include "Application/Components/Weapon/WeaponFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/MuzzleComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/WeaponRecoilComponent.h"
+#include "Application/Components/Weapon/WeaponConfig/BodyRecoilComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/AutoFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/BurstFireComponent.h"
 #include "Application/Components/Weapon/WeaponConfig/SemiAutoFireComponent.h"
@@ -189,6 +190,8 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::MuzzleComponent>("MuzzleComponent");
 		// 撃ったときのカメラへの反動。撃ち方のコンポーネントの必須。揺らすのは WeaponRecoilSystem → CameraShakeSystem
 		a_registry.RegisterType<Component::WeaponRecoilComponent>("WeaponRecoilComponent");
+		// 撃ったときの機体の腕・肩の反動の強さ。撃ち方と肩の武器の必須。揺らすのは WeaponBodyRecoilSystem → アニメーターの反動のレイヤー
+		a_registry.RegisterType<Component::BodyRecoilComponent>("BodyRecoilComponent");
 		a_registry.RegisterType<Component::AutoFireComponent>("AutoFireComponent");
 		a_registry.RegisterType<Component::BurstFireComponent>("BurstFireComponent");
 		a_registry.RegisterType<Component::SemiAutoFireComponent>("SemiAutoFireComponent");

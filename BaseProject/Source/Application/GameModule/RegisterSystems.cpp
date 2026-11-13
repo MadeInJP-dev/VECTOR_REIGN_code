@@ -65,6 +65,7 @@
 #include "Application/Systems/Weapon/WeaponProjectileSpawnSystem.h"
 #include "Application/Systems/Weapon/MuzzleFlashSystem.h"
 #include "Application/Systems/Weapon/WeaponRecoilSystem.h"
+#include "Application/Systems/Weapon/WeaponBodyRecoilSystem.h"
 #include "Application/Systems/Weapon/MissileFireSystem.h"
 #include "Application/Systems/Physics/CollisionEventClearSystem.h"
 #include "Application/Systems/Physics/HitDetectSystem.h"
@@ -272,6 +273,8 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::MuzzleFlashSystem>();
 		// プレイヤーの武器が撃ったら反動をカメラの揺れへ足す(弾が出たかを見るので弾の生成の後)
 		a_world.RegisterSystem<System::WeaponRecoilSystem>();
+		// 撃った武器の取り付け口に合わせて、機体のアニメーターの反動のレイヤーを再生させる
+		a_world.RegisterSystem<System::WeaponBodyRecoilSystem>();
 		// 動くコライダーのボディを今の姿勢へ合わせる
 		a_world.RegisterSystem<System::SyncPhysicsBodySystem>();
 		a_world.RegisterSystem<System::CollisionEventClearSystem>();

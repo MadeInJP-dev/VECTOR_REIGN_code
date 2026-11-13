@@ -1199,6 +1199,11 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponBodyRecoilSystem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\HitFlashSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2449,6 +2454,8 @@
     <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\BodyRecoilComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponBodyRecoilSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h" />
     <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponRecoilComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\HitFlashComponent.h" />

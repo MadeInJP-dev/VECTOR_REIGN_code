@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Application/Components/Weapon/WeaponConfig/MuzzleComponent.h"
+#include "Application/Components/Weapon/WeaponConfig/BodyRecoilComponent.h"
 
 namespace App::Component
 {
@@ -88,8 +89,8 @@ namespace App::Component
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::MissileFireComponent>
 {
-	// 発射位置の基準は銃口なので必ず持たせる
-	using Requires = Engine::ECS::RequireComponents<App::Component::MuzzleComponent>;
+	// 発射位置の基準は銃口なので必ず持たせる。撃ったときの機体の反動(肩の揺れ)の強さも
+	using Requires = Engine::ECS::RequireComponents<App::Component::MuzzleComponent, App::Component::BodyRecoilComponent>;
 
 	static void Archive(Engine::Persistence::Archive& a_ar, void* a_pData)
 	{

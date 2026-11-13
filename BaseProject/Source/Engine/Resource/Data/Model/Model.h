@@ -181,6 +181,19 @@ namespace Engine::Resource
 		Handle<AnimationData> GetAnimationHandleFromID(uint32_t a_id) const;
 
 		/// <summary>
+		/// アニメーションを末尾に足す(道具・エディターでクリップを足すとき用)
+		/// </summary>
+		/// <remarks>
+		/// 番号はアニメーション名から作る(MakeSubAssetIDs と同じ規則)。同じ番号がすでにあれば足さない。
+		/// 既存のアニメーションの番号と並びは変えないので、それを指すアニメーターはそのまま使える。
+		/// 残すには ModelIO::Write で書き出す
+		/// </remarks>
+		/// <param name="a_handle">足すアニメーション(リソースマネージャーへ預けたもの)</param>
+		/// <param name="a_name">アニメーション名</param>
+		/// <returns>足したアニメーションの番号。足せなければ 0</returns>
+		uint32_t AddAnimation(const Handle<AnimationData>& a_handle, const std::string& a_name);
+
+		/// <summary>
 		/// 枠に使うマテリアル(モデルの中のもの)を引く
 		/// </summary>
 		/// <param name="a_slot">枠(描画コマンドの materialSlot)</param>
