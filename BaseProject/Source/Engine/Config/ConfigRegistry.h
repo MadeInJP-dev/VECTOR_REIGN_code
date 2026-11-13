@@ -11,6 +11,7 @@ namespace Engine::Config
 		Window,		// ウィンドウ・フレームレート
 		Graphics,	// 描画
 		Input,		// 入力
+		Audio,		// 音
 		Game,		// ゲーム側(App)の設定
 		Debug,		// デバッグ表示
 		Count

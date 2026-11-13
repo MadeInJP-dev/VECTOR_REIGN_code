@@ -14,6 +14,7 @@ namespace Engine::Config
 		case EConfigCategory::Window:	return "Window";
 		case EConfigCategory::Graphics:	return "Graphics";
 		case EConfigCategory::Input:	return "Input";
+		case EConfigCategory::Audio:	return "Audio";
 		case EConfigCategory::Game:		return "Game";
 		case EConfigCategory::Debug:	return "Debug";
 		default:						return "Unknown";

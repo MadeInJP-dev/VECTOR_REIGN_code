@@ -31,8 +31,8 @@ namespace App::Game
 
 		struct SoundSettings
 		{
-			// マスター音量
-			uint32_t mainVol = 50;
+			// マスター音量。他のソフトと並べて小さすぎないよう 80 から始める(2026-11-13 のプレイ感想)
+			uint32_t mainVol = 80;
 
 			// 各種音量
 			uint32_t bgmVol = 100;

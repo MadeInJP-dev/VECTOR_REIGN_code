@@ -1,4 +1,8 @@
 {
+    "AudioConfig": {
+        "isMasteringLimiter": true,
+        "outputGainDb": 17.0
+    },
     "BuildConfig": {
         "isD3DDebugLayer": false,
         "isDebugKeys": true,

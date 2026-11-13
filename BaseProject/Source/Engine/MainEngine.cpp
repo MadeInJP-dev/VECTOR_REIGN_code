@@ -181,6 +181,8 @@ namespace Engine
 
 		// オーディオエンジンの初期化
 		m_upAudioManager = std::make_unique<Audio::AudioManager>();
+		// 出力の設定は作る前に流し込む(リミッターはオーディオエンジンを作るときにしか付けられない)
+		_configRegistry.Register("AudioConfig", "Engine::Audio::AudioManager", Config::EConfigCategory::Audio, m_upAudioManager->RefConfig());
 		m_upAudioManager->Init(m_upResourceManager.get());
 
 		// サウンドの読み込み(SoundIO)はオーディオエンジンから作るので、ローダーの行き先として渡す

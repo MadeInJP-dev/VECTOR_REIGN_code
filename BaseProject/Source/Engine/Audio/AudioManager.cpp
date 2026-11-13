@@ -89,6 +89,18 @@ namespace Engine::Audio
 		}
 	}
 
+	void AudioManager::ApplyOutputGain()
+	{
+		if (!m_upAudioEngine) return;
+
+		const float _scale = m_config.CalcOutputGainScale();
+		if (_scale == m_appliedOutputGainScale) return;
+
+		// マスターボイスの音量。デバイスを作り直したとき(Reset)も DirectXTK が掛け直す
+		m_upAudioEngine->SetMasterVolume(_scale);
+		m_appliedOutputGainScale = _scale;
+	}
+
 	bool AudioManager::Init(Resource::ResourceManager* a_pResourceManager)
 	{
 		m_pResourceManager = a_pResourceManager;
@@ -101,9 +113,17 @@ namespace Engine::Audio
 #ifdef _DEBUG
 		_flgs |= DirectX::AudioEngine_Debug;
 #endif
+		// 出力を持ち上げても割れないよう、出力の手前で音を抑える
+		if (m_config.isMasteringLimiter)
+		{
+			_flgs |= DirectX::AudioEngine_UseMasteringLimiter;
+		}
 		// オーディオエンジン作成
 		m_upAudioEngine = std::make_unique<DirectX::AudioEngine>(_flgs);
 		m_upAudioEngine->SetReverb(DirectX::Reverb_Default);
+
+		m_appliedOutputGainScale = -1.0f;
+		ApplyOutputGain();
 
 		m_listener.OrientFront = { 0,0,1 };
 
@@ -180,6 +200,9 @@ namespace Engine::Audio
 	void AudioManager::Update()
 	{
 		if (!m_upAudioEngine) return;
+
+		// 設定画面で変えた出力音量を届ける
+		ApplyOutputGain();
 
 		// 手放された声(ReleaseSoundInstanceOnFinish)のうち、鳴り終わったものを返す
 		std::erase_if(m_releaseOnFinishHandles, [this](const Handle<Resource::SoundInstance>& a_handle)

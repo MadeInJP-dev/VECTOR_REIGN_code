@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "AudioConfig.h"
+
 namespace Engine::Audio
 {
 	/// <summary>
@@ -64,6 +66,10 @@ namespace Engine::Audio
 		//----------------------------------------------------------------------------------------------------
 		DirectX::AudioEngine* RefAudioEngine() { return m_upAudioEngine.get(); }
 		DirectX::AudioListener& RefAudioListner() { return m_listener; }
+
+		// 出力の設定(エンジン設定の "AudioConfig")。出力音量は次の Update で反映される
+		const AudioConfig& GetConfig() const { return m_config; }
+		AudioConfig& RefConfig() { return m_config; }
 
 		//----------------------------------------------------------------------------------------------------
 		// リスナー
@@ -187,6 +193,12 @@ namespace Engine::Audio
 		// 鳴っているものすべてへ音量を送り直す
 		void RefreshAllVolume();
 
+		/// <summary>
+		/// 出力音量(AudioConfig::outputGainDb)をオーディオエンジンへ送る
+		/// </summary>
+		/// <remarks>前に送った値と同じなら何もしない。設定画面で変えた値は次の Update で届く</remarks>
+		void ApplyOutputGain();
+
 	private:
 
 		// ---- メンバの宣言順が破棄順を決めるので入れ替えないこと ----
@@ -216,6 +228,10 @@ namespace Engine::Audio
 		// プレイヤーの音量。保存はアプリ側(ユーザーデータ)で、起動時と設定画面から流し込まれる
 		float m_userMasterVolume = 1.0f;
 		std::array<float, SOUND_GROUP_COUNT> m_userGroupVolumeArray = {};
+
+		// 出力の設定と、最後にオーディオエンジンへ送った出力音量の倍率(負なら未送信)
+		AudioConfig m_config = {};
+		float m_appliedOutputGainScale = -1.0f;
 
 		// サウンドの実体を引く先(借り物) : 持ち主は MainEngine
 		Resource::ResourceManager* m_pResourceManager = nullptr;
