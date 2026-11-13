@@ -30,7 +30,8 @@ namespace Engine::Graphics::Animation
 	public:
 
 		// 保存の形の版。中身の並びを変えたら上げる(旧 StateGraph 形式は版を持たないので 0 として扱う)
-		static constexpr uint32_t FORMAT_VERSION = 1;
+		// 2 : 入力の定義を足し、ポーズ処理が入力を名前で指すようにした
+		static constexpr uint32_t FORMAT_VERSION = 2;
 
 		Animator() = default;
 		~Animator() = default;
@@ -71,6 +72,12 @@ namespace Engine::Graphics::Animation
 		/// </summary>
 		/// <remarks>条件のパラメーターを選び直しただけのときに呼ぶ(インスタンスを作り直さずに済む)</remarks>
 		void ResolveParamIndices();
+
+		/// <summary>
+		/// ポーズ処理が指す入力の番号だけを作り直す。版数は上げない
+		/// </summary>
+		/// <remarks>ポーズ処理の入力を選び直しただけのときに呼ぶ</remarks>
+		void ResolveInputIndices();
 
 		//--------------------------------------------------------------------------------------------
 		// レイヤー(エディター)
@@ -138,6 +145,42 @@ namespace Engine::Graphics::Animation
 
 		/// <summary>パラメーターの定義の一覧を返す</summary>
 		const std::vector<AnimatorParam>& GetParams() const { return m_params; }
+
+		//--------------------------------------------------------------------------------------------
+		// 入力(エディター)
+		//
+		// ポーズ処理に渡す連続値の枠。並びの番号が値の枠の番号になる(ANIMATOR_MAX_INPUTS 個まで)。
+		// 何を書くかは書く側(ECS)が名前で決める
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>入力を足す。名前が重なるときは後ろに番号を付ける。枠がいっぱいなら足さない</summary>
+		/// <param name="a_name">入力名</param>
+		/// <param name="a_type">型</param>
+		/// <returns>足したら true</returns>
+		bool AddInput(const std::string& a_name, EAnimatorInputType a_type);
+
+		/// <summary>入力を消す。これを指すポーズ処理の参照も外す</summary>
+		/// <param name="a_hash">入力名のハッシュ</param>
+		void RemoveInput(UINT a_hash);
+
+		/// <summary>入力の名前を変え、これを指すポーズ処理の参照を付け替える</summary>
+		/// <param name="a_hash">今の名前のハッシュ</param>
+		/// <param name="a_name">新しい名前</param>
+		/// <returns>変えられたら true。無いか、ほかと名前が重なるときは false</returns>
+		bool RenameInput(UINT a_hash, const std::string& a_name);
+
+		/// <summary>入力の型を変える(参照の番号を作り直し、版数を上げる)</summary>
+		/// <param name="a_hash">入力名のハッシュ</param>
+		/// <param name="a_type">新しい型</param>
+		void SetInputType(UINT a_hash, EAnimatorInputType a_type);
+
+		/// <summary>入力の定義の一覧を返す</summary>
+		const std::vector<AnimatorInputDef>& GetInputs() const { return m_inputs; }
+
+		/// <summary>名前のハッシュから入力の番号(値の枠の番号)を引く</summary>
+		/// <param name="a_hash">入力名のハッシュ</param>
+		/// <returns>番号。無ければ ANIMATOR_INVALID_INDEX</returns>
+		uint32_t FindInputIndex(UINT a_hash) const { return Animation::FindInputIndex(m_inputs, a_hash); }
 
 		//--------------------------------------------------------------------------------------------
 		// ポーズ処理の列(エディター)
@@ -224,6 +267,13 @@ namespace Engine::Graphics::Animation
 		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
 		std::string MakeUniqueParamName(const std::string& a_name) const;
 
+		/// <summary>
+		/// 入力の一覧の中で重ならない名前を作る
+		/// </summary>
+		/// <param name="a_name">付けたい名前</param>
+		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		std::string MakeUniqueInputName(const std::string& a_name) const;
+
 	private:
 
 		//-------------------------------------------
@@ -246,6 +296,9 @@ namespace Engine::Graphics::Animation
 
 		// パラメーター : 全レイヤーで共通
 		std::vector<AnimatorParam> m_params = {};
+
+		// 入力 : ポーズ処理に渡す連続値の枠の定義
+		std::vector<AnimatorInputDef> m_inputs = {};
 
 		// ポーズ処理 : レイヤーの合成の後に、並び順に掛ける
 		std::vector<PoseModifier> m_poseModifiers = {};

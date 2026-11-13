@@ -38,6 +38,32 @@ namespace App::Component
 		}
 	}
 
+	//----------------------------------------------------------------------------------
+	// 今の入力の表示(アニメーターの入力の定義の名前と型で)
+	//----------------------------------------------------------------------------------
+	inline void EditAnimatorInputValues(Engine::ECS::CompEditContext& a_context, const Engine::Graphics::Animation::Animator* a_pAnimator)
+	{
+		namespace Anim = Engine::Graphics::Animation;
+
+		if (!a_pAnimator || a_pAnimator->GetInputs().empty()) return;
+		const auto* _pInputComp = a_context.pWorld->RefData<AnimatorInputComponent>(a_context.entity);
+		if (!_pInputComp) return;
+
+		Engine::EditorField::HelpText("Inputs");
+		const auto& _inputs = a_pAnimator->GetInputs();
+		for (size_t _i = 0; _i < _inputs.size() && _i < Anim::ANIMATOR_MAX_INPUTS; ++_i)
+		{
+			const Math::Vector4& _v = _pInputComp->input.values[_i];
+			switch (_inputs[_i].type)
+			{
+			case Anim::EAnimatorInputType::Float:		Engine::EditorField::Value(_inputs[_i].name.c_str(), "%.3f", _v.x); break;
+			case Anim::EAnimatorInputType::Bool:		Engine::EditorField::Value(_inputs[_i].name.c_str(), "%s", (_v.x != 0.0f) ? "true" : "false"); break;
+			case Anim::EAnimatorInputType::Vector3:		Engine::EditorField::Value(_inputs[_i].name.c_str(), "(%.2f, %.2f, %.2f)", _v.x, _v.y, _v.z); break;
+			case Anim::EAnimatorInputType::Quaternion:	Engine::EditorField::Value(_inputs[_i].name.c_str(), "(%.2f, %.2f, %.2f, %.2f)", _v.x, _v.y, _v.z, _v.w); break;
+			}
+		}
+	}
+
 	//==========================================================================================
 	// AnimatorComponent
 	//
@@ -182,5 +208,8 @@ struct Engine::ECS::ComponentTraits<App::Component::AnimatorComponent>
 
 		// 実行中のレイヤーごとの状態
 		App::Component::EditAnimatorInstanceState(a_context, _comp.pAnimator, _comp.instanceHandle);
+
+		// 今の入力(アニメーターの入力の定義の名前で)
+		App::Component::EditAnimatorInputValues(a_context, _comp.pAnimator);
 	}
 };

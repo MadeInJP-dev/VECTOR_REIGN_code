@@ -74,35 +74,19 @@ namespace Engine::Graphics::Animation
 			return _result;
 		}
 
-		/// <summary>照準と機体の向きの差を可動域で切り、追従させた今の狙いの回転を返す</summary>
+		/// <summary>狙う向きと体の向きの差を可動域で切り、追従させた今の狙いの回転を返す</summary>
 		/// <param name="a_settings">設定</param>
 		/// <param name="a_rState">状態(currentAim を進める)</param>
 		/// <param name="a_input">入力</param>
-		/// <param name="a_bodyConj">機体の向きの逆</param>
+		/// <param name="a_bodyConj">体の向きの逆</param>
 		/// <param name="a_dt">経過時間</param>
 		/// <returns>今の狙いの回転(モデル空間)</returns>
 		Math::Quaternion UpdateAim(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, const Math::Quaternion& a_bodyConj, float a_dt)
 		{
-			// 既定は視点角。ロック中は「自分 → ロック相手」の向きから作り直す
-			// (視点角には自分の位置が入っていないので、自機が画面の中央から外れるほどずれる)
-			float _aimYaw = DirectX::XMConvertToRadians(a_input.lookYawDeg);
-			float _aimPitch = DirectX::XMConvertToRadians(-a_input.lookPitchDeg);
-			if (a_input.isLocked)
-			{
-				Math::Vector3 _toTarget = a_input.lockedPosition - a_input.bodyPosition;
-				const float _lenSq = _toTarget.LengthSquared();
-				if (_lenSq > 1e-6f)
-				{
-					_toTarget /= std::sqrt(_lenSq);
-					_aimYaw = std::atan2(_toTarget.x, _toTarget.z);
-					_aimPitch = std::asin(std::clamp(-_toTarget.y, -1.0f, 1.0f));
-				}
-			}
+			Math::Quaternion _aimQuat = a_input.GetQuaternion(a_settings.aimRotationInput);
+			_aimQuat.Normalize();
 
-			Math::Quaternion _lookQuat = Math::Quaternion::CreateFromYawPitchRoll(_aimYaw, _aimPitch, 0.0f);
-			_lookQuat.Normalize();
-
-			Math::Quaternion _offsetQuat = _lookQuat * a_bodyConj;
+			Math::Quaternion _offsetQuat = _aimQuat * a_bodyConj;
 			_offsetQuat.Normalize();
 
 			// 可動域で切ってから作り直す(ロールは捨てる)
@@ -130,13 +114,13 @@ namespace Engine::Graphics::Animation
 		/// <summary>進行方向の逆へ手足を流すバネを進め、モデル空間の速度を返す(速度で駆動する)</summary>
 		/// <param name="a_settings">設定</param>
 		/// <param name="a_rState">状態(遅れのバネを進める)</param>
-		/// <param name="a_input">入力(実速度があればそれ、無ければ目標速度)</param>
-		/// <param name="a_bodyConj">機体の向きの逆</param>
+		/// <param name="a_input">入力(速度)</param>
+		/// <param name="a_bodyConj">体の向きの逆</param>
 		/// <param name="a_dt">経過時間</param>
 		/// <returns>モデル空間の速度(x:右 y:上 z:前)</returns>
 		Math::Vector3 UpdateLagSpring(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, const Math::Quaternion& a_bodyConj, float a_dt)
 		{
-			const Math::Vector3 _velocity = a_input.hasActualVelocity ? a_input.actualVelocity : a_input.desiredVelocity;
+			const Math::Vector3 _velocity = a_input.GetVector3(a_settings.velocityInput);
 			const Math::Vector3 _velModel = Math::Vector3::Transform(_velocity, a_bodyConj);
 
 			const float _lagLimit = DirectX::XMConvertToRadians(a_settings.lagLimitDeg);
@@ -168,13 +152,9 @@ namespace Engine::Graphics::Animation
 			const bool _hasAirChannel = std::any_of(a_settings.bones.begin(), a_settings.bones.end(),
 				[](const AdditivePoseSettings::Bone& a_bone) { return a_bone.channel == EAdditiveChannel::AimArm || a_bone.channel == EAdditiveChannel::LagBody; });
 
-			// チャージダッシュは地面すれすれでも体ごと倒したいので空中扱い
-			bool _isAir = a_input.isChargeDashing;
-			if (_hasAirChannel && a_input.hasGroundState) _isAir |= !a_input.isGround;
-
 			if (_hasAirChannel)
 			{
-				const float _airTarget = _isAir ? 1.0f : 0.0f;
+				const float _airTarget = a_input.GetBool(a_settings.isAirInput) ? 1.0f : 0.0f;
 				const float _airStep = a_settings.airBlendRate * a_dt;
 				if (a_rState.airBlend < _airTarget)	a_rState.airBlend = (std::min)(a_rState.airBlend + _airStep, _airTarget);
 				else								a_rState.airBlend = (std::max)(a_rState.airBlend - _airStep, _airTarget);
@@ -185,7 +165,7 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
-		/// <summary>体全体の前のめりの角度をバネで追わせる(動き方で最大角を変える)</summary>
+		/// <summary>体全体の前のめりの角度をバネで追わせる(段階の入力で最大角を選ぶ)</summary>
 		/// <param name="a_settings">設定</param>
 		/// <param name="a_rState">状態(前のめりのバネを進める)</param>
 		/// <param name="a_input">入力</param>
@@ -193,10 +173,14 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_dt">経過時間</param>
 		void UpdateBodyLean(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, const Math::Vector3& a_velModel, float a_dt)
 		{
-			const float _leanDeg =
-				a_input.isChargeDashing ? a_settings.leanDashDeg :
-				a_input.isBoost ? a_settings.leanBoostDeg :
-				a_settings.leanNormalDeg;
+			// 段階は四捨五入して範囲に収める。段階が無ければ倒さない
+			float _leanDeg = 0.0f;
+			if (!a_settings.leanLevelDegs.empty())
+			{
+				const int _maxLevel = static_cast<int>(a_settings.leanLevelDegs.size()) - 1;
+				const int _level = std::clamp(static_cast<int>(std::lround(a_input.GetFloat(a_settings.leanLevelInput))), 0, _maxLevel);
+				_leanDeg = a_settings.leanLevelDegs[_level];
+			}
 
 			Math::Vector3 _leanTarget = {};
 			const float _horizSpeed = std::sqrt(a_velModel.x * a_velModel.x + a_velModel.z * a_velModel.z);
@@ -324,8 +308,7 @@ namespace Engine::Graphics::Animation
 			if (a_settings.bones.empty()) return;
 			const AnimatorInput& _input = *a_ctx.pInput;
 
-			Math::Quaternion _bodyQuat = _input.bodyRotation;
-			if (_bodyQuat.LengthSquared() < 1e-6f) _bodyQuat = Math::Quaternion::Identity();
+			Math::Quaternion _bodyQuat = _input.GetQuaternion(a_settings.bodyRotationInput);
 			_bodyQuat.Normalize();
 			const Math::Quaternion _bodyConj = _bodyQuat.Conjugate();
 
@@ -358,7 +341,7 @@ namespace Engine::Graphics::Animation
 			return true;
 		}
 
-		/// <summary>機体と脚の向きの差の分だけ腰をひねり、上半身の根元で打ち消す</summary>
+		/// <summary>体と脚の向きの差の分だけ腰をひねり、上半身の根元で打ち消す</summary>
 		/// <param name="a_settings">設定</param>
 		/// <param name="a_rState">状態(脚の向きを進める)</param>
 		/// <param name="a_ctx">入力など</param>
@@ -367,7 +350,7 @@ namespace Engine::Graphics::Animation
 		{
 			const AnimatorInput& _input = *a_ctx.pInput;
 
-			const Math::Vector3 _bodyForward = Math::Matrix::CreateFromQuaternion(_input.bodyRotation).Forward();
+			const Math::Vector3 _bodyForward = Math::Matrix::CreateFromQuaternion(_input.GetQuaternion(a_settings.bodyRotationInput)).Forward();
 			float _bodyYaw = 0.0f;
 			if (!CalcYawFromDir(_bodyForward, 0.0f, _bodyYaw)) return;
 
@@ -377,11 +360,10 @@ namespace Engine::Graphics::Animation
 				a_rState.isLegYawValid = true;
 			}
 
-			// 接地していない間とチャージダッシュ中は機体の正面(ひねり無し)へ戻す。接地判定を持たないものは地上
-			bool _isAir = _input.isChargeDashing;
-			if (_input.hasGroundState) _isAir |= !_input.isGround;
+			// 空中では体の正面(ひねり無し)へ戻す
+			const bool _isAir = _input.GetBool(a_settings.isAirInput);
 
-			// 地上では進んでいる間だけ進行方向へ寄せる。止まっていれば今の向きのまま
+			// 地上では進んでいる間だけ進む向きへ寄せる。止まっていれば今の向きのまま
 			float _targetYaw = 0.0f;
 			bool _hasTarget = false;
 			if (_isAir)
@@ -391,7 +373,7 @@ namespace Engine::Graphics::Animation
 			}
 			else
 			{
-				_hasTarget = CalcYawFromDir(_input.desiredVelocity, a_settings.minMoveSpeed, _targetYaw);
+				_hasTarget = CalcYawFromDir(_input.GetVector3(a_settings.moveVelocityInput), a_settings.minMoveSpeed, _targetYaw);
 			}
 
 			if (_hasTarget)
@@ -430,7 +412,7 @@ namespace Engine::Graphics::Animation
 
 			a_rPose[_pivotIdx].local = _pivotWorld * _turn * _invParentWorld;
 
-			// 上半身の根元は逆にひねって、機体の向きのまま残す(腰の直下にあるときだけ)
+			// 上半身の根元は逆にひねって、体の向きのまま残す(腰の直下にあるときだけ)
 			const int _counterIdx = a_settings.counterNodeIndex;
 			if (_counterIdx >= 0 && static_cast<size_t>(_counterIdx) < _nodes.size() && _nodes[_counterIdx].parent == _pivotIdx)
 			{

@@ -63,6 +63,27 @@ namespace Engine::Graphics::Animation
 			m_params.clear();
 		}
 
+		// 入力
+		size_t _inputSize = m_inputs.size();
+		if (a_ar.BeginArray("inputs", _inputSize))
+		{
+			if (a_ar.IsLoading()) m_inputs.resize(_inputSize);
+
+			for (size_t _i = 0; _i < _inputSize; ++_i)
+			{
+				if (a_ar.BeginObject(_i))
+				{
+					m_inputs[_i].Archive(a_ar);
+					a_ar.EndObject();
+				}
+			}
+			a_ar.EndArray();
+		}
+		else if (a_ar.IsLoading())
+		{
+			m_inputs.clear();
+		}
+
 		// レイヤー
 		size_t _layerSize = m_upLayers.size();
 		if (a_ar.BeginArray("layers", _layerSize))
@@ -169,6 +190,7 @@ namespace Engine::Graphics::Animation
 		m_modelHandle = {};
 		m_upLayers.clear();
 		m_params.clear();
+		m_inputs.clear();
 		m_poseModifiers.clear();
 		m_structureVersion = IssueStructureVersion();
 	}
@@ -181,12 +203,18 @@ namespace Engine::Graphics::Animation
 		}
 	}
 
+	void Animator::ResolveInputIndices()
+	{
+		for (auto& _modifier : m_poseModifiers)
+		{
+			ResolvePoseModifierInputs(_modifier, m_inputs);
+		}
+	}
+
 	void Animator::RebuildReferences()
 	{
-		for (auto& _upLayer : m_upLayers)
-		{
-			_upLayer->ResolveParamIndices(m_params);
-		}
+		ResolveParamIndices();
+		ResolveInputIndices();
 		m_structureVersion = IssueStructureVersion();
 	}
 
@@ -310,6 +338,75 @@ namespace Engine::Graphics::Animation
 	}
 
 	//======================================================================================
+	// 入力
+	//======================================================================================
+	bool Animator::AddInput(const std::string& a_name, EAnimatorInputType a_type)
+	{
+		if (m_inputs.size() >= ANIMATOR_MAX_INPUTS)
+		{
+			ENGINE_WARNING("[Animator] 入力は %u 個までです", ANIMATOR_MAX_INPUTS);
+			return false;
+		}
+
+		AnimatorInputDef _input;
+		_input.name = MakeUniqueInputName(a_name);
+		_input.hash = Core::String::ToHash(_input.name);
+		_input.type = a_type;
+
+		m_inputs.push_back(std::move(_input));
+		RebuildReferences();
+		return true;
+	}
+
+	void Animator::RemoveInput(UINT a_hash)
+	{
+		const size_t _before = m_inputs.size();
+		std::erase_if(m_inputs, [a_hash](const AnimatorInputDef& a_input) { return a_input.hash == a_hash; });
+		if (m_inputs.size() == _before) return;
+
+		for (auto& _modifier : m_poseModifiers)
+		{
+			ForEachPoseModifierInputRef(_modifier, [a_hash](const char*, EAnimatorInputType, AnimatorInputRef& a_rRef)
+				{
+					if (a_rRef.hash == a_hash) a_rRef.hash = 0;
+				});
+		}
+		RebuildReferences();
+	}
+
+	bool Animator::RenameInput(UINT a_hash, const std::string& a_name)
+	{
+		const uint32_t _index = FindInputIndex(a_hash);
+		if (_index == ANIMATOR_INVALID_INDEX) return false;
+
+		const UINT _newHash = Core::String::ToHash(a_name);
+		if (_newHash == a_hash) return true;
+		if (FindInputIndex(_newHash) != ANIMATOR_INVALID_INDEX) return false;
+
+		m_inputs[_index].name = a_name;
+		m_inputs[_index].hash = _newHash;
+
+		for (auto& _modifier : m_poseModifiers)
+		{
+			ForEachPoseModifierInputRef(_modifier, [a_hash, _newHash](const char*, EAnimatorInputType, AnimatorInputRef& a_rRef)
+				{
+					if (a_rRef.hash == a_hash) a_rRef.hash = _newHash;
+				});
+		}
+		RebuildReferences();
+		return true;
+	}
+
+	void Animator::SetInputType(UINT a_hash, EAnimatorInputType a_type)
+	{
+		const uint32_t _index = FindInputIndex(a_hash);
+		if (_index == ANIMATOR_INVALID_INDEX || m_inputs[_index].type == a_type) return;
+
+		m_inputs[_index].type = a_type;
+		RebuildReferences();
+	}
+
+	//======================================================================================
 	// 実行
 	//======================================================================================
 	void Animator::InitParamSet(ParamSet& a_rParamSet) const
@@ -337,6 +434,18 @@ namespace Engine::Graphics::Animation
 		{
 			std::string _candidate = _baseName + "_" + std::to_string(_number);
 			if (FindParamIndex(m_params, Core::String::ToHash(_candidate)) == ANIMATOR_INVALID_INDEX) return _candidate;
+		}
+	}
+
+	std::string Animator::MakeUniqueInputName(const std::string& a_name) const
+	{
+		const std::string _baseName = a_name.empty() ? std::string("Input") : a_name;
+		if (FindInputIndex(Core::String::ToHash(_baseName)) == ANIMATOR_INVALID_INDEX) return _baseName;
+
+		for (int _number = 1; ; ++_number)
+		{
+			std::string _candidate = _baseName + "_" + std::to_string(_number);
+			if (FindInputIndex(Core::String::ToHash(_candidate)) == ANIMATOR_INVALID_INDEX) return _candidate;
 		}
 	}
 }

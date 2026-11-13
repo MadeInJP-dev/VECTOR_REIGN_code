@@ -3213,6 +3213,9 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.cpp">
+      <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClCompile>

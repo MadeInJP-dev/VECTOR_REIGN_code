@@ -45,7 +45,7 @@ namespace Engine::Graphics::Animation
 	/// 実行時の各レイヤーの状態
 	/// </summary>
 	/// <remarks>
-	/// 毎フレーム ECS から来る値(機体のワールドの向きなど)はここに置かず AnimatorInput へ、
+	/// 毎フレーム ECS から来る値(体のワールドの向きなど)はここに置かず AnimatorInput へ、
 	/// 作り手が決める値はレイヤーの設定(AnimatorLayer)へ置く
 	/// </remarks>
 	struct LayerState

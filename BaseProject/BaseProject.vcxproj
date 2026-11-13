@@ -459,6 +459,7 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.cpp" />

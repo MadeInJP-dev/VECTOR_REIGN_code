@@ -36,6 +36,16 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
+		/// <summary>入力の参照を保存・読み込みする(名前のハッシュだけ)</summary>
+		/// <param name="a_ar">保存先・読み込み元</param>
+		/// <param name="a_name">項目名</param>
+		/// <param name="a_rRef">参照</param>
+		void ArchiveInputRef(Persistence::Archive& a_ar, const char* a_name, AnimatorInputRef& a_rRef)
+		{
+			a_ar.Field(a_name, a_rRef.hash);
+			if (a_ar.IsLoading()) a_rRef.index = ANIMATOR_INVALID_INDEX;
+		}
+
 		/// <summary>名前のハッシュからノード番号を引く</summary>
 		/// <param name="a_nodes">モデルのノード</param>
 		/// <param name="a_name">ノード名</param>
@@ -69,6 +79,11 @@ namespace Engine::Graphics::Animation
 	{
 		Persistence::ArchiveSection _section(a_ar, "AdditivePose");
 		ArchiveVector(a_ar, "bones", bones);
+		ArchiveInputRef(a_ar, "bodyRotationInput", bodyRotationInput);
+		ArchiveInputRef(a_ar, "aimRotationInput", aimRotationInput);
+		ArchiveInputRef(a_ar, "velocityInput", velocityInput);
+		ArchiveInputRef(a_ar, "isAirInput", isAirInput);
+		ArchiveInputRef(a_ar, "leanLevelInput", leanLevelInput);
 		a_ar.Field("masterWeight", masterWeight);
 		a_ar.Field("yawLimitDeg", yawLimitDeg);
 		a_ar.Field("pitchLimitDeg", pitchLimitDeg);
@@ -80,9 +95,7 @@ namespace Engine::Graphics::Animation
 		a_ar.Field("lagArmScale", lagArmScale);
 		a_ar.Field("lagLegScale", lagLegScale);
 		a_ar.Field("airBlendRate", airBlendRate);
-		a_ar.Field("leanNormalDeg", leanNormalDeg);
-		a_ar.Field("leanBoostDeg", leanBoostDeg);
-		a_ar.Field("leanDashDeg", leanDashDeg);
+		a_ar.VectorField("leanLevelDegs", leanLevelDegs);
 		a_ar.Field("leanFullSpeed", leanFullSpeed);
 		a_ar.Field("leanStiffness", leanStiffness);
 		a_ar.Field("leanDamping", leanDamping);
@@ -91,6 +104,9 @@ namespace Engine::Graphics::Animation
 	void LowerBodyTurnSettings::Archive(Persistence::Archive& a_ar)
 	{
 		Persistence::ArchiveSection _section(a_ar, "LowerBodyTurn");
+		ArchiveInputRef(a_ar, "bodyRotationInput", bodyRotationInput);
+		ArchiveInputRef(a_ar, "moveVelocityInput", moveVelocityInput);
+		ArchiveInputRef(a_ar, "isAirInput", isAirInput);
 		a_ar.StringField("pivotNodeName", pivotNodeName);
 		a_ar.StringField("counterNodeName", counterNodeName);
 		a_ar.Field("turnRate", turnRate);
@@ -194,6 +210,55 @@ namespace Engine::Graphics::Animation
 			}
 		};
 		std::visit(Visitor{ _nodes }, a_rModifier.settings);
+	}
+
+	void ForEachPoseModifierInputRef(PoseModifier& a_rModifier, const std::function<void(const char*, EAnimatorInputType, AnimatorInputRef&)>& a_func)
+	{
+		struct Visitor
+		{
+			const std::function<void(const char*, EAnimatorInputType, AnimatorInputRef&)>& func;
+
+			void operator()(AdditivePoseSettings& a_rSettings) const
+			{
+				func("Body Rotation", EAnimatorInputType::Quaternion, a_rSettings.bodyRotationInput);
+				func("Aim Rotation", EAnimatorInputType::Quaternion, a_rSettings.aimRotationInput);
+				func("Velocity", EAnimatorInputType::Vector3, a_rSettings.velocityInput);
+				func("Is Air", EAnimatorInputType::Bool, a_rSettings.isAirInput);
+				func("Lean Level", EAnimatorInputType::Float, a_rSettings.leanLevelInput);
+			}
+			void operator()(LowerBodyTurnSettings& a_rSettings) const
+			{
+				func("Body Rotation", EAnimatorInputType::Quaternion, a_rSettings.bodyRotationInput);
+				func("Move Velocity", EAnimatorInputType::Vector3, a_rSettings.moveVelocityInput);
+				func("Is Air", EAnimatorInputType::Bool, a_rSettings.isAirInput);
+			}
+			void operator()(FixedPoseSettings& /*a_rSettings*/) const {}
+		};
+		std::visit(Visitor{ a_func }, a_rModifier.settings);
+	}
+
+	void ResolvePoseModifierInputs(PoseModifier& a_rModifier, const std::vector<AnimatorInputDef>& a_inputs)
+	{
+		const std::string& _modifierName = a_rModifier.name;
+		ForEachPoseModifierInputRef(a_rModifier, [&a_inputs, &_modifierName](const char* a_label, EAnimatorInputType a_type, AnimatorInputRef& a_rRef)
+			{
+				a_rRef.index = FindInputIndex(a_inputs, a_rRef.hash);
+				if (a_rRef.index == ANIMATOR_INVALID_INDEX) return;
+
+				const AnimatorInputDef& _def = a_inputs[a_rRef.index];
+				if (_def.type != a_type)
+				{
+					// 型が違う入力は読まない(枠の中身の並びが違うため)
+					ENGINE_WARNING("[PoseModifier] %s の %s は %s の入力を指していますが、%s は %s です",
+						_modifierName.c_str(), a_label, GetAnimatorInputTypeName(a_type), _def.name.c_str(), GetAnimatorInputTypeName(_def.type));
+					a_rRef.index = ANIMATOR_INVALID_INDEX;
+				}
+				else if (a_rRef.index >= ANIMATOR_MAX_INPUTS)
+				{
+					ENGINE_WARNING("[PoseModifier] 入力 %s は枠(%u 個)の外なので読みません", _def.name.c_str(), ANIMATOR_MAX_INPUTS);
+					a_rRef.index = ANIMATOR_INVALID_INDEX;
+				}
+			});
 	}
 
 	void RemovePoseModifierParamReferences(PoseModifier& a_rModifier, UINT a_paramHash)

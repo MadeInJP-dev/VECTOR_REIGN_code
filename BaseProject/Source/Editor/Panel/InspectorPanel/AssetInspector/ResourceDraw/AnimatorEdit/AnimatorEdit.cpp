@@ -149,6 +149,44 @@ namespace Editor::Inspector
 			return _isChanged;
 		}
 
+		/// <summary>入力を選ぶコンボ(型の合う入力だけを出す)</summary>
+		/// <param name="a_label">欄の名前</param>
+		/// <param name="a_animator">アニメーター</param>
+		/// <param name="a_type">選べる型</param>
+		/// <param name="a_rRef">選んでいる入力</param>
+		/// <returns>選び直したら true</returns>
+		bool InputRefCombo(const char* a_label, const Anim::Animator& a_animator, Anim::EAnimatorInputType a_type, Anim::AnimatorInputRef& a_rRef)
+		{
+			const auto& _inputs = a_animator.GetInputs();
+			const uint32_t _index = a_animator.FindInputIndex(a_rRef.hash);
+			const char* _preview = (_index != Anim::ANIMATOR_INVALID_INDEX) ? _inputs[_index].name.c_str() : (a_rRef.hash == 0 ? "(None)" : "(Missing)");
+
+			const std::string _label = std::string(a_label) + " (" + Anim::GetAnimatorInputTypeName(a_type) + ")";
+			bool _isChanged = false;
+			if (Engine::EditorField::ComboScope _combo{ _label.c_str(), _preview })
+			{
+				if (Engine::EditorField::Selectable("(None)", a_rRef.hash == 0))
+				{
+					a_rRef.hash = 0;
+					_isChanged = true;
+				}
+				for (size_t _i = 0; _i < _inputs.size(); ++_i)
+				{
+					if (_inputs[_i].type != a_type) continue;
+
+					Engine::EditorField::IDScope _id(static_cast<int>(_i));
+					const bool _isSelected = (_inputs[_i].hash == a_rRef.hash);
+					if (Engine::EditorField::Selectable(_inputs[_i].name.c_str(), _isSelected))
+					{
+						a_rRef.hash = _inputs[_i].hash;
+						_isChanged = true;
+					}
+					if (_isSelected) Engine::EditorField::SetItemDefaultFocus();
+				}
+			}
+			return _isChanged;
+		}
+
 		/// <summary>名前を入れて作るポップアップ(開くのは呼ぶ側)</summary>
 		/// <param name="a_popupID">ポップアップの ID</param>
 		/// <param name="a_rName">入力中の名前</param>
@@ -259,6 +297,68 @@ namespace Editor::Inspector
 		}
 
 		//----------------------------------------------------------------------------------
+		// 入力
+		//----------------------------------------------------------------------------------
+
+		/// <summary>入力の一覧(名前・型の変更・追加・削除)。並びが値の枠の番号になる</summary>
+		/// <param name="a_rAnimator">アニメーター</param>
+		void DrawInputs(Anim::Animator& a_rAnimator)
+		{
+			if (!Engine::EditorField::CollapsingHeader("Inputs")) return;
+			Engine::EditorField::HelpText("Continuous values written by the game every frame for the pose modifiers.");
+
+			UINT _removeHash = 0;
+			UINT _renameHash = 0;
+			std::string _renameTo;
+			UINT _retypeHash = 0;
+			Anim::EAnimatorInputType _retypeTo = Anim::EAnimatorInputType::Float;
+			for (size_t _i = 0; _i < a_rAnimator.GetInputs().size(); ++_i)
+			{
+				const Anim::AnimatorInputDef& _input = a_rAnimator.GetInputs()[_i];
+				Engine::EditorField::IDScope _id(static_cast<int>(_i));
+
+				if (Engine::EditorField::DeleteSmallButton("x")) _removeHash = _input.hash;
+				Engine::EditorField::SameLine();
+
+				// 名前と型は、書き換えると参照の付け替えが要るので、確定してから Animator に任せる
+				std::string _name = _input.name;
+				if (Engine::EditorField::Field((std::to_string(_i) + " Name").c_str(), _name) && !_name.empty())
+				{
+					_renameHash = _input.hash;
+					_renameTo = _name;
+				}
+				Anim::EAnimatorInputType _type = _input.type;
+				if (Engine::EditorField::Field("Type", _type))
+				{
+					_retypeHash = _input.hash;
+					_retypeTo = _type;
+				}
+			}
+			if (_removeHash != 0) a_rAnimator.RemoveInput(_removeHash);
+			if (_renameHash != 0) a_rAnimator.RenameInput(_renameHash, _renameTo);
+			if (_retypeHash != 0) a_rAnimator.SetInputType(_retypeHash, _retypeTo);
+
+			// 追加
+			static std::string s_newName;
+			static Anim::EAnimatorInputType s_newType = Anim::EAnimatorInputType::Float;
+			if (Engine::EditorField::CreateButton("Add Input")) ImGui::OpenPopup("AddInputPopup");
+			if (ImGui::BeginPopup("AddInputPopup"))
+			{
+				Engine::EditorField::Field("Name", s_newName);
+				Engine::EditorField::Field("Type", s_newType);
+				if (Engine::EditorField::CreateButton("Create") && !s_newName.empty())
+				{
+					a_rAnimator.AddInput(s_newName, s_newType);
+					s_newName.clear();
+					ImGui::CloseCurrentPopup();
+				}
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::Button("Cancel")) ImGui::CloseCurrentPopup();
+				ImGui::EndPopup();
+			}
+		}
+
+		//----------------------------------------------------------------------------------
 		// ポーズ処理の列
 		//----------------------------------------------------------------------------------
 
@@ -290,9 +390,19 @@ namespace Editor::Inspector
 			Engine::EditorField::Field("Lag Arm Scale", a_rSettings.lagArmScale, 0.01f, 0.0f);
 			Engine::EditorField::Field("Lag Leg Scale", a_rSettings.lagLegScale, 0.01f, 0.0f);
 			Engine::EditorField::Field("Air Blend Rate", a_rSettings.airBlendRate, 0.1f, 0.0f);
-			Engine::EditorField::Field("Lean Normal (deg)", a_rSettings.leanNormalDeg, 0.5f, 0.0f, 90.0f);
-			Engine::EditorField::Field("Lean Boost (deg)", a_rSettings.leanBoostDeg, 0.5f, 0.0f, 90.0f);
-			Engine::EditorField::Field("Lean Dash (deg)", a_rSettings.leanDashDeg, 0.5f, 0.0f, 90.0f);
+			// 前のめりの最大角 : 段階の入力(Lean Level)の値で選ぶ
+			Engine::EditorField::Header("Lean Levels (deg)");
+			int _removeLevel = -1;
+			for (size_t _l = 0; _l < a_rSettings.leanLevelDegs.size(); ++_l)
+			{
+				Engine::EditorField::IDScope _id(static_cast<int>(_l));
+				if (Engine::EditorField::DeleteSmallButton("x")) _removeLevel = static_cast<int>(_l);
+				Engine::EditorField::SameLine();
+				Engine::EditorField::Field(("Level " + std::to_string(_l)).c_str(), a_rSettings.leanLevelDegs[_l], 0.5f, 0.0f, 90.0f);
+			}
+			if (_removeLevel >= 0) a_rSettings.leanLevelDegs.erase(a_rSettings.leanLevelDegs.begin() + _removeLevel);
+			if (Engine::EditorField::CreateButton("Add Lean Level")) a_rSettings.leanLevelDegs.push_back(a_rSettings.leanLevelDegs.empty() ? 0.0f : a_rSettings.leanLevelDegs.back());
+
 			Engine::EditorField::Field("Lean Full Speed", a_rSettings.leanFullSpeed, 0.1f, 0.0f);
 			Engine::EditorField::Field("Lean Stiffness", a_rSettings.leanStiffness, 0.1f, 0.0f);
 			Engine::EditorField::Field("Lean Damping", a_rSettings.leanDamping, 0.1f, 0.0f);
@@ -397,6 +507,14 @@ namespace Editor::Inspector
 
 				Engine::EditorField::Field("Name", _modifier.name);
 				Engine::EditorField::Field("Enabled", _modifier.isEnabled);
+
+				// 使う入力(型の合う入力から選ぶ)
+				bool _isInputChanged = false;
+				Anim::ForEachPoseModifierInputRef(_modifier, [&a_rAnimator, &_isInputChanged](const char* a_label, Anim::EAnimatorInputType a_type, Anim::AnimatorInputRef& a_rRef)
+					{
+						_isInputChanged |= InputRefCombo(a_label, a_rAnimator, a_type, a_rRef);
+					});
+				if (_isInputChanged) a_rAnimator.ResolveInputIndices();
 
 				struct Visitor
 				{
@@ -923,6 +1041,9 @@ namespace Editor::Inspector
 		Engine::EditorField::Line();
 
 		DrawParams(*a_pAnimator);
+		Engine::EditorField::Line();
+
+		DrawInputs(*a_pAnimator);
 		Engine::EditorField::Line();
 
 		DrawPoseModifiers(_services, *a_pAnimator);
