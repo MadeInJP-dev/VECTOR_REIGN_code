@@ -6,8 +6,7 @@
 #include "Engine/Resource/Manager/AssetDatabase/AssetTypes.h"
 
 //------------------------------------------------------------------------------------------
-// このヘッダーはAnimatorAsset -> StateGraphEditor 経由で
-// ResourceManagerより先に読まれるため、重いヘッダーは持ち込まない。
+// 多くのヘッダーから読まれるので、重いヘッダー(ResourceManager など)は持ち込まない。
 //------------------------------------------------------------------------------------------
 
 namespace Editor

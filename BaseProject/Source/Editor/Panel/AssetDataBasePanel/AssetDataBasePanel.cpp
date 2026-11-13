@@ -1,5 +1,5 @@
 ﻿#include "AssetDataBasePanel.h"
-#include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
+#include "Engine/Graphics/Animation/Animator/IO/AnimatorIO.h"
 #include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
 #include "Engine/Resource/Data/EffectAsset/IO/EffectAssetIO.h"
 #include "Engine/Resource/Data/UIMaterial/IO/UIMaterialIO.h"
@@ -22,8 +22,8 @@ namespace Editor
 {
 	AssetDataBasePanel::AssetDataBasePanel()
 	{
-		m_assetCreateFuncs[Resource::EAssetType::AnimatorAsset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
-			Resource::AnimatorAssetIO::Create(*a_services.pResourceManager, path, name);
+		m_assetCreateFuncs[Resource::EAssetType::Animator] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {
+			Graphics::Animation::AnimatorIO::Create(*a_services.pResourceManager, path, name);
 			};
 
 		m_assetCreateFuncs[Resource::EAssetType::ParticlesAsset] = [](const Engine::EngineServices& a_services, const std::string& path, const std::string& name) {

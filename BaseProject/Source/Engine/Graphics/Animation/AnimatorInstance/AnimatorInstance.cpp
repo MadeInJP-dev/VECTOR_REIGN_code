@@ -3,6 +3,7 @@
 #include "../Animator/Animator.h"
 #include "../Animator/AnimatorLayer/AnimatorGraph/AnimatorGraph.h"
 #include "../AnimationEvaluator/AnimationEvaluator.h"
+#include "../Animator/PoseModifier/PoseModifierApply.h"
 #include "Engine/Resource/Data/Model/Model.h"
 #include "Engine/Resource/Data/Animation/Animation.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -149,6 +150,13 @@ namespace Engine::Graphics::Animation
 			m_layerStates[_i].prevNodeIndex = m_layerStates[_i].currentNodeIndex;
 		}
 
+		// ポーズ処理の状態
+		m_modifierStates.clear();
+		for (const auto& _modifier : a_animator.GetPoseModifiers())
+		{
+			m_modifierStates.push_back(CreatePoseModifierState(_modifier));
+		}
+
 		// 作業用バッファはここで確保しておき、ワーカーの中では確保しない
 		m_additiveReference.assign(_nodeCount, Math::Matrix::Identity());
 		m_blendBuffer.Evaluate({}, std::span<const Resource::Node>(_nodes.data(), _nodes.size()), _nodeCount);
@@ -168,6 +176,7 @@ namespace Engine::Graphics::Animation
 
 		m_param = {};
 		m_layerStates.clear();
+		m_modifierStates.clear();
 		m_additiveReference.clear();
 		m_isInitialized = false;
 	}
@@ -195,8 +204,20 @@ namespace Engine::Graphics::Animation
 		EvaluateLayers(a_ctx, a_nodePose);
 		if (_isAdvance) AdvanceTimes(a_ctx);
 
-		// ポーズ処理の列(ApplyPoseModifiers)は計画の Step 6 でここへ入る
+		// ポーズ処理の列 : レイヤーの合成の後、world を組む前に掛ける
+		if (a_ctx.isApplyPoseModifiers && a_ctx.pInput)
+		{
+			PoseModifierContext _modifierCtx;
+			_modifierCtx.pInput = a_ctx.pInput;
+			_modifierCtx.pModel = a_ctx.pModel;
+			_modifierCtx.pParams = &a_ctx.pAnimator->GetParams();
+			_modifierCtx.pParamSet = &m_param;
+			_modifierCtx.dt = a_ctx.dt;
+			_modifierCtx.stateAdditiveWeight = CalcAdditiveWeight(*a_ctx.pAnimator, 0);
+			ApplyPoseModifiers(a_ctx.pAnimator->GetPoseModifiers(), m_modifierStates, _modifierCtx, a_nodePose);
+		}
 
+		if (!a_ctx.isBuildPose) return;
 		BuildWorld(*a_ctx.pModel, a_nodePose);
 		BuildBones(*a_ctx.pModel, a_nodePose, a_bones);
 	}
@@ -601,5 +622,34 @@ namespace Engine::Graphics::Animation
 	{
 		const AnimatorNode* _pNode = GetCurrentNode(a_animator, a_layerIndex);
 		return _pNode && _pNode->nameHash == a_nodeNameHash;
+	}
+
+	float AnimatorInstance::CalcAdditiveWeight(const Animator& a_animator, size_t a_layerIndex) const
+	{
+		const AnimatorLayer* _pLayer = a_animator.GetLayer(a_layerIndex);
+		const LayerState* _pState = GetLayerState(a_layerIndex);
+		if (!_pLayer || !_pState || _pLayer->GetKind() != ELayerKind::StateGraph) return 1.0f;
+
+		const AnimatorGraph& _graph = _pLayer->GetGraph();
+		float _weight = 1.0f;
+		bool _hasWeight = false;
+
+		// 旧 AdditivePoseSystem と同じ混ぜ方 : 古い順に重ね、後のものを入り具合で混ぜる
+		auto _Mix = [&](uint32_t a_nodeIndex, float a_rate)
+			{
+				const AnimatorNode* _pNode = _graph.GetNode(a_nodeIndex);
+				if (!_pNode) return;
+				_weight = _hasWeight ? std::lerp(_weight, _pNode->additiveWeight, a_rate) : _pNode->additiveWeight;
+				_hasWeight = true;
+			};
+
+		for (uint32_t _f = 0; _f < _pState->fadeCount; ++_f)
+		{
+			const AnimationFade& _fade = _pState->fades[_f];
+			_Mix(_fade.nodeIndex, CalcTransitionRate(_fade.transitionTime, _fade.maxTransitionTime));
+		}
+		_Mix(_pState->currentNodeIndex, CalcTransitionRate(_pState->transitionTime, _pState->maxTransitionTime));
+
+		return _weight;
 	}
 }

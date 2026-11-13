@@ -23,7 +23,6 @@ namespace Engine::Resource
 	template<> struct AssetTraits<Mesh>				{ static constexpr EAssetType TYPE = EAssetType::Mesh; };
 	template<> struct AssetTraits<Material>			{ static constexpr EAssetType TYPE = EAssetType::Material; };
 	template<> struct AssetTraits<AnimationData>	{ static constexpr EAssetType TYPE = EAssetType::Animation; };
-	template<> struct AssetTraits<AnimatorAsset>	{ static constexpr EAssetType TYPE = EAssetType::AnimatorAsset; };
 	template<> struct AssetTraits<ParticlesAsset>	{ static constexpr EAssetType TYPE = EAssetType::ParticlesAsset; };
 	template<> struct AssetTraits<Texture>			{ static constexpr EAssetType TYPE = EAssetType::Texture; };
 	template<> struct AssetTraits<Shader>			{ static constexpr EAssetType TYPE = EAssetType::Shader; };
@@ -34,6 +33,10 @@ namespace Engine::Resource
 	template<> struct AssetTraits<Font>				{ static constexpr EAssetType TYPE = EAssetType::Font; };
 	template<> struct AssetTraits<UIMaterial>		{ static constexpr EAssetType TYPE = EAssetType::UIMaterial; };
 	template<> struct AssetTraits<UIPreset>			{ static constexpr EAssetType TYPE = EAssetType::UIPreset; };
+	template<> struct AssetTraits<Graphics::Animation::Animator>
+	{
+		static constexpr EAssetType TYPE = EAssetType::Animator;
+	};
 	template<> struct AssetTraits<Graphics::Pipeline::RenderingPipelineAsset>
 	{
 		static constexpr EAssetType TYPE = EAssetType::RenderingPipelineAsset;
@@ -72,7 +75,7 @@ namespace Engine::Resource
 		Prefab,
 		EffectPrefab,
 		ParticlesAsset,
-		AnimatorAsset,
+		Graphics::Animation::Animator,
 		Font,
 		UIMaterial,
 		UIPreset,

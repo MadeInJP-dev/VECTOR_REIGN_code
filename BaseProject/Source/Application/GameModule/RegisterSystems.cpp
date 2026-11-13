@@ -33,9 +33,8 @@
 #include "Application/Systems/Transform/JointSwaySystem.h"
 #include "Application/Systems/Combat/LockOnTargetSystem.h"
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
-#include "Application/Systems/Animation/AnimationSystem.h"
-#include "Application/Systems/Animation/SkinningSystem.h"
-#include "Application/Systems/Animation/CalcNodeSystem.h"
+#include "Application/Systems/Animation/AnimatorSystem.h"
+#include "Application/Systems/Animation/AnimatorInputSystem.h"
 #include "Application/Systems/Transform/FollowAnimationNodeSystem.h"
 #include "Application/Systems/Camera/CameraSubmitSystem.h"
 #include "Application/Systems/Render/PointLightSystem.h"
@@ -46,8 +45,7 @@
 #include "Application/Systems/Animation/AnimationMatrixFreeSystem.h"
 #include "Application/Systems/Animation/AnimatorFreeSystem.h"
 #include "Application/Systems/Render/RegisterPrevWorldMatSystem.h"
-#include "Application/Systems/Animation/StateMachineFixupSystem.h"
-#include "Application/Systems/Animation/StateMachineCommitSystem.h"
+#include "Application/Systems/Animation/AnimatorFixupSystem.h"
 #include "Application/Systems/Animation/PlayerIntentSystem.h"
 #include "Application/Systems/Movement/RobotBoostSystem.h"
 #include "Application/Systems/Movement/ChargeDashSystem.h"
@@ -78,11 +76,6 @@
 #include "Application/Systems/Effect/ThrusterEffectSystem.h"
 #include "Application/Systems/Attachment/AttachmentSlotLinkSystem.h"
 #include "Application/Systems/Physics/SyncPhysicsBodySystem.h"
-#include "Application/Systems/Animation/AdditivePoseLinkSystem.h"
-#include "Application/Systems/Animation/AdditivePoseSystem.h"
-#include "Application/Systems/Animation/LowerBodyTurnSystem.h"
-#include "Application/Systems/Animation/StancePoseSystem.h"
-#include "Application/Systems/Animation/AdditivePoseFreeSystem.h"
 #include "Application/Systems/Enemy/SearchPlayerSystem.h"
 #include "Application/Systems/Movement/FaceTargetSystem.h"
 #include "Application/Systems/Enemy/EnemyMoveIntentSystem.h"
@@ -143,7 +136,7 @@ namespace App::GameModule
 		// 下のコメントの「この位置より下」などは守ること
 		a_world.RegisterSystem<System::ModelFixupSystem>();
 		a_world.RegisterSystem<System::GUIDFixupSystem>();
-		a_world.RegisterSystem<System::StateMachineFixupSystem>();
+		a_world.RegisterSystem<System::AnimatorFixupSystem>();
 		a_world.RegisterSystem<System::EffectFixupSystem>();
 		// 現在体力を最大体力で満たす
 		a_world.RegisterSystem<System::HealthFixupSystem>();
@@ -180,13 +173,11 @@ namespace App::GameModule
 		// EnemyMoveIntentSystem が書いた移動入力を攻撃圏の中だけ上書きするので、
 		// 必ずあちらの後ろに置くこと(PatrolComponent を読んで辺は張ってある)
 		a_world.RegisterSystem<System::CloseCombatIntentSystem>();
-		a_world.RegisterSystem<System::StateMachineCommitSystem>();
 		// コライダーを物理空間(Jolt)へ登録する(静的も動くものも)
 		a_world.RegisterSystem<System::RegisterPhysicsBodySystem>();
 		a_world.RegisterSystem<System::CameraStartSystem>();
 		a_world.RegisterSystem<System::AnimationModelStartSystem>();
 		a_world.RegisterSystem<System::AttachmentNodeLinkSystem>();
-		a_world.RegisterSystem<System::AdditivePoseLinkSystem>();
 		// カメラを GraphicsEngine へ送る : メインカメラ1台(SceneView)と、描画構成を持つカメラ全部(新レンダーグラフ)
 		a_world.RegisterSystem<System::CameraSubmitSystem>();
 		// 点光源の位置と設定値を LightManager へ送る。
@@ -203,14 +194,11 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::FaceTargetSystem>();
 		// 見失い探索中の旋回。視認中(FaceTargetSystem)とは条件が排他
 		a_world.RegisterSystem<System::LookAroundSystem>();
-		a_world.RegisterSystem<System::AnimationSystem>();
-		// AnimationSystem がバインドポーズでリセットした後、
-		// CalcNodeSystem が local→world を組む前に加算する必要がある
-		a_world.RegisterSystem<System::AdditivePoseSystem>();
-		a_world.RegisterSystem<System::LowerBodyTurnSystem>();
-		a_world.RegisterSystem<System::StancePoseSystem>();
-		a_world.RegisterSystem<System::CalcNodeSystem>();
-		a_world.RegisterSystem<System::SkinningSystem>();
+		// ポーズ処理へ渡す入力(機体の向き・照準・速度・接地など)
+		a_world.RegisterSystem<System::AnimatorInputSystem>();
+		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成・ポーズ処理(加算・腰のひねり・構え)。
+		// 旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem・AdditivePoseSystem・LowerBodyTurnSystem・StancePoseSystem
+		a_world.RegisterSystem<System::AnimatorSystem>();
 		a_world.RegisterSystem<System::PositionIntegrationSystem>();
 		a_world.RegisterSystem<System::MovementIntegrationSystem>();
 		a_world.RegisterSystem<System::CharacterMovementSystem>();
@@ -266,7 +254,6 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::EffectDrawSystem>();
 		a_world.RegisterSystem<System::AnimationMatrixFreeSystem>();
 		a_world.RegisterSystem<System::AnimatorFreeSystem>();
-		a_world.RegisterSystem<System::AdditivePoseFreeSystem>();
 		a_world.RegisterSystem<System::SoundFreeSystem>();
 		a_world.RegisterSystem<System::PhysicsBodyFreeSystem>();
 		a_world.RegisterSystem<System::RegisterPrevWorldMatSystem>();

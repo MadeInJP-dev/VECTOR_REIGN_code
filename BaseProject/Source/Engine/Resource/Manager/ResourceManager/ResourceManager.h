@@ -6,7 +6,6 @@
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
 // 各リソース
-#include "Engine/Resource/Data/AnimatorAsset/AnimatorAsset.h"
 #include "Engine/Resource/Data/Particles/ParticlesAsset.h"
 
 // 読み込みの文脈(読み方の表 Internal/ResourceReaders.h は ResourceManager.cpp だけが読む)
@@ -14,6 +13,7 @@
 
 // 持つ型のうち、Engine::Resource の外に居るもの
 #include "Engine/Graphics/RenderingPipeline/RenderingPipelineAsset/RenderingPipelineAsset.h"
+#include "Engine/Graphics/Animation/Animator/Animator.h"
 
 // 持つ型の一覧と、型からアセットの種別を引く表(各リソースの型が見えている必要がある)
 #include "ResourceTypeList.h"

@@ -7,28 +7,63 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Render/DynamicRaytracingComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
-#include "Application/Components/Animation/SkeletonPoseComponent.h"
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
+#include "Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
 
 namespace App::System
 {
+	namespace
+	{
+		using NodePosePool = Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>;
+		using BonePool = Engine::Pool::RangePool<Engine::Resource::BoneMatrix>;
+		using InstancePool = Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>;
+
+		/// <summary>
+		/// アニメーターのインスタンスを作る(ポーズの範囲もインスタンスが取る)
+		/// </summary>
+		/// <remarks>
+		/// エンティティを写したときに前のハンドルが残っていても共有しないよう、必ず新しく作る
+		/// </remarks>
+		/// <param name="a_ctx">システムの文脈</param>
+		/// <param name="a_model">エンティティのモデル</param>
+		/// <param name="a_modelGUID">エンティティのモデルの GUID</param>
+		/// <param name="a_rAnimComp">アニメーター。インスタンスのハンドルと使うアニメーターを書く</param>
+		void StartAnimatorInstance(
+			const Engine::ECS::SystemContext& a_ctx,
+			const Engine::Resource::Model& a_model,
+			const Core::GUID& a_modelGUID,
+			Component::AnimatorComponent& a_rAnimComp)
+		{
+			bool _isModelMismatch = false;
+			const Engine::Graphics::Animation::Animator& _animator = Component::SelectAnimator(*a_ctx.pServices->pResourceManager, a_rAnimComp, a_modelGUID, &_isModelMismatch);
+			if (_isModelMismatch)
+			{
+				// アニメーターはモデル依存(ノードの番号・ボーンレイヤー)なので、違うモデルでは動かさない
+				ENGINE_ERROR("[Animator] 参照モデルとエンティティのモデルが違うので動かしません");
+			}
+
+			Engine::Graphics::Animation::AnimatorInstance _instance;
+			_instance.Init(_animator, a_model, a_ctx.pWorld->RefResource<NodePosePool>(), a_ctx.pWorld->RefResource<BonePool>());
+
+			a_rAnimComp.instanceHandle = a_ctx.pWorld->RefResource<InstancePool>().Add(std::move(_instance));
+			a_rAnimComp.pAnimator = &_animator;
+		}
+	}
+
 	void AnimationModelStartSystem::Init(Engine::ECS::World& a_world)
 	{
-		a_world.StartTask<const Component::ModelComponent, const Component::AnimatorComponent, Component::NodePoseComponent, Component::SkeletonPoseComponent, Component::DynamicRaytracingComponent>(
+		a_world.StartTask<const Component::ModelComponent, Component::AnimatorComponent, Component::DynamicRaytracingComponent>(
 			// StartTag を見るので Start フェーズで回す。
 			// アニメーターとポーズ領域を確保する側なので、これを使う
-			// AttachmentNodeLinkSystem / AdditivePoseLinkSystem より先に登録しておくこと
+			// AttachmentNodeLinkSystem より先に登録しておくこと
 			// (互いに読み書きが噛み合わないため、順序は登録順で決まる)
 			"AnimationModelStartSystem",
 			[](
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
-				const Component::ModelComponent* a_pModelArray, 
-				const Component::AnimatorComponent*,		// アニメーションするモデルの目印
-				Component::NodePoseComponent* a_nodeArray,
-				Component::SkeletonPoseComponent* a_poseArray,
+				const Component::ModelComponent* a_pModelArray,
+				Component::AnimatorComponent* a_animatorArray,
 				Component::DynamicRaytracingComponent* a_rayArray
 			)
 			{
@@ -36,43 +71,14 @@ namespace App::System
 				{
 					const Component::ModelComponent& _modelComp = a_pModelArray[_i];
 					Component::DynamicRaytracingComponent& _rayComp = a_rayArray[_i];
-					Component::NodePoseComponent& _nodeComp = a_nodeArray[_i];
-					Component::SkeletonPoseComponent& _poseComp = a_poseArray[_i];
 
 					// モデル取得
 					auto* _pModel = a_ctx.pServices->pResourceManager->Get(_modelComp.handle);
 					if (!_pModel) continue;
 
-					// ノードポーズ行列領域確保
-					auto& _nodePosePool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::NodePoseMatrix>>();
-	
-					// モデルのアニメーションから最大ノードを持つものを取得
-					UINT _totalNodeCount = static_cast<UINT>(_pModel->GetOriginalNodeVec().size());
-					_nodeComp.nodePoseHandle = _nodePosePool.AllocateRange(_totalNodeCount);
-
-					// ノードポーズ初期化：localはモデルのバインドポーズで初期化する。
-					// Identityにすると、アニメが触らないノードのバインド変換が消えて
-					// 斜め上を向いて浮く原因になる。
-					{
-						const auto& _nodes = _pModel->GetOriginalNodeVec();
-						auto _nodePoseVec = _nodePosePool.RefRange(_nodeComp.nodePoseHandle);
-						for (size_t _n = 0; _n < _nodePoseVec.size(); ++_n)
-						{
-							_nodePoseVec[_n].local = (_n < _nodes.size()) ? Math::Matrix(_nodes[_n].localTransform) : Math::Matrix::Identity();
-							_nodePoseVec[_n].world = Math::Matrix::Identity();
-						}
-					}
-
-					// ボーン行列領域確保
-					auto& _boneMatPool = a_ctx.pWorld->RefResource<Engine::Pool::RangePool<Engine::Resource::BoneMatrix>>();
-					size_t _boneNodeCount = _pModel->GetBoneNodeVec().size();
-					_poseComp.skeletonPoseHandle = _boneMatPool.AllocateRange(static_cast<uint32_t>(_boneNodeCount));
-
-					// スケルタルポーズ初期化
-					for (auto& _mat : _boneMatPool.RefRange(_poseComp.skeletonPoseHandle))
-					{
-						_mat.mat = Math::Matrix::Identity();
-					}
+					// アニメーターのインスタンス(ポーズの範囲もインスタンスが取る)。
+					// 設計図が無ければ空のアニメーターで、バインドポーズのまま描く
+					StartAnimatorInstance(a_ctx, *_pModel, _modelComp.modelGUID, a_animatorArray[_i]);
 
 					// BLASインスタンス確保
 					auto& _dynamicInstancePool = 
@@ -90,6 +96,7 @@ namespace App::System
 					_initRequestVec.push_back(_req);
 				}
 			}
-		);
+		)
+		.WritesResource<InstancePool, NodePosePool, BonePool>();
 	}
 }

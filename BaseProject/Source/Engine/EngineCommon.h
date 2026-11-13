@@ -179,7 +179,6 @@ namespace Engine::Resource
 #include "Resource/Data/Prefab/Prefab.h"									// プレハブ
 #include "Audio/SoundGroup.h"												// 音のグループ(サウンドより先に読む)
 #include "Resource/Data/Sound/Sound.h"										// サウンド
-#include "Resource/Data/AnimatorAsset/AnimatorAsset.h"						// アニメーション
 #include "Resource/Data/Particles/ParticlesAsset.h"							// パーティクル
 #include "Resource/Data/EffectAsset/EffectAsset.h"							// エフェクト(パーティクル+メッシュのまとめ)
 #include "Resource/Data/EffectPrefab/EffectPrefab.h"						// エフェクトプレハブ(炊いたら時間で消える大きな演出)

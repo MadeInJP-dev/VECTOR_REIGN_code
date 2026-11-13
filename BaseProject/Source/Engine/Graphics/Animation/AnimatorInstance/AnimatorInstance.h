@@ -2,6 +2,8 @@
 
 #include "../Animator/AnimatorParam.h"
 #include "../BlendBuffer/AnimationBlendBuffer.h"
+#include "../Animator/PoseModifier/PoseModifier.h"
+#include "../Animator/PoseModifier/AnimatorInput.h"
 
 namespace Engine::Resource
 {
@@ -43,7 +45,7 @@ namespace Engine::Graphics::Animation
 	/// 実行時の各レイヤーの状態
 	/// </summary>
 	/// <remarks>
-	/// 毎フレーム ECS から来る値(機体のワールドの向きなど)はここに置かず AnimatorInput へ、
+	/// 毎フレーム ECS から来る値(体のワールドの向きなど)はここに置かず AnimatorInput へ、
 	/// 作り手が決める値はレイヤーの設定(AnimatorLayer)へ置く
 	/// </remarks>
 	struct LayerState
@@ -79,6 +81,15 @@ namespace Engine::Graphics::Animation
 		const Resource::Model* pModel = nullptr;						// エンティティのモデル(設計図と同じモデル)
 		const Resource::ResourceManager* pResourceManager = nullptr;	// クリップを引く
 		float dt = 0.0f;												// 経過時間(秒)。0 のときは状態を進めず、ポーズだけ作る
+
+		// ポーズ処理(加算・腰のひねり・構え)に渡す入力。無ければポーズ処理は掛けない
+		const AnimatorInput* pInput = nullptr;
+
+		// ポーズ処理の列を掛けるか(切って比べるとき用)
+		bool isApplyPoseModifiers = true;
+
+		// world とボーン行列まで作るか。false なら local まで
+		bool isBuildPose = true;
 	};
 
 	//===========================================
@@ -192,6 +203,14 @@ namespace Engine::Graphics::Animation
 		/// <returns>いれば true</returns>
 		bool IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const;
 
+		/// <summary>
+		/// ステートごとの加算の効き(ノードの additiveWeight)を、遷移中は消えていくノードと入り具合で混ぜて返す
+		/// </summary>
+		/// <param name="a_animator">設計図</param>
+		/// <param name="a_layerIndex">レイヤーの番号(ふつうは基本レイヤーの 0)</param>
+		/// <returns>効き。引けるノードが無ければ 1(効かせきる)</returns>
+		float CalcAdditiveWeight(const Animator& a_animator, size_t a_layerIndex) const;
+
 		/// <summary>作った時点の設計図の構成の版数を返す</summary>
 		uint32_t GetStructureVersion() const { return m_structureVersion; }
 
@@ -259,6 +278,9 @@ namespace Engine::Graphics::Animation
 
 		// アニメーターが持つ各レイヤーの状態(設計図のレイヤーと同じ並び)
 		std::vector<LayerState> m_layerStates = {};
+
+		// ポーズ処理ごとの状態(設計図のポーズ処理の列と同じ並び)
+		std::vector<PoseModifierState> m_modifierStates = {};
 
 		// 作った時点の設計図の構成の版数
 		uint32_t m_structureVersion = 0;

@@ -6,7 +6,6 @@
 #include "Application/WorldResource/OneShotEffectEventResource.h"
 #include "Engine/ECS/World/HierarchyResource.h"
 #include "Application/WorldResource/SingletonEntityResource.h"
-#include "Application/Components/Animation/AdditiveBoneEntry.h"
 #include "Application/WorldResource/HitEventResource.h"
 #include "Application/WorldResource/WormWaveResource.h"
 #include "Application/WorldResource/BoidSnapshotResource.h"
@@ -30,7 +29,6 @@ namespace App::GameModule
 		//-----------------------------------------------------------------------------------------------------
 		// インスタンスデータの登録
 		//-----------------------------------------------------------------------------------------------------
-		a_world.AddResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>();		// 加算行列用バッファ
 
 		// アニメーション用
 		a_world.AddResource<Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>>(); // アニメーターインスタンスバッファ
@@ -67,7 +65,6 @@ namespace App::GameModule
 		a_world.AddResource<WorldResource::OneShotEffectEventResource>();
 
 		// 初期化
-		a_world.RefResource<Engine::Pool::RangePool<Component::AdditiveBoneEntry>>().Init(10000);
 
 		a_world.RefResource<Engine::ECS::HierarchyResource>().isDirty = true;
 

@@ -10,7 +10,7 @@
 #include "Application/Components/Combat/ActionIntentComponent.h"
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
-#include "Application/Components/Animation/LowerBodyTurnComponent.h"
+#include "Application/Components/Animation/AnimatorComponent.h"
 #include "Application/Components/Movement/ChargeDashComponent.h"
 
 namespace App::System
@@ -23,7 +23,7 @@ namespace App::System
 	//
 	//   ・撃っている   … 狙点(AimResultComponent)の方向を体全体で向く。
 	//   ・撃っていない … 進行方向を向く(従来の RotationSystem と同じ挙動)。
-	//                    ただし腰から下を別に回す機体(LowerBodyTurnComponent)は、
+	//                    ただし腰から下を別に回す機体(アニメーターが腰のひねりを持つもの)は、
 	//                    脚が進行方向を向くので、撃っていなくても常に狙点の方向を向く(戦車の砲塔)。
 	//   ・死亡中       … 旋回しない。
 	//
@@ -110,7 +110,8 @@ namespace App::System
 
 				// 撃っている間は狙い方向、それ以外は進行方向。
 				// 腰から下を別に回す機体は、進行方向を脚に任せて常に狙い方向を向く
-				const bool	_isLowerBodyTurn = a_ctx.pWorld->HasComponent<Component::LowerBodyTurnComponent>(_self);
+				const auto*	_pAnimComp = a_ctx.pWorld->RefData<Component::AnimatorComponent>(_self);
+				const bool	_isLowerBodyTurn = _pAnimComp && Component::HasLowerBodyTurn(*_pAnimComp);
 				const bool	_isAim		= _actionIntent.IsAnyWeaponShoot() || _isLowerBodyTurn;
 				const float	_turnSpeed	= _isAim ? AIM_TURN_SPEED : DEFAULT_TURN_SPEED;
 
@@ -211,7 +212,7 @@ namespace App::System
 		// 読み書きだけでは循環する(対象はプレイヤーと小隊長で重ならない)
 		.After({ "RotationSystem", "PlatoonFollowSystem" })
 		// 絞り込みに使わない読み : 死亡判定・ロック相手・狙点・脚を別に回すか
-		.Reads<Component::HealthComponent, Component::LockOnTargetComponent, Component::AimResultComponent, Component::LowerBodyTurnComponent>();
+		.Reads<Component::HealthComponent, Component::LockOnTargetComponent, Component::AimResultComponent, Component::AnimatorComponent>();
 
 		//==========================================================================
 		// 攻撃入力を持たないプレイヤー(従来通り進行方向を向くだけ)

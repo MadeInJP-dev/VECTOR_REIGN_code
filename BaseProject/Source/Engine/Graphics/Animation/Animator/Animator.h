@@ -2,6 +2,7 @@
 
 #include "AnimatorParam.h"
 #include "AnimatorLayer/AnimatorLayer.h"
+#include "PoseModifier/PoseModifier.h"
 
 namespace Engine::Resource
 {
@@ -29,7 +30,8 @@ namespace Engine::Graphics::Animation
 	public:
 
 		// 保存の形の版。中身の並びを変えたら上げる(旧 StateGraph 形式は版を持たないので 0 として扱う)
-		static constexpr uint32_t FORMAT_VERSION = 1;
+		// 2 : 入力の定義を足し、ポーズ処理が入力を名前で指すようにした
+		static constexpr uint32_t FORMAT_VERSION = 2;
 
 		Animator() = default;
 		~Animator() = default;
@@ -64,6 +66,18 @@ namespace Engine::Graphics::Animation
 		/// </summary>
 		/// <remarks>エディターでレイヤー・ノード・矢印・条件・パラメーターを変えた後に呼ぶ</remarks>
 		void RebuildReferences();
+
+		/// <summary>
+		/// 条件が指すパラメーターの番号だけを作り直す。版数は上げない
+		/// </summary>
+		/// <remarks>条件のパラメーターを選び直しただけのときに呼ぶ(インスタンスを作り直さずに済む)</remarks>
+		void ResolveParamIndices();
+
+		/// <summary>
+		/// ポーズ処理が指す入力の番号だけを作り直す。版数は上げない
+		/// </summary>
+		/// <remarks>ポーズ処理の入力を選び直しただけのときに呼ぶ</remarks>
+		void ResolveInputIndices();
 
 		//--------------------------------------------------------------------------------------------
 		// レイヤー(エディター)
@@ -133,6 +147,62 @@ namespace Engine::Graphics::Animation
 		const std::vector<AnimatorParam>& GetParams() const { return m_params; }
 
 		//--------------------------------------------------------------------------------------------
+		// 入力(エディター)
+		//
+		// ポーズ処理に渡す連続値の枠。並びの番号が値の枠の番号になる(ANIMATOR_MAX_INPUTS 個まで)。
+		// 何を書くかは書く側(ECS)が名前で決める
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>入力を足す。名前が重なるときは後ろに番号を付ける。枠がいっぱいなら足さない</summary>
+		/// <param name="a_name">入力名</param>
+		/// <param name="a_type">型</param>
+		/// <returns>足したら true</returns>
+		bool AddInput(const std::string& a_name, EAnimatorInputType a_type);
+
+		/// <summary>入力を消す。これを指すポーズ処理の参照も外す</summary>
+		/// <param name="a_hash">入力名のハッシュ</param>
+		void RemoveInput(UINT a_hash);
+
+		/// <summary>入力の名前を変え、これを指すポーズ処理の参照を付け替える</summary>
+		/// <param name="a_hash">今の名前のハッシュ</param>
+		/// <param name="a_name">新しい名前</param>
+		/// <returns>変えられたら true。無いか、ほかと名前が重なるときは false</returns>
+		bool RenameInput(UINT a_hash, const std::string& a_name);
+
+		/// <summary>入力の型を変える(参照の番号を作り直し、版数を上げる)</summary>
+		/// <param name="a_hash">入力名のハッシュ</param>
+		/// <param name="a_type">新しい型</param>
+		void SetInputType(UINT a_hash, EAnimatorInputType a_type);
+
+		/// <summary>入力の定義の一覧を返す</summary>
+		const std::vector<AnimatorInputDef>& GetInputs() const { return m_inputs; }
+
+		/// <summary>名前のハッシュから入力の番号(値の枠の番号)を引く</summary>
+		/// <param name="a_hash">入力名のハッシュ</param>
+		/// <returns>番号。無ければ ANIMATOR_INVALID_INDEX</returns>
+		uint32_t FindInputIndex(UINT a_hash) const { return Animation::FindInputIndex(m_inputs, a_hash); }
+
+		//--------------------------------------------------------------------------------------------
+		// ポーズ処理の列(エディター)
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>ポーズ処理の列を返す(レイヤーの合成の後に、並び順に掛ける)</summary>
+		const std::vector<PoseModifier>& GetPoseModifiers() const { return m_poseModifiers; }
+
+		/// <summary>
+		/// ポーズ処理の列を返す(エディターで書き換える)
+		/// </summary>
+		/// <remarks>
+		/// 足す・消す・並べ替える・種類を変えたら RebuildReferences を、
+		/// ノード名を変えたら ResolvePoseModifierNodes を呼ぶ
+		/// </remarks>
+		std::vector<PoseModifier>& RefPoseModifiers() { return m_poseModifiers; }
+
+		/// <summary>ポーズ処理のノード名を、参照モデルのノード番号へ直す(モデルが無ければ何もしない)</summary>
+		/// <param name="a_resourceManager">モデルを引く先</param>
+		void ResolvePoseModifierNodes(const Resource::ResourceManager& a_resourceManager);
+
+		//--------------------------------------------------------------------------------------------
 		// 実行(インスタンスから呼ぶ)
 		//--------------------------------------------------------------------------------------------
 
@@ -169,6 +239,12 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_guid">モデルの GUID</param>
 		void SetModelGUID(const Core::GUID& a_guid) { m_modelGUID = a_guid; }
 
+		/// <summary>参照するモデルの GUID を返す(エディターで書き換える。変えたら ResolveReferences を呼び直す)</summary>
+		Core::GUID& RefModelGUID() { return m_modelGUID; }
+
+		/// <summary>参照するモデルのハンドルを返す(エディターで書き換える)</summary>
+		Handle<Resource::Model>& RefModelHandle() { return m_modelHandle; }
+
 		/// <summary>参照するモデルのハンドル(ResolveReferences で引く)</summary>
 		const Handle<Resource::Model>& GetModelHandle() const { return m_modelHandle; }
 
@@ -176,7 +252,7 @@ namespace Engine::Graphics::Animation
 		// 版数
 		//--------------------------------------------------------------------------------------------
 
-		/// <summary>構成の版数。RebuildReferences のたびに上がる。インスタンスはこれが変わったら作り直す</summary>
+		/// <summary>構成の版数。RebuildReferences のたびに、全アニメーターで重ならない新しい値になる。インスタンスはこれが変わったら作り直す</summary>
 		uint32_t GetStructureVersion() const { return m_structureVersion; }
 
 		/// <summary>読み込んだ回数。エディターが読み直されたかを見て、ノードの位置を反映し直すのに使う</summary>
@@ -190,6 +266,13 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_name">付けたい名前</param>
 		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
 		std::string MakeUniqueParamName(const std::string& a_name) const;
+
+		/// <summary>
+		/// 入力の一覧の中で重ならない名前を作る
+		/// </summary>
+		/// <param name="a_name">付けたい名前</param>
+		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		std::string MakeUniqueInputName(const std::string& a_name) const;
 
 	private:
 
@@ -213,6 +296,12 @@ namespace Engine::Graphics::Animation
 
 		// パラメーター : 全レイヤーで共通
 		std::vector<AnimatorParam> m_params = {};
+
+		// 入力 : ポーズ処理に渡す連続値の枠の定義
+		std::vector<AnimatorInputDef> m_inputs = {};
+
+		// ポーズ処理 : レイヤーの合成の後に、並び順に掛ける
+		std::vector<PoseModifier> m_poseModifiers = {};
 
 		//-------------------------------------------
 		// 版数
