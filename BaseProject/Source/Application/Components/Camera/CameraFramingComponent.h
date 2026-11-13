@@ -25,6 +25,9 @@ namespace App::Component
 		// デッドゾーンの半径(NDC : 画面中心が 0、画面端が 1)
 		Math::Vector2 halfExtents = { 0.22f, 0.16f };
 
+		// 絶対に出したくないスクリーン領域
+		Math::Vector2 screenHalf = { 0.95f,0.95f };
+
 		// 枠から出たときに押し戻す速さ(1秒あたりの指数減衰レート)。
 		// 大きいほどすぐ枠へ戻る。0 以下なら追従しない
 		float followRate = 8.0f;
@@ -44,12 +47,21 @@ namespace App::Component
 		// 構図(注視点オフセット)の追従レート
 		float lookAtRate = 12.0f;
 
-		// 枠の半径。負の値やゼロ除算になる値は入れさせない
+		// デッドゾーン領域をクランプして返す
 		Math::Vector2 GetSafeHalfExtents() const
 		{
 			return {
 				std::clamp(halfExtents.x, 0.0f, 1.0f),
 				std::clamp(halfExtents.y, 0.0f, 1.0f)
+			};
+		}
+
+		// スクリーンデッドゾーンの領域をクランプして返す
+		Math::Vector2 GetScreenHalfExtents() const
+		{
+			return {
+				std::clamp(screenHalf.x, 0.0f, 1.0f),
+				std::clamp(screenHalf.y, 0.0f, 1.0f)
 			};
 		}
 	};

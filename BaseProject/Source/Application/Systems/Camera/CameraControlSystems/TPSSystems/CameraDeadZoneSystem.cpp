@@ -50,6 +50,8 @@ namespace App::System
 			return a_followParam.offset.z + _distanceSign * a_stat.currentPullBack;
 		}
 
+
+
 		/// <summary>
 		/// 自機が画面の枠から出たぶんだけ、ピボットを押し戻す
 		/// </summary>
@@ -136,10 +138,12 @@ namespace App::System
 			else
 			{
 				// 後ろに回り込まれた。枠では直せないので水平だけ一気に合わせる
-				//_pushCam.x = _targetCam.x;
-				//_pushCam.y = _targetCam.y;
-				//_isOutside = true;
+				_pushCam.x = _targetCam.x;
+				_pushCam.y = _targetCam.y;
+				_isOutside = true;
 			}
+
+
 
 			// ---- 奥行き ----
 			// 画面の枠では前後を直せないので、離れ/寄りすぎだけ別に詰める
@@ -157,8 +161,57 @@ namespace App::System
 			const Math::Vector3 _camUp      = Math::Vector3::Transform(Math::Vector3::Up(), _orbit);
 			const Math::Vector3 _camForward = Math::Vector3::Transform(Math::Vector3::Forward(), _orbit);
 
-			_pivot += (_camRight * _pushCam.x + _camUp * _pushCam.y) * _tXY;
+			// スクリーン領域から出さないようにする
+			const Math::Vector2 _screenHalf = a_framing.GetScreenHalfExtents();
+
+			Math::Vector3 _push = _pushCam * _tXY;
+			// スクリーン領域から出ている幅を求める
+			Math::Vector3 _limitPushCam = {};
+
+			// スクリーン領域からのはみだし量を求める
+			if (_isFront)
+			{
+				if (_ndc.x > _screenHalf.x)
+				{
+					_limitPushCam.x = (_ndc.x - _screenHalf.x) * _tanX * _targetCam.z;
+				}
+				else if (_ndc.x < -_screenHalf.x)
+				{
+					_limitPushCam.x = (_ndc.x + _screenHalf.x) * _tanX * _targetCam.z;
+				}
+				if (_ndc.y > _screenHalf.y)
+				{
+					_limitPushCam.y = (_ndc.y - _screenHalf.y) * _tanY * _targetCam.z;
+				}
+				else if (_ndc.y < -_screenHalf.y)
+				{
+					_limitPushCam.y = (_ndc.y + _screenHalf.y) * _tanY * _targetCam.z;
+				}
+			}
+
+			// スクリーン領域を超えている軸だけ、最低限必要な追従量を保証する
+			if (_limitPushCam.x > 0.0f)
+			{
+				_push.x = std::max(_push.x, _limitPushCam.x);
+			}
+			else if (_limitPushCam.x < 0.0f)
+			{
+				_push.x = std::min(_push.x, _limitPushCam.x);
+			}
+
+			if (_limitPushCam.y > 0.0f)
+			{
+				_push.y = std::max(_push.y, _limitPushCam.y);
+			}
+			else if (_limitPushCam.y < 0.0f)
+			{
+				_push.y = std::min(_push.y, _limitPushCam.y);
+			}
+
+			// 最終的なピボット位置を求める
 			_pivot += _camForward * (_pushDepth * _tZ);
+			_pivot += _camRight * _push.x;
+			_pivot += _camUp * _push.y;
 
 			// 離れすぎたら枠を無視して一気に寄せる(テレポート対策)
 			if (a_framing.snapDistance > 0.0f &&
