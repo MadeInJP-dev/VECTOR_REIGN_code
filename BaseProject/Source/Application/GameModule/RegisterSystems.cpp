@@ -45,7 +45,7 @@
 #include "Application/Systems/Animation/AnimationMatrixFreeSystem.h"
 #include "Application/Systems/Animation/AnimatorFreeSystem.h"
 #include "Application/Systems/Render/RegisterPrevWorldMatSystem.h"
-#include "Application/Systems/Animation/StateMachineFixupSystem.h"
+#include "Application/Systems/Animation/AnimatorFixupSystem.h"
 #include "Application/Systems/Animation/PlayerIntentSystem.h"
 #include "Application/Systems/Movement/RobotBoostSystem.h"
 #include "Application/Systems/Movement/ChargeDashSystem.h"
@@ -136,7 +136,7 @@ namespace App::GameModule
 		// 下のコメントの「この位置より下」などは守ること
 		a_world.RegisterSystem<System::ModelFixupSystem>();
 		a_world.RegisterSystem<System::GUIDFixupSystem>();
-		a_world.RegisterSystem<System::StateMachineFixupSystem>();
+		a_world.RegisterSystem<System::AnimatorFixupSystem>();
 		a_world.RegisterSystem<System::EffectFixupSystem>();
 		// 現在体力を最大体力で満たす
 		a_world.RegisterSystem<System::HealthFixupSystem>();

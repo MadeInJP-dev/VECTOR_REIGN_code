@@ -102,24 +102,6 @@ namespace App::Object
 			return reinterpret_cast<const T*>(_it->second.data());
 		}
 
-		//----------------------------------------------------------------------------------
-		// 構えの既定 : 仁王立ちで、両手の銃を体の前へ構える(LightTacticalMech に合わせた値)
-		//----------------------------------------------------------------------------------
-		std::vector<GarageStanceBone> MakeDefaultStance()
-		{
-			// モデル空間は X = 機体の右、Y = 上、Z = 前。
-			// 腕は元のクリップ(DefaultState)が前腕を正面へ出した構えなので、脚だけを足す
-			return {
-				// 腿を外へ開いて浮いた分だけ腰を落とす(足裏が地面から離れないように)
-				{ "pelvis",		{ 0.0f, 0.0f, 0.0f },	{ 0.0f, -0.06f, 0.0f } },
-				// 脚を開いて踏ん張る(腿を外へ、足首で戻して足裏を地面と平らにする)
-				{ "thigh_l",	{ 0.0f, 0.0f, -12.0f },	{} },
-				{ "thigh_r",	{ 0.0f, 0.0f, 12.0f },	{} },
-				{ "foot_l",		{ 0.0f, 0.0f, 12.0f },	{} },
-				{ "foot_r",		{ 0.0f, 0.0f, -12.0f },	{} },
-			};
-		}
-
 		// 指数減衰の補間係数
 		float DampFactor(float a_rate, float a_dt)
 		{
@@ -730,7 +712,6 @@ namespace App::Object
 	//--------------------------------------------------------------------------------------
 	// 構えの中身(どのボーンをどれだけ回すか)はアニメーター(PlayerBase の FixedPose)が持つ。
 	// ここは効かせるか(1)・効かせないか(0)だけを毎フレーム書く。寄せる速さもアニメーター側。
-	// シーンに残っている構えのボーン(m_stanceBoneVec)は読み込みのために残してあるだけで使わない
 	//======================================================================================
 	void GarageSequence::UpdateStance(Engine::GameObject::ObjectContext& a_context)
 	{
@@ -1088,26 +1069,6 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		a_ar.GUIDField("StatPanelGUID", m_statPanelGUID);
 		a_ar.Field("IsStanceEnabled", m_isStanceEnabled);
-
-		size_t _stanceCount = m_stanceBoneVec.size();
-		if (a_ar.BeginArray("Stance", _stanceCount))
-		{
-			m_stanceBoneVec.resize(_stanceCount);
-			for (size_t _i = 0; _i < _stanceCount; ++_i)
-			{
-				if (!a_ar.BeginObject(_i)) continue;
-				a_ar.StringField("Node", m_stanceBoneVec[_i].nodeName);
-				a_ar.Field("RotationDeg", m_stanceBoneVec[_i].rotationDeg);
-				a_ar.Field("Offset", m_stanceBoneVec[_i].offset);
-				a_ar.EndObject();
-			}
-			a_ar.EndArray();
-		}
-		else if (a_ar.IsLoading())
-		{
-			// 構えを持たない古いシーンは既定の構えにする
-			m_stanceBoneVec = MakeDefaultStance();
-		}
 
 		Game::ActionField(a_ar, "BackActionName", m_backAction);
 

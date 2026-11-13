@@ -1,265 +1,945 @@
 ﻿#include "AnimatorEdit.h"
 
 #include "Engine/EditorField/EditorField.inl"
-#include "Editor/Widget/StateGraphEditor/StateGraphEditor.h"
+#include "Editor/Helper/EditorHelper.h"
 
+#include "Engine/Graphics/Animation/Animator/Animator.h"
+#include "Engine/Graphics/Animation/Animator/AnimatorLayer/AnimatorGraph/AnimatorGraph.h"
+#include "Engine/Graphics/Animation/Animator/IO/AnimatorIO.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
-#include "Engine/Resource/Data/AnimatorAsset/IO/AnimatorAssetIO.h"
-#include "Engine/Graphics/Animation/Animator/IO/AnimatorLegacyConvert.h"
 
 namespace Editor::Inspector
 {
 	namespace
 	{
-		using Resource::AnimatorAsset;
-		using Resource::AnimatorNode;
+		namespace Anim = Engine::Graphics::Animation;
+
+		// ImNodes のリンクの ID はノード・ピンと重ならないよう、この値から振る
+		constexpr int LINK_ID_BASE = 1 << 24;
+
+		// ノード1つが使う ID の数(ノード・入力ピン・出力ピン)
+		constexpr int IDS_PER_NODE = 3;
+
+		// グラフの描画領域の高さ
+		constexpr float GRAPH_HEIGHT = 520.0f;
 
 		//==================================================================================
-		// アセットごとのノードエディタ
+		// レイヤー1枚ぶんのノードエディターの状態
 		//
-		// ImNodes のコンテキスト(ノードの座標・選択状態)はグラフごとに持つ必要がある。
-		// アセットは ImNodes を知らないので、エディター側でハンドルごとに持っておく。
+		// ImNodes の ID は int なので、ノードの GUID に番号を振って持つ(並びが変わっても同じ番号)。
+		// リンクは毎フレーム描き直すので、その場で番号を振り、(遷移元, 矢印の番号)と対応させる
 		//==================================================================================
-		struct AnimatorEditorState
+		struct GraphView
 		{
-			StateGraphEditor<AnimatorNode> editor;
+			// 遷移元ノードと、その中の矢印の番号
+			struct LinkRef
+			{
+				Core::GUID srcGUID = {};
+				size_t arrowIndex = 0;
+			};
 
-			// 最後に座標を反映したときのアセットの読み込み回数
-			// 読み直されていたら、保存されていた座標をノードエディタへ流し直す
-			uint32_t appliedLoadCount = (std::numeric_limits<uint32_t>::max)();
+			ImNodesEditorContext* pContext = nullptr;
+			std::unordered_map<Core::GUID, int> nodeIDs = {};
+			int nextNodeID = 1;
+			bool isApplyPositions = true;		// 次に描くとき、ノードの保存位置を ImNodes へ流す
+			std::vector<LinkRef> links = {};	// 今フレームのリンク(ID - LINK_ID_BASE が添え字)
 
-			// 新しい形式への書き出しで、上に重ねるレイヤーにするアニメーター
-			Core::GUID exportUpperGUID = {};
-			Handle<AnimatorAsset> exportUpperHandle = {};
-			UINT exportUpperMaskHash = 0;
-			float exportUpperWeight = 1.0f;
+			GraphView() = default;
+			~GraphView()
+			{
+				if (pContext) ImNodes::EditorContextFree(pContext);
+			}
+			GraphView(const GraphView&) = delete;
+			GraphView& operator=(const GraphView&) = delete;
+
+			/// <summary>ノードの ImNodes の ID を返す。無ければ振る(入力ピン = +1、出力ピン = +2)</summary>
+			/// <param name="a_guid">ノードの GUID</param>
+			/// <returns>ノードの ID</returns>
+			int RequestNodeID(const Core::GUID& a_guid)
+			{
+				auto _it = nodeIDs.find(a_guid);
+				if (_it != nodeIDs.end()) return _it->second;
+
+				const int _id = nextNodeID;
+				nextNodeID += IDS_PER_NODE;
+				nodeIDs.emplace(a_guid, _id);
+				return _id;
+			}
 		};
 
-		std::unordered_map<Resource::ID, AnimatorEditorState>& RefEditorStates()
+		//==================================================================================
+		// アセット1つぶんのエディターの状態
+		//==================================================================================
+		struct EditorState
 		{
-			static std::unordered_map<Resource::ID, AnimatorEditorState> s_states;
-			return s_states;
-		}
+			size_t selectedLayer = 0;
 
-		AnimatorEditorState& RefEditorState(const Handle<AnimatorAsset>& a_handle, const AnimatorAsset& a_animator)
+			// レイヤーごとのノードエディター(レイヤーは unique_ptr で持たれていて、アドレスが変わらない)
+			std::unordered_map<const Anim::AnimatorLayer*, std::unique_ptr<GraphView>> views = {};
+
+			// 読み込み回数 : 読み直されていたら、ノードエディターを作り直して保存位置を流し直す
+			uint32_t appliedLoadCount = (std::numeric_limits<uint32_t>::max)();
+
+			// 編集中の矢印
+			Core::GUID editingSrcGUID = {};
+			size_t editingArrowIndex = 0;
+		};
+
+		/// <summary>アセットごとのエディターの状態を返す(読み直されていたら作り直す)</summary>
+		/// <param name="a_handle">アセットのハンドル</param>
+		/// <param name="a_animator">アセット</param>
+		/// <returns>状態</returns>
+		EditorState& RefEditorState(const Handle<Anim::Animator>& a_handle, const Anim::Animator& a_animator)
 		{
-			AnimatorEditorState& _state = RefEditorStates()[a_handle.id];
-
+			static std::unordered_map<Resource::ID, EditorState> s_states;
+			EditorState& _state = s_states[a_handle.id];
 			if (_state.appliedLoadCount != a_animator.GetLoadCount())
 			{
-				_state.editor.ReserveApplyLoadedPositions();
+				_state.views.clear();
 				_state.appliedLoadCount = a_animator.GetLoadCount();
 			}
 			return _state;
 		}
 
+		/// <summary>参照モデルを返す(無ければ nullptr)</summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_animator">アニメーター</param>
+		/// <returns>モデル</returns>
+		const Resource::Model* GetModel(const Engine::EngineServices& a_services, const Anim::Animator& a_animator)
+		{
+			return a_services.pResourceManager->Get(a_animator.GetModelHandle());
+		}
+
+		/// <summary>パラメーターを選ぶ欄(0 は「なし」)</summary>
+		/// <param name="a_label">欄の名前</param>
+		/// <param name="a_animator">アニメーター</param>
+		/// <param name="a_rHash">選んでいるパラメーターのハッシュ</param>
+		/// <param name="a_isTypeAllowed">選択肢に出す型</param>
+		/// <param name="a_hasNone">「なし」を出すか</param>
+		/// <returns>選び直したら true</returns>
+		bool ParamCombo(const char* a_label, const Anim::Animator& a_animator, UINT& a_rHash, const std::function<bool(Anim::EParamType)>& a_isTypeAllowed, bool a_hasNone)
+		{
+			const auto& _params = a_animator.GetParams();
+			const uint32_t _index = Anim::FindParamIndex(_params, a_rHash);
+			const char* _preview = (_index != Anim::ANIMATOR_INVALID_INDEX) ? _params[_index].name.c_str() : (a_rHash == 0 ? "(None)" : "(Missing)");
+
+			bool _isChanged = false;
+			if (Engine::EditorField::ComboScope _combo{ a_label, _preview })
+			{
+				if (a_hasNone && Engine::EditorField::Selectable("(None)", a_rHash == 0))
+				{
+					a_rHash = 0;
+					_isChanged = true;
+				}
+				for (size_t _i = 0; _i < _params.size(); ++_i)
+				{
+					if (!a_isTypeAllowed(_params[_i].type)) continue;
+
+					Engine::EditorField::IDScope _id(static_cast<int>(_i));
+					const bool _isSelected = (_params[_i].hash == a_rHash);
+					if (Engine::EditorField::Selectable(_params[_i].name.c_str(), _isSelected))
+					{
+						a_rHash = _params[_i].hash;
+						_isChanged = true;
+					}
+					if (_isSelected) Engine::EditorField::SetItemDefaultFocus();
+				}
+			}
+			return _isChanged;
+		}
+
+		/// <summary>名前を入れて作るポップアップ(開くのは呼ぶ側)</summary>
+		/// <param name="a_popupID">ポップアップの ID</param>
+		/// <param name="a_rName">入力中の名前</param>
+		/// <returns>作るボタンが押されたら true</returns>
+		bool NamePopup(const char* a_popupID, std::string& a_rName)
+		{
+			bool _isDecided = false;
+			if (ImGui::BeginPopup(a_popupID))
+			{
+				Engine::EditorField::Field("Name", a_rName);
+				if (Engine::EditorField::CreateButton("Create") && !a_rName.empty())
+				{
+					_isDecided = true;
+					ImGui::CloseCurrentPopup();
+				}
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::Button("Cancel")) ImGui::CloseCurrentPopup();
+				ImGui::EndPopup();
+			}
+			return _isDecided;
+		}
+
 		//----------------------------------------------------------------------------------
-		// 保存 : ファイルパスはハンドル→GUID→パスで解決する
+		// 保存・参照モデル
 		//----------------------------------------------------------------------------------
-		void DrawSave(
-			const Engine::EngineServices& a_services,
-			AnimatorAsset& a_animator,
-			const Handle<AnimatorAsset>& a_handle,
-			AnimatorEditorState& a_state)
+
+		/// <summary>保存ボタン : ファイルパスはハンドル → GUID → パスで引く</summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_rAnimator">アニメーター</param>
+		/// <param name="a_handle">ハンドル</param>
+		void DrawSave(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, const Handle<Anim::Animator>& a_handle)
 		{
 			if (!Engine::EditorField::Button("Save") || !a_services.pAssetDatabase) return;
 
-			// ノードエディタ上の今の座標をノードへ書き戻してから保存する
-			a_state.editor.SyncPositions(a_animator.RefGraph());
+			const auto _guid = a_services.pResourceManager->GetCache<Anim::Animator>(a_handle);
+			const auto _path = a_services.pAssetDatabase->GetFilePathFromGUID(_guid);
+			if (_path.empty()) return;
 
-			auto _guid = a_services.pResourceManager->GetCache<AnimatorAsset>(a_handle);
-			auto _path = a_services.pAssetDatabase->GetFilePathFromGUID(_guid);
-			Resource::AnimatorAssetIO::Write(_path, a_animator, *a_services.pResourceManager);
-			ENGINE_LOG("%s : Save AnimatorAsset", _path.c_str());
+			Anim::AnimatorIO::Write(_path, a_rAnimator, *a_services.pResourceManager);
+			ENGINE_LOG("%s : Save Animator", _path.c_str());
 		}
 
-		/// <summary>
-		/// 新しい形式(レイヤーを持つアニメーター .ojanim)への書き出し。旧ファイルの隣に同じ名前で作る
-		/// </summary>
-		/// <remarks>
-		/// 上半身などを別のアニメーターで重ねていた(UpperAnimatorComponent)ときは、それを2枚目のレイヤーとして選ぶ。
-		/// 書き出した .ojanim があれば、ゲームは旧ファイルの代わりにそちらを使う
-		/// </remarks>
+		/// <summary>参照モデル。変えたらアニメーションを引き直す</summary>
 		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_animator">旧アニメーター</param>
-		/// <param name="a_handle">旧アニメーターのハンドル</param>
-		/// <param name="a_rState">エディターの状態(上のレイヤーの選択)</param>
-		void DrawExportLayered(const Engine::EngineServices& a_services, AnimatorAsset& a_animator, const Handle<AnimatorAsset>& a_handle, AnimatorEditorState& a_rState)
+		/// <param name="a_rAnimator">アニメーター</param>
+		void DrawModel(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator)
 		{
-			if (!Engine::EditorField::CollapsingHeader("Export as Layered Animator (.ojanim)")) return;
-
-			Engine::EditorField::AssetField<AnimatorAsset>(a_services, "Upper Layer", a_rState.exportUpperGUID, a_rState.exportUpperHandle);
-			if (a_rState.exportUpperGUID.IsValid())
+			if (Engine::EditorField::AssetField<Resource::Model>(a_services, "Model", a_rAnimator.RefModelGUID(), a_rAnimator.RefModelHandle()))
 			{
-				const auto* _pModel = a_services.pResourceManager->Get(a_animator.RefModelHandle());
-				Engine::EditorField::ModelBoneMaskField("Upper Bone Layer", _pModel, a_rState.exportUpperMaskHash);
-				Engine::EditorField::Slider("Upper Weight", a_rState.exportUpperWeight, 0.0f, 1.0f, "%.2f");
-			}
-
-			if (Engine::EditorField::Button("Export"))
-			{
-				const auto _guid = a_services.pResourceManager->GetCache<AnimatorAsset>(a_handle);
-				Graphics::Animation::AnimatorLegacyConvert::ExportNextToLegacy(
-					*a_services.pResourceManager, _guid, a_rState.exportUpperGUID, a_rState.exportUpperMaskHash, a_rState.exportUpperWeight);
+				a_rAnimator.ResolveReferences(*a_services.pResourceManager);
 			}
 		}
 
 		//----------------------------------------------------------------------------------
-		// 加算ポーズの対象ボーン定義
+		// パラメーター
 		//----------------------------------------------------------------------------------
-		void DrawAdditiveBones(const Resource::ResourceManager& a_resourceManager, AnimatorAsset& a_animator)
-		{
-			if (!Engine::EditorField::CollapsingHeader("Additive Bones")) return;
 
-			const auto* _pModel = a_resourceManager.Get(a_animator.RefModelHandle());
-			if (!_pModel)
+		/// <summary>パラメーターの一覧(既定値の編集・追加・削除)</summary>
+		/// <param name="a_rAnimator">アニメーター</param>
+		void DrawParams(Anim::Animator& a_rAnimator)
+		{
+			if (!Engine::EditorField::CollapsingHeader("Parameters", true)) return;
+
+			UINT _removeHash = 0;
+			for (size_t _i = 0; _i < a_rAnimator.GetParams().size(); ++_i)
 			{
-				Engine::EditorField::HelpText("Select a model first");
+				const Anim::AnimatorParam& _param = a_rAnimator.GetParams()[_i];
+				Anim::AnimatorParam* _pParam = a_rAnimator.RefParam(_param.hash);
+				if (!_pParam) continue;
+
+				Engine::EditorField::IDScope _id(static_cast<int>(_i));
+				if (Engine::EditorField::DeleteSmallButton("x")) _removeHash = _pParam->hash;
+				Engine::EditorField::SameLine();
+
+				// 型と名前を出し、既定値を型に合わせて編集する(名前と型の変更は消して作り直す)
+				const std::string _label = std::string("[") + std::string(magic_enum::enum_name(_pParam->type)) + "] " + _pParam->name;
+				switch (_pParam->type)
+				{
+				case Anim::EParamType::Float:	Engine::EditorField::Field(_label.c_str(), _pParam->defaultFloat, 0.01f);	break;
+				case Anim::EParamType::Int:		Engine::EditorField::Field(_label.c_str(), _pParam->defaultInt);			break;
+				case Anim::EParamType::Bool:	Engine::EditorField::Field(_label.c_str(), _pParam->defaultBool);			break;
+				case Anim::EParamType::Trigger:	Engine::EditorField::Text("%s", _label.c_str());							break;
+				}
+			}
+			if (_removeHash != 0)
+			{
+				a_rAnimator.RemoveParam(_removeHash);
+			}
+
+			// 追加
+			static std::string s_newName;
+			static Anim::EParamType s_newType = Anim::EParamType::Float;
+			if (Engine::EditorField::CreateButton("Add Parameter")) ImGui::OpenPopup("AddParamPopup");
+			if (ImGui::BeginPopup("AddParamPopup"))
+			{
+				Engine::EditorField::Field("Name", s_newName);
+				Engine::EditorField::Field("Type", s_newType);
+				if (Engine::EditorField::CreateButton("Create") && !s_newName.empty())
+				{
+					a_rAnimator.AddParam(s_newName, s_newType);
+					s_newName.clear();
+					ImGui::CloseCurrentPopup();
+				}
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::Button("Cancel")) ImGui::CloseCurrentPopup();
+				ImGui::EndPopup();
+			}
+		}
+
+		//----------------------------------------------------------------------------------
+		// ポーズ処理の列
+		//----------------------------------------------------------------------------------
+
+		/// <summary>ノードを名前で選ぶ欄(参照モデルのノードから)</summary>
+		/// <param name="a_label">欄の名前</param>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rName">ノード名</param>
+		/// <returns>選び直したら true</returns>
+		bool NodeNameField(const char* a_label, const Resource::Model* a_pModel, std::string& a_rName)
+		{
+			UINT _hash = a_rName.empty() ? 0 : Core::String::ToHash(a_rName);
+			return Engine::EditorField::ModelNodeField(a_label, a_pModel, a_rName, _hash);
+		}
+
+		/// <summary>加算の設定</summary>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rSettings">設定</param>
+		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		void DrawAdditivePoseSettings(const Resource::Model* a_pModel, Anim::AdditivePoseSettings& a_rSettings, bool& a_rIsNodeChanged)
+		{
+			Engine::EditorField::Field("Master Weight", a_rSettings.masterWeight, 0.01f, 0.0f, 1.0f);
+			Engine::EditorField::Field("Yaw Limit (deg)", a_rSettings.yawLimitDeg, 0.5f, 0.0f, 180.0f);
+			Engine::EditorField::Field("Pitch Limit (deg)", a_rSettings.pitchLimitDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Follow Rate", a_rSettings.followRate, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lag Stiffness", a_rSettings.lagStiffness, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lag Damping", a_rSettings.lagDamping, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lag Scale", a_rSettings.lagScale, 0.001f, 0.0f);
+			Engine::EditorField::Field("Lag Limit (deg)", a_rSettings.lagLimitDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lag Arm Scale", a_rSettings.lagArmScale, 0.01f, 0.0f);
+			Engine::EditorField::Field("Lag Leg Scale", a_rSettings.lagLegScale, 0.01f, 0.0f);
+			Engine::EditorField::Field("Air Blend Rate", a_rSettings.airBlendRate, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lean Normal (deg)", a_rSettings.leanNormalDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lean Boost (deg)", a_rSettings.leanBoostDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lean Dash (deg)", a_rSettings.leanDashDeg, 0.5f, 0.0f, 90.0f);
+			Engine::EditorField::Field("Lean Full Speed", a_rSettings.leanFullSpeed, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lean Stiffness", a_rSettings.leanStiffness, 0.1f, 0.0f);
+			Engine::EditorField::Field("Lean Damping", a_rSettings.leanDamping, 0.1f, 0.0f);
+
+			Engine::EditorField::Header("Bones");
+			int _remove = -1;
+			for (size_t _b = 0; _b < a_rSettings.bones.size(); ++_b)
+			{
+				Anim::AdditivePoseSettings::Bone& _bone = a_rSettings.bones[_b];
+				Engine::EditorField::IDScope _id(static_cast<int>(_b));
+				a_rIsNodeChanged |= NodeNameField("Node", a_pModel, _bone.nodeName);
+				Engine::EditorField::Field("Channel", _bone.channel);
+				Engine::EditorField::Field("Share", _bone.share, 0.01f, 0.0f, 1.0f);
+				if (_bone.channel != Anim::EAdditiveChannel::Aim && _bone.channel != Anim::EAdditiveChannel::AimArm)
+				{
+					Engine::EditorField::Field("Axis Scale", _bone.axisScale, 0.01f);
+				}
+				if (Engine::EditorField::DeleteSmallButton("Remove Bone")) _remove = static_cast<int>(_b);
+				Engine::EditorField::Line();
+			}
+			if (_remove >= 0) a_rSettings.bones.erase(a_rSettings.bones.begin() + _remove);
+			if (Engine::EditorField::CreateButton("Add Bone"))
+			{
+				a_rSettings.bones.emplace_back();
+				a_rIsNodeChanged = true;
+			}
+		}
+
+		/// <summary>腰のひねりの設定</summary>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rSettings">設定</param>
+		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		void DrawLowerBodyTurnSettings(const Resource::Model* a_pModel, Anim::LowerBodyTurnSettings& a_rSettings, bool& a_rIsNodeChanged)
+		{
+			a_rIsNodeChanged |= NodeNameField("Pivot Node", a_pModel, a_rSettings.pivotNodeName);
+			a_rIsNodeChanged |= NodeNameField("Counter Node", a_pModel, a_rSettings.counterNodeName);
+			Engine::EditorField::Slider("Turn Rate", a_rSettings.turnRate, 0.0f, 30.0f, "%.1f");
+			Engine::EditorField::Slider("Min Move Speed", a_rSettings.minMoveSpeed, 0.0f, 5.0f, "%.2f");
+		}
+
+		/// <summary>構えの設定</summary>
+		/// <param name="a_animator">アニメーター(効きのパラメーターを選ぶ)</param>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rSettings">設定</param>
+		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		void DrawFixedPoseSettings(const Anim::Animator& a_animator, const Resource::Model* a_pModel, Anim::FixedPoseSettings& a_rSettings, bool& a_rIsNodeChanged)
+		{
+			Engine::EditorField::Slider("Weight", a_rSettings.weight, 0.0f, 1.0f, "%.2f");
+			ParamCombo("Weight Param", a_animator, a_rSettings.weightParamHash, [](Anim::EParamType a_type) { return a_type == Anim::EParamType::Float; }, true);
+			Engine::EditorField::Slider("Blend Rate", a_rSettings.blendRate, 0.0f, 30.0f, "%.1f");
+
+			Engine::EditorField::Header("Bones");
+			int _remove = -1;
+			for (size_t _b = 0; _b < a_rSettings.bones.size(); ++_b)
+			{
+				Anim::FixedPoseSettings::Bone& _bone = a_rSettings.bones[_b];
+				Engine::EditorField::IDScope _id(static_cast<int>(_b));
+				a_rIsNodeChanged |= NodeNameField("Node", a_pModel, _bone.nodeName);
+				Engine::EditorField::Field("Rotation (deg)", _bone.rotationDeg);
+				Engine::EditorField::Field("Offset (m)", _bone.offset, 0.005f);
+				if (Engine::EditorField::DeleteSmallButton("Remove Bone")) _remove = static_cast<int>(_b);
+				Engine::EditorField::Line();
+			}
+			if (_remove >= 0) a_rSettings.bones.erase(a_rSettings.bones.begin() + _remove);
+			if (Engine::EditorField::CreateButton("Add Bone"))
+			{
+				a_rSettings.bones.emplace_back();
+				a_rIsNodeChanged = true;
+			}
+		}
+
+		/// <summary>ポーズ処理の列(追加・削除・並べ替え・有効・種類ごとの設定)</summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_rAnimator">アニメーター</param>
+		void DrawPoseModifiers(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator)
+		{
+			if (!Engine::EditorField::CollapsingHeader("Pose Modifiers")) return;
+			Engine::EditorField::HelpText("Applied in order after the layers are composited.");
+
+			const Resource::Model* _pModel = GetModel(a_services, a_rAnimator);
+			auto& _modifiers = a_rAnimator.RefPoseModifiers();
+
+			bool _isStructureChanged = false;
+			bool _isNodeChanged = false;
+			int _moveFrom = -1;
+			int _moveTo = -1;
+			int _remove = -1;
+			for (size_t _i = 0; _i < _modifiers.size(); ++_i)
+			{
+				Anim::PoseModifier& _modifier = _modifiers[_i];
+				Engine::EditorField::IDScope _id(static_cast<int>(_i));
+
+				if (Engine::EditorField::SmallButton("^") && _i > 0) { _moveFrom = static_cast<int>(_i); _moveTo = static_cast<int>(_i) - 1; }
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::SmallButton("v") && _i + 1 < _modifiers.size()) { _moveFrom = static_cast<int>(_i); _moveTo = static_cast<int>(_i) + 1; }
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::DeleteSmallButton("x")) _remove = static_cast<int>(_i);
+				Engine::EditorField::SameLine();
+
+				const std::string _label = std::to_string(_i) + " : " + _modifier.name + "  [" + Anim::GetPoseModifierTypeName(_modifier.settings) + "]";
+				if (!ImGui::TreeNode(_label.c_str())) continue;
+
+				Engine::EditorField::Field("Name", _modifier.name);
+				Engine::EditorField::Field("Enabled", _modifier.isEnabled);
+
+				struct Visitor
+				{
+					const Anim::Animator& animator;
+					const Resource::Model* pModel;
+					bool& rIsNodeChanged;
+
+					void operator()(Anim::AdditivePoseSettings& a_rSettings) const { DrawAdditivePoseSettings(pModel, a_rSettings, rIsNodeChanged); }
+					void operator()(Anim::LowerBodyTurnSettings& a_rSettings) const { DrawLowerBodyTurnSettings(pModel, a_rSettings, rIsNodeChanged); }
+					void operator()(Anim::FixedPoseSettings& a_rSettings) const { DrawFixedPoseSettings(animator, pModel, a_rSettings, rIsNodeChanged); }
+				};
+				std::visit(Visitor{ a_rAnimator, _pModel, _isNodeChanged }, _modifier.settings);
+
+				ImGui::TreePop();
+			}
+
+			if (_moveFrom >= 0)
+			{
+				std::swap(_modifiers[static_cast<size_t>(_moveFrom)], _modifiers[static_cast<size_t>(_moveTo)]);
+				_isStructureChanged = true;
+			}
+			if (_remove >= 0)
+			{
+				_modifiers.erase(_modifiers.begin() + _remove);
+				_isStructureChanged = true;
+			}
+
+			// 追加 : 種類を選んで足す
+			static int s_newType = 0;
+			const char* const TYPE_NAMES[] = { "AdditivePose", "LowerBodyTurn", "FixedPose" };
+			Engine::EditorField::Combo("New Type", s_newType, TYPE_NAMES);
+			Engine::EditorField::SameLine();
+			if (Engine::EditorField::CreateButton("Add Modifier"))
+			{
+				Anim::PoseModifier _modifier;
+				_modifier.name = TYPE_NAMES[s_newType];
+				switch (s_newType)
+				{
+				case 0: _modifier.settings = Anim::AdditivePoseSettings{}; break;
+				case 1: _modifier.settings = Anim::LowerBodyTurnSettings{}; break;
+				default: _modifier.settings = Anim::FixedPoseSettings{}; break;
+				}
+				_modifiers.push_back(std::move(_modifier));
+				_isStructureChanged = true;
+			}
+
+			// 並びや数が変わったら、再生中のインスタンスの状態を作り直す。ノードを変えたら番号を引き直す
+			if (_isStructureChanged || _isNodeChanged)
+			{
+				a_rAnimator.ResolvePoseModifierNodes(*a_services.pResourceManager);
+			}
+			if (_isStructureChanged)
+			{
+				a_rAnimator.RebuildReferences();
+			}
+		}
+
+		//----------------------------------------------------------------------------------
+		// レイヤー
+		//----------------------------------------------------------------------------------
+
+		/// <summary>レイヤーの一覧(選択・並べ替え・追加・削除)</summary>
+		/// <param name="a_rAnimator">アニメーター</param>
+		/// <param name="a_rState">エディターの状態</param>
+		void DrawLayerList(Anim::Animator& a_rAnimator, EditorState& a_rState)
+		{
+			if (!Engine::EditorField::CollapsingHeader("Layers", true)) return;
+
+			Engine::EditorField::HelpText("Top is applied first. Lower layers are composited over it.");
+
+			int _moveFrom = -1;
+			int _moveTo = -1;
+			int _remove = -1;
+			const size_t _count = a_rAnimator.GetLayerCount();
+			for (size_t _i = 0; _i < _count; ++_i)
+			{
+				const Anim::AnimatorLayer* _pLayer = a_rAnimator.GetLayer(_i);
+				Engine::EditorField::IDScope _id(static_cast<int>(_i));
+
+				if (Engine::EditorField::SmallButton("^") && _i > 0) { _moveFrom = static_cast<int>(_i); _moveTo = static_cast<int>(_i) - 1; }
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::SmallButton("v") && _i + 1 < _count) { _moveFrom = static_cast<int>(_i); _moveTo = static_cast<int>(_i) + 1; }
+				Engine::EditorField::SameLine();
+				if (Engine::EditorField::DeleteSmallButton("x")) _remove = static_cast<int>(_i);
+				Engine::EditorField::SameLine();
+
+				const std::string _label = std::to_string(_i) + " : " + _pLayer->GetName()
+					+ "  [" + std::string(magic_enum::enum_name(_pLayer->GetKind())) + " / " + std::string(magic_enum::enum_name(_pLayer->GetBlend())) + "]";
+				if (Engine::EditorField::Selectable(_label.c_str(), a_rState.selectedLayer == _i))
+				{
+					a_rState.selectedLayer = _i;
+				}
+			}
+
+			if (_moveFrom >= 0)
+			{
+				a_rAnimator.MoveLayer(static_cast<size_t>(_moveFrom), static_cast<size_t>(_moveTo));
+				if (a_rState.selectedLayer == static_cast<size_t>(_moveFrom)) a_rState.selectedLayer = static_cast<size_t>(_moveTo);
+			}
+			if (_remove >= 0)
+			{
+				a_rState.views.erase(a_rAnimator.GetLayer(static_cast<size_t>(_remove)));
+				a_rAnimator.RemoveLayer(static_cast<size_t>(_remove));
+			}
+
+			static std::string s_newLayerName;
+			if (Engine::EditorField::CreateButton("Add Layer")) ImGui::OpenPopup("AddLayerPopup");
+			if (NamePopup("AddLayerPopup", s_newLayerName))
+			{
+				a_rAnimator.AddLayer(s_newLayerName);
+				a_rState.selectedLayer = a_rAnimator.GetLayerCount() - 1;
+				s_newLayerName.clear();
+			}
+
+			if (a_rState.selectedLayer >= a_rAnimator.GetLayerCount())
+			{
+				a_rState.selectedLayer = a_rAnimator.GetLayerCount() > 0 ? a_rAnimator.GetLayerCount() - 1 : 0;
+			}
+		}
+
+		/// <summary>選んだレイヤーの設定(名前・中身の種類・重ね方・重み・ボーンレイヤー・単発のクリップ)</summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_rAnimator">アニメーター</param>
+		/// <param name="a_rLayer">レイヤー</param>
+		void DrawLayerSettings(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, Anim::AnimatorLayer& a_rLayer)
+		{
+			Engine::EditorField::Header("Layer Settings");
+
+			std::string _name = a_rLayer.GetName();
+			if (Engine::EditorField::Field("Name", _name)) a_rLayer.SetName(_name);
+
+			Anim::ELayerKind _kind = a_rLayer.GetKind();
+			if (Engine::EditorField::Field("Kind", _kind))
+			{
+				a_rLayer.SetKind(_kind);
+				a_rAnimator.RebuildReferences();	// 再生中のインスタンスを作り直す
+			}
+
+			Anim::ELayerBlend _blend = a_rLayer.GetBlend();
+			if (Engine::EditorField::Field("Blend", _blend)) a_rLayer.SetBlend(_blend);
+
+			float _weight = a_rLayer.GetWeight();
+			if (Engine::EditorField::Slider("Weight", _weight, 0.0f, 1.0f, "%.2f")) a_rLayer.SetWeight(_weight);
+
+			UINT _weightParam = a_rLayer.GetWeightParamHash();
+			if (ParamCombo("Weight Param", a_rAnimator, _weightParam, [](Anim::EParamType a_type) { return a_type == Anim::EParamType::Float; }, true))
+			{
+				a_rLayer.SetWeightParamHash(_weightParam);
+			}
+
+			// ボーンレイヤー : モデルが持つものから選ぶ(0 は全身)
+			const Resource::Model* _pModel = GetModel(a_services, a_rAnimator);
+			UINT _maskHash = a_rLayer.GetBoneMaskHash();
+			if (Engine::EditorField::ModelBoneMaskField("Bone Layer", _pModel, _maskHash))
+			{
+				const Resource::BoneMask* _pMask = (_pModel && _maskHash != 0) ? _pModel->FindBoneMask(_maskHash) : nullptr;
+				a_rLayer.SetBoneMask(_pMask ? _pMask->name : std::string());
+			}
+
+			// 単発のクリップ
+			if (a_rLayer.GetKind() == Anim::ELayerKind::OneShot)
+			{
+				Engine::EditorField::Header("One Shot");
+				Anim::OneShotClip& _clip = a_rLayer.RefOneShot();
+				if (_pModel)
+				{
+					Engine::EditorField::ModelAnimationField(a_services, "Animation", _pModel, _clip.animHandle);
+				}
+				ParamCombo("Trigger", a_rAnimator, _clip.triggerParamHash,
+					[](Anim::EParamType a_type) { return a_type == Anim::EParamType::Trigger || a_type == Anim::EParamType::Bool; }, true);
+				Engine::EditorField::Field("Speed", _clip.speed, 0.01f);
+				Engine::EditorField::Field("Fade In", _clip.fadeInTime, 0.01f, 0.0f);
+				Engine::EditorField::Field("Fade Out", _clip.fadeOutTime, 0.01f, 0.0f);
+			}
+		}
+
+		//----------------------------------------------------------------------------------
+		// グラフ
+		//----------------------------------------------------------------------------------
+
+		/// <summary>ノード1つを描く(タイトル・ピン・クリップの設定・開始にする・削除)</summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_pModel">参照モデル</param>
+		/// <param name="a_rGraph">グラフ</param>
+		/// <param name="a_rNode">ノード</param>
+		/// <param name="a_nodeID">ノードの ImNodes の ID</param>
+		/// <param name="a_rRemoveGUID">削除が押されたらここへ GUID を書く</param>
+		void DrawNode(const Engine::EngineServices& a_services, const Resource::Model* a_pModel, Anim::AnimatorGraph& a_rGraph, Anim::AnimatorNode& a_rNode, int a_nodeID, Core::GUID& a_rRemoveGUID)
+		{
+			const bool _isStart = (a_rGraph.GetStartNodeGUID() == a_rNode.guid);
+
+			ImNodes::BeginNode(a_nodeID);
+			EditorHelper::DrawNodeTitleBar(_isStart ? (a_rNode.name + "  (Start)") : a_rNode.name);
+
+			ImNodes::BeginInputAttribute(a_nodeID + 1);
+			Engine::EditorField::Text("In");
+			ImNodes::EndInputAttribute();
+
+			ImNodes::BeginOutputAttribute(a_nodeID + 2);
+			Engine::EditorField::Text("Out");
+			ImNodes::EndOutputAttribute();
+
+			{
+				Engine::EditorField::ItemWidthScope _itemWidth(130.0f);
+				if (a_pModel)
+				{
+					Engine::EditorField::ModelAnimationField(a_services, "Animation", a_pModel, a_rNode.animHandle);
+				}
+				Engine::EditorField::Field("Speed", a_rNode.speed, 0.01f);
+				Engine::EditorField::Field("Loop", a_rNode.isLoop);
+				Engine::EditorField::Field("Additive", a_rNode.additiveWeight, 0.01f, 0.0f, 1.0f);
+			}
+
+			if (!_isStart && Engine::EditorField::SmallButton("Set Start"))
+			{
+				a_rGraph.SetStartNode(a_rNode.guid);
+			}
+			if (Engine::EditorField::DeleteSmallButton("Delete Node"))
+			{
+				a_rRemoveGUID = a_rNode.guid;
+			}
+
+			ImNodes::EndNode();
+		}
+
+		/// <summary>矢印の編集ポップアップ(ブレンド・終了時間・優先度・条件)</summary>
+		/// <param name="a_rAnimator">アニメーター</param>
+		/// <param name="a_rGraph">グラフ</param>
+		/// <param name="a_rState">エディターの状態(編集中の矢印)</param>
+		void DrawArrowPopup(Anim::Animator& a_rAnimator, Anim::AnimatorGraph& a_rGraph, EditorState& a_rState)
+		{
+			if (!ImGui::BeginPopup("EditArrowPopup")) return;
+
+			Anim::AnimatorNode* _pSrc = a_rGraph.RefNode(a_rGraph.FindNodeIndex(a_rState.editingSrcGUID));
+			if (!_pSrc || a_rState.editingArrowIndex >= _pSrc->outArrows.size())
+			{
+				ImGui::CloseCurrentPopup();
+				ImGui::EndPopup();
 				return;
 			}
 
-			auto& _bones = a_animator.RefAdditiveBones();
+			Anim::TransitionArrow& _arrow = _pSrc->outArrows[a_rState.editingArrowIndex];
+			const Anim::AnimatorNode* _pDst = a_rGraph.GetNode(_arrow.dstNodeIndex);
+			Engine::EditorField::Value("Arrow", "%s -> %s  (priority %zu / %zu)", _pSrc->name.c_str(), _pDst ? _pDst->name.c_str() : "?", a_rState.editingArrowIndex + 1, _pSrc->outArrows.size());
 
-			// チャンネルごとの配分合計。1.0から大きく外れていると見た目が破綻するので目安として出す。
-			constexpr size_t CHANNEL_COUNT = static_cast<size_t>(Resource::EAdditiveChannel::Count);
-			float _shareSum[CHANNEL_COUNT] = {};
-			for (const auto& _def : _bones)
+			// 優先度 : 並びの前ほど先に見る
+			if (Engine::EditorField::SmallButton("Priority Up") && a_rState.editingArrowIndex > 0)
 			{
-				size_t _chIdx = static_cast<size_t>(_def.channel);
-				if (_chIdx < CHANNEL_COUNT) _shareSum[_chIdx] += _def.share;
+				a_rGraph.MoveArrow(_pSrc->guid, a_rState.editingArrowIndex, a_rState.editingArrowIndex - 1);
+				--a_rState.editingArrowIndex;
+				ImGui::EndPopup();
+				return;
 			}
-			Engine::EditorField::Value("Share sum", "Aim %.2f / LagArm %.2f / LagLeg %.2f", _shareSum[0], _shareSum[1], _shareSum[2]);
-			// 空中用 : AimArm は腕1本ごとに効かせるので、左右で 2.0 が目安
-			Engine::EditorField::Value("Share sum (Air)", "AimArm %.2f / LagBody %.2f", _shareSum[3], _shareSum[4]);
-
-			int _removeIdx = -1;
-			for (size_t _i = 0; _i < _bones.size(); ++_i)
+			Engine::EditorField::SameLine();
+			if (Engine::EditorField::SmallButton("Priority Down") && a_rState.editingArrowIndex + 1 < _pSrc->outArrows.size())
 			{
-				Resource::AdditiveBoneDef& _def = _bones[_i];
-				Engine::EditorField::IDScope _id(static_cast<int>(_i));
+				a_rGraph.MoveArrow(_pSrc->guid, a_rState.editingArrowIndex, a_rState.editingArrowIndex + 1);
+				++a_rState.editingArrowIndex;
+				ImGui::EndPopup();
+				return;
+			}
+			Engine::EditorField::SameLine();
+			if (Engine::EditorField::DeleteSmallButton("Delete Arrow"))
+			{
+				a_rGraph.RemoveArrow(_pSrc->guid, a_rState.editingArrowIndex);
+				ImGui::CloseCurrentPopup();
+				ImGui::EndPopup();
+				return;
+			}
+			Engine::EditorField::Line();
 
-				// 対象ノード選択
-				Engine::EditorField::ModelNodeField("Node", _pModel, _def.nodeName, _def.nodeNameHash);
+			Engine::EditorField::Field("Blend Duration", _arrow.blendDuration, 0.01f, 0.0f);
+			Engine::EditorField::Field("Has Exit Time", _arrow.hasExitTime);
+			if (_arrow.hasExitTime)
+			{
+				Engine::EditorField::Field("Exit Time", _arrow.exitTime, 0.01f, 0.0f);
+				Engine::EditorField::HelpText("1 = one loop of the source clip. No conditions = transition only by exit time.");
+			}
+			Engine::EditorField::Line();
 
-				// チャンネル選択
-				if (Engine::EditorField::ComboScope _combo{ "Channel", Resource::ToString(_def.channel) })
+			// 条件
+			bool _isParamChanged = false;
+			int _removeCondition = -1;
+			for (size_t _c = 0; _c < _arrow.conditions.size(); ++_c)
+			{
+				Anim::TransitionCondition& _condition = _arrow.conditions[_c];
+				Engine::EditorField::IDScope _id(static_cast<int>(_c));
+
+				if (Engine::EditorField::DeleteSmallButton("x")) _removeCondition = static_cast<int>(_c);
+				Engine::EditorField::SameLine();
+				Engine::EditorField::ItemWidthScope _itemWidth(140.0f);
+				_isParamChanged |= ParamCombo("##Param", a_rAnimator, _condition.paramHash, [](Anim::EParamType) { return true; }, false);
+				Engine::EditorField::SameLine();
+				Engine::EditorField::Field("##Op", _condition.op);
+
+				const uint32_t _paramIndex = Anim::FindParamIndex(a_rAnimator.GetParams(), _condition.paramHash);
+				if (_paramIndex != Anim::ANIMATOR_INVALID_INDEX)
 				{
-					const Resource::EAdditiveChannel _channelVec[] =
+					const Anim::EParamType _type = a_rAnimator.GetParams()[_paramIndex].type;
+					if (_type == Anim::EParamType::Float)
 					{
-						Resource::EAdditiveChannel::Aim,
-						Resource::EAdditiveChannel::LagArm,
-						Resource::EAdditiveChannel::LagLeg,
-						Resource::EAdditiveChannel::AimArm,
-						Resource::EAdditiveChannel::LagBody
-					};
-					for (auto _ch : _channelVec)
+						Engine::EditorField::SameLine();
+						Engine::EditorField::Field("##ThresholdF", _condition.thresholdFloat, 0.01f);
+					}
+					else if (_type == Anim::EParamType::Int)
 					{
-						bool _selected = (_def.channel == _ch);
-						if (Engine::EditorField::Selectable(Resource::ToString(_ch), _selected))
-						{
-							_def.channel = _ch;
-						}
-						if (_selected) Engine::EditorField::SetItemDefaultFocus();
+						Engine::EditorField::SameLine();
+						Engine::EditorField::Field("##ThresholdI", _condition.thresholdInt);
 					}
 				}
+			}
+			if (_removeCondition >= 0)
+			{
+				_arrow.conditions.erase(_arrow.conditions.begin() + _removeCondition);
+			}
+			if (Engine::EditorField::CreateButton("Add Condition"))
+			{
+				_arrow.conditions.emplace_back();
+				_isParamChanged = true;
+			}
 
-				Engine::EditorField::Field("Share", _def.share, 0.01f, 0.0f, 1.0f);
+			// 条件が指すパラメーターの番号だけ作り直す(インスタンスは作り直さない)
+			if (_isParamChanged) a_rAnimator.ResolveParamIndices();
 
-				// Lag系のみ軸ごとの効きを使う(符号を反転させると左右対称にできる)
-				if (_def.channel != Resource::EAdditiveChannel::Aim && _def.channel != Resource::EAdditiveChannel::AimArm)
+			ImGui::EndPopup();
+		}
+
+		/// <summary>
+		/// 選んだレイヤーのグラフ(ノードの追加・開始ノード・ImNodes のノードエディター)
+		/// </summary>
+		/// <param name="a_services">エンジンのサービス</param>
+		/// <param name="a_rAnimator">アニメーター</param>
+		/// <param name="a_rLayer">レイヤー</param>
+		/// <param name="a_rState">エディターの状態</param>
+		void DrawGraph(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, Anim::AnimatorLayer& a_rLayer, EditorState& a_rState)
+		{
+			Engine::EditorField::Header("Graph");
+			Anim::AnimatorGraph& _graph = a_rLayer.RefGraph();
+
+			// ノードの追加
+			static std::string s_newNodeName;
+			if (Engine::EditorField::CreateButton("Add Node")) ImGui::OpenPopup("AddNodePopup");
+			bool _isStructureChanged = false;
+			if (NamePopup("AddNodePopup", s_newNodeName))
+			{
+				_graph.AddNode(s_newNodeName);
+				s_newNodeName.clear();
+				_isStructureChanged = true;
+			}
+			Engine::EditorField::SameLine();
+			Engine::EditorField::HelpText("Drag Out -> In to add an arrow. Double-click an arrow to edit. Delete key removes the selection.");
+
+			// ノードエディター
+			auto& _upView = a_rState.views[&a_rLayer];
+			if (!_upView) _upView = std::make_unique<GraphView>();
+			GraphView& _view = *_upView;
+			if (!_view.pContext) _view.pContext = ImNodes::EditorContextCreate();
+			ImNodes::EditorContextSet(_view.pContext);
+
+			if (_view.isApplyPositions)
+			{
+				for (const auto& _node : _graph.GetNodes())
 				{
-					Engine::EditorField::Field("AxisScale", _def.axisScale, 0.01f);
+					ImNodes::SetNodeEditorSpacePos(_view.RequestNodeID(_node.guid), ImVec2(_node.editorPos.x, _node.editorPos.y));
+				}
+				_view.isApplyPositions = false;
+			}
+
+			const Resource::Model* _pModel = GetModel(a_services, a_rAnimator);
+			Core::GUID _removeNodeGUID = {};
+
+			ImGui::BeginChild("GraphRegion", ImVec2(0.0f, GRAPH_HEIGHT), true);
+			ImNodes::BeginNodeEditor();
+
+			for (uint32_t _i = 0; _i < _graph.GetNodeCount(); ++_i)
+			{
+				Anim::AnimatorNode* _pNode = _graph.RefNode(_i);
+				DrawNode(a_services, _pModel, _graph, *_pNode, _view.RequestNodeID(_pNode->guid), _removeNodeGUID);
+			}
+
+			// 矢印 : 毎フレーム ID を振り直して、(遷移元, 矢印の番号)と対応させる
+			_view.links.clear();
+			for (const auto& _node : _graph.GetNodes())
+			{
+				const int _srcID = _view.RequestNodeID(_node.guid);
+				for (size_t _a = 0; _a < _node.outArrows.size(); ++_a)
+				{
+					const Anim::AnimatorNode* _pDst = _graph.GetNode(_node.outArrows[_a].dstNodeIndex);
+					if (!_pDst) continue;
+
+					const int _linkID = LINK_ID_BASE + static_cast<int>(_view.links.size());
+					_view.links.push_back({ _node.guid, _a });
+					ImNodes::Link(_linkID, _srcID + 2, _view.RequestNodeID(_pDst->guid) + 1);
+				}
+			}
+
+			ImNodes::MiniMap(0.2f, ImNodesMiniMapLocation_BottomRight);
+			ImNodes::EndNodeEditor();
+			ImGui::EndChild();
+
+			// 今の位置をノードへ書き戻す(保存はこの値を書く)
+			for (uint32_t _i = 0; _i < _graph.GetNodeCount(); ++_i)
+			{
+				Anim::AnimatorNode* _pNode = _graph.RefNode(_i);
+				const ImVec2 _pos = ImNodes::GetNodeEditorSpacePos(_view.RequestNodeID(_pNode->guid));
+				_pNode->editorPos = Math::Vector2(_pos.x, _pos.y);
+			}
+
+			// ピンの ID → ノードの GUID
+			auto _FindNodeByPin = [&](int a_pinID, int a_offset) -> Core::GUID
+				{
+					for (const auto& _node : _graph.GetNodes())
+					{
+						if (_view.RequestNodeID(_node.guid) + a_offset == a_pinID) return _node.guid;
+					}
+					return {};
+				};
+
+			// 矢印の追加 : Out → In
+			int _startAttr = 0;
+			int _endAttr = 0;
+			if (ImNodes::IsLinkCreated(&_startAttr, &_endAttr))
+			{
+				Core::GUID _src = _FindNodeByPin(_startAttr, 2);
+				Core::GUID _dst = _FindNodeByPin(_endAttr, 1);
+				if (!_src.IsValid() || !_dst.IsValid())
+				{
+					_src = _FindNodeByPin(_endAttr, 2);
+					_dst = _FindNodeByPin(_startAttr, 1);
+				}
+				if (_src.IsValid() && _dst.IsValid()) _graph.AddArrow(_src, _dst);
+			}
+
+			// 矢印のダブルクリックで編集
+			int _hoveredLink = 0;
+			if (ImNodes::IsLinkHovered(&_hoveredLink) && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				const int _linkIndex = _hoveredLink - LINK_ID_BASE;
+				if (_linkIndex >= 0 && static_cast<size_t>(_linkIndex) < _view.links.size())
+				{
+					a_rState.editingSrcGUID = _view.links[_linkIndex].srcGUID;
+					a_rState.editingArrowIndex = _view.links[_linkIndex].arrowIndex;
+					ImGui::OpenPopup("EditArrowPopup");
+				}
+			}
+			DrawArrowPopup(a_rAnimator, _graph, a_rState);
+
+			// Delete キーで選んでいる矢印・ノードを消す
+			if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && ImGui::IsKeyPressed(ImGuiKey_Delete, false))
+			{
+				const int _linkCount = ImNodes::NumSelectedLinks();
+				if (_linkCount > 0)
+				{
+					std::vector<int> _ids(static_cast<size_t>(_linkCount));
+					ImNodes::GetSelectedLinks(_ids.data());
+
+					// 同じ遷移元の矢印は後ろから消す(前を消すと番号がずれる)
+					std::vector<GraphView::LinkRef> _refs;
+					for (int _id : _ids)
+					{
+						const int _index = _id - LINK_ID_BASE;
+						if (_index >= 0 && static_cast<size_t>(_index) < _view.links.size()) _refs.push_back(_view.links[_index]);
+					}
+					std::sort(_refs.begin(), _refs.end(), [](const auto& a_left, const auto& a_right) { return a_left.arrowIndex > a_right.arrowIndex; });
+					for (const auto& _ref : _refs) _graph.RemoveArrow(_ref.srcGUID, _ref.arrowIndex);
+					ImNodes::ClearLinkSelection();
 				}
 
-				if (Engine::EditorField::DeleteButton("Remove")) _removeIdx = static_cast<int>(_i);
-
-				Engine::EditorField::Line();
+				const int _nodeCount = ImNodes::NumSelectedNodes();
+				if (_nodeCount > 0)
+				{
+					std::vector<int> _ids(static_cast<size_t>(_nodeCount));
+					ImNodes::GetSelectedNodes(_ids.data());
+					for (int _id : _ids)
+					{
+						for (const auto& [_guid, _nodeID] : _view.nodeIDs)
+						{
+							if (_nodeID != _id) continue;
+							_graph.RemoveNode(_guid);
+							_isStructureChanged = true;
+							break;
+						}
+					}
+					ImNodes::ClearNodeSelection();
+				}
 			}
 
-			if (_removeIdx >= 0)
+			if (_removeNodeGUID.IsValid())
 			{
-				_bones.erase(_bones.begin() + _removeIdx);
+				_graph.RemoveNode(_removeNodeGUID);
+				_isStructureChanged = true;
 			}
 
-			if (Engine::EditorField::CreateButton("Add Bone"))
+			// ノードが増減したら番号が変わるので、再生中のインスタンスを作り直す
+			if (_isStructureChanged)
 			{
-				_bones.emplace_back();
+				a_rAnimator.RebuildReferences();
+				_view.isApplyPositions = true;
 			}
 		}
 	}
 
 	//-----------------------------------------------------------------------------------------
-	// アニメーター(アニメ用ステートマシン)の編集・詳細表示
+	// レイヤーを持つアニメーターの編集
 	//-----------------------------------------------------------------------------------------
 	void AnimatorEdit(
 		EditorContext& a_editContext,
-		Resource::AnimatorAsset* a_pAnimator,
-		const Handle<Resource::AnimatorAsset>& a_handle
-	)
+		Graphics::Animation::Animator* a_pAnimator,
+		const Handle<Graphics::Animation::Animator>& a_handle)
 	{
-		if (!a_pAnimator) { return; }
+		if (!a_pAnimator || !a_editContext.pServices) return;
 
-		// ---- 概要 ----
-		Engine::EditorField::Value("Name", "%s", a_pAnimator->GetName().c_str());
-
-		// 開始ステート名 : ハッシュから引けなければハッシュのまま表示
-		UINT _defaultStartHash = a_pAnimator->GetDefaultStartHash();
-		auto _startName = a_pAnimator->GetNodeName(_defaultStartHash);
-		if (_startName.empty())
-		{
-			Engine::EditorField::Value("DefaultStart", "(unknown) %u", _defaultStartHash);
-		}
-		else
-		{
-			Engine::EditorField::Value("DefaultStart", "%s", std::string(_startName).c_str());
-		}
-
-		Engine::EditorField::Line();
-
-		if (!a_editContext.pServices) return;
 		const Engine::EngineServices& _services = *a_editContext.pServices;
+		EditorState& _state = RefEditorState(a_handle, *a_pAnimator);
 
-		AnimatorEditorState& _state = RefEditorState(a_handle, *a_pAnimator);
+		Engine::EditorField::IDScope _id(static_cast<const void*>(a_pAnimator));
 
-		DrawSave(_services, *a_pAnimator, a_handle, _state);
+		Engine::EditorField::Value("Name", "%s", a_pAnimator->GetName().c_str());
+		Engine::EditorField::Value("Layers", "%zu", a_pAnimator->GetLayerCount());
+		DrawSave(_services, *a_pAnimator, a_handle);
 		Engine::EditorField::Line();
 
-		DrawExportLayered(_services, *a_pAnimator, a_handle, _state);
+		DrawModel(_services, *a_pAnimator);
 		Engine::EditorField::Line();
 
-		// アニメを付随させるための参照モデル
-		Engine::EditorField::AssetField<Resource::Model>(
-			_services,
-			"Model",
-			a_pAnimator->RefModelGUID(),
-			a_pAnimator->RefModelHandle()
-		);
+		DrawParams(*a_pAnimator);
 		Engine::EditorField::Line();
 
-		// 加算ポーズの対象ボーン定義
-		DrawAdditiveBones(*_services.pResourceManager, *a_pAnimator);
+		DrawPoseModifiers(_services, *a_pAnimator);
 		Engine::EditorField::Line();
 
-		// ---- ノードエディタ ----
-		// ノード本体(アニメ選択UI)だけを注入して汎用ノードエディタを描画
-		_state.editor.Draw(a_pAnimator->RefGraph(),
-			[a_pAnimator, &_services](AnimatorNode& a_node)
-			{
-				const Handle<Resource::Model>& _modelHandle = a_pAnimator->RefModelHandle();
-				if (_modelHandle == Handle<Resource::Model>()) return;
+		DrawLayerList(*a_pAnimator, _state);
 
-				auto* _pModel = _services.pResourceManager->Get(_modelHandle);
-				if (!_pModel) return;
+		Anim::AnimatorLayer* _pLayer = a_pAnimator->RefLayer(_state.selectedLayer);
+		if (!_pLayer) return;
 
-				Engine::EditorField::ItemWidthScope _itemWidth(130.0f);
+		Engine::EditorField::Line();
+		DrawLayerSettings(_services, *a_pAnimator, *_pLayer);
 
-				Engine::EditorField::ModelAnimationField(_services, "Animation##ChangeAnimation", _pModel, a_node.playAnimData);
-				Engine::EditorField::Field("Speed##AnimationSpeed", a_node.speed, 0.01f, 0.0f);
-				Engine::EditorField::Field("Loop", a_node.isLoop);
-
-				// 加算ポーズの効き(ステートごと)
-				Engine::EditorField::Field("Additive##AdditiveWeight", a_node.additiveWeight, 0.01f, 0.0f, 1.0f);
-			});
+		if (_pLayer->GetKind() == Anim::ELayerKind::StateGraph)
+		{
+			Engine::EditorField::Line();
+			DrawGraph(_services, *a_pAnimator, *_pLayer, _state);
+		}
 	}
 }

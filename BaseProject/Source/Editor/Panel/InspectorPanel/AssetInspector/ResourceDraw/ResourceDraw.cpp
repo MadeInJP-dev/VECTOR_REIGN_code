@@ -10,7 +10,6 @@
 #include "ShaderEdit/ShaderEdit.h"
 #include "ParticleEdit/ParticleEdit.h"
 #include "AnimatorEdit/AnimatorEdit.h"
-#include "AnimatorEdit/LayeredAnimatorEdit.h"
 #include "EffectAssetEdit/EffectAssetEdit.h"
 #include "UIMaterialEdit/UIMaterialEdit.h"
 #include "UIPresetEdit/UIPresetEdit.h"
@@ -108,25 +107,9 @@ namespace Editor::Inspector
 	}
 
 	//-----------------------------------------------------------------------------------------
-	// アニメーター(アニメ用ステートマシン)
+	// アニメーター(.ojanim)
 	//-----------------------------------------------------------------------------------------
 	void AnimatorDraw(EditorContext& a_editContext)
-	{
-		auto _guid = a_editContext.pAssetProp->guid;
-
-		auto* _pAnimator = ResolveAsset<Resource::AnimatorAsset>(*a_editContext.pServices->pResourceManager, _guid);
-		if (!_pAnimator) { return; }
-
-		// ノードエディタ側がハンドルを必要とするため取得しておく
-		auto _handle = a_editContext.pServices->pResourceManager->GetCache<Resource::AnimatorAsset>(_guid);
-
-		AnimatorEdit(a_editContext, _pAnimator, _handle);
-	}
-
-	//-----------------------------------------------------------------------------------------
-	// レイヤーを持つアニメーター(.ojanim)
-	//-----------------------------------------------------------------------------------------
-	void LayeredAnimatorDraw(EditorContext& a_editContext)
 	{
 		auto _guid = a_editContext.pAssetProp->guid;
 
@@ -136,7 +119,7 @@ namespace Editor::Inspector
 		// ノードエディター側がアセットごとの状態をハンドルで持つため取得しておく
 		auto _handle = a_editContext.pServices->pResourceManager->GetCache<Graphics::Animation::Animator>(_guid);
 
-		LayeredAnimatorEdit(a_editContext, _pAnimator, _handle);
+		AnimatorEdit(a_editContext, _pAnimator, _handle);
 	}
 
 	//-----------------------------------------------------------------------------------------

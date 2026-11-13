@@ -14,11 +14,8 @@ namespace Editor::Inspector
 	/// テクスチャ
 	void TextureDraw(EditorContext& a_editContext);
 
-	/// ステートマシン
+	/// アニメーター(.ojanim)
 	void AnimatorDraw(EditorContext& a_editContext);
-
-	/// レイヤーを持つアニメーター(.ojanim)
-	void LayeredAnimatorDraw(EditorContext& a_editContext);
 
 	/// パーティクル
 	void ParticleDraw(EditorContext& a_editContext);

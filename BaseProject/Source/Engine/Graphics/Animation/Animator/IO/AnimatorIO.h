@@ -5,8 +5,7 @@
 //   Write : データ → ファイル(.oj* と .ob* の両方)
 // 参照の解決(GUID → ハンドル)は読み込み側が Animator::ResolveReferences で行う。
 //
-// 拡張子は .ojanim / .obanim(アセットの種別 Animator)。旧 AnimatorAsset(.ojstet)とは別のファイルにして、
-// 移行の間も main(旧形式で読む)が動くようにした。旧形式は AnimatorLegacyConvert で変換する。
+// 拡張子は .ojanim / .obanim(アセットの種別 Animator)。
 // 中身の版(Animator::FORMAT_VERSION)が違うものは読まない。
 //==========================================================================================
 namespace Engine::Resource { class ResourceManager; }

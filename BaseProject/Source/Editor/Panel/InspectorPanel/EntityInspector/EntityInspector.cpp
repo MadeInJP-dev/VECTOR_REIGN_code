@@ -16,8 +16,6 @@
 #include "Engine/ECS/Components/TransientTag.h"
 
 #include "Application/Components/Animation/AnimatorComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
-#include "Application/Components/Animation/SkeletonPoseComponent.h"
 #include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 
 namespace Editor::Inspector
@@ -68,8 +66,6 @@ namespace Editor::Inspector
 			_cmd.entity = _entity;
 			_cmd.toSig = a_pWorld->GetSignature(_entity);
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::AnimatorComponent>());
-			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::NodePoseComponent>());
-			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::SkeletonPoseComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::DynamicRaytracingComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<App::Component::AnimatorInputComponent>());
 			_cmd.toSig.set(a_pWorld->GetCompTypeID<Engine::ECS::PostDeserializeTag>());

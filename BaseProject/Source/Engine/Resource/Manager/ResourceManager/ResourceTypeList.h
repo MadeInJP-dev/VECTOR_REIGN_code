@@ -23,7 +23,6 @@ namespace Engine::Resource
 	template<> struct AssetTraits<Mesh>				{ static constexpr EAssetType TYPE = EAssetType::Mesh; };
 	template<> struct AssetTraits<Material>			{ static constexpr EAssetType TYPE = EAssetType::Material; };
 	template<> struct AssetTraits<AnimationData>	{ static constexpr EAssetType TYPE = EAssetType::Animation; };
-	template<> struct AssetTraits<AnimatorAsset>	{ static constexpr EAssetType TYPE = EAssetType::AnimatorAsset; };
 	template<> struct AssetTraits<ParticlesAsset>	{ static constexpr EAssetType TYPE = EAssetType::ParticlesAsset; };
 	template<> struct AssetTraits<Texture>			{ static constexpr EAssetType TYPE = EAssetType::Texture; };
 	template<> struct AssetTraits<Shader>			{ static constexpr EAssetType TYPE = EAssetType::Shader; };
@@ -76,7 +75,6 @@ namespace Engine::Resource
 		Prefab,
 		EffectPrefab,
 		ParticlesAsset,
-		AnimatorAsset,
 		Graphics::Animation::Animator,
 		Font,
 		UIMaterial,

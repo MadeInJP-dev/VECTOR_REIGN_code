@@ -40,7 +40,7 @@ namespace App::System
 	//
 	// ※ 死亡状態そのものを別コンポーネント(DeadTag 等)にしなかったのは、
 	//   ランタイムの ReserveAddComponent が「アーキタイプの引っ越し + PostDeserialize からやり直し」に
-	//   なるため。初期化系(StateMachineFixupSystem など)が死ぬたびに走り直してしまう。
+	//   なるため。初期化系(AnimatorFixupSystem など)が死ぬたびに走り直してしまう。
 	//==============================================================================
 	namespace
 	{

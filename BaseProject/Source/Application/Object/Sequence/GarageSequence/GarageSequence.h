@@ -32,16 +32,6 @@ namespace App::Object
 	};
 
 	/// <summary>
-	/// 構えの1本ぶん。【移行中】構えはアニメーター(PlayerBase の FixedPose)へ移したので、シーンの読み込みのために残してあるだけ
-	/// </summary>
-	struct GarageStanceBone
-	{
-		std::string nodeName = "";		// 回すノードの名前
-		Math::Vector3 rotationDeg = {};	// モデル空間の回転(度)。X → Y → Z の順
-		Math::Vector3 offset = {};		// 回した後にずらす量(モデル空間・m)
-	};
-
-	/// <summary>
 	/// 武器の一覧の1件(ガレージで選べる武器)
 	/// </summary>
 	struct GarageWeaponEntry
@@ -236,9 +226,8 @@ namespace App::Object
 		// 性能の板(UI 1枚。寄りの一覧のパネルの下に置くと、寄りのときだけ出る)
 		Core::GUID m_statPanelGUID = {};
 
-		// 構え(仁王立ちで銃を構える)。【移行中】使わない。シーンの読み込み(保存値の並び)のために残してある(計画の Step 9 で消す)
+		// 構え(仁王立ちで銃を構える)を効かせるか。中身はアニメーター(PlayerBase の FixedPose)が持つ
 		bool m_isStanceEnabled = true;
-		std::vector<GarageStanceBone> m_stanceBoneVec = {};
 
 		// 寄りの構図
 		float m_zoomDistance = 9.0f;		// 取り付け口からカメラまで(m)

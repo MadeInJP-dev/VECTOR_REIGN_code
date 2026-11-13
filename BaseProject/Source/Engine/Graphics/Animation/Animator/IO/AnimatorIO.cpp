@@ -30,7 +30,7 @@ namespace Engine::Graphics::Animation::AnimatorIO
 		static const std::string ASSET_DIR = "Asset/StateMachine/";
 		const std::string _basePath = ASSET_DIR + a_path + "/" + a_name;
 
-		// すでにないかチェック(旧形式の同名ファイルとは拡張子で見分ける)
+		// すでにないかチェック
 		if (a_rResourceManager.RefAssetDatabase().GetGUIDFromFilePath(_basePath + ".ojanim").IsValid())
 		{
 			ENGINE_LOG("すでに作成されたアニメーターです : %s", _basePath.c_str());

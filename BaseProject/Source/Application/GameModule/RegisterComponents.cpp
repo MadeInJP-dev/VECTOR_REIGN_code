@@ -31,11 +31,6 @@
 #include "Application/Components/Physics/GroundStateComponent.h"
 #include "Application/Components/Boid/BoidWaveStateComponent.h"
 #include "Application/Components/Animation/AnimatorComponent.h"
-#include "Application/Components/Animation/UpperAnimatorComponent.h"
-#include "Application/Components/Animation/LowerBodyTurnComponent.h"
-#include "Application/Components/Animation/StancePoseComponent.h"
-#include "Application/Components/Animation/SkeletonPoseComponent.h"
-#include "Application/Components/Animation/NodePoseComponent.h"
 #include "Application/Components/Animation/AnimatorInputComponent.h"
 #include "Engine/ECS/Components/GUIDComponent.h"
 #include "Engine/ECS/Components/TransientTag.h"
@@ -79,7 +74,6 @@
 #include "Application/Components/Camera/CameraSpeedResponseComponent.h"
 #include "Application/Components/Camera/CameraFovResponseComponent.h"
 #include "Application/Components/Camera/CameraCollisionComponent.h"
-#include "Application/Components/Animation/AdditivePoseComponent.h"
 #include "Application/Components/Combat/AimConfigComponent.h"
 #include "Application/Components/Combat/TargetEntityComponent.h"
 #include "Application/Components/Combat/LockOnTargetComponent.h"
@@ -162,13 +156,8 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::ModelComponent>("ModelComponent");
 		a_registry.RegisterType<Component::AnimatorComponent>("AnimatorComponent");
 		// 基本レイヤーの上に重ねるアニメーター(アニメーションレイヤリング)
-		a_registry.RegisterType<Component::UpperAnimatorComponent>("UpperAnimatorComponent");
 		// 腰から下だけを進行方向へ向ける(戦車のような脚)
-		a_registry.RegisterType<Component::LowerBodyTurnComponent>("LowerBodyTurnComponent");
 		// クリップで組んだポーズの上から決まった構えを足す(ガレージの仁王立ちなど)
-		a_registry.RegisterType<Component::StancePoseComponent>("StancePoseComponent");
-		a_registry.RegisterType<Component::SkeletonPoseComponent>("SkeletonPoseComponent");
-		a_registry.RegisterType<Component::NodePoseComponent>("NodePoseComponent");
 		a_registry.RegisterType<Component::AnimatorInputComponent>("AnimatorInputComponent");
 		a_registry.RegisterType<Component::NameComponent>("NameComponent");
 		// 実行中にプレハブから出したものの印。シーンの保存(BaseScene::Archive)はこれを飛ばす
@@ -222,7 +211,6 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::CameraFramingComponent>("CameraFramingComponent");
 		a_registry.RegisterType<Component::CameraSpeedResponseComponent>("CameraSpeedResponseComponent");
 		a_registry.RegisterType<Component::CameraFovResponseComponent>("CameraFovResponseComponent");
-		a_registry.RegisterType<Component::AdditivePoseComponent>("AdditivePoseComponent");
 		// 狙点のレイの設定(保存)と、その結果(設定の必須コンポーネント)
 		a_registry.RegisterType<Component::AimConfigComponent>("AimConfigComponent");
 		a_registry.RegisterType<Component::AimResultComponent>("AimResultComponent");

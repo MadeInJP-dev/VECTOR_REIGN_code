@@ -459,9 +459,7 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp" />
-    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp" />
-    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorNode\AnimatorNode.cpp" />
@@ -970,12 +968,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\StateMachineFixupSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AdditivePoseLinkSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorFixupSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1001,11 +994,6 @@
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AdditivePoseFreeSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1125,27 +1113,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AdditivePoseSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\LowerBodyTurnSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\StancePoseSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -1621,11 +1589,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\LayeredAnimatorEdit.cpp">
-      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit\TextureEdit.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
@@ -1918,8 +1881,6 @@
     <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\Importer\Rasterizer\RasterizerImport.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\ShaderIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Shader\Shader.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\AnimatorAsset\IO\AnimatorAssetIO.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\AnimatorAsset\AnimatorAsset.cpp" />
     <ClCompile Include="Source\Application\Systems\Enemy\SearchPlayerSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2003,7 +1964,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\StateGraph\StateGraphTypes.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Creater\TextureCreater.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Importer\TextureImporter.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\TextureIO.cpp" />
@@ -2181,9 +2141,7 @@
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.h" />
-    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h" />
-    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorNode\AnimatorNode.h" />
@@ -2262,7 +2220,6 @@
     <ClInclude Include="Source\Application\Components\Camera\TPSCameraStateComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\TPSFollowComponent.h" />
     <ClInclude Include="Source\Application\Components\Movement\LookAngleComponent.h" />
-    <ClInclude Include="Source\Application\Components\Animation\AdditivePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Movement\ChargeDashComponent.h" />
     <ClInclude Include="Source\Application\Game\Core\InputSettings.h" />
     <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h" />
@@ -2339,13 +2296,8 @@
     <ClInclude Include="Source\Engine\ECS\Components\TransientTag.h" />
     <ClInclude Include="Source\Application\Components\Entity\NameComponent.h" />
     <ClInclude Include="Source\Application\Components\Animation\AnimatorComponent.h" />
-    <ClInclude Include="Source\Application\Components\Animation\UpperAnimatorComponent.h" />
-    <ClInclude Include="Source\Application\Components\Animation\LowerBodyTurnComponent.h" />
-    <ClInclude Include="Source\Application\Components\Animation\StancePoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\ModelComponent.h" />
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h" />
-    <ClInclude Include="Source\Application\Components\Animation\NodePoseComponent.h" />
-    <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraSpeedResponseComponent.h" />
     <ClInclude Include="Source\Application\Components\Camera\CameraTag.h" />
     <ClInclude Include="Source\Application\Components\Enemy\EnemyTag.h" />
@@ -2362,7 +2314,6 @@
     <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h" />
     <ClInclude Include="Source\Application\Editor\CompEditHelper\CompEditHelper.h" />
     <ClInclude Include="Source\Application\Game\GameManager\GameManager.h" />
-    <ClInclude Include="Source\Application\Components\Animation\AdditiveBoneEntry.h" />
     <ClInclude Include="Source\Engine\ECS\World\HierarchyResource.h" />
     <ClInclude Include="Source\Application\WorldResource\SingletonEntityResource.h" />
     <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h" />
@@ -2414,12 +2365,10 @@
     <ClInclude Include="Source\Application\Systems\Entity\GUIDFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentSlotLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseLinkSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorFixupSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimationModelStartSystem.h" />
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\MuzzleStartSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseFreeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.h" />
     <ClInclude Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimationMatrixFreeSystem.h" />
@@ -2446,12 +2395,8 @@
     <ClInclude Include="Source\Application\Systems\Physics\RayCollisionSystem.h" />
     <ClInclude Include="Source\Application\Systems\Physics\SphereCollisionSystem.h" />
     <ClInclude Include="Source\Application\Systems\Physics\BoundaryClampSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\LowerBodyTurnSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\StancePoseSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h" />
     <ClInclude Include="Source\Application\Components\Animation\AnimatorInputComponent.h" />
-    <ClInclude Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorInputSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.h" />
@@ -2706,7 +2651,6 @@
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit\UIPresetEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h" />
-    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\LayeredAnimatorEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit\TextureEdit.h" />
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ResourceDraw.h" />
     <ClInclude Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.h" />
@@ -2739,7 +2683,6 @@
     <ClInclude Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.h" />
     <ClInclude Include="Source\Application\Game\GlobalGameContext.h" />
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\DynamicStructuredBuffer.h" />
-    <ClInclude Include="Source\Editor\Widget\StateGraphEditor\StateGraphEditor.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h" />
     <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\LifecycleTag.h" />
     <ClInclude Include="Source\Application\GameModule\GameModule.h" />
@@ -2827,7 +2770,6 @@
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\AdditivePoseTypes.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\Material.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h" />
@@ -2852,8 +2794,6 @@
     <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\Importer\Rasterizer\RasterizerImport.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\ShaderIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Shader\Shader.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\IO\AnimatorAssetIO.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\AnimatorAsset.h" />
     <ClInclude Include="Source\Application\Systems\Enemy\SearchPlayerSystem.h" />
     <ClInclude Include="Source\Application\Systems\Movement\FaceTargetSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\HomingSystem.h" />
@@ -2881,8 +2821,6 @@
     <ClInclude Include="Source\Application\Systems\Effect\EffectUpdateSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\BoosterEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\EffectDrawSystem.h" />
-    <ClInclude Include="Source\Engine\Resource\StateGraph\StateGraph.h" />
-    <ClInclude Include="Source\Engine\Resource\StateGraph\StateGraphTypes.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Creater\TextureCreater.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Importer\TextureImporter.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\TextureIO.h" />

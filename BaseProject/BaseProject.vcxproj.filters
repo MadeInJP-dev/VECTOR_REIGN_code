@@ -1956,10 +1956,7 @@
     <ClCompile Include="Source\Application\Systems\Render\ModelFixupSystem.cpp">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\StateMachineFixupSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AdditivePoseLinkSystem.cpp">
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorFixupSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\AnimationModelStartSystem.cpp">
@@ -1976,9 +1973,6 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.cpp">
       <Filter>Source\Application\Systems\Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AdditivePoseFreeSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\AnimationMatrixFreeSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
@@ -2058,19 +2052,7 @@
     <ClCompile Include="Source\Application\Systems\Physics\BoundaryClampSystem.cpp">
       <Filter>Source\Application\Systems\Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AdditivePoseSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\LowerBodyTurnSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\StancePoseSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.cpp">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Animation\AnimatorInputSystem.cpp">
@@ -2403,9 +2385,6 @@
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.cpp">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\LayeredAnimatorEdit.cpp">
-      <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.cpp">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
     </ClCompile>
@@ -2634,12 +2613,6 @@
     <ClCompile Include="Source\Engine\Resource\Data\Animation\Animation.cpp">
       <Filter>Source\Engine\Resource\Data\Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\AnimatorAsset\AnimatorAsset.cpp">
-      <Filter>Source\Engine\Resource\Data\AnimatorAsset</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\AnimatorAsset\IO\AnimatorAssetIO.cpp">
-      <Filter>Source\Engine\Resource\Data\AnimatorAsset\IO</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.cpp">
       <Filter>Source\Engine\Resource\Data\UIMaterial</Filter>
     </ClCompile>
@@ -2759,9 +2732,6 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.cpp">
       <Filter>Source\Engine\Resource\Manager\ResourceManager</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\StateGraph\StateGraphTypes.cpp">
-      <Filter>Source\Engine\Resource\StateGraph</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Scene\BaseScene\BaseScene.cpp">
       <Filter>Source\Engine\Scene\BaseScene</Filter>
@@ -3243,13 +3213,7 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.cpp">
-      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp">
-      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.cpp">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp">
@@ -3512,9 +3476,6 @@
     <ClInclude Include="Source\Application\Components\Boid\BoidLeaderComponent.h">
       <Filter>Source\Application\Components\Boid</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\AdditivePoseComponent.h">
-      <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Components\Attachment\AttachmentSlotsComponent.h">
       <Filter>Source\Application\Components\Attachment</Filter>
     </ClInclude>
@@ -3614,15 +3575,6 @@
     <ClInclude Include="Source\Application\Components\Animation\AnimatorComponent.h">
       <Filter>Source\Application\Components\Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\UpperAnimatorComponent.h">
-      <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\LowerBodyTurnComponent.h">
-      <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\StancePoseComponent.h">
-      <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Components\Audio\AudioListenerComponent.h">
       <Filter>Source\Application\Components\Audio</Filter>
     </ClInclude>
@@ -3640,12 +3592,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h">
       <Filter>Source\Application\Components\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\NodePoseComponent.h">
-      <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\SkeletonPoseComponent.h">
-      <Filter>Source\Application\Components\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Camera\CameraSpeedResponseComponent.h">
       <Filter>Source\Application\Components\Camera</Filter>
@@ -3703,9 +3649,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Game\GameManager\GameManager.h">
       <Filter>Source\Application\Game\GameManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Components\Animation\AdditiveBoneEntry.h">
-      <Filter>Source\Application\Components\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\WorldResource\DeathEventResource.h">
       <Filter>Source\Application\WorldResource</Filter>
@@ -3965,10 +3908,7 @@
     <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h">
       <Filter>Source\Application\Systems\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\StateMachineFixupSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseLinkSystem.h">
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorFixupSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\AnimationModelStartSystem.h">
@@ -3985,9 +3925,6 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.h">
       <Filter>Source\Application\Systems\Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseFreeSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\AnimationMatrixFreeSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
@@ -4070,23 +4007,11 @@
     <ClInclude Include="Source\Application\Systems\Physics\BoundaryClampSystem.h">
       <Filter>Source\Application\Systems\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\AdditivePoseSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\LowerBodyTurnSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\StancePoseSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Components\Animation\AnimatorInputComponent.h">
       <Filter>Source\Application\Components\Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Animation\AnimatorShadowCompareSystem.h">
-      <Filter>Source\Application\Systems\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorInputSystem.h">
       <Filter>Source\Application\Systems\Animation</Filter>
@@ -4520,9 +4445,6 @@
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\LayeredAnimatorEdit.h">
-      <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h">
       <Filter>Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
     </ClInclude>
@@ -4615,9 +4537,6 @@
     </ClInclude>
     <ClInclude Include="Source\Editor\Profiler\Profiler.h">
       <Filter>Source\Editor\Profiler</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Editor\Widget\StateGraphEditor\StateGraphEditor.h">
-      <Filter>Source\Editor\Widget\StateGraphEditor</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h">
       <Filter>Source\Engine\GameObject\BaseObject</Filter>
@@ -4820,15 +4739,6 @@
     <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h">
       <Filter>Source\Engine\Resource\Data\Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\AdditivePoseTypes.h">
-      <Filter>Source\Engine\Resource\Data\AnimatorAsset</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\AnimatorAsset.h">
-      <Filter>Source\Engine\Resource\Data\AnimatorAsset</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\AnimatorAsset\IO\AnimatorAssetIO.h">
-      <Filter>Source\Engine\Resource\Data\AnimatorAsset\IO</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.h">
       <Filter>Source\Engine\Resource\Data\UIMaterial</Filter>
     </ClInclude>
@@ -4963,12 +4873,6 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h">
       <Filter>Source\Engine\Resource\Manager\ResourceManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\StateGraph\StateGraph.h">
-      <Filter>Source\Engine\Resource\StateGraph</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\StateGraph\StateGraphTypes.h">
-      <Filter>Source\Engine\Resource\StateGraph</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Scene\BaseScene\BaseScene.h">
       <Filter>Source\Engine\Scene\BaseScene</Filter>
@@ -5741,13 +5645,7 @@
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.h">
       <Filter>Source\Engine\Graphics\Animation\Animator\PoseModifier</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\LegacyAnimatorCache.h">
-      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h">
-      <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorLegacyConvert.h">
       <Filter>Source\Engine\Graphics\Animation\Animator\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h">

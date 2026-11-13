@@ -85,12 +85,10 @@ namespace Engine::Graphics::Animation
 		// ポーズ処理(加算・腰のひねり・構え)に渡す入力。無ければポーズ処理は掛けない
 		const AnimatorInput* pInput = nullptr;
 
-		// ポーズ処理の列を掛けるか。
-		// 移行の間は false にして、旧システム(加算・腰のひねり・構え)を後ろで掛ける
+		// ポーズ処理の列を掛けるか(切って比べるとき用)
 		bool isApplyPoseModifiers = true;
 
-		// world とボーン行列まで作るか。
-		// 移行の間は false にして local までを作り、旧システム(CalcNode・Skinning)を後ろで掛ける
+		// world とボーン行列まで作るか。false なら local まで
 		bool isBuildPose = true;
 	};
 

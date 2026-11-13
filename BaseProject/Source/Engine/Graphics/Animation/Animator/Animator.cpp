@@ -34,7 +34,7 @@ namespace Engine::Graphics::Animation
 		a_ar.Field("formatVersion", _version);
 		if (a_ar.IsLoading() && _version != FORMAT_VERSION)
 		{
-			ENGINE_ERROR("[Animator] 読めない形式です(版 %u、読めるのは %u)。旧形式は変換してから読みます", _version, FORMAT_VERSION);
+			ENGINE_ERROR("[Animator] 読めない形式です(版 %u、読めるのは %u)", _version, FORMAT_VERSION);
 			Release();
 			return;
 		}

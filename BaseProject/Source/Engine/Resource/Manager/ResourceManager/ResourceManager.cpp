@@ -96,7 +96,6 @@ namespace Engine::Resource
 	template void ResourceManager::BuildIntoSlot<Prefab>(const Core::GUID&, const Handle<Prefab>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<EffectPrefab>(const Core::GUID&, const Handle<EffectPrefab>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<ParticlesAsset>(const Core::GUID&, const Handle<ParticlesAsset>&, const ResourceBuildContext*);
-	template void ResourceManager::BuildIntoSlot<AnimatorAsset>(const Core::GUID&, const Handle<AnimatorAsset>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<Graphics::Animation::Animator>(const Core::GUID&, const Handle<Graphics::Animation::Animator>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<Font>(const Core::GUID&, const Handle<Font>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<UIMaterial>(const Core::GUID&, const Handle<UIMaterial>&, const ResourceBuildContext*);

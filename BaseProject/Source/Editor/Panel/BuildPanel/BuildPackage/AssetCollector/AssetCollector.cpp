@@ -218,14 +218,6 @@ namespace Editor::Build
 
 		m_collectedGUIDVec.push_back(a_guid);
 		m_scanQueue.push_back(a_guid);
-
-		// 移行の間だけ : 旧アニメーター(.ojstet)の隣に同じ名前の新しいアニメーター(.ojanim)があれば、
-		// ゲームは旧の代わりにそちらを読む(LegacyAnimatorCache)ので一緒に入れる。
-		// プレハブが .ojanim を直接指すようになったら(計画の Step 9)消す
-		if (_pProp->type == Engine::Resource::EAssetType::AnimatorAsset)
-		{
-			Add(m_pAssetDatabase->GetGUIDFromFilePath(_pProp->filePath + ".ojanim"));
-		}
 	}
 
 	void AssetCollector::AddDirectory(const std::filesystem::path& a_dir)
