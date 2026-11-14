@@ -70,6 +70,9 @@ namespace App::Object::Garage
 	{
 		TryBindButtons(a_context);
 
+		// 付け替えの動きは閉じた後も進める(閉じるときに装備中の武器へ戻す動きがある)
+		if (a_context.pWorld) m_swapMotion.Tick(*a_context.pWorld, a_context.dt);
+
 		if (!m_pPoint)
 		{
 			m_clickedIndex = SIZE_MAX;
@@ -182,16 +185,29 @@ namespace App::Object::Garage
 	//======================================================================================
 	void AttachmentList::ShowWeapon(Engine::GameObject::ObjectContext& a_context, PlayerSpawner* a_pSpawner, const Core::GUID& a_weaponGUID)
 	{
-		if (!m_pPoint || !a_pSpawner) return;
+		if (!m_pPoint || !a_pSpawner || !a_context.pWorld) return;
 		if (a_weaponGUID == m_shownWeaponGUID) return;
 
 		// 付け替えられなくても覚え直す(毎フレーム付け替えを試し続けないように)
 		m_shownWeaponGUID = a_weaponGUID;
 		m_isShowingWeapon = true;
-		if (!a_pSpawner->ReplaceWeapon(a_context, m_pPoint->GetMount(), a_weaponGUID))
+
+		// 古い武器は消さずに受け取り、抜けていく動きを見せてから消す
+		const Component::EWeaponMount _mount = m_pPoint->GetMount();
+		Engine::ECS::Entity _oldWeapon = Engine::ECS::Limits::INVALID_ENTITY;
+		if (!a_pSpawner->ReplaceWeapon(a_context, _mount, a_weaponGUID, &_oldWeapon))
 		{
 			ENGINE_WARNING("[AttachmentList] 機体の武器を付け替えられませんでした : %s", a_weaponGUID.String().c_str());
 		}
+		m_swapMotion.Begin(*a_context.pWorld, a_pSpawner->GetMountEntity(_mount), _oldWeapon, a_pSpawner->GetWeaponEntity(_mount));
+	}
+
+	//======================================================================================
+	// 解放 : 動きの途中で消えても武器が縮んだまま残らないように終わらせる
+	//======================================================================================
+	void AttachmentList::Release(Engine::GameObject::ObjectContext& a_context)
+	{
+		if (a_context.pWorld) m_swapMotion.Finish(*a_context.pWorld);
 	}
 
 	void AttachmentList::SetPanelVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible)

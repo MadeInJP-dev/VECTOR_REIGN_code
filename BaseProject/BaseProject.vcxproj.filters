@@ -1800,6 +1800,9 @@
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.cpp">
       <Filter>Source\Application\Object\Sequence\GarageSequence\Common</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Common</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.cpp">
       <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment</Filter>
     </ClCompile>
@@ -3771,6 +3774,9 @@
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.h">
       <Filter>Source\Application\Object\Sequence\GarageSequence\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h">

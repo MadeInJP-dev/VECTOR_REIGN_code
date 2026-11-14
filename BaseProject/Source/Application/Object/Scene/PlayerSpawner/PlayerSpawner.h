@@ -85,15 +85,20 @@ namespace App::Object
 		/// 取り付け口の武器を付け替える
 		/// </summary>
 		/// <param name="a_prefabGUID">付ける武器のプレハブ。空なら外すだけ</param>
+		/// <param name="a_pOutOldWeapon">
+		/// 渡すと今の武器を解放せずにここへ返す(取り付け口の子のまま、スロットからは外れる)。
+		/// 受け取った側が消す(外す動きを見せてから消すガレージ用)。nullptr なら解放予約する
+		/// </param>
 		/// <returns>付けられた(空なら外せた)ら true</returns>
 		/// <remarks>
-		/// 今の武器は解放予約して、新しい武器をその場で子として出す(GameObject の更新から呼ぶこと)。
+		/// 新しい武器はその場で子として出す(GameObject の更新から呼ぶこと)。
 		/// 出撃構成は書き換えない
 		/// </remarks>
 		bool ReplaceWeapon(
 			Engine::GameObject::ObjectContext& a_context,
 			Component::EWeaponMount a_mount,
-			const Core::GUID& a_prefabGUID);
+			const Core::GUID& a_prefabGUID,
+			Engine::ECS::Entity* a_pOutOldWeapon = nullptr);
 
 	private:
 

@@ -23,6 +23,8 @@ namespace App::Object::Garage
 		constexpr const char* DECO_STAT_EQUIP = "StatEquip";	// 装備中の武器の棒
 
 		constexpr float STAT_BAR_MIN_RATIO = 0.06f;	// 一番低い値でも棒が見えるように
+		constexpr float STAT_BAR_RATE = 14.0f;		// 棒が目標の長さへ向かう速さ(指数減衰の係数)
+		constexpr float STAT_BAR_EPSILON = 0.002f;	// これより近ければ目標に着いたとみなす
 
 		/// <summary>
 		/// 項目の飾りの名前(後ろに番号を付ける)
@@ -61,12 +63,15 @@ namespace App::Object::Garage
 
 		const AttachmentItemBase* _pCurrent = m_pPoint->GetCurrentItem();
 		const AttachmentItemBase* _pShow = a_pHoverItem ? a_pHoverItem : _pCurrent;
-		if (!m_isDirty && _pShow == m_pHoverItem && _pCurrent == m_pCurrentItem) return;
+		if (m_isDirty || _pShow != m_pHoverItem || _pCurrent != m_pCurrentItem)
+		{
+			m_pHoverItem = _pShow;
+			m_pCurrentItem = _pCurrent;
+			m_isDirty = false;
+			Write(a_context);
+		}
 
-		m_pHoverItem = _pShow;
-		m_pCurrentItem = _pCurrent;
-		m_isDirty = false;
-		Write(a_context);
+		UpdateBars(a_context);
 	}
 
 	//======================================================================================
@@ -89,16 +94,43 @@ namespace App::Object::Garage
 
 		for (size_t _row = 0; _row < AttachmentStats::ROW_COUNT; ++_row)
 		{
-			const std::string _bgName = StatDecoName(DECO_STAT_BAR_BG, _row);
 			SetDecorationText(a_context, m_statPanelGUID, StatDecoName(DECO_STAT_LABEL, _row).c_str(), _pKind ? _pKind->GetStatLabel(_row) : "");
 			SetDecorationText(a_context, m_statPanelGUID, StatDecoName(DECO_STAT_VALUE, _row).c_str(), _isValid ? _pShow->GetStats().textArray[_row] : "---");
-			SetDecorationBar(a_context, m_statPanelGUID, StatDecoName(DECO_STAT_BAR, _row), _bgName,
-				_isValid ? CalcRatio(*_pShow, _row, _pShow->GetStats().valueArray[_row]) : 0.0f);
+			m_barGoalArray[_row] = _isValid ? CalcRatio(*_pShow, _row, _pShow->GetStats().valueArray[_row]) : 0.0f;
 
 			// 装備中の武器の長さ(出しているのが装備中の武器なら重なる)
-			SetDecorationBar(a_context, m_statPanelGUID, StatDecoName(DECO_STAT_EQUIP, _row), _bgName,
-				_hasEquipped ? CalcRatio(*m_pCurrentItem, _row, m_pCurrentItem->GetStats().valueArray[_row]) : 0.0f);
+			m_equipGoalArray[_row] = _hasEquipped ? CalcRatio(*m_pCurrentItem, _row, m_pCurrentItem->GetStats().valueArray[_row]) : 0.0f;
 		}
+		m_isBarMoving = true;
+	}
+
+	//======================================================================================
+	// 棒 : 今の長さから目標の長さへなだらかに寄せる(付け替えたときに差が目で追えるように)
+	//======================================================================================
+	void PerformanceView::UpdateBars(Engine::GameObject::ObjectContext& a_context)
+	{
+		if (!m_isBarMoving || !m_pPoint || !m_statPanelGUID.IsValid()) return;
+
+		const float _t = 1.0f - std::exp(-STAT_BAR_RATE * a_context.dt);
+		bool _isMoving = false;
+		for (size_t _row = 0; _row < AttachmentStats::ROW_COUNT; ++_row)
+		{
+			float& _bar = m_barShownArray[_row];
+			float& _equip = m_equipShownArray[_row];
+			_bar += (m_barGoalArray[_row] - _bar) * _t;
+			_equip += (m_equipGoalArray[_row] - _equip) * _t;
+
+			// 着いたら目標ちょうどに合わせる
+			if (std::abs(m_barGoalArray[_row] - _bar) < STAT_BAR_EPSILON) _bar = m_barGoalArray[_row];
+			else _isMoving = true;
+			if (std::abs(m_equipGoalArray[_row] - _equip) < STAT_BAR_EPSILON) _equip = m_equipGoalArray[_row];
+			else _isMoving = true;
+
+			const std::string _bgName = StatDecoName(DECO_STAT_BAR_BG, _row);
+			SetDecorationBar(a_context, m_statPanelGUID, StatDecoName(DECO_STAT_BAR, _row), _bgName, _bar);
+			SetDecorationBar(a_context, m_statPanelGUID, StatDecoName(DECO_STAT_EQUIP, _row), _bgName, _equip);
+		}
+		m_isBarMoving = _isMoving;
 	}
 
 	//======================================================================================

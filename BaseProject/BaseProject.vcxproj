@@ -1279,6 +1279,11 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2481,6 +2486,7 @@
     <ClInclude Include="Source\Application\Components\Camera\SpeedLineComponent.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h" />

@@ -2,6 +2,8 @@
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 
+#include "Application/Object/Sequence/GarageSequence/Common/WeaponSwapMotion.h"
+
 namespace App::Object
 {
 	class PlayerSpawner;
@@ -25,6 +27,7 @@ namespace App::Object::Garage
 	// ・ホバーで機体の武器を付け替えて見せ、外れたら装備中の武器へ戻す(出撃構成は変えない)。
 	//   押すと装備し(出撃構成を書き換える)、全体へ戻る。装備中のものを押したときも変えずに戻る。
 	//   乗せる = 試しに付けて見せる(仮決定) / 押す = 確定して全体へ / 戻る = 変えずに全体へ、の3つにしてある
+	// ・付け替えは一瞬で入れ替えず、古い武器が抜けて新しい武器が収まる動きを見せる(WeaponSwapMotion)
 	//======================================================================================
 	class AttachmentList final : public Engine::GameObject::BaseObject
 	{
@@ -36,6 +39,12 @@ namespace App::Object::Garage
 		/// <param name="a_ar">アーカイブ</param>
 		/// <param name="a_context">オブジェクトの文脈</param>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
+
+		/// <summary>
+		/// 解放 : 付け替えの動きを終わらせる
+		/// </summary>
+		/// <param name="a_context">オブジェクトの文脈</param>
+		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
@@ -148,5 +157,7 @@ namespace App::Object::Garage
 
 		bool m_isBound = false;								// ボタンへ差し込み済みか
 		size_t m_clickedIndex = SIZE_MAX;					// 押されたボタンの番号(次の更新で装備する)
+
+		WeaponSwapMotion m_swapMotion = {};					// 付け替えの動き
 	};
 }

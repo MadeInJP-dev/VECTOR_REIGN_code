@@ -121,6 +121,19 @@ namespace App::Object::Garage
 		/// <param name="a_context">オブジェクトの文脈</param>
 		void ApplyVisible(Engine::GameObject::ObjectContext& a_context);
 
+		/// <summary>
+		/// 箱を光らせ始める(装備を確定して全体へ戻ったとき、どの箱が変わったか分かるように)
+		/// </summary>
+		/// <param name="a_context">オブジェクトの文脈</param>
+		/// <param name="a_pPoint">光らせる項目</param>
+		void StartBoxFlash(Engine::GameObject::ObjectContext& a_context, const AttachmentPoint* a_pPoint);
+
+		/// <summary>
+		/// 箱の光りを進める(下地の濃さを強くしてから元へ戻す)
+		/// </summary>
+		/// <param name="a_context">オブジェクトの文脈</param>
+		void UpdateBoxFlash(Engine::GameObject::ObjectContext& a_context);
+
 	private:
 
 		//-------------------------------------------------------------------
@@ -146,5 +159,9 @@ namespace App::Object::Garage
 		bool m_isBound = false;							// 箱へ差し込み済みか
 		bool m_isStarted = false;						// 最初の Tick を済ませたか
 		bool m_isBoxDirty = true;						// 箱の中身を出し直すか(装備を変えた・読み込んだ)
+
+		Core::GUID m_flashBoxGUID = {};					// 光らせている箱(無効なら光らせていない)
+		float m_flashTime = 0.0f;						// 光らせ始めてからの時間(秒)
+		float m_flashBaseAlpha = 0.0f;					// 箱の下地の元の濃さ(終わったら戻す)
 	};
 }
