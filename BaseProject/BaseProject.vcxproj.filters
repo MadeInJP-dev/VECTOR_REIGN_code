@@ -712,6 +712,27 @@
     <Filter Include="Source\Application\Object\Sequence\GarageSequence">
       <UniqueIdentifier>{2f04de7f-b3be-4d11-a482-c33c61f8882e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Common">
+      <UniqueIdentifier>{a5c37d91-d396-4f36-a6f0-55dd1861e75c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment">
+      <UniqueIdentifier>{7fc8df85-253b-4aa1-8fd9-bf3cb7493e10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint">
+      <UniqueIdentifier>{58fcd77f-e4af-4cd6-baad-82421cb23550}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations">
+      <UniqueIdentifier>{fa5ea4a3-81a1-4789-b3f5-37ca4f729ef9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem">
+      <UniqueIdentifier>{b64e8698-86ac-492b-94cc-582daa787454}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon">
+      <UniqueIdentifier>{d49e6de6-f0ab-4953-8781-3716a19b2c26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon">
+      <UniqueIdentifier>{9ee1be36-d637-4d39-81b2-11c40bfd7d45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Application\Object\Sequence\HomeSequence">
       <UniqueIdentifier>{8e7fbc0c-8408-410f-bea0-e67969f04b8c}</UniqueIdentifier>
     </Filter>
@@ -1775,6 +1796,30 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.cpp">
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.cpp">
       <Filter>Source\Application\Object\Sequence\HomeSequence</Filter>
@@ -3724,6 +3769,33 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h">
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.h">
       <Filter>Source\Application\Object\Sequence\HomeSequence</Filter>
