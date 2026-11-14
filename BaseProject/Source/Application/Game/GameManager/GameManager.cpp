@@ -43,6 +43,7 @@
 #include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/AttachmentList.h"
 #include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/PerformanceView.h"
 #include "Application/Object/Sequence/PauseSequence/PauseSequence.h"
+#include "Application/Object/Sequence/CreditSequence/CreditSequence.h"
 #include "Application/Object/Sequence/MissionSelect/MissionSelect.h"
 #include "Application/Object/Scene/AmbientDustObject/AmbientDustObject.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
@@ -151,6 +152,7 @@ namespace App::Game
 			_objRegistry.RegisterType<App::Object::ResultSequence>("ResultSequence");			// リザルト画面の進行役。ホームのボタンへ「押されたらタイトルへ」を差し込む
 			_objRegistry.RegisterType<App::Object::HomeSequence>("HomeSequence");				// ホーム画面の進行役。ステージセレクト(一覧・詳細・出撃)と倉庫のボタンを束ねる
 			_objRegistry.RegisterType<App::Object::PauseSequence>("PauseSequence");				// ポーズ画面の進行役。重ねたシーンを閉じる側(重ねるのは SceneSequence)
+			_objRegistry.RegisterType<App::Object::CreditSequence>("CreditSequence");			// クレジット画面の進行役。文字を流し、戻るで閉じる(重ねるのは HomeSequence)
 			_objRegistry.RegisterType<App::Object::MissionSelect>("MissionSelect");				// ミッションセレクト。ホームから出し入れされ、選ぶと確認ボックスを出して出撃する
 			_objRegistry.RegisterType<App::Object::UIGauge>("UIGauge");							// ゲージ(HP / オーバーヒート / ブーストなど)。値は SetValue で外から入れる
 			_objRegistry.RegisterType<App::Object::WaveAnnounceHUD>("WaveAnnounceHUD");			// ウェーブが出た合図(何番目かの表示と音)

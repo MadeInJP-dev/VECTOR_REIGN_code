@@ -113,6 +113,10 @@ namespace App::Object
 		{
 			_pOption->SetOnClick([this, _pSceneManager]() { ReserveOpenOption(*_pSceneManager); });
 		}
+		if (auto* _pCredit = Picker::Find<UIButton>(_pObjectManager, m_creditButtonGUID); _pCredit && _pSceneManager)
+		{
+			_pCredit->SetOnClick([this, _pSceneManager]() { ReserveOpenCredit(*_pSceneManager); });
+		}
 		if (auto* _pTitle = Picker::Find<UIButton>(_pObjectManager, m_titleButtonGUID); _pTitle && _pSceneManager)
 		{
 			_pTitle->SetOnClick([this, _pSceneManager]() { ReserveReturnTitle(*_pSceneManager); });
@@ -207,6 +211,7 @@ namespace App::Object
 		Picker::CheckFound<UIButton>(a_pObjectManager, m_warehouseButtonGUID,     OWNER, "WarehouseButton");
 		Picker::CheckFound<UIButton>(a_pObjectManager, m_backButtonGUID,          OWNER, "BackButton");
 		Picker::CheckFound<UIButton>(a_pObjectManager, m_optionButtonGUID,        OWNER, "OptionButton");
+		Picker::CheckFound<UIButton>(a_pObjectManager, m_creditButtonGUID,        OWNER, "CreditButton");
 		Picker::CheckFound<UIButton>(a_pObjectManager, m_titleButtonGUID,         OWNER, "TitleButton");
 		Picker::CheckFound<UIButton>(a_pObjectManager, m_quitButtonGUID,          OWNER, "QuitButton");
 	}
@@ -228,6 +233,22 @@ namespace App::Object
 		}
 
 		a_sceneManager.ReserveChangeScene(m_optionSceneGUID, Engine::Scene::ESceneChangeType::Push);
+	}
+
+	//======================================================================================
+	// メニュー : クレジットを重ねる(設定画面と同じ形。閉じるのは CreditSequence)
+	//======================================================================================
+	void HomeSequence::ReserveOpenCredit(Engine::Scene::SceneManager& a_sceneManager)
+	{
+		if (m_isLeaving) return;
+
+		if (!m_creditSceneGUID.IsValid())
+		{
+			ENGINE_WARNING("[HomeSequence] クレジットのシーンが設定されていません");
+			return;
+		}
+
+		a_sceneManager.ReserveChangeScene(m_creditSceneGUID, Engine::Scene::ESceneChangeType::Push);
 	}
 
 	//======================================================================================
@@ -398,6 +419,8 @@ namespace App::Object
 			Game::ActionField(a_ar, "BackActionName", m_backAction);
 			a_ar.GUIDField("SideMenuGUID", m_sideMenuGUID);
 			a_ar.GUIDField("ControllNavigationGUID", m_controllNavigationGUID);
+			a_ar.GUIDField("CreditButtonGUID", m_creditButtonGUID);
+			a_ar.GUIDField("CreditSceneGUID", m_creditSceneGUID);
 		}
 
 		if (a_ar.IsLoading())
@@ -453,12 +476,15 @@ namespace App::Object
 		Engine::EditorField::Header("Menu");
 
 		if (Picker::DrawCombo<UIButton>("Option", _pObjectManager, m_optionButtonGUID)) m_isBound = false;
+		if (Picker::DrawCombo<UIButton>("Credit", _pObjectManager, m_creditButtonGUID)) m_isBound = false;
 		if (Picker::DrawCombo<UIButton>("Title", _pObjectManager, m_titleButtonGUID))   m_isBound = false;
 		if (Picker::DrawCombo<UIButton>("Quit", _pObjectManager, m_quitButtonGUID))     m_isBound = false;
 		Engine::EditorField::Tooltip("起動モードによらず、アプリを閉じる");
 
 		Engine::EditorField::AssetField(*a_context.pServices, "OptionScene", Engine::Resource::EAssetType::Scene, m_optionSceneGUID);
 		Engine::EditorField::Tooltip("Option を押したときに重ねる設定画面のシーン");
+		Engine::EditorField::AssetField(*a_context.pServices, "CreditScene", Engine::Resource::EAssetType::Scene, m_creditSceneGUID);
+		Engine::EditorField::Tooltip("Credit を押したときに重ねるクレジットのシーン");
 		Engine::EditorField::AssetField(*a_context.pServices, "TitleScene", Engine::Resource::EAssetType::Scene, m_titleSceneGUID);
 		Engine::EditorField::Tooltip("Title を押したときに切り替えるタイトルのシーン");
 
