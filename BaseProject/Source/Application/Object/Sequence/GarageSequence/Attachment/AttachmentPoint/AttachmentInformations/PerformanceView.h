@@ -2,31 +2,26 @@
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 
-namespace App::Object::Garamge
+namespace App::Object::Garage
 {
 	class AttachmentItem;
 
 	/// <summary>
-	/// アタッチメントポイントを選択した際に出てくるポイントに所属するアタッチメント一覧
+	/// 現在のホバーされているアタッチメントのパフォーマンスを出す。
 	/// 
-	/// 選択中アイテムは左上に斜めで帯が出て選択中とわかるようにする
-	/// アイテムはホバーされると付け替えられ、性能と説明が出てくる。
-	/// アイテムをクリックすると選択され装備中アイテムが変わる
+	/// 肩、手にもつアタッチメントごとにデータは違うので、ここでは表示する場所と配列を用意して、
+	/// 詳細な情報は、アイテムごとに流し込まれて決める
 	/// </summary>
-	class AttachmentList : public Engine::GameObject::BaseObject
+	class PerformanceView : public Engine::GameObject::BaseObject
 	{
 	public:
 
 	private:
 
-		// 現在選択されているアイテム
+		// 現在表示中のアイテム
+		AttachmentItem* m_pHoverItem = nullptr;
+
+		// 現在装備しているアイテム
 		AttachmentItem* m_pCurrentItem = nullptr;
-
-		// この項目が持つアタッチメントアイテムリスト
-		std::vector<std::unique_ptr<AttachmentItem>> m_upAttatimentItems = {};
-
-		// 選択する際の見た目
-		Core::GUID m_listUI = {};				// ベースとなる部分のUI
-		std::vector<Core::GUID> m_itemUIs = {};	// リストのアイテムごとのUI
 	};
 }

@@ -2,7 +2,7 @@
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 
-namespace App::Object::Garamge
+namespace App::Object::Garage
 {
 	/// <summary>
 	/// 選択できるアタッチメント

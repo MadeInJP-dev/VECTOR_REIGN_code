@@ -2,7 +2,7 @@
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 
-namespace App::Object::Garamge
+namespace App::Object::Garage
 {
 	class AttachmentItem;
 
@@ -23,7 +23,7 @@ namespace App::Object::Garamge
 		AttachmentItem* m_pCurrentItem = nullptr;
 
 		// この項目が持つアタッチメントアイテムリスト
-		std::vector<std::unique_ptr<AttachmentItem>> m_upAttatimentItems = {};
+		std::vector<std::unique_ptr<AttachmentItem>> m_upAttachmentItems = {};
 
 		// 選択する際の見た目
 		Core::GUID m_listUI = {};				// ベースとなる部分のUI
