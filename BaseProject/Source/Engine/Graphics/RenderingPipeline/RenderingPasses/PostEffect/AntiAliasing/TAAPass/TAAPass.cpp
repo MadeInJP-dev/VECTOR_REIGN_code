@@ -8,7 +8,7 @@ namespace Engine::Graphics::Pipeline
 {
 	void TAAPass::SetupSlots()
 	{
-		// ルートパラメータ : 0=カメラCB / 1=SRVテーブル / 2=UAV
+		// ルートパラメータ : 0=カメラCB / 1=SRVテーブル / 2=UAV / 3=調整値CB
 		// テーブルの並びはシェーダー側の t0..t4 と同じ順にすること
 		DeclareInput("Color", EAccessType::SRV, EPassSlotType::Texture, true, 1);
 		// 履歴は前フレームの結果を読むピン。
@@ -42,6 +42,9 @@ namespace Engine::Graphics::Pipeline
 			a_context.pGraphicsEngine->GetSceneView()->GetCameraData()
 		);
 
+		// 調整値はパイプラインごとにこのパスが持つ
+		_pCB->BindAndAttachDataComputeRootCBV(a_context.pCmdList, 3, m_cb);
+
 		// テクスチャのバインドはグラフ側で済んでいる
 		DispatchFullScreen(a_context);
 	}
@@ -50,6 +53,11 @@ namespace Engine::Graphics::Pipeline
 
 	void TAAPass::Archive(Engine::Persistence::Archive& a_arch)
 	{
-		(void)a_arch;
+		a_arch.Field("feedbackMoving", m_cb.feedbackMoving);
+		a_arch.Field("feedbackStatic", m_cb.feedbackStatic);
+		a_arch.Field("gammaMoving", m_cb.gammaMoving);
+		a_arch.Field("gammaStatic", m_cb.gammaStatic);
+		a_arch.Field("staticVelocityPx", m_cb.staticVelocityPx);
+		a_arch.Field("movingVelocityPx", m_cb.movingVelocityPx);
 	}
 }

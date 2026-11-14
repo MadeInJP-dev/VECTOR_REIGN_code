@@ -2946,6 +2946,7 @@
     <None Include="Asset\Shader\Common\RootParameters\BoundaryData.hlsli" />
     <None Include="Asset\Shader\Common\RootParameters\DenoiseSetting.hlsli" />
     <None Include="Asset\Shader\Common\RootParameters\DoFOptionData.hlsli" />
+    <None Include="Asset\Shader\Common\RootParameters\TAAOptionData.hlsli" />
     <None Include="Asset\Shader\Common\RootParameters\GaussianBlurSetting.hlsli" />
     <None Include="Asset\Shader\Common\RootParameters\LightingOptionData.hlsli" />
     <None Include="Asset\Shader\Common\RootParameters\MeshShaderData.hlsli" />

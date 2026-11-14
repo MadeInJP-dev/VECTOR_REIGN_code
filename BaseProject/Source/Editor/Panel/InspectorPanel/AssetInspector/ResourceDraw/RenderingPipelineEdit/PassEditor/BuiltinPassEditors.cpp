@@ -518,6 +518,36 @@ namespace Editor::Inspector
 		// Distortion / ScanLine / DoF / ToneMap
 		//
 		//==================================================================================
+		class TAAEditor : public PassEditor<TAAPass>
+		{
+		protected:
+			EPassEditResult OnDrawDetail(TAAPass& a_pass) override
+			{
+				auto& _params = a_pass.RefParams();
+				bool _isEdit = false;
+
+				// 止まっている画素 : 割合の下限を下げ箱を広げるほど、ジッターがたまって揺れのない絵になる
+				Engine::EditorField::HelpText("止まっている画素(割合は 1/たまった枚数。ここはその下限)");
+				_isEdit |= Engine::EditorField::Field("Static Feedback", _params.feedbackStatic, 0.001f, 1.0f / 256.0f, 1.0f, "%.4f");
+				_isEdit |= Engine::EditorField::Field("Static Gamma", _params.gammaStatic, 0.01f, 0.25f, 8.0f);
+
+				// 動いている画素 : 箱を狭めないと前の位置の色が残像になる
+				Engine::EditorField::HelpText("動いている画素");
+				_isEdit |= Engine::EditorField::Field("Moving Feedback", _params.feedbackMoving, 0.001f, 1.0f / 256.0f, 1.0f, "%.4f");
+				_isEdit |= Engine::EditorField::Field("Moving Gamma", _params.gammaMoving, 0.01f, 0.25f, 8.0f);
+
+				// 速度(ピクセル)でこの間をつなぐ
+				_isEdit |= Engine::EditorField::Field("Static Velocity(px)", _params.staticVelocityPx, 0.01f, 0.0f, 4.0f);
+				_isEdit |= Engine::EditorField::Field("Moving Velocity(px)", _params.movingVelocityPx, 0.01f, 0.0f, 8.0f);
+				if (_params.movingVelocityPx < _params.staticVelocityPx) _params.movingVelocityPx = _params.staticVelocityPx;
+
+				Engine::EditorField::HelpText("History 出力を History 入力へ繋いでください");
+				Engine::EditorField::HelpText("速度を書かない粒子・半透明は止まっている扱いになり、割合を下げると尾を引きます");
+
+				return _isEdit ? EPassEditResult::Param : EPassEditResult::None;
+			}
+		};
+
 		class FishEyeEditor : public PassEditor<FishEyePass>
 		{
 		protected:
@@ -844,7 +874,7 @@ namespace Editor::Inspector
 		a_registry.Register<ShadowTemporalAccumulationPass, TemporalAccumulationEditor<ShadowTemporalAccumulationPass>>();
 
 		// ---- PostEffect ----
-		a_registry.Register<TAAPass, NoteOnlyEditor<TAAPass>>(std::initializer_list<const char*>{ "History 出力を History 入力へ繋いでください", "(Temporal なので前フレームのぶんが入ります)" });
+		a_registry.Register<TAAPass, TAAEditor>();
 		a_registry.Register<BloomExtractPass, BloomExtractEditor>();
 		a_registry.Register<BloomCompositePass, BloomCompositeEditor>();
 		a_registry.Register<ScreenSpaceLensFlarePass, ScreenSpaceLensFlareEditor>();
