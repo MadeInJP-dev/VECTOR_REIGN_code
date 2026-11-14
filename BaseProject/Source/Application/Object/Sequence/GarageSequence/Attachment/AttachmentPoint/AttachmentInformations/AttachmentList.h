@@ -17,13 +17,14 @@ namespace App::Object::Garage
 	//
 	// 選択中アイテムは左上に斜めで帯が出て選択中とわかるようにする
 	// アイテムはホバーされると付け替えられ、性能と説明が出てくる。
-	// アイテムをクリックすると選択され装備中アイテムが変わる
+	// アイテムをクリックすると選択され装備中アイテムが変わり、全体へ戻る
 	//
 	// ・シーンに1つ置き、AttachmentPointList の子にする。開いた項目(AttachmentPoint)の中身を流し込む。
 	// ・一覧のボタン(UIButton)は並べる数の上限ぶんシーンに置き、GUID で指す。足りない分は隠す。
 	//   飾り : "Name"(武器名)/ "Icon"(画像)/ "Bg"(下地。装備中だけ濃い)/ "Equipped"(装備中の帯。装備中だけ出す)
 	// ・ホバーで機体の武器を付け替えて見せ、外れたら装備中の武器へ戻す(出撃構成は変えない)。
-	//   押すと装備する(出撃構成を書き換える)
+	//   押すと装備し(出撃構成を書き換える)、全体へ戻る。装備中のものを押したときも変えずに戻る。
+	//   乗せる = 試しに付けて見せる(仮決定) / 押す = 確定して全体へ / 戻る = 変えずに全体へ、の3つにしてある
 	//======================================================================================
 	class AttachmentList final : public Engine::GameObject::BaseObject
 	{
@@ -75,7 +76,7 @@ namespace App::Object::Garage
 		/// </summary>
 		/// <param name="a_context">オブジェクトの文脈</param>
 		/// <param name="a_pSpawner">機体を出したスポナー(無ければ機体の武器は付け替えない)</param>
-		/// <returns>装備を変えたら true</returns>
+		/// <returns>項目が押されたら true(装備が変わらなかったときも true。押したら全体へ戻すため)</returns>
 		bool Tick(Engine::GameObject::ObjectContext& a_context, PlayerSpawner* a_pSpawner);
 
 		/// <summary>
