@@ -56,7 +56,8 @@ namespace App::Object
 	/// ・ガレージのボタン(保存名は旧来の Warehouse のまま)
 	///     押すとガレージのシーンへ切り替える。シーンが未設定なら押せない状態(灰色)にする。
 	///
-	/// ・左上のメニュー(SideMenu)のボタン : 設定 / タイトルへ戻る / ゲームを終了
+	/// ・左上のメニュー(SideMenu)のボタン : 設定 / クレジット / タイトルへ戻る / ゲームを終了
+	///     設定とクレジットはホームの上へ重ね(Push)、閉じるのは重ねたシーンの側(Pop)。
 	///     開閉は SideMenu が持ち、押されて何をするかはここが差し込む。
 	///     ゲームの終了は、起動モード(エディターの有無)によらずアプリを閉じる。
 	///
@@ -108,6 +109,9 @@ namespace App::Object
 		// メニュー : 設定画面のシーンを重ねる
 		void ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager);
 
+		// メニュー : クレジットのシーンを重ねる
+		void ReserveOpenCredit(Engine::Scene::SceneManager& a_sceneManager);
+
 		// メニュー : タイトルへ戻る
 		void ReserveReturnTitle(Engine::Scene::SceneManager& a_sceneManager);
 
@@ -144,6 +148,8 @@ namespace App::Object
 		Core::GUID m_optionSceneGUID  = {};		// 設定画面のシーン(Push で重ねる)
 		Core::GUID m_titleSceneGUID   = {};		// タイトルのシーン(Replace で切り替える)
 		Core::GUID m_garageSceneGUID  = {};		// ガレージのシーン(Replace で切り替える)
+		Core::GUID m_creditButtonGUID = {};		// クレジットを重ねる
+		Core::GUID m_creditSceneGUID  = {};		// クレジットのシーン(Push で重ねる)
 
 		//-------------------------------------------------------------------
 		// 設定(保存される) : 出し分け
