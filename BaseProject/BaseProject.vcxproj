@@ -1279,32 +1279,32 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentList.cpp">
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\AttachmentItem.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView\ItemInformationView.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView\ListInormationView.cpp">
-      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView\PerformanceInformationView.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
@@ -2476,12 +2476,12 @@
     <ClInclude Include="Source\Application\Components\Camera\SpeedLineComponent.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentList.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h" />
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\AttachmentItem.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView\ItemInformationView.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView\ListInormationView.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView\PerformanceInformationView.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidGroundEffectSystem.h" />
     <ClInclude Include="Source\Application\Systems\Boid\BoidContactDamageSystem.h" />
     <ClInclude Include="Source\Application\WorldResource\SwarmContactDamageResource.h" />
