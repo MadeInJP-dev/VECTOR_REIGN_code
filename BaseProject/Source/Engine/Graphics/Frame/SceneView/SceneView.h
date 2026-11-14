@@ -215,6 +215,7 @@ namespace Engine::Graphics
 		Math::Matrix m_prevViewMat = {};
 		Math::Matrix m_prevProjMat = {};
 		Math::Matrix m_prevNonJitteredViewProj = {};
+		Math::Vector2 m_prevJitterOffset = {};		// 前フレームのジッター(NDC)
 		int m_totalFrameCount = 0;
 
 		// 環境データ

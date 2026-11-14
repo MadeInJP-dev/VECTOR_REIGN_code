@@ -5853,6 +5853,9 @@
     <None Include="Asset\Shader\Common\RootParameters\DoFOptionData.hlsli">
       <Filter>Asset\Shader\Common\RootParameters</Filter>
     </None>
+    <None Include="Asset\Shader\Common\RootParameters\TAAOptionData.hlsli">
+      <Filter>Asset\Shader\Common\RootParameters</Filter>
+    </None>
     <None Include="Asset\Shader\Common\RootParameters\RadialBlurOptionData.hlsli">
       <Filter>Asset\Shader\Common\RootParameters</Filter>
     </None>
