@@ -8,6 +8,7 @@
 #include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
 #include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/AttachmentList.h"
 #include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/PerformanceView.h"
+#include "Application/Object/Sequence/GarageSequence/Common/GarageDecoration.h"
 
 //==========================================================================================
 // AttachmentPointList
@@ -18,6 +19,14 @@
 //==========================================================================================
 namespace App::Object::Garage
 {
+	namespace
+	{
+		// 箱の光り
+		constexpr const char* DECO_BOX_BG = "Bg";		// 光らせる飾り(箱の下地)
+		constexpr float BOX_FLASH_DURATION = 0.6f;		// 光が引くまで(秒)
+		constexpr float BOX_FLASH_PEAK_ALPHA = 0.85f;	// 光った瞬間の下地の濃さ
+	}
+
 	//======================================================================================
 	// 更新
 	//======================================================================================
@@ -49,12 +58,15 @@ namespace App::Object::Garage
 			Select(a_context, a_pSpawner, FindPoint(m_requestedPointGUID));
 		}
 
-		// 一覧 : ホバーで付け替え、押されたら装備して全体へ戻る(戻るのは次のフレームの頭)
+		// 一覧 : ホバーで付け替え、押されたら装備して全体へ戻る(戻るのは次のフレームの頭)。
+		// 戻った先でどの箱が変わったか分かるよう、箱を光らせる
 		if (m_pAttachmentList && m_pAttachmentList->Tick(a_context, a_pSpawner))
 		{
 			m_isBoxDirty = true;
+			StartBoxFlash(a_context, m_pSelectedPoint);
 			ReserveSelect({});
 		}
+		UpdateBoxFlash(a_context);
 
 		// 性能の板 : ホバー中のアイテム(無ければ装備中のもの)
 		if (m_pPerformanceView)
@@ -183,6 +195,44 @@ namespace App::Object::Garage
 	}
 
 	//======================================================================================
+	// 箱の光り
+	//--------------------------------------------------------------------------------------
+	// 下地の濃さを一度強くしてから、元の濃さへなだらかに戻す。
+	// 光っている途中で別の箱を光らせるときは、前の箱を元の濃さへ戻してから
+	//======================================================================================
+	void AttachmentPointList::StartBoxFlash(Engine::GameObject::ObjectContext& a_context, const AttachmentPoint* a_pPoint)
+	{
+		if (!a_pPoint) return;
+
+		if (m_flashBoxGUID.IsValid())
+		{
+			SetDecorationAlpha(a_context, m_flashBoxGUID, DECO_BOX_BG, m_flashBaseAlpha);
+		}
+
+		m_flashBoxGUID = a_pPoint->GetBoxButtonGUID();
+		m_flashBaseAlpha = GetDecorationAlpha(a_context, m_flashBoxGUID, DECO_BOX_BG, 0.0f);
+		m_flashTime = 0.0f;
+	}
+
+	void AttachmentPointList::UpdateBoxFlash(Engine::GameObject::ObjectContext& a_context)
+	{
+		if (!m_flashBoxGUID.IsValid()) return;
+
+		m_flashTime += a_context.dt;
+		if (m_flashTime >= BOX_FLASH_DURATION)
+		{
+			SetDecorationAlpha(a_context, m_flashBoxGUID, DECO_BOX_BG, m_flashBaseAlpha);
+			m_flashBoxGUID = {};
+			return;
+		}
+
+		// 初めに強く、だんだん引く
+		const float _remain = 1.0f - m_flashTime / BOX_FLASH_DURATION;
+		const float _peak = std::max(BOX_FLASH_PEAK_ALPHA, m_flashBaseAlpha);
+		SetDecorationAlpha(a_context, m_flashBoxGUID, DECO_BOX_BG, m_flashBaseAlpha + (_peak - m_flashBaseAlpha) * _remain * _remain);
+	}
+
+	//======================================================================================
 	// シリアライズ
 	//======================================================================================
 	void AttachmentPointList::Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& /*a_context*/)
@@ -198,6 +248,7 @@ namespace App::Object::Garage
 			m_pSelectedPoint = nullptr;
 			m_hasSelectRequest = false;
 			m_boundPointGUIDVec.clear();
+			m_flashBoxGUID = {};
 		}
 	}
 

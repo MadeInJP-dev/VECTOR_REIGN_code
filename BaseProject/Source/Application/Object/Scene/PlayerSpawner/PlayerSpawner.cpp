@@ -318,8 +318,10 @@ namespace App::Object
 	bool PlayerSpawner::ReplaceWeapon(
 		Engine::GameObject::ObjectContext& a_context,
 		Component::EWeaponMount a_mount,
-		const Core::GUID& a_prefabGUID)
+		const Core::GUID& a_prefabGUID,
+		Engine::ECS::Entity* a_pOutOldWeapon)
 	{
+		if (a_pOutOldWeapon) *a_pOutOldWeapon = Engine::ECS::Limits::INVALID_ENTITY;
 		if (!a_context.pWorld || !a_context.pServices || !a_context.pServices->pResourceManager) return false;
 
 		auto& _world = *a_context.pWorld;
@@ -327,11 +329,12 @@ namespace App::Object
 		if (_index >= WEAPON_MOUNT_COUNT) return false;
 		if (!_world.IsAliveEntity(m_playerEntity)) return false;
 
-		// 今の武器を外す(消えるのは次のフレームの頭)
+		// 今の武器を外す(受け取り手が居れば渡し、居なければ解放予約。消えるのは次のフレームの頭)
 		const Engine::ECS::Entity _old = m_weaponEntityArray[_index];
 		if (_old != Engine::ECS::Limits::INVALID_ENTITY && _world.IsAliveEntity(_old))
 		{
-			_world.ReserveReleaseEntity(_old);
+			if (a_pOutOldWeapon) *a_pOutOldWeapon = _old;
+			else _world.ReserveReleaseEntity(_old);
 		}
 		m_weaponEntityArray[_index] = Engine::ECS::Limits::INVALID_ENTITY;
 

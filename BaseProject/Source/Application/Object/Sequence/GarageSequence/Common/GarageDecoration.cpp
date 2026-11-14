@@ -60,6 +60,15 @@ namespace App::Object::Garage
 		}
 	}
 
+	float GetDecorationAlpha(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_uiGUID, const char* a_decoName, float a_default)
+	{
+		auto* _pUI = Picker::Find<UIBase>(a_context.pObjectManager, a_uiGUID);
+		if (!_pUI) return a_default;
+
+		Decoration::UIDecorationElementBase* _pDeco = _pUI->FindDecoration(a_decoName);
+		return _pDeco ? _pDeco->GetColor().a : a_default;
+	}
+
 	//======================================================================================
 	// 表示
 	//======================================================================================

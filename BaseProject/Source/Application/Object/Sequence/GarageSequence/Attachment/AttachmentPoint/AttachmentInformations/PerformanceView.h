@@ -16,7 +16,7 @@ namespace App::Object::Garage
 	//
 	// ・シーンに1つ置き、AttachmentPointList の子にする。性能の板(UI 1枚)を GUID で指す。
 	// ・カーソルが乗っているアイテム(無ければ装備中のもの)を出し、装備中のものの棒を重ねて見比べられるようにする。
-	//   棒は開いている項目のアイテムの中で一番よい値を満タンにした長さ。
+	//   棒は開いている項目のアイテムの中で一番よい値を満タンにした長さ。出すものが変わると、今の長さからなめらかに伸び縮みする。
 	// ・飾り : "StatName"(武器名)/ "StatMode"(撃ち方)/ "StatDesc"(説明)/ 項目ごとに
 	//   "StatLabel0〜4"(項目名)/ "StatValue0〜4"(値)/ "StatBarBg0〜4"(棒の枠。この幅が満タン)/
 	//   "StatBar0〜4"(棒)/ "StatEquip0〜4"(装備中の武器の棒)
@@ -77,10 +77,16 @@ namespace App::Object::Garage
 		float CalcRatio(const AttachmentItemBase& a_kind, size_t a_row, float a_value) const;
 
 		/// <summary>
-		/// 板へ書き込む
+		/// 板へ書き込む(文字はすぐ、棒は目標の長さだけ決める)
 		/// </summary>
 		/// <param name="a_context">オブジェクトの文脈</param>
 		void Write(Engine::GameObject::ObjectContext& a_context);
+
+		/// <summary>
+		/// 棒の長さを目標へ近づけて書く(動いている間だけ)
+		/// </summary>
+		/// <param name="a_context">オブジェクトの文脈</param>
+		void UpdateBars(Engine::GameObject::ObjectContext& a_context);
 
 	private:
 
@@ -102,5 +108,12 @@ namespace App::Object::Garage
 		// 棒の満タン(一番大きい値 / 小さいほどよい項目は一番小さい値)
 		std::array<float, AttachmentStats::ROW_COUNT> m_maxArray = {};
 		std::array<float, AttachmentStats::ROW_COUNT> m_minArray = {};
+
+		// 棒の長さ(0〜1) : 目標と、今出している長さ
+		std::array<float, AttachmentStats::ROW_COUNT> m_barGoalArray = {};
+		std::array<float, AttachmentStats::ROW_COUNT> m_barShownArray = {};
+		std::array<float, AttachmentStats::ROW_COUNT> m_equipGoalArray = {};
+		std::array<float, AttachmentStats::ROW_COUNT> m_equipShownArray = {};
+		bool m_isBarMoving = false;	// 棒が目標へ向かっている最中か
 	};
 }

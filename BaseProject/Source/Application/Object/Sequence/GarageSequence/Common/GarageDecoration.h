@@ -40,6 +40,16 @@ namespace App::Object::Garage
 	void SetDecorationAlpha(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_uiGUID, const char* a_decoName, float a_alpha);
 
 	/// <summary>
+	/// 飾りの濃さ(色のアルファ)を読む
+	/// </summary>
+	/// <param name="a_context">オブジェクトの文脈</param>
+	/// <param name="a_uiGUID">UI の GUID</param>
+	/// <param name="a_decoName">飾りの名前</param>
+	/// <param name="a_default">UI や飾りが無いときに返す値</param>
+	/// <returns>濃さ</returns>
+	float GetDecorationAlpha(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_uiGUID, const char* a_decoName, float a_default);
+
+	/// <summary>
 	/// 飾りを出す / 隠す
 	/// </summary>
 	/// <param name="a_context">オブジェクトの文脈(UI を引く)</param>
