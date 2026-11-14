@@ -49,10 +49,11 @@ namespace App::Object::Garage
 			Select(a_context, a_pSpawner, FindPoint(m_requestedPointGUID));
 		}
 
-		// 一覧 : ホバーで付け替え、押されたら装備する
+		// 一覧 : ホバーで付け替え、押されたら装備して全体へ戻る(戻るのは次のフレームの頭)
 		if (m_pAttachmentList && m_pAttachmentList->Tick(a_context, a_pSpawner))
 		{
 			m_isBoxDirty = true;
+			ReserveSelect({});
 		}
 
 		// 性能の板 : ホバー中のアイテム(無ければ装備中のもの)

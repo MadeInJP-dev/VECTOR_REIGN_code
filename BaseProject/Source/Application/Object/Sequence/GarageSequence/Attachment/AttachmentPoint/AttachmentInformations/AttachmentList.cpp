@@ -84,15 +84,15 @@ namespace App::Object::Garage
 			Refresh(a_context);
 		}
 
-		// 押された項目を装備する(出撃構成を書き換える)
-		bool _isEquipped = false;
+		// 押された項目を装備する(出撃構成を書き換える)。装備中のものを押したときは変えないが、押したことは返す
+		bool _isDecided = false;
 		if (m_clickedIndex != SIZE_MAX)
 		{
 			const size_t _index = m_clickedIndex;
 			m_clickedIndex = SIZE_MAX;
+			_isDecided = (m_pPoint->GetItem(_index) != nullptr);
 			if (m_pPoint->Equip(a_context, _index))
 			{
-				_isEquipped = true;
 				Refresh(a_context);
 			}
 		}
@@ -103,7 +103,7 @@ namespace App::Object::Garage
 		// 機体の武器を、ホバー中のもの(無ければ装備中のもの)に合わせる
 		ShowWeapon(a_context, a_pSpawner, m_pHoverItem ? m_pHoverItem->GetEntry().prefabGUID : m_pPoint->GetCurrentWeaponGUID());
 
-		return _isEquipped;
+		return _isDecided;
 	}
 
 	//======================================================================================
