@@ -80,7 +80,10 @@ void MSMain(
 			_prevLocalPos = g_prevAnimatedPositions[_inst.animatedVertexStart + _localVertexIndex];
 		}
 		float4 _prevWorldPos = mul(float4(_prevLocalPos, 1.0f), _inst.prevWorldMat);
-		_vout.curClipPos = _vout.pos;
+		// 速度は現在・過去ともジッターなしのクリップ座標で求める。
+		// _vout.pos(ジッター込み)を使うと、静止物にも毎フレーム変わるジッター分の速度が残り、
+		// TAA が履歴をずれた位置から読んで揺れる
+		_vout.curClipPos = mul(float4(_vout.worldPos, 1.0f), g_camera.nonJitteredViewProj);
 		_vout.prevClipPos = mul(_prevWorldPos, g_camera.prevViewProj);
 
 		// 法線と接線の回転

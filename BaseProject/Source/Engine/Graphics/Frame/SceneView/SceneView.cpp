@@ -316,10 +316,15 @@ namespace Engine::Graphics
 		m_cbGPUCamera.prevProj = m_prevProjMat.Transpose();
 		m_cbGPUCamera.prevViewProj = m_prevNonJitteredViewProj.Transpose();
 
+		// ジッター(NDC)。TAA が今フレームの色を「ずらす前の位置」で重み付けするのに使う
+		m_cbGPUCamera.jitterOffset = { _jitterX, _jitterY };
+		m_cbGPUCamera.prevJitterOffset = m_prevJitterOffset;
+
 		// 次のフレームのためにジッターなしデータを保存
 		m_prevViewMat = _viewMat;
 		m_prevProjMat = _projMat;
 		m_prevNonJitteredViewProj = _nonJitteredViewProj;
+		m_prevJitterOffset = { _jitterX, _jitterY };
 
 		// 完成したデータから、フラスタム平面を求める
 		m_cbGPUCamera.ExtractFrustumPlanes(_nonJitteredViewProj);

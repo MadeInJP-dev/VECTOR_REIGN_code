@@ -164,7 +164,9 @@ float2 DirectionToEquirectUV(float3 a_dir)
 //------------------------------------------------------------------------------------------
 float2 CalcSkyVelocity(float3 a_dir)
 {
-	float4 _curClip = mul(float4(a_dir, 0.0f), g_camera.viewProj);
+	// 現在もジッターなしで求める(prevViewProj もジッターなし)。
+	// ジッター込みの viewProj を使うと、空の速度に毎フレームのジッターが混ざって揺れる
+	float4 _curClip = mul(float4(a_dir, 0.0f), g_camera.nonJitteredViewProj);
 	float4 _prevClip = mul(float4(a_dir, 0.0f), g_camera.prevViewProj);
 
 	// 真横を向いた瞬間などに 0 除算しないよう保険を掛ける
