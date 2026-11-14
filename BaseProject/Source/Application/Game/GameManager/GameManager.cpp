@@ -38,6 +38,10 @@
 #include "Application/Object/Sequence/LoadingSequence/LoadingSequence.h"
 #include "Application/Object/Sequence/HomeSequence/HomeSequence.h"
 #include "Application/Object/Sequence/GarageSequence/GarageSequence.h"
+#include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPointList.h"
+#include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
+#include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/AttachmentList.h"
+#include "Application/Object/Sequence/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/PerformanceView.h"
 #include "Application/Object/Sequence/PauseSequence/PauseSequence.h"
 #include "Application/Object/Sequence/MissionSelect/MissionSelect.h"
 #include "Application/Object/Scene/AmbientDustObject/AmbientDustObject.h"
@@ -155,7 +159,11 @@ namespace App::Game
 			_objRegistry.RegisterType<App::Object::LoadingSequence>("LoadingSequence");			// ロード画面の進行役。読み込みの進み具合をゲージへ流す
 			_objRegistry.RegisterType<App::Object::PlayerSpawner>("PlayerSpawner");				// プレイヤーのスポナー。シーンの始まりにプレハブから出し、カメラの追従先へつなぐ
 			_objRegistry.RegisterType<App::Object::OptionHUD>("OptionHUD");						// 設定画面。専用シーンに置き、開く側が Push する。パネル(ゲーム・グラフィック・サウンド・入力)を抱え、選んだ1つをスクロールして出す
-			_objRegistry.RegisterType<App::Object::GarageSequence>("GarageSequence");			// ガレージの進行役。取り付け口から引き出し線を出し、寄って武器を付け替える(出撃構成を書き換える)
+			_objRegistry.RegisterType<App::Object::GarageSequence>("GarageSequence");			// ガレージの進行役。カメラ・戻る・引き出し線・構えを持ち、子の AttachmentPointList を進める
+			_objRegistry.RegisterType<App::Object::Garage::AttachmentPointList>("AttachmentPointList");	// ガレージの武器を選ぶ部分。全体と寄りを切り替え、子の項目・一覧・性能の板を束ねる
+			_objRegistry.RegisterType<App::Object::Garage::AttachmentPoint>("AttachmentPoint");		// ガレージの取り付け口1つ。選べる武器・箱・寄ったときのカメラの目標値を持つ
+			_objRegistry.RegisterType<App::Object::Garage::AttachmentList>("AttachmentList");		// ガレージの武器の一覧。ホバーで機体の武器を付け替えて見せ、押すと装備する(出撃構成を書き換える)
+			_objRegistry.RegisterType<App::Object::Garage::PerformanceView>("PerformanceView");		// ガレージの性能の板。ホバー中(無ければ装備中)の武器の性能を、装備中のものと並べて出す
 			_objRegistry.RegisterType<App::Object::Boundary>("Boundary");						// 行ける範囲の境界。近づいた面だけが見えてくる壁を描く(外へ出さないのはシステム側)
 			_objRegistry.RegisterType<App::Object::SideMenu>("SideMenu");						// カーソルを乗せると開く横のメニュー(ホームの左上)。開閉だけを持ち、中のボタンは進行役が差し込む
 			_objRegistry.RegisterType<App::Object::TitleRunBackdrop>("TitleRunBackdrop");		// タイトルの背景。出した機体を床の上でブーストさせ続け、板1枚の床を足元へ寄せてカメラで追う
