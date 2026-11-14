@@ -72,5 +72,6 @@ namespace App::Object
 			{ Engine::EFPSRate::Unlimited, "Unlimited" },
 		};
 		OptionToggleUI m_fpsVisibleToggle = {};		// FPS の表示(オン/オフ)。画面の右上に出す
+		OptionToggleUI m_controlGuideToggle = {};	// 操作説明の表示(オン/オフ)。戦闘中の下の帯とゲージ横のキー
 	};
 }
