@@ -47,6 +47,8 @@ namespace App::Object
 		AdvanceRow();
 		PlaceToggle(a_context, m_fpsVisibleToggle);
 		AdvanceRow();
+		PlaceToggle(a_context, m_controlGuideToggle);
+		AdvanceRow();
 	}
 
 	//======================================================================================
@@ -67,6 +69,13 @@ namespace App::Object
 		if (const bool _isOn = UpdateToggle(a_context, m_fpsVisibleToggle, m_settings.isFPSVisible); _isOn != m_settings.isFPSVisible)
 		{
 			m_settings.isFPSVisible = _isOn;
+			_isChanged = true;
+		}
+
+		// ---- 操作説明の表示 ----
+		if (const bool _isOn = UpdateToggle(a_context, m_controlGuideToggle, m_settings.isControlGuideVisible); _isOn != m_settings.isControlGuideVisible)
+		{
+			m_settings.isControlGuideVisible = _isOn;
 			_isChanged = true;
 		}
 
@@ -101,6 +110,7 @@ namespace App::Object
 		if (!a_ar.IsLegacyLayout())
 		{
 			ArchiveToggle(a_ar, "FPSVisible", m_fpsVisibleToggle);
+			ArchiveToggle(a_ar, "ControlGuide", m_controlGuideToggle);
 		}
 	}
 
@@ -114,11 +124,14 @@ namespace App::Object
 		DrawDropdownInspector(a_context, "FPSRate", m_fpsRateSelector.RefUI());
 		DrawToggleInspector(a_context, "FPSVisible", m_fpsVisibleToggle);
 		Engine::EditorField::Tooltip("画面の右上に FPS を出すか(デバッグの表示とは別)");
+		DrawToggleInspector(a_context, "ControlGuide", m_controlGuideToggle);
+		Engine::EditorField::Tooltip("戦闘中に操作説明(下の帯・ゲージ横のキー)を出すか。ControllNavigation の FollowUserSetting が読む");
 
 		const std::string _name = m_settings.opFPSRate
 			? m_fpsRateSelector.GetName(m_settings.opFPSRate.value())
 			: std::string("(作り手の値)");
 		Engine::EditorField::Value("FPSRate", "%s", _name.c_str());
 		Engine::EditorField::Value("FPSVisible", "%s", ToOnOff(m_settings.isFPSVisible));
+		Engine::EditorField::Value("ControlGuide", "%s", ToOnOff(m_settings.isControlGuideVisible));
 	}
 }

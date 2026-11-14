@@ -41,6 +41,9 @@ namespace App::Object
 	// ・帯は出せる項目が1つも無ければ隠す。帯ごと隠したいときは、帯の上に親を置いてそちらを隠す
 	//   (ここが毎フレーム帯の表示を入れ直すため)。
 	// ・並べるのはエディターでも行う。隠れている項目を触りたいときはインスペクターの PreviewAll を使う。
+	// ・FollowUserSetting を入れると、ユーザー設定の「操作説明」(GameSettings::isControlGuideVisible)が
+	//   切られている間は帯・項目・Linked の UI を全部隠す(戦闘の操作説明。ホームのように常に要るものは入れない)。
+	//   Linked は並べずに出し入れだけする UI(ゲージ横のキー表示など)。
 	//==========================================================================================
 	class ControllNavigation final : public Engine::GameObject::BaseObject
 	{
@@ -83,6 +86,12 @@ namespace App::Object
 		// 並べ始める画面の X(px) : 帯の左端 + 余白。帯が無ければ画面の左端 + 余白
 		float CalcStartX(Engine::GameObject::ObjectContext& a_context) const;
 
+		// ユーザー設定で操作説明が切られているか(FollowUserSetting のときだけ見る)
+		bool IsHiddenByUserSetting(Engine::GameObject::ObjectContext& a_context) const;
+
+		// 帯・項目・Linked の UI をまとめて出し入れする
+		void SetAllVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible);
+
 	private:
 
 		//------------------------------------------------------------------------------
@@ -94,11 +103,15 @@ namespace App::Object
 		float m_paddingLeft = 32.0f;	// 帯の左端から最初の項目までの余白(px)
 		float m_spacing = 40.0f;		// 項目どうしの間(px)
 
+		bool m_isFollowUserSetting = false;				// ユーザー設定の「操作説明」が切られていたら全部隠すか
+		std::vector<Core::GUID> m_linkedGUIDVec = {};	// 並べずに、一緒に出し入れだけする UI(ゲージ横のキー表示など)
+
 		//------------------------------------------------------------------------------
 		// 状態(保存しない)
 		//------------------------------------------------------------------------------
 		std::unordered_map<Game::EGameAction, bool> m_enabledOverrideMap = {};	// 進行役が上書きした有効/無効
 		std::vector<bool> m_isShownVec = {};									// 前の更新で出した項目(m_itemVec と同じ並び)
 		bool m_isPreviewAll = false;											// エディターで配置を見るために全部出しておくか
+		bool m_isHiddenByUserSetting = false;									// 前の更新でユーザー設定により全部隠したか
 	};
 }

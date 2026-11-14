@@ -230,6 +230,7 @@ namespace App::Game
 
 		OptionalField(a_ar, "FPSRate", m_gameSettings.opFPSRate, Engine::EFPSRate::FPS_60);
 		a_ar.Field("IsFPSVisible", m_gameSettings.isFPSVisible);	// 後から足したもの(バイナリは末尾なので、古いファイルでは既定値のまま)
+		a_ar.Field("IsControlGuideVisible", m_gameSettings.isControlGuideVisible);	// 同上
 
 		a_ar.EndGroup();
 	}

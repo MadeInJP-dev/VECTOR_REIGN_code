@@ -7,6 +7,8 @@
 #include "Application/Object/UI/UIBase.h"
 #include "Engine/ECS/World/World.h"
 #include "Application/WorldResource/UINavigationResource.h"	// 決定は項目移動で選べるときだけ出す
+#include "Application/WorldResource/UserDataResource.h"		// 操作説明を出すか(プレイヤーの設定)
+#include "Application/Game/UserData/UserData.h"
 
 namespace App::Object
 {
@@ -22,6 +24,27 @@ namespace App::Object
 		if (!_pObjectManager) return;
 
 		m_isShownVec.assign(m_itemVec.size(), false);
+
+		// ユーザー設定で切られている : 帯・項目・Linked を全部隠す(戻ったら下で出し直す)
+		const bool _isHidden = !m_isPreviewAll && IsHiddenByUserSetting(a_context);
+		if (_isHidden)
+		{
+			if (!m_isHiddenByUserSetting) SetAllVisible(a_context, false);
+			m_isHiddenByUserSetting = true;
+			return;
+		}
+		if (m_isHiddenByUserSetting || m_isFollowUserSetting)
+		{
+			// Linked は並べないので、出すのはここ(出ているものへは書かない)
+			for (const Core::GUID& _guid : m_linkedGUIDVec)
+			{
+				if (auto* _pLinked = Picker::Find<Engine::GameObject::BaseObject>(_pObjectManager, _guid); _pLinked && !_pLinked->IsVisible())
+				{
+					_pLinked->SetVisible(true);
+				}
+			}
+			m_isHiddenByUserSetting = false;
+		}
 
 		float _cursorX = CalcStartX(a_context);
 		bool _isAnyShown = false;
@@ -91,6 +114,31 @@ namespace App::Object
 		return _pObject->IsVisible();
 	}
 
+	bool ControllNavigation::IsHiddenByUserSetting(Engine::GameObject::ObjectContext& a_context) const
+	{
+		if (!m_isFollowUserSetting) return false;
+
+		// 引けないワールド(エディターの確認用など)では隠さない
+		const auto* _pUserDataResource = WorldResource::UserDataResource::Find(a_context.pWorld);
+		if (!_pUserDataResource || !_pUserDataResource->pUserData) return false;
+
+		return !_pUserDataResource->pUserData->GetGameSettings().isControlGuideVisible;
+	}
+
+	void ControllNavigation::SetAllVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible)
+	{
+		auto* _pObjectManager = a_context.pObjectManager;
+		if (auto* _pBand = Picker::Find<Engine::GameObject::BaseObject>(_pObjectManager, m_bandGUID)) _pBand->SetVisible(a_isVisible);
+		for (const ControllNavigationItem& _item : m_itemVec)
+		{
+			if (auto* _pUI = Picker::Find<Engine::GameObject::BaseObject>(_pObjectManager, _item.uiGUID)) _pUI->SetVisible(a_isVisible);
+		}
+		for (const Core::GUID& _guid : m_linkedGUIDVec)
+		{
+			if (auto* _pLinked = Picker::Find<Engine::GameObject::BaseObject>(_pObjectManager, _guid)) _pLinked->SetVisible(a_isVisible);
+		}
+	}
+
 	float ControllNavigation::CalcStartX(Engine::GameObject::ObjectContext& a_context) const
 	{
 		const UIBase* _pBand = Picker::Find<UIBase>(a_context.pObjectManager, m_bandGUID);
@@ -135,6 +183,14 @@ namespace App::Object
 			}
 			a_ar.EndArray();
 		}
+
+		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
+		// 区切りを持たない古い .ob* には無いので読まない
+		if (!a_ar.IsLegacyLayout())
+		{
+			a_ar.Field("IsFollowUserSetting", m_isFollowUserSetting);
+			a_ar.GUIDVectorField("LinkedGUIDs", m_linkedGUIDVec);
+		}
 	}
 
 	//======================================================================================
@@ -154,6 +210,11 @@ namespace App::Object
 		Engine::EditorField::Tooltip("帯の左端から最初の項目までの余白(px)");
 		Engine::EditorField::Field("Spacing", m_spacing, 1.0f, 0.0f, 1920.0f);
 		Engine::EditorField::Tooltip("項目どうしの間(px)");
+
+		Engine::EditorField::Field("FollowUserSetting", m_isFollowUserSetting);
+		Engine::EditorField::Tooltip("ユーザー設定の「操作説明」が切られていたら、帯・項目・Linked を全部隠す(戦闘の操作説明で入れる)");
+		Picker::DrawList<Engine::GameObject::BaseObject>("Linked", _pObjectManager, m_linkedGUIDVec);
+		Engine::EditorField::Tooltip("並べずに、FollowUserSetting で一緒に出し入れだけする UI(ゲージ横のキー表示など)");
 
 		// エディターでは条件がそろわず隠れている項目もあるので、ここで全部出して配置を見る(保存はされない)
 		Engine::EditorField::Field("PreviewAll", m_isPreviewAll);
