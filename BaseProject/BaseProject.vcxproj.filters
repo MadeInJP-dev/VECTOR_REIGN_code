@@ -712,6 +712,24 @@
     <Filter Include="Source\Application\Object\Sequence\GarageSequence">
       <UniqueIdentifier>{2f04de7f-b3be-4d11-a482-c33c61f8882e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment">
+      <UniqueIdentifier>{a8067435-d26a-466d-83b5-4785bd6b77b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint">
+      <UniqueIdentifier>{8dc5fb13-06eb-4158-afa6-696f8960361a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem">
+      <UniqueIdentifier>{49197ebd-37e9-47fc-86a7-5d4a79ee7853}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView">
+      <UniqueIdentifier>{a7738f2e-8354-4ca9-8e7f-f28cf08a2366}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView">
+      <UniqueIdentifier>{db9f8796-ade4-4a54-adc9-8be2635f5b95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView">
+      <UniqueIdentifier>{cc87e55f-4e70-4e77-80a4-f4b4095b22bd}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Application\Object\Sequence\HomeSequence">
       <UniqueIdentifier>{8e7fbc0c-8408-410f-bea0-e67969f04b8c}</UniqueIdentifier>
     </Filter>
@@ -1775,6 +1793,27 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.cpp">
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentList.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\AttachmentItem.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView\ItemInformationView.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView\ListInormationView.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView\PerformanceInformationView.cpp">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.cpp">
       <Filter>Source\Application\Object\Sequence\HomeSequence</Filter>
@@ -3724,6 +3763,27 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h">
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentList.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\AttachmentItem.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView\ItemInformationView.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ItemInformationView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView\ListInormationView.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\ListInformationView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView\PerformanceInformationView.h">
+      <Filter>Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttatchmentItem\PerformanceInformationView</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.h">
       <Filter>Source\Application\Object\Sequence\HomeSequence</Filter>
