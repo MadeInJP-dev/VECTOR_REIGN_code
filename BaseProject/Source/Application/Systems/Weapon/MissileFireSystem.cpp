@@ -14,6 +14,7 @@
 #include "Application/Components/Enemy/EnemyTag.h"
 #include "Application/Components/Combat/AimPointComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
+#include "Application/Components/Input/PlayerControlTag.h"
 
 #include "Application/Utility/ProjectileSpawn.h"
 #include "WeaponMuzzleSystem.h"
@@ -156,6 +157,12 @@ namespace App::System
 			const float _spreadRad = DirectX::XMConvertToRadians((std::max)(a_fire.spreadAngle, 0.0f));
 			const Engine::ECS::Entity _shooter = Utility::ProjectileSpawn::ResolveShooterEntity(*a_ctx.pWorld, a_self);
 
+			// 打ち出し : プレイヤーが撃つときだけ、最初の向きをポッドの向き(launchDir)へ寄せる
+			const bool _isPlayer = a_ctx.pWorld->HasComponent<Component::PlayerControlTag>(_shooter);
+			const float _launchBlend = _isPlayer ? std::clamp(a_fire.launchBlend, 0.0f, 1.0f) : 0.0f;
+			Math::Vector3 _launchDir = Math::Vector3::TransformNormal(a_fire.launchDir, _weaponMat);
+			if (_launchDir.LengthSquared() > 1e-8f) _launchDir.Normalize();
+
 			while (a_fire.IsFiring() && (!a_fire.isBurst || _rt.burstTimer <= 0.0f))
 			{
 				const int _index = _rt.fireCount;
@@ -187,6 +194,16 @@ namespace App::System
 					}
 				}
 
+				if (_launchBlend > 0.0f && _launchDir.LengthSquared() > 1e-8f)
+				{
+					const Math::Vector3 _blended = Math::Vector3::Lerp(_baseDir, _launchDir, _launchBlend);
+					if (_blended.LengthSquared() > 1e-6f)
+					{
+						_baseDir = _blended;
+						_baseDir.Normalize();
+					}
+				}
+
 				const Math::Vector3 _shootDir = MakeSpreadDir(_baseDir, _spreadRad, _index, _rt.fireTotal);
 
 				Utility::ProjectileSpawn::Spawn(
@@ -200,6 +217,11 @@ namespace App::System
 
 				++_rt.fireCount;
 				_rt.burstTimer += (std::max)(a_fire.burstTime, 0.0f);
+
+				// 発射炎とカメラの揺れのために残す
+				++_rt.firedThisFrame;
+				_rt.lastLaunchPos = _spawnPos;
+				_rt.lastShootDir = _shootDir;
 			}
 
 			// 撃ち切ったら次の要求まで待つ
@@ -235,6 +257,9 @@ namespace App::System
 					auto& _rt = _fire.runtimeData;
 
 					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
+
+					// このフレームに撃った数は毎フレーム数え直す
+					_rt.firedThisFrame = 0;
 
 					// 撃ち切った後の待ち時間を進める
 					if (_rt.waitTimer > 0.0f)
@@ -291,6 +316,8 @@ namespace App::System
 		// 絞り込みに使わない読み : 自分のモデル(銃口ノード)・狙う相手の位置・発射元(ProjectileSpawn)
 		.Reads<Component::ModelComponent, Component::WorldMatrixComponent, Component::ColliderComponent, Engine::ECS::HierarchyComponent, Component::EnemyTag, Component::AimPointComponent>()
 		// 持ち主の生死(IsDeadSelfOrOwner)
-		.Reads<Component::HealthComponent>();
+		.Reads<Component::HealthComponent>()
+		// プレイヤーが撃つときだけ打ち出しの向きを寄せる
+		.Reads<Component::PlayerControlTag>();
 	}
 }
