@@ -108,6 +108,17 @@ namespace App::Object
 		if (m_isFlashOnFull && _isFull && !m_wasFull)
 		{
 			m_fullFlashTimer = m_fullFlashTime;
+			m_flashColor = m_fullFlashColor;
+			m_isUseFlash = false;
+			PlayPulse();
+		}
+
+		// 満タンから減った瞬間(撃った瞬間など)。値が取れなくなったときは光らせない
+		if (m_isFlashOnUse && m_hasValue && !_isFull && m_wasFull)
+		{
+			m_fullFlashTimer = m_fullFlashTime;
+			m_flashColor = m_useFlashColor;
+			m_isUseFlash = true;
 			PlayPulse();
 		}
 		m_wasFull = _isFull;
@@ -336,11 +347,21 @@ namespace App::Object
 		_fillOverride.sizeScale = IsVerticalFill() ? Math::Vector2(1.0f, _ratio) : Math::Vector2(_ratio, 1.0f);
 		_fillOverride.tint = CalcGaugeColor(_ratio);
 
-		// 満タンになった瞬間の光 : 光の色から残量の色へ戻す
+		// 満タンになった瞬間・減った瞬間の光 : 光の色から残量の色へ戻す。
+		// 減った瞬間は中身が空に近いので、枠いっぱいにも同じ色を薄く敷いて見えるようにする
+		Decoration::DrawOverride _useFlashBackOverride = {};
+		bool _isUseFlashBack = false;
 		if (m_fullFlashTimer > 0.0f && m_fullFlashTime > 0.0f)
 		{
 			const float _t = std::clamp(m_fullFlashTimer / m_fullFlashTime, 0.0f, 1.0f);
-			_fillOverride.tint = Math::Color::Lerp(_fillOverride.tint, m_fullFlashColor, _t * _t);
+			_fillOverride.tint = Math::Color::Lerp(_fillOverride.tint, m_flashColor, _t * _t);
+
+			if (m_isUseFlash)
+			{
+				_isUseFlashBack = true;
+				_useFlashBackOverride.tint = m_flashColor;
+				_useFlashBackOverride.tint.a *= 0.6f * _t * _t;
+			}
 		}
 
 		// 使えない間の点滅 : 中身を点滅の色にし、枠いっぱいにも薄く敷く。
@@ -367,6 +388,12 @@ namespace App::Object
 				if (_isLockedBlink)
 				{
 					DrawDecorationAt(a_context, _i, _lockedBackOverride);
+				}
+
+				// 減った瞬間の光の下敷き
+				if (_isUseFlashBack)
+				{
+					DrawDecorationAt(a_context, _i, _useFlashBackOverride);
 				}
 
 				// 空のときは幅0なので、描画側が弾いて何も出ない
@@ -441,6 +468,8 @@ namespace App::Object
 			a_ar.Field("IsBlinkWhenLocked", m_isBlinkWhenLocked);
 			a_ar.Field("LockedColor", m_lockedColor);
 			a_ar.Field("LockedBlinkInterval", m_lockedBlinkInterval);
+			a_ar.Field("IsFlashOnUse", m_isFlashOnUse);
+			a_ar.Field("UseFlashColor", m_useFlashColor);
 		}
 
 		if (a_ar.IsLoading())
@@ -567,10 +596,20 @@ namespace App::Object
 		Engine::EditorField::Field("FlashOnFull", m_isFlashOnFull);
 		Engine::EditorField::Tooltip("満タンになった瞬間に中身を光らせ、Pulse の演出を流す(チャージの溜まりきりなど)");
 
-		if (m_isFlashOnFull)
+		Engine::EditorField::Field("FlashOnUse", m_isFlashOnUse);
+		Engine::EditorField::Tooltip("満タンから減った瞬間(撃った瞬間など)に光らせ、Pulse の演出を流す");
+
+		if (m_isFlashOnFull || m_isFlashOnUse)
 		{
 			Engine::EditorField::Field("FlashTime (s)", m_fullFlashTime, 0.01f, 0.0f, 3.0f);
+		}
+		if (m_isFlashOnFull)
+		{
 			Engine::EditorField::Field("FlashColor", m_fullFlashColor);
+		}
+		if (m_isFlashOnUse)
+		{
+			Engine::EditorField::Field("UseFlashColor", m_useFlashColor);
 		}
 
 		//----------------------------------------------------------------------
