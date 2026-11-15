@@ -114,6 +114,15 @@ namespace App::Object
 	// ・満タンになった瞬間に光らせる(IsFlashOnFull)
 	//     中身を FullFlashColor から残量の色へ FullFlashTime かけて戻し、Pulse の演出を流す。
 	//     チャージのように「溜まりきったら使える」ゲージの合図に使う。
+	//
+	// ・向きを反転する(IsInvertRatio)
+	//     取った値を「最大 − 値」にして出す。熱のように溜まるほど悪い値を、
+	//     「あとどれだけ使えるか」で見せたいときに使う(HUD のゲージは全部「長い = 使える」にそろえる)。
+	//     数値の飾りにも反転した値が出る。Source が Manual のときは効かない。
+	//
+	// ・使えない間の点滅(IsBlinkWhenLocked)
+	//     見ている値が「今は使えない」(オーバーヒートで撃てない間など)のとき、
+	//     中身を LockedColor で点滅させ、枠いっぱいにも薄く同じ色を敷く。
 	//======================================================================================
 	class UIGauge final : public UIBase
 	{
@@ -188,6 +197,9 @@ namespace App::Object
 		// 満タンになった瞬間を見て光を入れ、時間を進める
 		void UpdateFullFlash(float a_dt);
 
+		// 使えない間の点滅の濃さ(0〜1)
+		float CalcLockedBlink() const;
+
 	private:
 
 		//-------------------------------------------------------------------
@@ -259,6 +271,14 @@ namespace App::Object
 		Math::Color m_fullFlashColor = Engine::Color::WHITE;	// 光った瞬間の中身の色
 
 		//-------------------------------------------------------------------
+		// 設定(保存される) : 向きと使えない間の点滅
+		//-------------------------------------------------------------------
+		bool m_isInvertRatio = false;									// 取った値を「最大 − 値」にして出すか
+		bool m_isBlinkWhenLocked = false;								// 使えない間に点滅させるか
+		Math::Color m_lockedColor = { 1.0f, 0.15f, 0.08f, 1.0f };		// 点滅の色
+		float m_lockedBlinkInterval = 0.3f;								// 点滅の1周の秒数
+
+		//-------------------------------------------------------------------
 		// 値(保存しない)
 		//-------------------------------------------------------------------
 		float m_current = 100.0f;
@@ -274,5 +294,9 @@ namespace App::Object
 		// 満タンの立ち上がりを見るための前フレームの状態と、光の残り時間
 		bool m_wasFull = false;
 		float m_fullFlashTimer = 0.0f;
+
+		// 見ている値が使えない状態か(PlayerHUDResource から取る)と、点滅の経過時間
+		bool m_isLocked = false;
+		float m_lockedTime = 0.0f;
 	};
 }
