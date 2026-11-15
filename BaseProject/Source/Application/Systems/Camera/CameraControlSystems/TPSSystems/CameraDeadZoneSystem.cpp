@@ -29,6 +29,10 @@ namespace App::System
 	// 前後の許容(depthTolerance)の内側に残ってカメラが近づいてしまう。
 	// 枠の判定は前のフレームの向き・構図・引きで行う(カメラの位置より先に決める必要があるため)。
 	//
+	// 枠と奥行きの寄せは指数減衰なので、速く動くと速さに比例して遅れる。
+	// そこで、画面の外(screenHalf)へ出る分と、カメラへ minCameraDistance より近づく分だけは
+	// 減衰を待たずにそのフレームで打ち消す(後ろへブースト・チャージしてもカメラを追い越さない)。
+	//
 	// デバッグ描画(線を積む設定 drawWire が on のとき)では、枠を自機の奥行きの面に四角で出す。
 	// 描画に使うカメラから描くので、カメラの位置が決まった後(TPSCameraCollisionSystem の後)に回す。
 	//==========================================================================================
@@ -208,8 +212,21 @@ namespace App::System
 				_push.y = std::min(_push.y, _limitPushCam.y);
 			}
 
+			// 奥行きの下限 : 自機がカメラへ minCameraDistance より近づく分は、そのフレームで下げる。
+			// ピボットを前へ d 動かすと自機の奥行きは d 減るので、動かせるのは (奥行き − 下限) まで。
+			// 後ろへ回り込まれた(奥行きが 0 以下)ときもここで戻す
+			float _depthPush = _pushDepth * _tZ;
+			if (a_framing.minCameraDistance > 0.0f)
+			{
+				const float _depthLimit = _targetCam.z - a_framing.minCameraDistance;
+				if (_depthLimit < 0.0f)
+				{
+					_depthPush = std::min(_depthPush, _depthLimit);
+				}
+			}
+
 			// 最終的なピボット位置を求める
-			_pivot += _camForward * (_pushDepth * _tZ);
+			_pivot += _camForward * _depthPush;
 			_pivot += _camRight * _push.x;
 			_pivot += _camUp * _push.y;
 

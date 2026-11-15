@@ -40,6 +40,11 @@ namespace App::Component
 		// 奥行きを詰める速さ(1秒あたりの指数減衰レート)
 		float depthFollowRate = 6.0f;
 
+		// 自機とカメラの奥行きの下限(m)。後ろへ速く動いても、これより近づく前にカメラを下げる。
+		// 指数減衰の追従は速さに比例して遅れるので、ブーストやチャージで後ろへ下がると
+		// カメラの直前まで詰まり、追い越してしまう。0 以下なら効かない
+		float minCameraDistance = 3.5f;
+
 		// 追従を止める距離(m)。ここを超えたらデッドゾーンを無視して一気に寄せる。
 		// テレポートやリスポーンでカメラが置き去りになるのを防ぐ保険。0 以下なら無効
 		float snapDistance = 30.0f;
@@ -80,6 +85,12 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraFramingComponent>
 		a_ar.Field("depthFollowRate", _comp.depthFollowRate);
 		a_ar.Field("snapDistance",    _comp.snapDistance);
 		a_ar.Field("lookAtRate",      _comp.lookAtRate);
+
+		// 後から足したもの : 古いバイナリには無いので読まない(既定値のまま)
+		if (!a_ar.IsLegacyLayout())
+		{
+			a_ar.Field("minCameraDistance", _comp.minCameraDistance);
+		}
 	}
 
 	static void Edit(CompEditContext& a_context)
@@ -97,6 +108,8 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraFramingComponent>
 		Engine::EditorField::Header("Depth");
 		Engine::EditorField::Field("DepthTolerance (m)", _comp.depthTolerance, 0.1f, 0.0f);
 		Engine::EditorField::Field("DepthFollowRate", _comp.depthFollowRate, 0.1f, 0.0f, 60.0f);
+		Engine::EditorField::Field("MinCameraDistance (m)", _comp.minCameraDistance, 0.1f, 0.0f);
+		Engine::EditorField::Tooltip("自機とカメラの奥行きの下限。後ろへ速く動いても、これより近づく前にカメラを下げる。0 で無効");
 
 		Engine::EditorField::Header("Composition");
 		Engine::EditorField::Field("LookAtRate", _comp.lookAtRate, 0.1f, 0.0f, 60.0f);
