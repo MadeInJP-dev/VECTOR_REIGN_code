@@ -47,6 +47,9 @@ namespace App::Component
 	//       溜め   : 溜まり具合ぶんジェットを chargeScale まで太らせる(だんだん)
 	//       撃ち出し: 束の長さを dashLengthScale 倍にする(粒の初速に掛かる)
 	//     どちらも太さでやると「溜まりきった」のか「もう出た」のかが読めない。
+	//     止まっている所から溜め始めたときは、点火の膨らみを入れずに chargeStartScale から
+	//     育てる(押した瞬間に普段の炎が付くと、溜めではなく噴射に見える)。
+	//     溜まりきった瞬間には膨らみを入れ直して、ボッと一度ふくらませる(離せば出る合図)。
 	//     溜め具合と撃ち出し中かを配るのは ThrusterEffectSystem で、
 	//     元を持っているのは機体側の ChargeDashComponent。
 	//
@@ -80,6 +83,9 @@ namespace App::Component
 		// どちらも太さでやると「溜まりきった」のか「もう出た」のかが読み取れず、
 		// 撃ち出しの側を太さでやると、ただ膨らむだけで前へ進む感じが出ない
 		float chargeScale = 1.6f;		// 溜まりきったときのスケール倍率(1 なら太らない)
+		// 止まっている所から溜め始めたときの最初の倍率。ここから chargeScale へ育つ。
+		// すでに噴いている(飛んでいる)ときは今の太さから育てるので効かない
+		float chargeStartScale = 0.25f;
 		float dashLengthScale = 2.0f;	// ダッシュ中の束の長さの倍率(粒の初速に掛かる)
 		// 長さの行き来にかける秒数。0 なら即座に切り替わる。
 		// 撃ち出しは一瞬で伸びてほしいので、太さの boostBlendTime より短めが合う
@@ -111,6 +117,9 @@ namespace App::Component
 		float chargeRate = 0.0f;	// チャージの溜まり具合 0〜1(ThrusterEffectSystem が毎フレーム書く)
 		bool  isChargeDashing = false;	// チャージダッシュ中か(同上)
 		float dashLengthBlend = 0.0f;	// 0 = 通常 / 1 = ダッシュ中。dashLengthBlendTime で行き来する
+
+		float prevChargeRate = 0.0f;	// 溜め始めと溜まりきりの立ち上がりを見るための前フレームの値
+		bool  isChargeIgnited = false;	// 溜めで点けた炎か(chargeStartScale から育てる)
 	};
 }
 
@@ -143,6 +152,7 @@ struct Engine::ECS::ComponentTraits<App::Component::BoosterEffectComponent>
 		{
 			a_ar.Field("blazeEffectGUID", _comp.blazeEffectGUID);
 			a_ar.Field("blazeScale", _comp.blazeScale);
+			a_ar.Field("chargeStartScale", _comp.chargeStartScale);
 		}
 	}
 
@@ -181,6 +191,8 @@ struct Engine::ECS::ComponentTraits<App::Component::BoosterEffectComponent>
 		{
 			Engine::EditorField::HelpText("1 以下 : 溜めても太らない");
 		}
+		Engine::EditorField::Field("ChargeStartScale", _comp.chargeStartScale, 0.01f, 0.0f);
+		Engine::EditorField::Tooltip("止まっている所から溜め始めたときの最初の太さ。ここから ChargeScale へ育つ");
 		Engine::EditorField::Field("DashLengthScale", _comp.dashLengthScale, 0.01f, 0.0f);
 		Engine::EditorField::Field("DashLengthBlendTime (s)", _comp.dashLengthBlendTime, 0.01f, 0.0f);
 		if (_comp.dashLengthScale <= 1.0f)
@@ -221,6 +233,7 @@ struct Engine::ECS::ComponentTraits<App::Component::BoosterEffectComponent>
 		Engine::EditorField::Value("Boosting", "%s", _comp.isBoosting ? "true" : "false");
 		Engine::EditorField::Value("BoostBlend", "%.3f", _comp.boostBlend);
 		Engine::EditorField::Value("ChargeRate", "%.3f", _comp.chargeRate);
+		Engine::EditorField::Value("ChargeIgnited", "%s", _comp.isChargeIgnited ? "true" : "false");
 		Engine::EditorField::Value("ChargeDash", "%s", _comp.isChargeDashing ? "true" : "false");
 		Engine::EditorField::Value("DashBlend", "%.3f", _comp.dashLengthBlend);
 	}
