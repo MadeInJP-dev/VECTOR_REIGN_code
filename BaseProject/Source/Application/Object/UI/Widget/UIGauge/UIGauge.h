@@ -114,6 +114,7 @@ namespace App::Object
 	// ・満タンになった瞬間に光らせる(IsFlashOnFull)
 	//     中身を FullFlashColor から残量の色へ FullFlashTime かけて戻し、Pulse の演出を流す。
 	//     チャージのように「溜まりきったら使える」ゲージの合図に使う。
+	//     IsFlashOnUse を立てると、満タンから減った瞬間(撃った瞬間など)にも UseFlashColor で同じように光らせる。
 	//
 	// ・向きを反転する(IsInvertRatio)
 	//     取った値を「最大 − 値」にして出す。熱のように溜まるほど悪い値を、
@@ -194,7 +195,7 @@ namespace App::Object
 		// 表示する文字列を作る
 		std::string MakeValueText() const;
 
-		// 満タンになった瞬間を見て光を入れ、時間を進める
+		// 満タンになった瞬間・満タンから減った瞬間を見て光を入れ、時間を進める
 		void UpdateFullFlash(float a_dt);
 
 		// 使えない間の点滅の濃さ(0〜1)
@@ -279,6 +280,12 @@ namespace App::Object
 		float m_lockedBlinkInterval = 0.3f;								// 点滅の1周の秒数
 
 		//-------------------------------------------------------------------
+		// 設定(保存される) : 満タンから減った瞬間の光(撃った瞬間など)
+		//-------------------------------------------------------------------
+		bool m_isFlashOnUse = false;									// 満タンから減った瞬間に光らせるか
+		Math::Color m_useFlashColor = { 1.0f, 0.6f, 0.25f, 1.0f };		// 光った瞬間の中身と下敷きの色
+
+		//-------------------------------------------------------------------
 		// 値(保存しない)
 		//-------------------------------------------------------------------
 		float m_current = 100.0f;
@@ -294,6 +301,8 @@ namespace App::Object
 		// 満タンの立ち上がりを見るための前フレームの状態と、光の残り時間
 		bool m_wasFull = false;
 		float m_fullFlashTimer = 0.0f;
+		Math::Color m_flashColor = Engine::Color::WHITE;	// 今流している光の色(満タン / 減った で切り替わる)
+		bool m_isUseFlash = false;							// 今流している光が「減った」側か(枠いっぱいに敷く)
 
 		// 見ている値が使えない状態か(PlayerHUDResource から取る)と、点滅の経過時間
 		bool m_isLocked = false;
