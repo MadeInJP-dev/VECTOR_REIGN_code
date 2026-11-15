@@ -156,7 +156,8 @@ namespace App::System
 				// ゲージ側では危険色を残量の大きい側へ置くこと
 				if (const auto* _pHeat = a_pWorld->RefData<Component::WeaponOverHeatComponent>(a_entity))
 				{
-					a_hud.RefGauge(a_subject, EHUDGaugeKind::Overheat) = { _pHeat->runtimeData.heat, _pHeat->limit, true };
+					// オーバーヒート中(冷えて復帰するまで撃てない間)は使えない状態として渡す
+					a_hud.RefGauge(a_subject, EHUDGaugeKind::Overheat) = { _pHeat->runtimeData.heat, _pHeat->limit, true, _pHeat->runtimeData.isOverheat };
 				}
 			}
 

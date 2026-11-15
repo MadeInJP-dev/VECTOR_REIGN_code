@@ -62,6 +62,7 @@ namespace App::Object
 		{
 			// 入れるのは外(SetValue)。ここは何もしない
 			m_hasValue = true;
+			m_isLocked = false;
 		}
 		else
 		{
@@ -76,6 +77,22 @@ namespace App::Object
 
 		// 満タンになった瞬間の光
 		UpdateFullFlash(a_context.dt);
+
+		// 使えない間の点滅は、使えなくなった瞬間から数える(いつも明るい側から始まるように)
+		m_lockedTime = (m_hasValue && m_isLocked) ? (m_lockedTime + a_context.dt) : 0.0f;
+	}
+
+	//======================================================================================
+	// 使えない間の点滅の濃さ
+	//--------------------------------------------------------------------------------------
+	// 0 秒で 1(濃い)から始まり、1周で 1 へ戻る余弦の波
+	//======================================================================================
+	float UIGauge::CalcLockedBlink() const
+	{
+		if (m_lockedBlinkInterval <= 0.0f) return 1.0f;
+
+		const float _phase = m_lockedTime / m_lockedBlinkInterval * DirectX::XM_2PI;
+		return 0.5f + 0.5f * std::cos(_phase);
 	}
 
 	//======================================================================================
@@ -160,11 +177,18 @@ namespace App::Object
 		// 相手が居ない・そのコンポーネントを持っていないときは isValid が立っていない
 		const auto& _hud = _pWorld->GetResource<WorldResource::PlayerHUDResource>();
 		const WorldResource::HUDGaugeValue& _value = _hud.GetGauge(_subject, _kind);
-		if (!_value.isValid) return false;
+		if (!_value.isValid)
+		{
+			m_isLocked = false;
+			return false;
+		}
 
-		m_current = _value.current;
 		m_max = (m_maxOverride > 0.0f) ? m_maxOverride : _value.max;
 		m_min = 0.0f;
+		m_isLocked = _value.isLocked;
+
+		// 反転 : 溜まるほど悪い値(熱など)を「あとどれだけ使えるか」で出す
+		m_current = m_isInvertRatio ? (m_max - _value.current) : _value.current;
 		return true;
 	}
 
@@ -319,11 +343,32 @@ namespace App::Object
 			_fillOverride.tint = Math::Color::Lerp(_fillOverride.tint, m_fullFlashColor, _t * _t);
 		}
 
+		// 使えない間の点滅 : 中身を点滅の色にし、枠いっぱいにも薄く敷く。
+		// 中身だけだと、使えなくなった直後(中身が空)に何も光らない
+		const bool _isLockedBlink = m_isBlinkWhenLocked && m_isLocked;
+		Decoration::DrawOverride _lockedBackOverride = {};
+		if (_isLockedBlink)
+		{
+			const float _blink = CalcLockedBlink();
+
+			_fillOverride.tint = m_lockedColor;
+			_fillOverride.tint.a *= 0.45f + 0.55f * _blink;
+
+			_lockedBackOverride.tint = m_lockedColor;
+			_lockedBackOverride.tint.a *= 0.1f + 0.25f * _blink;
+		}
+
 		// 添え字は出している組のもの(FindDecorationIndexById と DrawDecorationAt も同じ組を見る)
 		for (size_t _i = 0; _i < GetDecoration().GetElementCount(); ++_i)
 		{
 			if (static_cast<int>(_i) == _fillIndex)
 			{
+				// 点滅の下敷き : 中身の飾りを枠いっぱいの長さで薄く描く
+				if (_isLockedBlink)
+				{
+					DrawDecorationAt(a_context, _i, _lockedBackOverride);
+				}
+
 				// 空のときは幅0なので、描画側が弾いて何も出ない
 				DrawDecorationAt(a_context, _i, _fillOverride);
 				continue;
@@ -392,6 +437,10 @@ namespace App::Object
 			a_ar.Field("IsFlashOnFull", m_isFlashOnFull);
 			a_ar.Field("FullFlashTime", m_fullFlashTime);
 			a_ar.Field("FullFlashColor", m_fullFlashColor);
+			a_ar.Field("IsInvertRatio", m_isInvertRatio);
+			a_ar.Field("IsBlinkWhenLocked", m_isBlinkWhenLocked);
+			a_ar.Field("LockedColor", m_lockedColor);
+			a_ar.Field("LockedBlinkInterval", m_lockedBlinkInterval);
 		}
 
 		if (a_ar.IsLoading())
@@ -426,6 +475,17 @@ namespace App::Object
 
 			Engine::EditorField::Field("MaxOverride", m_maxOverride, 1.0f, 0.0f, 100000.0f);
 			Engine::EditorField::Tooltip("満タンとして見せる値。0 なら見ている値の最大をそのまま使う(高度など)");
+
+			Engine::EditorField::Field("InvertRatio", m_isInvertRatio);
+			Engine::EditorField::Tooltip("取った値を「最大 − 値」にして出す。熱のように溜まるほど悪い値を「あと使える量」で見せる");
+
+			Engine::EditorField::Field("BlinkWhenLocked", m_isBlinkWhenLocked);
+			Engine::EditorField::Tooltip("使えない間(オーバーヒートで撃てない間など)に点滅させる");
+			if (m_isBlinkWhenLocked)
+			{
+				Engine::EditorField::Field("LockedColor", m_lockedColor);
+				Engine::EditorField::Field("LockedBlinkInterval (s)", m_lockedBlinkInterval, 0.01f, 0.0f, 3.0f);
+			}
 
 			// 今取れているかが分かるようにしておく
 			if (m_target == EGaugeTarget::Manual)

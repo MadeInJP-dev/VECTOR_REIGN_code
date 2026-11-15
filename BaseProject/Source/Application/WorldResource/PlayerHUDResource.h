@@ -63,6 +63,7 @@ namespace App::WorldResource
 		float current = 0.0f;
 		float max = 0.0f;
 		bool isValid = false;	// 相手が居て、そのコンポーネントを持っていたか
+		bool isLocked = false;	// 今は使えない状態か(オーバーヒートで撃てない間など)
 	};
 
 	// 判定の円(px, 左上原点)。描く側はこの位置と大きさに絵を合わせる
