@@ -67,6 +67,7 @@
 #include "Application/Systems/Weapon/WeaponRecoilSystem.h"
 #include "Application/Systems/Weapon/WeaponBodyRecoilSystem.h"
 #include "Application/Systems/Weapon/MissileFireSystem.h"
+#include "Application/Systems/Weapon/MissileLaunchFeedbackSystem.h"
 #include "Application/Systems/Physics/CollisionEventClearSystem.h"
 #include "Application/Systems/Physics/HitDetectSystem.h"
 #include "Application/Systems/Combat/ExplodeOnHitSystem.h"
@@ -238,6 +239,8 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::MissileSalvoSystem>();
 		// 肩の武器が受けた一斉射の要求を撃ち出す(要求を出すのは上と、人型ボスは HumanoidBossController)
 		a_world.RegisterSystem<System::MissileFireSystem>();
+		// 撃った1発ごとの発射炎とカメラの揺れ(撃った後に読む)
+		a_world.RegisterSystem<System::MissileLaunchFeedbackSystem>();
 		a_world.RegisterSystem<System::RobotBoostSystem>();
 		// チャージダッシュ。速度を書く仲間(重力・ブースト)より後に登録して、
 		// ダッシュ中はこちらの値が最後に残るようにする

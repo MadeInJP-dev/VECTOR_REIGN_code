@@ -2043,6 +2043,9 @@
     <ClCompile Include="Source\Application\Systems\Weapon\MissileFireSystem.cpp">
       <Filter>Source\Application\Systems\Weapon</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Weapon\MissileLaunchFeedbackSystem.cpp">
+      <Filter>Source\Application\Systems\Weapon</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp">
       <Filter>Source\Application\Utility</Filter>
     </ClCompile>
@@ -4035,6 +4038,9 @@
       <Filter>Source\Application\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\MissileFireSystem.h">
+      <Filter>Source\Application\Systems\Weapon</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Weapon\MissileLaunchFeedbackSystem.h">
       <Filter>Source\Application\Systems\Weapon</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h">
