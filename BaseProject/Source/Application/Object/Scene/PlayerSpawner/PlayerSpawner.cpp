@@ -12,8 +12,11 @@
 #include "Engine/Common/Color.h"
 
 #include "Engine/Resource/Data/Prefab/Prefab.h"
+#include "Engine/Resource/Data/Model/Model.h"
+#include "Engine/Resource/Common/LoadScope.h"
 
 #include "Application/Components/Movement/LookAngleComponent.h"
+#include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Input/PlayerControlTag.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
 #include "Application/Components/Attachment/AttachmentSlotsComponent.h"
@@ -82,7 +85,11 @@ namespace App::Object
 		const Core::GUID _bodyGUID = _pLoadout ? _pLoadout->bodyPrefabGUID : m_prefabGUID;
 
 		// 生成に使うので実体ができるまで待つ
-		m_prefabRef = _rm.LoadImmediate<Engine::Resource::Prefab>(_bodyGUID);
+		{
+			// 本体のプレハブはアプリケーションの寿命 : どのシーンでも同じ機体を出すので読み直さない
+			Engine::Resource::ScopedLoadScope _scope(Engine::Resource::PERSISTENT_LOAD_SCOPE);
+			m_prefabRef = _rm.LoadImmediate<Engine::Resource::Prefab>(_bodyGUID);
+		}
 
 		const auto* _pPrefab = _rm.Get(m_prefabRef);
 		if (!_pPrefab || _pPrefab->GetSignature().none())
@@ -125,6 +132,9 @@ namespace App::Object
 			return false;
 		}
 
+		// 本体のモデルはアプリケーションの寿命にする
+		KeepBodyModelsForApplication(a_context, _bodyEntityVec);
+
 		// 出撃構成の武器を取り付け口へ
 		if (_pLoadout) AttachLoadoutWeapons(a_context, *_pLoadout, _bodyEntityVec);
 
@@ -154,6 +164,30 @@ namespace App::Object
 	{
 		const Game::PlayerLoadout* _pLoadout = FindLoadout(a_context);
 		return _pLoadout ? _pLoadout->bodyPrefabGUID : m_prefabGUID;
+	}
+
+	//--------------------------------------------------------------------------------------
+	// 本体のモデルをアプリケーションの寿命にする
+	//
+	// モデルはプレハブの依存ではなく、ModelFixupSystem がエンティティごとに読む
+	// (そのときの場はシーン)。そのためプレハブだけをエンジンの場にしても、モデルは
+	// シーンの切れ目で捨てられる。ここでエンジンの場を立てて読み込みを頼み、場を足しておく。
+	// 読んであれば場が足されるだけ、まだなら読み込みが始まる(待たない)。
+	//--------------------------------------------------------------------------------------
+	void PlayerSpawner::KeepBodyModelsForApplication(
+		Engine::GameObject::ObjectContext& a_context,
+		const std::vector<Engine::ECS::Entity>& a_bodyEntityVec)
+	{
+		auto& _world = *a_context.pWorld;
+		auto& _rm = *a_context.pServices->pResourceManager;
+
+		Engine::Resource::ScopedLoadScope _scope(Engine::Resource::PERSISTENT_LOAD_SCOPE);
+		for (const Engine::ECS::Entity _entity : a_bodyEntityVec)
+		{
+			const auto* _pModel = _world.RefData<Component::ModelComponent>(_entity);
+			if (!_pModel || _pModel->modelGUID == Core::DEFAULT_GUID) continue;
+			_rm.RequestLoad<Engine::Resource::Model>(_pModel->modelGUID);
+		}
 	}
 
 	//--------------------------------------------------------------------------------------

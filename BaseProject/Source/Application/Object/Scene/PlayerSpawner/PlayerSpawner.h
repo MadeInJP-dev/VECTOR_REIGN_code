@@ -26,6 +26,9 @@ namespace App::Object
 	// ・出したプレイヤーには TransientTag が付く(BuildSpawnInstanceData)ので、
 	//   シーンを保存しても書き込まれない。シーンに残るのはこのスポナーだけ。
 	// ・カメラはシーンの持ち物のまま(GUID で指定する)。
+	// ・本体のプレハブとモデルはアプリケーションの寿命にする(エンジンの場へも記録する)。
+	//   タイトル・ガレージ・戦闘のどこでも同じ機体を出すので、シーンの切れ目で捨てて読み直さない。
+	//   最初に出したときに記録され、以降のシーンでは読み込み済みのものを使う。
 	//
 	// 出撃構成(GlobalGameContext::loadout)
 	// ・本体が設定されていれば、自分のプレハブではなくそちらを出す。
@@ -116,6 +119,16 @@ namespace App::Object
 		void AttachLoadoutWeapons(
 			Engine::GameObject::ObjectContext& a_context,
 			const Game::PlayerLoadout& a_loadout,
+			const std::vector<Engine::ECS::Entity>& a_bodyEntityVec);
+
+		/// <summary>
+		/// 出した本体のモデルを、アプリケーションの寿命(エンジンの場)として記録する
+		/// </summary>
+		/// <param name="a_context">オブジェクトの文脈</param>
+		/// <param name="a_bodyEntityVec">出した本体のエンティティ(先頭がルート)</param>
+		/// <remarks>モデルの中のメッシュ・マテリアル・テクスチャは依存としてたどられるので一緒に残る</remarks>
+		void KeepBodyModelsForApplication(
+			Engine::GameObject::ObjectContext& a_context,
 			const std::vector<Engine::ECS::Entity>& a_bodyEntityVec);
 
 		// 武器を1つ取り付け口へ付け、スロットへつなぐ。付けた武器を返す(付けられなければ INVALID)
