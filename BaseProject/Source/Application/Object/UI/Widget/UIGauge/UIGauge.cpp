@@ -73,6 +73,32 @@ namespace App::Object
 
 		// 数値の流し込み
 		ApplyValueText();
+
+		// 満タンになった瞬間の光
+		UpdateFullFlash(a_context.dt);
+	}
+
+	//======================================================================================
+	// 満タンになった瞬間の光
+	//--------------------------------------------------------------------------------------
+	// 値が取れていないフレームは満タンでないものとして扱う。
+	// 取れない間に満タンのままだと、次に取れたときに光らないため
+	//======================================================================================
+	void UIGauge::UpdateFullFlash(float a_dt)
+	{
+		const bool _isFull = m_hasValue && (GetRatio() >= 1.0f);
+
+		if (m_isFlashOnFull && _isFull && !m_wasFull)
+		{
+			m_fullFlashTimer = m_fullFlashTime;
+			PlayPulse();
+		}
+		m_wasFull = _isFull;
+
+		if (m_fullFlashTimer > 0.0f)
+		{
+			m_fullFlashTimer = (std::max)(0.0f, m_fullFlashTimer - a_dt);
+		}
 	}
 
 	//======================================================================================
@@ -286,6 +312,13 @@ namespace App::Object
 		_fillOverride.sizeScale = IsVerticalFill() ? Math::Vector2(1.0f, _ratio) : Math::Vector2(_ratio, 1.0f);
 		_fillOverride.tint = CalcGaugeColor(_ratio);
 
+		// 満タンになった瞬間の光 : 光の色から残量の色へ戻す
+		if (m_fullFlashTimer > 0.0f && m_fullFlashTime > 0.0f)
+		{
+			const float _t = std::clamp(m_fullFlashTimer / m_fullFlashTime, 0.0f, 1.0f);
+			_fillOverride.tint = Math::Color::Lerp(_fillOverride.tint, m_fullFlashColor, _t * _t);
+		}
+
 		// 添え字は出している組のもの(FindDecorationIndexById と DrawDecorationAt も同じ組を見る)
 		for (size_t _i = 0; _i < GetDecoration().GetElementCount(); ++_i)
 		{
@@ -356,6 +389,9 @@ namespace App::Object
 			a_ar.Field("FillDecorationId", m_fillDecorationId);
 			a_ar.Field("TextDecorationId", m_textDecorationId);
 			a_ar.Field("MaxOverride", m_maxOverride);
+			a_ar.Field("IsFlashOnFull", m_isFlashOnFull);
+			a_ar.Field("FullFlashTime", m_fullFlashTime);
+			a_ar.Field("FullFlashColor", m_fullFlashColor);
 		}
 
 		if (a_ar.IsLoading())
@@ -462,6 +498,20 @@ namespace App::Object
 				[](const GaugeColorStop& a, const GaugeColorStop& b) { return a.ratio < b.ratio; });
 		}
 		Engine::EditorField::Tooltip("残量の小さい順に並べること(Sort で整う)");
+
+		//----------------------------------------------------------------------
+		// 満タンになった瞬間の光
+		//----------------------------------------------------------------------
+		Engine::EditorField::Header("Full Flash");
+
+		Engine::EditorField::Field("FlashOnFull", m_isFlashOnFull);
+		Engine::EditorField::Tooltip("満タンになった瞬間に中身を光らせ、Pulse の演出を流す(チャージの溜まりきりなど)");
+
+		if (m_isFlashOnFull)
+		{
+			Engine::EditorField::Field("FlashTime (s)", m_fullFlashTime, 0.01f, 0.0f, 3.0f);
+			Engine::EditorField::Field("FlashColor", m_fullFlashColor);
+		}
 
 		//----------------------------------------------------------------------
 		// 数値

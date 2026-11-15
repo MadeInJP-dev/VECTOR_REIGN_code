@@ -32,6 +32,8 @@ namespace App::System
 	//         溜めている間は溜まり具合ぶん太らせ(chargeScale)、撃ち出している間は
 	//         束の長さを伸ばす(dashLengthScale)。太さと長さで分けているのは、
 	//         「溜まっている」と「もう出た」を一目で区別させるため。
+	//         止まっている所から溜め始めたときは点火の膨らみを入れず、chargeStartScale から育てる。
+	//         溜まりきった瞬間は膨らみを入れ直す(離せば出る合図)。
 	//   点火/消火とダッシュ中かを決めるのは ThrusterEffectSystem(PreUpdate)なので、
 	//   ここは Update 帯に置いてそのフレームの値を見る。
 	//   実際に出すのは EffectDrawSystem(Draw)なので、書いた値はそのフレームに間に合う。
@@ -58,8 +60,34 @@ namespace App::System
 			// 点火の立ち上がりで膨らませる
 			//--------------------------------------------------------------
 			const bool _isPlaying = a_request.isPlay;
+			const bool _isIgnited = _isPlaying && !a_booster.wasPlaying;
 
-			if (_isPlaying && !a_booster.wasPlaying)
+			//--------------------------------------------------------------
+			// チャージの溜め始めと溜まりきり
+			//
+			// 溜めで初めて点いた炎(前のフレームは消えていた)は、点火の膨らみを入れず
+			// 小さく始めて育てる。押した瞬間に普段の炎が付くと、溜めではなく噴射に見える。
+			// 溜まりきった瞬間は膨らみを入れ直して、離せば出ることを炎でも見せる
+			//--------------------------------------------------------------
+			const float _chargeRate = a_booster.chargeRate;
+			const bool _isChargeStarted = (_chargeRate > 0.0f) && (a_booster.prevChargeRate <= 0.0f);
+			const bool _isCharged = (_chargeRate >= 1.0f) && (a_booster.prevChargeRate < 1.0f);
+			a_booster.prevChargeRate = _chargeRate;
+
+			if (_isChargeStarted)
+			{
+				a_booster.isChargeIgnited = !a_booster.wasPlaying;
+			}
+			if (_chargeRate <= 0.0f)
+			{
+				a_booster.isChargeIgnited = false;
+			}
+
+			if (_isIgnited && !a_booster.isChargeIgnited)
+			{
+				a_booster.burstTimer = a_booster.burstTime;
+			}
+			if (_isCharged)
 			{
 				a_booster.burstTimer = a_booster.burstTime;
 			}
@@ -141,8 +169,10 @@ namespace App::System
 			// すでに 0 から 1 へ時間をかけて上がってくるものだから。
 			// 均すと溜まりきってからも膨らみ続けて、撃ち出しと重なってしまう
 			//--------------------------------------------------------------
+			// 溜めで点けた炎は chargeStartScale から、すでに噴いていた炎は今の太さ(1)から育てる
 			const float _chargeRate = std::clamp(a_booster.chargeRate, 0.0f, 1.0f);
-			_scale *= 1.0f + (a_booster.chargeScale - 1.0f) * _chargeRate;
+			const float _chargeFrom = a_booster.isChargeIgnited ? a_booster.chargeStartScale : 1.0f;
+			_scale *= _chargeFrom + (a_booster.chargeScale - _chargeFrom) * _chargeRate;
 
 			a_override.effectScale = _scale;
 		}
