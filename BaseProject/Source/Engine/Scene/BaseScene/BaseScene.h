@@ -216,5 +216,8 @@ namespace Engine::Scene
 		// 読み込みを始めた時刻 / 落ち着き待ちを始めた時刻(ログと打ち切りに使う)
 		std::chrono::steady_clock::time_point m_loadStartTime = {};
 		std::chrono::steady_clock::time_point m_settleStartTime = {};
+
+		// 落ち着き待ちで、最後に「まだ読み込み中のものがある」と分かった時刻(打ち切りに使う)
+		std::chrono::steady_clock::time_point m_settleBusyTime = {};
 	};
 }

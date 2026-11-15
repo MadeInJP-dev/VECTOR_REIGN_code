@@ -239,6 +239,8 @@ namespace Engine::Scene
 	// ・物理への登録は Start で行われるので、全エンティティが Start を通り終えるまで
 	//   (= 動き出していない数が 0 になるまで)待ってから Ready にする。
 	//   モデルの到着待ちで Awake に止まっているものもここで待つ。
+	// ・待ちの打ち切りは「何も読み込んでいない時間」で決める。読み込み中のものがある間は待つ
+	//   (地形のような重いモデルは1つで十数秒かかり、待ち始めからの時間で切ると届く前に始まってしまう)。
 	//======================================================================================
 	namespace
 	{
@@ -248,8 +250,12 @@ namespace Engine::Scene
 		// 進み具合のうち先読みが占める割合(先読み一覧が空なら全部を組み立て側に回す)
 		constexpr float PRELOAD_PROGRESS_WEIGHT = 0.7f;
 
-		// 落ち着き待ちの打ち切り : もう届かないものを待ち続けてシーンが始まらないのを防ぐ
+		// 落ち着き待ちの打ち切り : もう届かないものを待ち続けてシーンが始まらないのを防ぐ。
+		// 読み込み中のアセットが1つも無いまま、動き出していないものが残ってこれだけ経ったら打ち切る
 		constexpr double SETTLE_TIMEOUT_SEC = 10.0;
+
+		// 読み込み中のものがあっても、待ち始めからこれだけ経ったら打ち切る(読み込みが詰まったときの保険)
+		constexpr double SETTLE_HARD_TIMEOUT_SEC = 120.0;
 
 		double ElapsedMs(std::chrono::steady_clock::time_point a_begin)
 		{
@@ -425,6 +431,7 @@ namespace Engine::Scene
 		{
 			m_isSettleStarted = true;
 			m_settleStartTime = std::chrono::steady_clock::now();
+			m_settleBusyTime = m_settleStartTime;
 		}
 
 		// 初期化のフェーズを通す。リソースが届いていないものは Awake に残る
@@ -459,8 +466,16 @@ namespace Engine::Scene
 			return true;
 		}
 
-		// 届かないものを待ち続けない : 知らせて先へ進める
-		if (ElapsedMs(m_settleStartTime) >= SETTLE_TIMEOUT_SEC * 1000.0)
+		// 読み込み中のものがあるうちは待つ(重いモデルが届く前に始めない)
+		const bool _isBusy = (a_resourceManager.GetInFlightLoadCount() > 0) || !m_preLoadWaitVec.empty();
+		if (_isBusy)
+		{
+			m_settleBusyTime = std::chrono::steady_clock::now();
+		}
+
+		// 届かないものを待ち続けない : 何も読み込んでいないのに動き出さないまま経ったら、知らせて先へ進める
+		if (ElapsedMs(m_settleBusyTime) >= SETTLE_TIMEOUT_SEC * 1000.0 ||
+			ElapsedMs(m_settleStartTime) >= SETTLE_HARD_TIMEOUT_SEC * 1000.0)
 		{
 			ENGINE_WARNING("[Scene] 読み込みの待ちを打ち切りました : %s (動き出していないエンティティ %u / 未着の先読み %zu)",
 				m_fileName.c_str(), _pending, m_preLoadWaitVec.size());
