@@ -26,7 +26,10 @@
         "isWatchAssetFolder": false
     },
     "executeDirectoryName": "実行",
-    "extraFiles": [],
+    "extraFiles": [
+        "../資料/配布/CREDITS.txt",
+        "../資料/配布/Licenses"
+    ],
     "isConvertBeforeBuild": true,
     "isCopyDll": true,
     "isIncludeAllScenes": false,

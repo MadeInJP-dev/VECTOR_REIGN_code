@@ -1,0 +1,125 @@
+﻿================================================================================
+ VECTOR REIGN - Credits
+================================================================================
+
+Game Design / Programming / Engine
+  乾 斗弥(神戸電子専門学校 ゲームエンジニア学科)
+
+
+--------------------------------------------------------------------------------
+ Music
+--------------------------------------------------------------------------------
+  音楽 : 魔王魂
+    https://maou.audio/
+  創作堂さくら紅葉
+    https://yukizakura.net/
+
+
+--------------------------------------------------------------------------------
+ Sound Effects
+--------------------------------------------------------------------------------
+  効果音ラボ
+    https://soundeffect-lab.info/
+  一部の効果音は Python スクリプトで合成しました。
+
+
+--------------------------------------------------------------------------------
+ Fonts
+--------------------------------------------------------------------------------
+  LINE Seed JP
+    Copyright 2020-2022 LY Corporation
+    SIL Open Font License 1.1 (Licenses/Fonts/LINE_Seed_JP_OFL.txt)
+  Zen Maru Gothic
+    Copyright 2021 The Zen Maru Gothic Project Authors
+    SIL Open Font License 1.1 (Licenses/Fonts/Zen_Maru_Gothic_OFL.txt)
+  Kenney Future / Future Narrow
+    Kenney (www.kenney.nl) - CC0
+
+
+--------------------------------------------------------------------------------
+ 3D Models (CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/)
+--------------------------------------------------------------------------------
+  "Hervarar Dropship" by cybeck
+    https://www.fab.com/listings/cfc059b7-67ee-4d96-8cd8-80f9b49c7404
+    Modified : ローポリ化
+  "Machinery device" by maxpsr
+    https://www.fab.com/listings/31eecf33-8890-47f7-9f1c-43b6d3c72e75
+    Modified : 縮小化
+  "Sci-Fi Surveillance Drone" by Helindu.Art
+    https://www.fab.com/listings/49446951-669b-470f-9ae9-dcaa1fae7ca4
+    Modified : 縮小化、ローポリ化、当たり判定用の簡易透明モデル付与
+  "Warehouse FBX Model" by Nicholas 3D
+    https://www.fab.com/listings/934565e3-4c9f-40b3-8d17-f79f5e144a99
+
+  Weapon Models (AssaultRifleX02 / MachineGunX02 / BurstWeaponX02)
+    Model created with Meshy - CC BY 4.0 License (https://www.meshy.ai/)
+    Modified : Blender で向きと大きさを調整し、glTF に変換
+  Player Weapon Models (LightTacticalMechGuns)
+    Model created with Meshy - CC BY 4.0 License (https://www.meshy.ai/)
+
+
+--------------------------------------------------------------------------------
+ 3D Models / Materials (Fab Standard License)
+--------------------------------------------------------------------------------
+  Sci-Fi building Modular set Low Poly - Jitesh Chand Chadha
+  Rippled Sand - Quixel Megascans
+  Kitbash Kit - Helindu.Art
+  Fluorescent Ceiling Lamp - Quixel Megascans
+  Rusty Metal Barrel - Quixel Megascans
+  Basic PC Monitors - Sousinho Games
+  Sci Fi Mobile Teleporter - Sousinho Games
+  Sci-fi Console Game - CGGame
+  PPB - Pro Portable Battery - Gerardo Justel
+  Cargo Container Green PBR - Fab から入手
+  Light - Voidy Games
+  Player Mech (LightTacticalMech) - Fab から入手
+  Enemy Drone (Dron_02) - Fab から入手
+  Catwalk - Fab から入手
+  Booster (Booster_02) - Fab から入手
+  Machinery Device (SM_MachineryDevice) - Fab から入手
+
+
+--------------------------------------------------------------------------------
+ Skies
+--------------------------------------------------------------------------------
+  ++skies; - Copyright (c) 2021, aokcub
+
+
+--------------------------------------------------------------------------------
+ AI Generated / Procedural Assets
+--------------------------------------------------------------------------------
+  Images : ChatGPT (OpenAI)
+    ロード画面の背景、一部のパーティクル画像、HUD のレティクル、UI のテクスチャ
+  Procedural 3D Assets : Blender / Claude Code (Anthropic)
+    ミサイルポッド、クリスタルドローン、腕の外装、格納庫の作業アームとケーブル、床など
+  Textures / Sound Effects : Python スクリプトで生成
+
+
+--------------------------------------------------------------------------------
+ Libraries (ライセンスの全文は Licenses/ にあります)
+--------------------------------------------------------------------------------
+  Jolt Physics             Copyright (c) 2021 Jorrit Rouwe                  MIT
+  Dear ImGui (docking)     Copyright (c) 2014-2026 Omar Cornut              MIT
+  ImGuizmo                 Copyright (c) 2016-2026 Cedric Guillemet and contributors   MIT
+  imnodes                  Copyright (c) 2019 Johann Muszynski              MIT
+  nlohmann/json            Copyright (c) 2013-2023 Niels Lohmann            MIT
+  tinygltf                 Copyright (c) 2015 - Present Syoyo Fujita,
+                           Aurélien Chatelain and many contributors         MIT
+  stb                      Copyright (c) 2017 Sean Barrett                  MIT / Public Domain
+  magic_enum               Copyright (c) 2019 - 2024 Daniil Goncharov       MIT
+  DirectXTK12              Copyright (c) Microsoft Corporation              MIT
+  DirectXTex               Copyright (c) Microsoft Corporation              MIT
+  DirectXMesh              Copyright (c) Microsoft Corporation              MIT
+  DirectX-Headers          Copyright (c) Microsoft Corporation              MIT
+  DirectX Shader Compiler  Copyright (c) Microsoft Corporation and others
+    dxcompiler.dll         University of Illinois/NCSA Open Source License (LLVM)
+    dxil.dll               Microsoft Software License Terms
+                           (Licenses/DirectXShaderCompiler/)
+
+
+--------------------------------------------------------------------------------
+ Tools
+--------------------------------------------------------------------------------
+  Visual Studio / Blender / PIX / Meshy / ChatGPT / Claude Code
+
+================================================================================
