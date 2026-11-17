@@ -176,6 +176,90 @@ namespace Engine::Graphics
 		const Resource::MaterialRenderCache& _materials = PrepareModelMaterials(*_pModel, _materialOffset);
 		LapTiming(ESubmitSection::Material, _tick);
 
+		//----------------------------------------------------------------------------------
+		// 描画コマンドのキャッシュを読む経路(ふつうはこちら)
+		//
+		// メッシュレットの位置・ノードの行列・PSO・ソートキーはモデルが覚えている(PrepareDrawCommandCache)。
+		// ここで1体ごとに作るのは、ワールド行列・インスタンスデータ・描画アイテムだけ。
+		// フェード中(ディザーで抜く)は PSO が変わるので、下の毎回引く経路で積む
+		//----------------------------------------------------------------------------------
+		if (a_desc.fade >= 1.0f)
+		{
+			const Resource::DrawCommandCache& _cache = PrepareDrawCommandCache(*_pModel, a_desc.modelHandle, _materials);
+			LapTiming(ESubmitSection::FetchResources, _tick);
+
+			const size_t _cmdNum = (std::min)(_drawCmdVec.size(), _cache.commands.size());
+			for (size_t _cmdIndex = 0; _cmdIndex < _cmdNum; ++_cmdIndex)
+			{
+				const auto& _cmd = _drawCmdVec[_cmdIndex];
+				const Resource::DrawCommandRenderCache& _cmdCache = _cache.commands[_cmdIndex];
+				if (!_cmdCache.isValid || _cmdCache.passCount == 0) continue;
+
+				// 行列と LOD の段
+				const Math::Matrix _mat = _cmdCache.nodeMat * a_desc.worldMat;
+				const Math::Matrix _prevMat = _cmdCache.nodeMat * _prevWorldMat;
+
+				uint32_t _lodStart = 0;
+				uint32_t _lodCount = 0;
+				if (_hasLod)
+				{
+					PushMeshLodData(*_pModel, _cmdIndex, _cmd, _cmdCache.pMesh, _worldSphere, _lodStart, _lodCount);
+				}
+				LapTiming(ESubmitSection::Transform, _tick);
+
+				// インスタンスデータ : パスをまたいで1つを共有する
+				MeshInstanceData _instance = {};
+				_instance.worldMat = _mat.Transpose();
+				_instance.prevWorldMat = _prevMat.Transpose();
+				_instance.materialOffset = _materialOffset + _cmd.materialIndex.value;
+				_instance.meshletOffset = _cmdCache.meshletOffset;
+				_instance.vertexOffset = _cmdCache.vertexOffset;
+				_instance.uviOffset = _cmdCache.uviOffset;
+				_instance.primitiveOffset = _cmdCache.primitiveOffset;
+				_instance.cullStart = _cmdCache.cullStart;
+				_instance.meshletCount = _cmdCache.meshletCount;
+				_instance.animatedVertexStart = 0;
+				_instance.isAnimated = 0;
+				_instance.lodStart = _lodStart;
+				_instance.lodCount = _lodCount;
+				_instance.fade = 1.0f;
+				_instance.colorScale = a_desc.colorScale;
+				_instance.emissiveScale = a_desc.emissiveScale;
+				_instance.emissiveAdd = a_desc.bloomAdd;
+				const UINT _instanceIndex = m_pDrawLists->AddInstanceData(_instance);
+				LapTiming(ESubmitSection::InstanceData, _tick);
+
+				// 描画アイテム : パスの数だけ。PSO とソートキーは覚えたものを写す
+				for (uint32_t _passNo = 0; _passNo < _cmdCache.passCount; ++_passNo)
+				{
+					const Resource::DrawPassRenderCache& _passCache = _cache.passes[_cmdCache.passBegin + _passNo];
+
+					LightWeightDrawItem _item = {};
+					_item.sortKey.value = _passCache.sortKey;
+					_item.subIndex = _cmd.subIdx;
+					_item.modelHandle = a_desc.modelHandle;
+					_item.meshIndex = _cmd.meshIndex;
+					_item.isAnimation = false;
+					_item.meshInstanceIndex = _instanceIndex;
+					_item.subsetMeshletCount = _cmdCache.meshletCount;
+					_item.psoID = _passCache.psoID;
+					if (_cmdCache.isTransparent)
+					{
+						// 深さはカメラが確定してから(SortTransparentItems)決めるので、位置だけ控える
+						_item.isTransparent = true;
+						_item.sortPos = { _mat._41, _mat._42, _mat._43 };
+					}
+					m_pDrawLists->AddItem(_item);
+				}
+				if (m_isTiming) m_timing.itemCount += _cmdCache.passCount;
+				LapTiming(ESubmitSection::AddItem, _tick);
+			}
+			return;
+		}
+
+		//----------------------------------------------------------------------------------
+		// 毎回引く経路(フェード中)
+		//----------------------------------------------------------------------------------
 		for (size_t _cmdIndex = 0; _cmdIndex < _drawCmdVec.size(); ++_cmdIndex)
 		{
 			const auto& _cmd = _drawCmdVec[_cmdIndex];
@@ -799,6 +883,121 @@ namespace Engine::Graphics
 		_cache.pushedFrameSerial = _frameSerial;
 		_cache.pushedOffset = _offset;
 		a_outOffset = _offset;
+		return _cache;
+	}
+
+	//------------------------------------------------------------------------------------------
+	// 描画コマンドのキャッシュを用意する
+	//
+	// 描画コマンドごとに、メッシュシェーダーが引く位置・ノードの行列・PSO の印・どちらのキューか、
+	// パスごとに PSO の番号とソートキーを覚えておく。作り直すのは次のときだけ。
+	//   ・モデルの中身が変わった(版)・マテリアルの値が変わった(透明モードと PSO の印が変わりうる)
+	//   ・パスの一覧が変わった(組み直し・カメラの増減。パス番号と PSO が変わる)
+	//   ・まだ作れない PSO がある(シェーダーの読み込み中)。そろうまでフレームごとに1回作り直す
+	// a_materials は同じフレームの PrepareModelMaterials の戻り値(透明モードと印を読む)
+	//------------------------------------------------------------------------------------------
+	const Resource::DrawCommandCache& DrawSubmitter::PrepareDrawCommandCache(
+		const Resource::Model& a_model,
+		const Handle<Resource::Model>& a_modelHandle,
+		const Resource::MaterialRenderCache& a_materials)
+	{
+		Resource::DrawCommandCache& _cache = a_model.RefDrawCommandCache();
+		const uint64_t _frameSerial = m_pDrawLists->GetFrameSerial();
+		const uint64_t _passVersion = m_pCameraPipelines->GetGeometryPassVersion();
+
+		const bool _isStale =
+			_cache.builtRevision != a_model.GetRevision() ||
+			_cache.builtMaterialRevision != a_model.GetMaterialRevision() ||
+			_cache.builtPassVersion != _passVersion ||
+			(!_cache.isComplete && _cache.builtFrameSerial != _frameSerial);
+		if (!_isStale) return _cache;
+
+		const auto& _drawCmdVec = a_model.GetDrawCommandVec();
+		const auto& _nodeVec = a_model.GetOriginalNodeVec();
+
+		_cache.commands.assign(_drawCmdVec.size(), {});
+		_cache.passes.clear();
+		_cache.isComplete = true;
+
+		for (size_t _cmdIndex = 0; _cmdIndex < _drawCmdVec.size(); ++_cmdIndex)
+		{
+			const auto& _cmd = _drawCmdVec[_cmdIndex];
+			Resource::DrawCommandRenderCache& _out = _cache.commands[_cmdIndex];
+
+			// メッシュとマテリアル(引けなければこのコマンドは描かない)
+			const Resource::Mesh* _pMesh = a_model.GetMesh(_cmd.meshIndex);
+			if (!_pMesh || !_pMesh->HasMeshShaderData() || !_pMesh->HasRtData()) continue;
+			if (!_cmd.materialIndex.IsValid() || _cmd.materialIndex.value >= a_materials.materials.size()) continue;
+			if (_cmd.nodeIndex >= _nodeVec.size()) continue;
+
+			const auto& _msData = _pMesh->GetMeshShaderData();
+			if (_cmd.subIdx >= _msData.subsetMeshlets.size()) continue;
+			const auto& _subsetMeshlet = _msData.subsetMeshlets[_cmd.subIdx];
+			const Resource::ResolvedMaterial& _material = a_materials.materials[_cmd.materialIndex.value];
+
+			_out.nodeMat = _nodeVec[_cmd.nodeIndex].worldTransform;
+			_out.pMesh = _pMesh;
+			_out.meshletOffset = _msData.meshletHandle.startIndex + _subsetMeshlet.meshletOffset;
+			_out.meshletCount = _subsetMeshlet.meshletCount;
+			_out.cullStart = _msData.cullDataHandle.startIndex + _subsetMeshlet.cullOffset;
+			_out.vertexOffset = _pMesh->GetRtData().vertexHandle.startIndex;
+			_out.uviOffset = _msData.uniqueVertexIndicesHandle.startIndex;
+			_out.primitiveOffset = _msData.primitiveIndicesHandle.startIndex;
+
+			// PSO の印 : 静的モデル + マテリアルから出るもの(アルファで抜くか など)
+			_out.permutationFlags = static_cast<uint32_t>(EShaderPermutationFlags::Static) | _material.permutationFlags;
+
+			// 透明モードでキューを決める(Mask はアルファで抜くだけなので不透明と同じ)
+			_out.isTransparent = (_material.alphaMode == Resource::EAlpha::Blend);
+			const EGeometryQueue _queue = _out.isTransparent ? EGeometryQueue::Transparent : EGeometryQueue::Opaque;
+
+			// パスごとの PSO とソートキー
+			_out.passBegin = static_cast<uint32_t>(_cache.passes.size());
+			for (auto* _pPipelinePass : m_pCameraPipelines->GetGeometryPasses(_queue))
+			{
+				if (!_pPipelinePass) continue;
+
+				PSOKey _pipelineKey = {};
+				_pipelineKey.permutationFlags = _out.permutationFlags | static_cast<uint32_t>(EShaderPermutationFlags::MeshShader);
+				_pipelineKey.psHandle = _pPipelinePass->GetDefaultPSHandle();
+
+				const auto _psoHandle = _pPipelinePass->RefPipelineBuilder().Request(_pipelineKey, m_pPipelineStateManager, *m_pResourceManager);
+				if (!_psoHandle.IsValid())
+				{
+					// シェーダーがまだ読めていない : このパスは飛ばし、次のフレームで作り直す
+					_cache.isComplete = false;
+					continue;
+				}
+
+				RenderSortKey _sortKey = {};
+				_sortKey.value = 0;
+				if (_out.isTransparent)
+				{
+					_sortKey.transparentBits.psoID = _psoHandle.GetIndex();
+					_sortKey.transparentBits.passIndex = _pPipelinePass->GetPassIndex();
+				}
+				else
+				{
+					_sortKey.bits.subIndex = _cmd.subIdx;
+					_sortKey.bits.meshID = MakeSortID(a_modelHandle, _cmd.meshIndex.value);
+					_sortKey.bits.materialID = MakeSortID(a_modelHandle, _cmd.materialIndex.value);
+					_sortKey.bits.psoID = _psoHandle.GetIndex();
+					_sortKey.bits.passIndex = _pPipelinePass->GetPassIndex();
+				}
+
+				Resource::DrawPassRenderCache _passCache = {};
+				_passCache.sortKey = _sortKey.value;
+				_passCache.psoID = _psoHandle.GetIndex();
+				_cache.passes.push_back(_passCache);
+			}
+			_out.passCount = static_cast<uint32_t>(_cache.passes.size()) - _out.passBegin;
+			_out.isValid = true;
+		}
+
+		_cache.builtRevision = a_model.GetRevision();
+		_cache.builtMaterialRevision = a_model.GetMaterialRevision();
+		_cache.builtPassVersion = _passVersion;
+		_cache.builtFrameSerial = _frameSerial;
 		return _cache;
 	}
 

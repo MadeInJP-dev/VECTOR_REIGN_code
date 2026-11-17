@@ -165,6 +165,16 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		const std::vector<Pipeline::Pass*>& GetGeometryPasses(EGeometryQueue a_queue) const;
 
+		/// <summary>
+		/// モデルを受け取るパスの一覧の版。一覧の顔ぶれかパス番号が変わると上がる
+		/// </summary>
+		/// <remarks>
+		/// パスごとの PSO やソートキーを覚えておく側(モデルの描画コマンドのキャッシュ)が、
+		/// 作り直しが要るかを見るのに使う。組み直しが起きたら、顔ぶれが同じでも必ず上げる
+		/// (作り直したパスが前と同じアドレスに置かれても、古い PSO を使わせないため)
+		/// </remarks>
+		uint64_t GetGeometryPassVersion() const { return m_geometryPassVersion; }
+
 	private:
 
 		//--------------------------------------------------------------------------------------------
@@ -271,6 +281,9 @@ namespace Engine::Graphics
 		//std::vector<Pipeline::Pass*> m_pipelineTransparentPassVec = {};
 
 		std::unordered_map<EGeometryQueue, std::vector<Pipeline::Pass*>> m_pipelinePassMap = {};
+
+		// 上の一覧の版(GetGeometryPassVersion)
+		uint64_t m_geometryPassVersion = 0;
 
 		// 直近にメインだったカメラの描画構成。
 		// カメラが1台も積まれないフレーム(ゲームを止めているとき)でも、

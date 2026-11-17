@@ -86,6 +86,64 @@ namespace Engine::Resource
 		uint32_t pushedOffset = 0;
 	};
 
+	//=============================================================================
+	// 描画コマンドのキャッシュ(Model::RefDrawCommandCache)
+	//
+	// 積み込みのたびに引き直していた「モデルが同じなら毎回同じ答えになる値」を、
+	// 描く側(DrawSubmitter)がモデルごとに作って覚えておく。
+	// 1体ごとに積み込みで計算するのは、ワールド行列とインスタンスデータとアイテムだけになる。
+	//
+	// パスごとの値(PSO の番号・ソートキー)は、描く側のパスの組み直しで変わるので、
+	// パスの一覧の版(CameraPipelineManager::GetGeometryPassVersion)も一緒に覚える
+	//=============================================================================
+
+	// 描画コマンド1つぶん(Model::GetDrawCommandVec と同じ並び)
+	struct DrawCommandRenderCache
+	{
+		Math::Matrix	nodeMat = {};				// ノードの変換(モデルのローカル空間)
+		const Mesh*		pMesh = nullptr;			// メッシュ(LOD の段を作るときに読む。版が同じ間だけ有効)
+
+		// メッシュシェーダーが引く位置(インスタンスデータへそのまま写す)
+		uint32_t meshletOffset = 0;
+		uint32_t meshletCount = 0;
+		uint32_t cullStart = 0;
+		uint32_t vertexOffset = 0;
+		uint32_t uviOffset = 0;
+		uint32_t primitiveOffset = 0;
+
+		uint32_t	permutationFlags = 0;			// PSO の印(静的・マテリアルから出るもの)
+		bool		isTransparent = false;			// 半透明のキューで描くか
+		bool		isValid = false;				// 描けるか(メッシュ・マテリアルが引けなければ偽)
+
+		// 下の passes のうち、このコマンドのぶんの範囲
+		uint32_t passBegin = 0;
+		uint32_t passCount = 0;
+	};
+
+	// 描画コマンド1つ × モデルを受け取るパス1つぶん
+	struct DrawPassRenderCache
+	{
+		uint64_t	sortKey = 0;			// ソートキー(半透明は深さ以外の欄だけ。深さは並べる直前に入る)
+		uint16_t	psoID = 0;				// 張る PSO の番号
+	};
+
+	struct DrawCommandCache
+	{
+		static constexpr uint32_t NOT_BUILT = std::numeric_limits<uint32_t>::max();
+
+		std::vector<DrawCommandRenderCache>	commands = {};
+		std::vector<DrawPassRenderCache>	passes = {};
+
+		// 作ったときの版 : どれかが変わったら作り直す
+		uint32_t builtRevision = NOT_BUILT;					// Model::GetRevision
+		uint32_t builtMaterialRevision = NOT_BUILT;			// Model::GetMaterialRevision
+		uint64_t builtPassVersion = std::numeric_limits<uint64_t>::max();	// パスの一覧の版
+
+		// PSO が全部そろったか(シェーダーの読み込み中は作れないことがある)。偽ならフレームごとに作り直す
+		bool isComplete = false;
+		uint64_t builtFrameSerial = std::numeric_limits<uint64_t>::max();	// 同じフレームに2回作らない
+	};
+
 	/// <summary>
 	/// サブアセットの番号を名前から作る。同じ名前が続いたら「名前#2」のように数を足してから作る
 	/// </summary>
@@ -301,6 +359,12 @@ namespace Engine::Resource
 		/// <remarks>モデルの値ではなく描く側の覚え書きなので、const のモデルからも書ける</remarks>
 		MaterialRenderCache& RefMaterialRenderCache() const { return m_materialRenderCache; }
 
+		/// <summary>
+		/// 描画コマンドのキャッシュ(描く側だけが読み書きする。メインスレッド専用)
+		/// </summary>
+		/// <remarks>モデルの値ではなく描く側の覚え書きなので、const のモデルからも書ける</remarks>
+		DrawCommandCache& RefDrawCommandCache() const { return m_drawCommandCache; }
+
 		// ---- アクセサ ----
 		const std::vector<uint32_t>&				GetMaterialIDs()		const { return m_AssetData.materialIDs; }
 		const std::vector<uint32_t>&				GetAnimationIDs()		const { return m_AssetData.animationIDs; }
@@ -353,6 +417,9 @@ namespace Engine::Resource
 
 		// 追加設定
 		std::optional<ModelOptionData> m_opData = {};
+
+		// 描画命令キャッシュ
+		mutable DrawCommandCache m_drawCommandCache = {};
 
 		// 版(GetRevision / GetMaterialRevision)
 		uint32_t m_revision = 0;

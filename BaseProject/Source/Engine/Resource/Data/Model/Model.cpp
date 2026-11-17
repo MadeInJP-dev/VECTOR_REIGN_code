@@ -38,6 +38,7 @@ namespace Engine::Resource
 		m_runtimeData.animations.clear();
 		m_runtimeData.drawCommands.clear();
 		m_materialRenderCache = {};
+		m_drawCommandCache = {};
 		++m_revision;
 	}
 

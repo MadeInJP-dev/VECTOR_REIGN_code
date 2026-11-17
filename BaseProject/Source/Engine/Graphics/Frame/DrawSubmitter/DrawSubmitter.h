@@ -27,6 +27,7 @@ namespace Engine::Resource
 	struct ModelDrawCommand;
 	struct ResolvedMaterial;
 	struct MaterialRenderCache;
+	struct DrawCommandCache;
 }
 
 namespace Engine::Graphics
@@ -203,6 +204,22 @@ namespace Engine::Graphics
 		/// <param name="a_outOffset">このモデルのマテリアルの表の先頭(描画リストの中の位置)</param>
 		/// <returns>描画用の値(マテリアルと同じ並び)</returns>
 		const Resource::MaterialRenderCache& PrepareModelMaterials(const Resource::Model& a_model, uint32_t& a_outOffset);
+
+		/// <summary>
+		/// モデルの描画コマンドのキャッシュ(メッシュレットの位置・ノードの行列・パスごとの PSO とソートキー)を用意する
+		/// </summary>
+		/// <remarks>
+		/// 覚えた値はモデルが持つ(Model::RefDrawCommandCache)。作り直すのは、モデルの版・マテリアルの版・
+		/// パスの一覧の版のどれかが変わったときと、まだ作れない PSO がある間(フレームごとに1回)だけ
+		/// </remarks>
+		/// <param name="a_model">描くモデル</param>
+		/// <param name="a_modelHandle">そのハンドル(ソートキーへ混ぜる)</param>
+		/// <param name="a_materials">同じフレームに PrepareModelMaterials で用意したマテリアル</param>
+		/// <returns>描画コマンドのキャッシュ(描画コマンドと同じ並び)</returns>
+		const Resource::DrawCommandCache& PrepareDrawCommandCache(
+			const Resource::Model& a_model,
+			const Handle<Resource::Model>& a_modelHandle,
+			const Resource::MaterialRenderCache& a_materials);
 
 		/// <summary>
 		/// 描画コマンドからメッシュと描画用のマテリアルを引く。どちらかが引けなければ false(呼び出し側は飛ばす)
