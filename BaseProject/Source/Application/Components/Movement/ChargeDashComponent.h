@@ -5,8 +5,12 @@ namespace App::Component
 	//==========================================================================================
 	// ChargeDashComponent
 	//
-	// ジャンプ(Space)を溜めてから撃ち出す「チャージダッシュ」の設定と進行状態。
-	// Space は溜め専用のボタンで、押しても上昇はしない(上昇はブースト側の担当)。
+	// 溜めてから撃ち出す「チャージダッシュ」の設定と進行状態。
+	//
+	// ※ 今はプレイヤーの操作からは出さない。Space(パッドの X)は上昇のボタンになり、
+	//    InputMoveSystem は溜めの入力(isChargeIntent / isChargeRelease)を書かない。
+	//    使っているのはタイトルの走る背景(TitleRunBackdrop)で、isDashing を直接立てて
+	//    ChargeDashSystem に走らせている。以下の「Space」は操作から出していた頃の説明。
 	//
 	// ・溜めと発動
 	//     押している間 chargeTime まで溜まり、溜まりきってから離すと発動する。
@@ -44,7 +48,7 @@ namespace App::Component
 	//     こちらは「今どれだけ溜まったか(charge01)」「出ているか(isDashing)」だけを配る。
 	//
 	// 進行を回すのは ChargeDashSystem(Physics)。
-	// 入力を書くのは InputMoveSystem(Input)、演出へ配るのは ThrusterEffectSystem(PreUpdate)。
+	// 状態を立てるのは TitleRunBackdrop、演出へ配るのは ThrusterEffectSystem(PreUpdate)。
 	//==========================================================================================
 	struct ChargeDashComponent
 	{

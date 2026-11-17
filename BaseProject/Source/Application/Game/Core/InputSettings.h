@@ -16,8 +16,8 @@ namespace App::Game
 		Look,			// 視点操作
 		Move,			// 移動 : 左右前後
 		Down,			// 下方向移動
-		Boost,			// ブースト : 移動入力がなかったら上方向
-		ChargeBoost,	// チャージブースト : ブーストダッシュ中はBoostボタンで上に移動
+		Boost,			// ブースト : 移動入力の方向へダッシュ。移動入力がなければ何もしない
+		ChargeBoost,	// 上昇 : 押している間、燃料を使って上がる(名前は保存済みのキー設定と合わせるため昔のチャージブーストのまま)
 		RWeaponAttack,	// 右の武器のアタック
 		LWeaponAttack,	// 左の武器のアタック
 		RMissileLock,	// 右肩のミサイルの照準開始、離すと発射
@@ -115,7 +115,7 @@ namespace App::Game
 		_settings.keyboard[EGameAction::Look] = AxisInputData{ VK_UP, VK_RIGHT, VK_DOWN, VK_LEFT };	// 視点(キー操作)
 
 		_settings.keyboard[EGameAction::Boost]       = ButtonInputData{ VK_LSHIFT };			// ブースト
-		_settings.keyboard[EGameAction::ChargeBoost] = ButtonInputData{ VK_SPACE };			// チャージブースト
+		_settings.keyboard[EGameAction::ChargeBoost] = ButtonInputData{ VK_SPACE };			// 上昇
 		_settings.keyboard[EGameAction::Down]        = ButtonInputData{ VK_LCONTROL };		// 下方向ブースト
 
 		_settings.keyboard[EGameAction::LWeaponAttack] = ButtonInputData{ VK_LBUTTON };		// 左武器攻撃
@@ -146,7 +146,7 @@ namespace App::Game
 		_settings.controller[EGameAction::Look] = _rightStick;									// 視点
 
 		_settings.controller[EGameAction::Boost]       = ButtonInputData{ Pad::A };				// ブースト
-		_settings.controller[EGameAction::ChargeBoost] = ButtonInputData{ Pad::X };				// チャージブースト
+		_settings.controller[EGameAction::ChargeBoost] = ButtonInputData{ Pad::X };				// 上昇
 		_settings.controller[EGameAction::Down]        = ButtonInputData{ Pad::B };				// 下方向ブースト
 
 		_settings.controller[EGameAction::LWeaponAttack] = ButtonInputData{ Pad::LTrigger };		// 左武器攻撃
