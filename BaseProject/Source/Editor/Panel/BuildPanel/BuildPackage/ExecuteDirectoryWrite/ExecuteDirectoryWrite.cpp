@@ -8,7 +8,11 @@
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetMetaIO.h"
 
+#include "Application/Game/GameManager/GameManager.h"
+
+#include <charconv>
 #include <chrono>
+#include <sstream>
 
 // .assetmeta とエンジン設定を書き換えるので JSON の実体を触る
 #pragma warning(push, 0)
@@ -91,13 +95,137 @@ namespace Editor::Build
 			}
 			return _newest;
 		}
+
+		//==================================================================================
+		// Visual Studio の場所
+		//
+		// VS 2017 以降はレジストリに載らないので、VS に付いてくる vswhere.exe に聞く。
+		// C++ のツールが入っているもののうち一番新しいもの。見つからなければ空
+		//==================================================================================
+		std::filesystem::path FindVisualStudioPath()
+		{
+			std::array<wchar_t, MAX_PATH> _programFiles = {};
+			const DWORD _length = GetEnvironmentVariableW(L"ProgramFiles(x86)", _programFiles.data(), static_cast<DWORD>(_programFiles.size()));
+			if (_length == 0 || _length >= _programFiles.size()) return {};
+
+			const std::filesystem::path _vswhere = std::filesystem::path(_programFiles.data()) / L"Microsoft Visual Studio" / L"Installer" / L"vswhere.exe";
+			std::error_code _ec;
+			if (!std::filesystem::is_regular_file(_vswhere, _ec)) return {};
+
+			// 出力を受け取るパイプ(読む側は子へ渡さない)
+			SECURITY_ATTRIBUTES _security = {};
+			_security.nLength = static_cast<DWORD>(sizeof(_security));
+			_security.bInheritHandle = TRUE;
+			HANDLE _readPipe = nullptr;
+			HANDLE _writePipe = nullptr;
+			if (!CreatePipe(&_readPipe, &_writePipe, &_security, 0)) return {};
+			SetHandleInformation(_readPipe, HANDLE_FLAG_INHERIT, 0);
+
+			STARTUPINFOW _startup = {};
+			_startup.cb = static_cast<DWORD>(sizeof(_startup));
+			_startup.dwFlags = STARTF_USESTDHANDLES;
+			_startup.hStdOutput = _writePipe;
+			_startup.hStdError = _writePipe;
+
+			std::wstring _command = L"\"" + _vswhere.wstring()
+				+ L"\" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath -utf8";
+
+			PROCESS_INFORMATION _process = {};
+			const BOOL _isStarted = CreateProcessW(
+				nullptr, _command.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &_startup, &_process);
+
+			// 子が書き終えたら読み切れるよう、こちらの書く側は先に閉じる
+			CloseHandle(_writePipe);
+
+			std::string _output = {};
+			if (_isStarted)
+			{
+				std::array<char, 512> _buffer = {};
+				DWORD _readSize = 0;
+				while (ReadFile(_readPipe, _buffer.data(), static_cast<DWORD>(_buffer.size()), &_readSize, nullptr) && _readSize > 0)
+				{
+					_output.append(_buffer.data(), _readSize);
+				}
+				WaitForSingleObject(_process.hProcess, 5000);
+				CloseHandle(_process.hProcess);
+				CloseHandle(_process.hThread);
+			}
+			CloseHandle(_readPipe);
+
+			// 1行目だけ(末尾の改行を落とす)
+			const size_t _lineEnd = _output.find_first_of("\r\n");
+			if (_lineEnd != std::string::npos) _output.resize(_lineEnd);
+			if (_output.empty()) return {};
+
+			return Core::File::FromUTF8(_output);
+		}
+
+		// "14.52.37025" のような版を比べられる形にする(数字でないところは 0)
+		std::vector<int> ParseVersion(const std::string& a_text)
+		{
+			std::vector<int> _versionVec = {};
+			std::stringstream _stream(a_text);
+			std::string _part = {};
+			while (std::getline(_stream, _part, '.'))
+			{
+				int _value = 0;
+				std::from_chars(_part.data(), _part.data() + _part.size(), _value);
+				_versionVec.push_back(_value);
+			}
+			return _versionVec;
+		}
+
+		//==================================================================================
+		// x64 の再頒布ファイルの置き場(<VS>/VC/Redist/MSVC/<版>/x64)
+		//
+		// 版は VS が既定として書いているもの。読めなければ置いてある中で一番新しいもの。
+		// 配る dll はビルドに使ったものと同じか新しくないといけないので、古い版は選ばない
+		//==================================================================================
+		std::filesystem::path FindVCRedistDirectory()
+		{
+			const std::filesystem::path _vsPath = FindVisualStudioPath();
+			if (_vsPath.empty()) return {};
+
+			const std::filesystem::path _msvcDir = _vsPath / "VC" / "Redist" / "MSVC";
+			std::error_code _ec;
+
+			std::string _defaultVersion = {};
+			{
+				std::ifstream _ifs(_vsPath / "VC" / "Auxiliary" / "Build" / "Microsoft.VCRedistVersion.default.txt");
+				if (_ifs.is_open()) _ifs >> _defaultVersion;
+			}
+			if (!_defaultVersion.empty() && std::filesystem::is_directory(_msvcDir / _defaultVersion / "x64", _ec))
+			{
+				return _msvcDir / _defaultVersion / "x64";
+			}
+
+			std::filesystem::path _newestDir = {};
+			std::vector<int> _newestVersion = {};
+			for (const auto& _entry : std::filesystem::directory_iterator(_msvcDir, _ec))
+			{
+				const std::string _name = _entry.path().filename().string();
+				if (_name.empty() || !std::isdigit(static_cast<unsigned char>(_name.front()))) continue;
+				if (!std::filesystem::is_directory(_entry.path() / "x64", _ec)) continue;
+
+				const std::vector<int> _version = ParseVersion(_name);
+				if (_newestDir.empty() || _version > _newestVersion)
+				{
+					_newestDir = _entry.path() / "x64";
+					_newestVersion = _version;
+				}
+			}
+			return _newestDir;
+		}
 	}
 
 	bool ExecuteDirectoryWrite::Build(const BuildContext& a_context, BuildPlan& a_plan)
 	{
+		m_placedAssetSet.clear();
+
 		const bool _isSuccess = CopyExe(a_context, a_plan);
 		CopyAsset(a_context, a_plan);
 		CopyData(a_context, a_plan);
+		CheckStartupScenes(a_plan);
 		return _isSuccess;
 	}
 
@@ -109,7 +237,7 @@ namespace Editor::Build
 		std::error_code _ec;
 		if (!std::filesystem::is_regular_file(a_context.srcExePath, _ec))
 		{
-			a_plan.AddWarning("実行ファイルが見つかりません(Release でビルドしてください) : " + Core::File::ToUTF8(a_context.srcExePath));
+			a_plan.AddError("実行ファイルが見つかりません(Release でビルドしてください) : " + Core::File::ToUTF8(a_context.srcExePath));
 			return false;
 		}
 
@@ -140,6 +268,11 @@ namespace Editor::Build
 			}
 		}
 
+		if (_settings.isCopyRuntimeDll)
+		{
+			CopyRuntimeDll(a_context, a_plan);
+		}
+
 		// 一緒に置くもの(説明書など) : フォルダならフォルダごと
 		for (const auto& _extra : _settings.extraFileVec)
 		{
@@ -153,6 +286,70 @@ namespace Editor::Build
 		}
 
 		return true;
+	}
+
+	void ExecuteDirectoryWrite::CopyRuntimeDll(const BuildContext& a_context, BuildPlan& a_plan)
+	{
+		constexpr const char* NOT_FOUND_MESSAGE =
+			"C++ ランタイムの dll(Visual Studio の Redist)が見つからないので置きません。"
+			"配る先に VC++ 再頒布パッケージが入っていないと起動できません";
+
+		const std::filesystem::path _redistDir = FindVCRedistDirectory();
+		if (_redistDir.empty())
+		{
+			a_plan.AddWarning(NOT_FOUND_MESSAGE);
+			return;
+		}
+
+		//------------------------------------------------------------------
+		// exe が読むのは CRT(vcruntime140 / msvcp140)と OpenMP(vcomp140)。
+		// フォルダ名は VS の版で変わる(Microsoft.VC145.CRT など)ので末尾で見る。
+		// exe の横の dll を先に積んでいるので、同じ名前があればそちらが残る
+		//------------------------------------------------------------------
+		size_t _dllCount = 0;
+		std::error_code _ec;
+		for (const auto& _dirEntry : std::filesystem::directory_iterator(_redistDir, _ec))
+		{
+			if (!_dirEntry.is_directory(_ec)) continue;
+
+			const std::string _dirName = ToLower(_dirEntry.path().filename().string());
+			if (!_dirName.ends_with(".crt") && !_dirName.ends_with(".openmp")) continue;
+
+			for (const auto& _fileEntry : std::filesystem::directory_iterator(_dirEntry.path(), _ec))
+			{
+				if (!_fileEntry.is_regular_file(_ec)) continue;
+				if (ToLower(_fileEntry.path().extension().string()) != ".dll") continue;
+
+				a_plan.AddCopyFile(_fileEntry.path(), a_context.executeDirectory / _fileEntry.path().filename());
+				++_dllCount;
+			}
+		}
+
+		if (_dllCount == 0)
+		{
+			a_plan.AddWarning(std::string(NOT_FOUND_MESSAGE) + " : " + Core::File::ToUTF8(_redistDir));
+		}
+	}
+
+	void ExecuteDirectoryWrite::CheckStartupScenes(BuildPlan& a_plan) const
+	{
+		// 置くのはバイナリ(.obgmdt)なので、それを読む
+		const auto _scenes = App::Game::GameManager::ReadStartupScenesFromBinary();
+
+		if (!_scenes.first.IsValid())
+		{
+			a_plan.AddError("ゲーム設定(Asset/Data/Game/GameData)に初回シーンがありません。エディターで選んで保存してください");
+		}
+		else if (!m_placedAssetSet.contains(_scenes.first))
+		{
+			a_plan.AddError("初回シーン(" + _scenes.first.String() + ")が実行フォルダに入りません。シーンを保存し直すか、書き出しの対象に入れてください");
+		}
+
+		// ロード画面は無くても動く。指しているのに入らないときだけ止める
+		if (_scenes.loading.IsValid() && !m_placedAssetSet.contains(_scenes.loading))
+		{
+			a_plan.AddError("ロード画面のシーン(" + _scenes.loading.String() + ")が実行フォルダに入りません。シーンを保存し直すか、書き出しの対象に入れてください");
+		}
 	}
 
 	void ExecuteDirectoryWrite::CopyAsset(const BuildContext& a_context, BuildPlan& a_plan)
@@ -177,6 +374,7 @@ namespace Editor::Build
 				a_plan.AddWarning(ToLabel(*_pProp) + " : 実行用のファイル(" + _pConverter->GetOutputExtension() + ")が無いので入れません。コンバートしてください");
 				continue;
 			}
+			m_placedAssetSet.insert(_guid);
 
 			if (_pConverter->IsOutdated(*_pProp))
 			{

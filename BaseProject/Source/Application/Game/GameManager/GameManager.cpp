@@ -77,6 +77,14 @@ namespace App::Game
 		constexpr const char* GAME_SETTING_DIR  = "Asset/Data/Game";
 		constexpr const char* GAME_SETTING_NAME = "GameData";
 		constexpr const char* GAME_SETTING_EXT  = "gmdt";
+
+		// 起動時に開くシーンの2項目 : ゲーム設定の頭にある。
+		// 読み書き(ArchiveGameSetting)と書き出しの確認(ReadStartupScenesFromBinary)で同じキーを使う
+		void ArchiveStartupScenes(Engine::Persistence::Archive& a_ar, Core::GUID& a_first, Core::GUID& a_loading)
+		{
+			a_ar.Field("m_farstScene", a_first);
+			a_ar.Field("m_loadingScene", a_loading);
+		}
 	}
 
 	void App::Game::GameManager::Init(Engine::MainEngine& a_engine)
@@ -330,10 +338,21 @@ namespace App::Game
 
 		ArchiveGameSetting(_arch);
 	}
+	GameManager::StartupScenes GameManager::ReadStartupScenesFromBinary()
+	{
+		StartupScenes _scenes = {};
+
+		Engine::Persistence::Archive _arch(
+			Engine::Persistence::Archive::EMode::Load,
+			GAME_SETTING_DIR, GAME_SETTING_NAME, GAME_SETTING_EXT,
+			Engine::Persistence::Archive::EArchiveFormat::Binary);
+
+		ArchiveStartupScenes(_arch, _scenes.first, _scenes.loading);
+		return _scenes;
+	}
 	void GameManager::ArchiveGameSetting(Engine::Persistence::Archive& a_ar)
 	{
-		a_ar.Field("m_farstScene", m_farstScene);
-		a_ar.Field("m_loadingScene", m_loadingScene);
+		ArchiveStartupScenes(a_ar, m_farstScene, m_loadingScene);
 
 		// ※ 追加は末尾に。バイナリは順次読みなので途中に挿すと既存データが全部ずれる
 		a_ar.Field("defaultLoadoutBody", m_defaultLoadout.bodyPrefabGUID);

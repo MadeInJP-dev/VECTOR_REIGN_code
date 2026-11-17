@@ -104,6 +104,11 @@ namespace Editor::Build
 		m_warningVec.push_back(std::move(a_message));
 	}
 
+	void BuildPlan::AddError(std::string a_message)
+	{
+		m_errorVec.push_back(std::move(a_message));
+	}
+
 	bool BuildPlan::ReserveDestination(const std::filesystem::path& a_dst)
 	{
 		return m_destinationSet.insert(ToLowerWide(a_dst.lexically_normal().wstring())).second;
@@ -116,6 +121,8 @@ namespace Editor::Build
 	// 結果は引数だけで返す(ログはメインスレッドが終わってから出す)
 	//======================================================================================
 	bool BuildPlan::Execute(
+		const std::filesystem::path& a_packageRoot,
+		const std::filesystem::path& a_stagingRoot,
 		std::atomic<size_t>& a_doneCount,
 		std::atomic<uintmax_t>& a_doneBytes,
 		const std::atomic_bool& a_isCancel,
@@ -126,10 +133,21 @@ namespace Editor::Build
 		{
 			if (a_isCancel.load()) return false;
 
-			// 書き出し先が深いと 260 文字を超える(Source の奥のファイルなど)ので、長いパスで開く
-			const std::filesystem::path _dst = Core::File::ToLongPath(_entry.dstPath);
-
 			std::error_code _ec;
+
+			// 書き出し先は一時フォルダの中へ置き換える。書き出し先の外を指すものは積み方の誤り
+			const std::filesystem::path _relative = _entry.dstPath.lexically_relative(a_packageRoot);
+			if (_relative.empty() || *_relative.begin() == "..")
+			{
+				a_outErrorVec.push_back(Core::File::ToUTF8(_entry.dstPath) + " : 書き出し先の外を指しています");
+				a_doneBytes += _entry.byteSize;
+				++a_doneCount;
+				continue;
+			}
+
+			// 書き出し先が深いと 260 文字を超える(Source の奥のファイルなど)ので、長いパスで開く
+			const std::filesystem::path _dst = Core::File::ToLongPath(a_stagingRoot / _relative);
+
 			std::filesystem::create_directories(_dst.parent_path(), _ec);
 
 			if (!_ec)
@@ -159,5 +177,91 @@ namespace Editor::Build
 		}
 
 		return a_outErrorVec.empty();
+	}
+
+	//======================================================================================
+	// 一時フォルダから書き出し先へ移す
+	//--------------------------------------------------------------------------------------
+	// 一時フォルダは書き出し先の横(同じドライブ)に作るので、移すのは名前の付け替えだけで済む。
+	// 丸ごと入れ替えるときは、前のものを横へ退けてから一時フォルダの名前を変え、
+	// 失敗したら退けたものを戻す(どちらに転んでも書き出し先が空にならない)
+	//======================================================================================
+	bool BuildPlan::Publish(
+		const std::filesystem::path& a_packageRoot,
+		const std::filesystem::path& a_stagingRoot,
+		bool a_isReplace,
+		std::vector<std::string>& a_outErrorVec
+	) const
+	{
+		const auto _pushError = [&a_outErrorVec](const std::filesystem::path& a_path, const std::string& a_what, const std::error_code& a_ec)
+			{
+				a_outErrorVec.push_back(Core::File::ToUTF8(a_path) + " : " + a_what + " ("
+					+ Core::String::ToUTF8(Core::String::ToWideString(a_ec.message())) + ")");
+			};
+
+		const std::filesystem::path _package = Core::File::ToLongPath(a_packageRoot);
+		const std::filesystem::path _staging = Core::File::ToLongPath(a_stagingRoot);
+
+		std::error_code _ec;
+		const bool _hasPackage = std::filesystem::exists(_package, _ec);
+
+		//------------------------------------------------------------------
+		// 丸ごと入れ替える(前のものが無いときもこちら)
+		//------------------------------------------------------------------
+		if (a_isReplace || !_hasPackage)
+		{
+			std::filesystem::path _backup = _package;
+			_backup += L".前回";
+			std::filesystem::remove_all(_backup, _ec);
+
+			if (_hasPackage)
+			{
+				std::filesystem::rename(_package, _backup, _ec);
+				if (_ec)
+				{
+					// 中のファイルを開いているとここで止まる。書き出し先は前のまま
+					_pushError(a_packageRoot, "前の書き出しを退けられませんでした。フォルダやファイルを開いていたら閉じてください", _ec);
+					return false;
+				}
+			}
+
+			std::filesystem::rename(_staging, _package, _ec);
+			if (_ec)
+			{
+				_pushError(a_packageRoot, "書き出したものを置けませんでした", _ec);
+
+				// 前のものを戻す
+				std::error_code _restoreEc;
+				if (_hasPackage) std::filesystem::rename(_backup, _package, _restoreEc);
+				if (_restoreEc) _pushError(_backup, "前の書き出しを戻せませんでした。このフォルダに残っています", _restoreEc);
+				return false;
+			}
+
+			std::filesystem::remove_all(_backup, _ec);
+			if (_ec) _pushError(_backup, "前の書き出しを消せませんでした(消してかまいません)", _ec);
+			return true;
+		}
+
+		//------------------------------------------------------------------
+		// 書いたファイルだけ上書きする
+		//------------------------------------------------------------------
+		bool _isSuccess = true;
+		for (const auto& _entry : m_entryVec)
+		{
+			const std::filesystem::path _relative = _entry.dstPath.lexically_relative(a_packageRoot);
+			const std::filesystem::path _src = _staging / _relative;
+			const std::filesystem::path _dst = _package / _relative;
+
+			std::filesystem::create_directories(_dst.parent_path(), _ec);
+			if (!_ec) std::filesystem::rename(_src, _dst, _ec);	// 同じ名前のファイルは置き換わる
+			if (_ec)
+			{
+				_pushError(_entry.dstPath, "置けませんでした", _ec);
+				_isSuccess = false;
+			}
+		}
+
+		std::filesystem::remove_all(_staging, _ec);
+		return _isSuccess;
 	}
 }

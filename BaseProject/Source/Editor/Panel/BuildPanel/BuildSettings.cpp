@@ -62,6 +62,7 @@ namespace Editor::Build
 			a_func("exePath", a_settings.exePath);
 			a_func("exeName", a_settings.exeName);
 			a_func("isCopyDll", a_settings.isCopyDll);
+			a_func("isCopyRuntimeDll", a_settings.isCopyRuntimeDll);
 			a_func("extraFiles", a_settings.extraFileVec);
 			a_func("isOverrideBuildConfig", a_settings.isOverrideBuildConfig);
 

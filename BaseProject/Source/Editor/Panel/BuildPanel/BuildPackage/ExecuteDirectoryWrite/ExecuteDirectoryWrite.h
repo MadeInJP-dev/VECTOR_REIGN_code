@@ -37,8 +37,14 @@ namespace Editor::Build
 		// 実行ファイルと dll、一緒に置くファイル
 		bool CopyExe(const BuildContext& a_context, BuildPlan& a_plan);
 
-		// アセットの書き出し : バイナリとメタデータのみ
+		// C++ ランタイムと OpenMP の dll を Visual Studio の Redist から置く(VC++ 再頒布パッケージの無い PC 用)
+		void CopyRuntimeDll(const BuildContext& a_context, BuildPlan& a_plan);
+
+		// アセットの書き出し : バイナリとメタデータのみ。置いたアセットは m_placedAssetSet に記録する
 		void CopyAsset(const BuildContext& a_context, BuildPlan& a_plan);
+
+		// 起動時に開くシーン(ゲーム設定)が実行フォルダに入るかを確かめる。入らなければ書き出しを止める
+		void CheckStartupScenes(BuildPlan& a_plan) const;
 
 		// 起動時に読む設定(Asset/Data) : アセットデータベースの外なのでフォルダごと見る
 		void CopyData(const BuildContext& a_context, BuildPlan& a_plan);
@@ -60,5 +66,10 @@ namespace Editor::Build
 
 		// エンジン設定を置く : ビルドモードを書き換える
 		void WriteEngineData(const BuildContext& a_context, const std::filesystem::path& a_src, BuildPlan& a_plan);
+
+	private:
+
+		// 実行フォルダへ実際に置いたアセット(実行用のファイルが無くて入れられなかったものは入らない)
+		std::unordered_set<Core::GUID> m_placedAssetSet = {};
 	};
 }
