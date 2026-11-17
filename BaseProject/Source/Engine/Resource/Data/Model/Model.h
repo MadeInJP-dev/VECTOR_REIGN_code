@@ -5,6 +5,7 @@
 #include "Engine/Resource/Data/Mesh/Mesh.h"
 #include "Engine/Resource/Data/Node/Node.h"
 #include "Engine/Resource/Data/Model/ModelPartIndex.h"
+#include "Engine/Graphics/Frame/DrawList/MeshDrawData.h"
 
 namespace Engine::Resource
 {
@@ -56,42 +57,14 @@ namespace Engine::Resource
 	};
 
 	//=============================================================================
-	// 描画用に引き終わったマテリアル(Model::RefMaterialRenderCache)
-	//
-	// テクスチャの SRV の番号まで引いた値。描くたびにテクスチャを引き直さないよう、
-	// 描く側(DrawSubmitter)がモデルごとに作って覚えておく。
-	// 個体ごとの色の倍率はここには入れない(インスタンスデータ側で掛ける)
-	//=============================================================================
-	struct ResolvedMaterial
-	{
-		Math::Color		baseColor = { 1.0f, 1.0f, 1.0f, 1.0f };
-		Math::Vector3	emissive = { 1.0f, 1.0f, 1.0f };
-		float			metallic = 0.0f;
-		float			roughness = 1.0f;
-		std::array<int, StandardPBR::TEXTURE_COUNT> textureSRVIndices = { -1, -1, -1, -1 };	// 引けなければ -1(シェーダーは「テクスチャ無し」として扱う)
-		EAlpha			alphaMode = EAlpha::Opaque;		// どのキューで描くか
-		uint32_t		permutationFlags = 0;			// マテリアルから出る PSO の印
-	};
-
-	struct MaterialRenderCache
-	{
-		static constexpr uint32_t NOT_BUILT = std::numeric_limits<uint32_t>::max();
-
-		std::vector<ResolvedMaterial> materials = {};	// マテリアルと同じ並び
-		uint32_t builtMaterialRevision = NOT_BUILT;		// 作ったときのマテリアルの版(Model::GetMaterialRevision)
-		bool isComplete = false;						// 指しているテクスチャが全部引けたか(偽なら届くまで毎フレーム作り直す)
-
-		// このフレームに描画リストへ積んだ位置(同じフレームに何体描いても1回だけ積む)
-		uint64_t pushedFrameSerial = std::numeric_limits<uint64_t>::max();
-		uint32_t pushedOffset = 0;
-	};
-
-	//=============================================================================
 	// 描画コマンドのキャッシュ(Model::RefDrawCommandCache)
 	//
 	// 積み込みのたびに引き直していた「モデルが同じなら毎回同じ答えになる値」を、
 	// 描く側(DrawSubmitter)がモデルごとに作って覚えておく。
 	// 1体ごとに積み込みで計算するのは、ワールド行列とインスタンスデータとアイテムだけになる。
+	//
+	// マテリアルも GPU が読む形(MeshMaterial。テクスチャの SRV 番号まで引いたもの)で覚え、
+	// 描画リストへはフレームごとにモデル1つにつき1回だけ写す。個体ごとの色の倍率はインスタンスデータで掛ける
 	//
 	// パスごとの値(PSO の番号・ソートキー)は、描く側のパスの組み直しで変わるので、
 	// パスの一覧の版(CameraPipelineManager::GetGeometryPassVersion)も一緒に覚える
@@ -133,15 +106,21 @@ namespace Engine::Resource
 
 		std::vector<DrawCommandRenderCache>	commands = {};
 		std::vector<DrawPassRenderCache>	passes = {};
+		std::vector<Graphics::MeshMaterial>	materials = {};		// モデルのマテリアルと同じ並び(GPU が読む形)
 
 		// 作ったときの版 : どれかが変わったら作り直す
 		uint32_t builtRevision = NOT_BUILT;					// Model::GetRevision
 		uint32_t builtMaterialRevision = NOT_BUILT;			// Model::GetMaterialRevision
 		uint64_t builtPassVersion = std::numeric_limits<uint64_t>::max();	// パスの一覧の版
 
-		// PSO が全部そろったか(シェーダーの読み込み中は作れないことがある)。偽ならフレームごとに作り直す
+		// PSO とテクスチャが全部そろったか(シェーダー・テクスチャの読み込み中は引けないことがある)。
+		// 偽ならそろうまでフレームごとに作り直す
 		bool isComplete = false;
 		uint64_t builtFrameSerial = std::numeric_limits<uint64_t>::max();	// 同じフレームに2回作らない
+
+		// このフレームにマテリアルを描画リストへ写した位置(同じフレームに何体描いても1回だけ写す)
+		uint64_t pushedFrameSerial = std::numeric_limits<uint64_t>::max();
+		uint32_t pushedOffset = 0;
 	};
 
 	/// <summary>
@@ -354,12 +333,6 @@ namespace Engine::Resource
 		uint32_t GetMaterialRevision() const { return m_materialRevision; }
 
 		/// <summary>
-		/// 描画用に引き終わったマテリアル(描く側だけが読み書きする。メインスレッド専用)
-		/// </summary>
-		/// <remarks>モデルの値ではなく描く側の覚え書きなので、const のモデルからも書ける</remarks>
-		MaterialRenderCache& RefMaterialRenderCache() const { return m_materialRenderCache; }
-
-		/// <summary>
 		/// 描画コマンドのキャッシュ(描く側だけが読み書きする。メインスレッド専用)
 		/// </summary>
 		/// <remarks>モデルの値ではなく描く側の覚え書きなので、const のモデルからも書ける</remarks>
@@ -425,7 +398,5 @@ namespace Engine::Resource
 		uint32_t m_revision = 0;
 		uint32_t m_materialRevision = 0;
 
-		// 描画用に引き終わったマテリアル(描く側の覚え書き)
-		mutable MaterialRenderCache m_materialRenderCache = {};
 	};
 }

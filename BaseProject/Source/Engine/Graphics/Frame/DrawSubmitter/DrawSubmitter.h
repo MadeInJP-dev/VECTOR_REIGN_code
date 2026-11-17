@@ -25,8 +25,7 @@ namespace Engine::Resource
 	class Material;
 	class Texture;
 	struct ModelDrawCommand;
-	struct ResolvedMaterial;
-	struct MaterialRenderCache;
+	class Material;
 	struct DrawCommandCache;
 }
 
@@ -192,20 +191,6 @@ namespace Engine::Graphics
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 
 		/// <summary>
-		/// モデルのマテリアルを描画用に引き終わった値(テクスチャの SRV 番号まで)を用意し、
-		/// このフレームの描画リストへモデルごとに1回だけ積む
-		/// </summary>
-		/// <remarks>
-		/// 引き終わった値はモデルが覚えておく(Model::RefMaterialRenderCache)。
-		/// 作り直すのは、マテリアルの値が変わったときと、まだ届いていないテクスチャがある間だけ。
-		/// 同じフレームに同じモデルを何体描いても、積むのは最初の1回だけ
-		/// </remarks>
-		/// <param name="a_model">描くモデル</param>
-		/// <param name="a_outOffset">このモデルのマテリアルの表の先頭(描画リストの中の位置)</param>
-		/// <returns>描画用の値(マテリアルと同じ並び)</returns>
-		const Resource::MaterialRenderCache& PrepareModelMaterials(const Resource::Model& a_model, uint32_t& a_outOffset);
-
-		/// <summary>
 		/// モデルの描画コマンドのキャッシュ(メッシュレットの位置・ノードの行列・パスごとの PSO とソートキー)を用意する
 		/// </summary>
 		/// <remarks>
@@ -214,36 +199,43 @@ namespace Engine::Graphics
 		/// </remarks>
 		/// <param name="a_model">描くモデル</param>
 		/// <param name="a_modelHandle">そのハンドル(ソートキーへ混ぜる)</param>
-		/// <param name="a_materials">同じフレームに PrepareModelMaterials で用意したマテリアル</param>
-		/// <returns>描画コマンドのキャッシュ(描画コマンドと同じ並び)</returns>
-		const Resource::DrawCommandCache& PrepareDrawCommandCache(
+		/// <returns>描画コマンドのキャッシュ(描画コマンドと同じ並び。マテリアルも持つ)</returns>
+		Resource::DrawCommandCache& PrepareDrawCommandCache(
 			const Resource::Model& a_model,
-			const Handle<Resource::Model>& a_modelHandle,
-			const Resource::MaterialRenderCache& a_materials);
+			const Handle<Resource::Model>& a_modelHandle);
+
+		/// <summary>
+		/// キャッシュが持つマテリアル(GPU が読む形)を、このフレームの描画リストへモデルごとに1回だけ写す
+		/// </summary>
+		/// <param name="a_cache">PrepareDrawCommandCache で用意したキャッシュ</param>
+		/// <returns>このモデルのマテリアルの表の先頭(描画リストの中の位置)</returns>
+		uint32_t PushModelMaterials(Resource::DrawCommandCache& a_cache);
+
+		/// <summary>
+		/// モデルのマテリアルを GPU が読む形へ詰める(テクスチャの SRV 番号を引く)
+		/// </summary>
+		/// <param name="a_material">モデルの中のマテリアル</param>
+		/// <param name="a_rIsComplete">指しているのにまだ引けないテクスチャがあれば偽にする</param>
+		/// <returns>GPU が読む形のマテリアル(個体ごとの色の倍率は掛けない)</returns>
+		MeshMaterial BuildMeshMaterial(const Resource::Material& a_material, bool& a_rIsComplete) const;
 
 		/// <summary>
 		/// 描画コマンドからメッシュと描画用のマテリアルを引く。どちらかが引けなければ false(呼び出し側は飛ばす)
 		/// </summary>
 		bool FetchDrawResources(
 			const Resource::Model& a_model,
-			const Resource::MaterialRenderCache& a_materials,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh*& a_pOutMesh,
-			const Resource::ResolvedMaterial*& a_pOutMaterial);
-
-		/// <summary>
-		/// 描画用のマテリアルの値を GPU の形へ詰める(個体ごとの色の倍率はインスタンスデータで掛ける)
-		/// </summary>
-		static MeshMaterial ToMeshMaterial(const Resource::ResolvedMaterial& a_material);
+			const Resource::Material*& a_pOutMaterial);
 
 		// 1つの描画コマンドを、モデルを受け取る全パスへ登録する共通処理。
 		// (メッシュシェーダー用データ構築・PSO要求・描画アイテム登録をまとめて行う)
-		// a_materialOffset はモデルのマテリアルの表の先頭(PrepareModelMaterials)
+		// a_materialOffset はモデルのマテリアルの表の先頭(PushModelMaterials)
 		void RegisterDrawCommandToPasses(
 			const Handle<Resource::Model>& a_modelHandle,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh* a_pMesh,
-			const Resource::ResolvedMaterial& a_material,
+			const Resource::Material& a_material,
 			uint32_t a_materialOffset,
 			const Math::Matrix& a_mat,
 			const Math::Matrix& a_prevMat,
@@ -264,7 +256,7 @@ namespace Engine::Graphics
 			const Handle<Resource::Model>& a_modelHandle,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh* a_pMesh,
-			const Resource::ResolvedMaterial& a_material,
+			const Resource::Material& a_material,
 			uint32_t a_materialOffset,
 			const Math::Matrix& a_mat,
 			const Math::Matrix& a_prevMat,
