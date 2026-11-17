@@ -68,6 +68,9 @@ BaseProject/HitchLog.txt
 # ECS の計測(起動のたびに作り直す。起動設定 isECSProfileLog)
 BaseProject/ECSProfileLog.txt
 
+# ECS の負荷テスト(魚群)の結果(TestECS シーンを開くたびに作り直す)
+BaseProject/ECSBenchmarkReport.txt
+
 #========================================
 # バックアップ(一時的バックアップ用/ にだけ置く。CLAUDE.md の補足)
 #========================================
