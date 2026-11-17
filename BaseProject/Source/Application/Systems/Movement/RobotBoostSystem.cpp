@@ -15,13 +15,20 @@ namespace App::System
 	//
 	// ブーストの推力を「進みたい向き」へ与える。
 	//
-	// ・向きは視点(LookAngle)の Yaw を基準に組み立てる。上下が付くのは次の2つの場合だけ。
-	//     (1) 上下の入力があるとき(MoveIntent.y ＝ ジャンプ / 急降下)
-	//         ワールドの上下をその分だけ足す。前後左右と混ぜれば斜め上下に飛ぶ。
-	//     (2) 入力がまったく無いとき
-	//         真上へ飛ぶ。視点の Pitch は見ないので、どこを向いていても上昇になる。
-	//   移動入力だけのとき(前後左右)は水平のまま。視点をどれだけ上下させても
+	// ・向きは視点(LookAngle)の Yaw を基準に組み立てる。
+	//   移動入力(前後左右)は水平のまま。視点をどれだけ上下させても
 	//   地表を滑る挙動になり、歩いている方向とブーストで飛ぶ方向も一致する。
+	//   上下の移動入力(MoveIntent.y ＝ 急降下、人型ボスの高度合わせ)があるときだけ、
+	//   ワールドの上下をその分だけ足す。前後左右と混ぜれば斜め上下に飛ぶ。
+	//
+	// ・入力がまったく無いときは何もしない(燃料も使わない)。
+	//   以前は入力なしのブーストが真上への上昇だったが、上昇は専用のボタン
+	//   (BoostIntentComponent::isAscendIntent)に分けた。
+	//
+	// ・上昇(isAscendIntent)
+	//   押している間、boostPower で真上へ上がり、boostFuelPerSec ずつ燃料を使う。
+	//   ブーストのボタンとは別なので、ブーストしながら上昇すれば斜め上へ飛ぶ。
+	//   燃料が尽きたら上がらない。
 	//
 	//   水平前方 = (sinYaw, 0, cosYaw)
 	//   右       = (cosYaw, 0, -sinYaw)
@@ -34,8 +41,8 @@ namespace App::System
 	//   ステートの都合で速度が潰されている時(canMove が false 等)も効かなかった。
 	//   boostPower は「ブースト時の速度(m/秒)」として扱う。
 	//
-	// ・Y を書くのも上記2つの場合だけ。そのときは直前に GravitySystem が足した
-	//   落下ぶんも打ち消されるので、吹かしている間は視線と上昇入力で高度を操れる。
+	// ・Y を書くのは上下の移動入力があるときと上昇中だけ。そのときは直前に GravitySystem が足した
+	//   落下ぶんも打ち消されるので、吹かしている間は上下の入力で高度を操れる。
 	//   水平ブースト中は Y に触らないので、いつも通り落下する。
 	//
 	// ・DesiredVelocityComponent は目標速度で、実際の移動は MovementIntegrationSystem が
@@ -54,7 +61,7 @@ namespace App::System
 	//         実速度はそれを追いかけるので、一番速い瞬間から徐々に遅くなる
 	//
 	//   踏み込みの向きは蹴り出したときのものを使う。毎フレーム入力から取り直すと、
-	//   途中でスティックを離した瞬間に「入力なし = 真上」へ向きが飛ぶ。
+	//   途中でスティックを離した瞬間に勢いが消えてしまう。
 	//==============================================================================
 	namespace
 	{
@@ -73,8 +80,10 @@ namespace App::System
 			//
 			// 上限で頭打ちにするのも兼ねる。以前は超えてから止めていたので、
 			// 満タンのフレームに1回ぶん余分に足されて max をわずかに超えていた
+			//
+			// 上昇も燃料を使うので、押している間は同じく回復を止める
 			//----------------------------------------------------------
-			if (!a_intent.isBoostIntent)
+			if (!a_intent.isBoostIntent && !a_intent.isAscendIntent)
 			{
 				a_state.currentFuel = (std::min)(
 					a_state.currentFuel + a_boost.fuelRegeneration * a_dt,
@@ -83,13 +92,13 @@ namespace App::System
 		}
 
 		/// <summary>
-		/// 進む向きを決める。上下を書くべきフレームなら a_outApplyVertical を立てる
+		/// 進む向きを決める。上下を書くべきフレームなら a_outApplyVertical を立てる。
+		/// 入力がまったく無ければ 0 ベクトルを返す
 		/// </summary>
 		Math::Vector3 CalcBoostDir(
 			const Component::LookAngleComponent& a_look,
 			const Component::MoveIntentComponent& a_moveIntent,
-			bool a_isBoostInput,
-	bool& a_outApplyVertical)
+			bool& a_outApplyVertical)
 		{
 			//----------------------------------------------------------
 			// 進む向きを決める
@@ -106,29 +115,19 @@ namespace App::System
 				Math::Vector3(_sinY, 0.0f, _cosY) * a_moveIntent.value.z +
 				Math::Vector3(_cosY, 0.0f, -_sinY) * a_moveIntent.value.x;
 
-			// 上下を付けるのは「上下の入力があるとき」と「入力がまったく無いとき」だけ
+			// 上下を付けるのは「上下の移動入力があるとき」だけ
 			a_outApplyVertical = false;
 
-			// 上下入力(MoveIntent.y ＝ ジャンプで上、急降下で下)ぶんを足す
+			// 上下入力(MoveIntent.y ＝ 急降下で下、人型ボスは高度合わせ)ぶんを足す
 			if (std::fabs(a_moveIntent.value.y) > 1e-6f)
 			{
 				_dir.y += a_moveIntent.value.y;
 				a_outApplyVertical = true;
 			}
 
-			// 入力がまったく無いなら真上へ飛ぶ。
-			// 視点の前方ではなくワールドの上を使うので、
-			// 下を向いていても「何も入れずに吹かせば上がる」で固定できる。
-			// 下がりたいときは急降下(LCtrl)を入れて上下入力の側で決める
+			// 入力がまったく無いときは向きなし(0)を返す。呼ぶ側は吹かさない。
+			// 以前はここで真上を向けていたが、上昇は専用のボタン(ApplyAscend)に分けた
 			//
-			// ※ 押しているときだけ。踏み込みの余韻で入力を離しているだけのフレームまで
-			//    上昇に振ると、蹴り出した後にボタンを離すと勝手に浮き上がる
-			if (a_isBoostInput && _dir.LengthSquared() <= 1e-6f)
-			{
-				_dir = { 0.0f, 1.0f, 0.0f };
-				a_outApplyVertical = true;
-			}
-
 			// 向きが決まらないときは、踏み込みが残っていればそちらだけで押し出す
 			const float _lenSq = _dir.LengthSquared();
 			if (_lenSq > 1e-6f) _dir /= std::sqrt(_lenSq);
@@ -232,6 +231,35 @@ namespace App::System
 			//   上下を書くと、蹴り出した後に手を離しても浮き続ける
 			a_vel.value.y = a_dir.y * a_boostPower;
 		}
+
+		/// <summary>
+		/// 上昇ボタンを押している間、燃料を使って真上へ上げる
+		/// </summary>
+		/// <param name="a_intent">上昇の入力</param>
+		/// <param name="a_boost">速さ(boostPower)と毎秒の燃料(boostFuelPerSec)</param>
+		/// <param name="a_state">燃料を減らす</param>
+		/// <param name="a_vel">上下の目標速度を書く</param>
+		/// <param name="a_dt">経過秒数</param>
+		/// <returns>このフレームで上昇したなら true</returns>
+		bool ApplyAscend(
+			const Component::BoostIntentComponent& a_intent,
+			const Component::BoostParamsComponent& a_boost,
+			Component::BoostStateComponent& a_state,
+			Component::DesiredVelocityComponent& a_vel,
+			float a_dt)
+		{
+			if (!a_intent.isAscendIntent) return false;
+
+			// 燃料が尽きたら上がらない(重力でそのまま落ちる)
+			if (a_state.currentFuel <= 0.0f) return false;
+
+			a_state.currentFuel = (std::max)(0.0f, a_state.currentFuel - a_boost.boostFuelPerSec * a_dt);
+
+			// 直前に GravitySystem が足した落下ぶんも、ここで差し替えて打ち消す。
+			// 速さは以前の「入力なしのブースト = 真上」と同じ boostPower
+			a_vel.value.y = a_boost.boostPower;
+			return true;
+		}
 	}
 
 	void RobotBoostSystem::Init(Engine::ECS::World& a_world)
@@ -273,6 +301,10 @@ namespace App::System
 						_state.tapBoostTimer = (std::max)(0.0f, _state.tapBoostTimer - a_ctx.dt);
 					}
 
+					// 上昇はブーストのボタンとは別に効く。下の continue より前に済ませる
+					const bool _isAscending = ApplyAscend(_intent, _boostComp, _state, _velComp, a_ctx.dt);
+					_state.isBoosting = _isAscending;
+
 					// 押した瞬間と押しっぱなしは同じフレームで両方成立するので、初動を優先する
 					const bool _isTap  = _intent.isBoostTriger;
 					const bool _isHold = _intent.isBoostIntent;
@@ -290,7 +322,15 @@ namespace App::System
 					if (!_isTapActive && _state.currentFuel <= _boostComp.boostFuel) continue;
 
 					bool _applyVertical = false;
-					const Math::Vector3 _dir = CalcBoostDir(_lookComp, _moveIntent, _isBoostInput, _applyVertical);
+					const Math::Vector3 _dir = CalcBoostDir(_lookComp, _moveIntent, _applyVertical);
+
+					// 移動の入力が無いときは、ブーストを押しても何もしない(燃料も使わない)。
+					// 踏み込みの残りだけは、蹴り出した向きへ押し出し続ける
+					const bool _hasDir = (_dir.LengthSquared() > 1e-6f);
+					if (!_hasDir && !_isTapActive) continue;
+
+					// 実際に吹かすのは、入力が来ていて向きもあるときだけ
+					const bool _isThrust = (_isBoostInput && _hasDir);
 
 					//----------------------------------------------------------
 					// 蹴り出し : 燃料を払って踏み込みを始める
@@ -298,28 +338,29 @@ namespace App::System
 					// 向きも一緒に覚える。毎フレーム入力から取り直すと、
 					// 途中で入力を切った瞬間に向きが飛んでしまう
 					//----------------------------------------------------------
-					if (_isTap)
+					const bool _isTapStart = (_isTap && _hasDir);
+					if (_isTapStart)
 					{
 						_state.currentFuel -= _boostComp.boostFuel;
 						_state.tapBoostTimer = (std::max)(_boostComp.tapBoostTime, 0.0f);
 						_state.tapBoostDir = { _dir.x, 0.0f, _dir.z };
 					}
 
-					const bool _isTapPush = ApplyHorizontalPush(_boostComp, _state, _velComp, _dir, _isTap, _isHold, _isBoostInput, a_ctx.dt);
+					const bool _isTapPush = ApplyHorizontalPush(_boostComp, _state, _velComp, _dir, _isTapStart, (_isHold && _hasDir), _isThrust, a_ctx.dt);
 
-					if (_isTap && _isTapPush && a_ctx.pWorld)
+					if (_isTapStart && _isTapPush && a_ctx.pWorld)
 					{
 						ApplyTapToActual(a_ctx, a_pChunk->entityData[_i], _velComp);
 					}
 
-					if (_applyVertical && _isBoostInput)
+					if (_applyVertical && _isThrust)
 					{
 						ApplyVerticalBoost(_dir, _boostComp.boostPower, _velComp);
 					}
 
-					// 噴射の演出と音はここを見ている。
-					// 踏み込みの余韻だけのフレームは「吹かしている」ことにしない
-					_state.isBoosting = _isBoostInput;
+					// 噴射の演出と音はここを見ている(上昇もブーストの噴射として見せる)。
+					// 踏み込みの余韻だけのフレームと、向きが無くて吹かしていないフレームは含めない
+					_state.isBoosting = (_isAscending || _isThrust);
 				}
 			}
 		)

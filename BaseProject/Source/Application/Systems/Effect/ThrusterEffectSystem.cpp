@@ -58,8 +58,8 @@ namespace App::System
 			std::span<const Component::AttachmentSlotsComponent> a_slotsArray,
 			std::span<const Component::MoveIntentComponent> a_moveArray,
 			std::span<const Component::DesiredVelocityComponent> a_velocityArray,
-			std::span<const Component::BoostParamsComponent> a_boostArray,
-			std::span<const Component::BoostIntentComponent> a_boostIntentArray,
+			std::span<const Component::BoostParamsComponent> /*a_boostArray*/,			// 絞り込みにだけ使う
+			std::span<const Component::BoostIntentComponent> /*a_boostIntentArray*/,	// 絞り込みにだけ使う
 			std::span<const Component::BoostStateComponent> a_boostStateArray)
 		{
 			// 微小な速度ノイズで点火しないための閾値
@@ -99,7 +99,6 @@ namespace App::System
 				const Component::AttachmentSlotsComponent& _slots = a_slotsArray[_i];
 				const Component::MoveIntentComponent& _move = a_moveArray[_i];
 				const Component::DesiredVelocityComponent& _velocity = a_velocityArray[_i];
-				const Component::BoostParamsComponent& _boost = a_boostArray[_i];
 
 				// ---- 移動状態の判定 ----
 
@@ -114,9 +113,9 @@ namespace App::System
 				bool _moving = _inputMoving || (_hSpeedSq > MOVE_EPS * MOVE_EPS);	// 水平移動
 				bool _rising = _velocity.value.y > RISE_EPS;						// 上昇(ジャンプ/上昇ブースト)
 
-				// ブースト中か : 入力が入っていて、かつ燃料が使用量を上回っている
-				// (RobotBoostSystem の推力適用条件に合わせている)
-				bool _boosting = a_boostIntentArray[_i].isBoostIntent && (a_boostStateArray[_i].currentFuel > _boost.boostFuel);
+				// ブースト中か : RobotBoostSystem が決めた「実際に推力が出ているか」をそのまま使う。
+				// 移動の入力が無くてブーストが効かないときは点けない。上昇ボタンで上がっている間は含む
+				bool _boosting = a_boostStateArray[_i].isBoosting;
 
 				//--------------------------------------------------------------
 				// チャージダッシュの溜め具合と、撃ち出し中か

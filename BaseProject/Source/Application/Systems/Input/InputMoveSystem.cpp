@@ -4,7 +4,6 @@
 
 #include "Application/Components/Movement/MoveIntentComponent.h"
 #include "Application/Components/Movement/BoostIntentComponent.h"
-#include "Application/Components/Movement/ChargeDashComponent.h"
 
 #include "Application/Components/Input/PlayerControlTag.h"
 
@@ -21,7 +20,7 @@ namespace App::System
 			"InputMoveSystem",
 			[]
 			(
-				Engine::ECS::Chunk* a_pChunk,
+				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& a_ctx,
 				const Component::PlayerControlTag* /*a_tags*/,
@@ -40,13 +39,13 @@ namespace App::System
 				//--------------------------------------------------------------
 				// 上下の入力
 				//
-				// 下向きは急降下(LCtrl)。上向きの入力はここでは作らない。
-				//
-				// Space は上昇ではなくチャージダッシュの溜め専用にした。
-				// 上昇したいときはブースト(LShift)を移動入力なしで吹かす
-				// (RobotBoostSystem が「入力が無ければ真上」で拾う)。
-				// ダッシュ中だけは Space が上昇に化けるが、それを決めるのは
-				// ChargeDashSystem 側なので、ここでは押されているかを渡すだけ。
+				// 下向きは急降下(LCtrl)で、移動入力の Y に入れる。
+				// 上昇(Space / パッドの X。アクション名は昔のまま ChargeBoost)は
+				// 移動入力には入れず、BoostIntentComponent::isAscendIntent で渡す。
+				// 移動入力の Y は CharacterMovementSystem が jumpPow で速度にするので、
+				// そこへ入れると燃料が尽きても上がり続けてしまうため。
+				// 上昇の推力と燃料は RobotBoostSystem が受け持つ。
+				// 両方押したときは打ち消し合うので、どちらも入れない。
 				//
 				// 強さは「押しているか」だけで決めたいので IsHold で取る。
 				// GetButtonState が返すのは EState のビットマスク
@@ -54,11 +53,11 @@ namespace App::System
 				// 押している間は2倍、離したフレームには4倍の入力が入ってしまう。
 				// (押したフレームは Press|Hold なので IsHold でも拾える)
 				//--------------------------------------------------------------
-				const bool _isJumpHold = a_ctx.pServices->pInputManager->IsHold(App::Game::EGameAction::ChargeBoost);
-				const bool _isJumpRelease = a_ctx.pServices->pInputManager->IsRelease(App::Game::EGameAction::ChargeBoost);
+				const bool _isAscendHold = a_ctx.pServices->pInputManager->IsHold(App::Game::EGameAction::ChargeBoost);
+				const bool _isDiveHold = a_ctx.pServices->pInputManager->IsHold(App::Game::EGameAction::Down);
 
-				const float _diveInput =
-					a_ctx.pServices->pInputManager->IsHold(App::Game::EGameAction::Down) ? 1.0f : 0.0f;
+				const bool _isAscend = _isAscendHold && !_isDiveHold;
+				const float _diveInput = (_isDiveHold && !_isAscendHold) ? 1.0f : 0.0f;
 
 				_move = { _inputMove.x, -_diveInput, _inputMove.y };
 
@@ -84,33 +83,13 @@ namespace App::System
 
 					_boostComp.isBoostTriger = _isPress;
 					_boostComp.isBoostIntent = _isHold;
+					_boostComp.isAscendIntent = _isAscend;
 
-					//--------------------------------------------------------------
-					// チャージダッシュ(ジャンプ長押し)
-					//
-					// 押している間だけ溜まり、溜まりきってから離すと撃ち出す
-					// (進行は ChargeDashSystem)。
-					// 溜めている間は上昇しない。上昇はブーストの担当に寄せてある。
-					//
-					// ChargeDashComponent はクエリに入れず、持っているエンティティだけへ書く。
-					// クエリに足すとアーキタイプが狭まり、付けていない機体の
-					// 移動・視点入力まで丸ごと止まってしまうため。
-					//
-					// RefData は持っていないコンポーネントなら nullptr を返す
-					//--------------------------------------------------------------
-					Engine::ECS::Entity _self = a_pChunk->entityData[_i];
-					if (a_ctx.pWorld->HasComponent<Component::ChargeDashComponent>(_self))
-					{
-						if (auto* _pChargeDash = a_ctx.pWorld->RefData<Component::ChargeDashComponent>(_self))
-						{
-							_pChargeDash->isChargeIntent = _isJumpHold;
-							_pChargeDash->isChargeRelease = _isJumpRelease;
-						}
-					}
+					// チャージダッシュは操作からは出さない(溜めの入力は書かない)。
+					// ChargeDashComponent と ChargeDashSystem は、タイトルの走る背景
+					// (TitleRunBackdrop)がダッシュ中の状態を直接立てて使うので残してある
 				}
 			}
-		)
-		// 絞り込みに使わない書き込み : チャージダッシュは持っている機体だけへ RefData で書く
-		.Writes<Component::ChargeDashComponent>();
+		);
 	}
 }

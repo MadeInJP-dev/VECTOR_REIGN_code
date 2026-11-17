@@ -44,22 +44,19 @@ namespace App::System
 				Engine::ECS::Chunk* /*a_pChunk*/,
 				uint32_t a_count,
 				const Engine::ECS::SystemContext& /*a_ctx*/,
-				const Component::BoostParamsComponent* a_boostArray,
-				const Component::BoostIntentComponent* a_boostIntentArray,
+				const Component::BoostParamsComponent* /*a_boostArray*/,			// 絞り込みにだけ使う
+				const Component::BoostIntentComponent* /*a_boostIntentArray*/,	// 絞り込みにだけ使う
 				const Component::BoostStateComponent* a_boostStateArray,
 				Component::EffectPlayRequestComponent* a_requestArray
 				)
 			{
 				for (size_t _i = 0; _i < a_count; ++_i)
 				{
-					const Component::BoostParamsComponent& _boost = a_boostArray[_i];
-
-					// 実際に推力が出る条件。
-					// 燃料切れで飛べないときに音だけ鳴らないよう、
-					// RobotBoostSystem / ThrusterEffectSystem と同じ判定にしている。
+					// 実際に推力が出ているか。RobotBoostSystem が決めた値をそのまま使う。
+					// 燃料切れで飛べないときや、移動の入力が無くてブーストが効かないときは鳴らない。
+					// 上昇ボタンで上がっている間も噴射なので鳴る。
 					// 燃料切れで落ちたときも、そのまま終了音まで流れる
-					const bool _hasFuel  = a_boostStateArray[_i].currentFuel > _boost.boostFuel;
-					const bool _boosting = a_boostIntentArray[_i].isBoostIntent && _hasFuel;
+					const bool _boosting = a_boostStateArray[_i].isBoosting;
 
 					// 立ち上がり / 立ち下がりは EffectUpdateSystem が見て Play / Stop する
 					a_requestArray[_i].isPlay = _boosting;

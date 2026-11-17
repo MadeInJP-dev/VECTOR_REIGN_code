@@ -163,6 +163,7 @@ namespace App::System
 					Component::BoostIntentComponent& _boost = a_boostArray[_i];
 					_boost.isBoostTriger = false;
 					_boost.isBoostIntent = false;
+					_boost.isAscendIntent = false;
 				}
 			}
 		);
