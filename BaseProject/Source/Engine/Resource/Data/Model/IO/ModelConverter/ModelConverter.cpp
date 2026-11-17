@@ -273,8 +273,8 @@ namespace Engine::Resource::Converter
 	}
 	bool ModelConverter::ConvertModelDataToBinary(ResourceManager& a_resourceManager, const Handle<Model>& a_modelHandle)
 	{
-		// モデル取得
-		const auto* _pModel = a_resourceManager.Get(a_modelHandle);
+		// モデル取得(書き出しは中身を Archive に通すので、書き換えられる形で引く)
+		auto* _pModel = a_resourceManager.Ref(a_modelHandle);
 		if (!_pModel)
 		{
 			ENGINE_LOG("コンバート対象のモデル取得に失敗");
@@ -282,9 +282,9 @@ namespace Engine::Resource::Converter
 		}
 
 		// 中のマテリアルが指すテクスチャを DDS にする
-		for (const auto& _materialHandle : _pModel->GetMaterialHandles())
+		for (size_t _i = 0; _i < _pModel->GetMaterialCount(); ++_i)
 		{
-			const auto* _pMaterial = a_resourceManager.Get(_materialHandle);
+			const auto* _pMaterial = _pModel->GetMaterial(MaterialIndex(static_cast<uint16_t>(_i)));
 			if (!_pMaterial) continue;
 
 			for (const auto& _texture : _pMaterial->GetTextures())
@@ -296,12 +296,12 @@ namespace Engine::Resource::Converter
 		// モデル(中身ごと)の書き出し
 		const auto _guid = a_resourceManager.GetCache(a_modelHandle);
 		const auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(_guid);
-		return ModelIO::Write(_filePath, *_pModel, a_resourceManager);
+		return ModelIO::Write(_filePath, *_pModel);
 	}
 	bool ModelConverter::SaveModelAsset(ResourceManager& a_resourceManager, const Core::GUID& a_guid)
 	{
 		auto _handle = a_resourceManager.GetCache<Model>(a_guid);
-		const auto* _pModel = a_resourceManager.Get(_handle);
+		auto* _pModel = a_resourceManager.Ref(_handle);
 		if (!_pModel)
 		{
 			ENGINE_LOG("保存対象のモデル取得に失敗");
@@ -310,7 +310,7 @@ namespace Engine::Resource::Converter
 
 		// 中身はモデルのファイルに入っているので、gltf から読んだものもそのまま書けばよい
 		const auto _filePath = a_resourceManager.RefAssetDatabase().GetFilePathFromGUID(a_guid);
-		return ModelIO::Write(_filePath, *_pModel, a_resourceManager);
+		return ModelIO::Write(_filePath, *_pModel);
 	}
 	void ModelConverter::ConvertTexture(ResourceManager& a_resourceManager, const Core::GUID& a_guid)
 	{

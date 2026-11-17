@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "../TransitionArrow/TransitionArrow.h"
+#include "Engine/Resource/Data/Model/ModelPartIndex.h"
 
 namespace Engine::Resource { struct AnimationData; }
 
@@ -29,7 +30,7 @@ namespace Engine::Graphics::Animation
 		//-------------------------------------------
 
 		uint32_t animID = 0;							// モデルの中のアニメーションの番号(保存用。0 なら無し)
-		Handle<Resource::AnimationData> animHandle = {};	// 再生するアニメーション(読み込み時に animID から解決)
+		Resource::AnimationIndex animIndex = {};		// 再生するアニメーション(モデルの中の番号。読み込み時に animID から引き当てる)
 		float speed = 1.0f;								// 再生速度
 		bool isLoop = false;							// ループ再生するかどうか
 

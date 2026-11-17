@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
+#include "Engine/Resource/Data/Model/ModelPartIndex.h"
 
 namespace Engine::ECS
 {
@@ -59,11 +60,10 @@ namespace Engine::Graphics
 		RenderSortKey sortKey;
 		UINT subIndex = 0;
 
-		// 描画に使うリソース。
-		// 実体はリソースマネージャーに置いたままにして、ここではハンドルだけを持つ。
-		// 描画する瞬間に引き直すこと
-		Handle<Resource::Mesh>		meshHandle = {};
-		Handle<Resource::Material>	materialHandle = {};
+		// 描画に使うメッシュ : 持ち主のモデルと、その中の番号。
+		// インスタンシングでまとめるときの比較に使う(実体はインスタンスデータ側に寄せてあるので、ここからは引かない)
+		Handle<Resource::Model>		modelHandle = {};
+		Resource::MeshIndex			meshIndex = {};
 
 		// インスタンスデータ
 		bool isAnimation = false;

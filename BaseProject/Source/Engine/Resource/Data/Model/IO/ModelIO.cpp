@@ -28,7 +28,7 @@ namespace Engine::Resource::ModelIO
 		//==================================================================================
 		// 中身の置き場
 		//
-		// 読むときは実体をここへ作り、書くときはリソースマネージャーの実体を指す。
+		// 読むときは実体をここへ作り、書くときはモデルの中の実体を指す。
 		// Archive は読み書きで同じ関数を通すので、どちらも「ポインタの並び」で渡す
 		//==================================================================================
 		struct SubAssets
@@ -210,10 +210,8 @@ namespace Engine::Resource::ModelIO
 		/// <param name="a_ctx">ビルドコンテキスト</param>
 		/// <param name="a_asset">資産データ</param>
 		/// <param name="a_runtime">ランタイムデータ</param>
-		void CreateDrawCmd(const ResourceBuildContext& a_ctx, const ModelAssetData& a_asset, ModelRuntimeData& a_runtime)
+		void CreateDrawCmd(const ResourceBuildContext& /*a_ctx*/, const ModelAssetData& a_asset, ModelRuntimeData& a_runtime)
 		{
-			auto& _resourceManager = *a_ctx.pResourceManager;
-
 			// 描画時用に事前コマンド構築
 			for (auto& _meshNodeIdx : a_asset.drawMeshNodeIndices)
 			{
@@ -222,14 +220,7 @@ namespace Engine::Resource::ModelIO
 				{
 					if (_meshIdx < 0 || static_cast<size_t>(_meshIdx) >= a_runtime.meshes.size()) continue;
 
-					// 描画メッシュハンドルを取得
-					const auto& _meshHandle = a_runtime.meshes[_meshIdx];
-					auto* _pMesh = _resourceManager.Ref(_meshHandle);
-					if (!_pMesh)
-					{
-						ENGINE_ERRLOG(false, "メッシュが読み込まれていません");
-						continue;
-					}
+					const Mesh* _pMesh = &a_runtime.meshes[_meshIdx];
 
 					// サブセットごとに描画アイテムを集める
 					for (UINT _subIdx = 0; _subIdx < _pMesh->GetMetaData().subsets.size(); ++_subIdx)
@@ -246,12 +237,11 @@ namespace Engine::Resource::ModelIO
 							continue;
 						}
 
-						// コマンド作成
-						// 実体はリソースマネージャーに置いたままにして、参照先の番号だけを控える
+						// コマンド作成 : 中身はモデルが持っているので、モデルの中の番号だけを控える
 						ModelDrawCommand _cmd = {};
 						_cmd.nodeIndex = static_cast<uint16_t>(_meshNodeIdx);
-						_cmd.meshHandle = _meshHandle;
-						_cmd.materialSlot = static_cast<uint16_t>(_subset.materialNumber);
+						_cmd.meshIndex = MeshIndex(static_cast<uint16_t>(_meshIdx));
+						_cmd.materialIndex = MaterialIndex(static_cast<uint16_t>(_subset.materialNumber));
 						_cmd.subIdx = static_cast<uint8_t>(_subIdx);
 						a_runtime.drawCommands.push_back(_cmd);
 					}
@@ -265,8 +255,8 @@ namespace Engine::Resource::ModelIO
 			bool _hasBounds = false;
 			for (const auto& _cmd : a_runtime.drawCommands)
 			{
-				const auto* _pMesh = _resourceManager.Get(_cmd.meshHandle);
-				if (!_pMesh) continue;
+				if (!_cmd.meshIndex.IsValid() || _cmd.meshIndex.value >= a_runtime.meshes.size()) continue;
+				const Mesh* _pMesh = &a_runtime.meshes[_cmd.meshIndex.value];
 
 				const DirectX::XMMATRIX _nodeMat = Math::DX::Load(a_asset.originalNodes[_cmd.nodeIndex].worldTransform);
 				DirectX::BoundingSphere _sphere = {};
@@ -385,23 +375,19 @@ namespace Engine::Resource::ModelIO
 				return Model();
 			}
 
-			// ---- 中身を仕上げてリソースマネージャーへ預ける(依存はモデルに記録される) ----
-			auto& _resourceManager = *a_ctx.pResourceManager;
+			// ---- 中身を仕上げてモデルへ移す(リソースマネージャーには預けない) ----
 			ModelRuntimeData _runtime = {};
 			for (auto& _material : _sub.ownedMaterials)
 			{
 				_material.ResolveReferences(a_ctx);
-				_runtime.materials.push_back(_resourceManager.Add(std::move(_material)));
 			}
 			for (auto& _mesh : _sub.ownedMeshes)
 			{
 				_mesh.Upload(a_ctx);
-				_runtime.meshes.push_back(_resourceManager.Add(std::move(_mesh)));
 			}
-			for (auto& _animation : _sub.ownedAnimations)
-			{
-				_runtime.animations.push_back(_resourceManager.Add(std::move(_animation)));
-			}
+			_runtime.materials = std::move(_sub.ownedMaterials);
+			_runtime.meshes = std::move(_sub.ownedMeshes);
+			_runtime.animations = std::move(_sub.ownedAnimations);
 
 			FinishModel(a_ctx, a_filePath, _asset, _runtime);
 			return Model(std::move(_asset), std::move(_runtime), std::move(_option));
@@ -443,21 +429,11 @@ namespace Engine::Resource::ModelIO
 			_asset.materialIDs = MakeSubAssetIDs("Material", CollectNames(_materials));
 			_asset.animationIDs = MakeSubAssetIDs("Animation", CollectNames(_animations));
 
-			// 登録 : ResourceManagerへ実体を預けてハンドル化する
-			auto& _resourceManager = *a_ctx.pResourceManager;
+			// 中身はモデルが持つ(リソースマネージャーには預けない)
 			ModelRuntimeData _runtime = {};
-			for (auto& _material : _model.MaterialVec)
-			{
-				_runtime.materials.push_back(_resourceManager.Add(std::move(_material)));
-			}
-			for (auto& _mesh : _model.MeshVec)
-			{
-				_runtime.meshes.push_back(_resourceManager.Add(std::move(_mesh)));
-			}
-			for (auto& _animation : _model.AnimationVec)
-			{
-				_runtime.animations.push_back(_resourceManager.Add(std::move(_animation)));
-			}
+			_runtime.materials = std::move(_model.MaterialVec);
+			_runtime.meshes = std::move(_model.MeshVec);
+			_runtime.animations = std::move(_model.AnimationVec);
 
 			FinishModel(a_ctx, a_filePath, _asset, _runtime);
 			return Model(std::move(_asset), std::move(_runtime));
@@ -509,20 +485,13 @@ namespace Engine::Resource::ModelIO
 		return ReadModelFile(_ctx, a_filePath);
 	}
 
-	bool Write(const std::string& a_filePath, const Model& a_model, ResourceManager& a_resourceManager)
+	bool Write(const std::string& a_filePath, Model& a_model)
 	{
-		// ---- 中身の実体を引く(1つでも無ければ書かない : 欠けたまま書くと中身が消える) ----
+		// ---- 中身の実体を指す(Archive は読み書きで同じ関数なので、書くときも書き換えられる形で渡す) ----
 		SubAssets _sub = {};
-		for (const auto& _handle : a_model.GetMaterialHandles()) _sub.materials.push_back(a_resourceManager.Ref(_handle));
-		for (const auto& _handle : a_model.GetMeshHandles()) _sub.meshes.push_back(a_resourceManager.Ref(_handle));
-		for (const auto& _handle : a_model.GetAnimationHandles()) _sub.animations.push_back(a_resourceManager.Ref(_handle));
-
-		const auto _hasNull = [](const auto& a_ptrs) { return std::find(a_ptrs.begin(), a_ptrs.end(), nullptr) != a_ptrs.end(); };
-		if (_hasNull(_sub.materials) || _hasNull(_sub.meshes) || _hasNull(_sub.animations))
-		{
-			ENGINE_WARNING("[Model] 中身がそろっていないので書き出しません : %s", a_filePath.c_str());
-			return false;
-		}
+		for (size_t _i = 0; _i < a_model.GetMaterialCount(); ++_i) _sub.materials.push_back(a_model.RefMaterial(MaterialIndex(static_cast<uint16_t>(_i))));
+		for (size_t _i = 0; _i < a_model.GetMeshCount(); ++_i) _sub.meshes.push_back(a_model.RefMesh(MeshIndex(static_cast<uint16_t>(_i))));
+		for (size_t _i = 0; _i < a_model.GetAnimationCount(); ++_i) _sub.animations.push_back(a_model.RefAnimation(AnimationIndex(static_cast<uint16_t>(_i))));
 
 		// 書く値は写しから(Archive は読み書きで同じ関数なので const にできない)
 		ModelAssetData _asset = a_model.GetAssestData();

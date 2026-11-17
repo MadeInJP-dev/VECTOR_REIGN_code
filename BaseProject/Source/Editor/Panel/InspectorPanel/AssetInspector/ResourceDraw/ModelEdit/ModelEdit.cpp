@@ -559,7 +559,7 @@ namespace Editor::Inspector
 		void DrawMaterialSlots(EditorContext& a_editContext, Resource::Model& a_model)
 		{
 			auto& _resManager = *a_editContext.pServices->pResourceManager;
-			const auto& _materialHandleVec = a_model.GetMaterialHandles();
+			const size_t _materialCount = a_model.GetMaterialCount();
 			const auto& _idVec = a_model.GetMaterialIDs();
 
 			Engine::EditorField::HelpText("モデルの中のマテリアル。変えたら Save でモデルへ書く");
@@ -579,18 +579,23 @@ namespace Editor::Inspector
 				Engine::EditorField::WarningText("(unsaved)");
 			}
 
-			for (size_t _i = 0; _i < _materialHandleVec.size() && _i < _idVec.size(); ++_i)
+			for (size_t _i = 0; _i < _materialCount && _i < _idVec.size(); ++_i)
 			{
 				ImGui::PushID(static_cast<int>(_i));
 
-				auto* _pMaterial = _resManager.Ref(_materialHandleVec[_i]);
+				auto* _pMaterial = a_model.RefMaterial(Resource::MaterialIndex(static_cast<uint16_t>(_i)));
 				const char* _name = (_pMaterial && !_pMaterial->name.empty()) ? _pMaterial->name.c_str() : "(no name)";
 				if (ImGui::TreeNode("Slot", "[%zu] %s", _i, _name))
 				{
 					Engine::EditorField::Value("ID", "%u", _idVec[_i]);
 
 					// 単独のマテリアルと同じ入力欄(名前は枠の番号の元なので変えさせない)
-					if (_pMaterial && MaterialFields(a_editContext, *_pMaterial, false)) s_dirtyModelSet.insert(&a_model);
+					// 変えたら描画用に引き終わった値を作り直させる
+					if (_pMaterial && MaterialFields(a_editContext, *_pMaterial, false))
+					{
+						a_model.NotifyMaterialChanged();
+						s_dirtyModelSet.insert(&a_model);
+					}
 
 					ImGui::TreePop();
 				}
@@ -612,9 +617,9 @@ namespace Editor::Inspector
 		// ---- 概要 ----
 		Engine::EditorField::Value("Name", "%s", a_pModel->GetName().c_str());
 		Engine::EditorField::Value("Nodes", "%zu", _nodeVec.size());
-		Engine::EditorField::Value("Meshes", "%zu", a_pModel->GetMeshHandles().size());
-		Engine::EditorField::Value("Materials", "%zu", a_pModel->GetMaterialHandles().size());
-		Engine::EditorField::Value("Animations", "%zu", a_pModel->GetAnimationHandles().size());
+		Engine::EditorField::Value("Meshes", "%zu", a_pModel->GetMeshCount());
+		Engine::EditorField::Value("Materials", "%zu", a_pModel->GetMaterialCount());
+		Engine::EditorField::Value("Animations", "%zu", a_pModel->GetAnimationCount());
 		Engine::EditorField::Value("Bones", "%zu", a_pModel->GetBoneNodeVec().size());
 		Engine::EditorField::Value("Bone Layers", "%zu", a_pModel->GetBoneMaskVec().size());
 		Engine::EditorField::Value("LOD Levels", "%zu", a_pModel->GetLodLevelVec().size());
@@ -657,17 +662,17 @@ namespace Editor::Inspector
 		// ---- アニメーション ----
 		if (ImGui::CollapsingHeader("Animations"))
 		{
-			const auto& _animHandleVec = a_pModel->GetAnimationHandles();
-			if (_animHandleVec.empty())
+			const size_t _animCount = a_pModel->GetAnimationCount();
+			if (_animCount == 0)
 			{
 				Engine::EditorField::HelpText("No animation");
 			}
 
-			for (size_t _i = 0; _i < _animHandleVec.size(); ++_i)
+			for (size_t _i = 0; _i < _animCount; ++_i)
 			{
 				ImGui::PushID(static_cast<int>(_i));
 
-				const auto* _pAnim = a_editContext.pServices->pResourceManager->Ref(_animHandleVec[_i]);
+				const auto* _pAnim = a_pModel->GetAnimation(Resource::AnimationIndex(static_cast<uint16_t>(_i)));
 
 				if (!_pAnim)
 				{
@@ -712,15 +717,15 @@ namespace Editor::Inspector
 		// ---- メッシュ ----
 		if (ImGui::CollapsingHeader("Meshes"))
 		{
-			const auto& _meshHandleVec = a_pModel->GetMeshHandles();
-			for (size_t _i = 0; _i < _meshHandleVec.size(); ++_i)
+			const size_t _meshCount = a_pModel->GetMeshCount();
+			for (size_t _i = 0; _i < _meshCount; ++_i)
 			{
 				ImGui::PushID(static_cast<int>(_i));
 
 				// メッシュはモデルの中だけで使うので、外へのリンクは無い
 				Engine::EditorField::Text("[%zu]", _i);
 
-				const auto* _pMesh = a_editContext.pServices->pResourceManager->Ref(_meshHandleVec[_i]);
+				const auto* _pMesh = a_pModel->GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_i)));
 				if (!_pMesh)
 				{
 					Engine::EditorField::SameLine();
@@ -762,7 +767,7 @@ namespace Editor::Inspector
 					_nodeName = _nodeVec[_cmd.nodeIndex].name;
 				}
 
-				Engine::EditorField::Text("[%zu] node=%s sub=%u mesh=%u(gen%u) slot=%u", _i, _nodeName.c_str(), static_cast<UINT>(_cmd.subIdx), static_cast<UINT>(_cmd.meshHandle.GetIndex()), static_cast<UINT>(_cmd.meshHandle.GetGeneration()), static_cast<UINT>(_cmd.materialSlot));
+				Engine::EditorField::Text("[%zu] node=%s sub=%u mesh=%u material=%u", _i, _nodeName.c_str(), static_cast<UINT>(_cmd.subIdx), static_cast<UINT>(_cmd.meshIndex.value), static_cast<UINT>(_cmd.materialIndex.value));
 			}
 		}
 	}

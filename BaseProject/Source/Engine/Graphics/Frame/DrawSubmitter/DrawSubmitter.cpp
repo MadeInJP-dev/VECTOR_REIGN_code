@@ -57,6 +57,14 @@ namespace Engine::Graphics
 			return _width;
 		}
 
+		// ソートキーの欄(14bit)へ入れる値 : モデルの番号と、モデルの中の番号を混ぜる。
+		// 並べ替えとまとめのためだけの値で、ここから実体は引かない(溢れて被っても並びが少し甘くなるだけ)
+		uint64_t MakeSortID(const Handle<Resource::Model>& a_modelHandle, uint16_t a_localIndex)
+		{
+			constexpr uint64_t SORT_ID_MASK = (1ull << 14) - 1;
+			return ((static_cast<uint64_t>(a_modelHandle.GetIndex()) << 4) ^ a_localIndex) & SORT_ID_MASK;
+		}
+
 		// 度で回す : UIAnchor::IsPointInside と同じ向き(時計回り)
 		Math::Vector2 RotateDeg(const Math::Vector2& a_value, float a_degree)
 		{
@@ -102,7 +110,7 @@ namespace Engine::Graphics
 		for (const auto& _cmd : _drawCmdVec)
 		{
 			// メッシュ取得
-			auto* _pMesh = (*m_pResourceManager).Get(_cmd.meshHandle);
+			const auto* _pMesh = _pModel->GetMesh(_cmd.meshIndex);
 			if (!_pMesh) continue;
 
 			// レイトレ用データを持たないメッシュはスキニング登録できない
@@ -126,7 +134,7 @@ namespace Engine::Graphics
 
 			for (auto& _meshData : _data->meshDataVec)
 			{
-				if (_cmd.meshHandle == _meshData.meshHandle)
+				if (_cmd.meshIndex == _meshData.meshIndex)
 				{
 					_item.animatedHandle = _meshData.animatedVertexHandle;
 				}
@@ -163,6 +171,11 @@ namespace Engine::Graphics
 		const auto& _drawCmdVec = _pModel->GetDrawCommandVec();
 		LapTiming(ESubmitSection::ModelLookup, _tick);
 
+		// マテリアル : モデルごとに引き終わった値を、このフレームに1回だけ積む
+		uint32_t _materialOffset = 0;
+		const Resource::MaterialRenderCache& _materials = PrepareModelMaterials(*_pModel, _materialOffset);
+		LapTiming(ESubmitSection::Material, _tick);
+
 		for (size_t _cmdIndex = 0; _cmdIndex < _drawCmdVec.size(); ++_cmdIndex)
 		{
 			const auto& _cmd = _drawCmdVec[_cmdIndex];
@@ -171,9 +184,8 @@ namespace Engine::Graphics
 			// リソースの取得と検証
 			// -----------------------------------------------------
 			const Resource::Mesh* _pMesh = nullptr;
-			Handle<Resource::Material> _materialHandle = {};
-			const Resource::Material* _pMaterial = nullptr;
-			const bool _isFetched = FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial);
+			const Resource::ResolvedMaterial* _pMaterial = nullptr;
+			const bool _isFetched = FetchDrawResources(*_pModel, _materials, _cmd, _pMesh, _pMaterial);
 			LapTiming(ESubmitSection::FetchResources, _tick);
 			if (!_isFetched) continue;
 
@@ -193,7 +205,7 @@ namespace Engine::Graphics
 			_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::Static);
 
 			// マテリアルから出る印(アルファで抜くか など)
-			_flags |= _pMaterial->GetRenderData().permutationFlags;
+			_flags |= _pMaterial->permutationFlags;
 
 			Engine::Graphics::PSOKey _psoKey = {};
 			_psoKey.permutationFlags = _flags;
@@ -212,7 +224,7 @@ namespace Engine::Graphics
 			// 各パスへの描画アイテム登録(共通処理)。中の区間はあちらで数える
 			// -----------------------------------------------------
 			RegisterDrawCommandToPasses(
-				_cmd, _pMesh, _materialHandle, _pMaterial,
+				a_desc.modelHandle, _cmd, _pMesh, *_pMaterial, _materialOffset,
 				_mat, _prevMat,
 				IS_ANIMATION, 0 /*animatedVertexStart*/,
 				a_desc.colorScale, a_desc.emissiveScale, a_desc.bloomAdd, _psoKey,
@@ -247,15 +259,18 @@ namespace Engine::Graphics
 		// ただし積むこと自体はそのパスに要るので、呼び出しを外してはいけない
 		m_pDrawLists->AcquireBoneBaseIndex(_world);
 
+		// マテリアル : モデルごとに引き終わった値を、このフレームに1回だけ積む
+		uint32_t _materialOffset = 0;
+		const Resource::MaterialRenderCache& _materials = PrepareModelMaterials(*_pModel, _materialOffset);
+
 		// モデルが持っている描画コマンド（サブセット）を展開
 		const auto& _drawCmdVec = _pModel->GetDrawCommandVec();
 		for (const auto& _cmd : _drawCmdVec)
 		{
 			// メッシュ・マテリアルの取得と検証
 			const Resource::Mesh* _pMesh = nullptr;
-			Handle<Resource::Material> _materialHandle = {};
-			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial)) continue;
+			const Resource::ResolvedMaterial* _pMaterial = nullptr;
+			if (!FetchDrawResources(*_pModel, _materials, _cmd, _pMesh, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// アニメーション用頂点オフセットの検索
@@ -265,7 +280,7 @@ namespace Engine::Graphics
 			{
 				for (const auto& _meshData : _data->meshDataVec)
 				{
-					if (_cmd.meshHandle == _meshData.meshHandle)
+					if (_cmd.meshIndex == _meshData.meshIndex)
 					{
 						_animatedVertexStart = _meshData.animatedVertexHandle.startIndex;
 						break; // 見つかったらループを抜ける
@@ -294,7 +309,7 @@ namespace Engine::Graphics
 				Engine::Graphics::EShaderPermutationFlags::Static);
 
 			// マテリアルから出る印(アルファで抜くか など)
-			_flags |= _pMaterial->GetRenderData().permutationFlags;
+			_flags |= _pMaterial->permutationFlags;
 
 			// PSOKey作成
 			Engine::Graphics::PSOKey _psoKey = {};
@@ -304,7 +319,7 @@ namespace Engine::Graphics
 			// 各パスへ描画アイテムを投げる(共通処理)
 			// =========================================================
 			RegisterDrawCommandToPasses(
-				_cmd, _pMesh, _materialHandle, _pMaterial,
+				a_desc.modelHandle, _cmd, _pMesh, *_pMaterial, _materialOffset,
 				_mat, _prevMat,
 				_isAnimation, _animatedVertexStart,
 				a_desc.colorScale, a_desc.emissiveScale, a_desc.bloomAdd, _psoKey,
@@ -317,6 +332,10 @@ namespace Engine::Graphics
 		const auto* _pModel = (*m_pResourceManager).Get(a_desc.modelHandle);
 		if (!_pModel) return;
 
+		// マテリアル : モデルごとに引き終わった値を、このフレームに1回だけ積む
+		uint32_t _materialOffset = 0;
+		const Resource::MaterialRenderCache& _materials = PrepareModelMaterials(*_pModel, _materialOffset);
+
 		// モデルが持っている描画コマンド（サブセット）を展開
 		const auto& _drawCmdVec = _pModel->GetDrawCommandVec();
 
@@ -326,9 +345,8 @@ namespace Engine::Graphics
 			// リソースの取得と検証
 			// -----------------------------------------------------
 			const Resource::Mesh* _pMesh = nullptr;
-			Handle<Resource::Material> _materialHandle = {};
-			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial)) continue;
+			const Resource::ResolvedMaterial* _pMaterial = nullptr;
+			if (!FetchDrawResources(*_pModel, _materials, _cmd, _pMesh, _pMaterial)) continue;
 
 			// -----------------------------------------------------
 			// 行列計算
@@ -346,7 +364,7 @@ namespace Engine::Graphics
 			_flags |= static_cast<uint32_t>(Engine::Graphics::EShaderPermutationFlags::Static);
 
 			// マテリアルから出る印(アルファで抜くか など)
-			_flags |= _pMaterial->GetRenderData().permutationFlags;
+			_flags |= _pMaterial->permutationFlags;
 
 			Engine::Graphics::PSOKey _psoKey = {};
 			_psoKey.permutationFlags = _flags;
@@ -356,7 +374,7 @@ namespace Engine::Graphics
 			// -----------------------------------------------------
 			RegisterDrawCommandToPasses(
 				EGeometryQueue::Ground,
-				_cmd, _pMesh, _materialHandle, _pMaterial,
+				a_desc.modelHandle, _cmd, _pMesh, *_pMaterial, _materialOffset,
 				_mat, _prevMat,
 				IS_ANIMATION, 0 /*animatedVertexStart*/,
 				{}, {}, {}, _psoKey);
@@ -606,10 +624,11 @@ namespace Engine::Graphics
 			if (!_pData || !_pModel) continue;
 
 			// モデル内の各メッシュごとに動的BLASを構築
-			for (auto& _meshHandle : _pModel->GetMeshHandles())
+			for (size_t _meshNo = 0; _meshNo < _pModel->GetMeshCount(); ++_meshNo)
 			{
 				// メッシュの有効性チェック
-				auto* _pMesh = (*m_pResourceManager).Get(_meshHandle);
+				const Resource::MeshIndex _meshIndex(static_cast<uint16_t>(_meshNo));
+				const auto* _pMesh = _pModel->GetMesh(_meshIndex);
 				if (!_pMesh || !_pMesh->HasRtData()) continue;
 
 				// メッシュデータの追加と参照の取得
@@ -653,7 +672,7 @@ namespace Engine::Graphics
 					_pCmdList,
 					_descVec
 				);
-				_pData->meshDataVec.back().meshHandle = _meshHandle;
+				_pData->meshDataVec.back().meshIndex = _meshIndex;
 			}
 		}
 
@@ -691,50 +710,119 @@ namespace Engine::Graphics
 	// シェーディングモデルを持たないマテリアルは何も描かれなかった
 	bool DrawSubmitter::FetchDrawResources(
 		const Resource::Model& a_model,
+		const Resource::MaterialRenderCache& a_materials,
 		const Resource::ModelDrawCommand& a_cmd,
 		const Resource::Mesh*& a_pOutMesh,
-		Handle<Resource::Material>& a_outMaterialHandle,
-		const Resource::Material*& a_pOutMaterial)
+		const Resource::ResolvedMaterial*& a_pOutMaterial)
 	{
-		auto& _resManager = (*m_pResourceManager);
-
-		// メッシュ
-		a_pOutMesh = _resManager.Get(a_cmd.meshHandle);
+		// メッシュ(モデルの中)
+		a_pOutMesh = a_model.GetMesh(a_cmd.meshIndex);
 		if (!a_pOutMesh) return false;
 
-		// マテリアル : 枠から引く
-		a_outMaterialHandle = a_model.ResolveMaterial(a_cmd.materialSlot);
-		a_pOutMaterial = _resManager.Get(a_outMaterialHandle);
-		if (!a_pOutMaterial) return false;
+		// マテリアル : 枠の番号で、引き終わった値を引く
+		if (!a_cmd.materialIndex.IsValid() || a_cmd.materialIndex.value >= a_materials.materials.size()) return false;
+		a_pOutMaterial = &a_materials.materials[a_cmd.materialIndex.value];
 
 		return true;
 	}
 
-	MeshMaterial DrawSubmitter::BuildMeshMaterial(
-		const Resource::Material* a_pMaterial,
-		const Math::Color& a_albedoScale,
-		const Math::Vector3& a_emissiveScale,
-		const Math::Vector3& a_emissiveAdd)
+	//------------------------------------------------------------------------------------------
+	// モデルのマテリアルを描画用に用意する
+	//
+	// 引き終わった値(テクスチャの SRV 番号まで)はモデルが覚えている。
+	// 作り直すのは次のときだけ。どちらもモデル1体ぶんで、描く個体の数には比例しない。
+	//   ・マテリアルの値が変わった(エディターで編集した : Model::NotifyMaterialChanged)
+	//   ・まだ届いていないテクスチャがある(非同期の読み込み中)。届くまでフレームごとに確かめる
+	// 描画リストへは、同じフレームに同じモデルを何体描いても最初の1回だけ積む
+	//------------------------------------------------------------------------------------------
+	const Resource::MaterialRenderCache& DrawSubmitter::PrepareModelMaterials(const Resource::Model& a_model, uint32_t& a_outOffset)
 	{
-		const Resource::MaterialRenderData& _rd = a_pMaterial->GetRenderData();
+		Resource::MaterialRenderCache& _cache = a_model.RefMaterialRenderCache();
+		const uint64_t _frameSerial = m_pDrawLists->GetFrameSerial();
+
+		// このフレームにもう積んである
+		if (_cache.pushedFrameSerial == _frameSerial)
+		{
+			a_outOffset = _cache.pushedOffset;
+			return _cache;
+		}
+
+		// 作り直しが要るか
+		const bool _isStale =
+			!_cache.isComplete ||
+			_cache.builtMaterialRevision != a_model.GetMaterialRevision() ||
+			_cache.materials.size() != a_model.GetMaterialCount();
+
+		if (_isStale)
+		{
+			_cache.materials.resize(a_model.GetMaterialCount());
+			_cache.isComplete = true;
+
+			for (size_t _i = 0; _i < _cache.materials.size(); ++_i)
+			{
+				Resource::ResolvedMaterial& _out = _cache.materials[_i];
+				const Resource::Material* _pMaterial = a_model.GetMaterial(Resource::MaterialIndex(static_cast<uint16_t>(_i)));
+				if (!_pMaterial)
+				{
+					_out = {};
+					continue;
+				}
+
+				const Resource::MaterialRenderData& _rd = _pMaterial->GetRenderData();
+				_out.baseColor = _rd.baseColor;
+				_out.emissive = _rd.emissive;
+				_out.metallic = _rd.metallic;
+				_out.roughness = _rd.roughness;
+				_out.alphaMode = _rd.alphaMode;
+				_out.permutationFlags = _rd.permutationFlags;
+
+				for (size_t _t = 0; _t < _out.textureSRVIndices.size(); ++_t)
+				{
+					const Handle<Resource::Texture>& _texHandle = _rd.textures[_t];
+					_out.textureSRVIndices[_t] = GetSRVIndexFromTextureHandle(_texHandle);
+
+					// 指しているのにまだ引けないテクスチャは、届くまで待つ(次のフレームでもう一度引く)
+					if (_texHandle.IsValid() && _out.textureSRVIndices[_t] < 0) _cache.isComplete = false;
+				}
+			}
+			_cache.builtMaterialRevision = a_model.GetMaterialRevision();
+		}
+
+		// このフレームの描画リストへ積む(続けて積むので、先頭からの番号がマテリアルの番号になる)
+		uint32_t _offset = 0;
+		for (size_t _i = 0; _i < _cache.materials.size(); ++_i)
+		{
+			const UINT _index = m_pDrawLists->AddMeshMaterial(ToMeshMaterial(_cache.materials[_i]));
+			if (_i == 0) _offset = _index;
+		}
+
+		_cache.pushedFrameSerial = _frameSerial;
+		_cache.pushedOffset = _offset;
+		a_outOffset = _offset;
+		return _cache;
+	}
+
+	MeshMaterial DrawSubmitter::ToMeshMaterial(const Resource::ResolvedMaterial& a_material)
+	{
 		MeshMaterial _meshMaterial = {};
-		_meshMaterial.baseColor = _rd.baseColor * a_albedoScale;
-		_meshMaterial.emissive = _rd.emissive * a_emissiveScale;
-		_meshMaterial.emissiveAdd = a_emissiveAdd;
-		_meshMaterial.metallic = _rd.metallic;
-		_meshMaterial.roughness = _rd.roughness;
-		_meshMaterial.albedoIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::BASE_COLOR_TEX]);
-		_meshMaterial.metaRoughnessIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::META_ROUGH_TEX]);
-		_meshMaterial.emissiveIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::EMISSIVE_TEX]);
-		_meshMaterial.normalIndex = GetSRVIndexFromTextureHandle(_rd.textures[Resource::StandardPBR::NORMAL_TEX]);
+		_meshMaterial.baseColor = a_material.baseColor;
+		_meshMaterial.emissive = a_material.emissive;
+		_meshMaterial.emissiveAdd = Math::Vector3(0.0f, 0.0f, 0.0f);	// 自己発光は個体ごと(インスタンスデータ)
+		_meshMaterial.metallic = a_material.metallic;
+		_meshMaterial.roughness = a_material.roughness;
+		_meshMaterial.albedoIndex = a_material.textureSRVIndices[Resource::StandardPBR::BASE_COLOR_TEX];
+		_meshMaterial.metaRoughnessIndex = a_material.textureSRVIndices[Resource::StandardPBR::META_ROUGH_TEX];
+		_meshMaterial.emissiveIndex = a_material.textureSRVIndices[Resource::StandardPBR::EMISSIVE_TEX];
+		_meshMaterial.normalIndex = a_material.textureSRVIndices[Resource::StandardPBR::NORMAL_TEX];
 		return _meshMaterial;
 	}
 
 	void DrawSubmitter::RegisterDrawCommandToPasses(
+		const Handle<Resource::Model>& a_modelHandle,
 		const Resource::ModelDrawCommand& a_cmd,
 		const Resource::Mesh* a_pMesh,
-		const Handle<Resource::Material>& a_materialHandle,
-		const Resource::Material* a_pMaterial,
+		const Resource::ResolvedMaterial& a_material,
+		uint32_t a_materialOffset,
 		const Math::Matrix& a_mat,
 		const Math::Matrix& a_prevMat,
 		bool a_isAnimation,
@@ -749,18 +837,18 @@ namespace Engine::Graphics
 	{
 		// マテリアルの透明モードで、どちらのキューへ流すかを決める。
 		// Mask はアルファで抜くだけで前後関係は不透明と同じ扱いなので Opaque
-		const EGeometryQueue _queue = (a_pMaterial->GetRenderData().alphaMode == Resource::EAlpha::Blend)
+		const EGeometryQueue _queue = (a_material.alphaMode == Resource::EAlpha::Blend)
 			? EGeometryQueue::Transparent
 			: EGeometryQueue::Opaque;
 		RegisterDrawCommandToPasses(
-			_queue, a_cmd, a_pMesh, a_materialHandle, a_pMaterial,
+			_queue, a_modelHandle, a_cmd, a_pMesh, a_material, a_materialOffset,
 			a_mat, a_prevMat, a_isAnimation, a_animatedVertexStart, 
 			a_albedoScale, a_emissiveScale, a_emissiveAdd, a_psoKey,
 			a_lodStart, a_lodCount, a_fade
 		);
 	}
 
-	void DrawSubmitter::RegisterDrawCommandToPasses(const EGeometryQueue& a_eGeoQue, const Resource::ModelDrawCommand& a_cmd, const Resource::Mesh* a_pMesh, const Handle<Resource::Material>& a_materialHandle, const Resource::Material* a_pMaterial, const Math::Matrix& a_mat, const Math::Matrix& a_prevMat, bool a_isAnimation, uint32_t a_animatedVertexStart, const Math::Color& a_albedoScale, const Math::Vector3& a_emissiveScale, const Math::Vector3& a_emissiveAdd, PSOKey a_psoKey, uint32_t a_lodStart, uint32_t a_lodCount, float a_fade)
+	void DrawSubmitter::RegisterDrawCommandToPasses(const EGeometryQueue& a_eGeoQue, const Handle<Resource::Model>& a_modelHandle, const Resource::ModelDrawCommand& a_cmd, const Resource::Mesh* a_pMesh, const Resource::ResolvedMaterial& /*a_material*/, uint32_t a_materialOffset, const Math::Matrix& a_mat, const Math::Matrix& a_prevMat, bool a_isAnimation, uint32_t a_animatedVertexStart, const Math::Color& a_albedoScale, const Math::Vector3& a_emissiveScale, const Math::Vector3& a_emissiveAdd, PSOKey a_psoKey, uint32_t a_lodStart, uint32_t a_lodCount, float a_fade)
 	{
 		const EGeometryQueue _queue = a_eGeoQue;
 
@@ -788,12 +876,13 @@ namespace Engine::Graphics
 		const bool _isTransparent = (_queue == EGeometryQueue::Transparent);
 
 		//------------------------------------------------------------------------------------------
-		// マテリアルとインスタンスのデータは、パスをまたいで1つを共有する
+		// インスタンスのデータは、パスをまたいで1つを共有する
 		//
-		// どちらもパスに依存する値を持たない(ワールド行列・メッシュレットの位置・マテリアル値だけ)。
-		// パスごとに作ると、同じ中身がパスの数 × カメラの数だけGPUバッファへ積まれ、
-		// テクスチャのSRV番号も同じ回数だけ引き直すことになる。
-		// 作るのは最初にアイテムを積めたパスのときだけ(PSOが無くて1つも積めなければ作らない)
+		// パスに依存する値を持たない(ワールド行列・メッシュレットの位置・マテリアルの位置だけ)。
+		// パスごとに作ると、同じ中身がパスの数 × カメラの数だけGPUバッファへ積まれる。
+		// 作るのは最初にアイテムを積めたパスのときだけ(PSOが無くて1つも積めなければ作らない)。
+		// マテリアルはモデルごとに積んである(PrepareModelMaterials)ので、ここでは位置を指すだけ。
+		// 個体ごとの色の倍率はインスタンスデータに持たせ、シェーダーで掛ける
 		//------------------------------------------------------------------------------------------
 		constexpr UINT NOT_CREATED = UINT_MAX;
 		UINT _meshInstanceIndex = NOT_CREATED;
@@ -801,13 +890,13 @@ namespace Engine::Graphics
 			{
 				if (_meshInstanceIndex != NOT_CREATED) return _meshInstanceIndex;
 
-				const MeshMaterial _meshMaterial = BuildMeshMaterial(a_pMaterial, a_albedoScale, a_emissiveScale, a_emissiveAdd);
-				LapTiming(ESubmitSection::Material, _tick);
-
 				MeshInstanceData _meshInstanceData = {};
 				_meshInstanceData.worldMat = a_mat.Transpose();
 				_meshInstanceData.prevWorldMat = a_prevMat.Transpose();
-				_meshInstanceData.materialOffset = m_pDrawLists->AddMeshMaterial(_meshMaterial);
+				_meshInstanceData.materialOffset = a_materialOffset + a_cmd.materialIndex.value;
+				_meshInstanceData.colorScale = a_albedoScale;
+				_meshInstanceData.emissiveScale = a_emissiveScale;
+				_meshInstanceData.emissiveAdd = a_emissiveAdd;
 				_meshInstanceData.meshletOffset = _msData.meshletHandle.startIndex + _subsetMeshlet.meshletOffset;
 				_meshInstanceData.vertexOffset = a_pMesh->GetRtData().vertexHandle.startIndex;
 				_meshInstanceData.uviOffset = _msData.uniqueVertexIndicesHandle.startIndex;
@@ -853,8 +942,8 @@ namespace Engine::Graphics
 			LapTiming(ESubmitSection::InstanceData, _tick);
 
 			Engine::Graphics::LightWeightDrawItem _item = {};
-			_item.meshHandle = a_cmd.meshHandle;
-			_item.materialHandle = a_materialHandle;
+			_item.modelHandle = a_modelHandle;
+			_item.meshIndex = a_cmd.meshIndex;
 			_item.isAnimation = a_isAnimation;
 			_item.subIndex = a_cmd.subIdx;
 			_item.meshInstanceIndex = _instanceIndex;
@@ -874,8 +963,9 @@ namespace Engine::Graphics
 			else
 			{
 				_item.sortKey.bits.subIndex = a_cmd.subIdx;
-				_item.sortKey.bits.meshID = a_cmd.meshHandle.GetIndex();
-				_item.sortKey.bits.materialID = a_materialHandle.GetIndex();
+				// メッシュとマテリアルはモデルの中の番号なので、モデルの番号と混ぜてから詰める(溢れても並びが甘くなるだけ)
+				_item.sortKey.bits.meshID = MakeSortID(a_modelHandle, a_cmd.meshIndex.value);
+				_item.sortKey.bits.materialID = MakeSortID(a_modelHandle, a_cmd.materialIndex.value);
 				_item.sortKey.bits.psoID = _psoHandle.GetIndex();
 				_item.sortKey.bits.passIndex = _pPipelinePass->GetPassIndex();
 			}
@@ -944,7 +1034,7 @@ namespace Engine::Graphics
 			}
 
 			const auto& _lodCmd = _lodCmdVec[a_cmdIndex];
-			const Resource::Mesh* _pLodMesh = m_pResourceManager->Get(_lodCmd.meshHandle);
+			const Resource::Mesh* _pLodMesh = _pLodModel->GetMesh(_lodCmd.meshIndex);
 			if (!_pLodMesh) continue;
 
 			const auto& _lodSubsetVec = _pLodMesh->GetMeshShaderData().subsetMeshlets;

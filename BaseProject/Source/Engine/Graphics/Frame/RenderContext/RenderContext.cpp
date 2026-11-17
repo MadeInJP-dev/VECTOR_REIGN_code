@@ -571,7 +571,7 @@ namespace Engine::Graphics
 		// まとめる条件にマテリアルは入れない : マテリアルの値はインスタンスデータごとに持っていて
 		// (バインドレス)、区間の中で違っていても描ける。
 		// メッシュとサブセットを揃えるのは、X(メッシュレット数)を区間の全員で同じにするため。
-		// ソートキーの meshID は切り詰めた値なので、区切りはハンドルそのもので判定する。
+		// ソートキーの meshID は切り詰めた値なので、区切りは「モデルのハンドル + メッシュの番号」で判定する。
 		//
 		// 半透明はまとめない : 奥から手前の順に描く必要があり、1回のディスパッチの中の
 		// インスタンス同士の重なり順は当てにしない
@@ -580,7 +580,8 @@ namespace Engine::Graphics
 			{
 				return !a_head.isTransparent && !a_item.isTransparent
 					&& a_head.GetPSOID() == a_item.GetPSOID()
-					&& a_head.meshHandle == a_item.meshHandle
+					&& a_head.modelHandle == a_item.modelHandle
+					&& a_head.meshIndex == a_item.meshIndex
 					&& a_head.subIndex == a_item.subIndex
 					&& a_head.subsetMeshletCount == a_item.subsetMeshletCount;
 			};

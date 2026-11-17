@@ -24,6 +24,9 @@ namespace Engine::Graphics
 		// フレームの終わりに呼ぶ : 空にしつつ、次フレームぶんの容量を確保し直す
 		void Clear();
 
+		// フレームの番号。Clear のたびに1つ進む(積んだ位置がこのフレームのものかを見分ける)
+		uint64_t GetFrameSerial() const { return m_frameSerial; }
+
 		//--------------------------------------------------------------------------------------------
 		// モデルの描画アイテム
 		//
@@ -171,5 +174,8 @@ namespace Engine::Graphics
 		// ここで全ワールド分を1本に連結し、各ワールドの土台(開始位置)を覚えておく。
 		std::vector<Resource::BoneMatrix> m_boneMatrixVec = {};
 		std::unordered_map<const ECS::World*, uint32_t> m_boneBaseIndexMap = {};
+
+		// フレームの番号(GetFrameSerial)
+		uint64_t m_frameSerial = 0;
 	};
 }

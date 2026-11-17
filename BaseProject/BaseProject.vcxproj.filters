@@ -4913,6 +4913,9 @@
     <ClInclude Include="Source\Engine\Resource\Data\Model\Model.h">
       <Filter>Source\Engine\Resource\Data\Model</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\ModelPartIndex.h">
+      <Filter>Source\Engine\Resource\Data\Model</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\ModelIO.h">
       <Filter>Source\Engine\Resource\Data\Model\IO</Filter>
     </ClInclude>

@@ -7,45 +7,100 @@
 
 namespace Engine::Resource
 {
+	namespace
+	{
+		/// <summary>
+		/// 番号で配列を引く(無効・範囲外なら nullptr)
+		/// </summary>
+		template<typename T, typename Index>
+		T* FindByIndex(std::vector<T>& a_vec, Index a_index)
+		{
+			if (!a_index.IsValid() || a_index.value >= a_vec.size()) return nullptr;
+			return &a_vec[a_index.value];
+		}
+		template<typename T, typename Index>
+		const T* FindByIndex(const std::vector<T>& a_vec, Index a_index)
+		{
+			if (!a_index.IsValid() || a_index.value >= a_vec.size()) return nullptr;
+			return &a_vec[a_index.value];
+		}
+	}
+
 	void Model::Release()
 	{
-		
+		// メッシュは GPU の領域を持っている(返すのは GPU が使い終わってから : Mesh::Release が預ける)
+		for (auto& _mesh : m_runtimeData.meshes) _mesh.Release();
+		for (auto& _material : m_runtimeData.materials) _material.Release();
+		for (auto& _animation : m_runtimeData.animations) _animation.Release();
+
+		m_runtimeData.meshes.clear();
+		m_runtimeData.materials.clear();
+		m_runtimeData.animations.clear();
+		m_runtimeData.drawCommands.clear();
+		m_materialRenderCache = {};
+		++m_revision;
 	}
-	uint32_t Model::GetAnimationIDFromHandle(const Handle<AnimationData>& a_handle) const
+
+	const Mesh* Model::GetMesh(MeshIndex a_index) const
 	{
-		for (size_t _i = 0; _i < m_runtimeData.animations.size() && _i < m_AssetData.animationIDs.size(); ++_i)
-		{
-			if (m_runtimeData.animations[_i] == a_handle) return m_AssetData.animationIDs[_i];
-		}
-		return 0;
+		return FindByIndex(m_runtimeData.meshes, a_index);
 	}
-	uint32_t Model::AddAnimation(const Handle<AnimationData>& a_handle, const std::string& a_name)
+
+	const Material* Model::GetMaterial(MaterialIndex a_index) const
+	{
+		return FindByIndex(m_runtimeData.materials, a_index);
+	}
+
+	Material* Model::RefMaterial(MaterialIndex a_index)
+	{
+		return FindByIndex(m_runtimeData.materials, a_index);
+	}
+
+	Mesh* Model::RefMesh(MeshIndex a_index)
+	{
+		return FindByIndex(m_runtimeData.meshes, a_index);
+	}
+
+	AnimationData* Model::RefAnimation(AnimationIndex a_index)
+	{
+		return FindByIndex(m_runtimeData.animations, a_index);
+	}
+
+	const AnimationData* Model::GetAnimation(AnimationIndex a_index) const
+	{
+		return FindByIndex(m_runtimeData.animations, a_index);
+	}
+
+	AnimationIndex Model::FindAnimation(uint32_t a_id) const
+	{
+		if (a_id == 0) return {};
+		for (size_t _i = 0; _i < m_AssetData.animationIDs.size() && _i < m_runtimeData.animations.size(); ++_i)
+		{
+			if (m_AssetData.animationIDs[_i] == a_id) return AnimationIndex(static_cast<uint16_t>(_i));
+		}
+		return {};
+	}
+
+	uint32_t Model::GetAnimationID(AnimationIndex a_index) const
+	{
+		if (!a_index.IsValid() || a_index.value >= m_AssetData.animationIDs.size()) return 0;
+		return m_AssetData.animationIDs[a_index.value];
+	}
+
+	uint32_t Model::AddAnimation(AnimationData&& a_animation, const std::string& a_name)
 	{
 		const uint32_t _id = MakeSubAssetIDs("Animation", { a_name }).front();
-		if (GetAnimationHandleFromID(_id).IsValid())
+		if (FindAnimation(_id).IsValid())
 		{
 			ENGINE_WARNING("[Model] %s にはアニメーション %s がすでにあります", m_AssetData.name.c_str(), a_name.c_str());
 			return 0;
 		}
 
+		a_animation.name = a_name;
 		m_AssetData.animationIDs.push_back(_id);
-		m_runtimeData.animations.push_back(a_handle);
+		m_runtimeData.animations.push_back(std::move(a_animation));
+		++m_revision;
 		return _id;
-	}
-
-	Handle<AnimationData> Model::GetAnimationHandleFromID(uint32_t a_id) const
-	{
-		if (a_id == 0) return {};
-		for (size_t _i = 0; _i < m_AssetData.animationIDs.size() && _i < m_runtimeData.animations.size(); ++_i)
-		{
-			if (m_AssetData.animationIDs[_i] == a_id) return m_runtimeData.animations[_i];
-		}
-		return {};
-	}
-	Handle<Material> Model::ResolveMaterial(uint16_t a_slot) const
-	{
-		if (a_slot >= m_runtimeData.materials.size()) return {};
-		return m_runtimeData.materials[a_slot];
 	}
 	const BoneMask* Model::FindBoneMask(UINT a_nameHash) const
 	{

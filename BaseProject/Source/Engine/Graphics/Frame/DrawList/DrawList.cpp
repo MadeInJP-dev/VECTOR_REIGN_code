@@ -53,6 +53,9 @@ namespace Engine::Graphics
 
 	void DrawLists::Clear()
 	{
+		// フレームの番号 : 中身を捨てたら次のフレーム(モデルのマテリアルを1フレーム1回だけ積むのに使う)
+		++m_frameSerial;
+
 		// 描画命令
 		ClearAndReserve(m_lightWeightDrawItemVec, 10000);
 		ClearAndReserve(m_transparentDrawItemVec, 1000);

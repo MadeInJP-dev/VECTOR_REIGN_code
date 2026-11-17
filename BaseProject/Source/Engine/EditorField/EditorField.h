@@ -33,6 +33,7 @@
 
 // アセット欄の種別(依存の無い小さなヘッダー)
 #include "Engine/Resource/Common/AssetType.h"
+#include "Engine/Resource/Data/Model/ModelPartIndex.h"
 
 namespace Engine { struct EngineServices; }
 
@@ -409,7 +410,7 @@ namespace Engine::EditorField
 		const Engine::EngineServices& a_services,
 		const char* a_label,
 		const Resource::Model* a_pModel,
-		Handle<Resource::AnimationData>& a_inoutHandle
+		Resource::AnimationIndex& a_inoutIndex
 	);
 
 	//======================================================================================

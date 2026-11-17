@@ -121,13 +121,13 @@ namespace Engine::Physics
 		// COL ノードが無いモデルは描画ノードがそのまま判定ノードになっている(ModelConverter)
 		//----------------------------------------------------------------------------------
 		void CollectModelTriangles(
-			const Resource::ResourceManager& a_resourceManager,
+			const Resource::ResourceManager& /*a_resourceManager*/,
 			const Resource::Model& a_model,
 			const Math::Matrix& a_extra,
 			JPH::TriangleList& a_outTriangles)
 		{
 			const auto& _nodeVec = a_model.GetOriginalNodeVec();
-			const auto& _meshHandles = a_model.GetMeshHandles();
+			const size_t _meshCount = a_model.GetMeshCount();
 
 			std::vector<JPH::Float3> _positions;
 			for (int _nodeIdx : a_model.GetCollisionMeshNodeVec())
@@ -139,9 +139,9 @@ namespace Engine::Physics
 
 				for (int _meshIdx : _node.meshIndices)
 				{
-					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshHandles.size())) continue;
+					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshCount)) continue;
 
-					const Resource::Mesh* _pMesh = a_resourceManager.Get(_meshHandles[_meshIdx]);
+					const Resource::Mesh* _pMesh = a_model.GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_meshIdx)));
 					if (!_pMesh) continue;
 
 					// 頂点は面から何度も参照されるので、先に1回ずつ変換しておく
@@ -256,11 +256,11 @@ namespace Engine::Physics
 		// モデルの判定ノードから、一番三角形が多いメッシュを探す
 		//----------------------------------------------------------------------------------
 		LargestCollisionMesh FindLargestCollisionMesh(
-			const Resource::ResourceManager& a_resourceManager,
+			const Resource::ResourceManager& /*a_resourceManager*/,
 			const Resource::Model& a_model)
 		{
 			const auto& _nodeVec = a_model.GetOriginalNodeVec();
-			const auto& _meshHandles = a_model.GetMeshHandles();
+			const size_t _meshCount = a_model.GetMeshCount();
 
 			LargestCollisionMesh _out = {};
 			size_t _totalNum = 0;
@@ -273,9 +273,9 @@ namespace Engine::Physics
 
 				for (int _meshIdx : _node.meshIndices)
 				{
-					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshHandles.size())) continue;
+					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshCount)) continue;
 
-					const Resource::Mesh* _pMesh = a_resourceManager.Get(_meshHandles[_meshIdx]);
+					const Resource::Mesh* _pMesh = a_model.GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_meshIdx)));
 					if (!_pMesh) continue;
 
 					const size_t _faceNum = _pMesh->GetFaceVec().size();
@@ -457,12 +457,12 @@ namespace Engine::Physics
 		// (箱はボディと一緒に回るので、回転後にAABBを取り直すより体にぴったり沿う)
 		//----------------------------------------------------------------------------------
 		JPH::RefConst<JPH::Shape> CreateBoundsShape(
-			const Resource::ResourceManager& a_resourceManager,
+			const Resource::ResourceManager& /*a_resourceManager*/,
 			const Resource::Model& a_model,
 			uint32_t a_modelId)
 		{
 			const auto& _nodeVec = a_model.GetOriginalNodeVec();
-			const auto& _meshHandles = a_model.GetMeshHandles();
+			const size_t _meshCount = a_model.GetMeshCount();
 
 			bool _hasBox = false;
 			DirectX::BoundingBox _box = {};
@@ -474,8 +474,8 @@ namespace Engine::Physics
 
 				for (int _meshIdx : _nodeVec[_nodeIdx].meshIndices)
 				{
-					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshHandles.size())) continue;
-					const Resource::Mesh* _pMesh = a_resourceManager.Get(_meshHandles[_meshIdx]);
+					if (_meshIdx < 0 || _meshIdx >= static_cast<int>(_meshCount)) continue;
+					const Resource::Mesh* _pMesh = a_model.GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_meshIdx)));
 					if (!_pMesh) continue;
 
 					DirectX::BoundingBox _nodeBox = {};

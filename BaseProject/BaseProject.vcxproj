@@ -2868,6 +2868,7 @@
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Parser\tinyGLTF\tinyGLTF.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Processor\ModelProcessor.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Model\Model.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\ModelPartIndex.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Node\Node.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Particles\IO\ParticlesIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.h" />

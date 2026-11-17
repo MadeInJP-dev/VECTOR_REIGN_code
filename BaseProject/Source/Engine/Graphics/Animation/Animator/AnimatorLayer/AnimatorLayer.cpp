@@ -45,7 +45,7 @@ namespace Engine::Graphics::Animation
 	void AnimatorLayer::ResolveAnimations(const Resource::Model& a_model)
 	{
 		m_upGraph->ResolveAnimations(a_model);
-		m_oneShot.animHandle = a_model.GetAnimationHandleFromID(m_oneShot.animID);
+		m_oneShot.animIndex = a_model.FindAnimation(m_oneShot.animID);
 
 		if (m_boneMaskHash != 0 && !a_model.FindBoneMask(m_boneMaskHash))
 		{
@@ -56,7 +56,7 @@ namespace Engine::Graphics::Animation
 	void AnimatorLayer::SyncAnimationIDs(const Resource::Model& a_model)
 	{
 		m_upGraph->SyncAnimationIDs(a_model);
-		m_oneShot.animID = a_model.GetAnimationIDFromHandle(m_oneShot.animHandle);
+		m_oneShot.animID = a_model.GetAnimationID(m_oneShot.animIndex);
 	}
 
 	void AnimatorLayer::ResolveParamIndices(const std::vector<AnimatorParam>& a_params)

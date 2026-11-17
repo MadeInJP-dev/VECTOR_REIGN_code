@@ -22,6 +22,11 @@ namespace Engine::Graphics
 		uint32_t lodStart;					// LOD の表(MeshLodData)の先頭。lodCount が 0 なら使わない
 		uint32_t lodCount;					// LOD の段数(LOD0 を含まない)。0 なら LOD0 だけ
 		float fade;							// フェード係数(1 = 見える / 0 = 見えない)。1 未満はディザーで画素を捨てる
+
+		// 個体ごとの色の倍率。マテリアルはモデルごとに1つを共有するので、個体差はここで掛ける
+		Math::Color colorScale;				// 基本色に掛ける
+		Math::Vector3 emissiveScale;		// マテリアルの発光に掛ける
+		Math::Vector3 emissiveAdd;			// 自己発光(加算・1.0 超え可)
 	};
 
 	//==========================================================================================
