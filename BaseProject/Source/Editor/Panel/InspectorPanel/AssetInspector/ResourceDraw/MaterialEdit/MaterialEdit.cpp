@@ -3,28 +3,9 @@
 #include "Engine/EditorField/EditorField.inl"
 
 #include "Editor/Panel/InspectorPanel/AssetInspector/AssetLink.h"
-#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
 
 namespace Editor::Inspector
 {
-	//-----------------------------------------------------------------------------------------
-	// マテリアルの編集・詳細表示
-	//-----------------------------------------------------------------------------------------
-	void MaterialEdit(EditorContext& a_editContext, Resource::Material* a_pMaterial)
-	{
-		if (!a_pMaterial) { return; }
-
-		auto _guid = a_editContext.pAssetProp->guid;
-
-		if (ImGui::Button("Save"))
-		{
-			auto _filePath = a_editContext.pServices->pAssetDatabase->GetFilePathFromGUID(_guid);
-			Resource::MaterialIO::Write(_filePath, *a_pMaterial);
-		}
-
-		MaterialFields(a_editContext, *a_pMaterial, true);
-	}
-
 	//-----------------------------------------------------------------------------------------
 	// マテリアルの入力欄
 	//-----------------------------------------------------------------------------------------

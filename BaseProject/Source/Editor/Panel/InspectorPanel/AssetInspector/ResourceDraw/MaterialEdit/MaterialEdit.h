@@ -6,14 +6,7 @@
 namespace Editor::Inspector
 {
 	/// <summary>
-	/// マテリアルの編集・詳細表示(マテリアルのアセット。Save でマテリアルのファイルへ書く)
-	/// </summary>
-	/// <param name="a_editContext">エディターコンテキスト</param>
-	/// <param name="a_pMaterial">編集対象のマテリアル</param>
-	void MaterialEdit(EditorContext& a_editContext, Resource::Material* a_pMaterial);
-
-	/// <summary>
-	/// マテリアルの値・テクスチャの入力欄だけを出す(保存はしない。モデルの中のマテリアルの編集にも使う)
+	/// マテリアルの値・テクスチャの入力欄だけを出す(保存はしない。モデルの中のマテリアルの編集に使う)
 	/// 変えたら描画用の値をその場で作り直す
 	/// </summary>
 	/// <param name="a_editContext">エディターコンテキスト</param>

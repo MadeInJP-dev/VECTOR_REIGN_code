@@ -20,7 +20,6 @@
 #include "Engine/Graphics/Animation/Animator/IO/AnimatorIO.h"
 #include "Engine/Resource/Data/Shader/IO/ShaderIO.h"
 #include "Engine/Resource/Data/Particles/IO/ParticlesIO.h"
-#include "Engine/Resource/Data/Material/IO/MaterialIO.h"
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 #include "Engine/Resource/Data/Prefab/IO/PrefabIO.h"
 #include "Engine/Resource/Data/EffectPrefab/EffectPrefab.h"
@@ -72,10 +71,6 @@ namespace Engine::Resource
 	template<> struct ResourceReader<ParticlesAsset>
 	{
 		static ParticlesAsset Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return ParticlesAssetIO::Read(a_path); }
-	};
-	template<> struct ResourceReader<Material>
-	{
-		static Material Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/) { return MaterialIO::Read(a_path); }
 	};
 	template<> struct ResourceReader<EffectAsset>
 	{
@@ -156,27 +151,6 @@ namespace Engine::Resource
 		static Model Read(const std::string& a_path, const ResourceBuildContext& a_ctx) { return ModelIO::Read(a_path, a_ctx); }
 	};
 
-	//--------------------------------------------------------------------------------------
-	// モデルの中だけにあるデータ : ファイルからは読まない(モデルを読むと中身として登録される)
-	//
-	// 型を知らないままの読み込み(RequestLoadByGUID)はすべての種別を作るので、特殊化だけは要る
-	//--------------------------------------------------------------------------------------
-	template<> struct ResourceReader<Mesh>
-	{
-		static Mesh Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/)
-		{
-			ENGINE_WARNING("[Resource] メッシュはモデルの中だけにあります(単独では読めません) : %s", a_path.c_str());
-			return Mesh();
-		}
-	};
-	template<> struct ResourceReader<AnimationData>
-	{
-		static AnimationData Read(const std::string& a_path, const ResourceBuildContext& /*a_ctx*/)
-		{
-			ENGINE_WARNING("[Resource] アニメーションはモデルの中だけにあります(単独では読めません) : %s", a_path.c_str());
-			return AnimationData();
-		}
-	};
 
 	//======================================================================================
 	// 3. 参照の解決

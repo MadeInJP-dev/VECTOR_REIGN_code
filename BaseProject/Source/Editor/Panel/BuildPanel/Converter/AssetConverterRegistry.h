@@ -24,7 +24,6 @@ namespace Editor::Build
 	std::unique_ptr<IAssetConverter> CreateModelConverter();
 	std::unique_ptr<IAssetConverter> CreateTextureConverter();
 	std::unique_ptr<IAssetConverter> CreateShaderConverter();
-	std::unique_ptr<IAssetConverter> CreateMaterialConverter();
 	std::unique_ptr<IAssetConverter> CreateAnimatorConverter();
 	std::unique_ptr<IAssetConverter> CreateParticlesConverter();
 	std::unique_ptr<IAssetConverter> CreateEffectAssetConverter();
