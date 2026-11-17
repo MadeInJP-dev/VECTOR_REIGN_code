@@ -22,9 +22,6 @@ namespace Engine::Resource
 		Unknown = 0,				// 扱えない・種別の分からないもの
 
 		Model,						// モデル(.gltf / .obmdl)
-		Mesh,						// メッシュ(モデルの中だけ。ファイルは持たない)
-		Material,					// マテリアル(モデルの中のものと、マテリアルアセットのファイル)
-		Animation,					// アニメーション(モデルの中だけ。ファイルは持たない)
 		Animator,					// アニメーター(レイヤーを持つ。Engine::Graphics::Animation::Animator)
 		ParticlesAsset,				// パーティクル
 		Texture,					// テクスチャ
@@ -73,7 +70,6 @@ namespace Engine::Resource
 		// ---- 種別ごとの拡張子 ----
 		inline constexpr std::string_view MODEL_PRIOR_EXT[]			= { ".obmdl", ".ojmdl" };
 		inline constexpr std::string_view MODEL_EXT[]				= { ".gltf" };
-		inline constexpr std::string_view MATERIAL_PRIOR_EXT[]		= { ".obmtrl", ".ojmtrl" };
 		inline constexpr std::string_view ANIMATOR_PRIOR_EXT[]		= { ".obanim", ".ojanim" };
 		inline constexpr std::string_view PARTICLES_PRIOR_EXT[]		= { ".obptic", ".ojptic" };
 		inline constexpr std::string_view TEXTURE_EXT[]				= { ".png", ".jpg", ".tga", ".dds" };
@@ -102,9 +98,6 @@ namespace Engine::Resource
 		//  種別									名前							優先する拡張子					そのほかの拡張子				非同期	片付け
 		{ EAssetType::Unknown,					"Unknown",					{},								{},								false,	false },
 		{ EAssetType::Model,					"Model",					Internal::MODEL_PRIOR_EXT,		Internal::MODEL_EXT,			true,	true  },
-		{ EAssetType::Mesh,						"Mesh",						{},								{},								false,	true  },
-		{ EAssetType::Material,					"Material",					Internal::MATERIAL_PRIOR_EXT,	{},								false,	true  },
-		{ EAssetType::Animation,				"Animation",				{},								{},								false,	true  },
 		{ EAssetType::Animator,				"Animator",					Internal::ANIMATOR_PRIOR_EXT,			{},						false,	true  },
 		{ EAssetType::ParticlesAsset,			"ParticlesAsset",			Internal::PARTICLES_PRIOR_EXT,	{},								false,	true  },
 		{ EAssetType::Texture,					"Texture",					{},								Internal::TEXTURE_EXT,			true,	true  },

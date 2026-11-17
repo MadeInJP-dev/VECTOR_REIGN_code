@@ -1251,21 +1251,24 @@ namespace Engine::EditorField
 		// アニメーション選択コンボの本体
 		// 選択結果だけを返す(書き込むかどうかは呼ぶ側が決める)
 		bool ModelAnimationFieldImpl(
-			const Engine::EngineServices& a_services,
+			const Engine::EngineServices& /*a_services*/,
 			const char* a_label,
 			const Resource::Model* a_pModel,
-			const Handle<Resource::AnimationData>& a_currentHandle,
-			Handle<Resource::AnimationData>& a_outSelected
+			const Resource::AnimationIndex& a_currentIndex,
+			Resource::AnimationIndex& a_outSelected
 		)
 		{
 			if (!a_pModel) { return false; }
 
-			const auto& _handleVec = a_pModel->GetAnimationHandles();
+			// モデルの中の番号の並び(0 から数だけ)
+			std::vector<Resource::AnimationIndex> _handleVec = {};
+			_handleVec.reserve(a_pModel->GetAnimationCount());
+			for (size_t _i = 0; _i < a_pModel->GetAnimationCount(); ++_i) _handleVec.push_back(Resource::AnimationIndex(static_cast<uint16_t>(_i)));
 
-			// ハンドルから名前を引く。取れなければ空(この後の一覧では飛ばす)
-			auto _animName = [&a_services](const auto& a_ref) -> std::string
+			// 番号から名前を引く。取れなければ空(この後の一覧では飛ばす)
+			auto _animName = [a_pModel](const auto& a_ref) -> std::string
 			{
-				const auto* _pAnim = a_services.pResourceManager->Get(a_ref);
+				const auto* _pAnim = a_pModel->GetAnimation(a_ref);
 				return _pAnim ? _pAnim->name : std::string();
 			};
 
@@ -1274,7 +1277,7 @@ namespace Engine::EditorField
 			std::string _viewName = "None";
 			for (size_t _i = 0; _i < _handleVec.size(); ++_i)
 			{
-				if (!(_handleVec[_i] == a_currentHandle)) continue;
+				if (!(_handleVec[_i] == a_currentIndex)) continue;
 
 				_viewName = _animName(_handleVec[_i]) + "   [#" + std::to_string(_i) + "]";
 				break;
@@ -1294,12 +1297,12 @@ namespace Engine::EditorField
 				{
 					const auto& _ref = _handleVec[_i];
 
-					const auto* _pAnim = a_services.pResourceManager->Get(_ref);
+					const auto* _pAnim = a_pModel->GetAnimation(_ref);
 					if (!_pAnim) continue;
 
 					if (!EditorHelper::IsMatchSearch(_search, _pAnim->name)) continue;
 
-					bool _isSelected = (_ref == a_currentHandle);
+					bool _isSelected = (_ref == a_currentIndex);
 
 					// 同名でもImGuiのIDがぶつからないようにする
 					ImGui::PushID(static_cast<int>(_i));
@@ -1332,16 +1335,16 @@ namespace Engine::EditorField
 		const Engine::EngineServices& a_services,
 		const char* a_label,
 		const Resource::Model* a_pModel,
-		Handle<Resource::AnimationData>& a_inoutHandle
+		Resource::AnimationIndex& a_inoutIndex
 	)
 	{
-		Handle<Resource::AnimationData> _selected = {};
-		if (!ModelAnimationFieldImpl(a_services, a_label, a_pModel, a_inoutHandle, _selected))
+		Resource::AnimationIndex _selected = {};
+		if (!ModelAnimationFieldImpl(a_services, a_label, a_pModel, a_inoutIndex, _selected))
 		{
 			return false;
 		}
 
-		a_inoutHandle = _selected;
+		a_inoutIndex = _selected;
 		return true;
 	}
 

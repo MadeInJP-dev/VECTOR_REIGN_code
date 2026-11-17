@@ -90,7 +90,6 @@ namespace Editor::Inspector
 
 		// ---- 状態を持たないもの ----
 		case EAssetType::Model:				ModelDraw(a_editContext);			break;
-		case EAssetType::Material:			MaterialDraw(a_editContext);		break;
 		case EAssetType::Animator:			AnimatorDraw(a_editContext);		break;
 		case EAssetType::Texture:			TextureDraw(a_editContext);			break;
 		case EAssetType::Shader:			ShaderDraw(a_editContext);			break;

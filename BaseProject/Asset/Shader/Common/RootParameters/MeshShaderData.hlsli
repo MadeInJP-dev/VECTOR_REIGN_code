@@ -27,6 +27,11 @@ struct MeshInstanceData
 	uint lodStart;			// LOD の表(MeshLodData)の先頭。lodCount が 0 なら使わない
 	uint lodCount;			// LOD の段数(LOD0 を含まない)。0 なら LOD0 だけ
 	float fade;				// フェード係数(1 = 見える / 0 = 見えない)。1 未満はディザーで画素を捨てる(DitherFade.hlsli)
+
+	// 個体ごとの色の倍率。マテリアルはモデルごとに1つを共有するので、個体差はここで掛ける(ApplyInstanceTint)
+	float4 colorScale;		// 基本色に掛ける
+	float3 emissiveScale;	// マテリアルの発光に掛ける
+	float3 emissiveAdd;		// 自己発光(加算・1.0 超え可)
 };
 
 // LOD の1段(サブセット単位)。LOD0 はインスタンスデータそのものなので、並ぶのは LOD1 から。
@@ -66,6 +71,16 @@ struct MeshMaterial
 	int emissiveIndex;
 	int normalIndex;
 };
+
+// 個体ごとの色の倍率をマテリアルへ掛ける。
+// マテリアルの値はモデルごとに共有しているので、ピクセルシェーダーはマテリアルを引いたらこれを通すこと
+MeshMaterial ApplyInstanceTint(MeshMaterial a_mat, MeshInstanceData a_inst)
+{
+	a_mat.baseColor *= a_inst.colorScale;
+	a_mat.emissive *= a_inst.emissiveScale;
+	a_mat.emissiveAdd += a_inst.emissiveAdd;
+	return a_mat;
+}
 
 struct Meshlet
 {

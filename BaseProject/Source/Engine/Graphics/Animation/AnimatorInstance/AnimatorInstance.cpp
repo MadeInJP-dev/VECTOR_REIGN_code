@@ -32,7 +32,7 @@ namespace Engine::Graphics::Animation
 			a_rOut.pNode = a_graph.GetNode(a_nodeIndex);
 			if (!a_rOut.pNode) return false;
 
-			a_rOut.pAni = a_ctx.pResourceManager->Get(a_rOut.pNode->animHandle);
+			a_rOut.pAni = a_ctx.pModel ? a_ctx.pModel->GetAnimation(a_rOut.pNode->animIndex) : nullptr;
 			return a_rOut.pAni != nullptr;
 		}
 
@@ -335,7 +335,7 @@ namespace Engine::Graphics::Animation
 				if (!_state.oneShot.isPlaying) continue;
 				_weight *= _state.oneShot.weight;
 
-				const Resource::AnimationData* _pAni = a_ctx.pResourceManager->Get(_pLayer->GetOneShot().animHandle);
+				const Resource::AnimationData* _pAni = a_ctx.pModel ? a_ctx.pModel->GetAnimation(_pLayer->GetOneShot().animIndex) : nullptr;
 				if (!_pAni) continue;
 
 				_samples[_sampleCount++] = { _pAni, _state.oneShot.clipTime, 1.0f };
@@ -446,7 +446,7 @@ namespace Engine::Graphics::Animation
 				if (!_oneShot.isPlaying) continue;
 
 				const OneShotClip& _clip = _pLayer->GetOneShot();
-				const Resource::AnimationData* _pAni = a_ctx.pResourceManager->Get(_clip.animHandle);
+				const Resource::AnimationData* _pAni = a_ctx.pModel ? a_ctx.pModel->GetAnimation(_clip.animIndex) : nullptr;
 				if (!_pAni) { _oneShot = {}; continue; }
 
 				_oneShot.clipTime += _dt * _clip.speed;

@@ -38,8 +38,8 @@ namespace Engine::Graphics::Raytracing
 		{
 			for (auto& _meshIdx : _node.meshIndices)	// メッシュループ
 			{
-				const auto& _meshHandle = _model->GetMeshHandles()[_meshIdx];
-				const auto* _pMesh = (*m_pResourceManager).Get(_meshHandle);
+				if (_meshIdx < 0) continue;
+				const auto* _pMesh = _model->GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_meshIdx)));
 				if (!_pMesh) continue;
 
 				Math::Matrix _nodeMat = _node.worldTransform;
@@ -57,8 +57,7 @@ namespace Engine::Graphics::Raytracing
 				for (auto& _subset : _pMesh->GetMetaData().subsets)
 				{
 					// マテリアル取得
-					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber));
-					const auto* _pMate = (*m_pResourceManager).Get(_mateHandle);
+					const auto* _pMate = _model->GetMaterial(Resource::MaterialIndex(static_cast<uint16_t>(_subset.materialNumber)));
 					if (!_pMate) continue;
 	
 					Material _mat = {};
@@ -111,8 +110,8 @@ namespace Engine::Graphics::Raytracing
 			UINT _meshDataIdx = 0;
 			for (auto& _meshIdx : _node.meshIndices)	// メッシュループ
 			{
-				const auto& _meshHandle = _model->GetMeshHandles()[_meshIdx];
-				const auto* _pMesh = (*m_pResourceManager).Get(_meshHandle);
+				if (_meshIdx < 0) continue;
+				const auto* _pMesh = _model->GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_meshIdx)));
 				if (!_pMesh) continue;
 
 				// インスタンス作成
@@ -139,8 +138,7 @@ namespace Engine::Graphics::Raytracing
 				for (auto& _subset : _pMesh->GetMetaData().subsets)
 				{
 					// マテリアル取得
-					const auto _mateHandle = _model->ResolveMaterial(static_cast<uint16_t>(_subset.materialNumber));
-					const auto* _pMate = (*m_pResourceManager).Get(_mateHandle);
+					const auto* _pMate = _model->GetMaterial(Resource::MaterialIndex(static_cast<uint16_t>(_subset.materialNumber)));
 					if (!_pMate) continue;
 
 					Material _mat = {};

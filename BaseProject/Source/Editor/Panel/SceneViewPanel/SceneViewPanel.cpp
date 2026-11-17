@@ -426,8 +426,8 @@ namespace Editor
 
 						for (int _meshIdx : _node.meshIndices)
 						{
-							const auto& _meshHandle = _pModel->GetMeshHandles()[_meshIdx];
-							const auto* _pMesh = _resourceManager.Get(_meshHandle);
+							if (_meshIdx < 0) continue;
+							const auto* _pMesh = _pModel->GetMesh(Engine::Resource::MeshIndex(static_cast<uint16_t>(_meshIdx)));
 							if (!_pMesh) continue;
 
 							// --- ブロードフェーズ ---

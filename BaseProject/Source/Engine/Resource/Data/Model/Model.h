@@ -4,6 +4,8 @@
 #include "Engine/Resource/Data/Animation/Animation.h"
 #include "Engine/Resource/Data/Mesh/Mesh.h"
 #include "Engine/Resource/Data/Node/Node.h"
+#include "Engine/Resource/Data/Model/ModelPartIndex.h"
+#include "Engine/Graphics/Frame/DrawList/MeshDrawData.h"
 
 namespace Engine::Resource
 {
@@ -48,10 +50,77 @@ namespace Engine::Resource
 	//=============================================================================
 	struct ModelDrawCommand
 	{
-		uint16_t nodeIndex;						// モデル内のローカルノード番号
-		Handle<Mesh> meshHandle;				// 描画するメッシュ
-		uint16_t materialSlot;					// マテリアルの枠(モデルのマテリアルの並び)。実体は Model::ResolveMaterial で引く
-		uint8_t  subIdx;						// サブセット番号
+		uint16_t		nodeIndex = 0;			// モデル内のローカルノード番号
+		MeshIndex		meshIndex = {};			// 描画するメッシュ(モデルの中の番号。実体は Model::GetMesh で引く)
+		MaterialIndex	materialIndex = {};		// マテリアルの枠(モデルの中の番号。実体は Model::GetMaterial で引く)
+		uint8_t			subIdx = 0;				// サブセット番号
+	};
+
+	//=============================================================================
+	// 描画コマンドのキャッシュ(Model::RefDrawCommandCache)
+	//
+	// 積み込みのたびに引き直していた「モデルが同じなら毎回同じ答えになる値」を、
+	// 描く側(DrawSubmitter)がモデルごとに作って覚えておく。
+	// 1体ごとに積み込みで計算するのは、ワールド行列とインスタンスデータとアイテムだけになる。
+	//
+	// マテリアルも GPU が読む形(MeshMaterial。テクスチャの SRV 番号まで引いたもの)で覚え、
+	// 描画リストへはフレームごとにモデル1つにつき1回だけ写す。個体ごとの色の倍率はインスタンスデータで掛ける
+	//
+	// パスごとの値(PSO の番号・ソートキー)は、描く側のパスの組み直しで変わるので、
+	// パスの一覧の版(CameraPipelineManager::GetGeometryPassVersion)も一緒に覚える
+	//=============================================================================
+
+	// 描画コマンド1つぶん(Model::GetDrawCommandVec と同じ並び)
+	struct DrawCommandRenderCache
+	{
+		Math::Matrix	nodeMat = {};				// ノードの変換(モデルのローカル空間)
+		const Mesh*		pMesh = nullptr;			// メッシュ(LOD の段を作るときに読む。版が同じ間だけ有効)
+
+		// メッシュシェーダーが引く位置(インスタンスデータへそのまま写す)
+		uint32_t meshletOffset = 0;
+		uint32_t meshletCount = 0;
+		uint32_t cullStart = 0;
+		uint32_t vertexOffset = 0;
+		uint32_t uviOffset = 0;
+		uint32_t primitiveOffset = 0;
+
+		uint32_t	permutationFlags = 0;			// PSO の印(静的・マテリアルから出るもの)
+		bool		isTransparent = false;			// 半透明のキューで描くか
+		bool		isValid = false;				// 描けるか(メッシュ・マテリアルが引けなければ偽)
+
+		// 下の passes のうち、このコマンドのぶんの範囲
+		uint32_t passBegin = 0;
+		uint32_t passCount = 0;
+	};
+
+	// 描画コマンド1つ × モデルを受け取るパス1つぶん
+	struct DrawPassRenderCache
+	{
+		uint64_t	sortKey = 0;			// ソートキー(半透明は深さ以外の欄だけ。深さは並べる直前に入る)
+		uint16_t	psoID = 0;				// 張る PSO の番号
+	};
+
+	struct DrawCommandCache
+	{
+		static constexpr uint32_t NOT_BUILT = std::numeric_limits<uint32_t>::max();
+
+		std::vector<DrawCommandRenderCache>	commands = {};
+		std::vector<DrawPassRenderCache>	passes = {};
+		std::vector<Graphics::MeshMaterial>	materials = {};		// モデルのマテリアルと同じ並び(GPU が読む形)
+
+		// 作ったときの版 : どれかが変わったら作り直す
+		uint32_t builtRevision = NOT_BUILT;					// Model::GetRevision
+		uint32_t builtMaterialRevision = NOT_BUILT;			// Model::GetMaterialRevision
+		uint64_t builtPassVersion = std::numeric_limits<uint64_t>::max();	// パスの一覧の版
+
+		// PSO とテクスチャが全部そろったか(シェーダー・テクスチャの読み込み中は引けないことがある)。
+		// 偽ならそろうまでフレームごとに作り直す
+		bool isComplete = false;
+		uint64_t builtFrameSerial = std::numeric_limits<uint64_t>::max();	// 同じフレームに2回作らない
+
+		// このフレームにマテリアルを描画リストへ写した位置(同じフレームに何体描いても1回だけ写す)
+		uint64_t pushedFrameSerial = std::numeric_limits<uint64_t>::max();
+		uint32_t pushedOffset = 0;
 	};
 
 	/// <summary>
@@ -112,7 +181,7 @@ namespace Engine::Resource
 	{
 		std::string name;
 
-		// サブアセットの番号(ModelRuntimeData の materials / animations と同じ並び)。
+		// 名前から作った番号(ModelRuntimeData の materials / animations と同じ並び)。保存はこちらで指す。
 		// 外から指すのはマテリアルとアニメーション(アニメーターのノード)だけなので、メッシュには持たせない
 		std::vector<uint32_t> materialIDs;
 		std::vector<uint32_t> animationIDs;
@@ -135,11 +204,18 @@ namespace Engine::Resource
 
 	class Model;
 
+	//=============================================================================
+	// モデルの中身
+	//
+	// メッシュ・マテリアル・アニメーションはモデルが値で持つ(リソースマネージャーには預けない)。
+	// 外からは番号(ModelPartIndex.h)で指し、引くときはモデルの Get 系を通す。
+	// テクスチャと LOD は別のデータなので、ハンドルで持つ
+	//=============================================================================
 	struct ModelRuntimeData
 	{
-		std::vector<Handle<Material>> materials;			// 取り込んだマテリアル(モデルの中)
-		std::vector<Handle<Mesh>> meshes;
-		std::vector<Handle<AnimationData>> animations;
+		std::vector<Material>		materials;		// 取り込んだマテリアル
+		std::vector<Mesh>			meshes;
+		std::vector<AnimationData>	animations;
 
 		std::vector<ModelDrawCommand> drawCommands;
 
@@ -162,23 +238,76 @@ namespace Engine::Resource
 		~Model() = default;
 		NON_COPYABLE_MOVABLE(Model);
 
-		// 解放
+		/// <summary>
+		/// 解放 : 中身(メッシュの GPU 領域など)を返す。リソースマネージャーがモデルを捨てるときに呼ぶ
+		/// </summary>
 		void Release();
 
+		//------------------------------------------------------------------------------
+		// 中身 : 番号で引く(範囲外なら nullptr)。ポインタはその場で使い切り、持ち越さないこと
+		//------------------------------------------------------------------------------
 
 		/// <summary>
-		/// アニメーションのハンドルから番号を引く
+		/// メッシュを引く
 		/// </summary>
-		/// <param name="a_handle">アニメーションのハンドル</param>
-		/// <returns>番号(無ければ 0)</returns>
-		uint32_t GetAnimationIDFromHandle(const Handle<AnimationData>& a_handle) const;
+		/// <param name="a_index">モデルの中の番号</param>
+		/// <returns>メッシュ(無ければ nullptr)</returns>
+		const Mesh* GetMesh(MeshIndex a_index) const;
 
 		/// <summary>
-		/// 番号からアニメーションのハンドルを引く
+		/// マテリアルを引く
 		/// </summary>
-		/// <param name="a_id">番号</param>
-		/// <returns>ハンドル(無ければ無効)</returns>
-		Handle<AnimationData> GetAnimationHandleFromID(uint32_t a_id) const;
+		/// <param name="a_index">モデルの中の番号(描画コマンドの枠)</param>
+		/// <returns>マテリアル(無ければ nullptr)</returns>
+		const Material* GetMaterial(MaterialIndex a_index) const;
+
+		/// <summary>
+		/// マテリアルを編集用に引く。値を変えたら NotifyMaterialChanged を呼ぶこと
+		/// </summary>
+		/// <param name="a_index">モデルの中の番号</param>
+		/// <returns>マテリアル(無ければ nullptr)</returns>
+		Material* RefMaterial(MaterialIndex a_index);
+
+		/// <summary>
+		/// マテリアルの値を変えたことを知らせる(描画用に引き終わった値を作り直させる)
+		/// </summary>
+		void NotifyMaterialChanged() { ++m_materialRevision; }
+
+		/// <summary>
+		/// 書き出し用に中身を引く(ModelIO::Write が Archive に通すため。値は変えない)
+		/// </summary>
+		Mesh* RefMesh(MeshIndex a_index);
+		AnimationData* RefAnimation(AnimationIndex a_index);
+
+		/// <summary>
+		/// アニメーションを引く
+		/// </summary>
+		/// <param name="a_index">モデルの中の番号</param>
+		/// <returns>アニメーション(無ければ nullptr)</returns>
+		const AnimationData* GetAnimation(AnimationIndex a_index) const;
+
+		// 中身の数
+		size_t GetMeshCount() const { return m_runtimeData.meshes.size(); }
+		size_t GetMaterialCount() const { return m_runtimeData.materials.size(); }
+		size_t GetAnimationCount() const { return m_runtimeData.animations.size(); }
+
+		//------------------------------------------------------------------------------
+		// 名前から作った番号(保存用)と、中の番号の行き来
+		//------------------------------------------------------------------------------
+
+		/// <summary>
+		/// 名前から作った番号からアニメーションの中の番号を引く
+		/// </summary>
+		/// <param name="a_id">名前から作った番号(0 なら無し)</param>
+		/// <returns>中の番号(無ければ無効)</returns>
+		AnimationIndex FindAnimation(uint32_t a_id) const;
+
+		/// <summary>
+		/// アニメーションの中の番号から、名前から作った番号を引く
+		/// </summary>
+		/// <param name="a_index">中の番号</param>
+		/// <returns>名前から作った番号(無ければ 0)</returns>
+		uint32_t GetAnimationID(AnimationIndex a_index) const;
 
 		/// <summary>
 		/// アニメーションを末尾に足す(道具・エディターでクリップを足すとき用)
@@ -186,27 +315,32 @@ namespace Engine::Resource
 		/// <remarks>
 		/// 番号はアニメーション名から作る(MakeSubAssetIDs と同じ規則)。同じ番号がすでにあれば足さない。
 		/// 既存のアニメーションの番号と並びは変えないので、それを指すアニメーターはそのまま使える。
-		/// 残すには ModelIO::Write で書き出す
+		/// 中身の数が変わるので版を上げる。残すには ModelIO::Write で書き出す
 		/// </remarks>
-		/// <param name="a_handle">足すアニメーション(リソースマネージャーへ預けたもの)</param>
+		/// <param name="a_animation">足すアニメーション(名前は a_name で上書きする)</param>
 		/// <param name="a_name">アニメーション名</param>
-		/// <returns>足したアニメーションの番号。足せなければ 0</returns>
-		uint32_t AddAnimation(const Handle<AnimationData>& a_handle, const std::string& a_name);
+		/// <returns>足したアニメーションの名前から作った番号。足せなければ 0</returns>
+		uint32_t AddAnimation(AnimationData&& a_animation, const std::string& a_name);
+
+		//------------------------------------------------------------------------------
+		// 版 : 長く番号を持つ側・描画用の値を覚えておく側が、作り直しが要るかを見る
+		//------------------------------------------------------------------------------
+
+		// 中身の数や並びが変わると上がる
+		uint32_t GetRevision() const { return m_revision; }
+
+		// マテリアルの値が変わると上がる(NotifyMaterialChanged)
+		uint32_t GetMaterialRevision() const { return m_materialRevision; }
 
 		/// <summary>
-		/// 枠に使うマテリアル(モデルの中のもの)を引く
+		/// 描画コマンドのキャッシュ(描く側だけが読み書きする。メインスレッド専用)
 		/// </summary>
-		/// <param name="a_slot">枠(描画コマンドの materialSlot)</param>
-		/// <returns>マテリアルのハンドル(枠が無ければ無効)</returns>
-		Handle<Material> ResolveMaterial(uint16_t a_slot) const;
+		/// <remarks>モデルの値ではなく描く側の覚え書きなので、const のモデルからも書ける</remarks>
+		DrawCommandCache& RefDrawCommandCache() const { return m_drawCommandCache; }
 
 		// ---- アクセサ ----
-		// データのハンドル
-		const std::vector<Handle<Material>>&		GetMaterialHandles()	const { return m_runtimeData.materials; }		// 取り込んだマテリアル
 		const std::vector<uint32_t>&				GetMaterialIDs()		const { return m_AssetData.materialIDs; }
 		const std::vector<uint32_t>&				GetAnimationIDs()		const { return m_AssetData.animationIDs; }
-		const std::vector<Handle<Mesh>>&			GetMeshHandles()		const { return m_runtimeData.meshes; }
-		const std::vector<Handle<AnimationData>>&	GetAnimationHandles()	const { return m_runtimeData.animations; }
 
 		// モデルが管理する実データ
 		const std::string& GetName() const { return m_AssetData.name; }
@@ -256,5 +390,13 @@ namespace Engine::Resource
 
 		// 追加設定
 		std::optional<ModelOptionData> m_opData = {};
+
+		// 描画命令キャッシュ
+		mutable DrawCommandCache m_drawCommandCache = {};
+
+		// 版(GetRevision / GetMaterialRevision)
+		uint32_t m_revision = 0;
+		uint32_t m_materialRevision = 0;
+
 	};
 }

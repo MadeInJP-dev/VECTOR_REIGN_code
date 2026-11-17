@@ -101,9 +101,6 @@ namespace Engine::Resource
 	template void ResourceManager::BuildIntoSlot<UIMaterial>(const Core::GUID&, const Handle<UIMaterial>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<UIPreset>(const Core::GUID&, const Handle<UIPreset>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<Model>(const Core::GUID&, const Handle<Model>&, const ResourceBuildContext*);
-	template void ResourceManager::BuildIntoSlot<Material>(const Core::GUID&, const Handle<Material>&, const ResourceBuildContext*);
-	template void ResourceManager::BuildIntoSlot<Mesh>(const Core::GUID&, const Handle<Mesh>&, const ResourceBuildContext*);
-	template void ResourceManager::BuildIntoSlot<AnimationData>(const Core::GUID&, const Handle<AnimationData>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<Texture>(const Core::GUID&, const Handle<Texture>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<Shader>(const Core::GUID&, const Handle<Shader>&, const ResourceBuildContext*);
 	template void ResourceManager::BuildIntoSlot<Sound>(const Core::GUID&, const Handle<Sound>&, const ResourceBuildContext*);

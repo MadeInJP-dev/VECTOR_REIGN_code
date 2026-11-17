@@ -2712,9 +2712,6 @@
     <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp">
       <Filter>Source\Engine\Resource\Data\Material</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.cpp">
-      <Filter>Source\Engine\Resource\Data\Material\IO</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp">
       <Filter>Source\Engine\Resource\Data\Mesh</Filter>
     </ClCompile>
@@ -3220,9 +3217,6 @@
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectPrefabConverter.cpp">
-      <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\MaterialConverter.cpp">
       <Filter>Source\Editor\Panel\BuildPanel\Converter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ModelAssetConverter.cpp">
@@ -4892,9 +4886,6 @@
     <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h">
       <Filter>Source\Engine\Resource\Data\Material</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.h">
-      <Filter>Source\Engine\Resource\Data\Material\IO</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h">
       <Filter>Source\Engine\Resource\Data\Mesh</Filter>
     </ClInclude>
@@ -4911,6 +4902,9 @@
       <Filter>Source\Engine\Resource\Data\Mesh\RaytracingMesh</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Model\Model.h">
+      <Filter>Source\Engine\Resource\Data\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\ModelPartIndex.h">
       <Filter>Source\Engine\Resource\Data\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\ModelIO.h">

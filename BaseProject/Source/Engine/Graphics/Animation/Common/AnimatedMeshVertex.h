@@ -6,8 +6,8 @@ namespace Engine::Graphics::Animation
 		// コンピュートシェーダーで書き込む変形後のバッファ
 		RangeHandle<Resource::AnimatedVertex> animatedVertexHandle = {};
 
-		// どのメッシュの参照先か
-		Handle<Resource::Mesh> meshHandle;
+		// どのメッシュの参照先か(モデルの中の番号)
+		Resource::MeshIndex meshIndex = {};
 	};
 
 	struct AnimatedMeshVertex

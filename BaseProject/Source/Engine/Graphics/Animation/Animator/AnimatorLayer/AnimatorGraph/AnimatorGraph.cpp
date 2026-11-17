@@ -183,7 +183,7 @@ namespace Engine::Graphics::Animation
 	{
 		for (auto& _node : m_nodes)
 		{
-			_node.animHandle = a_model.GetAnimationHandleFromID(_node.animID);
+			_node.animIndex = a_model.FindAnimation(_node.animID);
 		}
 	}
 
@@ -191,7 +191,7 @@ namespace Engine::Graphics::Animation
 	{
 		for (auto& _node : m_nodes)
 		{
-			_node.animID = a_model.GetAnimationIDFromHandle(_node.animHandle);
+			_node.animID = a_model.GetAnimationID(_node.animIndex);
 		}
 	}
 

@@ -681,7 +681,7 @@ namespace Editor::Inspector
 				Anim::OneShotClip& _clip = a_rLayer.RefOneShot();
 				if (_pModel)
 				{
-					Engine::EditorField::ModelAnimationField(a_services, "Animation", _pModel, _clip.animHandle);
+					Engine::EditorField::ModelAnimationField(a_services, "Animation", _pModel, _clip.animIndex);
 				}
 				ParamCombo("Trigger", a_rAnimator, _clip.triggerParamHash,
 					[](Anim::EParamType a_type) { return a_type == Anim::EParamType::Trigger || a_type == Anim::EParamType::Bool; }, true);
@@ -721,7 +721,7 @@ namespace Editor::Inspector
 				Engine::EditorField::ItemWidthScope _itemWidth(130.0f);
 				if (a_pModel)
 				{
-					Engine::EditorField::ModelAnimationField(a_services, "Animation", a_pModel, a_rNode.animHandle);
+					Engine::EditorField::ModelAnimationField(a_services, "Animation", a_pModel, a_rNode.animIndex);
 				}
 				Engine::EditorField::Field("Speed", a_rNode.speed, 0.01f);
 				Engine::EditorField::Field("Loop", a_rNode.isLoop);

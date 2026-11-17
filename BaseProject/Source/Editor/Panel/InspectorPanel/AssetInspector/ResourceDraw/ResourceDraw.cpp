@@ -136,19 +136,6 @@ namespace Editor::Inspector
 	}
 
 	//-----------------------------------------------------------------------------------------
-	// マテリアル
-	//-----------------------------------------------------------------------------------------
-	void MaterialDraw(EditorContext& a_editContext)
-	{
-		auto _guid = a_editContext.pAssetProp->guid;
-
-		auto* _pMaterial = ResolveAsset<Resource::Material>(*a_editContext.pServices->pResourceManager, _guid);
-		if (!_pMaterial) { return; }
-
-		MaterialEdit(a_editContext, _pMaterial);
-	}
-
-	//-----------------------------------------------------------------------------------------
 	// シェーダー
 	//-----------------------------------------------------------------------------------------
 	void ShaderDraw(EditorContext& a_editContext)

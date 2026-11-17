@@ -81,6 +81,9 @@ namespace Engine::Graphics
 	//======================================================================================
 	void CameraPipelineManager::AssignPassIndices()
 	{
+		// 番号を配り直すので、パスごとに覚えた値(PSO・ソートキー)は全部作り直させる
+		++m_geometryPassVersion;
+
 		// ソートキーのパス番号は8bit。上から順に配る
 		uint8_t _next = 255;
 
@@ -122,6 +125,10 @@ namespace Engine::Graphics
 	//======================================================================================
 	void CameraPipelineManager::RefreshGeometryPassCache()
 	{
+		// 作り直す前の一覧 : 顔ぶれが変わったかを比べ、変わったときだけ版を上げる
+		// (毎フレーム呼ばれるので、変わっていなければ覚えた値を使い続けてよい)
+		const auto _prevMap = m_pipelinePassMap;
+
 		//m_pipelineOpaquePassVec.clear();
 		//m_pipelineTransparentPassVec.clear();
 		for (auto& [_e, _vec] : m_pipelinePassMap)
@@ -149,6 +156,8 @@ namespace Engine::Graphics
 				m_pipelinePassMap[_queue].push_back(_compiledPass.pPass);
 			}
 		}
+
+		if (m_pipelinePassMap != _prevMap) ++m_geometryPassVersion;
 	}
 
 	const std::vector<Pipeline::Pass*>& CameraPipelineManager::GetGeometryPasses(EGeometryQueue a_queue) const

@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Graphics/Raytracing/BLAS/BLAS.h"
+#include "Engine/Resource/Data/Model/ModelPartIndex.h"
 
 namespace Engine::Graphics::Raytracing
 {
@@ -19,8 +20,8 @@ namespace Engine::Graphics::Raytracing
 		// インスタンス専用のBLAS
 		Graphics::Raytracing::BLAS instanceBLAS;
 
-		// どのメッシュの参照先か
-		Handle<Resource::Mesh> meshHandle;
+		// どのメッシュの参照先か(モデルの中の番号。モデルは初期化の要求が持っている)
+		Resource::MeshIndex meshIndex = {};
 	};
 
 	/// <summary>

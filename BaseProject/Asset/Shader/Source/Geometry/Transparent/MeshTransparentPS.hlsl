@@ -44,7 +44,7 @@ float4 PSMain(VertexOutput a_input) : SV_Target0
 	// マテリアル情報のフェッチ
 	// -----------------------------------------------------------
 	MeshInstanceData _inst = g_instanceData[a_input.instanceID];
-	MeshMaterial _mat = g_materialData[_inst.materialOffset];
+	MeshMaterial _mat = ApplyInstanceTint(g_materialData[_inst.materialOffset], _inst);
 
 	// -----------------------------------------------------------
 	// アルベドと不透明度

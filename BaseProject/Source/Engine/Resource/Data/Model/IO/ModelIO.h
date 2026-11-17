@@ -33,9 +33,8 @@ namespace Engine::Resource
 		/// 読み込み済みのモデルを .obmdl(全部入り)と .ojmdl(目録)へ書き出す
 		/// </summary>
 		/// <param name="a_filePath">書き出すパス(拡張子は無視する)</param>
-		/// <param name="a_model">書くモデル</param>
-		/// <param name="a_resourceManager">中身(メッシュ・マテリアル・アニメーション)の実体を引く先</param>
-		/// <returns>中身を全部引けて書けたら true</returns>
-		bool Write(const std::string& a_filePath, const Model& a_model, ResourceManager& a_resourceManager);
+		/// <param name="a_model">書くモデル(中身はモデルが持っている。書くだけで値は変えない)</param>
+		/// <returns>書けたら true</returns>
+		bool Write(const std::string& a_filePath, Model& a_model);
 	}
 }

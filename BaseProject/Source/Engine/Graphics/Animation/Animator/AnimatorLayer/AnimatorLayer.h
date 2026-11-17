@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "../AnimatorParam.h"
+#include "Engine/Resource/Data/Model/ModelPartIndex.h"
 
 namespace Engine::Resource
 {
@@ -36,7 +37,7 @@ namespace Engine::Graphics::Animation
 	struct OneShotClip
 	{
 		uint32_t animID = 0;								// モデルの中のアニメーションの番号(保存用。0 なら無し)
-		Handle<Resource::AnimationData> animHandle = {};	// 再生するアニメーション(読み込み時に animID から解決)
+		Resource::AnimationIndex animIndex = {};			// 再生するアニメーション(モデルの中の番号。読み込み時に animID から引き当てる)
 		UINT triggerParamHash = 0;							// 再生のきっかけにする Trigger パラメーター(0 なら無し)
 		float speed = 1.0f;									// 再生速度
 		float fadeInTime = 0.05f;							// 重みを 0 → 1 にする時間(秒)

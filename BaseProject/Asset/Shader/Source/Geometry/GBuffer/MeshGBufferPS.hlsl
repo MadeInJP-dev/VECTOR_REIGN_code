@@ -25,7 +25,7 @@ PSOutput PSMain(VertexOutput a_input)
     // MSから渡されたIDを使ってインスタンスデータとマテリアルを取得
 	uint _instanceIdx = a_input.instanceID;
 	MeshInstanceData _inst = g_instanceData[_instanceIdx];
-	MeshMaterial _mat = g_materialData[_inst.materialOffset];
+	MeshMaterial _mat = ApplyInstanceTint(g_materialData[_inst.materialOffset], _inst);
 
     // -----------------------------------------------------------
     // フェード(アルファディザー)

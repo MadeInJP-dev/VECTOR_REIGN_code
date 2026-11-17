@@ -20,9 +20,6 @@ namespace Engine::Resource
 	// 型 → アセットの種別
 	//------------------------------------------------------------------------------------------
 	template<> struct AssetTraits<Model>			{ static constexpr EAssetType TYPE = EAssetType::Model; };
-	template<> struct AssetTraits<Mesh>				{ static constexpr EAssetType TYPE = EAssetType::Mesh; };
-	template<> struct AssetTraits<Material>			{ static constexpr EAssetType TYPE = EAssetType::Material; };
-	template<> struct AssetTraits<AnimationData>	{ static constexpr EAssetType TYPE = EAssetType::Animation; };
 	template<> struct AssetTraits<ParticlesAsset>	{ static constexpr EAssetType TYPE = EAssetType::ParticlesAsset; };
 	template<> struct AssetTraits<Texture>			{ static constexpr EAssetType TYPE = EAssetType::Texture; };
 	template<> struct AssetTraits<Shader>			{ static constexpr EAssetType TYPE = EAssetType::Shader; };
@@ -80,9 +77,6 @@ namespace Engine::Resource
 		UIMaterial,
 		UIPreset,
 		Model,
-		Material,
-		Mesh,
-		AnimationData,
 		Texture,
 		Shader,
 		Sound,

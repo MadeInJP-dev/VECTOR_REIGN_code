@@ -365,11 +365,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\MaterialConverter.cpp">
-      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Editor/EditorPCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ModelAssetConverter.cpp">
       <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
@@ -1924,7 +1919,6 @@
     <ClCompile Include="Source\Engine\Graphics\Raytracing\ShaderTable\ShaderTable.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Raytracing\RayWorld\TLAS\TLAS.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Animation\Animation.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Material\Material.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp" />
@@ -2854,7 +2848,6 @@
     <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h" />
     <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\Material\IO\MaterialIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\Material.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h" />
@@ -2868,6 +2861,7 @@
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Parser\tinyGLTF\tinyGLTF.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Processor\ModelProcessor.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Model\Model.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\ModelPartIndex.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Node\Node.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Particles\IO\ParticlesIO.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.h" />

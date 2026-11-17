@@ -20,9 +20,6 @@ namespace Editor::Inspector
 	/// パーティクル
 	void ParticleDraw(EditorContext& a_editContext);
 
-	/// マテリアル
-	void MaterialDraw(EditorContext& a_editContext);
-
 	/// シェーダー
 	void ShaderDraw(EditorContext& a_editContext);
 

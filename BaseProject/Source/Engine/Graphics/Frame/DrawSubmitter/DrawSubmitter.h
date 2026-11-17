@@ -25,6 +25,8 @@ namespace Engine::Resource
 	class Material;
 	class Texture;
 	struct ModelDrawCommand;
+	class Material;
+	struct DrawCommandCache;
 }
 
 namespace Engine::Graphics
@@ -188,30 +190,53 @@ namespace Engine::Graphics
 		// テクスチャハンドルからSRVのインデックスを取得する(引けなければ -1)
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 
-		// 描画コマンドからメッシュ・マテリアルをまとめて取得する。
-		// マテリアルは枠から引く(モデルの既定 → 取り込んだもの)。
-		// いずれかが取得できなければ false(呼び出し側はスキップする)。
+		/// <summary>
+		/// モデルの描画コマンドのキャッシュ(メッシュレットの位置・ノードの行列・パスごとの PSO とソートキー)を用意する
+		/// </summary>
+		/// <remarks>
+		/// 覚えた値はモデルが持つ(Model::RefDrawCommandCache)。作り直すのは、モデルの版・マテリアルの版・
+		/// パスの一覧の版のどれかが変わったときと、まだ作れない PSO がある間(フレームごとに1回)だけ
+		/// </remarks>
+		/// <param name="a_model">描くモデル</param>
+		/// <param name="a_modelHandle">そのハンドル(ソートキーへ混ぜる)</param>
+		/// <returns>描画コマンドのキャッシュ(描画コマンドと同じ並び。マテリアルも持つ)</returns>
+		Resource::DrawCommandCache& PrepareDrawCommandCache(
+			const Resource::Model& a_model,
+			const Handle<Resource::Model>& a_modelHandle);
+
+		/// <summary>
+		/// キャッシュが持つマテリアル(GPU が読む形)を、このフレームの描画リストへモデルごとに1回だけ写す
+		/// </summary>
+		/// <param name="a_cache">PrepareDrawCommandCache で用意したキャッシュ</param>
+		/// <returns>このモデルのマテリアルの表の先頭(描画リストの中の位置)</returns>
+		uint32_t PushModelMaterials(Resource::DrawCommandCache& a_cache);
+
+		/// <summary>
+		/// モデルのマテリアルを GPU が読む形へ詰める(テクスチャの SRV 番号を引く)
+		/// </summary>
+		/// <param name="a_material">モデルの中のマテリアル</param>
+		/// <param name="a_rIsComplete">指しているのにまだ引けないテクスチャがあれば偽にする</param>
+		/// <returns>GPU が読む形のマテリアル(個体ごとの色の倍率は掛けない)</returns>
+		MeshMaterial BuildMeshMaterial(const Resource::Material& a_material, bool& a_rIsComplete) const;
+
+		/// <summary>
+		/// 描画コマンドからメッシュと描画用のマテリアルを引く。どちらかが引けなければ false(呼び出し側は飛ばす)
+		/// </summary>
 		bool FetchDrawResources(
 			const Resource::Model& a_model,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh*& a_pOutMesh,
-			Handle<Resource::Material>& a_outMaterialHandle,
 			const Resource::Material*& a_pOutMaterial);
-
-		// マテリアルとスケールからメッシュシェーダー用マテリアルデータを構築する。
-		MeshMaterial BuildMeshMaterial(
-			const Resource::Material* a_pMaterial,
-			const Math::Color& a_albedoScale,
-			const Math::Vector3& a_emissiveScale,
-			const Math::Vector3& a_emissiveAdd);
 
 		// 1つの描画コマンドを、モデルを受け取る全パスへ登録する共通処理。
 		// (メッシュシェーダー用データ構築・PSO要求・描画アイテム登録をまとめて行う)
+		// a_materialOffset はモデルのマテリアルの表の先頭(PushModelMaterials)
 		void RegisterDrawCommandToPasses(
+			const Handle<Resource::Model>& a_modelHandle,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh* a_pMesh,
-			const Handle<Resource::Material>& a_materialHandle,
-			const Resource::Material* a_pMaterial,
+			const Resource::Material& a_material,
+			uint32_t a_materialOffset,
 			const Math::Matrix& a_mat,
 			const Math::Matrix& a_prevMat,
 			bool a_isAnimation,
@@ -228,10 +253,11 @@ namespace Engine::Graphics
 		// (メッシュシェーダー用データ構築・PSO要求・描画アイテム登録をまとめて行う)
 		void RegisterDrawCommandToPasses(
 			const EGeometryQueue& a_eGeoQue,
+			const Handle<Resource::Model>& a_modelHandle,
 			const Resource::ModelDrawCommand& a_cmd,
 			const Resource::Mesh* a_pMesh,
-			const Handle<Resource::Material>& a_materialHandle,
-			const Resource::Material* a_pMaterial,
+			const Resource::Material& a_material,
+			uint32_t a_materialOffset,
 			const Math::Matrix& a_mat,
 			const Math::Matrix& a_prevMat,
 			bool a_isAnimation,
