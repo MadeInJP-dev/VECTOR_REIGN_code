@@ -7,6 +7,8 @@
 #include "Engine/JobSystem/JobSystem.h"
 #include "Engine/EditorField/EditorField.h"
 #include "Engine/MainEngine.h"
+#include "Engine/Graphics/GraphicsEngine.h"
+#include "Engine/Graphics/Frame/DrawSubmitter/DrawSubmitter.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"
 #include "Application/Components/Transform/WorldMatrixComponent.h"
@@ -50,6 +52,30 @@ namespace App::Object
 			"Snapshot", "Steering", "Follow", "PosInteg", "Align", "CalcMat", "ModelDraw",
 		};
 		static_assert(std::size(BENCH_TASK_LABELS) == BENCH_TASK_NUM);
+
+		// 内訳に出す区間計測(ENGINE_PROFILE_SCOPE の名前)。どれも1フレームに1回通る
+		constexpr const char* BREAKDOWN_SCOPE_NAMES[] = {
+			"GPUFrameWait",		// 前のフレームの GPU の完了待ち(GPU が詰まっていると伸びる)
+			"GfxExecute",		// 描画の CPU 側の全体(下の4つを含む)
+			"GfxUpdateBuffer",	// インスタンス・マテリアルを GPU へ写す
+			"OpaqueSort",		// 不透明の描画アイテムの並べ替え
+			"DrawIndexUpload",	// 描く順のインスタンス番号の表を写す
+			"PipelineExecute",	// パスを回してコマンドを記録する
+			"Present",			// 画面の切り替え(キューの詰まりで止まることがある)
+		};
+		constexpr size_t BREAKDOWN_SCOPE_NUM = std::size(BREAKDOWN_SCOPE_NAMES);
+
+		// 表の列名(BREAKDOWN_SCOPE_NAMES と同じ並び)
+		constexpr const char* BREAKDOWN_SCOPE_LABELS[] = {
+			"GPUWait", "GfxExec", "UpBuffer", "Sort", "UpIndex", "Pipeline", "Present",
+		};
+		static_assert(std::size(BREAKDOWN_SCOPE_LABELS) == BREAKDOWN_SCOPE_NUM);
+
+		// 積み込みの区間の列名(ESubmitSection と同じ並び)
+		constexpr const char* SUBMIT_SECTION_LABELS[] = {
+			"ModelGet", "Fetch", "Transform", "PSOReq", "Material", "Instance", "AddItem",
+		};
+		static_assert(std::size(SUBMIT_SECTION_LABELS) == static_cast<size_t>(Engine::Graphics::ESubmitSection::Num));
 
 		// 60FPS の1フレーム(ms)。少しの揺れは許す
 		constexpr double FRAME_MS_60FPS = 1000.0 / 60.0;
@@ -118,7 +144,11 @@ namespace App::Object
 	{}
 
 	ECSBenchmark::~ECSBenchmark()
-	{}
+	{
+		// 受け口を差し込んだまま消えないように(積み込み口はもう無いかもしれないので触らない)
+		m_pHookedSubmitter = nullptr;
+		RestoreProfileHooks(nullptr);
+	}
 
 	//======================================================================================
 	// 更新
@@ -133,6 +163,8 @@ namespace App::Object
 		const double _frameMs = m_hasLastUpdateTime ? ElapsedMs(m_lastUpdateTime, _now) : 0.0;
 		m_lastUpdateTime = _now;
 		m_hasLastUpdateTime = true;
+
+		if (m_state == EState::Breakdown) m_breakdownFrameCount++;
 
 		if (m_state == EState::Measure && _frameMs > 0.0)
 		{
@@ -152,6 +184,7 @@ namespace App::Object
 		case EState::Spawn:		UpdateSpawn(a_context);		break;
 		case EState::Settle:	UpdateSettle(a_context);	break;
 		case EState::Measure:	UpdateMeasure(a_context);	break;
+		case EState::Breakdown:	UpdateBreakdown(a_context);	break;
 		case EState::Done:		break;
 		}
 	}
@@ -234,12 +267,32 @@ namespace App::Object
 		// 途中で落ちても残るよう、段ごとに書き直す
 		WriteReport(a_context);
 
+		if (m_breakdownSec > 0.0f)
+		{
+			BeginBreakdown(a_context);
+			return;
+		}
+		AdvanceStage(a_context);
+	}
+
+	void ECSBenchmark::UpdateBreakdown(Engine::GameObject::ObjectContext& a_context)
+	{
+		if (m_stateTime < m_breakdownSec) return;
+
+		FinishBreakdown(a_context);
+		WriteReport(a_context);
+		AdvanceStage(a_context);
+	}
+
+	void ECSBenchmark::AdvanceStage(Engine::GameObject::ObjectContext& a_context)
+	{
 		// 重くなりすぎたら打ち切る
 		const StageResult& _result = m_resultVec.back();
 		m_stageIndex++;
 		if (_result.avgFrameMs > static_cast<double>(m_stopFrameMs) || GetNextStageFishNum() == 0)
 		{
 			m_state = EState::Done;
+			WriteReport(a_context);
 			if (m_isQuitOnFinish && a_context.pServices && a_context.pServices->pMainEngine)
 			{
 				a_context.pServices->pMainEngine->ReserveQuit();
@@ -251,8 +304,141 @@ namespace App::Object
 		m_stateTime = 0.0f;
 	}
 
+	//======================================================================================
+	// 内訳の計測
+	//--------------------------------------------------------------------------------------
+	// 区間計測の受け口(g_profileCallback)は1つしか無いので、前のもの(エディターのプロファイラ)を
+	// 控えて、こちらで受けた後にそのまま渡す。終わったら控えたものへ戻す
+	//======================================================================================
+	void ECSBenchmark::BeginBreakdown(Engine::GameObject::ObjectContext& a_context)
+	{
+		// ECS 側の記録も取り直す(数えながらの ModelDrawSystem の時間を見る)
+		if (Engine::ECS::ECSWorldProfiler* _pProfiler = a_context.pWorld->RefProfiler())
+		{
+			_pProfiler->ResetTaskTimings();
+		}
+
+		// 積み込みの区間
+		m_pHookedSubmitter = nullptr;
+		if (a_context.pServices && a_context.pServices->pGraphicsEngine)
+		{
+			m_pHookedSubmitter = a_context.pServices->pGraphicsEngine->RefDrawSubmitter();
+		}
+		if (m_pHookedSubmitter)
+		{
+			m_pHookedSubmitter->ResetTiming();
+			m_pHookedSubmitter->SetTimingEnabled(true);
+		}
+
+		// 区間計測の受け口
+		if (!m_isProfileHooked)
+		{
+			m_spScopeCollector = std::make_shared<ScopeCollector>();
+			m_prevProfileCallback = Core::Debug::g_profileCallback;
+
+			std::shared_ptr<ScopeCollector> _spCollector = m_spScopeCollector;
+			Core::Debug::ProfileCallback _prev = m_prevProfileCallback;
+			Core::Debug::SetProfileCallback(
+				[_spCollector, _prev](const Core::Debug::ProfileResult& a_result)
+				{
+					{
+						std::lock_guard<std::mutex> _lock(_spCollector->mutex);
+						_spCollector->msMap[a_result.name] += a_result.ms;
+					}
+					if (_prev) _prev(a_result);
+				}
+			);
+			m_isProfileHooked = true;
+		}
+
+		m_breakdownBeginTick = __rdtsc();
+		m_breakdownBeginTime = std::chrono::steady_clock::now();
+		m_breakdownFrameCount = 0;
+
+		m_state = EState::Breakdown;
+		m_stateTime = 0.0f;
+	}
+
+	void ECSBenchmark::FinishBreakdown(Engine::GameObject::ObjectContext& a_context)
+	{
+		const uint64_t _endTick = __rdtsc();
+		const auto _endTime = std::chrono::steady_clock::now();
+
+		StageResult& _result = m_resultVec.back();
+		_result.breakdownFrameNum = m_breakdownFrameCount;
+		_result.submitSectionMsVec.assign(static_cast<size_t>(Engine::Graphics::ESubmitSection::Num), 0.0);
+		_result.scopeMsVec.assign(BREAKDOWN_SCOPE_NUM, 0.0);
+
+		const double _frames = static_cast<double>((std::max)(m_breakdownFrameCount, uint64_t(1)));
+
+		// カウンターの1ms あたりの数 : 同じ区間を時計とカウンターの両方で測って割る
+		const double _elapsedMs = ElapsedMs(m_breakdownBeginTime, _endTime);
+		const double _ticksPerMs = (_elapsedMs > 0.0) ? static_cast<double>(_endTick - m_breakdownBeginTick) / _elapsedMs : 0.0;
+
+		if (m_pHookedSubmitter && _ticksPerMs > 0.0)
+		{
+			const Engine::Graphics::SubmitTiming& _timing = m_pHookedSubmitter->GetTiming();
+			for (size_t _i = 0; _i < _timing.ticks.size(); ++_i)
+			{
+				_result.submitSectionMsVec[_i] = static_cast<double>(_timing.ticks[_i]) / _ticksPerMs / _frames;
+			}
+			_result.submitItemNum = static_cast<double>(_timing.itemCount) / _frames;
+		}
+
+		if (m_spScopeCollector)
+		{
+			std::lock_guard<std::mutex> _lock(m_spScopeCollector->mutex);
+			for (size_t _i = 0; _i < BREAKDOWN_SCOPE_NUM; ++_i)
+			{
+				const auto _it = m_spScopeCollector->msMap.find(BREAKDOWN_SCOPE_NAMES[_i]);
+				if (_it != m_spScopeCollector->msMap.end()) _result.scopeMsVec[_i] = _it->second / _frames;
+			}
+		}
+
+		// 数えながらの ModelDrawSystem(ECS 側の記録はフレーム数を Update フェーズの回数で数える)
+		if (Engine::ECS::ECSWorldProfiler* _pProfiler = a_context.pWorld->RefProfiler())
+		{
+			_pProfiler->Capture();
+			const Engine::ECS::ECSWorldSnapshot& _snapshot = _pProfiler->GetSnapshot();
+			uint64_t _ecsFrames = 0;
+			for (const Engine::ECS::ECSPhaseTimeProfile& _phase : _snapshot.phaseTimes)
+			{
+				if (_phase.phase == Engine::ECS::ESystemPhase::Update) _ecsFrames = _phase.callCount;
+			}
+			if (_ecsFrames > 0)
+			{
+				for (const Engine::ECS::ECSSystemTaskProfile& _task : _snapshot.systemTasks)
+				{
+					if (_task.name == "ModelDrawSystem") _result.modelDrawTimedMs += _task.totalMs / static_cast<double>(_ecsFrames);
+				}
+			}
+		}
+
+		RestoreProfileHooks(&a_context);
+	}
+
+	void ECSBenchmark::RestoreProfileHooks(const Engine::GameObject::ObjectContext* /*a_pContext*/)
+	{
+		if (m_pHookedSubmitter)
+		{
+			m_pHookedSubmitter->SetTimingEnabled(false);
+			m_pHookedSubmitter = nullptr;
+		}
+
+		if (m_isProfileHooked)
+		{
+			Core::Debug::SetProfileCallback(m_prevProfileCallback);
+			m_prevProfileCallback = nullptr;
+			m_isProfileHooked = false;
+		}
+		m_spScopeCollector = nullptr;
+	}
+
 	void ECSBenchmark::Release(Engine::GameObject::ObjectContext& a_context)
 	{
+		// 差し込んだ受け口を外す
+		RestoreProfileHooks(&a_context);
+
 		// 途中で抜けても、測れた段までは残す
 		if (!m_resultVec.empty() && !m_isReportWritten) WriteReport(a_context);
 
@@ -503,6 +689,40 @@ namespace App::Object
 		}
 
 		_out += std::format("\n60FPS({:.1f}ms)を保てた最大 : {} 匹\n", FRAME_MS_60FPS, _max60FpsNum);
+
+		//------------------------------------------------------------------------------
+		// 内訳
+		//------------------------------------------------------------------------------
+		_out += std::format("\n## 内訳(1フレームあたり ms。計測とは別に {:.1f} 秒、区間を数えながら測った値)\n", m_breakdownSec);
+		_out += "ModelDraw = 上の表の ModelDrawSystem(数えない) / Timed = 数えながらの ModelDrawSystem(差が数える重さ)\n";
+		_out += "ModelGet〜AddItem = SubmitModel の区間(__rdtsc の積算)。Other = Timed から区間の合計を引いた残り(ECS の反復・呼び出し・数える重さ)\n";
+		_out += "GPUWait〜Present = フレームに1回の処理(ENGINE_PROFILE_SCOPE)。GfxExec は UpBuffer / Sort / UpIndex / Pipeline を含む\n";
+		_out += "GPUWait が伸びているなら GPU 側が間に合っていない(CPU は待っているだけ)\n\n";
+
+		_out += std::format("{:>7} {:>9} {:>8} {:>9}", "匹数", "ModelDraw", "Timed", "Items");
+		for (const char* _label : SUBMIT_SECTION_LABELS) _out += std::format(" {:>9}", _label);
+		_out += std::format(" {:>8}", "Other");
+		for (const char* _label : BREAKDOWN_SCOPE_LABELS) _out += std::format(" {:>8}", _label);
+		_out += "\n";
+
+		for (const StageResult& _result : m_resultVec)
+		{
+			if (_result.breakdownFrameNum == 0) continue;
+
+			const double _modelDrawMs = _result.taskVec.empty() ? 0.0 : _result.taskVec.back().ms;
+			_out += std::format("{:>7} {:>9.3f} {:>8.3f} {:>9.0f}", _result.fishNum, _modelDrawMs, _result.modelDrawTimedMs, _result.submitItemNum);
+
+			double _sectionSum = 0.0;
+			for (const double _ms : _result.submitSectionMsVec)
+			{
+				_out += std::format(" {:>9.3f}", _ms);
+				_sectionSum += _ms;
+			}
+			_out += std::format(" {:>8.3f}", _result.modelDrawTimedMs - _sectionSum);
+
+			for (const double _ms : _result.scopeMsVec) _out += std::format(" {:>8.3f}", _ms);
+			_out += "\n";
+		}
 		if (m_state != EState::Done) _out += "(計測の途中)\n";
 
 		_file << _out;
@@ -521,6 +741,7 @@ namespace App::Object
 		a_ar.Field("StartDelaySec", m_startDelaySec);
 		a_ar.Field("WarmupSec", m_warmupSec);
 		a_ar.Field("MeasureSec", m_measureSec);
+		a_ar.Field("BreakdownSec", m_breakdownSec);
 		a_ar.Field("IsQuitOnFinish", m_isQuitOnFinish);
 		a_ar.Field("AreaRadius", m_areaRadius);
 		a_ar.Field("SpawnRadius", m_spawnRadius);
@@ -543,6 +764,8 @@ namespace App::Object
 		Engine::EditorField::Field("Start Delay", m_startDelaySec, 0.1f, 0.0f, 60.0f);
 		Engine::EditorField::Field("Warmup", m_warmupSec, 0.1f, 0.0f, 60.0f);
 		Engine::EditorField::Field("Measure", m_measureSec, 0.1f, 0.1f, 60.0f);
+		Engine::EditorField::Field("Breakdown", m_breakdownSec, 0.1f, 0.0f, 60.0f);
+		Engine::EditorField::Tooltip("計測の後に、区間を数えながら内訳を測る長さ。0 なら測らない");
 		Engine::EditorField::Field("Quit On Finish", m_isQuitOnFinish);
 
 		Engine::EditorField::Header("魚");

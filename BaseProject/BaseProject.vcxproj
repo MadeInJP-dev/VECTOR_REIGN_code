@@ -2217,6 +2217,7 @@
     <ClInclude Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\SubmitTiming.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\FontSubmitDesc.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\GPUSkiningSbumitDesc.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\ModelSubmitDesc.h" />

@@ -8,6 +8,9 @@
 #include "Engine/Graphics/Frame/DrawSubmitter/Descs/FontSubmitDesc.h"
 #include "Engine/Graphics/Frame/DrawSubmitter/Descs/BoundarySubmitDesc.h"
 #include "Engine/Graphics/Frame/DrawList/TrailData.h"
+#include "Engine/Graphics/Frame/DrawSubmitter/SubmitTiming.h"
+
+#include <intrin.h>
 
 namespace Engine::ECS
 {
@@ -53,6 +56,25 @@ namespace Engine::Graphics
 		// 引く先(どれも GraphicsEngine の持ち物)を控える。
 		// DrawLists / PSO管理 / メッシュバッファ / カメラ管理 / デバイスを作った後に呼ぶこと
 		void Init(GraphicsEngine* a_pGraphicsEngine);
+
+		//--------------------------------------------------------------------------------------------
+		// 計測 : モデルの積み込みの区間ごとの時間(SubmitTiming.h)
+		//--------------------------------------------------------------------------------------------
+
+		/// <summary>
+		/// 区間ごとの時間を数えるか。止めている間は数えない(積算値も残る)
+		/// </summary>
+		void SetTimingEnabled(bool a_isEnabled) { m_isTiming = a_isEnabled; }
+
+		/// <summary>
+		/// 積算値を 0 に戻す
+		/// </summary>
+		void ResetTiming() { m_timing = {}; }
+
+		/// <summary>
+		/// 積算値。単位は __rdtsc のカウント
+		/// </summary>
+		const SubmitTiming& GetTiming() const { return m_timing; }
 
 		//--------------------------------------------------------------------------------------------
 		// 計算コマンド : スキニング
@@ -147,6 +169,22 @@ namespace Engine::Graphics
 
 	private:
 
+		/// <summary>
+		/// 計測中なら、a_refTick からの経過を区間へ足し、a_refTick を今の値へ進める
+		/// </summary>
+		void LapTiming(ESubmitSection a_section, uint64_t& a_refTick)
+		{
+			if (!m_isTiming) return;
+			const uint64_t _now = __rdtsc();
+			m_timing.ticks[static_cast<size_t>(a_section)] += _now - a_refTick;
+			a_refTick = _now;
+		}
+
+		/// <summary>
+		/// 計測中なら今のカウンター、止めていれば 0
+		/// </summary>
+		uint64_t BeginTiming() const { return m_isTiming ? __rdtsc() : 0; }
+
 		// テクスチャハンドルからSRVのインデックスを取得する(引けなければ -1)
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 
@@ -235,5 +273,9 @@ namespace Engine::Graphics
 		// 描画解像度(UIのピクセル座標をNDCへ直すのに使う)
 		UINT m_renderWidth = 0;
 		UINT m_renderHeight = 0;
+
+		// 計測(SetTimingEnabled で有効にしたときだけ数える)
+		bool m_isTiming = false;
+		SubmitTiming m_timing = {};
 	};
 }

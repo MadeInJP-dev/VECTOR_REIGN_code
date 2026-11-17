@@ -451,6 +451,9 @@ namespace Engine::Graphics
 	}
 	void GraphicsEngine::Execute()
 	{
+		// 描画の CPU 側の全体(積み終わった後の並べ替え・アップロード・コマンドの記録・提出)
+		ENGINE_PROFILE_SCOPE("GfxExecute");
+
 		// ここへ来る時点で、アプリ側の描画要求(カメラ・モデル・UI・ライト)は積み終わっている。
 		// 積むのは呼び出し側(Application::MainLoop の GameManager::Draw)の仕事で、
 		// エンジンはゲームを知らない
@@ -494,11 +497,14 @@ namespace Engine::Graphics
 		// バッファの更新
 		// ボーン行列は上の GameManager::Draw() で描くワールドぶんだけ積まれている。
 		// 「今の一番上のシーン」から引いてはいけない(ポーズ中は後ろのゲームのボーンが載らない)
-		m_upRenderContextVec[m_currentFrameIndex]->UpdateBuffer(
-			m_drawLists.GetInstanceDataVec(), m_drawLists.GetMeshMaterialVec(),
-			m_drawLists.GetMeshLodDataVec(),
-			m_drawLists.GetBoneMatrixVec()
-		);
+		{
+			ENGINE_PROFILE_SCOPE("GfxUpdateBuffer");
+			m_upRenderContextVec[m_currentFrameIndex]->UpdateBuffer(
+				m_drawLists.GetInstanceDataVec(), m_drawLists.GetMeshMaterialVec(),
+				m_drawLists.GetMeshLodDataVec(),
+				m_drawLists.GetBoneMatrixVec()
+			);
+		}
 		//------------------------------------------------------------------
 		// UIをレイヤー順に並べ替える
 		//
@@ -565,11 +571,17 @@ namespace Engine::Graphics
 
 		// 不透明の描画アイテムをソート : パスはこの並びからパス番号で自分のぶんを引く。
 		// 描く順のインスタンス番号の表に半透明の並びも続けるので、半透明を並べた後で呼ぶ
-		m_drawLists.SortItems();
+		{
+			ENGINE_PROFILE_SCOPE("OpaqueSort");
+			m_drawLists.SortItems();
+		}
 
 		// 描く順のインスタンス番号の表を上げる : 並びはソートで決まるので、必ずこの後。
 		// 各パスはこの表を「土台 + SV_GroupID.y」で引いて、同じメッシュをまとめて描く
-		m_upRenderContextVec[m_currentFrameIndex]->UpdateDrawInstanceIndexBuffer(m_drawLists.GetDrawInstanceIndexVec());
+		{
+			ENGINE_PROFILE_SCOPE("DrawIndexUpload");
+			m_upRenderContextVec[m_currentFrameIndex]->UpdateDrawInstanceIndexBuffer(m_drawLists.GetDrawInstanceIndexVec());
+		}
 
 		// トレイルの頂点を上げる。並べ替えるのは描画情報だけなので、頂点はいつ上げてもよい
 		m_upRenderContextVec[m_currentFrameIndex]->UpdateTrailBuffer(m_drawLists.GetTrailVertexVec());
@@ -605,7 +617,10 @@ namespace Engine::Graphics
 
 		// カメラごとの描画構成を回す。
 		// 各カメラは自分の最終出力テクスチャへ描くだけで、画面へ出すのは下の PresentTo
-		m_upCameraPipelines->Execute(m_upRenderContextVec[m_currentFrameIndex].get());
+		{
+			ENGINE_PROFILE_SCOPE("PipelineExecute");
+			m_upCameraPipelines->Execute(m_upRenderContextVec[m_currentFrameIndex].get());
+		}
 
 		// メインカメラが描いた絵をバックバッファへ載せる
 		m_upCameraPipelines->PresentTo(_pCmdList);
@@ -618,7 +633,10 @@ namespace Engine::Graphics
 			m_upParticleManager->FinishFrame(_pCmdList);
 		}
 
-		m_upRenderDevice->SubmitDirectCommandList(_pCmdList);
+		{
+			ENGINE_PROFILE_SCOPE("GfxSubmit");
+			m_upRenderDevice->SubmitDirectCommandList(_pCmdList);
+		}
 		m_upRenderContextVec[m_currentFrameIndex]->SetDirectCommandList(nullptr);
 
 		// 描画まわりの使われ方を取る(頼まれたフレームだけ)。
@@ -655,6 +673,7 @@ namespace Engine::Graphics
 		// 垂直同期やキューの詰まりでここは止まることがあるので、止まっている時間として数える
 		{
 			Thread::ThreadStateScope _idleScope(Thread::EThreadState::Idle);
+			ENGINE_PROFILE_SCOPE("Present");
 			m_upBackBuffer->Present(a_isVsync);
 		}
 	}

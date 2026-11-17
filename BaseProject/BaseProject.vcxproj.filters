@@ -3353,6 +3353,9 @@
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.h">
       <Filter>Source\Engine\Graphics\Frame\DrawSubmitter</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\SubmitTiming.h">
+      <Filter>Source\Engine\Graphics\Frame\DrawSubmitter</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\FontSubmitDesc.h">
       <Filter>Source\Engine\Graphics\Frame\DrawSubmitter\Descs</Filter>
     </ClInclude>
