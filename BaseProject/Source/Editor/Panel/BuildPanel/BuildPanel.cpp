@@ -42,6 +42,14 @@ namespace Editor
 			return _buf;
 		}
 
+		// 書き出し中に使う一時フォルダ : 書き出し先の横に置く(同じドライブなので名前の付け替えだけで移せる)
+		std::filesystem::path MakeStagingDirectory(const std::filesystem::path& a_packageDir)
+		{
+			std::filesystem::path _staging = a_packageDir;
+			_staging += L".書き出し中";
+			return _staging;
+		}
+
 		// a_path が a_dir の中(または同じ)か
 		bool IsInsideDirectory(const std::filesystem::path& a_path, const std::filesystem::path& a_dir)
 		{
@@ -393,6 +401,7 @@ namespace Editor
 			_isChanged |= DrawStringField("実行ファイル", _settings.exePath);
 			_isChanged |= DrawStringField("置くときの名前(空なら元の名前)", _settings.exeName);
 			_isChanged |= ImGui::Checkbox("exe と同じフォルダの dll も置く", &_settings.isCopyDll);
+			_isChanged |= ImGui::Checkbox("C++ ランタイムの dll も置く(VC++ 再頒布パッケージの無い PC 用)", &_settings.isCopyRuntimeDll);
 			_isChanged |= DrawStringList("一緒に置くファイル(説明書など)", _settings.extraFileVec);
 
 			_isChanged |= DrawExecuteBuildConfig();
@@ -595,7 +604,8 @@ namespace Editor
 			+ FormatBytes(_upPlan->GetTotalBytes()) + " を書き出す予定";
 		m_reportAssetVec = _context.assetGUIDVec;
 		m_reportPackageDirectory = _context.packageDirectory;
-		m_buildErrorVec.clear();
+		m_buildErrorVec = _upPlan->GetErrorVec();
+		if (!m_buildErrorVec.empty()) m_reportTitle += "(このままでは書き出せません)";
 		m_upReportPlan = std::move(_upPlan);
 	}
 
@@ -652,9 +662,22 @@ namespace Editor
 
 		m_reportAssetVec = _context.assetGUIDVec;
 		m_reportPackageDirectory = _context.packageDirectory;
-		m_reportTitle = "書き出し中 : " + Core::File::ToUTF8(_context.packageDirectory);
-		m_buildErrorVec.clear();
 		m_upReportPlan = std::move(_upPlan);
+
+		// 置いても起動しないもの(起動シーンが入らないなど)があれば書き出さない
+		m_buildErrorVec = m_upReportPlan->GetErrorVec();
+		if (!m_buildErrorVec.empty())
+		{
+			m_reportTitle = "書き出せません : 直すものが " + std::to_string(m_buildErrorVec.size()) + " 件あります(書き出し先は前のまま)";
+			ENGINE_WARNING("[Build] %s", m_reportTitle.c_str());
+			for (const auto& _planError : m_buildErrorVec)
+			{
+				ENGINE_WARNING("[Build] %s", _planError.c_str());
+			}
+			return false;
+		}
+
+		m_reportTitle = "書き出し中 : " + Core::File::ToUTF8(_context.packageDirectory);
 
 		// ここから先はワーカースレッド。予定(m_upReportPlan)は終わるまで作り直さない
 		m_doneCount = 0;
@@ -666,23 +689,31 @@ namespace Editor
 		m_buildThread = std::thread(
 			[this, a_isClean, _packageDir = _context.packageDirectory]()
 			{
-				bool _isSuccess = true;
+				//------------------------------------------------------------------
+				// 横の一時フォルダへ全部書いてから、書き出し先へ移す。
+				// 失敗・中止のときは一時フォルダを消すだけなので、書き出し先は前回のまま残る
+				//------------------------------------------------------------------
+				const std::filesystem::path _stagingDir = MakeStagingDirectory(_packageDir);
 
-				if (a_isClean)
+				// 前回が途中で落ちて残ったもの
+				std::error_code _ec;
+				std::filesystem::remove_all(Core::File::ToLongPath(_stagingDir), _ec);
+				if (_ec)
 				{
-					std::error_code _ec;
-					std::filesystem::remove_all(Core::File::ToLongPath(_packageDir), _ec);
-					if (_ec)
-					{
-						m_buildErrorVec.push_back("書き出し先を消せませんでした : "
-							+ Core::String::ToUTF8(Core::String::ToWideString(_ec.message())));
-						_isSuccess = false;
-					}
+					m_buildErrorVec.push_back(Core::File::ToUTF8(_stagingDir) + " : 前回の一時フォルダを消せませんでした ("
+						+ Core::String::ToUTF8(Core::String::ToWideString(_ec.message())) + ")");
 				}
 
-				if (_isSuccess)
+				bool _isSuccess = _ec ? false
+					: m_upReportPlan->Execute(_packageDir, _stagingDir, m_doneCount, m_doneBytes, m_isCancelRequested, m_buildErrorVec);
+
+				if (_isSuccess && !m_isCancelRequested.load())
 				{
-					_isSuccess = m_upReportPlan->Execute(m_doneCount, m_doneBytes, m_isCancelRequested, m_buildErrorVec);
+					_isSuccess = m_upReportPlan->Publish(_packageDir, _stagingDir, a_isClean, m_buildErrorVec);
+				}
+				else
+				{
+					std::filesystem::remove_all(Core::File::ToLongPath(_stagingDir), _ec);
 				}
 
 				m_isBuildSucceeded = _isSuccess && !m_isCancelRequested.load();
@@ -702,7 +733,7 @@ namespace Editor
 
 		if (m_isCancelRequested.load())
 		{
-			m_reportTitle = "中止しました(途中までのファイルが残っています)";
+			m_reportTitle = "中止しました(書き出し先は前のまま)";
 		}
 		else if (m_isBuildSucceeded)
 		{
@@ -711,7 +742,8 @@ namespace Editor
 		}
 		else
 		{
-			m_reportTitle = "書き出しに失敗したファイルがあります : " + std::to_string(m_buildErrorVec.size()) + " 件";
+			// 一時フォルダへ書く途中の失敗なら書き出し先は前のまま。置き換えの途中の失敗は中身を見てほしい
+			m_reportTitle = "書き出しに失敗しました : " + std::to_string(m_buildErrorVec.size()) + " 件(下の失敗を見てください)";
 		}
 
 		ENGINE_LOG("[Build] %s", m_reportTitle.c_str());

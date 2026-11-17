@@ -50,16 +50,36 @@ namespace Editor::Build
 		// 注意を残す(UTF-8)
 		void AddWarning(std::string a_message);
 
+		// 書き出しを止める理由を残す(UTF-8)。1つでもあれば書き出さない(置いても起動しないものなど)
+		void AddError(std::string a_message);
+
 		//-------------------------------------------------------------------------------------------
 		// 実行 : ワーカースレッドから呼ぶ
+		//
+		// 書き出し先(a_packageRoot)へ直接は書かず、横の一時フォルダ(a_stagingRoot)へ全部書いてから
+		// Publish で移す。途中で失敗・中止しても、書き出し先は前回の出力のまま残る
 		//-------------------------------------------------------------------------------------------
 
-		// 積んだものを全部書き出す。1件ずつ a_doneCount / a_doneBytes を進め、a_isCancel が立ったら抜ける
+		// 積んだものを一時フォルダへ全部書き出す。1件ずつ a_doneCount / a_doneBytes を進め、a_isCancel が立ったら抜ける
+		// 書き出し先は積んだ dstPath の a_packageRoot の部分を a_stagingRoot に置き換えた場所
 		// 失敗はそこで止めずに a_outErrorVec へ溜めて続ける。全部書けたら true
 		bool Execute(
+			const std::filesystem::path& a_packageRoot,
+			const std::filesystem::path& a_stagingRoot,
 			std::atomic<size_t>& a_doneCount,
 			std::atomic<uintmax_t>& a_doneBytes,
 			const std::atomic_bool& a_isCancel,
+			std::vector<std::string>& a_outErrorVec
+		) const;
+
+		// 一時フォルダに書いたものを書き出し先へ移す
+		//   a_isReplace : true  = 書き出し先を丸ごと入れ替える(前のものは残らない)
+		//                 false = 書いたファイルだけを上書きする(前のものの他のファイルは残る)
+		// 入れ替えに失敗したら書き出し先を元に戻す。移し終えたら一時フォルダは消す
+		bool Publish(
+			const std::filesystem::path& a_packageRoot,
+			const std::filesystem::path& a_stagingRoot,
+			bool a_isReplace,
 			std::vector<std::string>& a_outErrorVec
 		) const;
 
@@ -69,6 +89,7 @@ namespace Editor::Build
 
 		const std::vector<BuildPlanEntry>& GetEntryVec() const { return m_entryVec; }
 		const std::vector<std::string>& GetWarningVec() const { return m_warningVec; }
+		const std::vector<std::string>& GetErrorVec() const { return m_errorVec; }
 		uintmax_t GetTotalBytes() const { return m_totalBytes; }
 
 	private:
@@ -80,6 +101,7 @@ namespace Editor::Build
 
 		std::vector<BuildPlanEntry> m_entryVec = {};
 		std::vector<std::string> m_warningVec = {};
+		std::vector<std::string> m_errorVec = {};
 		uintmax_t m_totalBytes = 0;
 
 		// 積んだ書き出し先(小文字にした文字列) : Windows は大文字小文字を区別しないので

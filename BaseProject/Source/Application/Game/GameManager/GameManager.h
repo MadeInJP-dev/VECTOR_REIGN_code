@@ -56,6 +56,20 @@ namespace App::Game
 		/// </summary>
 		void Release();
 
+		// 起動時に開くシーン(ゲーム設定の頭の2項目)
+		struct StartupScenes
+		{
+			Core::GUID first;		// 初回シーン
+			Core::GUID loading;		// ロード画面のシーン(無効なら出さない)
+		};
+
+		/// <summary>
+		/// 起動時に開くシーンを、ゲーム設定のバイナリ(.obgmdt)から読む
+		/// </summary>
+		/// <remarks>提出用の書き出しが、置くシーンに入っているかを確かめるのに使う</remarks>
+		/// <returns>読めなかった項目は無効な GUID</returns>
+		static StartupScenes ReadStartupScenesFromBinary();
+
 	private:
 
 		/// <summary>

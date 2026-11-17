@@ -68,7 +68,8 @@ namespace Editor
 		// 提出用パッケージを生成 : 書き出し先が空でなければ、先に確認を出す
 		void RequestBuildPackage(EditorContext& a_editContext);
 
-		// 書き出しを始める。a_isClean なら書き出し先を消してから
+		// 書き出しを始める。一時フォルダへ書き終えてから書き出し先へ移す
+		// a_isClean なら書き出し先を丸ごと入れ替え、そうでなければ書いたファイルだけ上書きする
 		bool BuildPackage(EditorContext& a_editContext, bool a_isClean);
 
 		// 書き出し中の表示と、終わったときの片付け

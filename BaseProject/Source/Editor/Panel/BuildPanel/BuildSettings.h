@@ -56,6 +56,9 @@ namespace Editor::Build
 		std::string exePath = "x64/Release/BaseProject.exe";
 		std::string exeName = "";				// 置くときの名前。空なら元の名前
 		bool isCopyDll = true;					// exe と同じフォルダの .dll も置く
+		// C++ ランタイム(vcruntime / msvcp)と OpenMP(vcomp)の dll を、Visual Studio の Redist から置く。
+		// 置かないと、VC++ 再頒布パッケージの入っていない PC では起動できない
+		bool isCopyRuntimeDll = true;
 		std::vector<std::string> extraFileVec = {};	// 実行フォルダへそのまま置くもの(説明書.pdf など)
 
 		// 実行フォルダの EngineData の起動設定を書き換えるか。書き換えるときは executeBuildConfig の項目を書く
