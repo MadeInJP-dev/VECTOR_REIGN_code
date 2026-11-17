@@ -706,6 +706,9 @@
     <Filter Include="Source\Application\Object\Scene\TitleRunBackdrop">
       <UniqueIdentifier>{e4e1adea-4f34-43f2-bedb-69760413b9e4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Application\Object\Scene\ECSBenchmark">
+      <UniqueIdentifier>{7b3e9c41-2d5a-4f86-9e1b-ec5b0a7d3f21}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Application\Object\Sequence">
       <UniqueIdentifier>{6f2d9c15-3a84-4f0b-8f57-1d2a4b6c9e30}</UniqueIdentifier>
     </Filter>
@@ -1796,6 +1799,9 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Scene\TitleRunBackdrop\TitleRunBackdrop.cpp">
       <Filter>Source\Application\Object\Scene\TitleRunBackdrop</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.cpp">
+      <Filter>Source\Application\Object\Scene\ECSBenchmark</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.cpp">
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>
@@ -3347,6 +3353,9 @@
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.h">
       <Filter>Source\Engine\Graphics\Frame\DrawSubmitter</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\SubmitTiming.h">
+      <Filter>Source\Engine\Graphics\Frame\DrawSubmitter</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\FontSubmitDesc.h">
       <Filter>Source\Engine\Graphics\Frame\DrawSubmitter\Descs</Filter>
     </ClInclude>
@@ -3778,6 +3787,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Scene\TitleRunBackdrop\TitleRunBackdrop.h">
       <Filter>Source\Application\Object\Scene\TitleRunBackdrop</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.h">
+      <Filter>Source\Application\Object\Scene\ECSBenchmark</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h">
       <Filter>Source\Application\Object\Sequence\GarageSequence</Filter>

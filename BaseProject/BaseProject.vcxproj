@@ -919,6 +919,11 @@
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.cpp">
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Source\Application\Object\Scene\AmbientDustObject\AmbientDustObject.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -2212,6 +2217,7 @@
     <ClInclude Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\SubmitTiming.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\FontSubmitDesc.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\GPUSkiningSbumitDesc.h" />
     <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\ModelSubmitDesc.h" />
@@ -2419,6 +2425,7 @@
     <ClInclude Include="Source\Application\Object\Scene\Boundary\Boundary.h" />
     <ClInclude Include="Source\Application\Object\Scene\PlayerSpawner\PlayerSpawner.h" />
     <ClInclude Include="Source\Application\Object\Scene\TitleRunBackdrop\TitleRunBackdrop.h" />
+    <ClInclude Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.h" />
     <ClInclude Include="Source\Application\Systems\Render\ModelFadeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.h" />
     <ClInclude Include="Source\Application\Systems\Render\PointLightSystem.h" />

@@ -138,6 +138,10 @@ namespace Engine::Graphics
 
 	void DrawSubmitter::SubmitModel(const ModelSubmitDesc& a_desc)
 	{
+		// 計測(有効なときだけ) : 区間の境目で LapTiming を呼び、前の境目からの時間をその区間へ足す
+		uint64_t _tick = BeginTiming();
+		if (m_isTiming) m_timing.modelCount++;
+
 		const auto* _pModel = (*m_pResourceManager).Get(a_desc.modelHandle);
 		if (!_pModel) return;
 
@@ -157,6 +161,7 @@ namespace Engine::Graphics
 
 		// モデルが持っている描画コマンド（サブセット）を展開
 		const auto& _drawCmdVec = _pModel->GetDrawCommandVec();
+		LapTiming(ESubmitSection::ModelLookup, _tick);
 
 		for (size_t _cmdIndex = 0; _cmdIndex < _drawCmdVec.size(); ++_cmdIndex)
 		{
@@ -168,7 +173,9 @@ namespace Engine::Graphics
 			const Resource::Mesh* _pMesh = nullptr;
 			Handle<Resource::Material> _materialHandle = {};
 			const Resource::Material* _pMaterial = nullptr;
-			if (!FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial)) continue;
+			const bool _isFetched = FetchDrawResources(*_pModel, _cmd, _pMesh, _materialHandle, _pMaterial);
+			LapTiming(ESubmitSection::FetchResources, _tick);
+			if (!_isFetched) continue;
 
 			// -----------------------------------------------------
 			// 行列計算
@@ -202,7 +209,7 @@ namespace Engine::Graphics
 			}
 
 			// -----------------------------------------------------
-			// 各パスへの描画アイテム登録(共通処理)
+			// 各パスへの描画アイテム登録(共通処理)。中の区間はあちらで数える
 			// -----------------------------------------------------
 			RegisterDrawCommandToPasses(
 				_cmd, _pMesh, _materialHandle, _pMaterial,
@@ -210,6 +217,7 @@ namespace Engine::Graphics
 				IS_ANIMATION, 0 /*animatedVertexStart*/,
 				a_desc.colorScale, a_desc.emissiveScale, a_desc.bloomAdd, _psoKey,
 				_lodStart, _lodCount, a_desc.fade);
+			_tick = BeginTiming();
 		}
 	}
 
@@ -772,6 +780,9 @@ namespace Engine::Graphics
 			a_psoKey.permutationFlags |= static_cast<uint32_t>(EShaderPermutationFlags::DitherFade);
 		}
 
+		// 計測(有効なときだけ)。ここまでの準備は行列などと同じ区間に数える
+		uint64_t _tick = BeginTiming();
+
 		const auto& _msData = a_pMesh->GetMeshShaderData();
 		const auto& _subsetMeshlet = _msData.subsetMeshlets[a_cmd.subIdx];
 		const bool _isTransparent = (_queue == EGeometryQueue::Transparent);
@@ -791,6 +802,7 @@ namespace Engine::Graphics
 				if (_meshInstanceIndex != NOT_CREATED) return _meshInstanceIndex;
 
 				const MeshMaterial _meshMaterial = BuildMeshMaterial(a_pMaterial, a_albedoScale, a_emissiveScale, a_emissiveAdd);
+				LapTiming(ESubmitSection::Material, _tick);
 
 				MeshInstanceData _meshInstanceData = {};
 				_meshInstanceData.worldMat = a_mat.Transpose();
@@ -814,6 +826,8 @@ namespace Engine::Graphics
 
 		// モデルを受け取るパスへアイテムを流す。
 		// パスごとにPSOもパス番号も違うので、アイテム自体はパスの数だけ積む
+		LapTiming(ESubmitSection::Transform, _tick);
+
 		for (auto* _pPipelinePass : m_pCameraPipelines->GetGeometryPasses(_queue))
 		{
 			if (!_pPipelinePass) continue;
@@ -823,6 +837,7 @@ namespace Engine::Graphics
 			_pipelineKey.psHandle = _pPipelinePass->GetDefaultPSHandle();
 
 			auto _psoHandle = _pPipelinePass->RefPipelineBuilder().Request(_pipelineKey, m_pPipelineStateManager, *m_pResourceManager);
+			LapTiming(ESubmitSection::PSORequest, _tick);
 
 			// PSOを作れなかったアイテムは積まない : 描くときに引く先が無い。
 			//
@@ -833,12 +848,16 @@ namespace Engine::Graphics
 			// PSOごとに1回だけ知らせている
 			if (!_psoHandle.IsValid()) continue;
 
+			// インスタンスデータはパスをまたいで1回だけ作る(2つ目のパスからは番号を返すだけ)
+			const UINT _instanceIndex = _acquireInstanceIndex();
+			LapTiming(ESubmitSection::InstanceData, _tick);
+
 			Engine::Graphics::LightWeightDrawItem _item = {};
 			_item.meshHandle = a_cmd.meshHandle;
 			_item.materialHandle = a_materialHandle;
 			_item.isAnimation = a_isAnimation;
 			_item.subIndex = a_cmd.subIdx;
-			_item.meshInstanceIndex = _acquireInstanceIndex();
+			_item.meshInstanceIndex = _instanceIndex;
 			_item.subsetMeshletCount = _subsetMeshlet.meshletCount;
 			_item.psoID = _psoHandle.GetIndex();
 
@@ -862,6 +881,8 @@ namespace Engine::Graphics
 			}
 
 			m_pDrawLists->AddItem(_item);
+			if (m_isTiming) m_timing.itemCount++;
+			LapTiming(ESubmitSection::AddItem, _tick);
 		}
 	}
 
