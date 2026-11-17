@@ -26,9 +26,12 @@ namespace App::System
 	//   (BoostIntentComponent::isAscendIntent)に分けた。
 	//
 	// ・上昇(isAscendIntent)
-	//   押している間、boostPower で真上へ上がり、boostFuelPerSec ずつ燃料を使う。
-	//   ブーストのボタンとは別なので、ブーストしながら上昇すれば斜め上へ飛ぶ。
-	//   燃料が尽きたら上がらない。
+	//   押している間、ASCEND_SPEED で真上へ上がり、boostFuelPerSec ずつ燃料を使う。
+	//   ダッシュ(boostPower)ほど速くはしない。燃料が尽きたら上がらない。
+	//   上昇中もブーストは使える。
+	//     移動入力あり : その方向へ水平にダッシュし、上昇はそのまま続く
+	//     移動入力なし : 上昇の向き(真上)へ boostPower でダッシュする
+	//   上昇だけでも「向き」があるので、Shift を押せば何かしら飛べる。
 	//
 	//   水平前方 = (sinYaw, 0, cosYaw)
 	//   右       = (cosYaw, 0, -sinYaw)
@@ -65,6 +68,11 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
+		// 上昇ボタンでの上昇の速さ(m/秒)。ダッシュ(boostPower)より遅く、落下より十分速く。
+		// BoostParamsComponent の保存値にしないのは、足すと既存のバイナリ(.ob*)を
+		// すべて保存し直す必要があるため。機体ごとに変えたくなったら保存値へ移す
+		constexpr float ASCEND_SPEED = 20.0f;
+
 		/// <summary>
 		/// 押していない間だけ燃料を回復する
 		/// </summary>
@@ -95,9 +103,14 @@ namespace App::System
 		/// 進む向きを決める。上下を書くべきフレームなら a_outApplyVertical を立てる。
 		/// 入力がまったく無ければ 0 ベクトルを返す
 		/// </summary>
+		/// <param name="a_look">視点(Yaw を水平の基準にする)</param>
+		/// <param name="a_moveIntent">移動入力(Y は急降下・人型ボスの高度合わせ)</param>
+		/// <param name="a_isAscend">上昇ボタンを押しているか。ほかに入力が無ければ真上を向く</param>
+		/// <param name="a_outApplyVertical">上下の速度を書くべきなら true</param>
 		Math::Vector3 CalcBoostDir(
 			const Component::LookAngleComponent& a_look,
 			const Component::MoveIntentComponent& a_moveIntent,
+			bool a_isAscend,
 			bool& a_outApplyVertical)
 		{
 			//----------------------------------------------------------
@@ -125,8 +138,16 @@ namespace App::System
 				a_outApplyVertical = true;
 			}
 
+			// 上昇ボタンだけを押しているなら、上昇の向き(真上)へダッシュする。
+			// 移動入力もあるときは水平のダッシュにして、上昇は ApplyAscend に任せる
+			// (混ぜて正規化すると、水平のダッシュが遅くなるため)
+			if (a_isAscend && _dir.LengthSquared() <= 1e-6f)
+			{
+				_dir = { 0.0f, 1.0f, 0.0f };
+				a_outApplyVertical = true;
+			}
+
 			// 入力がまったく無いときは向きなし(0)を返す。呼ぶ側は吹かさない。
-			// 以前はここで真上を向けていたが、上昇は専用のボタン(ApplyAscend)に分けた
 			//
 			// 向きが決まらないときは、踏み込みが残っていればそちらだけで押し出す
 			const float _lenSq = _dir.LengthSquared();
@@ -236,7 +257,7 @@ namespace App::System
 		/// 上昇ボタンを押している間、燃料を使って真上へ上げる
 		/// </summary>
 		/// <param name="a_intent">上昇の入力</param>
-		/// <param name="a_boost">速さ(boostPower)と毎秒の燃料(boostFuelPerSec)</param>
+		/// <param name="a_boost">毎秒の燃料(boostFuelPerSec)</param>
 		/// <param name="a_state">燃料を減らす</param>
 		/// <param name="a_vel">上下の目標速度を書く</param>
 		/// <param name="a_dt">経過秒数</param>
@@ -256,8 +277,8 @@ namespace App::System
 			a_state.currentFuel = (std::max)(0.0f, a_state.currentFuel - a_boost.boostFuelPerSec * a_dt);
 
 			// 直前に GravitySystem が足した落下ぶんも、ここで差し替えて打ち消す。
-			// 速さは以前の「入力なしのブースト = 真上」と同じ boostPower
-			a_vel.value.y = a_boost.boostPower;
+			// 同じフレームで上へのダッシュをするときは、後で ApplyVerticalBoost が上書きする
+			a_vel.value.y = ASCEND_SPEED;
 			return true;
 		}
 	}
@@ -322,7 +343,7 @@ namespace App::System
 					if (!_isTapActive && _state.currentFuel <= _boostComp.boostFuel) continue;
 
 					bool _applyVertical = false;
-					const Math::Vector3 _dir = CalcBoostDir(_lookComp, _moveIntent, _applyVertical);
+					const Math::Vector3 _dir = CalcBoostDir(_lookComp, _moveIntent, _isAscending, _applyVertical);
 
 					// 移動の入力が無いときは、ブーストを押しても何もしない(燃料も使わない)。
 					// 踏み込みの残りだけは、蹴り出した向きへ押し出し続ける
