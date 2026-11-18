@@ -243,12 +243,6 @@
       <PrecompiledHeaderOutputFile>$(IntDir)EnginePCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Engine/EnginePCH.h</ForcedIncludeFiles>
     </ClCompile>
-    <ClCompile Include="Source\Core\CorePCH.cpp">
-      <PrecompiledHeader>Create</PrecompiledHeader>
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Effect\EffectEventSystem.cpp">
       <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
@@ -1860,41 +1854,6 @@
     <ClCompile Include="Source\Engine\Time\FPSController\FPSController.cpp" />
     <ClCompile Include="Source\Engine\Time\HitchMonitor\HitchMonitor.cpp" />
     <ClCompile Include="Source\Engine\Time\TimeManager.cpp" />
-    <ClCompile Include="Source\Core\BinaryHelper\BinaryHelper.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Core\GUID\GUID.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Core\Math\Vector\Vector3.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Core\Math\Vector\Vector2.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Core\Math\Vector\Vector4.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Core\Math\Quaternion.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
-    <ClCompile Include="Source\Core\Math\Matrix.cpp">
-      <PrecompiledHeaderFile>Core/CorePCH.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)CorePCH.pch</PrecompiledHeaderOutputFile>
-      <ForcedIncludeFiles>Core/CorePCH.h</ForcedIncludeFiles>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Window\NativeWindow.cpp" />
     <ClCompile Include="Source\Engine\Config\ConfigRegistry.cpp" />
     <ClCompile Include="Source\Engine\Config\BuildConfig.cpp" />
@@ -2001,10 +1960,8 @@
     <ClInclude Include="Source\Engine\DevTool\IDevTool.h" />
     <ClInclude Include="Source\Application\AppPCH.h" />
     <ClInclude Include="Source\Engine\EnginePCH.h" />
-    <ClInclude Include="Source\Core\CorePCH.h" />
     <ClInclude Include="Source\Editor\EditorCommon.h" />
     <ClInclude Include="Source\Application\AppCommon.h" />
-    <ClInclude Include="Source\Core\Core.h" />
     <ClInclude Include="Source\Application\Components\Effect\EffectEventsComponent.h" />
     <ClInclude Include="Source\Application\Systems\Effect\EffectEventSystem.h" />
     <ClInclude Include="Source\Engine\Effect\EffectInstance.h" />
@@ -2449,12 +2406,6 @@
     <ClInclude Include="Source\Engine\Physics\Core\PysicsObjectLayerPairFilter\PysicsObjectLayerPairFilter.h" />
     <ClInclude Include="Source\Engine\Physics\PhysicsEngine.h" />
     <ClInclude Include="Source\Engine\Physics\PhysicsWorld.h" />
-    <ClInclude Include="Source\Core\Algorithm\Graph\GroupTopologicalSort.h" />
-    <ClInclude Include="Source\Core\Algorithm\Graph\TopologicalSort.h" />
-    <ClInclude Include="Source\Core\EnumFlags\EnumFlags.h" />
-    <ClInclude Include="Source\Core\File\FileUtility.h" />
-    <ClInclude Include="Source\Core\String\StringUtility.h" />
-    <ClInclude Include="Source\Core\TypeInfo\TypeInfo.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Common\AnimatedMeshVertex.h" />
     <ClInclude Include="Source\Engine\Audio\AudioManager.h" />
@@ -2739,24 +2690,6 @@
     <ClInclude Include="Source\Engine\Time\FPSController\FPSController.h" />
     <ClInclude Include="Source\Engine\Time\HitchMonitor\HitchMonitor.h" />
     <ClInclude Include="Source\Engine\Time\TimeManager.h" />
-    <ClInclude Include="Source\Core\BinaryHelper\BinaryHelper.h" />
-    <ClInclude Include="Source\Core\Debug\DebugLog.h" />
-    <ClInclude Include="Source\Core\Debug\Profile\Time\TimeProfileScope.h" />
-    <ClInclude Include="Source\Core\Debug\Profile\Hitch\HitchReport.h" />
-    <ClInclude Include="Source\Core\GUID\GUID.h" />
-    <ClInclude Include="Source\Core\JSONHelper\JSONForward.h" />
-    <ClInclude Include="Source\Core\JSONHelper\JSONHelper.h" />
-    <ClInclude Include="Source\Core\Math\Alignment.h" />
-    <ClInclude Include="Source\Core\Math\Color.h" />
-    <ClInclude Include="Source\Core\Math\DirectX\Math_DirectX.h" />
-    <ClInclude Include="Source\Core\Math\Matrix.h" />
-    <ClInclude Include="Source\Core\Math\Quaternion.h" />
-    <ClInclude Include="Source\Core\Math\Random.h" />
-    <ClInclude Include="Source\Core\Math\Vector\Vector2.h" />
-    <ClInclude Include="Source\Core\Math\Vector\Vector3.h" />
-    <ClInclude Include="Source\Core\Math\Vector\Vector4.h" />
-    <ClInclude Include="Source\Core\Math\TRS.h" />
-    <ClInclude Include="Source\Core\Math\Ray.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\HandlePool\HandlePool.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\AtomicItemPool.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\ItemPool.h" />
@@ -3514,11 +3447,15 @@
   <ItemGroup>
     <Image Include="Resource\VECTOR_REIGN.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core.vcxproj">
+      <Project>{aae37a82-851a-4d6d-91ce-daa6fc9d31fa}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
   <!--
     .cpp は自分の分類の PCH を使う(トップの Pch.h は外部ライブラリの .cpp だけ)。
-      Source\Core\        -> Core/CorePCH.h
       Source\Engine\      -> Engine/EnginePCH.h(既定)
       Source\Application\ -> Application/AppPCH.h(main.cpp も)
       Source\Editor\      -> Editor/EditorPCH.h
@@ -3526,7 +3463,6 @@
   -->
   <Target Name="CheckPch" BeforeTargets="ClCompile">
     <ItemGroup>
-      <_PchMismatch Include="@(ClCompile)" Condition="$([System.String]::Copy('%(ClCompile.Identity)').StartsWith('Source\Core\')) And '%(ClCompile.PrecompiledHeaderFile)' != 'Core/CorePCH.h'" />
       <_PchMismatch Include="@(ClCompile)" Condition="$([System.String]::Copy('%(ClCompile.Identity)').StartsWith('Source\Engine\')) And '%(ClCompile.PrecompiledHeaderFile)' != 'Engine/EnginePCH.h'" />
       <_PchMismatch Include="@(ClCompile)" Condition="$([System.String]::Copy('%(ClCompile.Identity)').StartsWith('Source\Application\')) And '%(ClCompile.PrecompiledHeaderFile)' != 'Application/AppPCH.h'" />
       <_PchMismatch Include="@(ClCompile)" Condition="$([System.String]::Copy('%(ClCompile.Identity)').StartsWith('Source\Editor\')) And '%(ClCompile.PrecompiledHeaderFile)' != 'Editor/EditorPCH.h'" />

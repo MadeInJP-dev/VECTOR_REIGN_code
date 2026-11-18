@@ -1,0 +1,153 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Algorithm">
+      <UniqueIdentifier>{01bb81fb-4f12-4487-817e-435d364bc037}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Algorithm\Graph">
+      <UniqueIdentifier>{64520324-937d-4f1f-81a5-b491f6ae707e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="BinaryHelper">
+      <UniqueIdentifier>{ecbf8823-688d-40dc-ae09-71e526ba5db5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug">
+      <UniqueIdentifier>{ecf87967-71e1-43ce-aaaa-f16f61920153}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug\Profile">
+      <UniqueIdentifier>{a98a91ae-a354-486a-ac93-531d753cf2b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug\Profile\Hitch">
+      <UniqueIdentifier>{fe27a16c-38ac-4555-843b-84841f208905}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug\Profile\Time">
+      <UniqueIdentifier>{403c67bb-f097-4644-9f10-f722577b30ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EnumFlags">
+      <UniqueIdentifier>{ec3a0b5f-323a-4e08-ae96-fa67e899534a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="File">
+      <UniqueIdentifier>{d5fbdea5-33ca-46f2-9dd8-a129bd1cd2bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GUID">
+      <UniqueIdentifier>{35b9892a-a580-4bd9-8093-ee949791be77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="JSONHelper">
+      <UniqueIdentifier>{2ed401e6-8ab2-4fe0-b909-a1c8cd0e899e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math">
+      <UniqueIdentifier>{782c2682-7cf8-495f-8d95-7d033c3442de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math\DirectX">
+      <UniqueIdentifier>{83da55f9-f019-4eaa-a442-f08764eea8ae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math\Vector">
+      <UniqueIdentifier>{ce1e813c-12e8-49a2-8e46-55657ba6b8e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="String">
+      <UniqueIdentifier>{70b77f50-cabd-411f-9377-be9df7b7bff6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TypeInfo">
+      <UniqueIdentifier>{d90c2301-28e5-455d-a3b3-ef234b36a8be}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Core\CorePCH.cpp" />
+    <ClCompile Include="Source\Core\BinaryHelper\BinaryHelper.cpp">
+      <Filter>BinaryHelper</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Core\GUID\GUID.cpp">
+      <Filter>GUID</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Core\Math\Matrix.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Core\Math\Quaternion.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Core\Math\Vector\Vector2.cpp">
+      <Filter>Math\Vector</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Core\Math\Vector\Vector3.cpp">
+      <Filter>Math\Vector</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Core\Math\Vector\Vector4.cpp">
+      <Filter>Math\Vector</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Core\CorePCH.h" />
+    <ClInclude Include="Source\Core\Core.h" />
+    <ClInclude Include="Source\Core\EnumFlags\EnumFlags.h">
+      <Filter>EnumFlags</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Algorithm\Graph\GroupTopologicalSort.h">
+      <Filter>Algorithm\Graph</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Algorithm\Graph\TopologicalSort.h">
+      <Filter>Algorithm\Graph</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\BinaryHelper\BinaryHelper.h">
+      <Filter>BinaryHelper</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Debug\DebugLog.h">
+      <Filter>Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Debug\Profile\Time\TimeProfileScope.h">
+      <Filter>Debug\Profile\Time</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Debug\Profile\Hitch\HitchReport.h">
+      <Filter>Debug\Profile\Hitch</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\File\FileUtility.h">
+      <Filter>File</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\GUID\GUID.h">
+      <Filter>GUID</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\JSONHelper\JSONForward.h">
+      <Filter>JSONHelper</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\JSONHelper\JSONHelper.h">
+      <Filter>JSONHelper</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Alignment.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Color.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Matrix.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Quaternion.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Random.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Ray.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\TRS.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\DirectX\Math_DirectX.h">
+      <Filter>Math\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Vector\Vector2.h">
+      <Filter>Math\Vector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Vector\Vector3.h">
+      <Filter>Math\Vector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Math\Vector\Vector4.h">
+      <Filter>Math\Vector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\String\StringUtility.h">
+      <Filter>String</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\TypeInfo\TypeInfo.h">
+      <Filter>TypeInfo</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
