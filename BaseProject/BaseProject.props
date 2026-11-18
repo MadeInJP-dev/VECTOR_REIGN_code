@@ -25,7 +25,9 @@
            同名 .cpp があると obj が黙って上書きされるので、ファイル名は
            プロジェクトの中で一意にすること -->
       <PrecompiledHeader>Use</PrecompiledHeader>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)..\Library\Include;$(ProjectDir)..\Library\Include\DirectXMesh-main;$(ProjectDir)..\Library\Include\imgui-docking;$(ProjectDir)..\Library\Include\ImGuizmo-master;$(ProjectDir)..\Library\Include\imnodes-master;$(ProjectDir)..\Library\Include\DXC;$(ProjectDir)..\Library\Include\stb-master;$(ProjectDir)..\Library\Include\DirectXTex;$(ProjectDir)..\Library\Include\DirectX12;$(ProjectDir)..\Library\Include\DirectXTK12;$(ProjectDir)..\Library\Include\Jolt</AdditionalIncludeDirectories>
+      <!-- 全部の層が使う Include だけを置く(Pch.h が読む DirectXMesh / DirectX12 / DirectXTK12 と、Library\Include の直下)。
+           1つの層だけが使うライブラリ(ImGui 系は Editor、DXC / DirectXTex / Jolt / stb は Engine)は、その層の vcxproj で足す -->
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)..\Library\Include;$(ProjectDir)..\Library\Include\DirectXMesh-main;$(ProjectDir)..\Library\Include\DirectX12;$(ProjectDir)..\Library\Include\DirectXTK12</AdditionalIncludeDirectories>
       <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <!-- RTTI は使わない方針。型は Engine::TypeInfo で扱う(Utility/TypeInfo/TypeInfo.h) -->

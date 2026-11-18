@@ -69,6 +69,10 @@
       <PrecompiledHeaderFile>Engine/EnginePCH.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(IntDir)EnginePCH.pch</PrecompiledHeaderOutputFile>
       <ForcedIncludeFiles>Engine/EnginePCH.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <!-- Engine だけが使うライブラリ。
+           DXC は共通の DirectX12 より前に置く(d3d12shader.h が両方にあり、DXC 側を読む)。
+           Jolt は後ろに置く(Jolt の Core/Core.h がプロジェクトの Core/Core.h より先に見つからないように) -->
+      <AdditionalIncludeDirectories>$(ProjectDir)..\Library\Include\DXC;%(AdditionalIncludeDirectories);$(ProjectDir)..\Library\Include\stb-master;$(ProjectDir)..\Library\Include\DirectXTex;$(ProjectDir)..\Library\Include\Jolt</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
