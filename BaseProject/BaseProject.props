@@ -61,6 +61,30 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
+  <!--
+    層の依存の向き(CodingStandards.md の「4.1 Layer Dependency」)をビルドで守る。
+    Include パスにはどの層も Source を入れるので、上の層のヘッダーを include してもコンパイルは通ってしまう。
+    そこで、ビルドの前に層のフォルダ(Source\<プロジェクト名>)の .h / .hpp / .inl / .cpp を読み、
+    行頭の #include "<禁止された層>/..." があれば止める(コメントの中の #include は数えない)。
+    使うのは公式の MSBuild の機能(プロパティ関数の File.ReadAllText と Regex、Error タスク)だけで、コンパイルとリンクには触れない。
+  -->
+  <PropertyGroup>
+    <LayerForbiddenIncludes Condition="'$(ProjectName)'=='Core'">Engine|Application|Editor</LayerForbiddenIncludes>
+    <LayerForbiddenIncludes Condition="'$(ProjectName)'=='Engine'">Application|Editor</LayerForbiddenIncludes>
+    <LayerForbiddenIncludes Condition="'$(ProjectName)'=='Application'">Editor</LayerForbiddenIncludes>
+  </PropertyGroup>
+  <Target Name="CheckLayerInclude" BeforeTargets="ClCompile" Condition="'$(LayerForbiddenIncludes)' != ''">
+    <PropertyGroup>
+      <_LayerIncludePattern>(?m)^[ \t]*#[ \t]*include[ \t]*["&lt;]($(LayerForbiddenIncludes))/[^"&gt;\r\n]*["&gt;]</_LayerIncludePattern>
+    </PropertyGroup>
+    <ItemGroup>
+      <_LayerSource Include="$(ProjectDir)Source\$(ProjectName)\**\*.h;$(ProjectDir)Source\$(ProjectName)\**\*.hpp;$(ProjectDir)Source\$(ProjectName)\**\*.inl;$(ProjectDir)Source\$(ProjectName)\**\*.cpp" />
+      <_LayerViolation Include="@(_LayerSource)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_LayerSource.FullPath)')), '$(_LayerIncludePattern)'))">
+        <IncludeLine>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('%(_LayerSource.FullPath)')), '$(_LayerIncludePattern)').Value.Trim())</IncludeLine>
+      </_LayerViolation>
+    </ItemGroup>
+    <Error Condition="'@(_LayerViolation)' != ''" Text="$(ProjectName) から上の層($(LayerForbiddenIncludes))を include しています(CodingStandards.md の 4.1)。下の層に窓口を置き、main.cpp でつなぐこと : @(_LayerViolation->'%(Identity) : %(IncludeLine)', ' / ')" />
+  </Target>
   <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
     <ClCompile>
       <PreprocessorDefinitions>WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
