@@ -17,6 +17,9 @@ namespace App::Object
 	/// 円が届いていないとき(プレイ中でない・プレイヤーが居ない)は置いたとおりに出す。
 	///
 	/// 内側の AimReticleHUD は銃のロックオン(LockOnTargetComponent)用で別枠。
+	///
+	/// ミサイルを溜めている間(Q / E を押している間)は、絵をその場で回す。
+	/// 回り出し・止まりはなめらかにし、止めた向きはそのまま残す。
 	/// </summary>
 	class CombatReticleHUD : public UIBase
 	{
@@ -51,6 +54,11 @@ namespace App::Object
 		// アンカーの PixelSize に内接する円
 		float CalcArtRadius() const;
 
+		/// <summary>溜めている間の回転を進める</summary>
+		/// <param name="a_isCharging">ミサイルを溜めているか</param>
+		/// <param name="a_dt">経過時間(秒)</param>
+		void UpdateSpin(bool a_isCharging, float a_dt);
+
 	private:
 
 		// ---- ランタイム ----
@@ -58,5 +66,9 @@ namespace App::Object
 		Math::Vector2 m_reticleCenter = {};
 		float m_reticleRadius = 0.0f;
 		bool  m_hasReticle = false;
+
+		// 溜めている間の回転(度)と、今の回る速さ(度/秒)
+		float m_spinAngle = 0.0f;
+		float m_spinSpeed = 0.0f;
 	};
 }

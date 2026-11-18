@@ -83,6 +83,10 @@ namespace App::Object::Decoration
 		/// </remarks>
 		Math::Vector2 sizeScale = { 1.0f, 1.0f };
 
+		/// <summary>飾りの向きへ足す回転(度)</summary>
+		/// <remarks>飾りそのものがその場で回る。位置のずれ(OffsetPos)は回さない</remarks>
+		float rotationAdd = 0.0f;
+
 		Math::Color tint = Engine::Color::WHITE;	// さらに掛ける色
 		Math::Vector2 uvOffsetAdd = {};				// UVオフセットへ足す
 
