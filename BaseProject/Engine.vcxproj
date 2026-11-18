@@ -1,0 +1,658 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{63c7155d-d1dc-4700-acc8-ca4620ad72a5}</ProjectGuid>
+    <RootNamespace>Engine</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <!-- 全プロジェクト共通の設定(資料/環境/PROJECT_SPLIT_PLAN.md) -->
+    <Import Project="BaseProject.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- Engine の .cpp は全部この PCH を使う(作るのは Engine/EnginePCH.cpp) -->
+      <PrecompiledHeaderFile>Engine/EnginePCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)EnginePCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Engine/EnginePCH.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Engine\EnginePCH.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Effect\EffectInstance.cpp" />
+    <ClCompile Include="Source\Engine\Effect\EffectPlayer.cpp" />
+    <ClCompile Include="Source\Engine\Effect\Trail\TrailNode.cpp" />
+    <ClCompile Include="Source\Engine\Effect\Trail\TrailNodePool.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorNode\AnimatorNode.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\TransitionArrow\TransitionArrow.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorParam.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneView.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Device\RenderDevice.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ZPrePass\GroundDepth.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDeviceManager.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\EffectPrefab\EffectPrefab.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\EffectPrefab\IO\EffectPrefabIO.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.cpp" />
+    <ClCompile Include="Source\Engine\Audio\AudioManager.cpp" />
+    <ClCompile Include="Source\Engine\Audio\AudioConfig.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Device\AsyncGPUManager\AsyncGPUManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\Builder\PipelineBuilder\RenderPipelineBuilder\RenderPipelineBuilder.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\Builder\RootSignatureBuilder\RootSignatureBuilder.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\CBAllocator\CBAllocator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\VideoMemoryTracker\VideoMemoryTracker.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Device\CommandContext\CommandContext.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Device\CommandContext\CommandPool\CommandPool.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\D3DObject\DescriptorHeap\DescriptorHeap.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\D3DObject\GPUResource\GPUResource.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\D3DObject\PipelineState\PipelineState.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\D3DObject\RootSignature\RootSignature.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\DescriptorHeapManager\Allocator\SamplerAllocator\SamplerAllocator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\DescriptorHeapManager\DescriptorHeapManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Device\FrameManager\FrameManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\ByteAddressBuffer\ByteAddressBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\ByteAddressBuffer\StaticByteAddressBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\DynamicBuffer\DynamicBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\GPUBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\IndexBuffer\DynamicIndexBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\MegaBuffer\MegaBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\D3D12\GPUBuffer\StaticBuffer\StaticBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\PipelineState\PipelineStateManager\PipelineStateManager.cpp" />
+    <ClCompile Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityTable.cpp" />
+    <ClCompile Include="Source\Engine\ECS\Schedule\SystemSchedule.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\World.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\WorldLifecycle.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.cpp" />
+    <ClCompile Include="Source\Engine\ECS\World\SystemRunner.cpp" />
+    <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp" />
+    <ClCompile Include="Source\Engine\ECS\ECSEngine.cpp" />
+    <ClCompile Include="Source\Engine\GameObject\BaseObject\BaseObject.cpp" />
+    <ClCompile Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.cpp" />
+    <ClCompile Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\GraphicsEngine.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\LightManager\LightManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\MeshBufferAllocator\MeshBufferAllocator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\GraphHeap\GraphHeap.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphCompiler\RenderGraphCompiler.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceAllocator.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Diagnostics\AliasingReport.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Utility\BlendPass\BlendPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Utility\MonitorPass\MonitorPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\Core\Pass\Pass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\Internal\Connection.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPipelineAsset\RenderingPipelineAsset.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\FrameCompute\SkinningCompute\SkinningCompute.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\FrameCompute\UpdateBLASPass\UpdateBLASPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\FrameCompute\ParticleSimulation\ParticleSimulation.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\RaytracingShadowPass\RaytracingShadowPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\RaytracingVolumeShadowPass\RaytracingVolumeShadowPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapPass\ShadowMapPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapMaskPass\ShadowMapMaskPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\RaytracingGIPass\RaytracingGIPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\RaytracingReflectionPass\RaytracingReflectionPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\DeferredLightingPass\DeferredLightingPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\StandardPipeline\StandardPipeline.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ParticlePass\ParticlePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Utility\CopyPass\CopyPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ZPrePass\ZPrePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Sky\SkyPass\SkyPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\ToneMap\ToneMapPass\ToneMapPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\UI\UIPass\UIPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\DebugLinePass\DebugLinePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\BoundaryPass\BoundaryPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\TransparentPass\TransparentPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\Shadow\ShadowTemporalAccumulationPass\ShadowTemporalAccumulationPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\Shadow\ShadowSpatialDenoisePass\ShadowSpatialDenoisePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\GI\GITemporalAccumulationPass\GITemporalAccumulationPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\GI\GISpatialDenoisePass\GISpatialDenoisePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\UpScale\UpScalePass\UpScalePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\BloomExtractPass\BloomExtractPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Blur\GaussianBlurPass\GaussianBlurPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\KawaseBlurPass\KawaseBlurPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\BloomCompositePass\BloomCompositePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\ScreenSpaceLensFlarePass\ScreenSpaceLensFlarePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Blur\RadialBlurPass\RadialBlurPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\GroundEffect\GroundFieldPass\GroundFieldPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Fog\SceneVolumetricFogPass\SceneVolumetricFogPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Fog\SceneFogCompositePass\SceneFogCompositePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Distortion\FishEyePass\FishEyePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\ScanLine\ScanLinePass\ScanLinePass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DamageEffect\DamageEffectPass\DamageEffectPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DoF\CoCPass\CoCPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DoF\DoFPass\DoFPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\AntiAliasing\TAAPass\TAAPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\GBufferPass\GBufferPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestClearPass\TestClearPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Present\FinalOutputPass\FinalOutputPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\GraphicsPipeline\GraphicsPipeline.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\IO\RenderingPipelineAssetIO.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraph.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\VirtualResource\VirtualResource.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\PassMetaRegistry\PassMetaRegistry.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestGBufferPass\TestGBufferPass.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\PipelineState\ShadingPipelineBuilder\ShadingPipelineBuilder.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputCollector\InputCollector.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Axis\InputAxisBase.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Axis\InputAxisForWindowsMouse\InputAxisForWindowsMouse.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Axis\InputAxisForWindows\InputAxisForWindows.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Axis\InputAxisForXInput\InputAxisForXInput.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Button\InputButtonForWindows\InputButtonForWindows.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Button\InputButtonForWindowsChord\InputButtonForWindowsChord.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputDevice\Button\InputButtonForXInput\InputButtonForXInput.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputManager\InputManager.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\Core\Job\Job.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\Internal\JobPool\JobPool.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\Internal\JobQueue\JobQueue.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\Internal\JobWorker\JobWorker.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\JobSystem.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\Profile\ThreadProfiler.cpp" />
+    <ClCompile Include="Source\Engine\MainEngine.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\RenderContext\RenderContext.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\BackBuffer\BackBuffer.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\DrawList\DrawList.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Device\GraphicsDevice\GraphicsDevice.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneAudio\SceneAudio.cpp" />
+    <ClCompile Include="Source\Engine\Scene\ScenePhysics\ScenePhysics.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\DebugDraw\DebugDraw.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Profile\GraphicsProfiler.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Particle\GPU\EmitterSlotPool\EmitterSlotPool.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Particle\GPU\GPUParticlePool\GPUParticlePool.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Particle\GPU\ParticleDrawTable\ParticleDrawTable.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Particle\ParticleBufferManager.cpp" />
+    <ClCompile Include="Source\Engine\Persistence\Archive\Archive.cpp" />
+    <ClCompile Include="Source\Engine\Physics\Core\PhysicsBroadPhaseLayer\PhysicsBroadPhaseLayer.cpp" />
+    <ClCompile Include="Source\Engine\Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter\PhysicsObjectVsBroadPhaseLayerFilter.cpp" />
+    <ClCompile Include="Source\Engine\Physics\Core\PysicsObjectLayerPairFilter\PysicsObjectLayerPairFilter.cpp" />
+    <ClCompile Include="Source\Engine\Physics\PhysicsEngine.cpp" />
+    <ClCompile Include="Source\Engine\Physics\PhysicsWorld.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\BLAS\BLAS.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\BLASCompactor\BLASCompactor.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\RayPSO\RayPSO.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\RayEngine.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\RayWorld\RayWorld.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\ShaderTable\ShaderTable.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Raytracing\RayWorld\TLAS\TLAS.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Animation\Animation.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Material\Material.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Mesh\RasterizationMesh\RasterizationMesh.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Mesh\RaytracingMesh\RaytracingMesh.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Vertex\Vertex.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Model\IO\ModelConverter\ModelConverter.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Model\IO\ModelIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Model\IO\Parser\tinyGLTF\tinyGLTF.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Model\IO\Processor\ModelProcessor.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Common\ScopedResourceBuild.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Model.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Node\Node.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Particles\IO\ParticlesIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Prefab\Prefab.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Prefab\IO\PrefabIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\QuadPolygon\QuadPolygon.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\DXCCompiler\DXCCompiler.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\Importer\Rasterizer\RasterizerImport.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Shader\IO\ShaderIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Shader\Shader.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Sound\IO\SoundIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Sound\Sound.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\IO\UIMaterialIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\UIPreset\UIPreset.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\UIPreset\IO\UIPresetIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\EffectAsset\EffectAsset.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\EffectAsset\IO\EffectAssetIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Creater\TextureCreater.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Importer\TextureImporter.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\TextureIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Texture\Texture.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Font\Font.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Data\Font\IO\FontIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.cpp" />
+    <ClCompile Include="Source\Engine\Scene\BaseScene\BaseScene.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneAmbient\SceneAmbient.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneConfig\SceneConfig.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManager.cpp" />
+    <ClCompile Include="Source\Engine\Time\DeltaTime\DeltaTime.cpp" />
+    <ClCompile Include="Source\Engine\Time\FPSController\FPSController.cpp" />
+    <ClCompile Include="Source\Engine\Time\HitchMonitor\HitchMonitor.cpp" />
+    <ClCompile Include="Source\Engine\Time\TimeManager.cpp" />
+    <ClCompile Include="Source\Engine\Window\NativeWindow.cpp" />
+    <ClCompile Include="Source\Engine\Config\ConfigRegistry.cpp" />
+    <ClCompile Include="Source\Engine\Config\BuildConfig.cpp" />
+    <ClCompile Include="Source\Engine\Window\WindowConfig.cpp" />
+    <ClCompile Include="Source\Engine\Time\TimeConfig.cpp" />
+    <ClCompile Include="Source\Engine\Input\InputManager\InputConfig.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\DebugDraw\DebugDrawConfig.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneViewConfig.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Engine\DevTool\IDevTool.h" />
+    <ClInclude Include="Source\Engine\EnginePCH.h" />
+    <ClInclude Include="Source\Engine\Effect\EffectInstance.h" />
+    <ClInclude Include="Source\Engine\Effect\EffectPlayer.h" />
+    <ClInclude Include="Source\Engine\Effect\Trail\TrailNode.h" />
+    <ClInclude Include="Source\Engine\Effect\Trail\TrailNodePool.h" />
+    <ClInclude Include="Source\Engine\EditorField\EditorField.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifier.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\IO\AnimatorIO.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorLayer.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorGraph.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\AnimatorNode\AnimatorNode.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorLayer\AnimatorGraph\TransitionArrow\TransitionArrow.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorParam.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\SubmitTiming.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\FontSubmitDesc.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\GPUSkiningSbumitDesc.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\ModelSubmitDesc.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\SpriteSubmitDesc.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawSubmitter\Descs\BoundarySubmitDesc.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\SceneView.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\DamageEffectData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Device\RenderDevice.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ZPrePass\GroundDepth.h" />
+    <ClInclude Include="Source\Engine\Input\Core\InputDevice.h" />
+    <ClInclude Include="Source\Engine\Input\Core\GamepadKey.h" />
+    <ClInclude Include="Source\Engine\Input\InputDeviceManager.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\EffectPrefab\EffectPrefab.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\EffectPrefab\IO\EffectPrefabIO.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\HierarchyComponent.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\GUIDComponent.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\TransientTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\ActiveTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\AwakeTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\PostDeserializeTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\ReleaseTag.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\StartTag.h" />
+    <ClInclude Include="Source\Engine\ECS\World\HierarchyResource.h" />
+    <ClInclude Include="Source\Engine\Common\ID.h" />
+    <ClInclude Include="Source\Engine\Common\Index.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ArchetypeStorage.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\ChunkAllocator.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\GraphHeap\GraphHeap.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Internal\AliasingBarrier.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Internal\CompiledPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Internal\ResourceBarrier.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphCompiler\RenderGraphCompiler.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceAllocator.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Diagnostics\AliasingReport.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Utility\BlendPass\BlendPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Utility\MonitorPass\MonitorPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Core\PipelineEnums.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Core\ResourceID.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Core\Slot.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Core\PassContext.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Core\Pass\Pass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Internal\PassBind.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\Internal\Connection.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPipelineAsset\RenderingPipelineAsset.h" />
+    <ClInclude Include="Source\Engine\Graphics\FrameCompute\SkinningCompute\SkinningCompute.h" />
+    <ClInclude Include="Source\Engine\Graphics\FrameCompute\UpdateBLASPass\UpdateBLASPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\FrameCompute\ParticleSimulation\ParticleSimulation.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\RaytracingShadowPass\RaytracingShadowPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\RaytracingVolumeShadowPass\RaytracingVolumeShadowPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapPass\ShadowMapPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapMaskPass\ShadowMapMaskPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\RaytracingGIPass\RaytracingGIPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\RaytracingReflectionPass\RaytracingReflectionPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\DeferredLightingPass\DeferredLightingPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\StandardPipeline\StandardPipeline.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ParticlePass\ParticlePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Utility\CopyPass\CopyPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ZPrePass\ZPrePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Sky\SkyPass\SkyPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\ToneMap\ToneMapPass\ToneMapPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\UI\UIPass\UIPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\DebugLinePass\DebugLinePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\BoundaryPass\BoundaryPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\TransparentPass\TransparentPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\Shadow\ShadowTemporalAccumulationPass\ShadowTemporalAccumulationPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\Shadow\ShadowSpatialDenoisePass\ShadowSpatialDenoisePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\GI\GITemporalAccumulationPass\GITemporalAccumulationPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Denoise\GI\GISpatialDenoisePass\GISpatialDenoisePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\UpScale\UpScalePass\UpScalePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\BloomExtractPass\BloomExtractPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Blur\GaussianBlurPass\GaussianBlurPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\KawaseBlurPass\KawaseBlurPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\BloomCompositePass\BloomCompositePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\ScreenSpaceLensFlarePass\ScreenSpaceLensFlarePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Blur\RadialBlurPass\RadialBlurPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\GroundEffect\GroundFieldPass\GroundFieldPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Fog\SceneVolumetricFogPass\SceneVolumetricFogPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Fog\SceneFogCompositePass\SceneFogCompositePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Distortion\FishEyePass\FishEyePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\ScanLine\ScanLinePass\ScanLinePass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DamageEffect\DamageEffectPass\DamageEffectPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DoF\CoCPass\CoCPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DoF\DoFPass\DoFPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\AntiAliasing\TAAPass\TAAPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\GBufferPass\GBufferPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestClearPass\TestClearPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Present\FinalOutputPass\FinalOutputPass.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\GraphicsPipeline\GraphicsPipeline.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\IO\RenderingPipelineAssetIO.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraph.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\VirtualResource\VirtualResource.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\PassMetaRegistry\PassMetaRegistry.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestGBufferPass\TestGBufferPass.h" />
+    <ClInclude Include="Source\Engine\Physics\Core\BodyID.h" />
+    <ClInclude Include="Source\Engine\Physics\Core\ColliderShapeType.h" />
+    <ClInclude Include="Source\Engine\Physics\Internal\JoltMath.h" />
+    <ClInclude Include="Source\Engine\Physics\Core\PhysicsBroadPhaseLayer\PhysicsBroadPhaseLayer.h" />
+    <ClInclude Include="Source\Engine\Physics\Core\PhysicsLayer.h" />
+    <ClInclude Include="Source\Engine\Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter\PhysicsObjectVsBroadPhaseLayerFilter.h" />
+    <ClInclude Include="Source\Engine\Physics\Core\PysicsObjectLayerPairFilter\PysicsObjectLayerPairFilter.h" />
+    <ClInclude Include="Source\Engine\Physics\PhysicsEngine.h" />
+    <ClInclude Include="Source\Engine\Physics\PhysicsWorld.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\AnimationEvaluator\AnimationEvaluator.h" />
+    <ClInclude Include="Source\Engine\Graphics\Animation\Common\AnimatedMeshVertex.h" />
+    <ClInclude Include="Source\Engine\Audio\AudioManager.h" />
+    <ClInclude Include="Source\Engine\Audio\AudioConfig.h" />
+    <ClInclude Include="Source\Engine\Common\Color.h" />
+    <ClInclude Include="Source\Engine\Common\EngineConfigTypes.h" />
+    <ClInclude Include="Source\Engine\Common\Handle.h" />
+    <ClInclude Include="Source\Engine\Common\Macros\ClassMacros.h" />
+    <ClInclude Include="Source\Engine\Graphics\Device\AsyncGPUManager\AsyncGPUManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\Builder\PipelineBuilder\RenderPipelineBuilder\RenderPipelineBuilder.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\Builder\RootSignatureBuilder\RootSignatureBuilder.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\CBAllocator\CBAllocator.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\VideoMemoryTracker\VideoMemoryTracker.h" />
+    <ClInclude Include="Source\Engine\Graphics\Device\CommandContext\CommandContext.h" />
+    <ClInclude Include="Source\Engine\Graphics\Device\CommandContext\CommandPool\CommandPool.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\D3D12Helper.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\D3DObject\DescriptorHeap\DescriptorHeap.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\D3DObject\GPUResource\GPUResource.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\D3DObject\PipelineState\PipelineState.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\D3DObject\RootSignature\RootSignature.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\D3D12Types.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\DescriptorHeapManager\Allocator\HeapAllocator.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\DescriptorHeapManager\Allocator\SamplerAllocator\SamplerAllocator.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\DescriptorHeapManager\DescriptorHeapManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\Device\FrameManager\FrameManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\ByteAddressBuffer\ByteAddressBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\ByteAddressBuffer\StaticByteAddressBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\DynamicBuffer\DynamicBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\GPUBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\IndexBuffer\DynamicIndexBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\MegaBuffer\MegaBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\MegaBuffer\MegaRWStructuredBuffer\MegaRWStructuredBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\MegaBuffer\MegaStructuredBuffer\MegaStructuredBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\RWStructuredBuffer\RWStructuredBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StaticBuffer\StaticBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\StaticStructuredBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\VertexBuffer\DynamicVertexBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\PipelineState\PipelineStateManager\PipelineStateManager.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Chunk.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\QueryCache.h" />
+    <ClInclude Include="Source\Engine\ECS\World\CommandBuffer.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceStore.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTraits.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceMetaRegistry.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityManager.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\ArchetypeStorage\Archetype.h" />
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentMetaRegistry.h" />
+    <ClInclude Include="Source\Engine\ECS\ECSCommon.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemTask.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\ScheduleReport.h" />
+    <ClInclude Include="Source\Engine\ECS\World\SystemRunner.h" />
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\ComponentTraits.h" />
+    <ClInclude Include="Source\Engine\EngineServices.h" />
+    <ClInclude Include="Source\Engine\ECS\ECSSelfCheck.h" />
+    <ClInclude Include="Source\Engine\ECS\ECSEngine.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityTable.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\CollisionEvent.h" />
+    <ClInclude Include="Source\Engine\ECS\ComponentRegistry\CompEditContext.h" />
+    <ClInclude Include="Source\Engine\ECS\World\EntityManager\EntityLocation.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemPhase.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemContext.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceTypeID.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceStore\ResourceWrapper.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\SystemSchedule.h" />
+    <ClInclude Include="Source\Engine\ECS\Schedule\TaskAccess.h" />
+    <ClInclude Include="Source\Engine\ECS\World\World.h" />
+    <ClInclude Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.h" />
+    <ClInclude Include="Source\Engine\EditorField\EditorField.inl" />
+    <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h" />
+    <ClInclude Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\DynamicStructuredBuffer.h" />
+    <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h" />
+    <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\LifecycleTag.h" />
+    <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h" />
+    <ClInclude Include="Source\Engine\Graphics\GraphicsEngine.h" />
+    <ClInclude Include="Source\Engine\Graphics\LightManager\Core\Light.h" />
+    <ClInclude Include="Source\Engine\Graphics\LightManager\Core\Shadow.h" />
+    <ClInclude Include="Source\Engine\Graphics\LightManager\LightManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\MeshBufferAllocator\MeshAllocationHandle.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\MeshBufferAllocator\MeshBufferAllocator.h" />
+    <ClInclude Include="Source\Engine\Graphics\PipelineState\PSOKey.h" />
+    <ClInclude Include="Source\Engine\Graphics\PipelineState\ShadingPipelineBuilder\ShadingPipelineBuilder.h" />
+    <ClInclude Include="Source\Engine\Input\Core\InputAction.h" />
+    <ClInclude Include="Source\Engine\Input\InputCollector\InputCollector.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Axis\InputAxisBase.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Axis\InputAxisForWindowsMouse\InputAxisForWindowsMouse.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Axis\InputAxisForWindows\InputAxisForWindows.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Axis\InputAxisForXInput\InputAxisForXInput.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Button\InputButtonBase.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Button\InputButtonForWindows\InputButtonForWindows.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Button\InputButtonForWindowsChord\InputButtonForWindowsChord.h" />
+    <ClInclude Include="Source\Engine\Input\InputDevice\Button\InputButtonForXInput\InputButtonForXInput.h" />
+    <ClInclude Include="Source\Engine\Input\InputManager\InputManager.h" />
+    <ClInclude Include="Source\Engine\Input\Internal\InputContext.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Core\Job\Job.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Internal\JobContext.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Internal\JobPool\JobPool.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Internal\JobQueue\JobQueue.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Internal\JobWorker\JobWorker.h" />
+    <ClInclude Include="Source\Engine\JobSystem\JobSystem.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Profile\ThreadProfiler.h" />
+    <ClInclude Include="Source\Engine\MainEngine.h" />
+    <ClInclude Include="Source\Engine\EngineCommon.h" />
+    <ClInclude Include="Source\Engine\Graphics\GraphicsCommon.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\RenderContext\RenderContext.h" />
+    <ClInclude Include="Source\Engine\Graphics\BackBuffer\BackBuffer.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawList\DrawCommand.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawList\DrawList.h" />
+    <ClInclude Include="Source\Engine\Graphics\Device\GraphicsDevice\GraphicsDevice.h" />
+    <ClInclude Include="Source\Engine\Scene\SceneAudio\SceneAudio.h" />
+    <ClInclude Include="Source\Engine\Scene\ScenePhysics\ScenePhysics.h" />
+    <ClInclude Include="Source\Engine\Audio\SoundGroup.h" />
+    <ClInclude Include="Source\Engine\Graphics\DebugDraw\DebugDraw.h" />
+    <ClInclude Include="Source\Engine\Graphics\Profile\GraphicsProfiler.h" />
+    <ClInclude Include="Source\Engine\Graphics\Particle\Core\EmitterData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Particle\Core\ParticleData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Particle\GPU\EmitterSlotPool\EmitterSlotPool.h" />
+    <ClInclude Include="Source\Engine\Graphics\Particle\GPU\GPUParticlePool\GPUParticlePool.h" />
+    <ClInclude Include="Source\Engine\Graphics\Particle\GPU\ParticleDrawTable\ParticleDrawTable.h" />
+    <ClInclude Include="Source\Engine\Graphics\Particle\ParticleBufferManager.h" />
+    <ClInclude Include="Source\Engine\Persistence\Archive\Archive.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\BLAS\BLAS.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\BLASCompactor\BLASCompactor.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayPSO\BuildSubObjectHelper.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayPSO\RayPSO.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayEngine.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayWorld\RayWorld.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\ShaderTable\ShaderTable.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayWorld\TLAS\TLAS.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\CameraData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\AmbientData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\SkyData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\CameraEffectData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\GroundImpulse.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\SceneFogData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawList\UIData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawList\BoundaryData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawList\TrailData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\DrawList\MeshDrawData.h" />
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\Bloom\BloomOptionData.h" />
+    <ClInclude Include="Source\Engine\Graphics\D3D12\InputLayout.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayPSO\RayShaderData.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\RayWorld\RayInstance.h" />
+    <ClInclude Include="Source\Engine\Graphics\Raytracing\DynamicRaytracingData.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\Common.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\LoadScope.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\ArchiveIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\AssetType.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\AssetMeta.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\ResourceBuildContext.h" />
+    <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Material\Material.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshShaderData\MeshShaderData.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Mesh\RasterizationMesh\RasterizationMesh.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Mesh\RaytracingMesh\RaytracingMesh.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\IO\ModelConverter\ModelConverter.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\IO\ModelIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Parser\ParserStruct.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Parser\tinyGLTF\tinyGLTF.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Processor\ModelProcessor.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Model.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Model\ModelPartIndex.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Node\Node.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Particles\IO\ParticlesIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Prefab\Prefab.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Prefab\IO\PrefabIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\QuadPolygon\QuadPolygon.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\DXCCompiler\DXCCompiler.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\Importer\Rasterizer\RasterizerImport.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Shader\IO\ShaderIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Shader\Shader.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Sound\IO\SoundIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Sound\Sound.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\IO\UIMaterialIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\UIPreset\UIPreset.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\UIPreset\IO\UIPresetIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\EffectAsset\EffectAsset.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\EffectAsset\IO\EffectAssetIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Creater\TextureCreater.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Importer\TextureImporter.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\TextureIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Texture\Texture.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Font\Font.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Font\IO\FontIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Data\Vertex\Vertex.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\Internal\ResourceReaders.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetTypes.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h" />
+    <ClInclude Include="Source\Engine\Scene\BaseScene\BaseScene.h" />
+    <ClInclude Include="Source\Engine\Scene\SceneAmbient\SceneAmbient.h" />
+    <ClInclude Include="Source\Engine\Scene\SceneAmbient\SceneAmbientMood.h" />
+    <ClInclude Include="Source\Engine\Scene\SceneConfig\SceneConfig.h" />
+    <ClInclude Include="Source\Engine\Scene\SceneManager\SceneManager.h" />
+    <ClInclude Include="Source\Engine\Time\DeltaTime\DeltaTime.h" />
+    <ClInclude Include="Source\Engine\Time\FPSController\FPSController.h" />
+    <ClInclude Include="Source\Engine\Time\HitchMonitor\HitchMonitor.h" />
+    <ClInclude Include="Source\Engine\Time\TimeManager.h" />
+    <ClInclude Include="Source\Engine\Utility\Pool\HandlePool\HandlePool.h" />
+    <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\AtomicItemPool.h" />
+    <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\ItemPool.h" />
+    <ClInclude Include="Source\Engine\Utility\Pool\RangePool\RangePool.h" />
+    <ClInclude Include="Source\Engine\Window\NativeWindow.h" />
+    <ClInclude Include="Source\Engine\Config\ConfigRegistry.h" />
+    <ClInclude Include="Source\Engine\Config\BuildConfig.h" />
+    <ClInclude Include="Source\Engine\Window\WindowConfig.h" />
+    <ClInclude Include="Source\Engine\Time\TimeConfig.h" />
+    <ClInclude Include="Source\Engine\Input\InputManager\InputConfig.h" />
+    <ClInclude Include="Source\Engine\Graphics\DebugDraw\DebugDrawConfig.h" />
+    <ClInclude Include="Source\Engine\Graphics\Frame\SceneView\SceneViewConfig.h" />
+    <ClInclude Include="Source\Engine\ECS\World\ResourceWaitResource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core.vcxproj">
+      <Project>{aae37a82-851a-4d6d-91ce-daa6fc9d31fa}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

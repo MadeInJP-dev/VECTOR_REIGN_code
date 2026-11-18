@@ -25,6 +25,8 @@
            同名 .cpp があると obj が黙って上書きされるので、ファイル名は
            プロジェクトの中で一意にすること -->
       <PrecompiledHeader>Use</PrecompiledHeader>
+      <!-- コンパイラーの PDB は中間フォルダに置く(exe の既定と同じ形。lib の既定は $(OutDir)<名前>.pdb) -->
+      <ProgramDataBaseFileName>$(IntDir)vc$(PlatformToolsetVersion).pdb</ProgramDataBaseFileName>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)..\Library\Include;$(ProjectDir)..\Library\Include\DirectXMesh-main;$(ProjectDir)..\Library\Include\imgui-docking;$(ProjectDir)..\Library\Include\ImGuizmo-master;$(ProjectDir)..\Library\Include\imnodes-master;$(ProjectDir)..\Library\Include\DXC;$(ProjectDir)..\Library\Include\stb-master;$(ProjectDir)..\Library\Include\DirectXTex;$(ProjectDir)..\Library\Include\DirectX12;$(ProjectDir)..\Library\Include\DirectXTK12;$(ProjectDir)..\Library\Include\Jolt</AdditionalIncludeDirectories>
       <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -59,6 +61,15 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
+  <!--
+    PDB を書くサーバー(mspdbsrv)の接続先を、ビルドの全ノードでそろえる。
+    並列ビルドでは lib のコンパイルと exe のリンクが別のノード(= 別の mspdbsrv)で走る。lib のコンパイラーの PDB を
+    書いた mspdbsrv が開いたままのうちに別の mspdbsrv のリンカーが読むと、Release(/GL)で LNK4020
+    (型レコードが壊れている)が .obj ごとに出る(-m:1 なら出ない)。/Z7 でも消えるが、リンクが 10 秒ほど遅くなる
+  -->
+  <Target Name="ShareMspdbsrvEndpoint" BeforeTargets="ClCompile;Lib;Link">
+    <SetEnv Name="_MSPDBSRV_ENDPOINT_" Value="VECTOR_REGINE_$(Configuration)_$(Platform)" Prefix="false" />
+  </Target>
   <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
     <ClCompile>
       <PreprocessorDefinitions>WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
