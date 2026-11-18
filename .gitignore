@@ -10,6 +10,13 @@ Library/
 # ビルド出力(x64/Debug・x64/Release のほか、構成を足したときの x64/<構成名> もまとめて)
 [Xx]64/
 
+# ビルドの中間生成物(obj / pch / PDB / tlog など。BaseProject.props の IntDir)。
+# 資料/環境/Build は管理対象なので、BaseProject の直下だけに限る
+/BaseProject/Build/
+
+# Visual Studio の人ごとの設定(デバッグの引数など)
+*.vcxproj.user
+
 # 上の Debug/ Release/ はビルド出力のためのもの。
 # ソースに同じ名前のフォルダ(Utility/Debug, Systems/Release など)があるので、
 # Source 以下は管理対象へ戻す(戻さないとクローンしただけではビルドできない)

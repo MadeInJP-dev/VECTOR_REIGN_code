@@ -1,0 +1,315 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{f972e395-761f-4865-8d40-3017d9033989}</ProjectGuid>
+    <RootNamespace>Editor</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <!-- 全プロジェクト共通の設定(資料/環境/PROJECT_SPLIT_PLAN.md) -->
+    <Import Project="BaseProject.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- Editor の .cpp は全部この PCH を使う(作るのは Editor/EditorPCH.cpp) -->
+      <PrecompiledHeaderFile>Editor/EditorPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)EditorPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Editor/EditorPCH.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <!-- ImGui 系は Editor だけが使う(エディターの外で ImGui:: を書くとコンパイルで止まる) -->
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(ProjectDir)..\Library\Include\imgui-docking;$(ProjectDir)..\Library\Include\ImGuizmo-master;$(ProjectDir)..\Library\Include\imnodes-master</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite\ExecuteDirectoryWrite.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\SourceDirectoryWrite\SourceDirectoryWrite.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\AssetConvertView\AssetConvertView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildSettings.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\BuildPlan\BuildPlan.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\AssetCollector\AssetCollector.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AnimatorConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AssetConverterRegistry.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectAssetConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectPrefabConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ModelAssetConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ParticlesConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\PrefabConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\SceneConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ShaderConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\TextureConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\UIMaterialConverter.cpp" />
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\UIPresetConverter.cpp" />
+    <ClCompile Include="Source\Editor\Widget\PopUp\Popup.cpp" />
+    <ClCompile Include="Source\Editor\Helper\EditorField.cpp" />
+    <ClCompile Include="Source\Editor\Editor.cpp" />
+    <ClCompile Include="Source\Editor\Helper\EditorHelper.cpp" />
+    <ClCompile Include="Source\Editor\ImGui\ImGuiContext.cpp" />
+    <ClCompile Include="Source\Editor\Panel\LogPanel\LogPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\PanelManager.cpp" />
+    <ClCompile Include="Source\Editor\Profiler\Profiler.cpp" />
+    <ClCompile Include="Source\Editor\EditorCamera\EditorCamera.cpp" />
+    <ClCompile Include="Source\Editor\EffectEditor\EffectEditor.cpp" />
+    <ClCompile Include="Source\Editor\PrefabEditor\PrefabEditor.cpp" />
+    <ClCompile Include="Source\Editor\Panel\AssetDataBasePanel\AssetDataBasePanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\GameObjectHierarchyPanel\GameObjectHierarchyPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\HierarchyPanel\HierarchyPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetInspector.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetLink.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit\AnimationEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit\MaterialEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit\MeshEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit\ModelEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit\ParticleEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit\ShaderEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit\UIPresetEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit\TextureEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ResourceDraw.cpp" />
+    <ClCompile Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\RenderingPipelineEdit.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode\CompositeNode.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode\BuiltinCompositeNodes.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor\PassEditor.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor\BuiltinPassEditors.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\EntityInspector\EntityInspector.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\InspectorPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ConfigPanel\ConfigPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\SceneSettingsPanel\SceneSettingsPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\MainMenuBar\MainMenuBar.cpp" />
+    <ClCompile Include="Source\Editor\Panel\MainMenuBar\SceneFileMenu\SceneFileMenu.cpp" />
+    <ClCompile Include="Source\Editor\Panel\DockLayout\DockLayout.cpp" />
+    <ClCompile Include="Source\Editor\Widget\PopUp\NameInputPopup\NameInputPopup.cpp" />
+    <ClCompile Include="Source\Editor\Widget\PopUp\ConfirmPopup\ConfirmPopup.cpp" />
+    <ClCompile Include="Source\Editor\Widget\ScenePreview\ScenePreview.cpp" />
+    <ClCompile Include="Source\Editor\Panel\RenderGraphResourceViewPanel\RenderGraphResourceViewPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\OverviewProfilerView\OverviewProfilerView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView\ScopeTimerProfilerView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ECSProfilerView\ECSProfilerView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ThreadProfilerView\ThreadProfilerView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView\GraphicsProfilerView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ParticleProfilerView\ParticleProfilerView.cpp" />
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit\EffectAssetEdit.cpp" />
+    <ClCompile Include="Source\Editor\EditorPCH.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\AssetConvertView\AssetConvertView.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildSettings.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\BuildPlan\BuildPlan.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\AssetCollector\AssetCollector.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildContext.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite\ExecuteDirectoryWrite.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\SourceDirectoryWrite\SourceDirectoryWrite.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\Converter\AssetConverterRegistry.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\Converter\IAssetConverter.h" />
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\Converter\ResourceSaveConverter.h" />
+    <ClInclude Include="Source\Editor\Widget\PopUp\Popup.h" />
+    <ClInclude Include="Source\Editor\EditorCommon.h" />
+    <ClInclude Include="Source\Editor\EditorPCH.h" />
+    <ClInclude Include="Source\Editor\Editor.h" />
+    <ClInclude Include="Source\Editor\Helper\EditorHelper.h" />
+    <ClInclude Include="Source\Editor\ImGui\ImGuiContext.h" />
+    <ClInclude Include="Source\Editor\Panel\LogPanel\LogPanel.h" />
+    <ClInclude Include="Source\Editor\Internal\EditorContext.h" />
+    <ClInclude Include="Source\Editor\Panel\PanelManager.h" />
+    <ClInclude Include="Source\Editor\Profiler\Profiler.h" />
+    <ClInclude Include="Source\Editor\EditorCamera\EditorCamera.h" />
+    <ClInclude Include="Source\Editor\EffectEditor\EffectEditor.h" />
+    <ClInclude Include="Source\Editor\PrefabEditor\PrefabEditor.h" />
+    <ClInclude Include="Source\Editor\Panel\AssetDataBasePanel\AssetDataBasePanel.h" />
+    <ClInclude Include="Source\Editor\Panel\GameObjectHierarchyPanel\GameObjectHierarchyPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\HierarchyPanel\HierarchyPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetInspector.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetLink.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit\AnimationEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit\MaterialEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit\MeshEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit\ModelEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit\ParticleEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit\ShaderEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit\UIPresetEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit\TextureEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ResourceDraw.h" />
+    <ClInclude Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\RenderingPipelineEdit.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode\CompositeNode.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor\PassEditor.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\EntityInspector\EntityInspector.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\InspectorPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\IPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\ConfigPanel\ConfigPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\SceneSettingsPanel\SceneSettingsPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\MainMenuBar\MainMenuBar.h" />
+    <ClInclude Include="Source\Editor\Panel\MainMenuBar\SceneFileMenu\SceneFileMenu.h" />
+    <ClInclude Include="Source\Editor\Panel\DockLayout\DockLayout.h" />
+    <ClInclude Include="Source\Editor\Widget\PopUp\NameInputPopup\NameInputPopup.h" />
+    <ClInclude Include="Source\Editor\Widget\PopUp\ConfirmPopup\ConfirmPopup.h" />
+    <ClInclude Include="Source\Editor\Widget\ScenePreview\ScenePreview.h" />
+    <ClInclude Include="Source\Editor\Widget\ScenePreview\IPreviewEditor.h" />
+    <ClInclude Include="Source\Editor\Panel\RenderGraphResourceViewPanel\RenderGraphResourceViewPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerPanel.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\IProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\OverviewProfilerView\OverviewProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView\ScopeTimerProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ECSProfilerView\ECSProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ThreadProfilerView\ThreadProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView\GraphicsProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ParticleProfilerView\ParticleProfilerView.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit\EffectAssetEdit.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_demo.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_demo.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_draw.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_draw.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_impl_dx12.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_impl_dx12.obj</ObjectFileName>
+      <!-- プロジェクトの警告レベル(/W4)で出るので、出ている警告だけ切る(ライブラリのコードは触らない) -->
+      <DisableSpecificWarnings>4189;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_impl_win32.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_impl_win32.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_stdlib.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_stdlib.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_tables.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_tables.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_widgets.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imgui_widgets.obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\ImGuizmo-master\ImGuizmo.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\ImGuizmo.obj</ObjectFileName>
+      <!-- プロジェクトの警告レベル(/W4)で出るので、出ている警告だけ切る(ライブラリのコードは触らない) -->
+      <DisableSpecificWarnings>4245;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imnodes-master\imnodes.cpp">
+      <!-- 外部ライブラリなので PCH は使わない -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+      <ObjectFileName>$(IntDir)External\imnodes.obj</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Library\Include\imgui-docking\imconfig.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_impl_dx12.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_impl_win32.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_internal.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_stdlib.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imstb_rectpack.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imstb_textedit.h" />
+    <ClInclude Include="..\Library\Include\imgui-docking\imstb_truetype.h" />
+    <ClInclude Include="..\Library\Include\ImGuizmo-master\ImGuizmo.h" />
+    <ClInclude Include="..\Library\Include\imnodes-master\imnodes.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core.vcxproj">
+      <Project>{aae37a82-851a-4d6d-91ce-daa6fc9d31fa}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Engine.vcxproj">
+      <Project>{63c7155d-d1dc-4700-acc8-ca4620ad72a5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Application.vcxproj">
+      <Project>{71fcc693-ab49-47d6-9663-8da4ccb2ffa0}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

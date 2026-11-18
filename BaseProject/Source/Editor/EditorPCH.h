@@ -7,10 +7,10 @@
 // エディター配下(Source/Editor)だけが使うプリコンパイル済みヘッダー。
 // トップの Pch.h に Engine / App の共通と、エディターだけが使う ImGui 一式・内部の共通部品を足したもの。
 // エディター配下の .cpp には、共通の Pch.h の代わりにこれが強制インクルードされる
-// (設定は vcxproj。配下に .cpp を足したら、Pch ではなくこちらを使うようにすること。
-//  付け忘れはビルド時の CheckEditorPch で止まる)。
+// (Editor.vcxproj の既定。配下に .cpp を足すときは Editor のプロジェクトに足せば設定は要らない)。
 //
 // ImGui をエディターの外へ漏らさないために、共通の Pch.h からは ImGui を外してある。
+// ImGui 系の Include パスも Editor.vcxproj にだけあるので、エディターの外で include するとコンパイルで止まる。
 // エディターの外から読まれるヘッダー(Editor.h / Editor/EditorCommon.h)は、ここに頼らずに書くこと。
 // (EffectEditor.h / PrefabEditor.h はエディターの中だけで読む。ScenePreview と Popup を値で持つ)
 // 編集UIの窓口 EditorField は Engine/EditorField に宣言があり、実装だけが Helper/EditorField.cpp にある。

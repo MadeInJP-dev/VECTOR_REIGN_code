@@ -1,0 +1,689 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="EditorCamera">
+      <UniqueIdentifier>{b1ed04bb-23d9-41b3-999a-46576e7ce3b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EffectEditor">
+      <UniqueIdentifier>{bcb02616-0410-4ca2-a7ec-c73ee465b582}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Helper">
+      <UniqueIdentifier>{6994aee8-ff1e-49af-b2f5-bb1b337752b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{3bc88cff-986e-4d67-bfc3-a828559749f2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui\ImNode">
+      <UniqueIdentifier>{5495c8d8-9e34-4d7c-90bc-bed038c7c4df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui\ImNode\Core">
+      <UniqueIdentifier>{243c5f18-9b6e-4d86-9b9d-5d510a6397fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Internal">
+      <UniqueIdentifier>{5953b993-e21f-4f40-9ec0-256b17dd1bfc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel">
+      <UniqueIdentifier>{e0c81d1d-6f95-447e-9d4e-66f6993be308}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\AssetDataBasePanel">
+      <UniqueIdentifier>{189d75a0-5f8c-4a85-a200-193f01eb5f48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel">
+      <UniqueIdentifier>{1be9d6a4-7f47-4a40-b94b-82b28c6f2d9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\AssetConvertView">
+      <UniqueIdentifier>{e7c24b19-5d8a-4f3e-b061-9a4c2d7e5f38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\BuildPackage">
+      <UniqueIdentifier>{a2e3766a-1709-470f-90ff-a5b5d46b7ed4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\BuildPackage\AssetCollector">
+      <UniqueIdentifier>{b4f1a9c2-7e3d-4f60-8c21-5a9d0e6b3f17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\BuildPackage\BuildPlan">
+      <UniqueIdentifier>{6d0b3e4a-2c1f-4b7e-9a58-3f2e1c7d8b90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite">
+      <UniqueIdentifier>{0a5339ba-a28f-46c0-acf6-f85cb99f2ec7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\BuildPackage\SourceDirectoryWrite">
+      <UniqueIdentifier>{3f24f2fb-041d-45ca-b4c0-a7d4c9cbb745}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\BuildPanel\Converter">
+      <UniqueIdentifier>{7b3c1a52-4d6e-4f08-9a21-5e8d0c6b2f41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ConfigPanel">
+      <UniqueIdentifier>{a7029d46-62c4-4536-8f66-4c887b29dbe7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\DockLayout">
+      <UniqueIdentifier>{a6e24d17-0c9b-4f3a-8e75-1b9d40c6e2f8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\GameObjectHierarchyPanel">
+      <UniqueIdentifier>{9fa37fb1-2393-44a6-b055-5244ec4bd5b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\HierarchyPanel">
+      <UniqueIdentifier>{5a8f5cff-5cf7-4208-8cf3-aca6de88f017}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel">
+      <UniqueIdentifier>{54764941-794d-42ee-b12e-b84e455e0b2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector">
+      <UniqueIdentifier>{0784a7e0-03ee-468d-b7d9-c4836d2b24b9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw">
+      <UniqueIdentifier>{0d7649fd-d56b-4f11-8ae1-19a83a85a3af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit">
+      <UniqueIdentifier>{2b9b2e20-75da-4a80-b09b-91d87145b653}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit">
+      <UniqueIdentifier>{0cf243cb-eca3-4277-a5c5-ebd92ca70f85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit">
+      <UniqueIdentifier>{55c82092-9480-4bc1-899c-f8347aa4699d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit">
+      <UniqueIdentifier>{54f497f0-564e-4861-835c-a775554e573a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit">
+      <UniqueIdentifier>{274a71af-c1db-4641-b70b-26537d1b2af3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit">
+      <UniqueIdentifier>{23de4339-bbe9-49d3-bc1f-ea8cd296eb2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit">
+      <UniqueIdentifier>{17629a54-efac-4f05-9f79-6c99e39fd5b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit">
+      <UniqueIdentifier>{7f10265d-6d54-4a46-a638-db87b4472323}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode">
+      <UniqueIdentifier>{1a79252f-7c9f-49fe-874b-0661f002cd9b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor">
+      <UniqueIdentifier>{7884a880-e57e-43e9-80da-faa83d415e86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit">
+      <UniqueIdentifier>{c09c2bec-5d73-4959-ba79-6b6ab56badf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit">
+      <UniqueIdentifier>{5033186f-cdf1-4861-b01f-1328a6f27a3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit">
+      <UniqueIdentifier>{2e3e8123-7f34-42ed-be8f-ba23dc851a7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit">
+      <UniqueIdentifier>{e1e9f83e-5a05-4989-8427-86a5496ac76e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\InspectorPanel\EntityInspector">
+      <UniqueIdentifier>{9e132aab-04b2-46c3-be8d-35a77f38d646}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\LogPanel">
+      <UniqueIdentifier>{b47bd218-0c11-43b8-a329-423beecfc184}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\MainMenuBar">
+      <UniqueIdentifier>{77daebf7-dec3-4396-893b-60f5e045eb16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\MainMenuBar\SceneFileMenu">
+      <UniqueIdentifier>{3f1c6a92-5b7e-4d08-9a41-c2e8d7f05b13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel">
+      <UniqueIdentifier>{a5b0b01d-2be5-4a59-94e9-c5ac52db30ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView">
+      <UniqueIdentifier>{6a1f3c8e-2d5b-4e97-a0c4-8b3e7f1d5a29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView\ECSProfilerView">
+      <UniqueIdentifier>{3e9b6d24-1f7c-4a85-b0e3-c6d2a9f15b87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView">
+      <UniqueIdentifier>{81c5d3f6-0a2e-4e79-b4c1-9f3d6a8e2b54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView\OverviewProfilerView">
+      <UniqueIdentifier>{b2e84f71-9c3a-4d06-8f5b-1e7a2c9d4b63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView\ParticleProfilerView">
+      <UniqueIdentifier>{c9e3a1b7-5d4f-4062-a8b9-7e2c1d6f3a95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView">
+      <UniqueIdentifier>{d7c05a3e-4b18-4f62-9e2d-a5f1b8c3e740}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\ProfilerPanel\ProfilerView\ThreadProfilerView">
+      <UniqueIdentifier>{f4a27e9b-6c0d-4b31-8d5e-2b9c7a4e1f06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\RenderGraphResourceViewPanel">
+      <UniqueIdentifier>{ee7569c1-c32f-4489-ad60-55e2e607b096}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\SceneSettingsPanel">
+      <UniqueIdentifier>{8d45b7a4-1e64-41cc-a26f-e3c92afc04fb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Panel\SceneViewPanel">
+      <UniqueIdentifier>{6c6a374a-ecea-4f89-8590-89ffa76bc7f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PrefabEditor">
+      <UniqueIdentifier>{8ce1b7d8-f02a-403c-a11a-f85d8e869c21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Profiler">
+      <UniqueIdentifier>{3cf8e3dd-3bae-4117-9d98-c020ea1ceb7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget">
+      <UniqueIdentifier>{5d93b0e4-7a2f-4c61-b8d5-e04f19a3c7b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget">
+      <UniqueIdentifier>{afaba804-edb7-4aee-885c-5a4744a5e990}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget\PopUp">
+      <UniqueIdentifier>{c27f8e51-3d4a-4b96-a0e3-6f5b2c8d91a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget\PopUp\ConfirmPopup">
+      <UniqueIdentifier>{19d6f2a8-4e3b-4c75-9f02-b8a5e1d7c3f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget\PopUp\NameInputPopup">
+      <UniqueIdentifier>{e8b14c3d-92f6-4a07-b5d1-7c3e0a9f2b65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget\ScenePreview">
+      <UniqueIdentifier>{4b7e9c02-6f1d-4a83-8c5e-d2a0f7b3e916}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget\StateGraphEditor">
+      <UniqueIdentifier>{fda3fae2-6d5c-41a3-91e2-32e6f17759e1}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode\BuiltinCompositeNodes.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode\CompositeNode.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor\BuiltinPassEditors.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor\PassEditor.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\RenderingPipelineEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Editor.cpp" />
+    <ClCompile Include="Source\Editor\EditorCamera\EditorCamera.cpp">
+      <Filter>EditorCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\EffectEditor\EffectEditor.cpp">
+      <Filter>EffectEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\PrefabEditor\PrefabEditor.cpp">
+      <Filter>PrefabEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Helper\EditorHelper.cpp">
+      <Filter>Helper</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\EditorPCH.cpp" />
+    <ClCompile Include="Source\Editor\Helper\EditorField.cpp">
+      <Filter>Helper</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\ImGui\ImGuiContext.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\PanelManager.cpp">
+      <Filter>Panel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\AssetDataBasePanel\AssetDataBasePanel.cpp">
+      <Filter>Panel\AssetDataBasePanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\GameObjectHierarchyPanel\GameObjectHierarchyPanel.cpp">
+      <Filter>Panel\GameObjectHierarchyPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\HierarchyPanel\HierarchyPanel.cpp">
+      <Filter>Panel\HierarchyPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\InspectorPanel.cpp">
+      <Filter>Panel\InspectorPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetInspector.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetLink.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ResourceDraw.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit\AnimationEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit\UIPresetEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit\EffectAssetEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit\MaterialEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit\MeshEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit\ModelEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit\ParticleEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit\ShaderEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit\TextureEdit.cpp">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\InspectorPanel\EntityInspector\EntityInspector.cpp">
+      <Filter>Panel\InspectorPanel\EntityInspector</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\LogPanel\LogPanel.cpp">
+      <Filter>Panel\LogPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\SceneSettingsPanel\SceneSettingsPanel.cpp">
+      <Filter>Panel\SceneSettingsPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\MainMenuBar\MainMenuBar.cpp">
+      <Filter>Panel\MainMenuBar</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\MainMenuBar\SceneFileMenu\SceneFileMenu.cpp">
+      <Filter>Panel\MainMenuBar\SceneFileMenu</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\DockLayout\DockLayout.cpp">
+      <Filter>Panel\DockLayout</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Widget\PopUp\NameInputPopup\NameInputPopup.cpp">
+      <Filter>Widget\PopUp\NameInputPopup</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Widget\PopUp\ConfirmPopup\ConfirmPopup.cpp">
+      <Filter>Widget\PopUp\ConfirmPopup</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Widget\ScenePreview\ScenePreview.cpp">
+      <Filter>Widget\ScenePreview</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ConfigPanel\ConfigPanel.cpp">
+      <Filter>Panel\ConfigPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerPanel.cpp">
+      <Filter>Panel\ProfilerPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\OverviewProfilerView\OverviewProfilerView.cpp">
+      <Filter>Panel\ProfilerPanel\ProfilerView\OverviewProfilerView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView\ScopeTimerProfilerView.cpp">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ECSProfilerView\ECSProfilerView.cpp">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ECSProfilerView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ThreadProfilerView\ThreadProfilerView.cpp">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ThreadProfilerView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView\GraphicsProfilerView.cpp">
+      <Filter>Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ParticleProfilerView\ParticleProfilerView.cpp">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ParticleProfilerView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\RenderGraphResourceViewPanel\RenderGraphResourceViewPanel.cpp">
+      <Filter>Panel\RenderGraphResourceViewPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.cpp">
+      <Filter>Panel\SceneViewPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Profiler\Profiler.cpp">
+      <Filter>Profiler</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.cpp">
+      <Filter>ImGui\ImNode\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AnimatorConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\AssetConverterRegistry.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectAssetConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\EffectPrefabConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ModelAssetConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ParticlesConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\PrefabConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\SceneConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\ShaderConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\TextureConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\UIMaterialConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\UIPresetConverter.cpp">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPanel.cpp">
+      <Filter>Panel\BuildPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Widget\PopUp\Popup.cpp">
+      <Filter>Widget\PopUp</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\AssetConvertView\AssetConvertView.cpp">
+      <Filter>Panel\BuildPanel\AssetConvertView</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildSettings.cpp">
+      <Filter>Panel\BuildPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\BuildPlan\BuildPlan.cpp">
+      <Filter>Panel\BuildPanel\BuildPackage\BuildPlan</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\AssetCollector\AssetCollector.cpp">
+      <Filter>Panel\BuildPanel\BuildPackage\AssetCollector</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\SourceDirectoryWrite\SourceDirectoryWrite.cpp">
+      <Filter>Panel\BuildPanel\BuildPackage\SourceDirectoryWrite</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite\ExecuteDirectoryWrite.cpp">
+      <Filter>Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Editor\EditorCommon.h" />
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode\CompositeNode.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\CompositeNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor\PassEditor.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\PassEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit\RenderingPipelineEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\RenderingPipelineEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Editor.h" />
+    <ClInclude Include="Source\Editor\EditorCamera\EditorCamera.h">
+      <Filter>EditorCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\EffectEditor\EffectEditor.h">
+      <Filter>EffectEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\PrefabEditor\PrefabEditor.h">
+      <Filter>PrefabEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\EditorPCH.h" />
+    <ClInclude Include="Source\Editor\Helper\EditorHelper.h">
+      <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\ImGui\ImGuiContext.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Internal\EditorContext.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\IPanel.h">
+      <Filter>Panel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\PanelManager.h">
+      <Filter>Panel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\AssetDataBasePanel\AssetDataBasePanel.h">
+      <Filter>Panel\AssetDataBasePanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\GameObjectHierarchyPanel\GameObjectHierarchyPanel.h">
+      <Filter>Panel\GameObjectHierarchyPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\HierarchyPanel\HierarchyPanel.h">
+      <Filter>Panel\HierarchyPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\InspectorPanel.h">
+      <Filter>Panel\InspectorPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetInspector.h">
+      <Filter>Panel\InspectorPanel\AssetInspector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\AssetLink.h">
+      <Filter>Panel\InspectorPanel\AssetInspector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ResourceDraw.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit\AnimationEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimationEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit\AnimatorEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\AnimatorEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit\UIMaterialEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\UIMaterialEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit\UIPresetEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\UIPresetEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit\EffectAssetEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\EffectAssetEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit\MaterialEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\MaterialEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit\MeshEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\MeshEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit\ModelEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\ModelEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit\ParticleEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\ParticleEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit\ShaderEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\ShaderEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit\TextureEdit.h">
+      <Filter>Panel\InspectorPanel\AssetInspector\ResourceDraw\TextureEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\InspectorPanel\EntityInspector\EntityInspector.h">
+      <Filter>Panel\InspectorPanel\EntityInspector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\LogPanel\LogPanel.h">
+      <Filter>Panel\LogPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\SceneSettingsPanel\SceneSettingsPanel.h">
+      <Filter>Panel\SceneSettingsPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\MainMenuBar\MainMenuBar.h">
+      <Filter>Panel\MainMenuBar</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\MainMenuBar\SceneFileMenu\SceneFileMenu.h">
+      <Filter>Panel\MainMenuBar\SceneFileMenu</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\DockLayout\DockLayout.h">
+      <Filter>Panel\DockLayout</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Widget\PopUp\NameInputPopup\NameInputPopup.h">
+      <Filter>Widget\PopUp\NameInputPopup</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Widget\PopUp\ConfirmPopup\ConfirmPopup.h">
+      <Filter>Widget\PopUp\ConfirmPopup</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Widget\ScenePreview\ScenePreview.h">
+      <Filter>Widget\ScenePreview</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Widget\ScenePreview\IPreviewEditor.h">
+      <Filter>Widget\ScenePreview</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ConfigPanel\ConfigPanel.h">
+      <Filter>Panel\ConfigPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerPanel.h">
+      <Filter>Panel\ProfilerPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\IProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\OverviewProfilerView\OverviewProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView\OverviewProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView\ScopeTimerProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ECSProfilerView\ECSProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ECSProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ThreadProfilerView\ThreadProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ThreadProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView\GraphicsProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView\GraphicsProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ParticleProfilerView\ParticleProfilerView.h">
+      <Filter>Panel\ProfilerPanel\ProfilerView\ParticleProfilerView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\RenderGraphResourceViewPanel\RenderGraphResourceViewPanel.h">
+      <Filter>Panel\RenderGraphResourceViewPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.h">
+      <Filter>Panel\SceneViewPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Profiler\Profiler.h">
+      <Filter>Profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.h">
+      <Filter>ImGui\ImNode\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\Converter\AssetConverterRegistry.h">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\Converter\IAssetConverter.h">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\Converter\ResourceSaveConverter.h">
+      <Filter>Panel\BuildPanel\Converter</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPanel.h">
+      <Filter>Panel\BuildPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Widget\PopUp\Popup.h">
+      <Filter>Widget\PopUp</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\AssetConvertView\AssetConvertView.h">
+      <Filter>Panel\BuildPanel\AssetConvertView</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildSettings.h">
+      <Filter>Panel\BuildPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\BuildPlan\BuildPlan.h">
+      <Filter>Panel\BuildPanel\BuildPackage\BuildPlan</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\AssetCollector\AssetCollector.h">
+      <Filter>Panel\BuildPanel\BuildPackage\AssetCollector</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\SourceDirectoryWrite\SourceDirectoryWrite.h">
+      <Filter>Panel\BuildPanel\BuildPackage\SourceDirectoryWrite</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite\ExecuteDirectoryWrite.h">
+      <Filter>Panel\BuildPanel\BuildPackage\ExecuteDirectoryWrite</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Panel\BuildPanel\BuildContext.h">
+      <Filter>Panel\BuildPanel</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Library">
+      <UniqueIdentifier>{c0de0001-1111-4222-8333-0000c0de0001}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\Include">
+      <UniqueIdentifier>{c0de0002-1111-4222-8333-0000c0de0002}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\Include\ImGuizmo-master">
+      <UniqueIdentifier>{c0de0003-1111-4222-8333-0000c0de0003}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\Include\imgui-docking">
+      <UniqueIdentifier>{c0de0004-1111-4222-8333-0000c0de0004}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\Include\imnodes-master">
+      <UniqueIdentifier>{c0de0005-1111-4222-8333-0000c0de0005}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Library\Include\ImGuizmo-master\ImGuizmo.cpp">
+      <Filter>Library\Include\ImGuizmo-master</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_demo.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_draw.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_impl_dx12.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_impl_win32.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_stdlib.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_tables.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imgui-docking\imgui_widgets.cpp">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Library\Include\imnodes-master\imnodes.cpp">
+      <Filter>Library\Include\imnodes-master</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Library\Include\ImGuizmo-master\ImGuizmo.h">
+      <Filter>Library\Include\ImGuizmo-master</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imconfig.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_impl_dx12.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_impl_win32.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_internal.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imgui_stdlib.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imstb_rectpack.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imstb_textedit.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imgui-docking\imstb_truetype.h">
+      <Filter>Library\Include\imgui-docking</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Library\Include\imnodes-master\imnodes.h">
+      <Filter>Library\Include\imnodes-master</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

@@ -37,8 +37,15 @@ namespace Editor::Build
 
 		std::string sourceDirectory = "Source";
 		// Source の外で vcxproj が持っているファイル : 作業ディレクトリからの相対位置のまま置く
+		// (sln・層ごとの vcxproj と .filters・全プロジェクト共通の BaseProject.props)
 		std::vector<std::string> projectFileVec = {
-			"BaseProject.sln", "BaseProject.vcxproj", "BaseProject.vcxproj.filters", ".editorconfig",
+			"BaseProject.sln", "BaseProject.props",
+			"BaseProject.vcxproj", "BaseProject.vcxproj.filters",
+			"Core.vcxproj", "Core.vcxproj.filters",
+			"Engine.vcxproj", "Engine.vcxproj.filters",
+			"Application.vcxproj", "Application.vcxproj.filters",
+			"Editor.vcxproj", "Editor.vcxproj.filters",
+			".editorconfig",
 			"Resource/resource.h", "Resource/SystemResource.rc", "Resource/VECTOR_REIGN.ico"
 		};
 		// シェーダーのソース : vcxproj が FxCompile で持っているので、ソースフォルダにも要る

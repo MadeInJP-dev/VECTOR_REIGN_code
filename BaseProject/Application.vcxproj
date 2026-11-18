@@ -1,0 +1,698 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{71fcc693-ab49-47d6-9663-8da4ccb2ffa0}</ProjectGuid>
+    <RootNamespace>Application</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <!-- 全プロジェクト共通の設定(資料/環境/PROJECT_SPLIT_PLAN.md) -->
+    <Import Project="BaseProject.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- Application の .cpp は全部この PCH を使う(作るのは Application/AppPCH.cpp) -->
+      <PrecompiledHeaderFile>Application/AppPCH.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)AppPCH.pch</PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>Application/AppPCH.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Application\AppPCH.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\NumericMutate.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\EffectEventSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\GroundEffectSetSystem.cpp" />
+    <ClCompile Include="Source\Application\App.cpp" />
+    <ClCompile Include="Source\Application\Utility\EffectPrefabSpawnHelper.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\DebrisEmitterSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\BallisticSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Character\HPScaleEffectSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Character\DeathMotionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\BoidDeathLeaveSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\OneShotEffectSystem.cpp" />
+    <ClCompile Include="Source\Application\Editor\CompEditHelper\CompEditHelper.cpp" />
+    <ClCompile Include="Source\Application\Game\GameManager\GameManager.cpp" />
+    <ClCompile Include="Source\Application\Game\InputActions\InputManager\InputActionManager.cpp" />
+    <ClCompile Include="Source\Application\Game\UserData\UserData.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack\DiveAttack.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\CoilAttack\CoilAttack.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Reorganize\Reorganize.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Emerge\Emerge.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Common\BallMotion.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Death\Death.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\FormationAttack\FormationAttack.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase\SwarmBossPhase.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\ModelDrawSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\AnimatedModelDrawSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraSubmitSystem.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossController.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain\HumanoidBossBrain.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\SwarmBurstSystem.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\StateMachine.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmRandomWalk\RandomWalkState.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.cpp" />
+    <ClCompile Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\CombatReticleHUD\CombatReticleHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\TargetBoxHUD\TargetBoxHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\MissileLockBoxHUD\MissileLockBoxHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\HitEffectHUD\HitEffectHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\SceneSequence\SceneSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\UIBase.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\UIBaseInspector.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\UIBaseMerge.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Core\UIAnchor.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Core\UIInteraction.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Core\UITransition.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIElement\UIElement.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\Decoration.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationDraw.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationArchive.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationInspector.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationPreset.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\UIDecoration.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\UIDecorationPreset.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\UIDecorationInspector.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationElement\UISpriteElement\UISpriteElement.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationElement\UIDecorationElementBase.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationElement\UITextElement\UITextElement.cpp" />
+    <ClCompile Include="Source\Application\Object\SequenceBgm.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIButton\UIButton.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIRadioButton\UIRadioButton.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIRadioButton\UIRadioGroup.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIGauge\UIGauge.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\SideMenu\SideMenu.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\UINavigationGroup\UINavigationGroup.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\SoundOptionPanel\SoundOptionPanel.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\OptionHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\ScrollPanelBase.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\OptionDropdown.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\GameOptionPanel\GameOptionPanel.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\GraphicsOptionPanel\GraphicsOptionPanel.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Option\InputOptionPanel\InputOptionPanel.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\TitleSequence\TitleSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\LoadingSequence\LoadingSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Scene\PlayerSpawner\PlayerSpawner.cpp" />
+    <ClCompile Include="Source\Application\Object\Scene\TitleRunBackdrop\TitleRunBackdrop.cpp" />
+    <ClCompile Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.cpp" />
+    <ClCompile Include="Source\Application\Object\Scene\AmbientDustObject\AmbientDustObject.cpp" />
+    <ClCompile Include="Source\Application\Object\Scene\Boundary\Boundary.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\ModelFadeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\PointLightSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\ApplyEmissiveOverrideSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Transform\HierarchyLinkSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Entity\GUIDFixupSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Attachment\AttachmentSlotLinkSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\ModelFixupSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorFixupSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\AnimationModelStartSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\MuzzleStartSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\AnimationMatrixFreeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Audio\SoundFreeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\PhysicsBodyFreeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\UI\HUDGatherSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Input\InputActionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Input\InputMoveSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\CapsuleCollisionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\HitDetectSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\PositionIntegrationSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\MovementIntegrationSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\RayCollisionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\SphereCollisionSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\BoundaryClampSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorInputSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Transform\CalcMatrixSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Transform\JointSwaySystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\LockOnTargetSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\MissileSalvoSystem.cpp" />
+    <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp" />
+    <ClCompile Include="Source\Application\Utility\HierarchyTransform.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\MissileFireSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\MissileLaunchFeedbackSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\ExplodeOnHitSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\ExplosionDamageSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\HealthSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\HitDamageEffectSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponBodyRecoilSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\HitFlashSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Entity\LifeTimeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\DeathStateSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\GroundImpulseEmitSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\HealthFixupSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\FollowLeaderSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\PlatoonFollowSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\SwarmLookSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\SwarmLeaderMoveSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\BoidWaveSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\SearchGroundSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\GroundDustEmitterSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\BoidGroundEffectSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\BoidContactDamageSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\SwarmMissileSystem.cpp" />
+    <ClCompile Include="Source\Application\Utility\PrefabSpawnHelper.cpp" />
+    <ClCompile Include="Source\Application\Utility\EffectSpawnHelper.cpp" />
+    <ClCompile Include="Source\Application\Systems\Audio\AudioListenerSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\CollisionEventClearSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\HitEventClearSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\PlayerIntentSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Attachment\AttachmentDispatchSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\SelfWeaponTriggerSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Audio\BoostSoundSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Audio\MissileSoundSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\ThrusterEffectSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Transform\UpdateHierarchyDepthSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\GravitySystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\LockOnRotationSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Physics\SyncPhysicsBodySystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\CharacterMovementSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\RobotBoostSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\ChargeDashSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\ScoreSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\DebugKillSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Combat\DeathEventClearSystem.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\ScoreHUD\ScoreHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\ResultSequence\ResultSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\PauseSequence\PauseSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\CreditSequence\CreditSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\MissionSelect\MissionSelect.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\RotationSystem.cpp" />
+    <ClCompile Include="Source\Application\GameModule\RegisterSystems.cpp" />
+    <ClCompile Include="Source\Application\GameModule\RegisterResources.cpp" />
+    <ClCompile Include="Source\Application\GameModule\SetupWorldResources.cpp" />
+    <ClCompile Include="Source\Application\GameModule\RegisterComponents.cpp" />
+    <ClCompile Include="Source\Application\Game\MouseCursor\CursorConfig.cpp" />
+    <ClCompile Include="Source\Application\Game\MouseCursor\MouseCursor.cpp" />
+    <ClCompile Include="Source\Application\Game\DebugKeys\DebugKeys.cpp" />
+    <ClCompile Include="Source\Application\Game\FPSDisplay\FPSDisplay.cpp" />
+    <ClCompile Include="Source\Application\Systems\Enemy\SearchPlayerSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\FaceTargetSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\HomingSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\AlignToVelocitySystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Enemy\CloseCombatIntentSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Enemy\EnemyShootIntentSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Enemy\EnemyMoveIntentSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Movement\LookAroundSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Enemy\DroneFlightSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Enemy\EnemyMovementSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\EffectFixupSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\EffectUpdateSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\BoosterEffectSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Effect\EffectDrawSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Render\ModelReadyGateSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Attachment\AttachmentReadyGateSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\BoidSnapshotSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\BoidSteeringSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\PlatoonAxisSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\PlatoonAimPointSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponFireModeSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponProjectileSpawnSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\MuzzleFlashSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponLimitSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Weapon\WeaponMuzzleSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Animation\AnimatorFreeSystem.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Application\Object\UI\Decoration\UIDecorationDrawContext.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\VariableMutate\NumericMutate.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.h" />
+    <ClInclude Include="Source\Application\AppPCH.h" />
+    <ClInclude Include="Source\Application\AppCommon.h" />
+    <ClInclude Include="Source\Application\Components\Effect\EffectEventsComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\EffectEventSystem.h" />
+    <ClInclude Include="Source\Application\Components\Effect\GroundEffectTag.h" />
+    <ClInclude Include="Source\Application\Systems\Render\GroundEffectSetSystem.h" />
+    <ClInclude Include="Source\Application\Components\Effect\DebrisEmitterComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\BallisticComponent.h" />
+    <ClInclude Include="Source\Application\Utility\EffectPrefabSpawnHelper.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\DebrisEmitterSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\BallisticSystem.h" />
+    <ClInclude Include="Source\Application\Components\Character\SimpleDeathMotionComponent.h" />
+    <ClInclude Include="Source\Application\Components\Character\DeathMotionComponent.h" />
+    <ClInclude Include="Source\Application\Components\Character\DeathSmokeTag.h" />
+    <ClInclude Include="Source\Application\WorldResource\OneShotEffectEventResource.h" />
+    <ClInclude Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.h" />
+    <ClInclude Include="Source\Application\Components\Character\HPScaleEffectComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Character\HPScaleEffectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Character\DeathMotionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\BoidDeathLeaveSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\OneShotEffectSystem.h" />
+    <ClInclude Include="Source\Application\App.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraFocusTargetComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraFramingComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraCollisionComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidSpawnerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\PlatoonLeaderComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\PlatoonSpinComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boss\SwarmBossWave.h" />
+    <ClInclude Include="Source\Application\Components\Boid\WarmGroundEffectComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidWaveStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\SwarmBossBoidTag.h" />
+    <ClInclude Include="Source\Application\Components\Boid\SearchGroundComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\TargetEntityComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\LockOnTargetComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\AimPointComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileLockComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Projectile\HomingComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Projectile\AlignToVelocityComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Projectile\ProjectileComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraParamComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\FocusParamComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\FollowTargetComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\ProjMatComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraFovResponseComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\RadialBlurStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\RadialBlurComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\FishEyeComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\TPSCameraStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\TPSFollowComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\LookAngleComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\ChargeDashComponent.h" />
+    <ClInclude Include="Source\Application\Game\Core\InputSettings.h" />
+    <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h" />
+    <ClInclude Include="Source\Application\Game\UserData\UserData.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack\DiveAttack.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\CoilAttack\CoilAttack.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Reorganize\Reorganize.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Emerge\Emerge.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Common\BallMotion.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Death\Death.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\FormationAttack\FormationAttack.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossPhase\SwarmBossPhase.h" />
+    <ClInclude Include="Source\Application\Systems\Render\ModelDrawSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\AnimatedModelDrawSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraSubmitSystem.h" />
+    <ClInclude Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossController.h" />
+    <ClInclude Include="Source\Application\Object\Controller\HumanoidBossController\HumanoidBossBrain\HumanoidBossBrain.h" />
+    <ClInclude Include="Source\Application\Components\Input\ControllerDrivenTag.h" />
+    <ClInclude Include="Source\Application\Components\Boid\PlatoonFormationComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\SwarmBurstSystem.h" />
+    <ClInclude Include="Source\Application\Components\Boid\SwarmBurstComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\DefenseRatioComponent.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\IState.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\StateMachine.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmRandomWalk\RandomWalkState.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.h" />
+    <ClInclude Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\Decoration.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationAnimation.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationReaction.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationDraw.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationPreset.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\Internal\DecorationInternal.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\UIDecoration.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationElement\UIDecorationElementBase.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationElement\UIHitBody.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationElement\UISpriteElement\UISpriteElement.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationDirection.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationParent.h" />
+    <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationElement\UITextElement\UITextElement.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\ScoreSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\DebugKillSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\DeathEventClearSystem.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\ScoreHUD\ScoreHUD.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\ResultSequence\ResultSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\PauseSequence\PauseSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\CreditSequence\CreditSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\MissionSelect\MissionSelect.h" />
+    <ClInclude Include="Source\Application\Object\ObjectPicker.h" />
+    <ClInclude Include="Source\Application\Object\SequenceBgm.h" />
+    <ClInclude Include="Source\Application\Components\Combat\ScoreTargetComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\BoosterEffectComponent.h" />
+    <ClInclude Include="Source\Application\Components\Attachment\AttachmentSlotsComponent.h" />
+    <ClInclude Include="Source\Application\Components\Attachment\WeaponMountComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Hand\WeaponStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponTriggerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Physics\CapsuleColliderComponent.h" />
+    <ClInclude Include="Source\Application\Components\Physics\ColliderComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\ExplodeOnHitComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\ExplosionDamageComponent.h" />
+    <ClInclude Include="Source\Application\Components\Physics\RayColliderComponent.h" />
+    <ClInclude Include="Source\Application\Components\Physics\GroundStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Physics\SphereColliderComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\GravityComponent.h" />
+    <ClInclude Include="Source\Application\Components\Transform\FollowAnimationNodeComponent.h" />
+    <ClInclude Include="Source\Application\Components\Transform\JointSwayComponent.h" />
+    <ClInclude Include="Source\Application\Components\Entity\SpawnerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\ActionIntentComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\MoveIntentComponent.h" />
+    <ClInclude Include="Source\Application\Components\Entity\NameComponent.h" />
+    <ClInclude Include="Source\Application\Components\Animation\AnimatorComponent.h" />
+    <ClInclude Include="Source\Application\Components\Render\ModelComponent.h" />
+    <ClInclude Include="Source\Application\Components\Render\EmissiveOverrideComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraSpeedResponseComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\CameraTag.h" />
+    <ClInclude Include="Source\Application\Components\Enemy\EnemyTag.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Input\PlayerControlTag.h" />
+    <ClInclude Include="Source\Application\Components\Render\RayTag.h" />
+    <ClInclude Include="Source\Application\Components\Transform\LocalTransformComponent.h" />
+    <ClInclude Include="Source\Application\Components\Transform\PreviousWorldMatrixComponent.h" />
+    <ClInclude Include="Source\Application\Components\Transform\WorldMatrixComponent.h" />
+    <ClInclude Include="Source\Application\Editor\CompEditHelper\CompEditHelper.h" />
+    <ClInclude Include="Source\Application\Game\GameManager\GameManager.h" />
+    <ClInclude Include="Source\Application\WorldResource\SingletonEntityResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\UICursorResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\UINavigationResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\BoundaryResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\HitEventResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\WormWaveResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\RadialBlurShakeResource.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\CombatReticleHUD\CombatReticleHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\TargetBoxHUD\TargetBoxHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\MissileLockBoxHUD\MissileLockBoxHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\HitEffectHUD\HitEffectHUD.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\SceneSequence\SceneSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\SceneSequence\SequenceActor.h" />
+    <ClInclude Include="Source\Application\Object\UI\UIBase.h" />
+    <ClInclude Include="Source\Application\Object\UI\Core\UIAnchor.h" />
+    <ClInclude Include="Source\Application\Object\UI\Core\UIInteraction.h" />
+    <ClInclude Include="Source\Application\Object\UI\Core\UITransition.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIElement\UIElement.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIButton\UIButton.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIRadioButton\UIRadioButton.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIRadioButton\UIRadioGroup.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIGauge\UIGauge.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\SideMenu\SideMenu.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\UINavigationGroup\UINavigationGroup.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\SoundOptionPanel\SoundOptionPanel.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\OptionHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\ScrollPanelBase.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\OptionEnumSelector.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\OptionDropdown.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\GameOptionPanel\GameOptionPanel.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\GraphicsOptionPanel\GraphicsOptionPanel.h" />
+    <ClInclude Include="Source\Application\Object\UI\Option\InputOptionPanel\InputOptionPanel.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\TitleSequence\TitleSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\LoadingSequence\LoadingSequence.h" />
+    <ClInclude Include="Source\Application\Object\Scene\AmbientDustObject\AmbientDustObject.h" />
+    <ClInclude Include="Source\Application\Object\Scene\Boundary\Boundary.h" />
+    <ClInclude Include="Source\Application\Object\Scene\PlayerSpawner\PlayerSpawner.h" />
+    <ClInclude Include="Source\Application\Object\Scene\TitleRunBackdrop\TitleRunBackdrop.h" />
+    <ClInclude Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.h" />
+    <ClInclude Include="Source\Application\Systems\Render\ModelFadeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\RegisterPrevWorldMatSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\PointLightSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\ApplyEmissiveOverrideSystem.h" />
+    <ClInclude Include="Source\Application\Components\Render\PointLightComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Transform\HierarchyLinkSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Entity\GUIDFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Attachment\AttachmentSlotLinkSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\ModelFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimationModelStartSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\MuzzleStartSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\RegisterPhysicsBodySystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimationMatrixFreeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Audio\SoundFreeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\PhysicsBodyFreeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraDamp.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\UI\HUDGatherSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Input\InputActionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Input\InputMoveSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\CapsuleCollisionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\HitDetectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\PositionIntegrationSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\MovementIntegrationSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\RayCollisionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\SphereCollisionSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\BoundaryClampSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorSystem.h" />
+    <ClInclude Include="Source\Application\Components\Animation\AnimatorInputComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorInputSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Transform\CalcMatrixSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Transform\JointSwaySystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\LockOnTargetSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\MissileSalvoSystem.h" />
+    <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h" />
+    <ClInclude Include="Source\Application\Utility\HierarchyTransform.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\MissileFireSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\MissileLaunchFeedbackSystem.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidLeaderComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\ExplodeOnHitSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\ExplosionDamageSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\HealthSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Entity\LifeTimeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\DeathStateSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\GroundImpulseEmitSystem.h" />
+    <ClInclude Include="Source\Application\WorldResource\WaveAnnounceResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\DeathEventResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\GameDataResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\UserDataResource.h" />
+    <ClInclude Include="Source\Application\Components\Entity\LifeTimeComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\EffectComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\GroundImpulseEmitterComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\HealthFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\FollowLeaderSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\PlatoonFollowSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\SwarmLookSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\SwarmLeaderMoveSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\BoidWaveSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\SearchGroundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\GroundDustEmitterSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.h" />
+    <ClInclude Include="Source\Application\Components\Effect\GroundDustEmitterComponent.h" />
+    <ClInclude Include="Source\Application\Components\Camera\SpeedLineComponent.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\BoidGroundEffectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\BoidContactDamageSystem.h" />
+    <ClInclude Include="Source\Application\WorldResource\SwarmContactDamageResource.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidContactDamageComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\SwarmMissileSystem.h" />
+    <ClInclude Include="Source\Application\WorldResource\SwarmMissileResource.h" />
+    <ClInclude Include="Source\Application\Components\Boid\SwarmMissileComponent.h" />
+    <ClInclude Include="Source\Application\WorldResource\WormGroundEffectResource.h" />
+    <ClInclude Include="Source\Application\Utility\PrefabSpawnHelper.h" />
+    <ClInclude Include="Source\Application\Utility\EffectSpawnHelper.h" />
+    <ClInclude Include="Source\Application\Components\Combat\HealthComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\HitDamageEffectComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\BodyRecoilComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponBodyRecoilSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Render\HitFlashSystem.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponRecoilComponent.h" />
+    <ClInclude Include="Source\Application\Components\Render\HitFlashComponent.h" />
+    <ClInclude Include="Source\Application\WorldResource\CameraShakeResource.h" />
+    <ClInclude Include="Source\Application\Systems\Audio\AudioListenerSystem.h" />
+    <ClInclude Include="Source\Application\Components\Audio\AudioListenerComponent.h" />
+    <ClInclude Include="Source\Application\Components\Audio\MissileLockSoundComponent.h" />
+    <ClInclude Include="Source\Application\Components\Audio\MissileLaunchSoundComponent.h" />
+    <ClInclude Include="Source\Application\Components\Audio\ChargeDashSoundComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\CollisionEventClearSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Combat\HitEventClearSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\PlayerIntentSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Attachment\AttachmentDispatchSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\SelfWeaponTriggerSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Audio\BoostSoundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Audio\MissileSoundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Audio\ChargeDashSoundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\ThrusterEffectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Transform\UpdateHierarchyDepthSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\GravitySystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\LockOnRotationSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Physics\SyncPhysicsBodySystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\CharacterMovementSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\RobotBoostSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\ChargeDashSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\RotationSystem.h" />
+    <ClInclude Include="Source\Application\Game\GlobalGameContext.h" />
+    <ClInclude Include="Source\Application\GameModule\GameModule.h" />
+    <ClInclude Include="Source\Application\Game\MouseCursor\MouseCursor.h" />
+    <ClInclude Include="Source\Application\Game\DebugKeys\DebugKeys.h" />
+    <ClInclude Include="Source\Application\Game\DebugKeys\DebugCommands.h" />
+    <ClInclude Include="Source\Application\Game\FPSDisplay\FPSDisplay.h" />
+    <ClInclude Include="Source\Application\WorldResource\DebugCommandResource.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\SearchPlayerSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\FaceTargetSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\HomingSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\AlignToVelocitySystem.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\CloseCombatIntentSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\EnemyShootIntentSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\EnemyMoveIntentSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Movement\LookAroundSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\DroneFlightSystem.h" />
+    <ClInclude Include="Source\Application\Components\Enemy\DroneFlightComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Enemy\EnemyMovementSystem.h" />
+    <ClInclude Include="Source\Application\Components\Enemy\CloseCombatComponent.h" />
+    <ClInclude Include="Source\Application\Components\Enemy\PatrolComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\EffectAssetComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\EffectFixupSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\EffectUpdateSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\BoosterEffectSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Effect\EffectDrawSystem.h" />
+    <ClInclude Include="Source\Application\Game\MouseCursor\CursorConfig.h" />
+    <ClInclude Include="Source\Application\Systems\Render\ModelReadyGateSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Attachment\AttachmentReadyGateSystem.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidSteeringParamsComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidMembershipComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\BoidTargetComponent.h" />
+    <ClInclude Include="Source\Application\WorldResource\BoidSnapshotResource.h" />
+    <ClInclude Include="Source\Application\WorldResource\PlatoonAxisResource.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\BoidSnapshotSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\BoidSteeringSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\PlatoonAxisSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\PlatoonAimPointSystem.h" />
+    <ClInclude Include="Source\Application\Components\Movement\DesiredVelocityComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\MovementParamsComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\BoostParamsComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\ActualVelocityComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\BoostIntentComponent.h" />
+    <ClInclude Include="Source\Application\Components\Movement\BoostStateComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponFireComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponFireModeSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponProjectileSpawnSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\MuzzleFlashSystem.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\MuzzleComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\AutoFireComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\BurstFireComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\SemiAutoFireComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponAccuracyComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponOverHeatComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\WeaponConfig\WeaponReloadComponent.h" />
+    <ClInclude Include="Source\Application\Components\Weapon\Shoulder\MissileFireComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponLimitSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Weapon\WeaponMuzzleSystem.h" />
+    <ClInclude Include="Source\Application\Components\Effect\EffectRuntimeComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\EffectPlayRequestComponent.h" />
+    <ClInclude Include="Source\Application\Components\Effect\EffectOverrideComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\AimResultComponent.h" />
+    <ClInclude Include="Source\Application\Components\Combat\AimConfigComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Animation\AnimatorFreeSystem.h" />
+    <ClInclude Include="Source\Application\Components\Render\DynamicRaytracingComponent.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core.vcxproj">
+      <Project>{aae37a82-851a-4d6d-91ce-daa6fc9d31fa}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Engine.vcxproj">
+      <Project>{63c7155d-d1dc-4700-acc8-ca4620ad72a5}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  全部のプロジェクト(Core / Engine / Application / Editor / BaseProject)で共通のビルド設定。
+  各 vcxproj は Microsoft.Cpp.props の後(PropertySheets)でこれを読み、自分の PCH と参照だけを書く。
+  計画は 資料/環境/PROJECT_SPLIT_PLAN.md
+-->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <!-- 中間生成物(obj / pch / コンパイラーの PDB と idb / tlog / ilk / iobj / ipdb)は Build\Intermediate に、プロジェクトごとに分けて置く。
+         vcxproj は全部 BaseProject/ に並ぶので、分けないと PCH と obj がぶつかる。
+         パスはこの props の場所から決める(vcxproj を別のフォルダに置いても場所が変わらないように) -->
+    <IntDir>$(MSBuildThisFileDirectory)Build\Intermediate\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <!-- 成果物(exe / lib / リンカーの PDB / dll)。値は VS の既定(sln の隣の $(Platform)\$(Configuration)\)と同じだが、
+         sln を通さずに1つのプロジェクトだけをビルドしても同じ場所に出るよう明示する -->
+    <OutDir>$(MSBuildThisFileDirectory)$(Platform)\$(Configuration)\</OutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_CONSOLE;JPH_USE_SSE4_1;JPH_USE_SSE4_2;JPH_USE_AVX;JPH_USE_AVX2;JPH_USE_LZCNT;JPH_USE_TZCNT;JPH_USE_F16C;JPH_USE_FMADD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <!-- 複数コアで並列コンパイルする(/MP)。TU を1プロセスで直列に回すのを止める -->
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <!-- 使う PCH(PrecompiledHeaderFile / PrecompiledHeaderOutputFile / ForcedIncludeFiles)は各 vcxproj が決める。
+           obj は $(IntDir) 直下へ平らに出す。
+           ここに %(RelativeDir) のような項目ごとに変わる値を書くと、MSBuild が
+           cl.exe をソース1本ずつ呼ぶようになり /MP が一切効かなくなる(実測 7倍差)。
+           同名 .cpp があると obj が黙って上書きされるので、ファイル名は
+           プロジェクトの中で一意にすること -->
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <!-- コンパイラーの PDB(と Debug の idb)も中間フォルダに置く。
+           静的ライブラリの既定は $(OutDir)<名前>.pdb で、成果物の x64\<構成>\ に混ざるため。exe の既定と同じ形 -->
+      <ProgramDataBaseFileName>$(IntDir)vc$(PlatformToolsetVersion).pdb</ProgramDataBaseFileName>
+      <!-- 全部の層が使う Include だけを置く(Pch.h が読む DirectXMesh / DirectX12 / DirectXTK12 と、Library\Include の直下)。
+           1つの層だけが使うライブラリ(ImGui 系は Editor、DXC / DirectXTex / Jolt / stb は Engine)は、その層の vcxproj で足す -->
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)..\Library\Include;$(ProjectDir)..\Library\Include\DirectXMesh-main;$(ProjectDir)..\Library\Include\DirectX12;$(ProjectDir)..\Library\Include\DirectXTK12</AdditionalIncludeDirectories>
+      <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <!-- RTTI は使わない方針。型は Engine::TypeInfo で扱う(Utility/TypeInfo/TypeInfo.h) -->
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <DisableAnalyzeExternal>true</DisableAnalyzeExternal>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\Library\Lib\$(Configuration)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <!--
+    層の依存の向き(CodingStandards.md の「4.1 Layer Dependency」)をビルドで守る。
+    Include パスにはどの層も Source を入れるので、上の層のヘッダーを include してもコンパイルは通ってしまう。
+    そこで、ビルドの前に層のフォルダ(Source\<プロジェクト名>)の .h / .hpp / .inl / .cpp を読み、
+    行頭の #include "<禁止された層>/..." があれば止める(コメントの中の #include は数えない)。
+    使うのは公式の MSBuild の機能(プロパティ関数の File.ReadAllText と Regex、Error タスク)だけで、コンパイルとリンクには触れない。
+  -->
+  <PropertyGroup>
+    <LayerForbiddenIncludes Condition="'$(ProjectName)'=='Core'">Engine|Application|Editor</LayerForbiddenIncludes>
+    <LayerForbiddenIncludes Condition="'$(ProjectName)'=='Engine'">Application|Editor</LayerForbiddenIncludes>
+    <LayerForbiddenIncludes Condition="'$(ProjectName)'=='Application'">Editor</LayerForbiddenIncludes>
+  </PropertyGroup>
+  <Target Name="CheckLayerInclude" BeforeTargets="ClCompile" Condition="'$(LayerForbiddenIncludes)' != ''">
+    <PropertyGroup>
+      <_LayerIncludePattern>(?m)^[ \t]*#[ \t]*include[ \t]*["&lt;]($(LayerForbiddenIncludes))/[^"&gt;\r\n]*["&gt;]</_LayerIncludePattern>
+    </PropertyGroup>
+    <ItemGroup>
+      <_LayerSource Include="$(ProjectDir)Source\$(ProjectName)\**\*.h;$(ProjectDir)Source\$(ProjectName)\**\*.hpp;$(ProjectDir)Source\$(ProjectName)\**\*.inl;$(ProjectDir)Source\$(ProjectName)\**\*.cpp" />
+      <_LayerViolation Include="@(_LayerSource)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_LayerSource.FullPath)')), '$(_LayerIncludePattern)'))">
+        <IncludeLine>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('%(_LayerSource.FullPath)')), '$(_LayerIncludePattern)').Value.Trim())</IncludeLine>
+      </_LayerViolation>
+    </ItemGroup>
+    <Error Condition="'@(_LayerViolation)' != ''" Text="$(ProjectName) から上の層($(LayerForbiddenIncludes))を include しています(CodingStandards.md の 4.1)。下の層に窓口を置き、main.cpp でつなぐこと : @(_LayerViolation->'%(Identity) : %(IncludeLine)', ' / ')" />
+  </Target>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
+    <ClCompile>
+      <PreprocessorDefinitions>WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>
