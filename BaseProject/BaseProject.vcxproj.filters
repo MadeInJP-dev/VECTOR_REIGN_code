@@ -6105,7 +6105,7 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Resource\Vector_Regine.ico">
+    <Image Include="Resource\VECTOR_REIGN.ico">
       <Filter>Resource</Filter>
     </Image>
   </ItemGroup>

@@ -3694,7 +3694,7 @@
     <ResourceCompile Include="Resource\SystemResource.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Resource\Vector_Regine.ico" />
+    <Image Include="Resource\VECTOR_REIGN.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

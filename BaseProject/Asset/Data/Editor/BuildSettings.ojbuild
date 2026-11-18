@@ -57,7 +57,7 @@
         ".editorconfig",
         "Resource/resource.h",
         "Resource/SystemResource.rc",
-        "Resource/Vector_Regine.ico",
+        "Resource/VECTOR_REIGN.ico",
         ""
     ],
     "shaderDirectory": "Asset/Shader",
