@@ -6,9 +6,13 @@
 -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <!-- vcxproj は全部 BaseProject/ に並ぶので、中間ファイルはプロジェクトごとに分ける(PCH と obj がぶつからないように)。
-         形は VS の既定(sln と vcxproj が同じフォルダのとき)と同じ -->
-    <IntDir>$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <!-- 中間生成物(obj / pch / コンパイラーの PDB と idb / tlog / ilk / iobj / ipdb)は Build\Intermediate に、プロジェクトごとに分けて置く。
+         vcxproj は全部 BaseProject/ に並ぶので、分けないと PCH と obj がぶつかる。
+         パスはこの props の場所から決める(vcxproj を別のフォルダに置いても場所が変わらないように) -->
+    <IntDir>$(MSBuildThisFileDirectory)Build\Intermediate\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <!-- 成果物(exe / lib / リンカーの PDB / dll)。値は VS の既定(sln の隣の $(Platform)\$(Configuration)\)と同じだが、
+         sln を通さずに1つのプロジェクトだけをビルドしても同じ場所に出るよう明示する -->
+    <OutDir>$(MSBuildThisFileDirectory)$(Platform)\$(Configuration)\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -25,6 +29,9 @@
            同名 .cpp があると obj が黙って上書きされるので、ファイル名は
            プロジェクトの中で一意にすること -->
       <PrecompiledHeader>Use</PrecompiledHeader>
+      <!-- コンパイラーの PDB(と Debug の idb)も中間フォルダに置く。
+           静的ライブラリの既定は $(OutDir)<名前>.pdb で、成果物の x64\<構成>\ に混ざるため。exe の既定と同じ形 -->
+      <ProgramDataBaseFileName>$(IntDir)vc$(PlatformToolsetVersion).pdb</ProgramDataBaseFileName>
       <!-- 全部の層が使う Include だけを置く(Pch.h が読む DirectXMesh / DirectX12 / DirectXTK12 と、Library\Include の直下)。
            1つの層だけが使うライブラリ(ImGui 系は Editor、DXC / DirectXTex / Jolt / stb は Engine)は、その層の vcxproj で足す -->
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)..\Library\Include;$(ProjectDir)..\Library\Include\DirectXMesh-main;$(ProjectDir)..\Library\Include\DirectX12;$(ProjectDir)..\Library\Include\DirectXTK12</AdditionalIncludeDirectories>
