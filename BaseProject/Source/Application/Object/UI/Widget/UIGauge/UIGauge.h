@@ -83,6 +83,26 @@ namespace App::Object
 		Math::Color color = Engine::Color::WHITE;
 	};
 
+	/// <summary>
+	/// テープ表示の設定 : 値に合わせて縦に流れる目盛り(高度計・速度計)
+	/// </summary>
+	/// <remarks>
+	/// 中心が今の値。値が上がると目盛りは下へ流れ、下がると上へ流れる。
+	/// 目盛りは飾り1つを位置だけ変えて何度も描く(飾りの OffsetPos.y は 0 にしておく)。
+	/// 見える長さの両端は fadeLength かけて薄くして消す
+	/// </remarks>
+	struct GaugeTapeSettings
+	{
+		uint32_t minorDecorationId = 0;	// 細かい目盛りの飾り(Decoration::id)。0 でテープ表示を使わない
+		uint32_t majorDecorationId = 0;	// 区切りの目盛りの飾り。0 なら細かい目盛りで描く
+		float valueStep = 1.0f;			// 目盛り1つぶんの値
+		int majorEvery = 5;				// 何目盛りごとに区切りの目盛りにするか。0 で区切らない
+		float spacing = 8.0f;			// 目盛りの間隔(px)
+		float length = 300.0f;			// 見える長さ(px)
+		float fadeLength = 48.0f;		// 両端で薄くしていく長さ(px)
+		float followRate = 12.0f;		// 流れる位置が実際の値へ寄る速さ(1/秒)。0 ですぐ合わせる
+	};
+
 	//======================================================================================
 	// ゲージUI : HP / オーバーヒート / ブーストのエナジーなど
 	//
@@ -124,6 +144,11 @@ namespace App::Object
 	// ・使えない間の点滅(IsBlinkWhenLocked)
 	//     見ている値が「今は使えない」(オーバーヒートで撃てない間など)のとき、
 	//     中身を LockedColor で点滅させ、枠いっぱいにも薄く同じ色を敷く。
+	//
+	// ・テープ表示(Tape の MinorDecoration を選ぶと有効)
+	//     伸び縮みの代わりに、目盛りの飾りを値に合わせて縦に流して描く(高度計・速度計)。
+	//     中身(FillDecoration)は 0 にしておく。数値の飾りはそのまま使える。
+	//     最小値より下の目盛りは描かない。UI の回転は目盛りの流れる向きには掛からない
 	//======================================================================================
 	class UIGauge final : public UIBase
 	{
@@ -200,6 +225,26 @@ namespace App::Object
 
 		// 使えない間の点滅の濃さ(0〜1)
 		float CalcLockedBlink() const;
+
+		//-------------------------------------------------------------------
+		// テープ表示
+		//-------------------------------------------------------------------
+
+		/// <summary>テープ表示を使うか(細かい目盛りの飾りが選ばれているか)</summary>
+		bool IsTape() const { return m_tape.minorDecorationId != 0; }
+
+		/// <summary>流れる位置を実際の値へ寄せる</summary>
+		/// <param name="a_dt">経過時間(秒)</param>
+		void UpdateTapeValue(float a_dt);
+
+		/// <summary>見えている範囲の目盛りを、値に合わせた位置へ描く</summary>
+		/// <param name="a_context">描画に使うコンテキスト</param>
+		/// <param name="a_minorIndex">細かい目盛りの飾りの添え字</param>
+		/// <param name="a_majorIndex">区切りの目盛りの飾りの添え字(無ければ -1)</param>
+		void DrawTape(Engine::GameObject::ObjectContext& a_context, int a_minorIndex, int a_majorIndex);
+
+		/// <summary>テープ表示のインスペクター</summary>
+		void DrawTapeInspector();
 
 	private:
 
@@ -286,6 +331,11 @@ namespace App::Object
 		Math::Color m_useFlashColor = { 1.0f, 0.6f, 0.25f, 1.0f };		// 光った瞬間の中身と下敷きの色
 
 		//-------------------------------------------------------------------
+		// 設定(保存される) : テープ表示
+		//-------------------------------------------------------------------
+		GaugeTapeSettings m_tape = {};
+
+		//-------------------------------------------------------------------
 		// 値(保存しない)
 		//-------------------------------------------------------------------
 		float m_current = 100.0f;
@@ -307,5 +357,9 @@ namespace App::Object
 		// 見ている値が使えない状態か(PlayerHUDResource から取る)と、点滅の経過時間
 		bool m_isLocked = false;
 		float m_lockedTime = 0.0f;
+
+		// テープの流れる位置(値)。実際の値へ followRate で寄せる
+		float m_tapeValue = 0.0f;
+		bool m_hasTapeValue = false;	// 一度でも値を受け取ったか(最初はすぐ合わせる)
 	};
 }
