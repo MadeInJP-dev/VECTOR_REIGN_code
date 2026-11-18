@@ -53,6 +53,9 @@ namespace App::System
 			float centerDistSq = 0.0f;	// レティクルの中心からの距離(px)の2乗
 		};
 
+		// ロック済みの相手ごとに、このフレームで円の内側に見えたか(locks[] と同じ並び)
+		using LockSeenArray = std::array<bool, Component::MissileLockComponent::MISSILE_MAX>;
+
 		// スクリーン座標へ移すのに使うカメラの情報
 		struct MissileViewContext
 		{
@@ -139,7 +142,26 @@ namespace App::System
 		}
 
 		/// <summary>
-		/// 相手がレティクルの内側なら、候補に積むか、ロック済みの座標を更新する
+		/// このフレームで円の内側に見えなかったロックを外す(前へ詰める)
+		/// </summary>
+		/// <param name="a_side">外す側の肩</param>
+		/// <param name="a_seen">ロック済みの相手ごとに、円の内側に見えたか</param>
+		void RemoveUnseenLocks(Component::MissileLockComponent::Side& a_side, const LockSeenArray& a_seen)
+		{
+			int _write = 0;
+			for (int _r = 0; _r < a_side.lockCount; ++_r)
+			{
+				if (!a_seen[static_cast<size_t>(_r)]) continue;
+
+				a_side.locks[_write]         = a_side.locks[_r];
+				a_side.lockScreenPos[_write] = a_side.lockScreenPos[_r];
+				++_write;
+			}
+			a_side.lockCount = _write;
+		}
+
+		/// <summary>
+		/// 相手がレティクルの内側なら、候補に積むか、ロック済みの座標を更新して「見えた」印を付ける
 		/// </summary>
 		void TryAddLockCandidate(
 			const Engine::ECS::SystemContext& a_ctx,
@@ -147,6 +169,7 @@ namespace App::System
 			const Component::MissileLockComponent& a_missile,
 			const LockQuery& a_query,
 			Component::MissileLockComponent::Side& a_side,
+			LockSeenArray& a_ioSeen,
 			Engine::ECS::Entity a_entity,
 			const Math::Vector3& a_lockPos,
 			std::vector<LockCandidate>& a_ioCandidateVec)
@@ -189,16 +212,17 @@ namespace App::System
 			const float _centerDistSq = (_screenPos - a_query.reticleCenter).LengthSquared();
 			if (_centerDistSq > a_query.reticleRadius * a_query.reticleRadius) return;
 
-			// すでにロック済みなら座標だけ更新する(HUD 用)
+			// すでにロック済みなら座標を更新し(HUD 用)、円の内側に見えた印を付ける
 			for (int _l = 0; _l < a_side.lockCount; ++_l)
 			{
 				if (a_side.locks[_l] != a_entity) continue;
 				a_side.lockScreenPos[_l] = _screenPos;
+				a_ioSeen[static_cast<size_t>(_l)] = true;
 				return;
 			}
 
-			// 新規は候補に積むだけ。選ぶのは全員を見てから
-			if (a_side.lockCount >= a_query.lockMax) return;
+			// 新規は候補に積むだけ。選ぶのは全員を見て、円から出たロックを外してから。
+			// ここで空きを見ないのは、出たロックが外れて空いたぶんにも入れるようにするため
 			a_ioCandidateVec.push_back({ a_entity, _worldPos, _screenPos, _centerDistSq });
 		}
 
@@ -211,11 +235,12 @@ namespace App::System
 			const Component::MissileLockComponent& a_missile,
 			const LockQuery& a_query,
 			Component::MissileLockComponent::Side& a_side,
+			LockSeenArray& a_ioSeen,
 			std::vector<LockCandidate>& a_ioCandidateVec)
 		{
 			auto _tryLock = [&](Engine::ECS::Entity a_entity, const Math::Vector3& a_lockPos)
 			{
-				TryAddLockCandidate(a_ctx, a_view, a_missile, a_query, a_side, a_entity, a_lockPos, a_ioCandidateVec);
+				TryAddLockCandidate(a_ctx, a_view, a_missile, a_query, a_side, a_ioSeen, a_entity, a_lockPos, a_ioCandidateVec);
 			};
 
 			// 敵
@@ -332,16 +357,19 @@ namespace App::System
 
 			//----------------------------------------------------------
 			// 円の内側に居る相手を溜める
-			// 一度ロックした相手は円から出ても外さない(溜める操作なので)。
+			// ロックした相手でも、円から出たら(画面の外・遠すぎ・カメラの後ろも)外す。
+			// 離した瞬間に円の中に居る相手だけを撃つため。
 			//
 			// 新しくロックする相手は、見つけた順ではなくレティクルの中心に近い順に選ぶ。
 			// 見つけた順だと、ワームの小隊長のように列で並ぶ相手は頭から埋まり、
 			// 画面に映っている尾の側へ回らないため。
-			// 判定の円は画面より大きく取ることがある(プレイヤーは半径 1036px)ので、
-			// 画面の外と、地形に隠れている相手(地中に潜った体など)も外す
+			// 判定の円が画面からはみ出す設定もあり得るので、
+			// 画面の外と、地形に隠れている相手(地中に潜った体など)は新しくロックしない
 			//----------------------------------------------------------
+			LockSeenArray _seen = {};
 			a_ioCandidateVec.clear();
-			CollectLockCandidates(a_ctx, a_view, a_missile, _query, a_side, a_ioCandidateVec);
+			CollectLockCandidates(a_ctx, a_view, a_missile, _query, a_side, _seen, a_ioCandidateVec);
+			RemoveUnseenLocks(a_side, _seen);
 			ConfirmLocks(a_view, a_self, _lockMax, a_side, a_ioCandidateVec);
 		}
 
@@ -445,6 +473,8 @@ namespace App::System
 
 			if (!_released) return;
 
+			// 溜めていたのは前のフレームまで(このフレームは離しているので ChargeLocks を通らない)。
+			// 前のフレームで円から出た相手はその場で外れているので、残っているのは離す直前に円の中に居た相手
 			if (_isPodReady && (!a_missile.requireLock || _side.lockCount > 0))
 			{
 				RequestFire(a_ctx, a_self, _pm, _pPodFire, a_missile, _side);
