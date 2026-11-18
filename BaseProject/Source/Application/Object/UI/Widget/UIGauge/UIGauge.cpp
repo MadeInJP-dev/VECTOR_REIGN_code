@@ -80,6 +80,71 @@ namespace App::Object
 
 		// 使えない間の点滅は、使えなくなった瞬間から数える(いつも明るい側から始まるように)
 		m_lockedTime = (m_hasValue && m_isLocked) ? (m_lockedTime + a_context.dt) : 0.0f;
+
+		// テープの流れる位置
+		UpdateTapeValue(a_context.dt);
+	}
+
+	//======================================================================================
+	// テープ表示 : 流れる位置
+	//--------------------------------------------------------------------------------------
+	// 実際の値へ指数で寄せる。高度は真下の地面を引き直すので、
+	// 段差の上を通るとパッと変わる。目盛りまで跳ぶと読みにくいので、流れだけなめらかにする
+	// (数値の飾りは実際の値のまま)
+	//======================================================================================
+	void UIGauge::UpdateTapeValue(float a_dt)
+	{
+		if (!IsTape() || !m_hasValue) return;
+
+		if (!m_hasTapeValue || m_tape.followRate <= 0.0f)
+		{
+			m_tapeValue = m_current;
+			m_hasTapeValue = true;
+			return;
+		}
+
+		const float _t = 1.0f - std::exp(-m_tape.followRate * a_dt);
+		m_tapeValue += (m_current - m_tapeValue) * _t;
+	}
+
+	//======================================================================================
+	// テープ表示 : 目盛りを描く
+	//--------------------------------------------------------------------------------------
+	// 目盛り n(値 = n × valueStep)の高さは、中心から (今の値 − 目盛りの値) × 1値あたりの px。
+	// 画面の y は下向きなので、値が上がると目盛りは下へ流れる
+	//======================================================================================
+	void UIGauge::DrawTape(Engine::GameObject::ObjectContext& a_context, int a_minorIndex, int a_majorIndex)
+	{
+		if (m_tape.valueStep <= 0.0f || m_tape.spacing <= 0.0f || m_tape.length <= 0.0f) return;
+
+		const UIAnchor _world = CalcWorldAnchor();
+		const float _half = m_tape.length * 0.5f;
+		const float _pxPerValue = m_tape.spacing / m_tape.valueStep;
+		const float _halfValue = _half / _pxPerValue;
+
+		// 見える範囲の目盛りの番号。最小値より下(高度の地面の下など)は描かない
+		const int _minIndex = static_cast<int>(std::ceil(m_min / m_tape.valueStep));
+		const int _first = std::max(static_cast<int>(std::ceil((m_tapeValue - _halfValue) / m_tape.valueStep)), _minIndex);
+		const int _last = static_cast<int>(std::floor((m_tapeValue + _halfValue) / m_tape.valueStep));
+
+		for (int _n = _first; _n <= _last; ++_n)
+		{
+			const float _y = (m_tapeValue - static_cast<float>(_n) * m_tape.valueStep) * _pxPerValue;
+
+			// 両端で薄くする
+			const float _edge = _half - std::abs(_y);
+			const float _alpha = (m_tape.fadeLength > 0.0f) ? std::clamp(_edge / m_tape.fadeLength, 0.0f, 1.0f) : 1.0f;
+			if (_alpha <= 0.0f) continue;
+
+			const bool _isMajor = (m_tape.majorEvery > 0) && (((_n % m_tape.majorEvery) + m_tape.majorEvery) % m_tape.majorEvery == 0);
+			const int _index = (_isMajor && a_majorIndex >= 0) ? a_majorIndex : a_minorIndex;
+
+			Decoration::DrawOverride _override = {};
+			_override.isUsePos = true;
+			_override.pixelPos = _world.pixelPos + Math::Vector2(0.0f, _y * _world.scale);
+			_override.tint.a = _alpha;
+			DrawDecorationAt(a_context, static_cast<size_t>(_index), _override);
+		}
 	}
 
 	//======================================================================================
@@ -379,9 +444,20 @@ namespace App::Object
 			_lockedBackOverride.tint.a *= 0.1f + 0.25f * _blink;
 		}
 
+		// テープ表示の目盛り。区切りの目盛りは細かい目盛りの順番でまとめて描く
+		const int _tapeMinorIndex = IsTape() ? FindDecorationIndexById(m_tape.minorDecorationId) : -1;
+		const int _tapeMajorIndex = IsTape() ? FindDecorationIndexById(m_tape.majorDecorationId) : -1;
+
 		// 添え字は出している組のもの(FindDecorationIndexById と DrawDecorationAt も同じ組を見る)
 		for (size_t _i = 0; _i < GetDecoration().GetElementCount(); ++_i)
 		{
+			if (_tapeMinorIndex >= 0 && static_cast<int>(_i) == _tapeMinorIndex)
+			{
+				DrawTape(a_context, _tapeMinorIndex, _tapeMajorIndex);
+				continue;
+			}
+			if (_tapeMinorIndex >= 0 && static_cast<int>(_i) == _tapeMajorIndex) continue;
+
 			if (static_cast<int>(_i) == _fillIndex)
 			{
 				// 点滅の下敷き : 中身の飾りを枠いっぱいの長さで薄く描く
@@ -470,12 +546,21 @@ namespace App::Object
 			a_ar.Field("LockedBlinkInterval", m_lockedBlinkInterval);
 			a_ar.Field("IsFlashOnUse", m_isFlashOnUse);
 			a_ar.Field("UseFlashColor", m_useFlashColor);
+			a_ar.Field("TapeMinorDecorationId", m_tape.minorDecorationId);
+			a_ar.Field("TapeMajorDecorationId", m_tape.majorDecorationId);
+			a_ar.Field("TapeValueStep", m_tape.valueStep);
+			a_ar.Field("TapeMajorEvery", m_tape.majorEvery);
+			a_ar.Field("TapeSpacing", m_tape.spacing);
+			a_ar.Field("TapeLength", m_tape.length);
+			a_ar.Field("TapeFadeLength", m_tape.fadeLength);
+			a_ar.Field("TapeFollowRate", m_tape.followRate);
 		}
 
 		if (a_ar.IsLoading())
 		{
 			// 流し込み直させる
 			m_appliedText.clear();
+			m_hasTapeValue = false;
 		}
 	}
 
@@ -663,5 +748,42 @@ namespace App::Object
 		Engine::EditorField::Slider("Current", m_current, 0.0f, std::max(m_max, 1.0f));
 
 		Engine::EditorField::Value("Ratio", "%.0f %%", GetRatio() * 100.0f);
+
+		DrawTapeInspector();
+	}
+
+	//======================================================================================
+	// テープ表示のインスペクター
+	//======================================================================================
+	void UIGauge::DrawTapeInspector()
+	{
+		Engine::EditorField::Header("Tape");
+
+		if (DrawDecorationPicker("MinorDecoration", m_tape.minorDecorationId))
+		{
+			m_hasTapeValue = false;
+		}
+		Engine::EditorField::Tooltip("細かい目盛りの飾り。選ぶとテープ表示(値に合わせて目盛りが縦に流れる)になる。OffsetPos.y は 0 にしておく");
+
+		if (!IsTape()) return;
+
+		DrawDecorationPicker("MajorDecoration", m_tape.majorDecorationId);
+		Engine::EditorField::Tooltip("区切りの目盛りの飾り。無ければ細かい目盛りで描く");
+
+		Engine::EditorField::Field("ValueStep", m_tape.valueStep, 0.1f, 0.01f, 10000.0f);
+		Engine::EditorField::Tooltip("目盛り1つぶんの値");
+
+		Engine::EditorField::Field("MajorEvery", m_tape.majorEvery, 1, 0, 100);
+		Engine::EditorField::Tooltip("何目盛りごとに区切りの目盛りにするか。0 で区切らない");
+
+		Engine::EditorField::Field("Spacing (px)", m_tape.spacing, 0.1f, 1.0f, 200.0f);
+		Engine::EditorField::Field("Length (px)", m_tape.length, 1.0f, 1.0f, 2000.0f);
+		Engine::EditorField::Tooltip("見える長さ。中心が今の値");
+
+		Engine::EditorField::Field("FadeLength (px)", m_tape.fadeLength, 1.0f, 0.0f, 1000.0f);
+		Engine::EditorField::Tooltip("両端で薄くしていく長さ");
+
+		Engine::EditorField::Field("FollowRate", m_tape.followRate, 0.1f, 0.0f, 100.0f);
+		Engine::EditorField::Tooltip("流れる位置が実際の値へ寄る速さ(1/秒)。0 ですぐ合わせる");
 	}
 }

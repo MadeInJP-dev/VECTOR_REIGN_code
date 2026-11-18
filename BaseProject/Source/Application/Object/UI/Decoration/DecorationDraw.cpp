@@ -53,7 +53,7 @@ namespace App::Object::Decoration
 		_out.anchorPos = _basePos + RotateDeg(_offset, a_parentTr.rotation);
 
 		_out.size = a_source.pixelSize * _out.uniformScale * a_anim.scaleMul * a_override.sizeScale;
-		_out.rotation = a_parentTr.rotation + a_source.rotation + a_anim.rotationAdd;
+		_out.rotation = a_parentTr.rotation + a_source.rotation + a_anim.rotationAdd + a_override.rotationAdd;
 		_out.layer = a_parentTr.layer + a_source.layerOffset;
 
 		// 親の色を受けない飾りでも、その場の色(演出の濃さなど)とアニメは掛ける

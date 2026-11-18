@@ -17,6 +17,12 @@ namespace App::Object
 	{
 		// テスト用レティクルテクスチャのパス
 		constexpr const char* RETICLE_TEXTURE_PATH = "Asset/Texture/Test/uiTest.png";
+
+		// 溜めている間の回る速さ(度/秒。時計回り)
+		constexpr float CHARGE_SPIN_SPEED = 72.0f;
+
+		// 回る速さが目標へ寄る速さ(1/秒)。大きいほどすぐ回り出し、すぐ止まる
+		constexpr float CHARGE_SPIN_RESPONSE = 6.0f;
 	}
 
 	void CombatReticleHUD::PostDeserialize(Engine::GameObject::ObjectContext& a_context)
@@ -70,6 +76,23 @@ namespace App::Object
 		m_reticleCenter = _hud.missileReticle.center;
 		m_reticleRadius = _hud.missileReticle.radius;
 		m_hasReticle = true;
+
+		UpdateSpin(_hud.isMissileCharging, a_context.dt);
+	}
+
+	//======================================================================================
+	// 溜めている間の回転
+	//--------------------------------------------------------------------------------------
+	// 速さを目標(溜めている間は CHARGE_SPIN_SPEED、離したら 0)へ指数で寄せ、角度を進める。
+	// 離した後は惰性で少し回ってから止まり、その向きのまま残る
+	//======================================================================================
+	void CombatReticleHUD::UpdateSpin(bool a_isCharging, float a_dt)
+	{
+		const float _target = a_isCharging ? CHARGE_SPIN_SPEED : 0.0f;
+		const float _t = 1.0f - std::exp(-CHARGE_SPIN_RESPONSE * a_dt);
+		m_spinSpeed += (_target - m_spinSpeed) * _t;
+
+		m_spinAngle = std::fmod(m_spinAngle + m_spinSpeed * a_dt, 360.0f);
 	}
 
 	void CombatReticleHUD::Draw(Engine::GameObject::ObjectContext& a_context)
@@ -85,6 +108,7 @@ namespace App::Object
 		Decoration::DrawOverride _override = {};
 		_override.isUsePos = true;
 		_override.pixelPos = m_reticleCenter;
+		_override.rotationAdd = m_spinAngle;
 
 		const float _artRadius = CalcArtRadius();
 		if (_artRadius > 0.0f) _override.scale = m_reticleRadius / _artRadius;
