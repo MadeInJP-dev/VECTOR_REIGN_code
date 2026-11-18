@@ -3,7 +3,7 @@
 //
 // EnginePCH
 //
-// Engine 配下の .cpp が使うプリコンパイル済みヘッダー(vcxproj の既定)。
+// Engine 配下の .cpp が使うプリコンパイル済みヘッダー(Engine.vcxproj の既定)。
 // トップの Pch.h に、Engine 全体で使う共通ヘッダー(EngineCommon.h。Core を含む)を足したもの。
 // App / Editor のヘッダーはここに置かない
 //

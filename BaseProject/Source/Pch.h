@@ -115,10 +115,10 @@ namespace DXSM = DirectX::SimpleMath;
 // 自作ヘッダーはここに置かない
 //
 // トップの PCH は STL / Windows / DirectX / 外部ライブラリなどの基礎だけ。
-// 自作ヘッダーは分類ごとの PCH が自分の分類のものを足す。
-//   Core/CorePCH.h       : Core
-//   Engine/EnginePCH.h   : Engine(vcxproj の既定)
-//   Application/AppPCH.h : App
-//   Editor/EditorPCH.h   : Editor
-// このファイルを直接使うのは、外部ライブラリの .cpp(imgui など)だけ
+// 自作ヘッダーは分類ごとの PCH が自分の分類のものを足す(各プロジェクトの既定の PCH)。
+//   Core/CorePCH.h       : Core.vcxproj
+//   Engine/EnginePCH.h   : Engine.vcxproj
+//   Application/AppPCH.h : Application.vcxproj(exe の main.cpp も PCH なしで読む)
+//   Editor/EditorPCH.h   : Editor.vcxproj
+// このファイルを PCH として直接使う .cpp は無い(外部ライブラリの .cpp は PCH を使わない)
 //=============================================================================
