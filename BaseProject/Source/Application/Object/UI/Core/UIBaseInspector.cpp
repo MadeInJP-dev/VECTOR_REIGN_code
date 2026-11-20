@@ -3,8 +3,7 @@
 //
 // 実行時の処理(UIBase.cpp)と分けてある。中身の編集欄はそれぞれの持ち主が持つ :
 //   アンカー       … UIAnchor::DrawInspector
-//   カーソルへの反応 … UIInteraction::DrawSettingsInspector / DrawSoundInspector
-//   項目移動の前・次 … ここ(指した相手の向かい側もつなぐため、他の UI を触る)
+//   カーソルへの反応・項目移動 … UISelectable(UISelectableInspector.cpp)
 //   飾り(UIマテリアル込み) … Decoration::UIDecoration::DrawInspector / DrawGizmo
 //   演出          … UITransition::DrawSettingsInspector
 // ここはそれを並べ、UIBase でしか分からないもの(判定を受けるか・取り合いの結果・飾りの組)を足す
@@ -15,8 +14,8 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/MainEngine.h"
 #include "Engine/EditorField/EditorField.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"	// 親を引く(画面での値の表示)
 
-#include "Application/Object/ObjectPicker.h"	// 項目移動の前・次を選ぶコンボ
 
 namespace App::Object
 {
@@ -69,11 +68,8 @@ namespace App::Object
 			Engine::EditorField::Tooltip("上の値は親(%s)から見たもの。こちらは親の行列を掛けた画面での値", _pParent->GetDisplayName());
 		}
 
-		// カーソルへの反応(押せる UI だけ)
-		if (m_opInteraction) DrawInteractionInspector(a_context);
-
-		// 項目移動の前・次(押せる UI だけ)
-		if (m_opInteraction) DrawNavigationInspector(a_context);
+		// カーソルへの反応と項目移動(反応する UI = UISelectable だけ)
+		DrawSelectableInspector(a_context);
 
 		// 出し入れと合図の演出
 		DrawTransitionInspector();
@@ -82,118 +78,6 @@ namespace App::Object
 
 		// 飾り
 		DrawDecorationListInspector(a_context);
-	}
-
-	//======================================================================================
-	// カーソルへの反応
-	//======================================================================================
-	void UIBase::DrawInteractionInspector(Engine::GameObject::ObjectContext& a_context)
-	{
-		UIInteraction& _interaction = *m_opInteraction;
-
-		Engine::EditorField::Header("Interaction");
-
-		_interaction.DrawSettingsInspector();
-
-		//----------------------------------------------------------------------
-		// 当たり判定の状態
-		//
-		// 押せる UI なのに当たる場所が無い、が分かるようにする
-		//----------------------------------------------------------------------
-		if (!m_isHitTarget)
-		{
-			Engine::EditorField::WarningText("Hit : HitTarget が切れているのでカーソルに反応しません");
-		}
-		else if (!GetDecoration().HasHitBody())
-		{
-			Engine::EditorField::ErrorText("Hit : なし");
-			Engine::EditorField::HelpText("ボディ(Hit Body)を持つ飾りがありません。飾りのどれかに Hit Body を付けてください");
-		}
-		else
-		{
-			Engine::EditorField::Value("Hit", "%s", "飾りのボディ(シーンビューの緑の枠)");
-		}
-
-		_interaction.DrawSoundInspector(a_context);
-
-		// 重なりの取り合いの結果。
-		// 「矩形には入っているのに反応しない」の原因がここだと分かるようにする
-		if (_interaction.isCursorInside && !_interaction.IsCursorOwner(a_context, this))
-		{
-			Engine::EditorField::WarningText("Cursor : 手前の別UIに取られています(Layer %.1f)", CalcWorldAnchor().layer);
-		}
-	}
-
-	//======================================================================================
-	// 項目移動の前・次・左・右
-	//--------------------------------------------------------------------------------------
-	// 片側だけつなぎ忘れないように、指した相手の向かい側(Next を選んだら相手の Prev)も
-	// この UI へ向ける。指し替えたときは、前に指していた相手の向かい側が自分なら外す。
-	// 最後の Next を最初へ向ければ、端で止まらずに一周する
-	//======================================================================================
-	void UIBase::DrawNavigationInspector(Engine::GameObject::ObjectContext& a_context)
-	{
-		UIInteraction& _interaction = *m_opInteraction;
-		auto* _pObjectManager = a_context.pObjectManager;
-
-		Engine::EditorField::Header("Navigation");
-		Engine::EditorField::HelpText("キー・パッドで選ぶときの前と次。選択を動かすのは UINavigationGroup(最初の UI を指す)");
-
-		// ---- 前 ----
-		Core::GUID _prevGUID = _interaction.navPrevGUID;
-		if (Picker::DrawCombo<UIBase>("Prev", _pObjectManager, _prevGUID))
-		{
-			UIBase* _pOld = FindUI(a_context, _interaction.navPrevGUID);
-			if (_pOld && _pOld != this && _pOld->GetNavNextGUID() == GetGUID()) _pOld->SetNavNextGUID({});
-
-			_interaction.navPrevGUID = _prevGUID;
-
-			UIBase* _pNew = FindUI(a_context, _prevGUID);
-			if (_pNew && _pNew != this) _pNew->SetNavNextGUID(GetGUID());
-		}
-		Engine::EditorField::Tooltip("上・LB で移る先(Left が空なら左も)。選んだ UI の Next はこの UI になる。空なら「Next がこの UI」のものを前とみなす");
-
-		// ---- 次 ----
-		Core::GUID _nextGUID = _interaction.navNextGUID;
-		if (Picker::DrawCombo<UIBase>("Next", _pObjectManager, _nextGUID))
-		{
-			UIBase* _pOld = FindUI(a_context, _interaction.navNextGUID);
-			if (_pOld && _pOld != this && _pOld->GetNavPrevGUID() == GetGUID()) _pOld->SetNavPrevGUID({});
-
-			_interaction.navNextGUID = _nextGUID;
-
-			UIBase* _pNew = FindUI(a_context, _nextGUID);
-			if (_pNew && _pNew != this) _pNew->SetNavPrevGUID(GetGUID());
-		}
-		Engine::EditorField::Tooltip("下・Tab で移る先(Right が空なら右も)。選んだ UI の Prev はこの UI になる");
-
-		// ---- 左・右 ----
-		// 上下と違って向かい側は付けない(一覧の項目どれからでも同じ詳細へ移る、のように多対1になるため)
-		Picker::DrawCombo<UIBase>("Left", _pObjectManager, _interaction.navLeftGUID);
-		Engine::EditorField::Tooltip("左で移る先。空なら Prev へ移る。自分を選ぶと左へは動かない(端で止まる)");
-
-		Picker::DrawCombo<UIBase>("Right", _pObjectManager, _interaction.navRightGUID);
-		Engine::EditorField::Tooltip("右で移る先。空なら Next へ移る。自分を選ぶと右へは動かない(端で止まる)");
-
-		// ---- つなぎ方の間違い ----
-		// 左右は「自分 = 端で止まる」なので、自分を指していても間違いにしない
-		auto _warnLink = [&](const char* a_label, const Core::GUID& a_guid, bool a_isSelfAllowed = false)
-			{
-				if (!a_guid.IsValid()) return;
-
-				const UIBase* _pTarget = FindUI(a_context, a_guid);
-				if (!_pTarget)						Engine::EditorField::WarningText("%s : シーンに無い UI を指しています", a_label);
-				else if (_pTarget == this)
-				{
-					if (a_isSelfAllowed)			Engine::EditorField::HelpText("%s : 自分(この向きへは動かない)", a_label);
-					else							Engine::EditorField::WarningText("%s : 自分を指しています", a_label);
-				}
-				else if (!_pTarget->HasInteraction())	Engine::EditorField::WarningText("%s : 押せない UI です(選べません)", a_label);
-			};
-		_warnLink("Prev", _interaction.navPrevGUID);
-		_warnLink("Next", _interaction.navNextGUID);
-		_warnLink("Left", _interaction.navLeftGUID, true);
-		_warnLink("Right", _interaction.navRightGUID, true);
 	}
 
 	//======================================================================================

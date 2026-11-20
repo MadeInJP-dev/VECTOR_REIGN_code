@@ -7,6 +7,7 @@
 
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UIInteraction.h"	// カーソルの位置(UI の座標)
 
 namespace App::Object
 {

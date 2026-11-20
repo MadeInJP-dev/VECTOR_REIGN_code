@@ -5,7 +5,6 @@
 #include "Application/Object/UI/Decoration/DecorationElement/UISpriteElement/UISpriteElement.h"
 #include "Application/Object/UI/Decoration/DecorationElement/UITextElement/UITextElement.h"
 #include "Application/Object/UI/Core/UIAnchor.h"
-#include "Application/Object/UI/Core/UIInteraction.h"
 #include "Application/Object/UI/Core/UITransition.h"
 
 namespace App::Object
@@ -18,8 +17,9 @@ namespace App::Object
 	//   UIAnchor      … 画面のどこに、どの向き・どの大きさで置くか(位置・大きさ・回転・倍率・色・Z順・湾曲)
 	//   UIDecoration  … そこから相対で出す絵(矩形・文字のエレメント)。何枚でも重ねられ、UIマテリアルもここが持つ
 	//                   コントローラー用の UIDecoration を別に持たせると、コントローラーを触っている間はそちらを出す
-	//   UIInteraction … カーソルへの反応(押下・音・項目移動の前と次)。押せる UI だけが持つ
 	//   UITransition  … 出し入れと合図の演出(拡大して戻る・薄くなって消える など)。全部の飾りの上から掛かる
+	//
+	// カーソルへの反応(押下・音・項目移動の前と次。UIInteraction)は、押せる UI の基底 UISelectable が持つ。
 	//
 	// テクスチャを1枚だけ持たせる作りをやめたのは、枠と文字とアイコンのように
 	// 複数の絵で1つのUIを組みたいときに、UIを人数ぶん並べるしかなくなるため。
@@ -31,8 +31,11 @@ namespace App::Object
 	//   「どこを押したか」で振る舞いを変えたいときは、ボディを分けるのではなく UI を増やすこと。
 	//   1つの UI の中で押した場所を見分けると、取り合い(手前の1つだけが反応する)の単位が崩れるため。
 	//
-	// ・押せるかどうかはクラスで決まる(コンストラクタの引数)。
-	//   HUD のように押されることのない UI はカーソル反応を持たず、カーソルの取り合いにも出ない
+	// ・カーソルとの関わりは2段ある。
+	//     遮る   … 手前で当たったら、裏の UI へカーソルを渡さない(自分は反応しない)。
+	//              UIElement の BlockCursor がこれ(IsCursorBlocker)
+	//     反応する … 乗った・押した・押し切ったで状態が変わる。UISelectable を継承したクラスだけ
+	//   どちらでもない UI(HUD など)はカーソルの取り合いに出ない
 	//   (画面いっぱいの HUD が下のボタンを塞ぐことがない)。
 	//
 	// ・親子(BaseObject の親)の下に置いた UI は、親の行列(位置・回転・倍率・Z順)に追従する。
@@ -53,8 +56,7 @@ namespace App::Object
 		// 継承されるうえに Cast の行き先にもなるので、型の連鎖に載せる
 		ENGINE_TYPE_CHAIN_BASE(UIBase, Engine::GameObject::BaseObject);
 
-		// 押せる UI として作る(UIButton など)
-		UIBase();
+		UIBase() = default;
 
 		/// <summary>
 		/// 初期化 : 画面全体の UI を見る係(UIManager)へ名乗る
@@ -63,13 +65,13 @@ namespace App::Object
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
-		/// 解放処理 : 音を返し、UIManager の一覧から外れる
+		/// 解放処理 : UIManager の一覧から外れる
 		/// </summary>
 		/// <remarks>継承先で持つ場合は、UIBase::Release も呼ぶこと</remarks>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
-		/// 更新前処理 : カーソルの上に居ると名乗る
+		/// 更新前処理 : 出す飾りの組を決め、カーソルの上に居ると名乗る(ClaimCursor)
 		/// </summary>
 		/// <remarks>
 		/// 重なっているUIのうち手前の1つだけが反応するように、
@@ -78,7 +80,7 @@ namespace App::Object
 		/// </remarks>
 		void PreUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 押下の進行と、飾りのアニメーション
+		// 更新処理 : 飾りのアニメーションと演出を進める
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
@@ -189,27 +191,25 @@ namespace App::Object
 		bool IsHUD() const { return m_isHUD; }
 
 		//-----------------------------------------------------------------------
-		// カーソルへの反応(押せない UI では常に「何もされていない」)
+		// カーソル(反応そのものは UISelectable)
 		//-----------------------------------------------------------------------
 
-		// カーソルへの反応を持つか
-		bool HasInteraction() const { return m_opInteraction.has_value(); }
-
-		// カーソルが乗っているか
-		bool IsHovered() const { return m_opInteraction && m_opInteraction->isHovered; }
-
-		// 押されている最中か(押しっぱなし)
-		bool IsPressed() const { return m_opInteraction && m_opInteraction->isPressed; }
-
-		// このフレームに押し切られたか(押して離した瞬間だけ true)
-		bool IsClicked() const { return m_opInteraction && m_opInteraction->isClicked; }
+		/// <summary>
+		/// カーソルを遮るか : 手前で当たったら、裏の UI へカーソルを渡さない
+		/// </summary>
+		/// <remarks>
+		/// 遮るだけで自分は反応しない(UIElement の BlockCursor)。
+		/// 反応する UI(UISelectable)は、触れる(Interactable)間はいつも遮る。
+		/// 遮っても当たり判定(IsHitTarget と飾りのボディ)が無ければ当たらない
+		/// </remarks>
+		virtual bool IsCursorBlocker() const { return false; }
 
 		// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの。
 		// ReactToChildren を立てていれば、自分が何もされていない間は子の乗った・押したも拾う
 		Decoration::EUIState GetUIState() const;
 
 		// 当たり判定を受けるか : 立てている UI だけが、飾り(UIDecoration)のボディへカーソルの位置を問い合わせる。
-		// 押せる UI(UIInteraction を持つもの)でも、これを切っていればカーソルは乗らない
+		// 遮る・反応する UI でも、これを切っていればカーソルは乗らない
 		bool IsHitTarget() const { return m_isHitTarget; }
 		void SetHitTarget(bool a_isHitTarget) { m_isHitTarget = a_isHitTarget; }
 
@@ -219,39 +219,6 @@ namespace App::Object
 		// UIのピクセル座標が自分の当たり判定(飾りのボディ)の内側にあるか。
 		// 判定を受けない UI(IsHitTarget が切れている)・切り抜きの外では false
 		bool IsPointInsideSelf(const Math::Vector2& a_uiPos) const;
-
-		// 触れるかどうか。切ると乗っても押しても反応しない(Disabled 扱い)
-		bool IsInteractable() const { return m_opInteraction && m_opInteraction->isInteractable; }
-		void SetInteractable(bool a_isInteractable);
-
-		//-----------------------------------------------------------------------
-		// 項目移動(キー・パッドで UI を順に選ぶ。押せない UI は持たない)
-		//
-		// 前・次(上下)と左・右の UI を GUID で持って保存する。実際に選択を動かすのは UINavigationGroup
-		//-----------------------------------------------------------------------
-
-		// 項目移動で選ばれているか(IsHovered も立つ)
-		bool IsNavFocused() const { return m_opInteraction && m_opInteraction->isNavFocused; }
-
-		// 前・次の UI の GUID(空なら無し。押せない UI は常に空)
-		const Core::GUID& GetNavPrevGUID() const;
-		const Core::GUID& GetNavNextGUID() const;
-
-		// 前・次の UI を指し直す(押せない UI では何もしない)
-		void SetNavPrevGUID(const Core::GUID& a_guid);
-		void SetNavNextGUID(const Core::GUID& a_guid);
-
-		// 前・次の UI を引く : 指していない・シーンに無い・UI でないなら nullptr
-		UIBase* FindNavPrev(const Engine::GameObject::ObjectContext& a_context) const;
-		UIBase* FindNavNext(const Engine::GameObject::ObjectContext& a_context) const;
-
-		// 左・右の UI の GUID(空なら左は前・右は次へ移る。押せない UI は常に空)
-		const Core::GUID& GetNavLeftGUID() const;
-		const Core::GUID& GetNavRightGUID() const;
-
-		// 左・右の UI を引く : 指していない・シーンに無い・UI でないなら nullptr
-		UIBase* FindNavLeft(const Engine::GameObject::ObjectContext& a_context) const;
-		UIBase* FindNavRight(const Engine::GameObject::ObjectContext& a_context) const;
 
 		//-----------------------------------------------------------------------
 		// 演出(出し入れと合図)
@@ -449,14 +416,24 @@ namespace App::Object
 
 	protected:
 
+		//-----------------------------------------------------------------------
+		// カーソル(UISelectable が差し替える)
+		//-----------------------------------------------------------------------
+
 		/// <summary>
-		/// 押せるかどうかを決めて作る
+		/// カーソルの上に居ると名乗る(PreUpdate から)
 		/// </summary>
-		/// <param name="a_isInteractive">
-		/// false にするとカーソルへの反応を持たない(HUD など)。
-		/// 持たないものはカーソルの取り合いに出ず、状態は常に Normal になる
-		/// </param>
-		explicit UIBase(bool a_isInteractive);
+		/// <remarks>
+		/// ここでは遮るだけの UI(IsCursorBlocker)が名乗る。名乗って勝っても反応はしない。
+		/// 反応する UI は UISelectable が差し替える
+		/// </remarks>
+		virtual void ClaimCursor(Engine::GameObject::ObjectContext& a_context);
+
+		// 自分の状態(子の状態は含まない)。反応しない UI は常に Normal
+		virtual Decoration::EUIState GetSelfUIState() const { return Decoration::EUIState::Normal; }
+
+		// インスペクター : 反応と項目移動(UISelectable が差し替える。並びを保つため、演出の手前で呼ばれる)
+		virtual void DrawSelectableInspector(Engine::GameObject::ObjectContext& /*a_context*/) {}
 
 		//-----------------------------------------------------------------------
 		// 継承先から使う描画
@@ -515,9 +492,6 @@ namespace App::Object
 		// 置き場所(保存される)
 		UIAnchor m_anchor = {};
 
-		// カーソルへの反応(保存される)。押せない UI は持たない
-		std::optional<UIInteraction> m_opInteraction = std::nullopt;
-
 		// 表示するか(保存される)。切ると描画も入力も止まる
 		bool m_isVisible = true;
 
@@ -574,12 +548,6 @@ namespace App::Object
 
 		// HUD として隠れているか : HUD で、プレイヤーが HUD を消しているとき true
 		bool IsHiddenAsHUD(const Engine::GameObject::ObjectContext& a_context) const;
-
-		// インスペクター : カーソルへの反応(判定の範囲の表示を含む)
-		void DrawInteractionInspector(Engine::GameObject::ObjectContext& a_context);
-
-		// インスペクター : 項目移動の前・次(指した相手の向かい側もつなぐ)
-		void DrawNavigationInspector(Engine::GameObject::ObjectContext& a_context);
 
 		// インスペクター : 出し入れと合図の演出(確認用に流すボタンを含む)
 		void DrawTransitionInspector();

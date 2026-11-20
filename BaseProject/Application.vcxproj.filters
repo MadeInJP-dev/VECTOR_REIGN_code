@@ -409,6 +409,9 @@
     <Filter Include="Object\UI\Screen">
       <UniqueIdentifier>{055fbdf0-22a0-4454-b1f7-cb3c8eaae607}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\UI\Widget\UIScrollHandle">
+      <UniqueIdentifier>{d5208b02-119e-42e8-9ae2-a94bf79e01a8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Application\AppPCH.cpp" />
@@ -1096,6 +1099,15 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\GroundEffectSetSystem.cpp">
       <Filter>Systems\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Core\UISelectable.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Core\UISelectableInspector.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.cpp">
+      <Filter>Object\UI\Widget\UIScrollHandle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2229,6 +2241,12 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\GroundEffectSetSystem.h">
       <Filter>Systems\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Core\UISelectable.h">
+      <Filter>Object\UI\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.h">
+      <Filter>Object\UI\Widget\UIScrollHandle</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

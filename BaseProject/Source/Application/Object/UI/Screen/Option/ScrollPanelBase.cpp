@@ -8,6 +8,7 @@
 #include "Application/WorldResource/UserDataResource.h"
 
 #include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 #include "Application/Object/ObjectPicker.h"
 
 //==========================================================================================
@@ -116,7 +117,7 @@ namespace App::Object
 
 		_pUI->SetClipRect(MakeContentClipRect());
 
-		if (_pUI->IsNavFocused()) MarkFocusRow();
+		if (const UISelectable* _pSelectable = Core::TypeInfo::Cast<const UISelectable>(_pUI); _pSelectable && _pSelectable->IsNavFocused()) MarkFocusRow();
 	}
 
 	void ScrollPanelBase::AdvanceRow()

@@ -1,5 +1,7 @@
 ﻿#include "OptionHUD.h"
 
+#include "Application/Object/UI/Core/UISelectable.h"
+
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
@@ -29,7 +31,7 @@ namespace App::Object
 		constexpr float FRAME_HEIGHT = 960.0f;
 	}
 
-	OptionHUD::OptionHUD() : UIBase(false)
+	OptionHUD::OptionHUD()
 	{
 		// 並びはタブの並び(上から)と保存の順になる。足すときは末尾へ
 		m_upPanelVec.push_back(std::make_unique<GameOptionPanel>());
@@ -176,7 +178,7 @@ namespace App::Object
 	{
 		// 閉じる : 戻るボタンか閉じるキー。
 		// パネルがキーを受け取っている最中(割り当ての待ち受け)は、キーのほうは見ない
-		UIBase* _pBack = ScrollPanelBase::FindUI(a_context, m_backButtonGUID);
+		UISelectable* _pBack = UISelectable::FindSelectable(a_context, m_backButtonGUID);
 		const bool _isBackClicked = _pBack && _pBack->IsClicked();
 
 		bool _isClosePressed = false;
@@ -199,7 +201,7 @@ namespace App::Object
 		// キー・パッドでは選んだだけで切り替える(右で、出ているそのパネルの行へ移れるように)
 		for (size_t _i = 0; _i < m_tabButtonGUIDVec.size(); ++_i)
 		{
-			UIBase* _pTab = ScrollPanelBase::FindUI(a_context, m_tabButtonGUIDVec[_i]);
+			UISelectable* _pTab = UISelectable::FindSelectable(a_context, m_tabButtonGUIDVec[_i]);
 			if (_pTab && (_pTab->IsClicked() || _pTab->IsNavFocused()))
 			{
 				SelectPanel(_i);
@@ -222,7 +224,7 @@ namespace App::Object
 		if (!_pGroup) return false;
 
 		// キー・パッドで選んでいる(選択が見えている)ときだけ
-		const UIBase* _pCurrent = ScrollPanelBase::FindUI(a_context, _pGroup->GetCurrentGUID());
+		const UISelectable* _pCurrent = UISelectable::FindSelectable(a_context, _pGroup->GetCurrentGUID());
 		if (!_pCurrent || !_pCurrent->IsNavFocused()) return false;
 
 		// タブ・戻るボタンを選んでいるなら、もう項目の選択にいる

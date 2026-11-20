@@ -4,12 +4,12 @@
 
 namespace App::Object
 {
-	class UIBase;
+	class UISelectable;
 
 	//===========================================================================
 	// UIグループ : キー・パッドで UI を順に選ぶ(項目移動)
 	//
-	// 各 UI が持つ「前・次の UI」(UIBase::GetNavPrevGUID / GetNavNextGUID)をたどって、
+	// 各 UI が持つ「前・次の UI」(UISelectable::GetNavPrevGUID / GetNavNextGUID)をたどって、
 	// 選んでいる UI を移す。左右は「左・右の UI」(GetNavLeftGUID / GetNavRightGUID)へ移り、
 	// 指していなければ前・次と同じ。つながりは UI 側が持つので、ここが保存するのは最初の UI だけ。
 	// 今どれを選んでいるかは実行中だけ覚える(保存しない)。
@@ -74,14 +74,14 @@ namespace App::Object
 		/// 出てきた直後なら最初の UI(外から決めてあればそれ)から。
 		/// 選んでいた UI が選べなくなっていたら(隠れた・無効にされた)、次へ進めたものにする
 		/// </remarks>
-		UIBase* ResolveCurrent(const Engine::GameObject::ObjectContext& a_context);
+		UISelectable* ResolveCurrent(const Engine::GameObject::ObjectContext& a_context);
 
 		/// <summary>
 		/// a_pFrom から a_step の向きへたどって、最初に選べる UI
 		/// </summary>
 		/// <param name="a_step">正で次、負で前</param>
 		/// <returns>一周しても無い・端で途切れたら nullptr(a_pFrom 自身は返さない)</returns>
-		UIBase* FindSelectable(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pFrom, int a_step) const;
+		UISelectable* FindSelectable(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_step) const;
 
 		/// <summary>
 		/// a_pFrom の前の UI
@@ -90,7 +90,7 @@ namespace App::Object
 		/// UI の Prev を使う。空なら最初の UI から Next をたどって、Next が a_pFrom のものを前とみなす
 		/// (Next だけつないでも上・左で戻れるように)
 		/// </remarks>
-		UIBase* FindPrev(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pFrom) const;
+		UISelectable* FindPrev(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom) const;
 
 		/// <summary>
 		/// 左右で移る先を探す
@@ -100,13 +100,13 @@ namespace App::Object
 		/// UI の Left / Right を使う。空なら FindSelectable で前・次へ(左右を指さない並びは今までどおり)。
 		/// 指した先が選べないときは nullptr(動かない)
 		/// </remarks>
-		UIBase* FindSideways(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pFrom, int a_stepX) const;
+		UISelectable* FindSideways(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_stepX) const;
 
 		// 最初の UI から前・次・左・右をたどれる中で、カーソルが乗っている UI(無ければ nullptr)
-		UIBase* FindHoveredInChain(const Engine::GameObject::ObjectContext& a_context) const;
+		UISelectable* FindHoveredInChain(const Engine::GameObject::ObjectContext& a_context) const;
 
 		// 選べるか : 押せて、触れて、出ている(上の親も含む)
-		static bool IsSelectable(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pUI);
+		static bool IsSelectable(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pUI);
 
 		// インスペクター : 最初の UI から Next をたどった並び(つなぎ方の確認用)
 		void DrawChainInspector(Engine::GameObject::ObjectContext& a_context);

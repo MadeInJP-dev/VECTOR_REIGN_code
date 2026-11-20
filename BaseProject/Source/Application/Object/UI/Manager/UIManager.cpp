@@ -1,7 +1,7 @@
 ﻿#include "UIManager.h"
 
 #include "Engine/GameObject/ObjectManager/ObjectManager.h"
-#include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 namespace App::Object
 {
@@ -72,7 +72,7 @@ namespace App::Object
 
 		if (!Engine::EditorField::CollapsingHeader("Front To Back")) return;
 
-		Engine::EditorField::HelpText("手前から順。layer は親込みの画面での値。V = 出ている、I = 押せる、H = 当たり判定を受ける");
+		Engine::EditorField::HelpText("手前から順。layer は親込みの画面での値。V = 出ている、S = 反応する(UISelectable)・B = 遮るだけ、H = 当たり判定を受ける");
 		const Engine::GameObject::ObjectContext* _pContext = m_pObjectManager ? &m_pObjectManager->RefObjectContext() : nullptr;
 		for (const UIBase* _pUI : _uis)
 		{
@@ -80,7 +80,7 @@ namespace App::Object
 			Engine::EditorField::Text("%8.2f  %s%s%s  %s",
 				_pUI->CalcWorldAnchor().layer,
 				_isVisible ? "V" : "-",
-				_pUI->HasInteraction() ? "I" : "-",
+				Core::TypeInfo::Cast<const UISelectable>(_pUI) ? "S" : (_pUI->IsCursorBlocker() ? "B" : "-"),
 				_pUI->IsHitTarget() ? "H" : "-",
 				_pUI->GetName().c_str());
 		}

@@ -9,6 +9,7 @@
 #include "Application/WorldResource/UINavigationResource.h"	// 選ばれている間は左右での項目移動を止める
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 #include "Application/Object/UI/Widget/UIGauge/UIGauge.h"
 
 namespace App::Object
@@ -126,10 +127,10 @@ namespace App::Object
 	{
 		int _step = 0;
 
-		UIBase* _pDown = UIBase::FindUI(a_context, m_down.guid);
+		UISelectable* _pDown = UISelectable::FindSelectable(a_context, m_down.guid);
 		if (_pDown && _pDown->IsClicked()) --_step;
 
-		UIBase* _pUp = UIBase::FindUI(a_context, m_up.guid);
+		UISelectable* _pUp = UISelectable::FindSelectable(a_context, m_up.guid);
 		if (_pUp && _pUp->IsClicked()) ++_step;
 
 		return _step;
@@ -192,7 +193,7 @@ namespace App::Object
 	{
 		for (const RowItem* _pItem : { &m_gauge, &m_down, &m_up })
 		{
-			const UIBase* _pUI = UIBase::FindUI(a_context, _pItem->guid);
+			const UISelectable* _pUI = UISelectable::FindSelectable(a_context, _pItem->guid);
 			if (_pUI && _pUI->IsNavFocused()) return true;
 		}
 		return m_scrollBar.IsNavFocused(a_context);

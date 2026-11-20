@@ -13,6 +13,7 @@
 #include "Application/Game/DebugKeys/DebugKeys.h"
 
 #include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 namespace App::Object
 {
@@ -294,7 +295,7 @@ namespace App::Object
 			{
 				if (!IsRowShown(m_buttonVec[_i])) continue;
 
-				UIBase* _pRow = FindUI(a_context, m_buttonVec[_i].rowUI.guid);
+				UISelectable* _pRow = UISelectable::FindSelectable(a_context, m_buttonVec[_i].rowUI.guid);
 				if (!_pRow || !_pRow->IsClicked()) continue;
 
 				m_waitingIndex = static_cast<int>(_i);

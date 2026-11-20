@@ -23,7 +23,7 @@ namespace App::Object
 		constexpr float DEFAULT_SCREEN_Y_RATE = 0.28f;
 	}
 
-	WaveAnnounceHUD::WaveAnnounceHUD() : UIBase(false)
+	WaveAnnounceHUD::WaveAnnounceHUD()
 	{
 		m_isHUD = true;
 

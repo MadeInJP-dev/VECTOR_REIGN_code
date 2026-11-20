@@ -12,6 +12,9 @@
 #include "Application/WorldResource/UserDataResource.h"	// HUD を出すか(プレイヤーの設定)
 #include "Engine/ECS/World/World.h"
 #include "Application/Object/UI/Manager/UIManager.h"			// 名乗る先(画面全体の UI を見る係)
+#include "Application/Object/UI/Core/UISelectable.h"			// 子の乗った・押した(ReactToChildren)
+#include "Application/Object/UI/Core/UIInteraction.h"			// カーソルの位置(遮る UI の名乗り)
+#include "Application/WorldResource/UICursorResource.h"
 #include "Application/Game/UserData/UserData.h"
 
 namespace App::Object
@@ -76,15 +79,6 @@ namespace App::Object
 		}
 	}
 
-	UIBase::UIBase() : UIBase(true)
-	{
-	}
-
-	UIBase::UIBase(bool a_isInteractive)
-	{
-		if (a_isInteractive) m_opInteraction.emplace();
-	}
-
 	//======================================================================================
 	// UIManager への名乗りと外れ
 	//--------------------------------------------------------------------------------------
@@ -100,8 +94,6 @@ namespace App::Object
 
 	void UIBase::Release(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_opInteraction) m_opInteraction->ReleaseSounds(a_context);
-
 		if (a_context.pWorld && a_context.pWorld->HasResource<UIManager>())
 		{
 			a_context.pWorld->RefResource<UIManager>().Unregister(GetHandle());
@@ -109,10 +101,10 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 更新前 : カーソルの上に居ると名乗る
+	// 更新前 : 出す飾りの組を決めて、カーソルの上に居ると名乗る
 	//--------------------------------------------------------------------------------------
 	// 判定の矩形はここで組み立てる(飾りの範囲を使うことがあるため)。
-	// 名乗りそのものと、受け取り手の決め方は UIInteraction / UICursorResource
+	// 受け取り手の決め方は UICursorResource
 	//======================================================================================
 	void UIBase::PreUpdate(Engine::GameObject::ObjectContext& a_context)
 	{
@@ -123,39 +115,45 @@ namespace App::Object
 		// プリセットが変わっていれば、判定の大きさを測る前に写しておく
 		SyncDecorationPresets(a_context);
 
-		if (!m_opInteraction) return;
-
-		bool _isReceivable = m_opInteraction->IsReceivable(a_context, IsVisibleInHierarchy(a_context));
-
-		Math::Vector2 _cursorPos = {};
-		bool _isInside = false;
-		if (_isReceivable)
-		{
-			// カーソルの位置が取れない(最小化中など)フレームは名乗らない
-			_isReceivable = UIInteraction::CalcCursorUIPos(a_context, _cursorPos);
-			if (_isReceivable) _isInside = IsPointInsideSelf(_cursorPos);
-		}
-
-		// 取り合いは画面での Z順(親の Z順込み)で比べる
-		m_opInteraction->ClaimCursor(a_context, this, CalcWorldAnchor().layer, _isReceivable, _isInside);
+		ClaimCursor(a_context);
 	}
 
 	//======================================================================================
-	// 更新 : 押下の進行と、飾りのアニメーション
+	// 遮るだけの UI の名乗り
+	//--------------------------------------------------------------------------------------
+	// 名乗って勝っても自分は何もしない。勝つことで、裏の UI がカーソルを取れなくなる。
+	// 受け付ける条件は反応する UI と同じ(出ている・ゲームの入力を受けている)
+	//======================================================================================
+	void UIBase::ClaimCursor(Engine::GameObject::ObjectContext& a_context)
+	{
+		if (!IsCursorBlocker() || !m_isHitTarget) return;
+		if (!a_context.pServices || !a_context.pServices->pInputManager) return;
+		if (!a_context.pServices->pInputManager->IsGameInputEnable()) return;
+		if (!IsVisibleInHierarchy(a_context)) return;
+
+		// カーソルの位置が取れない(最小化中など)フレームは名乗らない
+		Math::Vector2 _cursorPos = {};
+		if (!UIInteraction::CalcCursorUIPos(a_context, _cursorPos)) return;
+		if (!IsPointInsideSelf(_cursorPos)) return;
+
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UICursorResource>()) return;
+
+		// 取り合いは画面での Z順(親の Z順込み)で比べる。押すことは無いので占有はしない
+		a_context.pWorld->RefResource<WorldResource::UICursorResource>().Claim(
+			a_context.frameIndex, this, CalcWorldAnchor().layer, false);
+	}
+
+	//======================================================================================
+	// 更新 : 飾りのアニメーションと演出
 	//--------------------------------------------------------------------------------------
 	// 飾りは出していないフレームも進める。止めてしまうと、
 	// 出した瞬間に前回止まったところから続いてしまう。
 	//
 	// 継承先で Update を持つ場合は、先頭で UIBase::Update を呼ぶこと
+	// (UISelectable は押下を進めてからここへ来るので、飾りはそのフレームの状態を見る)
 	//======================================================================================
 	void UIBase::Update(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_opInteraction)
-		{
-			const bool _isReceivable = m_opInteraction->IsReceivable(a_context, IsVisibleInHierarchy(a_context));
-			m_opInteraction->Advance(a_context, this, _isReceivable);
-		}
-
 		// 飾りは今の状態を受け取って、そこへ寄っていく。
 		// 出していない組も進める(デバイスを持ち替えた瞬間に、止まっていた所から動き出さないように)
 		Decoration::UpdateContext _updateContext = {};
@@ -174,8 +172,8 @@ namespace App::Object
 
 	Decoration::EUIState UIBase::GetUIState() const
 	{
-		// 押せない UI は自分では何もされることがない
-		const Decoration::EUIState _selfState = m_opInteraction ? m_opInteraction->GetState() : Decoration::EUIState::Normal;
+		// 反応しない UI は自分では何もされることがない(GetSelfUIState が Normal を返す)
+		const Decoration::EUIState _selfState = GetSelfUIState();
 		if (_selfState != Decoration::EUIState::Normal || !m_isReactToChildren) return _selfState;
 
 		return FindChildrenState(this);
@@ -198,19 +196,18 @@ namespace App::Object
 			const UIBase* _pUI = Core::TypeInfo::Cast<const UIBase>(_pChild);
 			if (_pUI && !_pUI->m_isVisible) continue;
 
-			if (_pUI && _pUI->IsPressed()) return Decoration::EUIState::Pressed;
-			if (_pUI && _pUI->IsHovered()) _state = Decoration::EUIState::Hovered;
+			// 乗った・押したを持つのは反応する UI だけ
+			if (const UISelectable* _pSelectable = Core::TypeInfo::Cast<const UISelectable>(_pChild))
+			{
+				if (_pSelectable->IsPressed()) return Decoration::EUIState::Pressed;
+				if (_pSelectable->IsHovered()) _state = Decoration::EUIState::Hovered;
+			}
 
 			const Decoration::EUIState _childState = FindChildrenState(_pChild);
 			if (_childState == Decoration::EUIState::Pressed) return _childState;
 			if (_childState == Decoration::EUIState::Hovered) _state = _childState;
 		}
 		return _state;
-	}
-
-	void UIBase::SetInteractable(bool a_isInteractable)
-	{
-		if (m_opInteraction) m_opInteraction->isInteractable = a_isInteractable;
 	}
 
 	//======================================================================================
@@ -717,66 +714,6 @@ namespace App::Object
 			});
 	}
 
-	//======================================================================================
-	// 項目移動の前・次
-	//======================================================================================
-	const Core::GUID& UIBase::GetNavPrevGUID() const
-	{
-		static const Core::GUID EMPTY_GUID = {};
-		return m_opInteraction ? m_opInteraction->navPrevGUID : EMPTY_GUID;
-	}
-
-	const Core::GUID& UIBase::GetNavNextGUID() const
-	{
-		static const Core::GUID EMPTY_GUID = {};
-		return m_opInteraction ? m_opInteraction->navNextGUID : EMPTY_GUID;
-	}
-
-	void UIBase::SetNavPrevGUID(const Core::GUID& a_guid)
-	{
-		if (m_opInteraction) m_opInteraction->navPrevGUID = a_guid;
-	}
-
-	void UIBase::SetNavNextGUID(const Core::GUID& a_guid)
-	{
-		if (m_opInteraction) m_opInteraction->navNextGUID = a_guid;
-	}
-
-	UIBase* UIBase::FindNavPrev(const Engine::GameObject::ObjectContext& a_context) const
-	{
-		return FindUI(a_context, GetNavPrevGUID());
-	}
-
-	UIBase* UIBase::FindNavNext(const Engine::GameObject::ObjectContext& a_context) const
-	{
-		return FindUI(a_context, GetNavNextGUID());
-	}
-
-	//======================================================================================
-	// 項目移動の左・右
-	//======================================================================================
-	const Core::GUID& UIBase::GetNavLeftGUID() const
-	{
-		static const Core::GUID EMPTY_GUID = {};
-		return m_opInteraction ? m_opInteraction->navLeftGUID : EMPTY_GUID;
-	}
-
-	const Core::GUID& UIBase::GetNavRightGUID() const
-	{
-		static const Core::GUID EMPTY_GUID = {};
-		return m_opInteraction ? m_opInteraction->navRightGUID : EMPTY_GUID;
-	}
-
-	UIBase* UIBase::FindNavLeft(const Engine::GameObject::ObjectContext& a_context) const
-	{
-		return FindUI(a_context, GetNavLeftGUID());
-	}
-
-	UIBase* UIBase::FindNavRight(const Engine::GameObject::ObjectContext& a_context) const
-	{
-		return FindUI(a_context, GetNavRightGUID());
-	}
-
 	// ポインタは持たずに毎回引く。相手が消されたときに古いポインタを踏まないように
 	// (引くのは GUID の対応表なので軽い)
 	UIBase* UIBase::FindUI(const Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid)
@@ -816,11 +753,7 @@ namespace App::Object
 		// 出し分けの状態
 		a_ar.Field("IsVisible", m_isVisible);
 
-		// ---- カーソルへの反応 ----
-		// 押せない UI(HUD など)も、並びを保つために既定値を書き、読んだ値は捨てる
-		UIInteraction _unusedInteraction = {};
-		UIInteraction& _interaction = m_opInteraction ? *m_opInteraction : _unusedInteraction;
-		_interaction.ArchiveSettings(a_ar);
+		// カーソルへの反応と項目移動の前・次・左・右は UISelectable の区切りにある(2026-11-21 に移した)
 
 		// ---- ここから下は区切りを入れた後に足したもの ----
 		// 区切りを持たない古い .ob* には無いので読まない(読まなければクラスの既定値のまま)
@@ -831,12 +764,6 @@ namespace App::Object
 
 			// 出し入れと合図の演出。自分の区切りを持つので、この後ろへ足しても読み出しはずれない
 			m_transition.Archive(a_ar);
-
-			// 項目移動の前・次・左・右の UI。押せない UI も並びを保つために空の GUID を書き、読んだ値は捨てる
-			a_ar.GUIDField("NavPrevGUID", _interaction.navPrevGUID);
-			a_ar.GUIDField("NavNextGUID", _interaction.navNextGUID);
-			a_ar.GUIDField("NavLeftGUID", _interaction.navLeftGUID);
-			a_ar.GUIDField("NavRightGUID", _interaction.navRightGUID);
 
 			// 子の状態にも反応するか
 			a_ar.Field("ReactToChildren", m_isReactToChildren);

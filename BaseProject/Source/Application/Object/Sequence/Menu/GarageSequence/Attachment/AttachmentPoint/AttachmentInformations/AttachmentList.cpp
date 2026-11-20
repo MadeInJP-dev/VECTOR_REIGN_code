@@ -5,6 +5,7 @@
 
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
@@ -174,7 +175,7 @@ namespace App::Object::Garage
 
 		for (size_t _i = 0; _i < m_itemButtonGUIDVec.size() && _i < m_pPoint->GetItemCount(); ++_i)
 		{
-			const auto* _pButton = Picker::Find<UIBase>(a_context.pObjectManager, m_itemButtonGUIDVec[_i]);
+			const auto* _pButton = Picker::Find<UISelectable>(a_context.pObjectManager, m_itemButtonGUIDVec[_i]);
 			if (_pButton && _pButton->IsHovered()) return _i;
 		}
 		return SIZE_MAX;

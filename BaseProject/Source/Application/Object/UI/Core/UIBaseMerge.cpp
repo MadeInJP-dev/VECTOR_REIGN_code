@@ -18,6 +18,7 @@
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"	// 飾りを写すときのテクスチャ・フォントのハンドル
 
 #include "Application/Object/UI/Widget/UIElement/UIElement.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 namespace App::Object
 {
@@ -84,7 +85,7 @@ namespace App::Object
 			return false;
 		}
 
-		if (HasInteraction())
+		if (IsCursorBlocker())
 		{
 			a_outReason = "カーソルを遮っている(BlockCursor)";
 			return false;
@@ -121,8 +122,8 @@ namespace App::Object
 			return false;
 		}
 
-		// 押せる親へ移すと、飾りの反応が親の状態(乗った・押した)で動き出してしまう
-		if (_pParent->HasInteraction())
+		// 反応する親(UISelectable)へ移すと、飾りの反応が親の状態(乗った・押した)で動き出してしまう
+		if (Core::TypeInfo::Cast<const UISelectable>(_pParent))
 		{
 			for (size_t _i = 0; _i < m_decoration.GetElementCount(); ++_i)
 			{

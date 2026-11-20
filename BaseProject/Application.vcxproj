@@ -304,6 +304,9 @@
     <ClCompile Include="Source\Application\Systems\Weapon\WeaponLimitSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Weapon\WeaponMuzzleSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Animation\AnimatorFreeSystem.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Core\UISelectable.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Core\UISelectableInspector.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Application\Object\UI\Decoration\UIDecorationDrawContext.h" />
@@ -685,6 +688,8 @@
     <ClInclude Include="Source\Application\Components\Combat\AimConfigComponent.h" />
     <ClInclude Include="Source\Application\Systems\Animation\AnimatorFreeSystem.h" />
     <ClInclude Include="Source\Application\Components\Render\DynamicRaytracingComponent.h" />
+    <ClInclude Include="Source\Application\Object\UI\Core\UISelectable.h" />
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Core.vcxproj">

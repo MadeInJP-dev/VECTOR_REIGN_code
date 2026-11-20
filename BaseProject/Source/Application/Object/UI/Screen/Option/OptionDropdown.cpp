@@ -5,6 +5,7 @@
 #include "Engine/Input/InputManager/InputManager.h"
 
 #include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 #include "Application/Game/Core/InputSettings.h"	// 押す・戻るのアクション
 
 namespace App::Object
@@ -20,7 +21,7 @@ namespace App::Object
 	{
 		int _chosen = -1;
 
-		UIBase* _pField = ScrollPanelBase::FindUI(a_context, m_ui.field.guid);
+		UISelectable* _pField = UISelectable::FindSelectable(a_context, m_ui.field.guid);
 		auto* _pInputManager = a_context.pServices ? a_context.pServices->pInputManager : nullptr;
 
 		if (_pField && _pField->IsClicked())
@@ -34,7 +35,7 @@ namespace App::Object
 			const size_t _count = std::min(a_names.size(), m_ui.candidateGUIDVec.size());
 			for (size_t _i = 0; _i < _count; ++_i)
 			{
-				UIBase* _pCandidate = ScrollPanelBase::FindUI(a_context, m_ui.candidateGUIDVec[_i]);
+				UISelectable* _pCandidate = UISelectable::FindSelectable(a_context, m_ui.candidateGUIDVec[_i]);
 				if (!_pCandidate || !_pCandidate->IsClicked()) continue;
 
 				_chosen = static_cast<int>(_i);
@@ -64,14 +65,14 @@ namespace App::Object
 
 	bool OptionDropdown::IsCursorOnDropdown(Engine::GameObject::ObjectContext& a_context) const
 	{
-		if (UIBase* _pField = ScrollPanelBase::FindUI(a_context, m_ui.field.guid))
+		if (UISelectable* _pField = UISelectable::FindSelectable(a_context, m_ui.field.guid))
 		{
 			if (_pField->IsHovered()) return true;
 		}
 
 		for (const Core::GUID& _guid : m_ui.candidateGUIDVec)
 		{
-			UIBase* _pCandidate = ScrollPanelBase::FindUI(a_context, _guid);
+			UISelectable* _pCandidate = UISelectable::FindSelectable(a_context, _guid);
 			if (_pCandidate && _pCandidate->IsHovered()) return true;
 		}
 		return false;

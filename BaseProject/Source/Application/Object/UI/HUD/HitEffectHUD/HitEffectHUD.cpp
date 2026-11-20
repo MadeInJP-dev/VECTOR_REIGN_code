@@ -18,7 +18,7 @@ namespace App::Object
 		constexpr float DEFAULT_MARK_SIZE = 64.0f;
 	}
 
-	HitEffectHUD::HitEffectHUD() : UIBase(false)
+	HitEffectHUD::HitEffectHUD()
 	{
 		m_isHUD = true;
 

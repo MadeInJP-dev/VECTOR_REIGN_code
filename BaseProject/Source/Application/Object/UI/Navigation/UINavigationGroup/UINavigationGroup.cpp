@@ -9,7 +9,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Application/WorldResource/UINavigationResource.h"
 #include "Application/Object/ObjectPicker.h"
-#include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 namespace App::Object
 {
@@ -170,7 +170,7 @@ namespace App::Object
 
 		UpdateSharedInput(a_context, _nav);
 
-		UIBase* _pCurrent = ResolveCurrent(a_context);
+		UISelectable* _pCurrent = ResolveCurrent(a_context);
 		m_isAvailable = (_pCurrent != nullptr);
 
 		// 選べる UI が無い(隠れている)間は名乗らない。名乗るとカーソルを止めてしまう
@@ -187,13 +187,13 @@ namespace App::Object
 			{
 				// カーソル操作の間 : 乗っている UI を今選んでいるものにしておく。
 				// キーへ持ち替えたとき、カーソルで指していたところから動けるように
-				if (UIBase* _pHovered = FindHoveredInChain(a_context)) _pCurrent = _pHovered;
+				if (UISelectable* _pHovered = FindHoveredInChain(a_context)) _pCurrent = _pHovered;
 			}
 			else if (m_isFocusShown)
 			{
 				// 選択を見せていなかったフレームからの最初の1回は、見せるだけで動かさない
 				// (見えていない場所から、いきなり隣へ飛んだように見えないように)
-				UIBase* _pNext = nullptr;
+				UISelectable* _pNext = nullptr;
 				if (_nav.step != 0)			_pNext = FindSelectable(a_context, _pCurrent, _nav.step);
 				else if (_nav.stepX != 0)	_pNext = FindSideways(a_context, _pCurrent, _nav.stepX);
 
@@ -216,10 +216,10 @@ namespace App::Object
 	//======================================================================================
 	// 今選ぶ UI を決め直す
 	//======================================================================================
-	UIBase* UINavigationGroup::ResolveCurrent(const Engine::GameObject::ObjectContext& a_context)
+	UISelectable* UINavigationGroup::ResolveCurrent(const Engine::GameObject::ObjectContext& a_context)
 	{
-		UIBase* _pFirst = Picker::Find<UIBase>(a_context.pObjectManager, m_firstGUID);
-		UIBase* _pCurrent = Picker::Find<UIBase>(a_context.pObjectManager, m_currentGUID);
+		UISelectable* _pFirst = Picker::Find<UISelectable>(a_context.pObjectManager, m_firstGUID);
+		UISelectable* _pCurrent = Picker::Find<UISelectable>(a_context.pObjectManager, m_currentGUID);
 
 		// 出てきた直後は最初から(外から決めてあればそちら)
 		if (!m_isAvailable && !m_isCurrentRequested) _pCurrent = _pFirst;
@@ -231,7 +231,7 @@ namespace App::Object
 		// 選んでいた UI が選べなくなった : その先へ進める
 		if (_pCurrent)
 		{
-			if (UIBase* _pNext = FindSelectable(a_context, _pCurrent, 1)) return _pNext;
+			if (UISelectable* _pNext = FindSelectable(a_context, _pCurrent, 1)) return _pNext;
 		}
 
 		// つながりの外を指していたときのために、最初からも探す
@@ -247,14 +247,14 @@ namespace App::Object
 	//======================================================================================
 	// つながりをたどる
 	//======================================================================================
-	UIBase* UINavigationGroup::FindSelectable(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pFrom, int a_step) const
+	UISelectable* UINavigationGroup::FindSelectable(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_step) const
 	{
 		if (!a_pFrom || a_step == 0) return nullptr;
 
-		const UIBase* _pWalk = a_pFrom;
+		const UISelectable* _pWalk = a_pFrom;
 		for (int _i = 0; _i < CHAIN_MAX; ++_i)
 		{
-			UIBase* _pNext = (a_step > 0) ? _pWalk->FindNavNext(a_context) : FindPrev(a_context, _pWalk);
+			UISelectable* _pNext = (a_step > 0) ? _pWalk->FindNavNext(a_context) : FindPrev(a_context, _pWalk);
 
 			// 端で途切れた / 一周して戻ってきた
 			if (!_pNext || _pNext == a_pFrom) return nullptr;
@@ -265,7 +265,7 @@ namespace App::Object
 		return nullptr;
 	}
 
-	UIBase* UINavigationGroup::FindSideways(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pFrom, int a_stepX) const
+	UISelectable* UINavigationGroup::FindSideways(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_stepX) const
 	{
 		if (!a_pFrom || a_stepX == 0) return nullptr;
 
@@ -275,12 +275,12 @@ namespace App::Object
 
 		// 指した先が選べない(隠れている)ときは動かない。前・次へ流すと思わぬ所へ飛ぶため。
 		// 自分を指していれば、そちらへは端で止まる
-		UIBase* _pSide = (a_stepX > 0) ? a_pFrom->FindNavRight(a_context) : a_pFrom->FindNavLeft(a_context);
+		UISelectable* _pSide = (a_stepX > 0) ? a_pFrom->FindNavRight(a_context) : a_pFrom->FindNavLeft(a_context);
 		if (_pSide == a_pFrom) return nullptr;
 		return IsSelectable(a_context, _pSide) ? _pSide : nullptr;
 	}
 
-	UIBase* UINavigationGroup::FindPrev(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pFrom) const
+	UISelectable* UINavigationGroup::FindPrev(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom) const
 	{
 		if (!a_pFrom) return nullptr;
 
@@ -288,11 +288,11 @@ namespace App::Object
 		if (a_pFrom->GetNavPrevGUID().IsValid()) return a_pFrom->FindNavPrev(a_context);
 
 		// 空なら、最初から Next をたどって「Next が自分」のものを探す
-		UIBase* _pFirst = Picker::Find<UIBase>(a_context.pObjectManager, m_firstGUID);
-		UIBase* _pWalk = _pFirst;
+		UISelectable* _pFirst = Picker::Find<UISelectable>(a_context.pObjectManager, m_firstGUID);
+		UISelectable* _pWalk = _pFirst;
 		for (int _i = 0; _i < CHAIN_MAX && _pWalk; ++_i)
 		{
-			UIBase* _pNext = _pWalk->FindNavNext(a_context);
+			UISelectable* _pNext = _pWalk->FindNavNext(a_context);
 			if (_pNext == a_pFrom) return _pWalk;
 			if (_pNext == _pFirst) break;
 			_pWalk = _pNext;
@@ -302,18 +302,18 @@ namespace App::Object
 
 	// 左右の先は First からの並びの外にあることがある(タブの右に並ぶ行など)ので、
 	// 前・次・左・右のどれでもたどれるものを全部見る
-	UIBase* UINavigationGroup::FindHoveredInChain(const Engine::GameObject::ObjectContext& a_context) const
+	UISelectable* UINavigationGroup::FindHoveredInChain(const Engine::GameObject::ObjectContext& a_context) const
 	{
-		UIBase* _pFirst = Picker::Find<UIBase>(a_context.pObjectManager, m_firstGUID);
+		UISelectable* _pFirst = Picker::Find<UISelectable>(a_context.pObjectManager, m_firstGUID);
 		if (!_pFirst) return nullptr;
 
-		std::vector<UIBase*> _visitedVec = { _pFirst };
+		std::vector<UISelectable*> _visitedVec = { _pFirst };
 		for (size_t _i = 0; _i < _visitedVec.size() && _i < CHAIN_MAX; ++_i)
 		{
-			UIBase* _pWalk = _visitedVec[_i];
+			UISelectable* _pWalk = _visitedVec[_i];
 			if (_pWalk->IsHovered()) return _pWalk;
 
-			for (UIBase* _pLink : { _pWalk->FindNavNext(a_context), _pWalk->FindNavPrev(a_context),
+			for (UISelectable* _pLink : { _pWalk->FindNavNext(a_context), _pWalk->FindNavPrev(a_context),
 									_pWalk->FindNavRight(a_context), _pWalk->FindNavLeft(a_context) })
 			{
 				if (_pLink && std::find(_visitedVec.begin(), _visitedVec.end(), _pLink) == _visitedVec.end())
@@ -325,10 +325,10 @@ namespace App::Object
 		return nullptr;
 	}
 
-	bool UINavigationGroup::IsSelectable(const Engine::GameObject::ObjectContext& a_context, const UIBase* a_pUI)
+	bool UINavigationGroup::IsSelectable(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pUI)
 	{
 		if (!a_pUI) return false;
-		if (!a_pUI->HasInteraction() || !a_pUI->IsInteractable()) return false;
+		if (!a_pUI->IsInteractable()) return false;
 
 		return a_pUI->IsVisibleInHierarchy(a_context);
 	}
@@ -352,14 +352,14 @@ namespace App::Object
 		Engine::EditorField::Header("UINavigationGroup");
 		Engine::EditorField::HelpText("First から各 UI の Next / Prev をたどって選ぶ。Tab・LB/RB・矢印・スティック・十字キーで移り、Enter / A で押す");
 
-		Picker::DrawCombo<UIBase>("First", _pObjectManager, m_firstGUID);
+		Picker::DrawCombo<UISelectable>("First", _pObjectManager, m_firstGUID);
 		Engine::EditorField::Tooltip("最初に選ぶ UI。前・次は各 UI のインスペクターの Navigation でつなぐ");
 
 		Engine::EditorField::Field("Priority", m_priority);
 		Engine::EditorField::Tooltip("同時に出ている他のグループより大きければ、こちらが動く(確認の箱は一覧より大きくする)");
 
 		// 実行中の状態は表示のみ
-		const UIBase* _pCurrent = Picker::Find<UIBase>(_pObjectManager, m_currentGUID);
+		const UISelectable* _pCurrent = Picker::Find<UISelectable>(_pObjectManager, m_currentGUID);
 		Engine::EditorField::Value("Current", "%s", _pCurrent ? Picker::MakeLabel(_pCurrent).c_str() : "None");
 
 		DrawChainInspector(a_context);
@@ -376,24 +376,18 @@ namespace App::Object
 		Engine::EditorField::TreeScope _tree("Chain");
 		if (!_tree) return;
 
-		UIBase* _pFirst = Picker::Find<UIBase>(a_context.pObjectManager, m_firstGUID);
+		UISelectable* _pFirst = Picker::Find<UISelectable>(a_context.pObjectManager, m_firstGUID);
 		if (!_pFirst)
 		{
-			Engine::EditorField::WarningText("%s", m_firstGUID.IsValid() ? "First : シーンに無い UI を指しています" : "First が空です");
+			Engine::EditorField::WarningText("%s", m_firstGUID.IsValid() ? "First : シーンに無いか、反応しない UI(UISelectable でないもの)を指しています" : "First が空です");
 			return;
 		}
 
-		const UIBase* _pWalk = _pFirst;
+		const UISelectable* _pWalk = _pFirst;
 		for (int _i = 0; _i < CHAIN_MAX && _pWalk; ++_i)
 		{
 			const std::string _label = std::to_string(_i);
 			Engine::EditorField::Value(_label.c_str(), "%s", Picker::MakeLabel(_pWalk).c_str());
-
-			if (!_pWalk->HasInteraction())
-			{
-				Engine::EditorField::WarningText("  押せない UI です(選べません。Next もたどれません)");
-				return;
-			}
 
 			const Core::GUID& _nextGUID = _pWalk->GetNavNextGUID();
 			if (!_nextGUID.IsValid())
@@ -402,7 +396,7 @@ namespace App::Object
 				return;
 			}
 
-			const UIBase* _pNext = _pWalk->FindNavNext(a_context);
+			const UISelectable* _pNext = _pWalk->FindNavNext(a_context);
 			if (!_pNext)
 			{
 				Engine::EditorField::WarningText("  Next がシーンに無い UI を指しています");

@@ -30,6 +30,7 @@
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/UI/Widget/UIRadioButton/UIRadioButton.h"
 #include "Application/Object/UI/Widget/UIElement/UIElement.h"
+#include "Application/Object/UI/Widget/UIScrollHandle/UIScrollHandle.h"
 #include "Application/Object/UI/Widget/UIGauge/UIGauge.h"
 #include "Application/Object/UI/Screen/Option/OptionHUD.h"
 #include "Application/Object/UI/Screen/SideMenu/SideMenu.h"
@@ -182,6 +183,7 @@ namespace App::Game
 			_objRegistry.RegisterType<App::Object::UINavigationGroup>("UINavigationGroup");		// キー・パッドで UI を順に選ぶ。最初の UI だけを持ち、各 UI の前・次をたどる
 			_objRegistry.RegisterType<App::Object::ControllNavigation>("ControllNavigation");	// 画面下部の操作説明(Enter で決定など)。今できる操作の項目だけを帯の左端から詰めて並べる
 			_objRegistry.RegisterType<App::Object::UIRadioButton>("UIRadioButton");				// 並んだ選択肢のうち1つだけが選ばれている押せる UI。選ばれているかで飾りを出し分ける(組は UIRadioGroup)
+			_objRegistry.RegisterType<App::Object::UIScrollHandle>("UIScrollHandle");				// 押して引く UI(スクロールバーのつまみと溝)。押している間を知らせるだけで、値はスクロールバー側が動かす
 		}
 
 		// ------------------------------------------------------------------

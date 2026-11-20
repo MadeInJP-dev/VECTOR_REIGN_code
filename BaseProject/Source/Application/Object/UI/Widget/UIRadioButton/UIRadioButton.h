@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 namespace App::Object
 {
@@ -19,7 +19,7 @@ namespace App::Object
 	///   並んだ選択肢をまとめて扱うときは UIRadioGroup を使う。
 	/// ・選ばれている状態は保存しない(値の実体は持ち主の設定にあるので、毎フレーム入れ直す)
 	/// </remarks>
-	class UIRadioButton final : public UIBase
+	class UIRadioButton final : public UISelectable
 	{
 	public:
 

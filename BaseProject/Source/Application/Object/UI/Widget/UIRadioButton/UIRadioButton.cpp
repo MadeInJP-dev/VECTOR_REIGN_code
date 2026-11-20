@@ -7,7 +7,7 @@
 //==========================================================================================
 // UIRadioButton
 //
-// 押されたことを知らせるところまでは UIButton と同じで、判定・音・状態は UIBase が持つ。
+// 押されたことを知らせるところまでは UIButton と同じで、判定・音・状態は UISelectable が持つ。
 // ここが足すのは「選ばれている」と、それに合わせた飾りの出し分けだけ。
 // 乗った・押したの見た目は今までどおり飾りの Reaction で作る。
 //==========================================================================================
@@ -16,7 +16,7 @@ namespace App::Object
 	void UIRadioButton::Update(Engine::GameObject::ObjectContext& a_context)
 	{
 		// 判定と押下の進行、飾りの反応
-		UIBase::Update(a_context);
+		UISelectable::Update(a_context);
 
 		ApplySelectedVisible();
 	}
@@ -48,7 +48,7 @@ namespace App::Object
 	void UIRadioButton::Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context)
 	{
 		// 位置・色・飾りなどの共通ぶん
-		UIBase::Archive(a_ar, a_context);
+		UISelectable::Archive(a_ar, a_context);
 
 		// ここから下は UIRadioButton のぶん。足すときはこの区切りの末尾へ
 		Engine::Persistence::ArchiveSection _section(a_ar, "UIRadioButton");
@@ -62,7 +62,7 @@ namespace App::Object
 	//======================================================================================
 	void UIRadioButton::DrawInspector(Engine::GameObject::ObjectContext& a_context)
 	{
-		UIBase::DrawInspector(a_context);
+		UISelectable::DrawInspector(a_context);
 
 		Engine::EditorField::Header("RadioButton");
 		Engine::EditorField::HelpText("どれを選ばれているにするかは持ち主(UIRadioGroup など)が決める。押されても自分では切り替えない");
