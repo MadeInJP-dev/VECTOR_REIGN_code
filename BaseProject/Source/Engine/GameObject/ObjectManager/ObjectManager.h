@@ -3,27 +3,12 @@
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/GameObject/ObjectHierarchy/ObjectHierarchy.h"
 
-#include <nlohmannJSON/json.hpp>	// プレハブの中身を受け取る
-
 namespace Engine::GameObject
 {
 	class ObjectMetaRegistry;
 
 	// オブジェクトの実体の置き場
 	using ObjectPool = Pool::ItemPool<std::unique_ptr<BaseObject>, ObjectHandle>;
-
-	/// <summary>
-	/// 更新の段 : シーンが毎フレームこの順に呼ぶ
-	/// </summary>
-	enum class EUpdatePhase : uint8_t
-	{
-		PreUpdate,
-		Update,
-		PostUpdate,
-		PreDraw,
-		Draw,
-		PostDraw
-	};
 
 	/// <summary>
 	/// ECS と相性の悪いオブジェクト(スクリーン UI・進行役など)の実体と寿命を持つクラス。シーンに持たせる
@@ -38,7 +23,10 @@ namespace Engine::GameObject
 	///   PreUpdate / Update / PostUpdate / PreDraw / Draw / PostDraw : ヒエラルキーの並び(親 → 子)で回す
 	///
 	/// 足したものはその場で初期化(PostDeserialize -> Awake -> Start)を通す。
-	/// 読み込みは全員を並べ終えてから通す(ObjectSerializer)
+	/// 保存・読み込み・プレハブは ObjectSerializer(読み込みは全員を並べ終えてから初期化を通す)
+	///
+	/// オブジェクトからこのマネージャーへは、BaseObject::RefObjectManager() と ObjectContext::pObjectManager の
+	/// どちらからでも届く(同じものを指す)。オブジェクトの中では RefObjectManager() を使う
 	/// </remarks>
 	class ObjectManager
 	{
@@ -65,13 +53,13 @@ namespace Engine::GameObject
 		void PreUpdate(float a_dt);
 		/// <summary> 更新 </summary>
 		void Update(float a_dt);
-		/// <summary> 事後更新 </summary>
+		/// <summary> 事後更新(BaseObject にまだ受け口が無いので何もしない) </summary>
 		void PostUpdate(float a_dt);
-		/// <summary> 描画まえ更新 </summary>
+		/// <summary> 描画まえ更新(BaseObject にまだ受け口が無いので何もしない) </summary>
 		void PreDraw(float a_dt);
 		/// <summary> 描画命令を出す </summary>
 		void Draw(float a_dt);
-		/// <summary> 描画されたあと更新 </summary>
+		/// <summary> 描画されたあと更新(BaseObject にまだ受け口が無いので何もしない) </summary>
 		void PostDraw(float a_dt);
 
 		//-------------------------------------------------------------
@@ -151,18 +139,18 @@ namespace Engine::GameObject
 		bool SetParent(ObjectHandle a_childHandle, ObjectHandle a_parentHandle, bool a_isKeepWorld = true);
 
 		/// <summary> 親(根・未登録なら無効なハンドル) </summary>
-		ObjectHandle GetParent(ObjectHandle a_handle) const { return m_upHierarchy->GetParent(a_handle); }
+		ObjectHandle GetParent(ObjectHandle a_handle) const { return m_hierarchy.GetParent(a_handle); }
 
 		/// <summary> 子の一覧(付けた順) </summary>
-		const std::vector<ObjectHandle>& GetChildren(ObjectHandle a_handle) const { return m_upHierarchy->GetChildren(a_handle); }
+		const std::vector<ObjectHandle>& GetChildren(ObjectHandle a_handle) const { return m_hierarchy.GetChildren(a_handle); }
 
 		/// <summary> a_handle が a_ancestorHandle の下(子・孫)に居るか。自分自身は含まない </summary>
-		bool IsDescendantOf(ObjectHandle a_handle, ObjectHandle a_ancestorHandle) const { return m_upHierarchy->IsDescendantOf(a_handle, a_ancestorHandle); }
+		bool IsDescendantOf(ObjectHandle a_handle, ObjectHandle a_ancestorHandle) const { return m_hierarchy.IsDescendantOf(a_handle, a_ancestorHandle); }
 
 		/// <summary>
 		/// 親子の読み取り(ヒエラルキー表示など)
 		/// </summary>
-		const ObjectHierarchy& GetHierarchy() const { return *m_upHierarchy; }
+		const ObjectHierarchy& GetHierarchy() const { return m_hierarchy; }
 
 		//-------------------------------------------------------------
 		// シリアライズ・デシリアライズ : 中身は ObjectSerializer
@@ -171,21 +159,8 @@ namespace Engine::GameObject
 		/// <summary>
 		/// 管理しているオブジェクトを全員保存する / 読み込んで足す(読み込みはその場で初期化まで通す)
 		/// </summary>
+		/// <remarks>プレハブの保存・配置は ObjectSerializer::SavePrefab / InstantiatePrefab を直接呼ぶ</remarks>
 		void Archive(Persistence::Archive& a_ar);
-
-		/// <summary>
-		/// a_rootHandle とその下を、シーンと同じ並びで書き出す(根の親は書かない)
-		/// </summary>
-		void SavePrefab(ObjectHandle a_rootHandle, Persistence::Archive& a_ar);
-
-		/// <summary>
-		/// プレハブを置く
-		/// </summary>
-		/// <param name="a_prefabJson">SavePrefab で書いた中身</param>
-		/// <param name="a_parentHandle">根を付ける親(無効なら根のまま)</param>
-		/// <returns>置いた根(置けなければ無効なハンドル)</returns>
-		/// <remarks>中に居る全員の GUID を振り直す。中どうしの参照も新しい GUID へ付け替わる</remarks>
-		ObjectHandle InstantiatePrefab(const nlohmann::json& a_prefabJson, ObjectHandle a_parentHandle);
 
 		//-------------------------------------------------------------
 		// その他
@@ -203,7 +178,11 @@ namespace Engine::GameObject
 		/// <summary>
 		/// 作った実体をプールへ入れ、GUID の対応表とヒエラルキーへ登録する(初期化は待ちに積むだけ)
 		/// </summary>
-		/// <remarks>GUID はそのまま使う(発行しない)。初期化は全員を並べ終えてから RunInitPhases で通す</remarks>
+		/// <remarks>
+		/// 読み込み専用。GUID は発行せず、初期化も通さない(全員を並べ終えてから RunInitPhases で通す)。
+		/// ゲームやエディターから足すときは AddObject / AddObjectByTypeID を使うこと。
+		/// ここから足して RunInitPhases を呼ばないと、次の BeginFrame まで初期化されないまま残る
+		/// </remarks>
 		ObjectHandle Register(std::unique_ptr<BaseObject> a_upObject, ObjectHandle a_parentHandle);
 
 		/// <summary>
@@ -223,9 +202,25 @@ namespace Engine::GameObject
 	private:
 
 		/// <summary>
-		/// 全オブジェクトを巡回して isExpired が立っていたら、子孫ごと消去する
+		/// 回す段 : 今 BaseObject に受け口があるものだけ
 		/// </summary>
-		void IsExpiredCheck();
+		/// <remarks>PostUpdate / PreDraw / PostDraw は、BaseObject に受け口を足したときにここへ足す</remarks>
+		enum class EUpdatePhase : uint8_t
+		{
+			PreUpdate,
+			Update,
+			Draw
+		};
+
+		/// <summary>
+		/// 作った実体に新しい GUID を発行して足し、その場で初期化を通す(AddObject の中身)
+		/// </summary>
+		ObjectHandle AddCreatedObject(std::unique_ptr<BaseObject> a_upObject, ObjectHandle a_parentHandle);
+
+		/// <summary>
+		/// 消える札の立ったものを、子孫ごと消す(子から先に Release して外す)
+		/// </summary>
+		void DestroyExpiredObjects();
 
 		/// <summary>
 		/// 段を1つ回す : ヒエラルキーの並び(浅い順)で、初期化を通し終えた(Active)ものだけ呼ぶ
@@ -252,8 +247,8 @@ namespace Engine::GameObject
 		// オブジェクト管理 : ハンドルは長いので省略する
 		ObjectPool m_upObjectPool;
 
-		// 更新順序管理：親子関係
-		std::unique_ptr<ObjectHierarchy> m_upHierarchy = nullptr;
+		// 親子関係と更新の並び
+		ObjectHierarchy m_hierarchy = {};
 
 		// GUID からハンドルを引くための対応表
 		std::unordered_map<Core::GUID, ObjectHandle> m_guidMap = {};
@@ -269,16 +264,7 @@ namespace Engine::GameObject
 		static_assert(std::is_base_of_v<BaseObject, T>);
 
 		// 実体の型を刻むため CreateObject を通す
-		std::unique_ptr<BaseObject> _upObject = CreateObject<T>();
-
-		// 新規GUIDを発行
-		Core::GUID _guid = {};
-		_guid.Create();
-		_upObject->SetGUID(_guid);
-
-		const ObjectHandle _handle = Register(std::move(_upObject), a_parentHandle);
-		RunInitPhases();
-		return _handle;
+		return AddCreatedObject(CreateObject<T>(), a_parentHandle);
 	}
 
 	template<typename T>

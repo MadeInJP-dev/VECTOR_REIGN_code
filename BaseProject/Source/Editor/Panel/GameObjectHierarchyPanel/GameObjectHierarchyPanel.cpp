@@ -4,6 +4,7 @@
 #include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
+#include "Engine/GameObject/ObjectSerializer/ObjectSerializer.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
 #include <nlohmannJSON/json.hpp>	// プレハブの中身を読む
@@ -49,6 +50,7 @@ namespace Editor
 
 		// プレハブを読んで置く : 読めなければ nullptr
 		GameObject::BaseObject* PlacePrefab(
+			EditorContext& a_editContext,
 			GameObject::ObjectManager* a_pManager,
 			const Engine::Resource::AssetProperty& a_prop,
 			GameObject::ObjectHandle a_parentHandle)
@@ -69,7 +71,10 @@ namespace Editor
 				return nullptr;
 			}
 
-			return a_pManager->RefObject(a_pManager->InstantiatePrefab(_json, a_parentHandle));
+			const auto* _pRegistry = a_editContext.pServices ? a_editContext.pServices->pObjectRegistry : nullptr;
+			if (!_pRegistry) return nullptr;
+
+			return a_pManager->RefObject(GameObject::ObjectSerializer::InstantiatePrefab(_json, *a_pManager, *_pRegistry, a_parentHandle));
 		}
 
 		// プレハブの一覧を出し、選ばれたものを返す(選ばれなければ nullptr)
@@ -159,7 +164,7 @@ namespace Editor
 			Engine::EditorField::HelpText("From Prefab");
 			if (const auto* _pProp = DrawPrefabList(a_editContext, "##AddPrefabSearch"))
 			{
-				if (GameObject::BaseObject* _pNew = PlacePrefab(_pManager, *_pProp, {}))
+				if (GameObject::BaseObject* _pNew = PlacePrefab(a_editContext, _pManager, *_pProp, {}))
 				{
 					a_editContext.SelectGameObject(_pNew);
 				}
@@ -372,11 +377,12 @@ namespace Editor
 
 			if (!m_prefabName.empty() && ImGui::Button("Save"))
 			{
+				if (const auto* _pRegistry = a_editContext.pServices ? a_editContext.pServices->pObjectRegistry : nullptr)
 				{
 					Engine::Persistence::Archive _ar(
 						Engine::Persistence::Archive::EMode::Save, PREFAB_DIR, m_prefabName, PREFAB_EXT,
 						Engine::Persistence::Archive::EArchiveFormat::Json);
-					a_pManager->SavePrefab(a_pObject->GetHandle(), _ar);
+					GameObject::ObjectSerializer::SavePrefab(_ar, *a_pManager, *_pRegistry, a_pObject->GetHandle());
 				}
 				ENGINE_LOG("[GameObjectHierarchy] プレハブを書き出しました : %s", m_prefabName.c_str());
 				ImGui::CloseCurrentPopup();
@@ -388,7 +394,7 @@ namespace Editor
 		{
 			if (const auto* _pProp = DrawPrefabList(a_editContext, "##PlacePrefabSearch"))
 			{
-				if (GameObject::BaseObject* _pNew = PlacePrefab(a_pManager, *_pProp, a_pObject->GetHandle()))
+				if (GameObject::BaseObject* _pNew = PlacePrefab(a_editContext, a_pManager, *_pProp, a_pObject->GetHandle()))
 				{
 					a_editContext.SelectGameObject(_pNew);
 				}

@@ -14,8 +14,6 @@ namespace Engine::GameObject
 
 		// オブジェクトから他のオブジェクトを引けるようにする
 		m_objContext.pObjectManager = this;
-
-		m_upHierarchy = std::make_unique<ObjectHierarchy>();
 	}
 
 	ObjectManager::~ObjectManager()
@@ -28,7 +26,7 @@ namespace Engine::GameObject
 			_opObject.value()->Release(m_objContext);
 		}
 
-		m_upHierarchy->Clear();
+		m_hierarchy.Clear();
 		m_upObjectPool.Release();
 	}
 
@@ -40,7 +38,7 @@ namespace Engine::GameObject
 		m_objContext.dt = a_dt;
 
 		// 消すものを先に外す : 足してすぐ消されたものへは初期化を通さない
-		IsExpiredCheck();
+		DestroyExpiredObjects();
 
 		// 初期化の残りを通す
 		RunInitPhases();
@@ -51,19 +49,21 @@ namespace Engine::GameObject
 
 	void ObjectManager::PreUpdate(float a_dt)	{ ExecutePhase(EUpdatePhase::PreUpdate, a_dt); }
 	void ObjectManager::Update(float a_dt)		{ ExecutePhase(EUpdatePhase::Update, a_dt); }
-	void ObjectManager::PostUpdate(float a_dt)	{ ExecutePhase(EUpdatePhase::PostUpdate, a_dt); }
-	void ObjectManager::PreDraw(float a_dt)		{ ExecutePhase(EUpdatePhase::PreDraw, a_dt); }
+
+	// BaseObject に受け口が無いので、全員を回さずに抜ける(受け口を足したら ExecutePhase を呼ぶ)
+	void ObjectManager::PostUpdate(float /*a_dt*/)	{}
+	void ObjectManager::PreDraw(float /*a_dt*/)		{}
 	void ObjectManager::Draw(float a_dt)		{ ExecutePhase(EUpdatePhase::Draw, a_dt); }
-	void ObjectManager::PostDraw(float a_dt)	{ ExecutePhase(EUpdatePhase::PostDraw, a_dt); }
+	void ObjectManager::PostDraw(float /*a_dt*/)	{}
 
 	void ObjectManager::ExecutePhase(EUpdatePhase a_phase, float a_dt)
 	{
 		m_objContext.dt = a_dt;
 
 		// 並びは段の頭でだけ作り直す(回している途中では作り直さない)
-		m_upHierarchy->RefreshUpdateLayers();
+		m_hierarchy.RefreshUpdateLayers();
 
-		for (const std::vector<ObjectHandle>& _layer : m_upHierarchy->GetUpdateLayers())
+		for (const std::vector<ObjectHandle>& _layer : m_hierarchy.GetUpdateLayers())
 		{
 			for (const ObjectHandle& _handle : _layer)
 			{
@@ -94,21 +94,12 @@ namespace Engine::GameObject
 			a_object.Update(a_context);
 			break;
 		}
-		case EUpdatePhase::PostUpdate:
-			// TODO : BaseObject に PostUpdate を足したら呼ぶ
-			break;
-		case EUpdatePhase::PreDraw:
-			// TODO : BaseObject に PreDraw を足したら呼ぶ
-			break;
 		case EUpdatePhase::Draw:
 		{
 			ENGINE_HITCH_SCOPE("Object", 1.0, std::string("Draw : ") + a_object.GetDisplayName());
 			a_object.Draw(a_context);
 			break;
 		}
-		case EUpdatePhase::PostDraw:
-			// TODO : BaseObject に PostDraw を足したら呼ぶ
-			break;
 		default:
 			break;
 		}
@@ -125,12 +116,19 @@ namespace Engine::GameObject
 		std::unique_ptr<BaseObject> _upObject = _pRegistry->Create(a_typeID);
 		if (!_upObject) return {};
 
+		return AddCreatedObject(std::move(_upObject), a_parentHandle);
+	}
+
+	ObjectHandle ObjectManager::AddCreatedObject(std::unique_ptr<BaseObject> a_upObject, ObjectHandle a_parentHandle)
+	{
+		if (!a_upObject) return {};
+
 		// 新規GUIDを発行
 		Core::GUID _guid = {};
 		_guid.Create();
-		_upObject->SetGUID(_guid);
+		a_upObject->SetGUID(_guid);
 
-		const ObjectHandle _handle = Register(std::move(_upObject), a_parentHandle);
+		const ObjectHandle _handle = Register(std::move(a_upObject), a_parentHandle);
 		RunInitPhases();
 		return _handle;
 	}
@@ -152,7 +150,7 @@ namespace Engine::GameObject
 		if (_guid.IsValid()) m_guidMap[_guid] = _handle;
 
 		// 親子へ登録(親が居なければ根)
-		m_upHierarchy->Register(_handle, a_parentHandle);
+		m_hierarchy.Register(_handle, a_parentHandle);
 
 		// 初期化は呼ぶ側が RunInitPhases で通す(読み込みは全員を並べ終えてから)
 		m_pendingInitHandles.push_back(_handle);
@@ -191,10 +189,10 @@ namespace Engine::GameObject
 	std::vector<BaseObject*> ObjectManager::GetObjects() const
 	{
 		std::vector<ObjectHandle> _handles = {};
-		for (const ObjectHandle& _rootHandle : m_upHierarchy->GetRoots())
+		for (const ObjectHandle& _rootHandle : m_hierarchy.GetRoots())
 		{
 			_handles.push_back(_rootHandle);
-			m_upHierarchy->CollectDescendants(_rootHandle, _handles);
+			m_hierarchy.CollectDescendants(_rootHandle, _handles);
 		}
 
 		std::vector<BaseObject*> _objects = {};
@@ -229,10 +227,10 @@ namespace Engine::GameObject
 		if (a_parentHandle.IsValid() && !IsAlive(a_parentHandle)) return false;
 
 		// 付け替える前の親の行列は、外す前に取っておく
-		const Math::Matrix _oldParentWorld = CalcWorldMatrixOf(m_upHierarchy->GetParent(a_childHandle));
+		const Math::Matrix _oldParentWorld = CalcWorldMatrixOf(m_hierarchy.GetParent(a_childHandle));
 
 		// 輪ができる付け替えはヒエラルキーが断る
-		if (!m_upHierarchy->ConnectParent(a_childHandle, a_parentHandle)) return false;
+		if (!m_hierarchy.ConnectParent(a_childHandle, a_parentHandle)) return false;
 
 		// 見た目の置き場所が変わらないよう、自分のローカルを新しい親から見た値へ直す
 		if (a_isKeepWorld)
@@ -254,7 +252,7 @@ namespace Engine::GameObject
 	// 親が消えるなら子も一緒に消す(子だけ残すと、親に追従していた置き場所が急に変わるため)。
 	// 子から先に消すので、Release の中で親はまだ引ける
 	//======================================================================================
-	void ObjectManager::IsExpiredCheck()
+	void ObjectManager::DestroyExpiredObjects()
 	{
 		// 消える札の立ったものを集める
 		std::vector<ObjectHandle> _expiredHandles = {};
@@ -278,7 +276,7 @@ namespace Engine::GameObject
 		for (const ObjectHandle& _handle : _expiredHandles)
 		{
 			std::vector<ObjectHandle> _subtree = { _handle };
-			m_upHierarchy->CollectDescendants(_handle, _subtree);
+			m_hierarchy.CollectDescendants(_handle, _subtree);
 
 			for (const ObjectHandle& _subHandle : _subtree)
 			{
@@ -298,8 +296,12 @@ namespace Engine::GameObject
 			_pObject->Release(m_objContext);
 
 			// 親子・GUID の対応表から外す
-			m_upHierarchy->Unregister(_handle);
-			m_guidMap.erase(_pObject->GetGUID());
+			m_hierarchy.Unregister(_handle);
+
+			// GUID の表は自分を指しているときだけ消す。
+			// 同じ GUID のものが後から足されて表を上書きしていると、そちらまで引けなくなるため
+			const auto _itGUID = m_guidMap.find(_pObject->GetGUID());
+			if (_itGUID != m_guidMap.end() && _itGUID->second == _handle) m_guidMap.erase(_itGUID);
 
 			// プールから削除(ここで実体が壊れる)
 			m_upObjectPool.Remove(_handle);
@@ -387,19 +389,4 @@ namespace Engine::GameObject
 		ObjectSerializer::Archive(a_ar, *this, *_pRegistry);
 	}
 
-	void ObjectManager::SavePrefab(ObjectHandle a_rootHandle, Persistence::Archive& a_ar)
-	{
-		const ObjectMetaRegistry* _pRegistry = GetObjectMetaRegistry();
-		if (!_pRegistry) return;
-
-		ObjectSerializer::SavePrefab(a_ar, *this, *_pRegistry, a_rootHandle);
-	}
-
-	ObjectHandle ObjectManager::InstantiatePrefab(const nlohmann::json& a_prefabJson, ObjectHandle a_parentHandle)
-	{
-		const ObjectMetaRegistry* _pRegistry = GetObjectMetaRegistry();
-		if (!_pRegistry) return {};
-
-		return ObjectSerializer::InstantiatePrefab(a_prefabJson, *this, *_pRegistry, a_parentHandle);
-	}
 }
