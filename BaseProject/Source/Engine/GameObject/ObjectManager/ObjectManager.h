@@ -140,10 +140,7 @@ namespace Engine::GameObject
 		/// オブジェクトマネージャーはシーンが保持する
 		/// 現在管理しているすべてのオブジェクトを保存、読込を行う
 		/// </summary>
-		/// <remarks>
-		/// 1体ぶんの形は GameObjectManager と同じ(TypeIndex / GUID / ParentGUID / Data / Base)。
-		/// 読み込みは全員を並べ終えてから親をつなぎ、その場で初期化を通す
-		/// </remarks>
+		/// <remarks>中身は ObjectSerializer(読み込みはその場で初期化まで通す)</remarks>
 		void Archive(Persistence::Archive& a_ar, const ObjectMetaRegistry* a_pObjMetaRegistry);
 
 		//-------------------------------------------------------------
@@ -191,24 +188,10 @@ namespace Engine::GameObject
 		// 1つのオブジェクトの、その段の処理を呼ぶ
 		static void ExecuteObject(BaseObject& a_object, EUpdatePhase a_phase, ObjectContext& a_context);
 
-		//-------------------------------------------------------------
-		// シリアライズ・デシリアライズ
-		//-------------------------------------------------------------
-
-		// 読み込んだ1体ぶんの、つなぐ前の親の情報(親は全員を読み終えてからつなぐ)
-		struct LoadedLink
-		{
-			ObjectHandle handle = {};
-			Core::GUID parentGUID = {};
-		};
-
-		void SaveRecords(Persistence::Archive& a_ar, const ObjectMetaRegistry& a_objMetaRegistry);
-		std::vector<LoadedLink> LoadRecords(Persistence::Archive& a_ar, const ObjectMetaRegistry& a_objMetaRegistry);
-
-		// 1体ぶんの基底の値(名前など)
-		static void ArchiveBase(Persistence::Archive& a_ar, std::string& a_name);
-
 	private:
+
+		// 読み込みで Register(根として足す)と RunInitPhases(その場で初期化)を呼ぶため
+		friend class ObjectSerializer;
 
 		// オブジェクトへ配る束
 		ObjectContext m_objContext = {};

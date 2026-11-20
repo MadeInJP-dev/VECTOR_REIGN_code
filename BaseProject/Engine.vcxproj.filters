@@ -862,6 +862,9 @@
     <Filter Include="GameObject\ObjectHierarchy">
       <UniqueIdentifier>{7d0eb3e7-8674-45a2-bec2-bd5cb626d361}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameObject\ObjectSerializer">
+      <UniqueIdentifier>{aaecf599-f7d7-4884-9ffd-26aa255bf9ad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Engine\EnginePCH.cpp" />
@@ -1543,6 +1546,9 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\GameObject\ObjectManager\ObjectManager.cpp">
       <Filter>GameObject\ObjectManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\ObjectSerializer\ObjectSerializer.cpp">
+      <Filter>GameObject\ObjectSerializer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2575,6 +2581,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\ObjectManager\ObjectManager.h">
       <Filter>GameObject\ObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\ObjectSerializer\ObjectSerializer.h">
+      <Filter>GameObject\ObjectSerializer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
