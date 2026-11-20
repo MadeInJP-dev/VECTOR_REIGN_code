@@ -17,7 +17,7 @@ namespace Engine
 
 	namespace GameObject
 	{
-		class GameObjectManager;
+		class ObjectManager;
 	}
 
 	namespace Resource
@@ -113,7 +113,7 @@ namespace Engine::Scene
 		Engine::ECS::World* RefWorld() { return m_upWorld.get(); }
 
 		// ECS外オブジェクトのマネージャーを取得
-		GameObject::GameObjectManager* RefGameObjectManager() { return m_upGameObjectManager.get(); }
+		GameObject::ObjectManager* RefObjectManager() { return m_upObjectManager.get(); }
 
 		// シーンの環境設定(環境光・平行光・影・フォグ・ボリュメトリックフォグ・空)
 		SceneAmbient& RefAmbient() { return m_ambient; }
@@ -193,7 +193,7 @@ namespace Engine::Scene
 		std::unique_ptr<Engine::ECS::World> m_upWorld = nullptr;
 
 		// ECS側で扱いにくいものなどの管理
-		std::unique_ptr<GameObject::GameObjectManager> m_upGameObjectManager = nullptr;
+		std::unique_ptr<GameObject::ObjectManager> m_upObjectManager = nullptr;
 
 		//-------------------------------------------------------------------
 		// 読み込みの状態(保存しない)

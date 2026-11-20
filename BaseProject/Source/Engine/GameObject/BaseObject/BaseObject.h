@@ -9,7 +9,7 @@ namespace Engine::ECS
 
 namespace Engine::GameObject
 {
-	class GameObjectManager;
+	class ObjectManager;
 	class BaseObject;
 
 	/// <summary>
@@ -32,10 +32,10 @@ namespace Engine::GameObject
 		// 自分を持っているマネージャー。
 		// オブジェクト同士を GUID で参照する(FindByGUID)ときに使う。
 		// シングルトンを名指ししないための経路なので、必ずここから引くこと
-		GameObjectManager* pObjectManager = nullptr;
+		ObjectManager* pObjectManager = nullptr;
 
 		/// <summary>
-		/// フレームの番号(GameObjectManager::PreUpdate を通るたびに1つ進む)
+		/// フレームの番号(ObjectManager::BeginFrame を通るたびに1つ進む)
 		/// </summary>
 		/// <remarks>
 		/// PreUpdate で全員から集めて Update で答えを見る、といった
@@ -65,7 +65,7 @@ namespace Engine::GameObject
 	/// <remarks>
 	/// ECSのシステム分類(PostDeserialize / Awake / Start)と同じ並び。
 	/// 生成したオブジェクトはこの順に1つずつ通り、通し終えたものが Active になる。
-	/// 進めるのは GameObjectManager::RunInitPhases で、フェーズごとに全員を回すので
+	/// 進めるのは ObjectManager::RunInitPhases で、フェーズごとに全員を回すので
 	/// 「相手がまだ前のフェーズを通っていない」状態で次に入ることがない。
 	/// </remarks>
 	enum class EObjectInitPhase : uint8_t
@@ -97,36 +97,31 @@ namespace Engine::GameObject
 		virtual ~BaseObject() = default;
 
 		//----------------------------------------------------------------------------
-		// 初期化 : 3つのフェーズに分けてある
-		//			生成したオブジェクトは PostDeserialize -> Awake -> Start の順
+		// ライフサイクル
 		//----------------------------------------------------------------------------
-		virtual void PostDeserialize(ObjectContext& /*a_context*/) {}	// 自分のデータだけで完結する整え直しを置く場所
-		virtual void Awake(ObjectContext& /*a_context*/) {}				// リソースの要求、コンテキストから受け取る
-		virtual void Start(ObjectContext& /*a_context*/) {}				// 他のオブジェクトを当てにしてよいのはここから
+		/// <summary> 自分のデータだけで完結する整え直しを置く場所 </summary>
+		virtual void PostDeserialize(ObjectContext&) {}
+		/// <summary> リソースの要求、コンテキストから受け取る </summary>
+		virtual void Awake(ObjectContext&) {}
+		/// <summary> 他のオブジェクトを当てにしてよいのはここから </summary>
+		virtual void Start(ObjectContext&) {}
+		virtual void Release(ObjectContext&) {}
 
-		//----------------------------------------------------------------------------
-		// 解放
-		//----------------------------------------------------------------------------
-		virtual void Release(ObjectContext& a_context);
-
-		//----------------------------------------------------------------------------
-		// 更新
-		//----------------------------------------------------------------------------
-		virtual void PreUpdate(ObjectContext& /*a_context*/) {}		// 全員の申告が揃ってからでないと決められないものを置く場所
-		virtual void Update(ObjectContext& a_context);
-		virtual void Draw(ObjectContext& a_context);
+		virtual void PreUpdate(ObjectContext&) {}
+		virtual void Update(ObjectContext&) {}
+		virtual void Draw(ObjectContext&) {}
 
 		//----------------------------------------------------------------------------
 		// シリアライズ
 		//----------------------------------------------------------------------------
-		virtual void Archive(Persistence::Archive& /*a_ar*/, ObjectContext& /*a_context*/) {}
+		virtual void Archive(Persistence::Archive&, ObjectContext&) {}
 
 		//----------------------------------------------------------------------------
 		// エディター
 		//----------------------------------------------------------------------------
 		virtual const char* GetEditorName() const { return "GameObject"; }
-		virtual void DrawInspector(ObjectContext& /*a_context*/) {}
-		virtual bool DrawGizmo(const ObjectGizmoContext& /*a_ctx*/, ObjectContext& /*a_context*/) { return false; }
+		virtual void DrawInspector(ObjectContext&) {}
+		virtual bool DrawGizmo(const ObjectGizmoContext&, ObjectContext&) { return false; }
 
 		//=======================================================================
 		// 表示の切り替え
@@ -163,6 +158,12 @@ namespace Engine::GameObject
 		const Core::GUID& GetGUID() const { return m_guid; }
 
 		//=======================================================================
+		// ハンドル : 刻むのは ObjectManager(足したとき)
+		//=======================================================================
+		const Handle<BaseObject>& GetHandle() const { return m_handle; }
+		void SetHandle(const Handle<BaseObject>& a_handle) { m_handle = a_handle; }
+
+		//=======================================================================
 		// 名前 : ヒエラルキーに出す名前(保存される)
 		//=======================================================================
 		const std::string& GetName() const { return m_name; }
@@ -172,44 +173,30 @@ namespace Engine::GameObject
 		const char* GetDisplayName() const { return m_name.empty() ? GetEditorName() : m_name.c_str(); }
 
 		//=======================================================================
-		// 初期化フェーズ : 進めるのは GameObjectManager
+		// 初期化フェーズ : 進めるのは ObjectManager
 		//=======================================================================
 		EObjectInitPhase GetInitPhase() const { return m_initPhase; }
 		void SetInitPhase(EObjectInitPhase a_phase) { m_initPhase = a_phase; }
 
 		//=======================================================================
-		// 親子
+		// 親子 : ハンドルで持つ(正本は ObjectManager のヒエラルキー)
 		//
 		// 子は親の行列に追従する(ワールド行列 = 自分のローカル行列 × 親のワールド行列)。
-		// 親はポインタで持ち、保存するときだけ親の GUID に直す(GameObjectManager::Archive)。
-		// 親が消えると子も一緒に消える(GameObjectManager::PreUpdate)ので、
-		// 親・子のポインタが消えた相手を指したまま残ることはない
+		// 付け替えは ObjectManager::SetParent だけ。相手の実体はマネージャーから引く(RefObject)。
+		// 親が消えると子も一緒に消えるので、消えた相手を指すハンドルは世代で弾かれる
 		//=======================================================================
 
-		// 親(居なければ nullptr = 根)
-		BaseObject* GetParent() const { return m_pParent; }
+		// 親(居なければ無効なハンドル = 根)
+		Handle<BaseObject> GetParentHandle() const;
 
 		// 子の一覧(付けた順)
-		const std::vector<BaseObject*>& GetChildren() const { return m_childVec; }
+		const std::vector<Handle<BaseObject>>& GetChildHandles() const;
 
-		/// <summary>
-		/// 親を付け替える(nullptr で根へ戻す)
-		/// </summary>
-		/// <param name="a_isKeepWorld">
-		/// true なら、見た目の置き場所が変わらないように自分のローカルを直す(エディターでの付け替え)。
-		/// false ならローカルの値はそのままで、新しい親の分だけ動く(読み込み)
-		/// </param>
-		/// <returns>自分自身・自分の子孫を親にしようとした(輪ができる)ときは付け替えずに false</returns>
-		bool SetParent(BaseObject* a_pParent, bool a_isKeepWorld = true);
-
-		// a_pAncestor の下(子・孫)に居るか。自分自身は含まない
-		bool IsDescendantOf(const BaseObject* a_pAncestor) const;
-
-		/// <summary>
-		/// 親子のつながりを全部切る : 親の子一覧から抜け、子は全員根になる
-		/// </summary>
-		/// <remarks>消える直前に GameObjectManager が呼ぶ。子のローカルは直さない</remarks>
-		void DetachFromHierarchy();
+		// 自分を持っているマネージャー(足される前は nullptr)。刻むのは ObjectManager(足したとき)
+		// Ref は const の関数からも呼べる(持っているのはマネージャーへの参照で、自分の中身ではないため)
+		const ObjectManager* GetObjectManager() const { return m_pObjectManager; }
+		ObjectManager* RefObjectManager() const { return m_pObjectManager; }
+		void SetObjectManager(ObjectManager* a_pObjectManager) { m_pObjectManager = a_pObjectManager; }
 
 		//=======================================================================
 		// 行列
@@ -240,7 +227,7 @@ namespace Engine::GameObject
 		/// <param name="a_oldParentWorld">これまでの親のワールド行列(親が居なければ単位行列)</param>
 		/// <param name="a_newParentWorld">これからの親のワールド行列(親が居なければ単位行列)</param>
 		/// <remarks>
-		/// 付け替え(SetParent)と、ローカルで持つ前の古いシーンの読み込み(GameObjectManager)から呼ばれる。
+		/// 付け替え(ObjectManager::SetParent)と、ローカルで持つ前の古いシーンの読み込み(ObjectSerializer)から呼ばれる。
 		/// 置き場所を持たないものは何もしなくてよい
 		/// </remarks>
 		virtual void RebaseLocal(const Math::Matrix& /*a_oldParentWorld*/, const Math::Matrix& /*a_newParentWorld*/) {}
@@ -253,33 +240,25 @@ namespace Engine::GameObject
 		//=======================================================================
 		const TypeInfo::TypeChain* GetTypeChain() const { return m_pTypeChain; }
 
+		// 実体の型を刻む。呼ぶのは CreateObject だけ
+		void SetTypeChain(const TypeInfo::TypeChain* a_pTypeChain) { m_pTypeChain = a_pTypeChain; }
+
 	private:
 
-		template<typename T>
-		friend std::unique_ptr<T> CreateObject();
-
-		// 実体の型の連鎖。刻むのは CreateObject だけ
+		// 実体の型の連鎖
 		const TypeInfo::TypeChain* m_pTypeChain = TypeInfo::GetTypeChain<BaseObject>();
 
-		// 親(持ち主ではない)。nullptr なら根。書き換えるのは SetParent / DetachFromHierarchy だけ
-		BaseObject* m_pParent = nullptr;
+		// 個別の識別情報
+		std::string m_name;					// 名前
+		Core::GUID m_guid = {};				// インスタンスGUID(シーン保存時に発行し、読み込み時の参照解決に使う)
+		Handle<BaseObject> m_handle = {};	// 生成時に自身に発行されたハンドル
 
-		// 子(持ち主ではない)。並びはヒエラルキーに出す順
-		std::vector<BaseObject*> m_childVec = {};
-
-	protected:
-
-		// オブジェクトの名前(保存される)。空ならヒエラルキーにはクラス名を出す
-		std::string m_name;
-
-		// 存在フラグ : trueにしたら次フレームの初めにオブジェクトが消去される
-		bool m_isExpired = false;
-
-		// インスタンスGUID(シーン保存時に発行し、読み込み時の参照解決に使う)
-		Core::GUID m_guid = {};
-
-		// どこまで初期化を通したか。生成直後は何も通っていない
-		EObjectInitPhase m_initPhase = EObjectInitPhase::PostDeserialize;
+		// 現在の状態
+		bool m_isExpired = false;			// 存在フラグ : trueにしたら次フレームの初めにオブジェクトが消去される
+		EObjectInitPhase m_initPhase = EObjectInitPhase::PostDeserialize;	// どこまで初期化を通したか。生成直後は何も通っていない
+		
+		// 自分を持っているマネージャー
+		ObjectManager* m_pObjectManager = nullptr;
 	};
 
 	/// <summary>
@@ -295,7 +274,7 @@ namespace Engine::GameObject
 		static_assert(std::is_base_of_v<BaseObject, T>, "T は BaseObject を継承している必要があります");
 
 		auto _upObject = std::make_unique<T>();
-		static_cast<BaseObject*>(_upObject.get())->m_pTypeChain = TypeInfo::GetTypeChain<T>();
+		static_cast<BaseObject*>(_upObject.get())->SetTypeChain(TypeInfo::GetTypeChain<T>());
 		return _upObject;
 	}
 }

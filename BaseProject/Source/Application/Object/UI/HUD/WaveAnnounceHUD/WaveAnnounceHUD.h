@@ -9,7 +9,7 @@ namespace App::Object
 	///
 	/// ・きっかけは WaveAnnounceResource(SceneSequence がウェーブを出した瞬間に積む)。
 	///   通し番号(serial)が前回見た値と違うフレームだけ反応する。
-	///   積む側もこの HUD も GameObjectManager::Update で回るので順番が決まらないが、
+	///   積む側もこの HUD も ObjectManager::Update で回るので順番が決まらないが、
 	///   通し番号を見る形なら、先に回っても次のフレームで気づけて取りこぼさない。
 	///
 	/// ・文字は飾り(Decoration)の Text へ流し込む。

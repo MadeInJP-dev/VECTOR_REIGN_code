@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Application/Game/Core/InputSettings.h"
 
 namespace App::Object

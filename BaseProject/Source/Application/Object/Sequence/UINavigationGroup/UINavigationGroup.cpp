@@ -1,7 +1,7 @@
 ﻿#include "UINavigationGroup.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイス(パッドを触ったら項目移動へ)
 #include "Engine/EditorField/EditorField.h"

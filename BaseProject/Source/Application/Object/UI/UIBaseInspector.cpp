@@ -61,12 +61,12 @@ namespace App::Object
 		m_anchor.DrawInspector(_w, _h);
 
 		// アンカーの位置・回転・倍率は親から見た値。親が居るときは画面での値も出しておく
-		if (GetParent())
+		if (const Engine::GameObject::BaseObject* _pParent = (RefObjectManager() ? RefObjectManager()->RefObject(GetParentHandle()) : nullptr))
 		{
 			const UIAnchor _worldAnchor = CalcWorldAnchor();
 			Engine::EditorField::HelpText("Screen : Pos(%.1f, %.1f) Rot %.1f Scale %.2f Layer %.1f",
 				_worldAnchor.pixelPos.x, _worldAnchor.pixelPos.y, _worldAnchor.rotation, _worldAnchor.scale, _worldAnchor.layer);
-			Engine::EditorField::Tooltip("上の値は親(%s)から見たもの。こちらは親の行列を掛けた画面での値", GetParent()->GetDisplayName());
+			Engine::EditorField::Tooltip("上の値は親(%s)から見たもの。こちらは親の行列を掛けた画面での値", _pParent->GetDisplayName());
 		}
 
 		// カーソルへの反応(押せる UI だけ)

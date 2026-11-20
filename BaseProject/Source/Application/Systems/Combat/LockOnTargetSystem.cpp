@@ -35,7 +35,7 @@ namespace App::System
 	//     判定はスクリーン座標で行うので、カメラと敵の「今フレームの」ワールド行列が要る。
 	//     WorldMatrixComponent を読むので、それを書く CalcMatrixSystem /
 	//     CommitHierarchyWorldMatrixSystem より自動的に後ろへ回る(同じ PostUpdate 帯)。
-	//     HUD(GameObjectManager::Update)はさらに後なので、枠の位置は描画される絵と一致する。
+	//     HUD(ObjectManager::Update)はさらに後なので、枠の位置は描画される絵と一致する。
 	//     体の向き(LockOnRotationSystem)は次フレームの Update で読むため 1 フレーム遅れるが、
 	//     旋回は Slerp で追従させるので見た目には出ない。
 	// ・スクリーン座標もここで作って持たせる。HUD 側で射影をやり直すと、

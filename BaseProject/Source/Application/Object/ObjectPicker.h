@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/EditorField/EditorField.h"
 
 //==========================================================================================
@@ -18,7 +18,7 @@ namespace App::Object::Picker
 	/// </summary>
 	/// <returns>見つからない・型が違うなら nullptr(設定ミスでも落ちないように)</returns>
 	template<typename T>
-	inline T* Find(Engine::GameObject::GameObjectManager* a_pObjectManager, const Core::GUID& a_guid)
+	inline T* Find(Engine::GameObject::ObjectManager* a_pObjectManager, const Core::GUID& a_guid)
 	{
 		if (a_pObjectManager == nullptr) return nullptr;
 		if (!a_guid.IsValid()) return nullptr;
@@ -43,7 +43,7 @@ namespace App::Object::Picker
 	/// <returns>未設定か、引けたら true</returns>
 	template<typename T>
 	inline bool CheckFound(
-		Engine::GameObject::GameObjectManager* a_pObjectManager,
+		Engine::GameObject::ObjectManager* a_pObjectManager,
 		const Core::GUID& a_guid,
 		const char* a_owner,
 		const char* a_label)
@@ -76,7 +76,7 @@ namespace App::Object::Picker
 	template<typename T>
 	inline bool DrawCombo(
 		const char* a_label,
-		Engine::GameObject::GameObjectManager* a_pObjectManager,
+		Engine::GameObject::ObjectManager* a_pObjectManager,
 		Core::GUID& a_inoutGUID)
 	{
 		bool _isChanged = false;
@@ -104,7 +104,7 @@ namespace App::Object::Picker
 			const auto& _objectVec = a_pObjectManager->GetObjects();
 			for (size_t _i = 0; _i < _objectVec.size(); ++_i)
 			{
-				auto* _pObject = Core::TypeInfo::Cast<T>(_objectVec[_i].get());
+				auto* _pObject = Core::TypeInfo::Cast<T>(_objectVec[_i]);
 				if (!_pObject) continue;
 
 				// 同名でもIDがぶつからないようにする
@@ -130,7 +130,7 @@ namespace App::Object::Picker
 	template<typename T>
 	inline bool DrawList(
 		const char* a_label,
-		Engine::GameObject::GameObjectManager* a_pObjectManager,
+		Engine::GameObject::ObjectManager* a_pObjectManager,
 		std::vector<Core::GUID>& a_inoutGUIDVec)
 	{
 		bool _isChanged = false;

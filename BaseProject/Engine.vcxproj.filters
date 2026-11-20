@@ -61,9 +61,6 @@
     <Filter Include="GameObject\BaseObject">
       <UniqueIdentifier>{09600413-01b4-4641-b3f5-474f614d21a2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="GameObject\GameObjectManager">
-      <UniqueIdentifier>{8f6a8a38-ea86-4dec-ba18-844eb1432321}</UniqueIdentifier>
-    </Filter>
     <Filter Include="GameObject\ObjectMetaRegistry">
       <UniqueIdentifier>{7b1e5c2a-9d84-4a6f-bf20-2c3f9d8a41e7}</UniqueIdentifier>
     </Filter>
@@ -856,6 +853,15 @@
     <Filter Include="Window">
       <UniqueIdentifier>{4903a1c3-ef1a-452c-aa19-3c12f2daf394}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameObject\ObjectManager">
+      <UniqueIdentifier>{79b51cfe-27c9-48da-a062-f9c2e922eb1f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameObject\ObjectHierarchy">
+      <UniqueIdentifier>{7d0eb3e7-8674-45a2-bec2-bd5cb626d361}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameObject\ObjectSerializer">
+      <UniqueIdentifier>{aaecf599-f7d7-4884-9ffd-26aa255bf9ad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Engine\EnginePCH.cpp" />
@@ -997,9 +1003,6 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\GameObject\BaseObject\BaseObject.cpp">
       <Filter>GameObject\BaseObject</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.cpp">
-      <Filter>GameObject\GameObjectManager</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.cpp">
       <Filter>GameObject\ObjectMetaRegistry</Filter>
@@ -1532,6 +1535,15 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorParam.cpp">
       <Filter>Graphics\Animation\Animator</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\ObjectHierarchy\ObjectHierarchy.cpp">
+      <Filter>GameObject\ObjectHierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\ObjectManager\ObjectManager.cpp">
+      <Filter>GameObject\ObjectManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\ObjectSerializer\ObjectSerializer.cpp">
+      <Filter>GameObject\ObjectSerializer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\DevTool\IDevTool.h">
@@ -1822,9 +1834,6 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h">
       <Filter>GameObject\BaseObject</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.h">
-      <Filter>GameObject\GameObjectManager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h">
       <Filter>GameObject\ObjectMetaRegistry</Filter>
@@ -2557,6 +2566,15 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorParam.h">
       <Filter>Graphics\Animation\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\ObjectHierarchy\ObjectHierarchy.h">
+      <Filter>GameObject\ObjectHierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\ObjectManager\ObjectManager.h">
+      <Filter>GameObject\ObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\ObjectSerializer\ObjectSerializer.h">
+      <Filter>GameObject\ObjectSerializer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

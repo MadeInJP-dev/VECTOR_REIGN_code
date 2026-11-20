@@ -98,13 +98,13 @@ namespace App::Object
 		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
 
 		// 見ている場所を切り替える(表示の出し分けもここで行う)
-		void SetMode(EHomeMode a_mode, Engine::GameObject::GameObjectManager* a_pObjectManager);
+		void SetMode(EHomeMode a_mode, Engine::GameObject::ObjectManager* a_pObjectManager);
 
 		// 今のモードに合わせて表示を切り替える
-		void ApplyVisible(Engine::GameObject::GameObjectManager* a_pObjectManager);
+		void ApplyVisible(Engine::GameObject::ObjectManager* a_pObjectManager);
 
 		// 指しているのに見つからないボタンを知らせる
-		void WarnMissingButtons(Engine::GameObject::GameObjectManager* a_pObjectManager) const;
+		void WarnMissingButtons(Engine::GameObject::ObjectManager* a_pObjectManager) const;
 
 		// メニュー : 設定画面のシーンを重ねる
 		void ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager);
@@ -128,7 +128,7 @@ namespace App::Object
 		void UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context);
 
 		// ミッションセレクトで出すもの(MissionObjects)の中から MissionSelect を引く(無ければ nullptr)
-		MissionSelect* FindMissionSelect(Engine::GameObject::GameObjectManager* a_pObjectManager) const;
+		MissionSelect* FindMissionSelect(Engine::GameObject::ObjectManager* a_pObjectManager) const;
 
 	private:
 

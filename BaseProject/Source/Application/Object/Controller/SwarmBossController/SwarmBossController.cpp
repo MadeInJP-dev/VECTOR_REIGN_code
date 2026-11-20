@@ -908,7 +908,7 @@ namespace App::Object
 		_boids.reserve(_alive);
 
 		auto& _world = *a_context.pWorld;
-		const Core::GUID _self = m_guid;
+		const Core::GUID _self = GetGUID();
 		_world.ForEach<const Engine::ECS::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent, const Component::BoidMembershipComponent>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
@@ -974,7 +974,7 @@ namespace App::Object
 		std::vector<BoidEntry> _boids = {};
 		_boids.reserve(m_currentBoids);
 
-		const Core::GUID _self = m_guid;
+		const Core::GUID _self = GetGUID();
 		_world.ForEach<const Component::SwarmBossBoidTag, const Component::SpawnerComponent, const Component::LocalTransformComponent, const Component::BoidSteeringParamsComponent>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
@@ -1208,7 +1208,7 @@ namespace App::Object
 
 		auto& _world = *a_context.pWorld;
 		auto& _rayEngine = *a_context.pServices->pRayEngine;
-		const Core::GUID _self = m_guid;
+		const Core::GUID _self = GetGUID();
 
 		_world.ForEach<const Engine::ECS::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent,
 			const Component::ModelComponent, const Component::WorldMatrixComponent>(
@@ -1340,7 +1340,7 @@ namespace App::Object
 		std::vector<BoidEntry> _boids = {};
 		_boids.reserve(m_currentBoids);
 
-		const Core::GUID _self = m_guid;
+		const Core::GUID _self = GetGUID();
 		_world.ForEach<const Component::SwarmBossBoidTag, const Component::SpawnerComponent, const Component::BoidMembershipComponent, const Component::BoidSteeringParamsComponent>(
 			[&](
 				Engine::ECS::Chunk* a_pChunk,
@@ -1395,7 +1395,7 @@ namespace App::Object
 	void SwarmBossController::ApplyBodyDefense(Engine::GameObject::ObjectContext& a_context, float a_ratio)
 	{
 		auto& _world = *a_context.pWorld;
-		const Core::GUID _self = m_guid;
+		const Core::GUID _self = GetGUID();
 
 		_world.ForEach<const Component::SwarmBossBoidTag, const Component::SpawnerComponent, Component::DefenseRatioComponent>(
 			[&](
@@ -1996,7 +1996,7 @@ namespace App::Object
 		//   印     : このオブジェクトのGUID + 小隊番号(生存数を数える)
 		App::Utility::SpawnParams _params = {};
 		_params.followTarget     = a_platoonLeader;
-		_params.spawnerGUID      = m_guid;
+		_params.spawnerGUID      = GetGUID();
 		_params.waveIndex        = a_platoonIndex;
 
 		uint32_t _created = 0;
@@ -2127,7 +2127,7 @@ namespace App::Object
 	uint32_t SwarmBossController::CountAliveBoids(Engine::GameObject::ObjectContext& a_context) const
 	{
 		uint32_t _count = 0;
-		const Core::GUID _self = m_guid;
+		const Core::GUID _self = GetGUID();
 
 		// 解放待ち(ActiveTag が外れたもの)は数えない
 		a_context.pWorld->ForEach<const Engine::ECS::ActiveTag, const Component::SwarmBossBoidTag, const Component::SpawnerComponent>(

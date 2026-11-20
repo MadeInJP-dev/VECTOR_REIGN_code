@@ -3,7 +3,7 @@
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/ECS/World/World.h"
 #include "Engine/ECS/Components/GUIDComponent.h"
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/MainEngine.h"
@@ -122,8 +122,12 @@ namespace App::Object
 
 	Garage::AttachmentPointList* GarageSequence::FindPointList() const
 	{
-		for (Engine::GameObject::BaseObject* _pChild : GetChildren())
+		if (!RefObjectManager()) return nullptr;
+
+		for (const Engine::GameObject::ObjectHandle& _childHandle : GetChildHandles())
 		{
+			Engine::GameObject::BaseObject* _pChild = RefObjectManager()->RefObject(_childHandle);
+
 			if (auto* _pList = Core::TypeInfo::Cast<Garage::AttachmentPointList>(_pChild)) return _pList;
 		}
 		return nullptr;

@@ -4,7 +4,7 @@
 
 namespace Engine::Pool
 {
-	template<typename T>
+	template<typename T,typename THandle = Handle<T>>
 	class ItemPool
 	{
 	public:
@@ -27,28 +27,28 @@ namespace Engine::Pool
 		/// </summary>
 		/// <param name="a_resource">登録する実態</param>
 		/// <returns>登録して生成したハンドルを返す</returns>
-		Handle<T> Add(T&& a_resource);
+		THandle Add(T&& a_resource);
 
 		/// <summary>
 		/// プールから削除 : 参照数を無視して削除するため、複数をまたいで管理するようなものには
 		/// FreeRefのほうを使用すること
 		/// </summary>
 		/// <param name="a_handle">削除したいデータのハンドル</param>
-		void Remove(const Handle<T>& a_handle);
+		void Remove(const THandle& a_handle);
 
 		/// <summary>
 		/// ポインタ参照
 		/// </summary>
 		/// <param name="a_handle">参照したいハンドル</param>
 		/// <returns>ポインタで返る</returns>
-		T* Ref(const Handle<T>& a_handle);
+		T* Ref(const THandle& a_handle);
 
 		/// <summary>
 		/// 読み取り専用参照
 		/// </summary>
 		/// <param name="a_handle">ハンドル</param>
 		/// <returns>const ポインタで変える</returns>
-		const T* Get(const Handle<T>& a_handle) const;
+		const T* Get(const THandle& a_handle) const;
 
 		/// <summary>
 		/// 読み取り専用すべてのデータを配列ごと参照
@@ -71,7 +71,7 @@ namespace Engine::Pool
 		/// </summary>
 		/// <param name="a_handle">確認したいハンドル</param>
 		/// <returns>存在するのならば true </returns>
-		bool IsValid(const Handle<T>& a_handle) const;
+		bool IsValid(const THandle& a_handle) const;
 
 	private:
 
@@ -82,38 +82,43 @@ namespace Engine::Pool
 	};
 
 
-	template<typename T>
-	inline void ItemPool<T>::Release()
+	template<typename T,typename THandle>
+	inline void ItemPool<T,THandle>::Release()
 	{
 		m_data.clear();
 		m_generations.clear();
 		m_freeIndices.clear();
 	}
 
-	template<typename T>
-	inline void ItemPool<T>::Reserve(size_t a_capacity)
+	template<typename T,typename THandle>
+	inline void ItemPool<T, THandle>::Reserve(size_t a_capacity)
 	{
 		// 配列のメモリサイズ確保
 		m_data.reserve(a_capacity);
 		m_generations.reserve(a_capacity);
 	}
-	template<typename T>
-	inline Handle<T> ItemPool<T>::Add(T&& a_resource)
+	template<typename T,typename THandle>
+	inline THandle ItemPool<T, THandle>::Add(T&& a_resource)
 	{
 		uint16_t _index = 0;
+
 		// 確保領域にまだ空きがあるのなら
 		if (!m_freeIndices.empty())
 		{
 			// 空き領域を再利用
 			_index = m_freeIndices.back();
 			m_freeIndices.pop_back();
-			m_data[_index] = std::move(a_resource);		// 実体の移動
-			m_generations[_index]++;					// 世代を進める
+
+			m_data[_index] = std::move(a_resource);	// 実体の移動
+			m_generations[_index]++;				// 世代を進める
 		}
 		else
 		{
 			// インデックスが16bitの上限を超えていないかチェック
-			ENGINE_ERRLOG(m_data.size() < 0xFFFF, "ItemPoolの最大値が uint16_t のサイズを超えています");
+			ENGINE_ERRLOG(
+				m_data.size() < 0xFFFF,
+				"ItemPoolの最大値が uint16_t のサイズを超えています"
+			);
 
 			// 新規追加
 			_index = static_cast<uint16_t>(m_data.size());
@@ -122,11 +127,10 @@ namespace Engine::Pool
 		}
 
 		// ハンドルを返す
-		Handle<T> _res(_index, m_generations[_index]);
-		return _res;
+		return THandle(_index, m_generations[_index]);
 	}
-	template<typename T>
-	inline void ItemPool<T>::Remove(const Handle<T>& a_handle)
+	template<typename T, typename THandle>
+	inline void ItemPool<T, THandle>::Remove(const THandle& a_handle)
 	{
 		// 存在チェック
 		if (IsValid(a_handle))
@@ -138,8 +142,8 @@ namespace Engine::Pool
 			m_generations[a_handle.GetIndex()]++;			// 無効化のため世代を進める
 		}
 	}
-	template<typename T>
-	inline T* ItemPool<T>::Ref(const Handle<T>& a_handle)
+	template<typename T, typename THandle>
+	inline T* ItemPool<T, THandle>::Ref(const THandle& a_handle)
 	{
 		// 存在チェック
 		if (IsValid(a_handle))
@@ -150,8 +154,8 @@ namespace Engine::Pool
 		// なければnullptr
 		return nullptr;
 	}
-	template<typename T>
-	inline const T* ItemPool<T>::Get(const Handle<T>& a_handle) const
+	template<typename T, typename THandle>
+	inline const T* ItemPool<T, THandle>::Get(const THandle& a_handle) const
 	{
 		// 存在チェック
 		if (IsValid(a_handle))
@@ -162,23 +166,23 @@ namespace Engine::Pool
 		// なければnullptr
 		return nullptr;
 	}
-	template<typename T>
-	inline const std::vector<std::optional<T>>& ItemPool<T>::GetAll() const
+	template<typename T,typename THandle>
+	inline const std::vector<std::optional<T>>& ItemPool<T, THandle>::GetAll() const
 	{
 		return m_data;
 	}
-	template<typename T>
-	inline std::vector<std::optional<T>>& ItemPool<T>::RefAll()
+	template<typename T,typename THandle>
+	inline std::vector<std::optional<T>>& ItemPool<T, THandle>::RefAll()
 	{
 		return m_data;
 	}
-	template<typename T>
-	inline uint16_t ItemPool<T>::GetGeneration(uint16_t a_index) const
+	template<typename T,typename THandle>
+	inline uint16_t ItemPool<T, THandle>::GetGeneration(uint16_t a_index) const
 	{
 		return (a_index < m_generations.size()) ? m_generations[a_index] : 0;
 	}
-	template<typename T>
-	inline bool ItemPool<T>::IsValid(const Handle<T>& a_handle) const
+	template<typename T, typename THandle>
+	inline bool ItemPool<T, THandle>::IsValid(const THandle& a_handle) const
 	{
 		// インデックスが配列サイズ以上かどうか
 		if (a_handle.GetIndex() >= m_data.size())

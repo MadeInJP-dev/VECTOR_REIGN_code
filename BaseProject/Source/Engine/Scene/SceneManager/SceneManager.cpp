@@ -783,7 +783,7 @@ namespace Engine::Scene
 			//
 			// 音を借りているものは、消えるときに自分で返す作りになっている
 			//   ・コンポーネント … Release フェーズ(SoundFreeSystem など)
-			//   ・UI / 進行役    … GameObjectManager の破棄が Release を呼ぶ
+			//   ・UI / 進行役    … ObjectManager の破棄が Release を呼ぶ
 			// ただし返し漏れが1つでもあると、鳴っているボイスがプールに残り、
 			// 次のシーンへ持ち越して鳴り続ける。ループ再生だと止まらない。
 			//
@@ -869,11 +869,11 @@ namespace Engine::Scene
 		return m_upBaseSceneVec.back().get();
 	}
 
-	GameObject::GameObjectManager* SceneManager::RefGameObjectManager()
+	GameObject::ObjectManager* SceneManager::RefObjectManager()
 	{
 		if (m_upBaseSceneVec.empty()) return nullptr;
 
-		return m_upBaseSceneVec.back()->RefGameObjectManager();
+		return m_upBaseSceneVec.back()->RefObjectManager();
 	}
 
 	BaseScene* SceneManager::RefAmbientSourceScene()
