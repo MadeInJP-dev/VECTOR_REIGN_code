@@ -10,6 +10,8 @@
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイス(コントローラー用の飾りへ切り替える)
 
 #include "Application/WorldResource/UserDataResource.h"	// HUD を出すか(プレイヤーの設定)
+#include "Engine/ECS/World/World.h"
+#include "Application/Object/UI/Manager/UIManager.h"			// 名乗る先(画面全体の UI を見る係)
 #include "Application/Game/UserData/UserData.h"
 
 namespace App::Object
@@ -83,9 +85,27 @@ namespace App::Object
 		if (a_isInteractive) m_opInteraction.emplace();
 	}
 
+	//======================================================================================
+	// UIManager への名乗りと外れ
+	//--------------------------------------------------------------------------------------
+	// プレビュー用のワールドなど、UIManager を置いていないワールドでは何もしない
+	//======================================================================================
+	void UIBase::Awake(Engine::GameObject::ObjectContext& a_context)
+	{
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<UIManager>()) return;
+		if (!a_context.pObjectManager) return;
+
+		a_context.pWorld->RefResource<UIManager>().Register(*a_context.pObjectManager, GetHandle());
+	}
+
 	void UIBase::Release(Engine::GameObject::ObjectContext& a_context)
 	{
 		if (m_opInteraction) m_opInteraction->ReleaseSounds(a_context);
+
+		if (a_context.pWorld && a_context.pWorld->HasResource<UIManager>())
+		{
+			a_context.pWorld->RefResource<UIManager>().Unregister(GetHandle());
+		}
 	}
 
 	//======================================================================================

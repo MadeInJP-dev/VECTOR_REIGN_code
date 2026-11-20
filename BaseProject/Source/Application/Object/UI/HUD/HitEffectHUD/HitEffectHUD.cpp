@@ -69,6 +69,8 @@ namespace App::Object
 	//======================================================================================
 	void HitEffectHUD::Awake(Engine::GameObject::ObjectContext& a_context)
 	{
+		UIBase::Awake(a_context);
+
 		// 飾り(クロスマーク)は差し替え前提なので既定の絵は持たない
 		RequestDecorationResources(a_context);
 

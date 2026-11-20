@@ -56,7 +56,16 @@ namespace App::Object
 		// 押せる UI として作る(UIButton など)
 		UIBase();
 
-		// 解放処理
+		/// <summary>
+		/// 初期化 : 画面全体の UI を見る係(UIManager)へ名乗る
+		/// </summary>
+		/// <remarks>継承先で持つ場合は、先頭で UIBase::Awake を呼ぶこと(呼ばないと UIManager の一覧に載らない)</remarks>
+		void Awake(Engine::GameObject::ObjectContext& a_context) override;
+
+		/// <summary>
+		/// 解放処理 : 音を返し、UIManager の一覧から外れる
+		/// </summary>
+		/// <remarks>継承先で持つ場合は、UIBase::Release も呼ぶこと</remarks>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
