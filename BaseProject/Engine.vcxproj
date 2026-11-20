@@ -83,6 +83,8 @@
     <ClCompile Include="Source\Engine\Effect\EffectPlayer.cpp" />
     <ClCompile Include="Source\Engine\Effect\Trail\TrailNode.cpp" />
     <ClCompile Include="Source\Engine\Effect\Trail\TrailNodePool.cpp" />
+    <ClCompile Include="Source\Engine\GameObject\ObjectHierarchy\ObjectHierarchy.cpp" />
+    <ClCompile Include="Source\Engine\GameObject\ObjectManager\ObjectManager.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\Animator.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\PoseModifierApply.cpp" />
@@ -313,6 +315,8 @@
     <ClInclude Include="Source\Engine\Effect\Trail\TrailNode.h" />
     <ClInclude Include="Source\Engine\Effect\Trail\TrailNodePool.h" />
     <ClInclude Include="Source\Engine\EditorField\EditorField.h" />
+    <ClInclude Include="Source\Engine\GameObject\ObjectHierarchy\ObjectHierarchy.h" />
+    <ClInclude Include="Source\Engine\GameObject\ObjectManager\ObjectManager.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\AnimatorInstance\AnimatorInstance.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\Animator.h" />
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\PoseModifier\AnimatorInput.h" />

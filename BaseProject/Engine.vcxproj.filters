@@ -856,6 +856,12 @@
     <Filter Include="Window">
       <UniqueIdentifier>{4903a1c3-ef1a-452c-aa19-3c12f2daf394}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameObject\ObjectManager">
+      <UniqueIdentifier>{79b51cfe-27c9-48da-a062-f9c2e922eb1f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameObject\ObjectHierarchy">
+      <UniqueIdentifier>{7d0eb3e7-8674-45a2-bec2-bd5cb626d361}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Engine\EnginePCH.cpp" />
@@ -1531,6 +1537,12 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Animation\Animator\AnimatorParam.cpp">
       <Filter>Graphics\Animation\Animator</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\ObjectHierarchy\ObjectHierarchy.cpp">
+      <Filter>GameObject\ObjectHierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\ObjectManager\ObjectManager.cpp">
+      <Filter>GameObject\ObjectManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2557,6 +2569,12 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Animation\Animator\AnimatorParam.h">
       <Filter>Graphics\Animation\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\ObjectHierarchy\ObjectHierarchy.h">
+      <Filter>GameObject\ObjectHierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\ObjectManager\ObjectManager.h">
+      <Filter>GameObject\ObjectManager</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

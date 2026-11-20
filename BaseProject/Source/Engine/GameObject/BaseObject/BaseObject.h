@@ -163,6 +163,11 @@ namespace Engine::GameObject
 		const Core::GUID& GetGUID() const { return m_guid; }
 
 		//=======================================================================
+		// ハンドル
+		//=======================================================================
+		const Handle<BaseObject>& GetHandle() const { return m_handle; }
+
+		//=======================================================================
 		// 名前 : ヒエラルキーに出す名前(保存される)
 		//=======================================================================
 		const std::string& GetName() const { return m_name; }
@@ -280,6 +285,9 @@ namespace Engine::GameObject
 
 		// どこまで初期化を通したか。生成直後は何も通っていない
 		EObjectInitPhase m_initPhase = EObjectInitPhase::PostDeserialize;
+
+		// 生成時に自身に発行されたハンドル
+		Handle<BaseObject> m_handle = {};
 	};
 
 	/// <summary>
