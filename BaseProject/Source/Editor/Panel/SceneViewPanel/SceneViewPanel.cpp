@@ -35,7 +35,7 @@
 
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"
-#include "Application/Object/UI/UIBase.h"	// Objects を開いている間は UI をクリックで選ぶ
+#include "Application/Object/UI/Core/UIBase.h"	// Objects を開いている間は UI をクリックで選ぶ
 
 
 namespace Editor

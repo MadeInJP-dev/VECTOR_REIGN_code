@@ -9,7 +9,7 @@
 
 #include <nlohmannJSON/json.hpp>	// プレハブの中身を読む
 
-#include "Application/Object/UI/UIBase.h"	// UI を親の飾りへまとめる
+#include "Application/Object/UI/Core/UIBase.h"	// UI を親の飾りへまとめる
 
 #include "Editor/Helper/EditorHelper.h"
 
