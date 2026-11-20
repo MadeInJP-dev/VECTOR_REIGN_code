@@ -253,12 +253,12 @@ namespace App::Object::Garage
 		Engine::EditorField::Tooltip("この姿勢へ寄る速さ(指数減衰の係数)。0 ならすぐに移る");
 
 		// 寄って確かめる : 親のリストにこの項目を選ばせる(カメラは GarageSequence が目標値へ寄せる)
-		auto* _pList = Core::TypeInfo::Cast<AttachmentPointList>(m_pObjectManager ? m_pObjectManager->RefObject(GetParentHandle()) : nullptr);
+		auto* _pList = Core::TypeInfo::Cast<AttachmentPointList>(RefObjectManager() ? RefObjectManager()->RefObject(GetParentHandle()) : nullptr);
 		if (Engine::EditorField::Button("Preview") && _pList) _pList->ReserveSelect(GetGUID());
 		Engine::EditorField::SameLine();
 
 		// 今のカメラを写す : 進行役(リストの親)が動かしているカメラの位置と向き・ピント
-		auto* _pSequence = (_pList && m_pObjectManager) ? Core::TypeInfo::Cast<GarageSequence>(m_pObjectManager->RefObject(_pList->GetParentHandle())) : nullptr;
+		auto* _pSequence = (_pList && RefObjectManager()) ? Core::TypeInfo::Cast<GarageSequence>(RefObjectManager()->RefObject(_pList->GetParentHandle())) : nullptr;
 		if (Engine::EditorField::Button("Capture Camera") && _pSequence && a_context.pWorld)
 		{
 			auto& _world = *a_context.pWorld;

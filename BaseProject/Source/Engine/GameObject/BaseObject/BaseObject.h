@@ -158,9 +158,10 @@ namespace Engine::GameObject
 		const Core::GUID& GetGUID() const { return m_guid; }
 
 		//=======================================================================
-		// ハンドル
+		// ハンドル : 刻むのは ObjectManager(足したとき)
 		//=======================================================================
 		const Handle<BaseObject>& GetHandle() const { return m_handle; }
+		void SetHandle(const Handle<BaseObject>& a_handle) { m_handle = a_handle; }
 
 		//=======================================================================
 		// 名前 : ヒエラルキーに出す名前(保存される)
@@ -191,9 +192,11 @@ namespace Engine::GameObject
 		// 子の一覧(付けた順)
 		const std::vector<Handle<BaseObject>>& GetChildHandles() const;
 
-		// 自分を持っているマネージャー(足される前は nullptr)
+		// 自分を持っているマネージャー(足される前は nullptr)。刻むのは ObjectManager(足したとき)
+		// Ref は const の関数からも呼べる(持っているのはマネージャーへの参照で、自分の中身ではないため)
 		const ObjectManager* GetObjectManager() const { return m_pObjectManager; }
-		ObjectManager* RefObjectManager() { return m_pObjectManager; }
+		ObjectManager* RefObjectManager() const { return m_pObjectManager; }
+		void SetObjectManager(ObjectManager* a_pObjectManager) { m_pObjectManager = a_pObjectManager; }
 
 		//=======================================================================
 		// 行列
@@ -237,18 +240,13 @@ namespace Engine::GameObject
 		//=======================================================================
 		const TypeInfo::TypeChain* GetTypeChain() const { return m_pTypeChain; }
 
+		// 実体の型を刻む。呼ぶのは CreateObject だけ
+		void SetTypeChain(const TypeInfo::TypeChain* a_pTypeChain) { m_pTypeChain = a_pTypeChain; }
+
 	private:
 
-		template<typename T>
-		friend std::unique_ptr<T> CreateObject();
-
-		// ハンドルとマネージャーを刻むのは ObjectManager だけ
-		friend class ObjectManager;
-
-		// 実体の型の連鎖。刻むのは CreateObject だけ
+		// 実体の型の連鎖
 		const TypeInfo::TypeChain* m_pTypeChain = TypeInfo::GetTypeChain<BaseObject>();
-
-	protected:
 
 		// 個別の識別情報
 		std::string m_name;					// 名前
@@ -259,7 +257,7 @@ namespace Engine::GameObject
 		bool m_isExpired = false;			// 存在フラグ : trueにしたら次フレームの初めにオブジェクトが消去される
 		EObjectInitPhase m_initPhase = EObjectInitPhase::PostDeserialize;	// どこまで初期化を通したか。生成直後は何も通っていない
 		
-		// 自分を持っているマネージャー(刻むのは ObjectManager)
+		// 自分を持っているマネージャー
 		ObjectManager* m_pObjectManager = nullptr;
 	};
 
@@ -276,7 +274,7 @@ namespace Engine::GameObject
 		static_assert(std::is_base_of_v<BaseObject, T>, "T は BaseObject を継承している必要があります");
 
 		auto _upObject = std::make_unique<T>();
-		static_cast<BaseObject*>(_upObject.get())->m_pTypeChain = TypeInfo::GetTypeChain<T>();
+		static_cast<BaseObject*>(_upObject.get())->SetTypeChain(TypeInfo::GetTypeChain<T>());
 		return _upObject;
 	}
 }

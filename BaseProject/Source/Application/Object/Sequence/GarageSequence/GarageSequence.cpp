@@ -122,11 +122,11 @@ namespace App::Object
 
 	Garage::AttachmentPointList* GarageSequence::FindPointList() const
 	{
-		if (!m_pObjectManager) return nullptr;
+		if (!RefObjectManager()) return nullptr;
 
 		for (const Engine::GameObject::ObjectHandle& _childHandle : GetChildHandles())
 		{
-			Engine::GameObject::BaseObject* _pChild = m_pObjectManager->RefObject(_childHandle);
+			Engine::GameObject::BaseObject* _pChild = RefObjectManager()->RefObject(_childHandle);
 
 			if (auto* _pList = Core::TypeInfo::Cast<Garage::AttachmentPointList>(_pChild)) return _pList;
 		}

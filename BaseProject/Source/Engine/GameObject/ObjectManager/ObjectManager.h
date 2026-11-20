@@ -196,24 +196,15 @@ namespace Engine::GameObject
 		/// </summary>
 		ObjectContext& RefObjectContext() { return m_objContext; }
 
-	private:
-
-		// 読み込みで Register(根として足す)と RunInitPhases(その場で初期化)を呼ぶため
-		friend class ObjectSerializer;
-
 		//-------------------------------------------------------------
-		// オブジェクト管理
+		// 読み込み(ObjectSerializer)から使う
 		//-------------------------------------------------------------
 
 		/// <summary>
-		/// 実体をプールへ入れ、GUID の対応表とヒエラルキーへ登録する(初期化は待ちに積む)
+		/// 作った実体をプールへ入れ、GUID の対応表とヒエラルキーへ登録する(初期化は待ちに積むだけ)
 		/// </summary>
+		/// <remarks>GUID はそのまま使う(発行しない)。初期化は全員を並べ終えてから RunInitPhases で通す</remarks>
 		ObjectHandle Register(std::unique_ptr<BaseObject> a_upObject, ObjectHandle a_parentHandle);
-
-		/// <summary>
-		/// 全オブジェクトを巡回して isExpired が立っていたら、子孫ごと消去する
-		/// </summary>
-		void IsExpiredCheck();
 
 		/// <summary>
 		/// 初期化の待ちに積まれたものを PostDeserialize -> Awake -> Start と進める
@@ -223,6 +214,18 @@ namespace Engine::GameObject
 		/// 初期化の中で足されたものは、同じ呼び出しの次の周で通す
 		/// </remarks>
 		void RunInitPhases();
+
+		/// <summary>
+		/// GUID を持たないものへ発行する(保存で親の GUID を書く前に、全員へ行き渡らせる)
+		/// </summary>
+		void IssueMissingGUIDs();
+
+	private:
+
+		/// <summary>
+		/// 全オブジェクトを巡回して isExpired が立っていたら、子孫ごと消去する
+		/// </summary>
+		void IsExpiredCheck();
 
 		/// <summary>
 		/// 段を1つ回す : ヒエラルキーの並び(浅い順)で、初期化を通し終えた(Active)ものだけ呼ぶ

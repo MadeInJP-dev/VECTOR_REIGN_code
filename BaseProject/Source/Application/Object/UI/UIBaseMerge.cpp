@@ -71,7 +71,7 @@ namespace App::Object
 	//======================================================================================
 	bool UIBase::CanMergeIntoParent(Engine::GameObject::ObjectContext& a_context, std::string& a_outReason) const
 	{
-		const UIBase* _pParent = Core::TypeInfo::Cast<const UIBase>(m_pObjectManager ? m_pObjectManager->RefObject(GetParentHandle()) : nullptr);
+		const UIBase* _pParent = Core::TypeInfo::Cast<const UIBase>(RefObjectManager() ? RefObjectManager()->RefObject(GetParentHandle()) : nullptr);
 		if (!_pParent)
 		{
 			a_outReason = "親が UI ではない";
@@ -175,7 +175,7 @@ namespace App::Object
 		std::string _reason = {};
 		if (!CanMergeIntoParent(a_context, _reason)) return false;
 
-		UIBase* _pParent = Core::TypeInfo::Cast<UIBase>(m_pObjectManager ? m_pObjectManager->RefObject(GetParentHandle()) : nullptr);
+		UIBase* _pParent = Core::TypeInfo::Cast<UIBase>(RefObjectManager() ? RefObjectManager()->RefObject(GetParentHandle()) : nullptr);
 
 		const UIAnchor _selfWorld = CalcWorldAnchor();
 		const UIAnchor _parentWorld = _pParent->CalcWorldAnchor();

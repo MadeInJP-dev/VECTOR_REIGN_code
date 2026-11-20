@@ -9,7 +9,7 @@ namespace Engine::GameObject
 	{
 		if (a_ar.IsSaving())
 		{
-			IssueMissingGUIDs(a_objectManager);
+			a_objectManager.IssueMissingGUIDs();
 
 			// 親が子より前に来るように、根ごとに「根 → その子孫」の順で並べる。
 			// 更新の並び(GetUpdateLayers)は使わない : 段の途中から保存が走っても、回している並びに触れないため
@@ -47,7 +47,7 @@ namespace Engine::GameObject
 	{
 		if (!a_objectManager.IsAlive(a_rootHandle) || !a_ar.IsSaving()) return;
 
-		IssueMissingGUIDs(a_objectManager);
+		a_objectManager.IssueMissingGUIDs();
 
 		std::vector<ObjectHandle> _subtreeHandles = { a_rootHandle };
 		a_objectManager.GetHierarchy().CollectDescendants(a_rootHandle, _subtreeHandles);
@@ -104,26 +104,6 @@ namespace Engine::GameObject
 	//======================================================================================
 	// 保存
 	//======================================================================================
-	void ObjectSerializer::IssueMissingGUIDs(ObjectManager& a_objectManager)
-	{
-		// 親の GUID を書くので、先に全員へ GUID を行き渡らせておく。
-		// 1体ずつ発行していると、配列で子より後ろに居る親がまだ GUID を持っておらず、
-		// 子が空の親を書いてしまう
-		std::vector<std::optional<std::unique_ptr<BaseObject>>>& _objects = a_objectManager.m_upObjectPool.RefAll();
-		for (std::optional<std::unique_ptr<BaseObject>>& _opObject : _objects)
-		{
-			if (!_opObject.has_value() || !_opObject.value()) continue;
-
-			BaseObject& _object = *_opObject.value();
-			if (_object.GetGUID().IsValid()) continue;
-
-			Core::GUID _guid = {};
-			_guid.Create();
-			_object.SetGUID(_guid);
-			a_objectManager.m_guidMap[_guid] = _object.GetHandle();
-		}
-	}
-
 	void ObjectSerializer::SaveRecords(
 		Persistence::Archive& a_ar,
 		ObjectManager& a_objectManager,

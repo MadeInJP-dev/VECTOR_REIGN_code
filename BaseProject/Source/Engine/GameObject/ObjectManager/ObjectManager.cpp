@@ -145,8 +145,8 @@ namespace Engine::GameObject
 		const ObjectHandle _handle = m_upObjectPool.Add(std::move(a_upObject));
 
 		// 自分のハンドルと持ち主を刻む(親子はここから引く)
-		_pObject->m_handle = _handle;
-		_pObject->m_pObjectManager = this;
+		_pObject->SetHandle(_handle);
+		_pObject->SetObjectManager(this);
 
 		// GUID が有効なら対応表へ
 		if (_guid.IsValid()) m_guidMap[_guid] = _handle;
@@ -347,6 +347,23 @@ namespace Engine::GameObject
 					}
 				}
 			}
+		}
+	}
+
+	void ObjectManager::IssueMissingGUIDs()
+	{
+		// 1体ずつ発行していると、配列で子より後ろに居る親がまだ GUID を持っておらず、子が空の親を書いてしまう
+		for (std::optional<std::unique_ptr<BaseObject>>& _opObject : m_upObjectPool.RefAll())
+		{
+			if (!_opObject.has_value() || !_opObject.value()) continue;
+
+			BaseObject& _object = *_opObject.value();
+			if (_object.GetGUID().IsValid()) continue;
+
+			Core::GUID _guid = {};
+			_guid.Create();
+			_object.SetGUID(_guid);
+			m_guidMap[_guid] = _object.GetHandle();
 		}
 	}
 

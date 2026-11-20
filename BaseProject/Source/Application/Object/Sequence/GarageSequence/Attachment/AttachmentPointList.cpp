@@ -101,11 +101,11 @@ namespace App::Object::Garage
 		m_pAttachmentList = nullptr;
 		m_pPerformanceView = nullptr;
 
-		if (!m_pObjectManager) return;
+		if (!RefObjectManager()) return;
 
 		for (const Engine::GameObject::ObjectHandle& _childHandle : GetChildHandles())
 		{
-			Engine::GameObject::BaseObject* _pChild = m_pObjectManager->RefObject(_childHandle);
+			Engine::GameObject::BaseObject* _pChild = RefObjectManager()->RefObject(_childHandle);
 
 			if (auto* _pPoint = Core::TypeInfo::Cast<AttachmentPoint>(_pChild))
 			{

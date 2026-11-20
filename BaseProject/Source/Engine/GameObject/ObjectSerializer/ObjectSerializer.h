@@ -18,7 +18,7 @@ namespace Engine::GameObject
 	/// ObjectManager が持つオブジェクトの保存・読み込み(シーンとプレハブ)を担当
 	/// </summary>
 	/// <remarks>
-	/// 状態は持たず、渡された ObjectManager を読み書きするだけ(ObjectManager の friend)。
+	/// 状態は持たず、渡された ObjectManager を公開している口から読み書きするだけ。
 	/// 1体ぶんの形は TypeIndex / GUID / ParentGUID / Data / Base。
 	///
 	/// 保存 : 親が子より前に来るように、根ごとに「根 → その子孫」の順で書く
@@ -58,9 +58,6 @@ namespace Engine::GameObject
 			Core::GUID parentGUID = {};
 			bool isLocalSpace = false;	// 置き場所を親から見た値(ローカル)で保存してあるか
 		};
-
-		// GUID を持たないものへ発行する(親の GUID を書く前に全員へ行き渡らせる)
-		static void IssueMissingGUIDs(ObjectManager& a_objectManager);
 
 		// a_handles を GameObjects の配列として書く。a_rootWithoutParentHandle の親は書かない
 		static void SaveRecords(
