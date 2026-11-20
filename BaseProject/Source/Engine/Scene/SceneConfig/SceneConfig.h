@@ -119,10 +119,20 @@ namespace Engine::Scene
 		//------------------------------------------------------------------------------------------
 		const SceneBackdropSetting& GetBackdrop() const { return m_backdrop; }
 
+		//------------------------------------------------------------------------------------------
+		// ロード画面
+		//
+		// このシーンへ切り替えるとき、読み込みが長引いたらロード画面を出すか。
+		// 出さないときは染めた色のまま読み込みを待ってフェードインする(起動直後のタイトルなど)。
+		// 既定は出す(設定ファイルが無い / 項目が無い古いシーンもこの既定になる)
+		//------------------------------------------------------------------------------------------
+		bool IsUseLoadingScreen() const { return m_isUseLoadingScreen; }
+
 	private:
 
-		void ArchiveFade(Persistence::Archive& a_ar);		// フェードの区切り
-		void ArchiveBackdrop(Persistence::Archive& a_ar);	// 後ろのぼかしの区切り
+		void ArchiveFade(Persistence::Archive& a_ar);			// フェードの区切り
+		void ArchiveBackdrop(Persistence::Archive& a_ar);		// 後ろのぼかしの区切り
+		void ArchiveLoadingScreen(Persistence::Archive& a_ar);	// ロード画面の区切り
 
 		// 次に開いたときに先読み一覧を計測し直すか
 		bool m_isRecordPreLoadAssets = false;
@@ -137,5 +147,8 @@ namespace Engine::Scene
 
 		// 重ねている間の後ろのぼかし
 		SceneBackdropSetting m_backdrop = {};
+
+		// このシーンへ切り替えるときにロード画面を出すか
+		bool m_isUseLoadingScreen = true;
 	};
 }

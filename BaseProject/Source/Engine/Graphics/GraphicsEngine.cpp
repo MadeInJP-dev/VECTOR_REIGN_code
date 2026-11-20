@@ -476,7 +476,9 @@ namespace Engine::Graphics
 		auto _cpuHandle = m_upDescriptorHeapManager->GetCPU(
 			m_upBackBuffer->GetBackBuffer().GetRTV()
 		);
-		float _clearColor[] = { 0.1f, 0.1f, 0.1f, 1.0f }; // 背景色
+		// 下地の色 : カメラが無いフレーム(シーンの読み込み中)はこれがそのまま映る。
+		// 固定の灰色にすると、切り替えのたびに染めた色の間へ灰色が挟まる
+		const float _clearColor[] = { m_screenClearColor.r, m_screenClearColor.g, m_screenClearColor.b, 1.0f };
 		_pCmdList->ClearRenderTargetView(_cpuHandle, _clearColor, 0, nullptr);
 
 		// レンダーコンテキストにコマンドリストをセット

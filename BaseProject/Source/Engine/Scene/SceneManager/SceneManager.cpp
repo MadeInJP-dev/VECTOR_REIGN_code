@@ -258,6 +258,21 @@ namespace Engine::Scene
 		// フェードはシーンの上。ロード画面は染めた画面の上に出したいので、その手前で積む
 		SubmitFade();
 
+		//------------------------------------------------------------------
+		// 画面の下地の色
+		//
+		// フェードの色は UI としてカメラの中で描かれるので、カメラが1台も無いフレーム
+		// (前のシーンを外して行き先が読み込み中・起動直後)には出ない。
+		// そのときに見えるのはバックバッファのクリア色なので、染めている色で下地を塗る。
+		// カメラがあるフレームはカメラの絵で全面が上書きされるので、どちらでも見え方は変わらない
+		//------------------------------------------------------------------
+		if (auto* _pGE = m_pEngine->RefGraphicsEngine())
+		{
+			const float _alpha = std::clamp(m_fadeAlpha, 0.0f, 1.0f);
+			_pGE->SetScreenClearColor(Math::Color(
+				m_fadeColor.r * _alpha, m_fadeColor.g * _alpha, m_fadeColor.b * _alpha, 1.0f));
+		}
+
 		// ロード画面は一番上に重ねる。出し入れの間は染めた色をさらに上へ重ねる
 		if (_isLoadingScreenVisible)
 		{
@@ -447,6 +462,7 @@ namespace Engine::Scene
 			if (!m_upLoadingScreen || !m_upLoadingScreen->IsReady()) break;
 			if (m_loadingTime < LOADING_SCREEN_DELAY_SEC) break;
 			if (m_fadeAlpha < 1.0f) break;
+			if (!IsLoadingSceneUseLoadingScreen()) break;
 
 			m_loadingScreenState = ELoadingScreenState::In;
 			m_loadingScreenTimer = 0.0f;
@@ -704,6 +720,17 @@ namespace Engine::Scene
 			if (!(*_it)->IsReady()) return (*_it)->GetLoadProgress();
 		}
 		return 1.0f;
+	}
+
+	// 読み込み中の行き先がロード画面を使う設定か : 行き先(読み込み中のうち一番上)の設定で決める。
+	// 使わない行き先は、染めた色のまま読み込みを待つ(起動直後のタイトルなど)
+	bool SceneManager::IsLoadingSceneUseLoadingScreen() const
+	{
+		for (auto _it = m_upBaseSceneVec.rbegin(); _it != m_upBaseSceneVec.rend(); ++_it)
+		{
+			if (!(*_it)->IsReady()) return (*_it)->GetConfig().IsUseLoadingScreen();
+		}
+		return false;
 	}
 
 	bool SceneManager::IsLoadingScreenVisible() const

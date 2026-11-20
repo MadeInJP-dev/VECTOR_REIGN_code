@@ -28,6 +28,7 @@ namespace Engine::Scene
 
 		ArchiveFade(a_ar);
 		ArchiveBackdrop(a_ar);
+		ArchiveLoadingScreen(a_ar);
 	}
 
 	// フェードは後から足した項目なので、先読み一覧の区切りとは別の区切りに置く
@@ -53,6 +54,15 @@ namespace Engine::Scene
 		a_ar.Field("BackdropBlurStrength", m_backdrop.strength);
 		a_ar.Field("BackdropBlurRadius", m_backdrop.radius);
 		a_ar.Field("BackdropBlurDuration", m_backdrop.duration);
+	}
+
+	// ロード画面も後から足した項目なので、ぼかしとは別の区切りに置く
+	// (無いファイルはロード画面を出すまま読める)
+	void SceneConfig::ArchiveLoadingScreen(Persistence::Archive& a_ar)
+	{
+		Persistence::ArchiveSection _section(a_ar, "SceneLoadingScreen");
+
+		a_ar.Field("UseLoadingScreen", m_isUseLoadingScreen);
 	}
 
 	bool SceneConfig::LoadFile(const std::string& a_fileDir, const std::string& a_fileName)
@@ -109,6 +119,12 @@ namespace Engine::Scene
 		Engine::EditorField::Tooltip("このシーンの読み込みが済んだとき、染めた画面から戻します");
 		Engine::EditorField::Field("Fade In Time", m_fadeIn.duration, 0.05f, 0.0f, 10.0f);
 		Engine::EditorField::ColorField("Fade Color", m_fadeColor, false);
+
+		Engine::EditorField::Header("Loading Screen");
+		Engine::EditorField::Field("Use Loading Screen", m_isUseLoadingScreen);
+		Engine::EditorField::Tooltip(
+			"このシーンへ切り替えるとき、読み込みが長引いたらロード画面を出します。\n"
+			"外すと、染めた色(Fade Color)のまま読み込みを待ってフェードインします");
 
 		Engine::EditorField::Header("Backdrop Blur");
 		Engine::EditorField::Field("Blur Backdrop", m_backdrop.isEnabled);
