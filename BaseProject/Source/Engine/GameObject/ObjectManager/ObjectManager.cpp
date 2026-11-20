@@ -58,7 +58,52 @@ namespace Engine::GameObject
 	void ObjectManager::ExecutePhase(EUpdatePhase a_phase, float a_dt)
 	{
 		m_objContext.dt = a_dt;
-		m_upHierarchy->ExecutePhase(m_upObjectPool, a_phase, m_objContext);
+
+		// 並びは段の頭でだけ作り直す(回している途中では作り直さない)
+		m_upHierarchy->RefreshUpdateLayers();
+
+		for (const std::vector<ObjectHandle>& _layer : m_upHierarchy->GetUpdateLayers())
+		{
+			for (const ObjectHandle& _handle : _layer)
+			{
+				// 段の途中で消されたもの(プールから外れた)は世代で弾かれる
+				BaseObject* _pObject = RefObject(_handle);
+				if (!_pObject) continue;
+
+				// 初期化を通し終えていないもの・消える札の立ったものは回さない
+				if (_pObject->GetInitPhase() != EObjectInitPhase::Active) continue;
+				if (_pObject->IsExpired()) continue;
+
+				ExecuteObject(*_pObject, a_phase, m_objContext);
+			}
+		}
+	}
+
+	void ObjectManager::ExecuteObject(BaseObject& a_object, EUpdatePhase a_phase, ObjectContext& a_context)
+	{
+		switch (a_phase)
+		{
+		case EUpdatePhase::PreUpdate:
+			a_object.PreUpdate(a_context);
+			break;
+		case EUpdatePhase::Update:
+			a_object.Update(a_context);
+			break;
+		case EUpdatePhase::PostUpdate:
+			// TODO : BaseObject に PostUpdate を足したら呼ぶ
+			break;
+		case EUpdatePhase::PreDraw:
+			// TODO : BaseObject に PreDraw を足したら呼ぶ
+			break;
+		case EUpdatePhase::Draw:
+			a_object.Draw(a_context);
+			break;
+		case EUpdatePhase::PostDraw:
+			// TODO : BaseObject に PostDraw を足したら呼ぶ
+			break;
+		default:
+			break;
+		}
 	}
 
 	//======================================================================================
@@ -285,11 +330,13 @@ namespace Engine::GameObject
 
 	void ObjectManager::SaveRecords(Persistence::Archive& a_ar, const ObjectMetaRegistry& a_objMetaRegistry)
 	{
-		// 親が子より前に来るように、ヒエラルキーの階層の順で並べる
+		// 親が子より前に来るように、根ごとに「根 → その子孫」の順で並べる。
+		// 更新の並び(m_updateLayers)は使わない : 段の途中から保存が走っても、回している並びを作り直さないため
 		std::vector<ObjectHandle> _saveHandles = {};
-		for (const std::vector<ObjectHandle>& _layer : m_upHierarchy->GetUpdateLayers())
+		for (const ObjectHandle& _rootHandle : m_upHierarchy->GetRoots())
 		{
-			_saveHandles.insert(_saveHandles.end(), _layer.begin(), _layer.end());
+			_saveHandles.push_back(_rootHandle);
+			m_upHierarchy->CollectDescendants(_rootHandle, _saveHandles);
 		}
 
 		size_t _count = _saveHandles.size();

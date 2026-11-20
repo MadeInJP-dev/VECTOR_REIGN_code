@@ -1,7 +1,5 @@
 ﻿#include "ObjectHierarchy.h"
 
-#include "../BaseObject/BaseObject.h"
-
 namespace Engine::GameObject
 {
 	//======================================================================================
@@ -116,64 +114,28 @@ namespace Engine::GameObject
 	}
 
 	//======================================================================================
-	// 更新
+	// 更新の並び
 	//======================================================================================
-	void ObjectHierarchy::ExecutePhase(ObjectPool& a_objectPool, EUpdatePhase a_phase, ObjectContext& a_context)
+	void ObjectHierarchy::RefreshUpdateLayers()
 	{
-		// 並びは段の頭でだけ作り直す。
-		// 段の途中で足した・付け替えたものは札が立つだけで、回している並びは変わらない
-		// (足したものは次の段から回る)
-		RebuildUpdateLayersIfDirty();
+		if (!m_isLayerDirty) return;
+		m_isLayerDirty = false;
 
-		for (const std::vector<ObjectHandle>& _layer : m_updateLayers)
+		m_updateLayers.clear();
+
+		// 根から1段ずつ下りる。同じ段の中は、親の並び → 子の並び の順
+		std::vector<ObjectHandle> _currentLayer = m_rootHandles;
+		while (!_currentLayer.empty())
 		{
-			for (const ObjectHandle& _handle : _layer)
+			std::vector<ObjectHandle> _nextLayer = {};
+			for (const ObjectHandle& _handle : _currentLayer)
 			{
-				// 段の途中で消されたもの(プールから外れた)は世代で弾かれる
-				std::unique_ptr<BaseObject>* _pupObject = a_objectPool.Ref(_handle);
-				if (!_pupObject || !*_pupObject) continue;
-
-				BaseObject& _object = **_pupObject;
-
-				// 初期化を通し終えていないもの・消える札の立ったものは回さない
-				if (_object.GetInitPhase() != EObjectInitPhase::Active) continue;
-				if (_object.IsExpired()) continue;
-
-				ExecuteObject(_object, a_phase, a_context);
+				const std::vector<ObjectHandle>& _childHandles = GetChildren(_handle);
+				_nextLayer.insert(_nextLayer.end(), _childHandles.begin(), _childHandles.end());
 			}
-		}
-	}
 
-	const std::vector<std::vector<ObjectHandle>>& ObjectHierarchy::GetUpdateLayers()
-	{
-		RebuildUpdateLayersIfDirty();
-		return m_updateLayers;
-	}
-
-	void ObjectHierarchy::ExecuteObject(BaseObject& a_object, EUpdatePhase a_phase, ObjectContext& a_context)
-	{
-		switch (a_phase)
-		{
-		case EUpdatePhase::PreUpdate:
-			a_object.PreUpdate(a_context);
-			break;
-		case EUpdatePhase::Update:
-			a_object.Update(a_context);
-			break;
-		case EUpdatePhase::PostUpdate:
-			// TODO : BaseObject に PostUpdate を足したら呼ぶ
-			break;
-		case EUpdatePhase::PreDraw:
-			// TODO : BaseObject に PreDraw を足したら呼ぶ
-			break;
-		case EUpdatePhase::Draw:
-			a_object.Draw(a_context);
-			break;
-		case EUpdatePhase::PostDraw:
-			// TODO : BaseObject に PostDraw を足したら呼ぶ
-			break;
-		default:
-			break;
+			m_updateLayers.push_back(std::move(_currentLayer));
+			_currentLayer = std::move(_nextLayer);
 		}
 	}
 
@@ -217,28 +179,5 @@ namespace Engine::GameObject
 			a_node.parentHandle = {};
 		}
 		m_isLayerDirty = true;
-	}
-
-	void ObjectHierarchy::RebuildUpdateLayersIfDirty()
-	{
-		if (!m_isLayerDirty) return;
-		m_isLayerDirty = false;
-
-		m_updateLayers.clear();
-
-		// 根から1段ずつ下りる。同じ段の中は、親の並び → 子の並び の順
-		std::vector<ObjectHandle> _currentLayer = m_rootHandles;
-		while (!_currentLayer.empty())
-		{
-			std::vector<ObjectHandle> _nextLayer = {};
-			for (const ObjectHandle& _handle : _currentLayer)
-			{
-				const std::vector<ObjectHandle>& _childHandles = GetChildren(_handle);
-				_nextLayer.insert(_nextLayer.end(), _childHandles.begin(), _childHandles.end());
-			}
-
-			m_updateLayers.push_back(std::move(_currentLayer));
-			_currentLayer = std::move(_nextLayer);
-		}
 	}
 }

@@ -3,37 +3,21 @@
 namespace Engine::GameObject
 {
 	class BaseObject;
-	struct ObjectContext;
 
 	// オブジェクトを指すハンドル : 消えた相手を指していても世代で見分けられる
 	using ObjectHandle = Handle<BaseObject>;
-
-	// オブジェクトの実体の置き場(持ち主は ObjectManager)
-	using ObjectPool = Pool::ItemPool<std::unique_ptr<BaseObject>, ObjectHandle>;
-
-	/// <summary>
-	/// 更新の段 : ObjectManager が毎フレームこの順に呼ぶ
-	/// </summary>
-	enum class EUpdatePhase : uint8_t
-	{
-		PreUpdate,
-		Update,
-		PostUpdate,
-		PreDraw,
-		Draw,
-		PostDraw
-	};
 
 	/// <summary>
 	/// ゲームオブジェクトの親子関係を一括で管理するクラス
 	/// </summary>
 	/// <remarks>
-	/// 実体は持たず、ハンドルどうしのつながりだけを持つ(実体は ObjectManager のプール)。
-	/// 更新の順は「根 → 子 → 孫」の階層ごとの並び(m_updateLayers)で決める。
+	/// 実体は持たず、ハンドルどうしのつながりだけを持つ(実体も、それを回すのも ObjectManager)。
+	/// 更新の順は「根 → 子 → 孫」の階層ごとの並び(m_updateLayers)で渡す。
 	/// 親が子より先に回るので、子は同じフレームの親の結果を見られる。
 	///
 	/// つながりを変えても並びはすぐには作り直さず、札(m_isLayerDirty)を立てるだけにする。
-	/// 作り直すのは次の段を回す頭なので、段の途中で親子を変えても回している並びは壊れない
+	/// 作り直すのは RefreshUpdateLayers を呼んだとき(ObjectManager が段の頭で呼ぶ)だけなので、
+	/// 段の途中で親子を変えても回している並びは壊れない
 	/// </remarks>
 	class ObjectHierarchy
 	{
@@ -115,22 +99,19 @@ namespace Engine::GameObject
 		bool IsRegistered(ObjectHandle a_selfHandle) const { return m_hierarchyNodeMap.contains(a_selfHandle); }
 
 		//-------------------------------------------------------------
-		// 更新
+		// 更新の並び
 		//-------------------------------------------------------------
 
 		/// <summary>
-		/// 段を1つ回す : 階層の浅い順に、初期化を通し終えた(Active)ものだけ呼ぶ
+		/// 親子が変わっていれば、根から下りて階層ごとの並びを作り直す
 		/// </summary>
-		/// <param name="a_objectPool">実体の置き場(ハンドルから引く)</param>
-		/// <param name="a_phase">回す段</param>
-		/// <param name="a_context">オブジェクトへ配る束</param>
-		void ExecutePhase(ObjectPool& a_objectPool, EUpdatePhase a_phase, ObjectContext& a_context);
+		/// <remarks>段の頭でだけ呼ぶ(回している途中で呼ぶと、回している並びが作り直されて壊れる)</remarks>
+		void RefreshUpdateLayers();
 
 		/// <summary>
-		/// 更新の並び(階層ごと)。並びが古ければ作り直してから返す
+		/// 更新の並び(階層ごと)。最後に RefreshUpdateLayers した時点のもの
 		/// </summary>
-		/// <remarks>保存の並び(親が子より前)にも使う</remarks>
-		const std::vector<std::vector<ObjectHandle>>& GetUpdateLayers();
+		const std::vector<std::vector<ObjectHandle>>& GetUpdateLayers() const { return m_updateLayers; }
 
 	private:
 
@@ -141,12 +122,6 @@ namespace Engine::GameObject
 		// 親の子一覧(親が無効なら根の一覧)から外す / 足す
 		void DetachFromParent(ObjectHandle a_selfHandle, Node& a_node);
 		void AttachToParent(ObjectHandle a_selfHandle, Node& a_node, ObjectHandle a_parentHandle);
-
-		// 札が立っていれば、根から下りて階層ごとの並びを作り直す
-		void RebuildUpdateLayersIfDirty();
-
-		// 1つのオブジェクトの、その段の処理を呼ぶ
-		static void ExecuteObject(BaseObject& a_object, EUpdatePhase a_phase, ObjectContext& a_context);
 
 	private:
 

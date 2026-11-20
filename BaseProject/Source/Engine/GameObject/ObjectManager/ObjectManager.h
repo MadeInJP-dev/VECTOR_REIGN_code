@@ -7,9 +7,25 @@ namespace Engine::GameObject
 {
 	class ObjectMetaRegistry;
 
+	// オブジェクトの実体の置き場
+	using ObjectPool = Pool::ItemPool<std::unique_ptr<BaseObject>, ObjectHandle>;
+
 	/// <summary>
-	/// オブジェクトのライフタイム管理と実体保持を担当
-	/// 更新順序などはヒエラルキーが行う
+	/// 更新の段 : シーンが毎フレームこの順に呼ぶ
+	/// </summary>
+	enum class EUpdatePhase : uint8_t
+	{
+		PreUpdate,
+		Update,
+		PostUpdate,
+		PreDraw,
+		Draw,
+		PostDraw
+	};
+
+	/// <summary>
+	/// オブジェクトのライフタイム管理・実体保持・段ごとの呼び出しを担当
+	/// 親子のつながりと更新の並びはヒエラルキーが持つ
 	/// </summary>
 	/// <remarks>
 	/// 実体はプールに置き、外へはハンドル(ObjectHandle)で渡す。
@@ -164,8 +180,16 @@ namespace Engine::GameObject
 		/// </remarks>
 		void RunInitPhases();
 
-		// 段を1つ回す(dt を載せてヒエラルキーへ渡す)
+		/// <summary>
+		/// 段を1つ回す : ヒエラルキーの並び(浅い順)で、初期化を通し終えた(Active)ものだけ呼ぶ
+		/// </summary>
+		/// <remarks>
+		/// 並びは段の頭でだけ作り直す。段の途中で足した・付け替えたものは次の段から回る
+		/// </remarks>
 		void ExecutePhase(EUpdatePhase a_phase, float a_dt);
+
+		// 1つのオブジェクトの、その段の処理を呼ぶ
+		static void ExecuteObject(BaseObject& a_object, EUpdatePhase a_phase, ObjectContext& a_context);
 
 		//-------------------------------------------------------------
 		// シリアライズ・デシリアライズ
