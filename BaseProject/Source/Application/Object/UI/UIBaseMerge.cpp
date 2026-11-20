@@ -14,7 +14,7 @@
 #include <nlohmannJSON/json.hpp>
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"	// 飾りを写すときのテクスチャ・フォントのハンドル
 
 #include "Application/Object/UI/Widget/UIElement/UIElement.h"
@@ -48,15 +48,15 @@ namespace App::Object
 
 			const std::string _guid = a_guid.String();
 
-			for (const auto& _upObject : a_context.pObjectManager->GetObjects())
+			for (Engine::GameObject::BaseObject* _pObject : a_context.pObjectManager->GetObjects())
 			{
-				if (!_upObject || _upObject.get() == a_pSelf) continue;
+				if (!_pObject || _pObject == a_pSelf) continue;
 
-				// 親の GUID は個別データの外(GameObjectManager)に書かれるので、ここには入らない
+				// 親の GUID は個別データの外(ObjectManager)に書かれるので、ここには入らない
 				nlohmann::json _json = {};
 				{
 					Engine::Persistence::Archive _ar(Engine::Persistence::Archive::EMode::Save, _json);
-					_upObject->Archive(_ar, a_context);
+					_pObject->Archive(_ar, a_context);
 				}
 				if (_json.dump().find(_guid) != std::string::npos) return true;
 			}
@@ -71,7 +71,7 @@ namespace App::Object
 	//======================================================================================
 	bool UIBase::CanMergeIntoParent(Engine::GameObject::ObjectContext& a_context, std::string& a_outReason) const
 	{
-		const UIBase* _pParent = Core::TypeInfo::Cast<const UIBase>(GetParent());
+		const UIBase* _pParent = Core::TypeInfo::Cast<const UIBase>(m_pObjectManager ? m_pObjectManager->RefObject(GetParentHandle()) : nullptr);
 		if (!_pParent)
 		{
 			a_outReason = "親が UI ではない";
@@ -175,7 +175,7 @@ namespace App::Object
 		std::string _reason = {};
 		if (!CanMergeIntoParent(a_context, _reason)) return false;
 
-		UIBase* _pParent = Core::TypeInfo::Cast<UIBase>(GetParent());
+		UIBase* _pParent = Core::TypeInfo::Cast<UIBase>(m_pObjectManager ? m_pObjectManager->RefObject(GetParentHandle()) : nullptr);
 
 		const UIAnchor _selfWorld = CalcWorldAnchor();
 		const UIAnchor _parentWorld = _pParent->CalcWorldAnchor();
@@ -220,10 +220,14 @@ namespace App::Object
 		_pParent->RequestDecorationResources(a_context);
 
 		// 自分の下の UI は親へ付け替える(写しを回す : 付け替えで自分の子の一覧が縮むため)
-		const std::vector<Engine::GameObject::BaseObject*> _childVec = GetChildren();
-		for (Engine::GameObject::BaseObject* _pChild : _childVec)
+		// 親子を書き換えられるのはマネージャーだけ
+		if (a_context.pObjectManager)
 		{
-			if (_pChild) _pChild->SetParent(_pParent);
+			const std::vector<Engine::GameObject::ObjectHandle> _childHandles = GetChildHandles();
+			for (const Engine::GameObject::ObjectHandle& _childHandle : _childHandles)
+			{
+				a_context.pObjectManager->SetParent(_childHandle, _pParent->GetHandle());
+			}
 		}
 
 		ReserveDestroy();

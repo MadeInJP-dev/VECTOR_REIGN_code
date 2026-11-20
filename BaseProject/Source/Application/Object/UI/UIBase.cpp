@@ -5,7 +5,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/UIMaterial/UIMaterial.h"
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"	// 項目移動の前・次を GUID で引く
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"	// 項目移動の前・次を GUID で引く
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Input/InputDeviceManager.h"		// 最後に触ったデバイス(コントローラー用の飾りへ切り替える)
 
@@ -166,8 +166,15 @@ namespace App::Object
 	Decoration::EUIState UIBase::FindChildrenState(const Engine::GameObject::BaseObject* a_pObject)
 	{
 		Decoration::EUIState _state = Decoration::EUIState::Normal;
-		for (const Engine::GameObject::BaseObject* _pChild : a_pObject->GetChildren())
+
+		const Engine::GameObject::ObjectManager* _pManager = a_pObject->GetObjectManager();
+		if (!_pManager) return _state;
+
+		for (const Engine::GameObject::ObjectHandle& _childHandle : a_pObject->GetChildHandles())
 		{
+			const Engine::GameObject::BaseObject* _pChild = _pManager->GetBaseObject(_childHandle);
+			if (!_pChild) continue;
+
 			const UIBase* _pUI = Core::TypeInfo::Cast<const UIBase>(_pChild);
 			if (_pUI && !_pUI->m_isVisible) continue;
 
@@ -233,12 +240,18 @@ namespace App::Object
 	//--------------------------------------------------------------------------------------
 	// UI に限らず、親の IsVisible を見る(MissionSelect のような進行役も出し入れを持つ)。
 	// 出し入れを持たない親(既定で常に表示)は素通しになる。
-	// (輪は BaseObject::SetParent が作らせないので、根まで辿れば必ず止まる)
+	// (輪は ObjectHierarchy が作らせないので、根まで辿れば必ず止まる)
 	//======================================================================================
 	bool UIBase::IsParentsVisible() const
 	{
-		for (const Engine::GameObject::BaseObject* _pParent = GetParent(); _pParent; _pParent = _pParent->GetParent())
+		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
+		if (!_pManager) return true;
+
+		for (Engine::GameObject::ObjectHandle _parentHandle = GetParentHandle(); _parentHandle.IsValid(); _parentHandle = _pManager->GetParent(_parentHandle))
 		{
+			const Engine::GameObject::BaseObject* _pParent = _pManager->GetBaseObject(_parentHandle);
+			if (!_pParent) break;
+
 			if (!_pParent->IsVisible()) return false;
 		}
 		return true;
@@ -252,8 +265,14 @@ namespace App::Object
 	//======================================================================================
 	bool UIBase::IsParentsDrawn(const Engine::GameObject::ObjectContext& a_context) const
 	{
-		for (const Engine::GameObject::BaseObject* _pParent = GetParent(); _pParent; _pParent = _pParent->GetParent())
+		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
+		if (!_pManager) return true;
+
+		for (Engine::GameObject::ObjectHandle _parentHandle = GetParentHandle(); _parentHandle.IsValid(); _parentHandle = _pManager->GetParent(_parentHandle))
 		{
+			const Engine::GameObject::BaseObject* _pParent = _pManager->GetBaseObject(_parentHandle);
+			if (!_pParent) break;
+
 			if (const UIBase* _pParentUI = Core::TypeInfo::Cast<const UIBase>(_pParent))
 			{
 				if (!_pParentUI->IsSelfDrawn()) return false;
@@ -269,8 +288,14 @@ namespace App::Object
 	float UIBase::CalcParentsTransitionAlpha() const
 	{
 		float _alpha = 1.0f;
-		for (const Engine::GameObject::BaseObject* _pParent = GetParent(); _pParent; _pParent = _pParent->GetParent())
+		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
+		if (!_pManager) return _alpha;
+
+		for (Engine::GameObject::ObjectHandle _parentHandle = GetParentHandle(); _parentHandle.IsValid(); _parentHandle = _pManager->GetParent(_parentHandle))
 		{
+			const Engine::GameObject::BaseObject* _pParent = _pManager->GetBaseObject(_parentHandle);
+			if (!_pParent) break;
+
 			if (const UIBase* _pParentUI = Core::TypeInfo::Cast<const UIBase>(_pParent))
 			{
 				_alpha *= _pParentUI->m_transition.CalcValue().alpha;
@@ -291,7 +316,8 @@ namespace App::Object
 		UIAnchor _world = m_anchor;
 		_world.pixelPos = m_anchor.pixelPos + m_runtimeOffset;
 
-		const Engine::GameObject::BaseObject* _pParent = GetParent();
+		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
+		const Engine::GameObject::BaseObject* _pParent = _pManager ? _pManager->GetBaseObject(GetParentHandle()) : nullptr;
 		if (!_pParent) return _world;
 
 		const Math::Matrix _parentWorld = _pParent->CalcWorldMatrix();
@@ -311,7 +337,8 @@ namespace App::Object
 	{
 		Math::Vector2 _localPos = a_screenPos;
 
-		if (const Engine::GameObject::BaseObject* _pParent = GetParent())
+		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
+		if (const Engine::GameObject::BaseObject* _pParent = _pManager ? _pManager->GetBaseObject(GetParentHandle()) : nullptr)
 		{
 			const UIPlacement _parent = DecomposeUIMatrix(_pParent->CalcWorldMatrix());
 			if (!ToParentLocal(_parent, a_screenPos, _localPos)) return;

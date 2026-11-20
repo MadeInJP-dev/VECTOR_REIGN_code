@@ -1,17 +1,18 @@
 ﻿#pragma once
 #include "Editor/Panel/IPanel.h"
 #include "Editor/EditorCommon.h"
+#include "Engine/GameObject/ObjectHierarchy/ObjectHierarchy.h"
 
 namespace Engine::GameObject
 {
 	class BaseObject;
-	class GameObjectManager;
+	class ObjectManager;
 }
 
 namespace Editor
 {
 	/// <summary>
-	/// GameObjectManager に登録されている ECS外オブジェクトのヒエラルキーウィンドウ。
+	/// ObjectManager に登録されている ECS外オブジェクトのヒエラルキーウィンドウ。
 	/// 選択したオブジェクトはインスペクター(Gameモード)で編集される。
 	/// </summary>
 	/// <remarks>
@@ -32,8 +33,8 @@ namespace Editor
 		// 1件ぶんのノードを出す(子があれば折りたたみにする)
 		void DrawObjectNode(
 			EditorContext& a_editContext,
-			GameObject::GameObjectManager* a_pManager,
-			GameObject::BaseObject* a_pObject,
+			GameObject::ObjectManager* a_pManager,
+			GameObject::ObjectHandle a_handle,
 			bool& a_inoutIsSelectedAlive);
 
 		// 直前の項目がクリックされていたら選択する
@@ -51,12 +52,12 @@ namespace Editor
 		/// </remarks>
 		void HandleContextMenu(
 			EditorContext& a_editContext,
-			GameObject::GameObjectManager* a_pManager,
+			GameObject::ObjectManager* a_pManager,
 			GameObject::BaseObject* a_pObject);
 
 		// ドラッグ&ドロップで親を付け替える
 		void HandleDragAndDrop(
-			GameObject::GameObjectManager* a_pManager,
+			GameObject::ObjectManager* a_pManager,
 			GameObject::BaseObject* a_pObject);
 
 	private:

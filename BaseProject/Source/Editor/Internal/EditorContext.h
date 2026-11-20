@@ -191,7 +191,7 @@ namespace Editor
 			selectedEntities.push_back(a_entity);
 		}
 
-		// 選択中のECS外オブジェクト(GameObjectManager管理下)
+		// 選択中のECS外オブジェクト(ObjectManager管理下)
 		// 選ぶときは SelectGameObject を通す(インスペクターの種類も切り替わる)
 		GameObject::BaseObject* pGameObject = nullptr;
 

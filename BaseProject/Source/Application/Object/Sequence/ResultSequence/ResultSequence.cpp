@@ -1,7 +1,7 @@
 ﻿#include "ResultSequence.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/EditorField/EditorField.h"
@@ -212,7 +212,7 @@ namespace App::Object
 				const auto& _objectVec = a_context.pObjectManager->GetObjects();
 				for (size_t _i = 0; _i < _objectVec.size(); ++_i)
 				{
-					auto* _pButton = Core::TypeInfo::Cast<UIButton>(_objectVec[_i].get());
+					auto* _pButton = Core::TypeInfo::Cast<UIButton>(_objectVec[_i]);
 					if (!_pButton) continue;
 
 					// 同名でもIDがぶつからないようにする

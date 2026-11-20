@@ -10,7 +10,7 @@ namespace App::WorldResource
 	// 読む : WaveAnnounceHUD(表示と音)
 	//
 	// HitEventResource のような配列(1フレーム分を貯めて次のフレームに捨てる)にはしていない。
-	// 読むのが UI(GameObjectManager::Update)で、積むのも UI と同じ帯にいる SceneSequence
+	// 読むのが UI(ObjectManager::Update)で、積むのも UI と同じ帯にいる SceneSequence
 	// だから、両者の順番はシーンに置いたオブジェクトの並び順で決まってしまう。
 	// 配列＋クリア方式だと、HUD のほうが先に回るシーンでは積まれた回に気づけないまま
 	// 捨てられて、ウェーブの表示が一度も出ないことがある。

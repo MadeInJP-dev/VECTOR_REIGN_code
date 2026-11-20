@@ -5,7 +5,7 @@
 
 #include "Engine/Scene/BaseScene/BaseScene.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 
 #include "Engine/ECS/World/World.h"
 #include "Editor/EditorCamera/EditorCamera.h"
@@ -306,7 +306,7 @@ namespace Editor
 		// ハンドル(GameObjectGizmoDraw が置いたボタン)を掴んだクリックは移動操作
 		if (ImGui::IsAnyItemActive()) return;
 
-		auto* _pManager = a_editContext.pServices->pSceneManager->RefGameObjectManager();
+		auto* _pManager = a_editContext.pServices->pSceneManager->RefObjectManager();
 		if (!_pManager) return;
 
 		// 画像左上を基準にしたマウス座標を、UI のピクセル座標(描画解像度)へ直す
@@ -328,9 +328,9 @@ namespace Editor
 
 		App::Object::UIBase* _pPicked = nullptr;
 		float _pickedLayer = 0.0f;
-		for (const auto& _upObject : _pManager->GetObjects())
+		for (Engine::GameObject::BaseObject* _pObject : _pManager->GetObjects())
 		{
-			auto* _pUI = Core::TypeInfo::Cast<App::Object::UIBase>(_upObject.get());
+			auto* _pUI = Core::TypeInfo::Cast<App::Object::UIBase>(_pObject);
 			if (!_pUI || !_pUI->IsPickedAt(_context, _uiPos)) continue;
 
 			const float _layer = _pUI->CalcWorldAnchor().layer;
@@ -857,7 +857,7 @@ namespace Editor
 
 		// オブジェクト側がシングルトンを触らずに済むよう、
 		// マネージャーが配っているものと同じ実行コンテキストを渡す
-		auto* _pObjManager = a_editContext.pServices->pSceneManager->RefGameObjectManager();
+		auto* _pObjManager = a_editContext.pServices->pSceneManager->RefObjectManager();
 		if (!_pObjManager) return;
 
 		// シーン切り替えを跨いだ選択が残っていないか、実体を触る前に確かめる

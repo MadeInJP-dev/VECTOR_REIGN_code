@@ -355,7 +355,7 @@ namespace App::System
 	//     集める元は LockOnTargetSystem / MissileSalvoSystem(PostUpdate)、
 	//     HealthSystem などが書く体力、当たり判定が積むヒットの一覧。
 	//     どれも読むと宣言してあるので、書く側の後ろへ自動で回る(RAW の辺)。
-	//     HUD(GameObjectManager::Update)は PostUpdate の後なので、同じフレームの値が読める。
+	//     HUD(ObjectManager::Update)は PostUpdate の後なので、同じフレームの値が読める。
 	//
 	// ・ここは読むだけで、ゲームの状態は書かない。書くのは PlayerHUDResource だけ。
 	//

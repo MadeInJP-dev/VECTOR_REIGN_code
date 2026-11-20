@@ -61,9 +61,6 @@
     <Filter Include="GameObject\BaseObject">
       <UniqueIdentifier>{09600413-01b4-4641-b3f5-474f614d21a2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="GameObject\GameObjectManager">
-      <UniqueIdentifier>{8f6a8a38-ea86-4dec-ba18-844eb1432321}</UniqueIdentifier>
-    </Filter>
     <Filter Include="GameObject\ObjectMetaRegistry">
       <UniqueIdentifier>{7b1e5c2a-9d84-4a6f-bf20-2c3f9d8a41e7}</UniqueIdentifier>
     </Filter>
@@ -1007,9 +1004,6 @@
     <ClCompile Include="Source\Engine\GameObject\BaseObject\BaseObject.cpp">
       <Filter>GameObject\BaseObject</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.cpp">
-      <Filter>GameObject\GameObjectManager</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.cpp">
       <Filter>GameObject\ObjectMetaRegistry</Filter>
     </ClCompile>
@@ -1840,9 +1834,6 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h">
       <Filter>GameObject\BaseObject</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\GameObject\GameObjectManager\GameObjectManager.h">
-      <Filter>GameObject\GameObjectManager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h">
       <Filter>GameObject\ObjectMetaRegistry</Filter>

@@ -1,7 +1,7 @@
 ﻿#include "HomeSequence.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/MainEngine.h"
@@ -192,7 +192,7 @@ namespace App::Object
 		_pNavigation->SetActionEnabled(m_backAction, _isMenuOpen || _isConfirmOpen || (m_mode == EHomeMode::MissionSelect));
 	}
 
-	MissionSelect* HomeSequence::FindMissionSelect(Engine::GameObject::GameObjectManager* a_pObjectManager) const
+	MissionSelect* HomeSequence::FindMissionSelect(Engine::GameObject::ObjectManager* a_pObjectManager) const
 	{
 		for (const Core::GUID& _guid : m_missionObjectGUIDVec)
 		{
@@ -204,7 +204,7 @@ namespace App::Object
 	//======================================================================================
 	// 指しているのに見つからないボタンを知らせる
 	//======================================================================================
-	void HomeSequence::WarnMissingButtons(Engine::GameObject::GameObjectManager* a_pObjectManager) const
+	void HomeSequence::WarnMissingButtons(Engine::GameObject::ObjectManager* a_pObjectManager) const
 	{
 		constexpr const char* OWNER = "HomeSequence";
 		Picker::CheckFound<UIButton>(a_pObjectManager, m_missionSelectButtonGUID, OWNER, "MissionSelectButton");
@@ -301,7 +301,7 @@ namespace App::Object
 	//======================================================================================
 	// 見ている場所を切り替える
 	//======================================================================================
-	void HomeSequence::SetMode(EHomeMode a_mode, Engine::GameObject::GameObjectManager* a_pObjectManager)
+	void HomeSequence::SetMode(EHomeMode a_mode, Engine::GameObject::ObjectManager* a_pObjectManager)
 	{
 		m_mode = a_mode;
 		ApplyVisible(a_pObjectManager);
@@ -313,7 +313,7 @@ namespace App::Object
 	// 消して作り直すのではなく SetVisible で出し入れする。
 	// 非表示のUIは描画も入力も止まるので、裏で押せてしまうことがない。
 	//======================================================================================
-	void HomeSequence::ApplyVisible(Engine::GameObject::GameObjectManager* a_pObjectManager)
+	void HomeSequence::ApplyVisible(Engine::GameObject::ObjectManager* a_pObjectManager)
 	{
 		if (a_pObjectManager == nullptr) return;
 

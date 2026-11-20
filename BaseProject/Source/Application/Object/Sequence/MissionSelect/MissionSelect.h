@@ -172,7 +172,7 @@ namespace App::Object
 		// 出し入れに使うマネージャー。
 		// SetVisible はコンテキストを受け取れないので、Awake で受け取ったものを覚えておく
 		// (シングルトンを名指ししないための経路は保ったまま、押した瞬間に反映できる)
-		Engine::GameObject::GameObjectManager* m_pObjectManager = nullptr;
+		Engine::GameObject::ObjectManager* m_pObjectManager = nullptr;
 
 		bool m_isVisible = true;	// HomeSequence から切り替えられる
 

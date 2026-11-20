@@ -1,7 +1,7 @@
 ﻿#include "TitleSequence.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/MainEngine.h"
@@ -21,7 +21,7 @@
 //
 // ・ボタンは GUID で引く
 //     ポインタを持つとシーンの読み込み順に縛られるうえ、保存もできない。
-//     GameObjectManager::FindByGUID なら保存した参照をそのまま解決できる。
+//     ObjectManager::FindByGUID なら保存した参照をそのまま解決できる。
 // ・カーソルの中央固定を切る
 //     プレイ中は視点操作のためにカーソルを毎フレーム画面中央へ戻している。
 //     そのままではカーソルを動かせず、中央のボタン以外を狙えない。
@@ -210,7 +210,7 @@ namespace App::Object
 				const auto& _objectVec = a_context.pObjectManager->GetObjects();
 				for (size_t _i = 0; _i < _objectVec.size(); ++_i)
 				{
-					auto* _pButton = Core::TypeInfo::Cast<UIButton>(_objectVec[_i].get());
+					auto* _pButton = Core::TypeInfo::Cast<UIButton>(_objectVec[_i]);
 					if (!_pButton) continue;
 
 					// 同名でもIDがぶつからないようにする

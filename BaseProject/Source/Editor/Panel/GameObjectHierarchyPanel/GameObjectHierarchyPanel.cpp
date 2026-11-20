@@ -1,7 +1,7 @@
 ﻿#include "GameObjectHierarchyPanel.h"
 
 #include "Engine/Scene/SceneManager/SceneManager.h"
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/GameObject/ObjectMetaRegistry/ObjectMetaRegistry.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
@@ -49,9 +49,9 @@ namespace Editor
 
 		// プレハブを読んで置く : 読めなければ nullptr
 		GameObject::BaseObject* PlacePrefab(
-			GameObject::GameObjectManager* a_pManager,
+			GameObject::ObjectManager* a_pManager,
 			const Engine::Resource::AssetProperty& a_prop,
-			GameObject::BaseObject* a_pParent)
+			GameObject::ObjectHandle a_parentHandle)
 		{
 			const std::string _path = a_prop.filePath + ".oj" + PREFAB_EXT;
 
@@ -69,7 +69,7 @@ namespace Editor
 				return nullptr;
 			}
 
-			return a_pManager->InstantiatePrefab(_json, a_pParent);
+			return a_pManager->RefObject(a_pManager->InstantiatePrefab(_json, a_parentHandle));
 		}
 
 		// プレハブの一覧を出し、選ばれたものを返す(選ばれなければ nullptr)
@@ -93,10 +93,10 @@ namespace Editor
 		a_editContext.ReportHierarchyShown(ESceneViewTarget::GameObject, ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows));
 
 		// 現在のシーンのオブジェクトマネージャーを取得
-		auto* _pManager = a_editContext.pServices->pSceneManager->RefGameObjectManager();
+		auto* _pManager = a_editContext.pServices->pSceneManager->RefObjectManager();
 		if (!_pManager)
 		{
-			Engine::EditorField::HelpText("No GameObjectManager");
+			Engine::EditorField::HelpText("No ObjectManager");
 			a_editContext.pGameObject = nullptr;
 			return;
 		}
@@ -144,7 +144,7 @@ namespace Editor
 					if (ImGui::Selectable(_label.c_str()))
 					{
 						// 生成してそのまま選択状態にする
-						GameObject::BaseObject* _pNew = _pManager->AddObjectByTypeID(_id);
+						GameObject::BaseObject* _pNew = _pManager->RefObject(_pManager->AddObjectByTypeID(_id));
 						if (_pNew)
 						{
 							a_editContext.SelectGameObject(_pNew);
@@ -159,7 +159,7 @@ namespace Editor
 			Engine::EditorField::HelpText("From Prefab");
 			if (const auto* _pProp = DrawPrefabList(a_editContext, "##AddPrefabSearch"))
 			{
-				if (GameObject::BaseObject* _pNew = PlacePrefab(_pManager, *_pProp, nullptr))
+				if (GameObject::BaseObject* _pNew = PlacePrefab(_pManager, *_pProp, {}))
 				{
 					a_editContext.SelectGameObject(_pNew);
 				}
@@ -168,7 +168,7 @@ namespace Editor
 			ImGui::EndPopup();
 		}
 
-		const auto& _objects = _pManager->GetObjects();
+		const std::vector<GameObject::BaseObject*> _objects = _pManager->GetObjects();
 
 		Engine::EditorField::Value("ObjectNum", "%d", static_cast<int>(_objects.size()));
 		Engine::EditorField::Line();
@@ -182,27 +182,22 @@ namespace Editor
 		// 絞り込みで一覧から外れただけの相手を「消えた」と誤判定しないよう、検証は絞り込みの前に行う
 		bool _selectedStillAlive = false;
 
-		// 根(親の居ないもの)を集める。子は各オブジェクトが持っている一覧から辿る
-		std::vector<GameObject::BaseObject*> _rootVec;
-
-		for (const auto& _upObject : _objects)
+		for (GameObject::BaseObject* _pObject : _objects)
 		{
-			GameObject::BaseObject* _pObject = _upObject.get();
-			if (!_pObject) continue;
-
 			if (_pObject == a_editContext.pGameObject) _selectedStillAlive = true;
-
-			if (_pObject->GetParent() == nullptr) _rootVec.push_back(_pObject);
 		}
+
+		// 根(親の居ないもの)の写し。子はヒエラルキーから辿る
+		const std::vector<GameObject::ObjectHandle> _rootHandles = _pManager->GetHierarchy().GetRoots();
 
 		ImGui::BeginChild("GameObjectList");
 		{
 			if (_search.empty())
 			{
 				// 階層で出す
-				for (GameObject::BaseObject* _pRoot : _rootVec)
+				for (const GameObject::ObjectHandle& _rootHandle : _rootHandles)
 				{
-					DrawObjectNode(a_editContext, _pManager, _pRoot, _selectedStillAlive);
+					DrawObjectNode(a_editContext, _pManager, _rootHandle, _selectedStillAlive);
 				}
 			}
 			else
@@ -212,10 +207,8 @@ namespace Editor
 				//
 				// 階層のままだと、一致した子が閉じた親の中に隠れてしまう
 				//------------------------------------------------------
-				for (const auto& _upObject : _objects)
+				for (GameObject::BaseObject* _pObject : _objects)
 				{
-					GameObject::BaseObject* _pObject = _upObject.get();
-					if (!_pObject) continue;
 					if (!IsMatchObject(_search, _pObject)) continue;
 
 					ImGui::PushID(_pObject);
@@ -246,10 +239,7 @@ namespace Editor
 				{
 					const Core::GUID _childGUID = *static_cast<const Core::GUID*>(_pPayload->Data);
 
-					if (auto* _pChild = _pManager->FindByGUID(_childGUID))
-					{
-						_pChild->SetParent(nullptr);
-					}
+					_pManager->SetParent(_pManager->FindHandleByGUID(_childGUID), {});
 				}
 				ImGui::EndDragDropTarget();
 			}
@@ -268,39 +258,40 @@ namespace Editor
 	//======================================================================================
 	void GameObjectHierarchyPanel::DrawObjectNode(
 		EditorContext& a_editContext,
-		GameObject::GameObjectManager* a_pManager,
-		GameObject::BaseObject* a_pObject,
+		GameObject::ObjectManager* a_pManager,
+		GameObject::ObjectHandle a_handle,
 		bool& a_inoutIsSelectedAlive)
 	{
-		if (a_pObject == nullptr) return;
+		GameObject::BaseObject* _pObject = a_pManager->RefObject(a_handle);
+		if (_pObject == nullptr) return;
 
 		// 子の一覧は写しを取って回す。
 		// 下の項目へのドラッグ&ドロップで付け替えると、回している最中の一覧が書き換わるため
-		const std::vector<GameObject::BaseObject*> _children = a_pObject->GetChildren();
+		const std::vector<GameObject::ObjectHandle> _childHandles = a_pManager->GetChildren(a_handle);
 
 		ImGuiTreeNodeFlags _flags =
 			ImGuiTreeNodeFlags_OpenOnArrow |
 			ImGuiTreeNodeFlags_SpanFullWidth |
 			ImGuiTreeNodeFlags_DefaultOpen;
 
-		if (a_editContext.pGameObject == a_pObject) _flags |= ImGuiTreeNodeFlags_Selected;
+		if (a_editContext.pGameObject == _pObject) _flags |= ImGuiTreeNodeFlags_Selected;
 
 		// 子が居ないものは開けない見た目にする(三角が出ない)
-		if (_children.empty()) _flags |= ImGuiTreeNodeFlags_Leaf;
+		if (_childHandles.empty()) _flags |= ImGuiTreeNodeFlags_Leaf;
 
 		// ID はポインタで固定する。名前だけだと同じ名前が並んだときにぶつかる
-		const bool _isOpen = ImGui::TreeNodeEx(a_pObject, _flags, "%s", a_pObject->GetDisplayName());
+		const bool _isOpen = ImGui::TreeNodeEx(_pObject, _flags, "%s", _pObject->GetDisplayName());
 
 		// ポップアップは直前の項目の状態を消費するので、必ず最後に回す
-		HandleSelect(a_editContext, a_pObject, a_inoutIsSelectedAlive);
-		HandleDragAndDrop(a_pManager, a_pObject);
-		HandleContextMenu(a_editContext, a_pManager, a_pObject);
+		HandleSelect(a_editContext, _pObject, a_inoutIsSelectedAlive);
+		HandleDragAndDrop(a_pManager, _pObject);
+		HandleContextMenu(a_editContext, a_pManager, _pObject);
 
 		if (!_isOpen) return;
 
-		for (GameObject::BaseObject* _pChild : _children)
+		for (const GameObject::ObjectHandle& _childHandle : _childHandles)
 		{
-			DrawObjectNode(a_editContext, a_pManager, _pChild, a_inoutIsSelectedAlive);
+			DrawObjectNode(a_editContext, a_pManager, _childHandle, a_inoutIsSelectedAlive);
 		}
 
 		ImGui::TreePop();
@@ -330,7 +321,7 @@ namespace Editor
 	//======================================================================================
 	void GameObjectHierarchyPanel::HandleContextMenu(
 		EditorContext& a_editContext,
-		GameObject::GameObjectManager* a_pManager,
+		GameObject::ObjectManager* a_pManager,
 		GameObject::BaseObject* a_pObject)
 	{
 		if (!ImGui::BeginPopupContextItem()) return;
@@ -340,7 +331,8 @@ namespace Editor
 		//
 		// まとめられるかは開いている間だけ調べる(GUID で指されていないかを全員の保存値から探すので重い)
 		//------------------------------------------------------------------
-		if (auto* _pUI = Core::TypeInfo::Cast<App::Object::UIBase>(a_pObject); _pUI && a_pObject->GetParent())
+		const GameObject::ObjectHandle _parentHandle = a_pObject->GetParentHandle();
+		if (auto* _pUI = Core::TypeInfo::Cast<App::Object::UIBase>(a_pObject); _pUI && _parentHandle.IsValid())
 		{
 			GameObject::ObjectContext& _context = a_pManager->RefObjectContext();
 
@@ -349,7 +341,7 @@ namespace Editor
 
 			if (ImGui::MenuItem("Merge Into Parent", nullptr, false, _isMergeable))
 			{
-				GameObject::BaseObject* _pParent = a_pObject->GetParent();
+				GameObject::BaseObject* _pParent = a_pManager->RefObject(_parentHandle);
 				if (_pUI->MergeIntoParent(_context) && a_editContext.pGameObject == a_pObject)
 				{
 					// 自分は消えるので、まとめ先を選び直す
@@ -384,7 +376,7 @@ namespace Editor
 					Engine::Persistence::Archive _ar(
 						Engine::Persistence::Archive::EMode::Save, PREFAB_DIR, m_prefabName, PREFAB_EXT,
 						Engine::Persistence::Archive::EArchiveFormat::Json);
-					a_pManager->SavePrefab(a_pObject, _ar);
+					a_pManager->SavePrefab(a_pObject->GetHandle(), _ar);
 				}
 				ENGINE_LOG("[GameObjectHierarchy] プレハブを書き出しました : %s", m_prefabName.c_str());
 				ImGui::CloseCurrentPopup();
@@ -396,7 +388,7 @@ namespace Editor
 		{
 			if (const auto* _pProp = DrawPrefabList(a_editContext, "##PlacePrefabSearch"))
 			{
-				if (GameObject::BaseObject* _pNew = PlacePrefab(a_pManager, *_pProp, a_pObject))
+				if (GameObject::BaseObject* _pNew = PlacePrefab(a_pManager, *_pProp, a_pObject->GetHandle()))
 				{
 					a_editContext.SelectGameObject(_pNew);
 				}
@@ -406,16 +398,16 @@ namespace Editor
 		}
 		Engine::EditorField::Line();
 
-		if (a_pObject->GetParent())
+		if (_parentHandle.IsValid())
 		{
 			if (ImGui::MenuItem("Unparent"))
 			{
-				a_pObject->SetParent(nullptr);
+				a_pManager->SetParent(a_pObject->GetHandle(), {});
 			}
 			Engine::EditorField::Line();
 		}
 
-		// 子も一緒に消える(GameObjectManager::PreUpdate)
+		// 子も一緒に消える(ObjectManager::BeginFrame)
 		if (ImGui::MenuItem("Destroy"))
 		{
 			a_pObject->ReserveDestroy();
@@ -432,7 +424,7 @@ namespace Editor
 	// ドラッグ&ドロップで親を付け替える
 	//======================================================================================
 	void GameObjectHierarchyPanel::HandleDragAndDrop(
-		GameObject::GameObjectManager* a_pManager,
+		GameObject::ObjectManager* a_pManager,
 		GameObject::BaseObject* a_pObject)
 	{
 		// 自分をドラッグする側
@@ -454,10 +446,7 @@ namespace Editor
 
 			// 自分自身・自分の子孫を親にする付け替えは SetParent が断る(輪ができるため)。
 			// 見た目の置き場所はそのままで、ローカルの値が新しい親から見たものに直る
-			if (auto* _pChild = a_pManager->FindByGUID(_childGUID))
-			{
-				_pChild->SetParent(a_pObject);
-			}
+			a_pManager->SetParent(a_pManager->FindHandleByGUID(_childGUID), a_pObject->GetHandle());
 		}
 
 		ImGui::EndDragDropTarget();

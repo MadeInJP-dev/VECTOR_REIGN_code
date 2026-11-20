@@ -18,7 +18,7 @@ namespace Engine
 	}
 	namespace GameObject
 	{
-		class GameObjectManager;
+		class ObjectManager;
 	}
 	namespace Resource
 	{
@@ -126,7 +126,7 @@ namespace Engine::Scene
 		/// <summary>
 		/// 現在のシーンのECS外オブジェクトマネージャーを参照(エディター用)
 		/// </summary>
-		GameObject::GameObjectManager* RefGameObjectManager();
+		GameObject::ObjectManager* RefObjectManager();
 
 		/// <summary>
 		/// 環境設定を GraphicsEngine へ流し込んでいるシーン

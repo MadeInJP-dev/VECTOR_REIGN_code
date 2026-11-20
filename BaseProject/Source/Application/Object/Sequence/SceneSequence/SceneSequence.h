@@ -76,7 +76,7 @@ namespace App::Object
 	/// ・出現させたエンティティには SpawnerComponent(自分のGUID + ウェーブ番号)が付く。
 	///   全滅判定は毎フレームその印を数えるだけなので、エンティティIDを持ち歩かなくて済む
 	///   (プレハブの実体化は遅延生成なので、出した直後はIDが取れない)。
-	/// ・生成は GameObjectManager::Update から呼ばれる。ECSのシステム反復の外なので
+	/// ・生成は ObjectManager::Update から呼ばれる。ECSのシステム反復の外なので
 	///   World の遅延生成コマンドがそのまま次の BeginFrame で消化される。
 	///
 	/// ・決着(リザルトへ移る条件)もここが握る。

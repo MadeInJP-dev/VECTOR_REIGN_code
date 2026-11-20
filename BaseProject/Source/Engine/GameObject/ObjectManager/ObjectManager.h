@@ -3,6 +3,8 @@
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Engine/GameObject/ObjectHierarchy/ObjectHierarchy.h"
 
+#include <nlohmannJSON/json.hpp>	// プレハブの中身を受け取る
+
 namespace Engine::GameObject
 {
 	class ObjectMetaRegistry;
@@ -24,19 +26,19 @@ namespace Engine::GameObject
 	};
 
 	/// <summary>
-	/// オブジェクトのライフタイム管理・実体保持・段ごとの呼び出しを担当
-	/// 親子のつながりと更新の並びはヒエラルキーが持つ
+	/// ECS と相性の悪いオブジェクト(スクリーン UI・進行役など)の実体と寿命を持つクラス。シーンに持たせる
 	/// </summary>
 	/// <remarks>
 	/// 実体はプールに置き、外へはハンドル(ObjectHandle)で渡す。
 	/// 消えた相手を指すハンドルは世代で弾かれるので、生ポインタを持ち越すより安全。
+	/// 親子のつながりと更新の並びはヒエラルキーが持ち、付け替えはここの SetParent だけで行う。
 	///
 	/// 1フレームの流れ(シーンから呼ぶ)
-	///   BeginFrame : 消える札の立ったもの(と子孫)を消し、足されたものの初期化を通す
-	///   PreUpdate / Update / PostUpdate / PreDraw / Draw / PostDraw : ヒエラルキーの並びで回す
+	///   BeginFrame : 消える札の立ったもの(と子孫)を消し、初期化の残りを通す
+	///   PreUpdate / Update / PostUpdate / PreDraw / Draw / PostDraw : ヒエラルキーの並び(親 → 子)で回す
 	///
-	/// 足すのはいつでもよいが、初期化(PostDeserialize -> Awake -> Start)は次の BeginFrame で通る。
-	/// (読み込みだけは全員を並べ終えたその場で通す)
+	/// 足したものはその場で初期化(PostDeserialize -> Awake -> Start)を通す。
+	/// 読み込みは全員を並べ終えてから通す(ObjectSerializer)
 	/// </remarks>
 	class ObjectManager
 	{
@@ -73,19 +75,19 @@ namespace Engine::GameObject
 		void PostDraw(float a_dt);
 
 		//-------------------------------------------------------------
-		// オブジェクトの追加要求
+		// オブジェクトの追加
 		//-------------------------------------------------------------
 
 		/// <summary>
-		/// オブジェクトを足す。新しい GUID を発行する
+		/// オブジェクトを足す。新しい GUID を発行し、その場で初期化を通す
 		/// </summary>
 		/// <param name="a_parentHandle">親(無効なら根)</param>
-		/// <returns>足したもののハンドル。初期化は次の BeginFrame で通る</returns>
+		/// <returns>足したもののハンドル</returns>
 		template<typename T>
 		ObjectHandle AddObject(ObjectHandle a_parentHandle = {});
 
 		/// <summary>
-		/// 登録済みのタイプIDから足す(エディターの Add Object 用)
+		/// 登録済みのタイプIDから足す(エディターの Add Object 用)。その場で初期化を通す
 		/// </summary>
 		/// <returns>足したもののハンドル(作れなければ無効なハンドル)</returns>
 		ObjectHandle AddObjectByTypeID(uint32_t a_typeID, ObjectHandle a_parentHandle = {});
@@ -110,22 +112,52 @@ namespace Engine::GameObject
 		/// <summary>
 		/// GUID からハンドルを引く(保存した参照の解決用)。無ければ無効なハンドル
 		/// </summary>
-		ObjectHandle FindByGUID(const Core::GUID& a_guid) const;
+		ObjectHandle FindHandleByGUID(const Core::GUID& a_guid) const;
+
+		/// <summary>
+		/// GUID から実体を引く(保存した参照の解決用)。無ければ nullptr
+		/// </summary>
+		BaseObject* FindByGUID(const Core::GUID& a_guid) const;
+
+		/// <summary>
+		/// 管理しているもの全員(ヒエラルキーの並び : 根ごとに「根 → その子孫」)の写し
+		/// </summary>
+		/// <remarks>写しなので、回している途中に足し引きされても壊れない</remarks>
+		std::vector<BaseObject*> GetObjects() const;
 
 		/// <summary>
 		/// そのハンドルの相手がまだ居るか
 		/// </summary>
 		bool IsAlive(ObjectHandle a_handle) const { return m_upObjectPool.IsValid(a_handle); }
 
+		/// <summary>
+		/// そのポインタが今このマネージャーの管理下にあるか
+		/// </summary>
+		/// <remarks>
+		/// エディターは選択中のオブジェクトを生ポインタで覚えているので、触る前にここで確かめる。
+		/// アドレスの一致だけを見るので、相手が消えていても安全に判定できる
+		/// </remarks>
+		bool IsManaged(const BaseObject* a_pObject) const;
+
 		//-------------------------------------------------------------
-		// 親子 : 中身はヒエラルキーへ任せる
+		// 親子 : ハンドルだけで扱う(中身はヒエラルキー)
 		//-------------------------------------------------------------
 
 		/// <summary>
-		/// 親を付け替える(無効なハンドルで根へ戻す)
+		/// 親を付け替える(無効なハンドルで根へ戻す)。親子を書き換える口はここだけ
 		/// </summary>
+		/// <param name="a_isKeepWorld">true なら見た目の置き場所が変わらないようにローカルを直す(読み込みは false)</param>
 		/// <returns>輪ができる・相手が居ないときは付け替えずに false</returns>
-		bool SetParent(ObjectHandle a_childHandle, ObjectHandle a_parentHandle);
+		bool SetParent(ObjectHandle a_childHandle, ObjectHandle a_parentHandle, bool a_isKeepWorld = true);
+
+		/// <summary> 親(根・未登録なら無効なハンドル) </summary>
+		ObjectHandle GetParent(ObjectHandle a_handle) const { return m_upHierarchy->GetParent(a_handle); }
+
+		/// <summary> 子の一覧(付けた順) </summary>
+		const std::vector<ObjectHandle>& GetChildren(ObjectHandle a_handle) const { return m_upHierarchy->GetChildren(a_handle); }
+
+		/// <summary> a_handle が a_ancestorHandle の下(子・孫)に居るか。自分自身は含まない </summary>
+		bool IsDescendantOf(ObjectHandle a_handle, ObjectHandle a_ancestorHandle) const { return m_upHierarchy->IsDescendantOf(a_handle, a_ancestorHandle); }
 
 		/// <summary>
 		/// 親子の読み取り(ヒエラルキー表示など)
@@ -133,15 +165,27 @@ namespace Engine::GameObject
 		const ObjectHierarchy& GetHierarchy() const { return *m_upHierarchy; }
 
 		//-------------------------------------------------------------
-		// シリアライズ・デシリアライズ
+		// シリアライズ・デシリアライズ : 中身は ObjectSerializer
 		//-------------------------------------------------------------
 
 		/// <summary>
-		/// オブジェクトマネージャーはシーンが保持する
-		/// 現在管理しているすべてのオブジェクトを保存、読込を行う
+		/// 管理しているオブジェクトを全員保存する / 読み込んで足す(読み込みはその場で初期化まで通す)
 		/// </summary>
-		/// <remarks>中身は ObjectSerializer(読み込みはその場で初期化まで通す)</remarks>
-		void Archive(Persistence::Archive& a_ar, const ObjectMetaRegistry* a_pObjMetaRegistry);
+		void Archive(Persistence::Archive& a_ar);
+
+		/// <summary>
+		/// a_rootHandle とその下を、シーンと同じ並びで書き出す(根の親は書かない)
+		/// </summary>
+		void SavePrefab(ObjectHandle a_rootHandle, Persistence::Archive& a_ar);
+
+		/// <summary>
+		/// プレハブを置く
+		/// </summary>
+		/// <param name="a_prefabJson">SavePrefab で書いた中身</param>
+		/// <param name="a_parentHandle">根を付ける親(無効なら根のまま)</param>
+		/// <returns>置いた根(置けなければ無効なハンドル)</returns>
+		/// <remarks>中に居る全員の GUID を振り直す。中どうしの参照も新しい GUID へ付け替わる</remarks>
+		ObjectHandle InstantiatePrefab(const nlohmann::json& a_prefabJson, ObjectHandle a_parentHandle);
 
 		//-------------------------------------------------------------
 		// その他
@@ -153,6 +197,9 @@ namespace Engine::GameObject
 		ObjectContext& RefObjectContext() { return m_objContext; }
 
 	private:
+
+		// 読み込みで Register(根として足す)と RunInitPhases(その場で初期化)を呼ぶため
+		friend class ObjectSerializer;
 
 		//-------------------------------------------------------------
 		// オブジェクト管理
@@ -188,10 +235,13 @@ namespace Engine::GameObject
 		// 1つのオブジェクトの、その段の処理を呼ぶ
 		static void ExecuteObject(BaseObject& a_object, EUpdatePhase a_phase, ObjectContext& a_context);
 
-	private:
+		// そのハンドルの相手のワールド行列(居なければ単位行列)
+		Math::Matrix CalcWorldMatrixOf(ObjectHandle a_handle) const;
 
-		// 読み込みで Register(根として足す)と RunInitPhases(その場で初期化)を呼ぶため
-		friend class ObjectSerializer;
+		// 型とタイプIDの対応表(ワールドのサービスから引く。無ければ nullptr)
+		const ObjectMetaRegistry* GetObjectMetaRegistry() const;
+
+	private:
 
 		// オブジェクトへ配る束
 		ObjectContext m_objContext = {};
@@ -223,7 +273,9 @@ namespace Engine::GameObject
 		_guid.Create();
 		_upObject->SetGUID(_guid);
 
-		return Register(std::move(_upObject), a_parentHandle);
+		const ObjectHandle _handle = Register(std::move(_upObject), a_parentHandle);
+		RunInitPhases();
+		return _handle;
 	}
 
 	template<typename T>

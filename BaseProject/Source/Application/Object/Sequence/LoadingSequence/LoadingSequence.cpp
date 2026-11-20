@@ -1,7 +1,7 @@
 ﻿#include "LoadingSequence.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/EditorField/EditorField.h"
 
@@ -16,7 +16,7 @@
 //     ポインタを持つとシーンの読み込み順に縛られるうえ、保存もできない。
 // ・毎フレーム引き直す
 //     ロード画面は出し入れされるだけで作り直されないので、引き直しても安い
-//     (GameObjectManager::FindByGUID は対応表を引くだけ)。
+//     (ObjectManager::FindByGUID は対応表を引くだけ)。
 //==========================================================================================
 namespace App::Object
 {
@@ -80,7 +80,7 @@ namespace App::Object
 				const auto& _objectVec = a_context.pObjectManager->GetObjects();
 				for (size_t _i = 0; _i < _objectVec.size(); ++_i)
 				{
-					auto* _pGauge = Core::TypeInfo::Cast<UIGauge>(_objectVec[_i].get());
+					auto* _pGauge = Core::TypeInfo::Cast<UIGauge>(_objectVec[_i]);
 					if (!_pGauge) continue;
 
 					// 同名でもIDがぶつからないようにする

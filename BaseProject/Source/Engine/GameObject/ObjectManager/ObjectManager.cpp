@@ -12,16 +12,16 @@ namespace Engine::GameObject
 		m_objContext.pWorld = a_pWorld;
 		m_objContext.pServices = a_pWorld ? a_pWorld->RefEngineServices() : nullptr;
 
-		// TODO : ObjectContext::pObjectManager は GameObjectManager を指す型なので、まだ載せられない。
-		//        GameObjectManager から置き換えるときに、型をこのクラスへ変える
-		m_objContext.pObjectManager = nullptr;
+		// オブジェクトから他のオブジェクトを引けるようにする
+		m_objContext.pObjectManager = this;
 
 		m_upHierarchy = std::make_unique<ObjectHierarchy>();
 	}
 
 	ObjectManager::~ObjectManager()
 	{
-		// 借りているもの(サウンドインスタンス等)を返してから破棄する
+		// 借りているもの(サウンドインスタンス等)を返してから破棄する。
+		// プールはアプリ寿命なので、返さないとシーンを跨いで溜まり続ける
 		for (std::optional<std::unique_ptr<BaseObject>>& _opObject : m_upObjectPool.RefAll())
 		{
 			if (!_opObject.has_value() || !_opObject.value()) continue;
@@ -42,7 +42,7 @@ namespace Engine::GameObject
 		// 消すものを先に外す : 足してすぐ消されたものへは初期化を通さない
 		IsExpiredCheck();
 
-		// 足されたものの初期化を通す
+		// 初期化の残りを通す
 		RunInitPhases();
 
 		// フレームの番号を進める(1フレームだけ有効な集計を持つ側が見る)
@@ -88,8 +88,12 @@ namespace Engine::GameObject
 			a_object.PreUpdate(a_context);
 			break;
 		case EUpdatePhase::Update:
+		{
+			// 遅いフレームの記録 : 長くかかったオブジェクト(群れを一度に出す進行役など)を見分ける
+			ENGINE_HITCH_SCOPE("Object", 1.0, std::string("Update : ") + a_object.GetDisplayName());
 			a_object.Update(a_context);
 			break;
+		}
 		case EUpdatePhase::PostUpdate:
 			// TODO : BaseObject に PostUpdate を足したら呼ぶ
 			break;
@@ -97,8 +101,11 @@ namespace Engine::GameObject
 			// TODO : BaseObject に PreDraw を足したら呼ぶ
 			break;
 		case EUpdatePhase::Draw:
+		{
+			ENGINE_HITCH_SCOPE("Object", 1.0, std::string("Draw : ") + a_object.GetDisplayName());
 			a_object.Draw(a_context);
 			break;
+		}
 		case EUpdatePhase::PostDraw:
 			// TODO : BaseObject に PostDraw を足したら呼ぶ
 			break;
@@ -112,7 +119,7 @@ namespace Engine::GameObject
 	//======================================================================================
 	ObjectHandle ObjectManager::AddObjectByTypeID(uint32_t a_typeID, ObjectHandle a_parentHandle)
 	{
-		const ObjectMetaRegistry* _pRegistry = m_objContext.pServices ? m_objContext.pServices->pObjectRegistry : nullptr;
+		const ObjectMetaRegistry* _pRegistry = GetObjectMetaRegistry();
 		if (!_pRegistry) return {};
 
 		std::unique_ptr<BaseObject> _upObject = _pRegistry->Create(a_typeID);
@@ -123,7 +130,9 @@ namespace Engine::GameObject
 		_guid.Create();
 		_upObject->SetGUID(_guid);
 
-		return Register(std::move(_upObject), a_parentHandle);
+		const ObjectHandle _handle = Register(std::move(_upObject), a_parentHandle);
+		RunInitPhases();
+		return _handle;
 	}
 
 	ObjectHandle ObjectManager::Register(std::unique_ptr<BaseObject> a_upObject, ObjectHandle a_parentHandle)
@@ -132,11 +141,12 @@ namespace Engine::GameObject
 
 		const Core::GUID _guid = a_upObject->GetGUID();
 
-		[[maybe_unused]] BaseObject* _pObject = a_upObject.get();
+		BaseObject* _pObject = a_upObject.get();
 		const ObjectHandle _handle = m_upObjectPool.Add(std::move(a_upObject));
 
-		// TODO : BaseObject::m_handle へ入れる口(ObjectManager を friend にした SetHandle など)ができたら、
-		//        ここで _pObject->SetHandle(_handle) のように刻む
+		// 自分のハンドルと持ち主を刻む(親子はここから引く)
+		_pObject->m_handle = _handle;
+		_pObject->m_pObjectManager = this;
 
 		// GUID が有効なら対応表へ
 		if (_guid.IsValid()) m_guidMap[_guid] = _handle;
@@ -144,7 +154,7 @@ namespace Engine::GameObject
 		// 親子へ登録(親が居なければ根)
 		m_upHierarchy->Register(_handle, a_parentHandle);
 
-		// 初期化は次の BeginFrame(読み込みならその場)で通す
+		// 初期化は呼ぶ側が RunInitPhases で通す(読み込みは全員を並べ終えてから)
 		m_pendingInitHandles.push_back(_handle);
 
 		return _handle;
@@ -165,23 +175,77 @@ namespace Engine::GameObject
 		return _pupObject ? _pupObject->get() : nullptr;
 	}
 
-	ObjectHandle ObjectManager::FindByGUID(const Core::GUID& a_guid) const
+	ObjectHandle ObjectManager::FindHandleByGUID(const Core::GUID& a_guid) const
 	{
 		auto _it = m_guidMap.find(a_guid);
 		return (_it != m_guidMap.end()) ? _it->second : ObjectHandle{};
 	}
 
+	BaseObject* ObjectManager::FindByGUID(const Core::GUID& a_guid) const
+	{
+		// 持ち主は unique_ptr なので、const のプールからでも実体は書き換えられる形で渡せる
+		const std::unique_ptr<BaseObject>* _pupObject = m_upObjectPool.Get(FindHandleByGUID(a_guid));
+		return _pupObject ? _pupObject->get() : nullptr;
+	}
+
+	std::vector<BaseObject*> ObjectManager::GetObjects() const
+	{
+		std::vector<ObjectHandle> _handles = {};
+		for (const ObjectHandle& _rootHandle : m_upHierarchy->GetRoots())
+		{
+			_handles.push_back(_rootHandle);
+			m_upHierarchy->CollectDescendants(_rootHandle, _handles);
+		}
+
+		std::vector<BaseObject*> _objects = {};
+		_objects.reserve(_handles.size());
+		for (const ObjectHandle& _handle : _handles)
+		{
+			const std::unique_ptr<BaseObject>* _pupObject = m_upObjectPool.Get(_handle);
+			if (_pupObject && *_pupObject) _objects.push_back(_pupObject->get());
+		}
+		return _objects;
+	}
+
+	bool ObjectManager::IsManaged(const BaseObject* a_pObject) const
+	{
+		if (!a_pObject) return false;
+
+		// 実体は触らず、持っているポインタと同じアドレスかどうかだけを見る
+		for (const std::optional<std::unique_ptr<BaseObject>>& _opObject : m_upObjectPool.GetAll())
+		{
+			if (_opObject.has_value() && _opObject.value().get() == a_pObject) return true;
+		}
+		return false;
+	}
+
 	//======================================================================================
 	// 親子
 	//======================================================================================
-	bool ObjectManager::SetParent(ObjectHandle a_childHandle, ObjectHandle a_parentHandle)
+	bool ObjectManager::SetParent(ObjectHandle a_childHandle, ObjectHandle a_parentHandle, bool a_isKeepWorld)
 	{
-		if (!IsAlive(a_childHandle)) return false;
+		BaseObject* _pChild = RefObject(a_childHandle);
+		if (!_pChild) return false;
 		if (a_parentHandle.IsValid() && !IsAlive(a_parentHandle)) return false;
 
-		// TODO : 行列の追従(CalcWorldMatrix / RebaseLocal)は、まだ BaseObject が持つ親のポインタで動いている。
-		//        親子をこちらへ移すときに、見た目の置き場所を保つ付け替え(RebaseLocal)もここで行う
-		return m_upHierarchy->ConnectParent(a_childHandle, a_parentHandle);
+		// 付け替える前の親の行列は、外す前に取っておく
+		const Math::Matrix _oldParentWorld = CalcWorldMatrixOf(m_upHierarchy->GetParent(a_childHandle));
+
+		// 輪ができる付け替えはヒエラルキーが断る
+		if (!m_upHierarchy->ConnectParent(a_childHandle, a_parentHandle)) return false;
+
+		// 見た目の置き場所が変わらないよう、自分のローカルを新しい親から見た値へ直す
+		if (a_isKeepWorld)
+		{
+			_pChild->RebaseLocal(_oldParentWorld, CalcWorldMatrixOf(a_parentHandle));
+		}
+		return true;
+	}
+
+	Math::Matrix ObjectManager::CalcWorldMatrixOf(ObjectHandle a_handle) const
+	{
+		const BaseObject* _pObject = GetBaseObject(a_handle);
+		return _pObject ? _pObject->CalcWorldMatrix() : Math::Matrix::Identity();
 	}
 
 	//======================================================================================
@@ -289,14 +353,36 @@ namespace Engine::GameObject
 	//======================================================================================
 	// シリアライズ・デシリアライズ
 	//======================================================================================
-	void ObjectManager::Archive(Persistence::Archive& a_ar, const ObjectMetaRegistry* a_pObjMetaRegistry)
+	const ObjectMetaRegistry* ObjectManager::GetObjectMetaRegistry() const
 	{
-		if (!a_pObjMetaRegistry)
+		return m_objContext.pServices ? m_objContext.pServices->pObjectRegistry : nullptr;
+	}
+
+	void ObjectManager::Archive(Persistence::Archive& a_ar)
+	{
+		const ObjectMetaRegistry* _pRegistry = GetObjectMetaRegistry();
+		if (!_pRegistry)
 		{
 			ENGINE_WARNING("[ObjectManager] ObjectMetaRegistry が無いため保存・読み込みできません");
 			return;
 		}
 
-		ObjectSerializer::Archive(a_ar, *this, *a_pObjMetaRegistry);
+		ObjectSerializer::Archive(a_ar, *this, *_pRegistry);
+	}
+
+	void ObjectManager::SavePrefab(ObjectHandle a_rootHandle, Persistence::Archive& a_ar)
+	{
+		const ObjectMetaRegistry* _pRegistry = GetObjectMetaRegistry();
+		if (!_pRegistry) return;
+
+		ObjectSerializer::SavePrefab(a_ar, *this, *_pRegistry, a_rootHandle);
+	}
+
+	ObjectHandle ObjectManager::InstantiatePrefab(const nlohmann::json& a_prefabJson, ObjectHandle a_parentHandle)
+	{
+		const ObjectMetaRegistry* _pRegistry = GetObjectMetaRegistry();
+		if (!_pRegistry) return {};
+
+		return ObjectSerializer::InstantiatePrefab(a_prefabJson, *this, *_pRegistry, a_parentHandle);
 	}
 }

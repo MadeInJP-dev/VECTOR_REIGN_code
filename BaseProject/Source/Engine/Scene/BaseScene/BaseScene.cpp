@@ -21,7 +21,7 @@
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Graphics/Raytracing/RayEngine.h"
 #include "Engine/Audio/AudioManager.h"
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 
 // アプリ側UIオブジェクト
 
@@ -213,7 +213,7 @@ namespace Engine::Scene
 		// ECS外オブジェクトの生成
 		// 中身はシーン読み込み(Archive)またはエディターの AddObject で追加される。
 		// 自シーンのワールドを渡し、各オブジェクトへは ObjectContext 経由で配らせる。
-		m_upGameObjectManager = std::make_unique<GameObject::GameObjectManager>(m_upWorld.get());
+		m_upObjectManager = std::make_unique<GameObject::ObjectManager>(m_upWorld.get());
 
 		// 音量の席を取る。値はシーンファイルを読んだときに流し込まれる
 		m_audio.Register(a_engine.RefAudioManager());
@@ -539,11 +539,14 @@ namespace Engine::Scene
 		// ここで発行された音には、このシーンの音量の札が付く
 		Audio::VolumeScopeGuard _volumeScope(m_audio.RefAudioManager(), m_audio.GetVolumeScopeID());
 
-		m_upGameObjectManager->PreUpdate();
+		// 消えるもの(と子孫)を外し、初期化の残りを通してから回す
+		m_upObjectManager->BeginFrame(a_dt);
+		m_upObjectManager->PreUpdate(a_dt);
 
 		RunWorldUpdate(*m_upWorld, a_dt);
 
-		m_upGameObjectManager->Update(a_dt);
+		m_upObjectManager->Update(a_dt);
+		m_upObjectManager->PostUpdate(a_dt);
 	}
 
 	void BaseScene::Draw()
@@ -565,7 +568,9 @@ namespace Engine::Scene
 
 		RunWorldDraw(*m_upWorld);
 
-		m_upGameObjectManager->Draw(0.0f);
+		m_upObjectManager->PreDraw(0.0f);
+		m_upObjectManager->Draw(0.0f);
+		m_upObjectManager->PostDraw(0.0f);
 	}
 
 	void BaseScene::Archive(Persistence::Archive& a_ar)
@@ -667,11 +672,11 @@ namespace Engine::Scene
 
 		// ---------------------------------------------------------
 		// ECS外オブジェクト(GameObject)のシリアライズ
-		// タイプインデックス / GUID / データ を GameObjectManager 側で処理する。
+		// タイプインデックス / GUID / データ を ObjectManager 側で処理する。
 		// ---------------------------------------------------------
-		if (m_upGameObjectManager)
+		if (m_upObjectManager)
 		{
-			m_upGameObjectManager->Archive(a_ar);
+			m_upObjectManager->Archive(a_ar);
 		}
 
 		// ---------------------------------------------------------

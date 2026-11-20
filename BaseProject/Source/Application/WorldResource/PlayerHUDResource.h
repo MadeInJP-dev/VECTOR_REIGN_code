@@ -13,7 +13,7 @@ namespace App::WorldResource
 	//
 	// ・HUD がワールドを直接見ていたころは、TargetBoxHUD / UIGauge / HitEffectHUD …が
 	//   それぞれ ForEach でプレイヤーを探し直し、
-	//   「GameObjectManager::Update は ○○System の後なので」という実行順の前提を
+	//   「ObjectManager::Update は ○○System の後なので」という実行順の前提を
 	//   HUD ごとに抱えていた。集めるのを1つのシステムに寄せれば、
 	//   探し方も実行順の前提もここだけで済む。
 	//

@@ -15,7 +15,7 @@
 
 #include "Engine/Scene/SceneManager/SceneManager.h"
 #include "Engine/ECS/World/World.h"
-#include "Engine/GameObject/GameObjectManager/GameObjectManager.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 
 namespace Editor
 {
@@ -154,7 +154,7 @@ namespace Editor
 		//------------------------------------------------------------------
 		if (!m_editContext.pGameObject) return;
 
-		auto* _pObjManager = m_editContext.pServices->pSceneManager->RefGameObjectManager();
+		auto* _pObjManager = m_editContext.pServices->pSceneManager->RefObjectManager();
 		if (!_pObjManager || !_pObjManager->IsManaged(m_editContext.pGameObject))
 		{
 			m_editContext.pGameObject = nullptr;
