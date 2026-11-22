@@ -61,6 +61,12 @@
     <Filter Include="GameObject\BaseObject">
       <UniqueIdentifier>{09600413-01b4-4641-b3f5-474f614d21a2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameObject\Objects">
+      <UniqueIdentifier>{018a9518-f41f-4cca-abf7-4ecf63a2cf17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameObject\Objects\SpriteObject">
+      <UniqueIdentifier>{885d3122-4fcd-41b4-b532-c269532d67c0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="GameObject\ObjectMetaRegistry">
       <UniqueIdentifier>{7b1e5c2a-9d84-4a6f-bf20-2c3f9d8a41e7}</UniqueIdentifier>
     </Filter>
@@ -1004,6 +1010,9 @@
     <ClCompile Include="Source\Engine\GameObject\BaseObject\BaseObject.cpp">
       <Filter>GameObject\BaseObject</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\GameObject\Objects\SpriteObject\SpriteObject.cpp">
+      <Filter>GameObject\Objects\SpriteObject</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.cpp">
       <Filter>GameObject\ObjectMetaRegistry</Filter>
     </ClCompile>
@@ -1834,6 +1843,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h">
       <Filter>GameObject\BaseObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GameObject\Objects\SpriteObject\SpriteObject.h">
+      <Filter>GameObject\Objects\SpriteObject</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h">
       <Filter>GameObject\ObjectMetaRegistry</Filter>

@@ -144,6 +144,7 @@
     <ClCompile Include="Source\Engine\ECS\ECSSelfCheck.cpp" />
     <ClCompile Include="Source\Engine\ECS\ECSEngine.cpp" />
     <ClCompile Include="Source\Engine\GameObject\BaseObject\BaseObject.cpp" />
+    <ClCompile Include="Source\Engine\GameObject\Objects\SpriteObject\SpriteObject.cpp" />
     <ClCompile Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.cpp" />
     <ClCompile Include="Source\Engine\Graphics\GraphicsEngine.cpp" />
     <ClCompile Include="Source\Engine\Graphics\LightManager\LightManager.cpp" />
@@ -505,6 +506,7 @@
     <ClInclude Include="Source\Engine\ECS\World\Profiler\ECSWorldProfiler.h" />
     <ClInclude Include="Source\Engine\EditorField\EditorField.inl" />
     <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h" />
+    <ClInclude Include="Source\Engine\GameObject\Objects\SpriteObject\SpriteObject.h" />
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\DynamicStructuredBuffer.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h" />
     <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\LifecycleTag.h" />
