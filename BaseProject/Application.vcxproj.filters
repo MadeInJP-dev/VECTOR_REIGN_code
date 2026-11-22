@@ -800,9 +800,6 @@
     <ClCompile Include="Source\Application\Systems\Transform\CalcMatrixSystem.cpp">
       <Filter>Systems\Transform</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Transform\JointSwaySystem.cpp">
-      <Filter>Systems\Transform</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Combat\DeathStateSystem.cpp">
       <Filter>Systems\Combat</Filter>
     </ClCompile>
@@ -1315,9 +1312,6 @@
     <ClInclude Include="Source\Application\Components\Transform\FollowAnimationNodeComponent.h">
       <Filter>Components\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Components\Transform\JointSwayComponent.h">
-      <Filter>Components\Transform</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\Components\Entity\SpawnerComponent.h">
       <Filter>Components\Entity</Filter>
     </ClInclude>
@@ -1796,9 +1790,6 @@
       <Filter>Systems\Transform</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Transform\CalcMatrixSystem.h">
-      <Filter>Systems\Transform</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Transform\JointSwaySystem.h">
       <Filter>Systems\Transform</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Combat\DeathStateSystem.h">

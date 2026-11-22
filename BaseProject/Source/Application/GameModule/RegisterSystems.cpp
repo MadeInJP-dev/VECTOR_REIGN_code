@@ -30,7 +30,6 @@
 #include "Application/Systems/Camera/PostCameraCoreSystems/AimTargetSystem.h"
 #include "Application/Systems/Render/ModelFadeSystem.h"
 #include "Application/Systems/Transform/CalcMatrixSystem.h"
-#include "Application/Systems/Transform/JointSwaySystem.h"
 #include "Application/Systems/Combat/LockOnTargetSystem.h"
 #include "Application/Systems/Weapon/MissileSalvoSystem.h"
 #include "Application/Systems/Animation/AnimatorSystem.h"
@@ -190,7 +189,6 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::InputMoveSystem>();
 		a_world.RegisterSystem<System::GravitySystem>();
 		a_world.RegisterSystem<System::RotationSystem>();
-		a_world.RegisterSystem<System::JointSwaySystem>();
 		// プレイヤーの旋回は「撃っているか」で進行方向/狙い方向を切り替えるので専用システムが持つ
 		a_world.RegisterSystem<System::LockOnRotationSystem>();
 		a_world.RegisterSystem<System::FaceTargetSystem>();
