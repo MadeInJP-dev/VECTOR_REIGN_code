@@ -415,6 +415,12 @@
     <Filter Include="Object\UI\Widget\UIScrollHandle">
       <UniqueIdentifier>{d5208b02-119e-42e8-9ae2-a94bf79e01a8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\Core">
+      <UniqueIdentifier>{bb44ebca-d1ef-4359-be29-6850f7a9ac5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Core\EmptyObject">
+      <UniqueIdentifier>{7842ce4f-87aa-4fe3-b966-0c079c0b50c6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Application\AppPCH.cpp" />
@@ -1117,6 +1123,9 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBase.cpp">
       <Filter>Object\Sequence\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Core\EmptyObject\EmptyObject.cpp">
+      <Filter>Object\Core\EmptyObject</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2256,6 +2265,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\Core\SequenceBase.h">
       <Filter>Object\Sequence\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Core\EmptyObject\EmptyObject.h">
+      <Filter>Object\Core\EmptyObject</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
