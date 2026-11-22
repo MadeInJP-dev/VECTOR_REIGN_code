@@ -59,7 +59,7 @@ namespace App::Object
 
 		// 大きさは UI ごとに違ってよいので、位置だけ入れる(判定はその UI の設定のまま)。
 		// ピボットのずらしには行の大きさを使う
-		const UIAnchor& _anchor = _pUI->GetAnchor();
+		const Engine::GameObject::SpriteTransform& _anchor = _pUI->GetTransform();
 		_pUI->SetWorldPixelPos({
 			m_rowTopLeft.x + a_item.offsetX + m_rowSize.x * _anchor.pivot.x,
 			m_rowTopLeft.y + m_rowSize.y * _anchor.pivot.y

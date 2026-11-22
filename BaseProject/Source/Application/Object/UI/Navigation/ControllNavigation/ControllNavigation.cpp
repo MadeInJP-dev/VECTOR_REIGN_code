@@ -59,7 +59,7 @@ namespace App::Object
 			if (!_isShown) continue;
 
 			// 左端を今の位置へ合わせる。ピボットが中央の UI でも左詰めになるよう、ピボットのぶんだけ右へ置く
-			const UIAnchor _anchor = _pUI->CalcWorldAnchor();
+			const Engine::GameObject::SpriteTransform _anchor = _pUI->CalcWorldTransform();
 			const float _width = _anchor.pixelSize.x * _anchor.scale;
 			const float _pivotX = _cursorX + _anchor.pivot.x * _width;
 
@@ -145,7 +145,7 @@ namespace App::Object
 		if (!_pBand) return m_paddingLeft;
 
 		// 帯の左端 : ピボットから、ピボットより左にある幅のぶんだけ戻る(回転は見ない)
-		const UIAnchor _anchor = _pBand->CalcWorldAnchor();
+		const Engine::GameObject::SpriteTransform _anchor = _pBand->CalcWorldTransform();
 		const float _left = _anchor.pixelPos.x - _anchor.pivot.x * _anchor.pixelSize.x * _anchor.scale;
 		return _left + m_paddingLeft;
 	}
@@ -263,7 +263,7 @@ namespace App::Object
 			// 幅が無いと次の項目と重なるので知らせる
 			if (const UIBase* _pUI = Picker::Find<UIBase>(_pObjectManager, _item.uiGUID))
 			{
-				if (_pUI->GetAnchor().pixelSize.x <= 0.0f)
+				if (_pUI->GetTransform().pixelSize.x <= 0.0f)
 				{
 					Engine::EditorField::WarningText("UI の PixelSize.x が 0 : 次の項目と重なる");
 				}

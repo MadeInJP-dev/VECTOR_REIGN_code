@@ -36,7 +36,7 @@ namespace App::Object::Decoration
 
 		/// <summary>エレメントの矩形ではなく、親(UI)の矩形に当てるか</summary>
 		/// <remarks>
-		/// 親の大きさ(UIAnchor::pixelSize)・ピボット・回転をそのまま使う。
+		/// 親の大きさ(SpriteTransform::pixelSize)・ピボット・回転をそのまま使う。
 		/// 並べる側が毎フレーム親の大きさを入れ直す UI(設定画面の行・スクロールバー)でも、判定が追従する
 		/// </remarks>
 		bool isUseParentRect = false;

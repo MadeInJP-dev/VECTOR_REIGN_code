@@ -110,13 +110,13 @@ namespace App::Object
 			return false;
 		}
 
-		if (m_anchor.curveAngle != 0.0f)
+		if (m_surface.curveAngle != 0.0f)
 		{
 			a_outReason = "自分の湾曲を持っている";
 			return false;
 		}
 
-		if (m_anchor.isScanLine != _pParent->m_anchor.isScanLine || m_isHUD != _pParent->m_isHUD)
+		if (m_surface.isScanLine != _pParent->m_surface.isScanLine || m_isHUD != _pParent->m_isHUD)
 		{
 			a_outReason = "スキャンライン・HUD の設定が親と違う";
 			return false;
@@ -143,7 +143,7 @@ namespace App::Object
 		}
 
 		Math::Color _unused = {};
-		if (!DivideColor(m_anchor.color, _pParent->m_anchor.color, _unused))
+		if (!DivideColor(m_color, _pParent->GetColor(), _unused))
 		{
 			a_outReason = "親の色に 0 の成分がある(色を畳み込めない)";
 			return false;
@@ -178,11 +178,11 @@ namespace App::Object
 
 		UIBase* _pParent = Core::TypeInfo::Cast<UIBase>(RefObjectManager() ? RefObjectManager()->RefObject(GetParentHandle()) : nullptr);
 
-		const UIAnchor _selfWorld = CalcWorldAnchor();
-		const UIAnchor _parentWorld = _pParent->CalcWorldAnchor();
+		const Engine::GameObject::SpriteTransform _selfWorld = CalcWorldTransform();
+		const Engine::GameObject::SpriteTransform _parentWorld = _pParent->CalcWorldTransform();
 
 		Math::Color _colorMul = {};
-		DivideColor(m_anchor.color, _pParent->m_anchor.color, _colorMul);
+		DivideColor(m_color, _pParent->GetColor(), _colorMul);
 
 		constexpr float SCALE_EPSILON = 1e-6f;
 		const float _parentScale = (std::fabs(_parentWorld.scale) > SCALE_EPSILON) ? _parentWorld.scale : 1.0f;
@@ -196,12 +196,12 @@ namespace App::Object
 
 			// ずれ・倍率には飾り全体の倍率も掛かっているので、畳み込んでから親の値へ直す
 			const float _selfScale = _selfWorld.scale * m_decoration.GetScale();
-			const Math::Vector2 _screenPos = _selfWorld.pixelPos + UIAnchor::RotateDeg(_source.GetOffsetPos() * _selfScale * _source.GetScale(), _selfWorld.rotation);
+			const Math::Vector2 _screenPos = _selfWorld.pixelPos + Engine::GameObject::SpriteTransform::RotateDeg(_source.GetOffsetPos() * _selfScale * _source.GetScale(), _selfWorld.rotation);
 			// 画面での大きさが変わらないよう、親の倍率 × 親の飾り全体の倍率で割る
 			const float _parentDecorationScale = _pParent->m_decoration.GetScale();
 			const float _parentAllScale = (std::fabs(_parentScale * _parentDecorationScale) > SCALE_EPSILON) ? _parentScale * _parentDecorationScale : 1.0f;
 			const float _newScale = _source.GetScale() * _selfScale / _parentAllScale;
-			const Math::Vector2 _parentLocal = UIAnchor::RotateDeg(_screenPos - _parentWorld.pixelPos, -_parentWorld.rotation) / _parentAllScale;
+			const Math::Vector2 _parentLocal = Engine::GameObject::SpriteTransform::RotateDeg(_screenPos - _parentWorld.pixelPos, -_parentWorld.rotation) / _parentAllScale;
 
 			_element.SetOffsetPos((std::fabs(_newScale) > SCALE_EPSILON) ? _parentLocal / _newScale : _parentLocal);
 			_element.SetRotation(_source.GetRotation() + _selfWorld.rotation - _parentWorld.rotation);

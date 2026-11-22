@@ -100,10 +100,10 @@ namespace App::Object
 		if (a_pUI->HasHitBody()) return a_pUI->IsPointInsideSelf(a_cursorPos);
 
 		// 画面での置き場所(実行中だけのずらし・親の行列込み)
-		const UIAnchor _anchor = a_pUI->CalcWorldAnchor();
+		const Engine::GameObject::SpriteTransform _anchor = a_pUI->CalcWorldTransform();
 		if (!_anchor.HasSize()) return false;
 
-		return UIAnchor::IsPointInside(
+		return Engine::GameObject::SpriteTransform::IsPointInside(
 			a_cursorPos,
 			_anchor.pixelPos,
 			_anchor.pixelSize * _anchor.scale,
@@ -145,7 +145,7 @@ namespace App::Object
 		const UIBase* _pArea = Picker::Find<UIBase>(a_context.pObjectManager, m_areaGUID);
 		if (!_pArea) return 0.0f;
 
-		const UIAnchor _anchor = _pArea->CalcWorldAnchor();
+		const Engine::GameObject::SpriteTransform _anchor = _pArea->CalcWorldTransform();
 		return _anchor.pixelSize.x * _anchor.scale;
 	}
 

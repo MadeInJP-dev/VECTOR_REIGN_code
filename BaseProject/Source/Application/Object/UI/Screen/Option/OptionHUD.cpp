@@ -48,9 +48,9 @@ namespace App::Object
 		// 置いた直後からクラスの冒頭の図の形になるようにしておく。
 		// 保存されたシーンを読むときは、ここで入れた値も飾りも読んだもので置き換わる
 		//------------------------------------------------------------------
-		m_anchor.pixelPos = { BASE_SCREEN_WIDTH * 0.5f, BASE_SCREEN_HEIGHT * 0.5f };
-		m_anchor.pixelSize = { FRAME_WIDTH, FRAME_HEIGHT };
-		m_anchor.editSize = m_anchor.pixelSize;
+		m_transform.pixelPos = { BASE_SCREEN_WIDTH * 0.5f, BASE_SCREEN_HEIGHT * 0.5f };
+		m_transform.pixelSize = { FRAME_WIDTH, FRAME_HEIGHT };
+		m_transform.editSize = m_transform.pixelSize;
 
 		auto& _frame = AddDecoration<Decoration::UISpriteElement>();
 		_frame.SetName("Frame");

@@ -36,7 +36,7 @@ namespace App::Object
 		{
 			auto& _reticle = AddDecoration<Decoration::UISpriteElement>();
 			_reticle.SetName("Reticle");
-			_reticle.SetPixelSize(m_anchor.pixelSize);
+			_reticle.SetPixelSize(m_transform.pixelSize);
 			_reticle.RefImage().emplace().texGUID = a_context.pServices->pAssetDatabase->GetGUIDFromFilePath(RETICLE_TEXTURE_PATH);
 		}
 	}
@@ -55,7 +55,7 @@ namespace App::Object
 	float CombatReticleHUD::CalcArtRadius() const
 	{
 		// 縦横で違う場合は小さい方。円としてはみ出さない側に合わせる
-		const float _half = std::min(m_anchor.pixelSize.x, m_anchor.pixelSize.y) * 0.5f;
+		const float _half = std::min(m_transform.pixelSize.x, m_transform.pixelSize.y) * 0.5f;
 		return std::max(_half, 0.0f);
 	}
 

@@ -17,66 +17,6 @@
 
 namespace App::Object
 {
-	namespace
-	{
-		//----------------------------------------------------------------------------------
-		// 画面の上での置き場所(位置・回転・倍率・Z順)
-		//
-		// UI の行列は「倍率 → Z軸回り → 平行移動」だけでできているので、
-		// 掛け合わせても必ずこの4つへ戻せる(倍率は縦横同じ)
-		//----------------------------------------------------------------------------------
-		struct UIPlacement
-		{
-			Math::Vector2 pos = {};		// px
-			float rotation = 0.0f;		// 度(UIAnchor::RotateDeg と同じ向き)
-			float scale = 1.0f;
-			float layer = 0.0f;			// Z順(行列の Z の移動に入れる。倍率は掛からないので親子で足し算になる)
-		};
-
-		// 置き場所から行列を組む。行ベクトルなので点は 倍率 → 回転 → 移動 の順に掛かり、
-		// UIAnchor::ToScreenPos と同じ点へ移る(1行目・2行目の回し方は RotateDeg と同じ向き)。
-		// Z は倍率を掛けずに移動だけ持たせるので、子の Z順は「親の Z順 + 自分の Z順」になる
-		Math::Matrix MakeUIMatrix(const UIPlacement& a_placement)
-		{
-			const float _rad = DirectX::XMConvertToRadians(a_placement.rotation);
-			const float _cos = std::cos(_rad) * a_placement.scale;
-			const float _sin = std::sin(_rad) * a_placement.scale;
-
-			return Math::Matrix(
-				 _cos, _sin, 0.0f, 0.0f,
-				-_sin, _cos, 0.0f, 0.0f,
-				 0.0f, 0.0f, 1.0f, 0.0f,
-				 a_placement.pos.x, a_placement.pos.y, a_placement.layer, 1.0f);
-		}
-
-		// 行列から置き場所へ戻す
-		UIPlacement DecomposeUIMatrix(const Math::Matrix& a_matrix)
-		{
-			UIPlacement _placement = {};
-			_placement.pos = { a_matrix._41, a_matrix._42 };
-			_placement.scale = std::sqrt(a_matrix._11 * a_matrix._11 + a_matrix._12 * a_matrix._12);
-			_placement.rotation = DirectX::XMConvertToDegrees(std::atan2(a_matrix._12, a_matrix._11));
-			_placement.layer = a_matrix._43;
-			return _placement;
-		}
-
-		// 親の置き場所の中の点(親から見た値)を、画面の点へ
-		Math::Vector2 ToParentScreen(const UIPlacement& a_parent, const Math::Vector2& a_localPos)
-		{
-			return a_parent.pos + UIAnchor::RotateDeg(a_localPos * a_parent.scale, a_parent.rotation);
-		}
-
-		// 画面の点を、親の置き場所の中の点(親から見た値)へ。倍率が0の親の中には戻せないので false
-		bool ToParentLocal(const UIPlacement& a_parent, const Math::Vector2& a_screenPos, Math::Vector2& a_outLocalPos)
-		{
-			constexpr float SCALE_EPSILON = 1e-6f;
-			if (std::fabs(a_parent.scale) < SCALE_EPSILON) return false;
-
-			a_outLocalPos = UIAnchor::RotateDeg(a_screenPos - a_parent.pos, -a_parent.rotation) / a_parent.scale;
-			return true;
-		}
-	}
-
 	//======================================================================================
 	// UIManager への名乗りと外れ
 	//--------------------------------------------------------------------------------------
@@ -312,96 +252,6 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 画面での置き場所
-	//--------------------------------------------------------------------------------------
-	// 親の行列から親の置き場所を取り出し、自分のアンカーをその中へ置く。
-	// 自分の行列ごと掛けて戻さないのは、回転の値(370度など入れた値)を
-	// 丸めずにそのまま残すため。結果は CalcWorldMatrix を戻したものと同じになる
-	//======================================================================================
-	UIAnchor UIBase::CalcWorldAnchor() const
-	{
-		UIAnchor _world = m_anchor;
-		_world.pixelPos = m_anchor.pixelPos + m_runtimeOffset;
-
-		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
-		const Engine::GameObject::BaseObject* _pParent = _pManager ? _pManager->GetBaseObject(GetParentHandle()) : nullptr;
-		if (!_pParent) return _world;
-
-		const Math::Matrix _parentWorld = _pParent->CalcWorldMatrix();
-
-		// 置き場所を持たない親(進行役など)だけを辿ったときは何も変わらない
-		if (_parentWorld == Math::Matrix::Identity()) return _world;
-
-		const UIPlacement _parent = DecomposeUIMatrix(_parentWorld);
-		_world.pixelPos = ToParentScreen(_parent, _world.pixelPos);
-		_world.rotation = m_anchor.rotation + _parent.rotation;
-		_world.scale = m_anchor.scale * _parent.scale;
-		_world.layer = m_anchor.layer + _parent.layer;
-		return _world;
-	}
-
-	void UIBase::SetWorldPixelPos(const Math::Vector2& a_screenPos)
-	{
-		Math::Vector2 _localPos = a_screenPos;
-
-		const Engine::GameObject::ObjectManager* _pManager = GetObjectManager();
-		if (const Engine::GameObject::BaseObject* _pParent = _pManager ? _pManager->GetBaseObject(GetParentHandle()) : nullptr)
-		{
-			const UIPlacement _parent = DecomposeUIMatrix(_pParent->CalcWorldMatrix());
-			if (!ToParentLocal(_parent, a_screenPos, _localPos)) return;
-		}
-
-		// 実行中だけのずらしは保存しないので、アンカーには入れない
-		m_anchor.pixelPos = _localPos - m_runtimeOffset;
-	}
-
-	void UIBase::SetWorldPixelRect(const Math::Vector2& a_topLeft, const Math::Vector2& a_size)
-	{
-		m_anchor.pixelSize = a_size;
-		SetWorldPixelPos({
-			a_topLeft.x + a_size.x * m_anchor.pivot.x,
-			a_topLeft.y + a_size.y * m_anchor.pivot.y
-		});
-	}
-
-	//======================================================================================
-	// 行列 : 子の UI はこれに追従する
-	//======================================================================================
-	Math::Matrix UIBase::CalcLocalMatrix() const
-	{
-		UIPlacement _placement = {};
-		_placement.pos = m_anchor.pixelPos + m_runtimeOffset;
-		_placement.rotation = m_anchor.rotation;
-		_placement.scale = m_anchor.scale;
-		_placement.layer = m_anchor.layer;
-		return MakeUIMatrix(_placement);
-	}
-
-	//======================================================================================
-	// 親が変わっても画面での置き場所を保つ
-	//--------------------------------------------------------------------------------------
-	// 画面での置き場所を古い親の中で求め、新しい親の中の値へ戻す。
-	// 回転・倍率・Z順は差だけを足し引きする(親が回っていなければ入れた値がそのまま残る)
-	//======================================================================================
-	void UIBase::RebaseLocal(const Math::Matrix& a_oldParentWorld, const Math::Matrix& a_newParentWorld)
-	{
-		if (a_oldParentWorld == a_newParentWorld) return;
-
-		const UIPlacement _oldParent = DecomposeUIMatrix(a_oldParentWorld);
-		const UIPlacement _newParent = DecomposeUIMatrix(a_newParentWorld);
-
-		const Math::Vector2 _screenPos = ToParentScreen(_oldParent, m_anchor.pixelPos + m_runtimeOffset);
-
-		Math::Vector2 _localPos = {};
-		if (!ToParentLocal(_newParent, _screenPos, _localPos)) return;
-
-		m_anchor.pixelPos = _localPos - m_runtimeOffset;
-		m_anchor.rotation = m_anchor.rotation + _oldParent.rotation - _newParent.rotation;
-		m_anchor.scale = m_anchor.scale * _oldParent.scale / _newParent.scale;
-		m_anchor.layer = m_anchor.layer + _oldParent.layer - _newParent.layer;
-	}
-
-	//======================================================================================
 	// 自分の当たり判定の内側か
 	//--------------------------------------------------------------------------------------
 	// UI が持つのは「判定を受けるか」だけ。当たったかどうかは飾りのボディが答える。
@@ -445,19 +295,20 @@ namespace App::Object
 			if (a_uiPos.x > _clip.max.x || a_uiPos.y > _clip.max.y) return false;
 		}
 
-		// 見えている飾りの範囲(無ければアンカーの矩形)
-		const UIAnchor _anchor = CalcWorldAnchor();
+		// 見えている飾りの範囲(無ければ自分の矩形)
+		using Engine::GameObject::SpriteTransform;
+		const SpriteTransform _world = CalcWorldTransform();
 
 		Math::Vector2 _center = {};
 		Math::Vector2 _size = {};
 		if (CalcDecorationBounds(_center, _size))
 		{
-			return UIAnchor::IsPointInside(
-				a_uiPos, _anchor.ToScreenPos(_center), _size * _anchor.scale, { 0.5f, 0.5f }, _anchor.rotation, {});
+			return SpriteTransform::IsPointInside(
+				a_uiPos, _world.ToScreenPos(_center), _size * _world.scale, { 0.5f, 0.5f }, _world.rotation, {});
 		}
 
-		if (!_anchor.HasSize()) return false;
-		return UIAnchor::IsPointInside(a_uiPos, _anchor.pixelPos, _anchor.pixelSize, _anchor.pivot, _anchor.rotation, {});
+		if (!_world.HasSize()) return false;
+		return SpriteTransform::IsPointInside(a_uiPos, _world.pixelPos, _world.pixelSize, _world.pivot, _world.rotation, {});
 	}
 
 	//======================================================================================
@@ -616,12 +467,32 @@ namespace App::Object
 	Decoration::ParentTransform UIBase::MakeParentTransform() const
 	{
 		// 画面での置き場所(実行中だけのずらし・親の行列込み)から出す
-		return CalcWorldAnchor().MakeParentTransform();
+		const Engine::GameObject::SpriteTransform _world = CalcWorldTransform();
+
+		Decoration::ParentTransform _parentTr = {};
+		_parentTr.pixelPos = _world.pixelPos;
+		_parentTr.rotation = _world.rotation;
+		_parentTr.scale = _world.scale;
+		_parentTr.layer = _world.layer;
+		_parentTr.color = m_color;
+		return _parentTr;
 	}
 
 	Decoration::ParentOption UIBase::MakeParentOption() const
 	{
-		Decoration::ParentOption _parentOp = m_anchor.MakeParentOption();
+		Decoration::ParentOption _parentOp = {};
+
+		// 弧はUIにつき1本。飾りごとの大きさではなく自分の矩形を基準に張るので、
+		// 幅の違う枠と中身(ゲージの残量など)が同じ弧に乗る
+		_parentOp.parentSize = m_transform.pixelSize;
+		_parentOp.parentPivot = m_transform.pivot;
+
+		_parentOp.curveCenter = m_surface.curveCenter;
+		_parentOp.curveRadius = m_surface.curveRadius;
+		_parentOp.curveAngle = m_surface.curveAngle;
+
+		_parentOp.isScanLine = m_surface.isScanLine;
+
 		_parentOp.opClipRect = m_opClipRect;
 		return _parentOp;
 	}
@@ -725,20 +596,13 @@ namespace App::Object
 		// 派生のぶんは派生側で別の区切りに入れるので、ここへ足しても派生の読み出しはずれない
 		Engine::Persistence::ArchiveSection _section(a_ar, "UIBase");
 
-		// ---- アンカー ----
-		a_ar.Field("Color", m_anchor.color);
-
-		a_ar.Field("PosPixel", m_anchor.pixelPos);
-		a_ar.Field("SizePixel", m_anchor.pixelSize);
-		a_ar.Field("m_rotation", m_anchor.rotation);
-		a_ar.Field("m_pivot", m_anchor.pivot);
-		a_ar.Field("m_layer", m_anchor.layer);
-		a_ar.Field("m_scale", m_anchor.scale);
+		// ---- 色と置き場所(SpriteObject。キーと並びは SpriteObject::ArchiveSprite) ----
+		ArchiveSprite(a_ar);
 
 		// 湾曲(UI全体に1本の弧として掛かる)
-		a_ar.Field("CurveCenter", m_anchor.curveCenter);
-		a_ar.Field("CurveRadius", m_anchor.curveRadius);
-		a_ar.Field("CurveAngle", m_anchor.curveAngle);
+		a_ar.Field("CurveCenter", m_surface.curveCenter);
+		a_ar.Field("CurveRadius", m_surface.curveRadius);
+		a_ar.Field("CurveAngle", m_surface.curveAngle);
 
 		// 出し分けの状態
 		a_ar.Field("IsVisible", m_isVisible);
@@ -750,7 +614,7 @@ namespace App::Object
 		if (!a_ar.IsLegacyLayout())
 		{
 			a_ar.Field("IsHUD", m_isHUD);
-			a_ar.Field("IsScanLine", m_anchor.isScanLine);
+			a_ar.Field("IsScanLine", m_surface.isScanLine);
 
 			// 出し入れと合図の演出。自分の区切りを持つので、この後ろへ足しても読み出しはずれない
 			m_transition.Archive(a_ar);
@@ -797,8 +661,6 @@ namespace App::Object
 				m_opGamepadDecoration = std::nullopt;
 			}
 		}
-
-		m_anchor.editSize = m_anchor.pixelSize;
 
 		if (!a_ar.IsLoading()) return;
 

@@ -23,7 +23,7 @@ namespace App::Object
 			if (!_pUI) continue;
 
 			// 大きさはボタンの設定のまま、位置だけ入れる。ピボットのずらしには行の大きさを使う
-			const UIAnchor& _anchor = _pUI->GetAnchor();
+			const Engine::GameObject::SpriteTransform& _anchor = _pUI->GetTransform();
 			_pUI->SetWorldPixelPos({
 				a_rowTopLeft.x + _item.offsetX + a_rowSize.x * _anchor.pivot.x,
 				a_rowTopLeft.y + a_rowSize.y * _anchor.pivot.y

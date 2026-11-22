@@ -2,7 +2,8 @@
 // UIBase のエディター用の処理(インスペクター・ギズモ)
 //
 // 実行時の処理(UIBase.cpp)と分けてある。中身の編集欄はそれぞれの持ち主が持つ :
-//   アンカー       … UIAnchor::DrawInspector
+//   色と置き場所   … SpriteObject::DrawSpriteInspector / DrawGizmo(エンジン側)
+//   湾曲・スキャンライン … UISurface::DrawInspector
 //   カーソルへの反応・項目移動 … UISelectable(UISelectableInspector.cpp)
 //   飾り(UIマテリアル込み) … Decoration::UIDecoration::DrawInspector / DrawGizmo
 //   演出          … UITransition::DrawSettingsInspector
@@ -28,9 +29,9 @@ namespace App::Object
 		if (!a_context.pServices->pMainEngine || !a_context.pServices->pResourceManager) return;
 
 		// ウィンドウサイズの取得
-		const auto* _pGraphicsEngine = a_context.pServices->pMainEngine->RefGraphicsEngine();
-		const float _w = static_cast<float>(_pGraphicsEngine->GetRenderWidth());
-		const float _h = static_cast<float>(_pGraphicsEngine->GetRenderHeight());
+		float _w = 0.0f;
+		float _h = 0.0f;
+		TryGetRenderSize(a_context, _w, _h);
 
 		// 表示するか : 出し分けを持つ画面(ホームなど)は進行役がここを切り替える
 		// SetVisible を通すので、出し入れの演出を付けていればここで確かめられる
@@ -56,17 +57,23 @@ namespace App::Object
 		Engine::EditorField::Field("HitTarget", m_isHitTarget);
 		Engine::EditorField::Tooltip("立てると、ボディ(Hit Body)を持つ飾りにカーソルが重なっているかで当たりを取る。切るとカーソルが乗らない");
 
-		// 置き場所
-		m_anchor.DrawInspector(_w, _h);
+		// 色と置き場所(SpriteObject)
+		// PixelSize は自分の矩形(当たり判定・判定円の基準)。見た目は飾り側のサイズが決める
+		DrawSpriteInspector(_w, _h);
 
-		// アンカーの位置・回転・倍率は親から見た値。親が居るときは画面での値も出しておく
+		// 置き場所の位置・回転・倍率は親から見た値。親が居るときは画面での値も出しておく
 		if (const Engine::GameObject::BaseObject* _pParent = (RefObjectManager() ? RefObjectManager()->RefObject(GetParentHandle()) : nullptr))
 		{
-			const UIAnchor _worldAnchor = CalcWorldAnchor();
+			const Engine::GameObject::SpriteTransform _world = CalcWorldTransform();
 			Engine::EditorField::HelpText("Screen : Pos(%.1f, %.1f) Rot %.1f Scale %.2f Layer %.1f",
-				_worldAnchor.pixelPos.x, _worldAnchor.pixelPos.y, _worldAnchor.rotation, _worldAnchor.scale, _worldAnchor.layer);
+				_world.pixelPos.x, _world.pixelPos.y, _world.rotation, _world.scale, _world.layer);
 			Engine::EditorField::Tooltip("上の値は親(%s)から見たもの。こちらは親の行列を掛けた画面での値", _pParent->GetDisplayName());
 		}
+
+		Engine::EditorField::Line();
+
+		// 湾曲・スキャンライン
+		m_surface.DrawInspector(m_transform.pixelSize.x);
 
 		// カーソルへの反応と項目移動(反応する UI = UISelectable だけ)
 		DrawSelectableInspector(a_context);
@@ -190,38 +197,19 @@ namespace App::Object
 	bool UIBase::DrawGizmo(const Engine::GameObject::ObjectGizmoContext& a_ctx, Engine::GameObject::ObjectContext& a_context)
 	{
 		if (a_ctx.viewportSize.x <= 0.0f || a_ctx.viewportSize.y <= 0.0f) return false;
-		if (!a_context.pServices || !a_context.pServices->pMainEngine) return false;
 
 		// ウィンドウサイズの取得
-		const auto* _pGraphicsEngine = a_context.pServices->pMainEngine->RefGraphicsEngine();
-		const float _w = static_cast<float>(_pGraphicsEngine->GetRenderWidth());
-		const float _h = static_cast<float>(_pGraphicsEngine->GetRenderHeight());
-		if (_w <= 0.0f || _h <= 0.0f) return false;
+		float _w = 0.0f;
+		float _h = 0.0f;
+		if (!TryGetRenderSize(a_context, _w, _h)) return false;
 
 		// 飾りのボディの枠と、開いている飾りのハンドル。
-		// アンカーのハンドルより先に置くこと : 重なったときは先に置いたほうが掴まれるので、
-		// OffsetPos が 0 の飾り(アンカーと同じ位置)でも飾りのほうを動かせる
+		// ピボットのハンドルより先に置くこと : 重なったときは先に置いたほうが掴まれるので、
+		// OffsetPos が 0 の飾り(ピボットと同じ位置)でも飾りのほうを動かせる
 		RefEditDecoration().DrawGizmo(a_ctx, MakeParentTransform(), MakeParentOption(), _w, _h);
 
-		// ゲーム内ピクセル(左上原点) から シーンビュー上ピクセルへ。
-		// ハンドルは画面でのピボット位置を指す(アンカーの値は親から見たものなので、親の行列を掛けてから)
-		const Math::Vector2 _pixelPos = GetWorldPixelPos();
-
-		Math::Vector2 _handle = {};
-		_handle.x = a_ctx.viewportPos.x + (_pixelPos.x / _w) * a_ctx.viewportSize.x;
-		_handle.y = a_ctx.viewportPos.y + (_pixelPos.y / _h) * a_ctx.viewportSize.y;
-
-		// ギズモハンドルの半径 : ピクセル
-		static const float HANDLE_RADIUS = 9.0f;
-
-		// ドラッグ中はマウス位置からピクセル座標を逆算して更新
-		Math::Vector2 _mouse = {};
-		if (Engine::EditorField::ScreenHandle("##UIGizmo", _handle, HANDLE_RADIUS, _mouse))
-		{
-			const float _u = (_mouse.x - a_ctx.viewportPos.x) / a_ctx.viewportSize.x;	// 0..1
-			const float _v = (_mouse.y - a_ctx.viewportPos.y) / a_ctx.viewportSize.y;	// 0..1
-			SetWorldPixelPos({ std::clamp(_u * _w, 0.0f, _w), std::clamp(_v * _h, 0.0f, _h) });
-		}
+		// 画面でのピボット位置のハンドル(SpriteObject)
+		SpriteObject::DrawGizmo(a_ctx, a_context);
 
 		return true;
 	}

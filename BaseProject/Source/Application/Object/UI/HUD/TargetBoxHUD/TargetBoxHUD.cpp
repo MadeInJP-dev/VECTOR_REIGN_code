@@ -33,10 +33,10 @@ namespace App::Object
 
 		// サイズが0のままだと何も見えないので、既定サイズを入れておく。
 		// 保存値を読み終えた後に見るので、シーンに入っている値は潰さない
-		if (m_anchor.pixelSize.x <= 0.0f || m_anchor.pixelSize.y <= 0.0f)
+		if (m_transform.pixelSize.x <= 0.0f || m_transform.pixelSize.y <= 0.0f)
 		{
-			m_anchor.pixelSize = { DEFAULT_BOX_SIZE, DEFAULT_BOX_SIZE };
-			m_anchor.editSize = m_anchor.pixelSize;
+			m_transform.pixelSize = { DEFAULT_BOX_SIZE, DEFAULT_BOX_SIZE };
+			m_transform.editSize = m_transform.pixelSize;
 		}
 
 		//--------------------------------------------------------------
@@ -52,13 +52,13 @@ namespace App::Object
 			auto& _box = AddDecoration<Decoration::UISpriteElement>();
 			_box.SetName("TargetBox");
 			_box.SetGroup(GROUP_NORMAL);
-			_box.SetPixelSize(m_anchor.pixelSize);
+			_box.SetPixelSize(m_transform.pixelSize);
 			_box.RefImage().emplace().texGUID = _texGUID;
 
 			auto& _lock = AddDecoration<Decoration::UISpriteElement>();
 			_lock.SetName("LockBox");
 			_lock.SetGroup(GROUP_LOCK);
-			_lock.SetPixelSize(m_anchor.pixelSize);
+			_lock.SetPixelSize(m_transform.pixelSize);
 			_lock.SetRotation(DEFAULT_LOCK_ROTATION);
 			_lock.SetScale(DEFAULT_LOCK_SCALE);
 			_lock.RefImage().emplace().texGUID = _texGUID;

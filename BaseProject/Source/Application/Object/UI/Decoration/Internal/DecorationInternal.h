@@ -17,7 +17,7 @@ namespace Engine::Resource { class ResourceManager; }
 
 namespace App::Object::Decoration::Internal
 {
-	// 度で回す : UIAnchor::IsPointInside と同じ向き(時計回り)
+	// 度で回す : SpriteTransform::IsPointInside と同じ向き(時計回り)
 	inline Math::Vector2 RotateDeg(const Math::Vector2& a_value, float a_degree)
 	{
 		if (a_degree == 0.0f) return a_value;

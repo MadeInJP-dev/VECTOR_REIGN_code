@@ -51,13 +51,13 @@ namespace App::Object
 
 		// サイズが0のままだと何も見えないので、既定サイズと画面中央を入れておく。
 		// 保存値を読み終えた後に見るので、シーンに入っている値は潰さない
-		if (m_anchor.pixelSize.x <= 0.0f || m_anchor.pixelSize.y <= 0.0f)
+		if (m_transform.pixelSize.x <= 0.0f || m_transform.pixelSize.y <= 0.0f)
 		{
-			m_anchor.pixelSize = { DEFAULT_MARK_SIZE, DEFAULT_MARK_SIZE };
-			m_anchor.editSize  = m_anchor.pixelSize;
+			m_transform.pixelSize = { DEFAULT_MARK_SIZE, DEFAULT_MARK_SIZE };
+			m_transform.editSize  = m_transform.pixelSize;
 
 			const auto* _pGraphicsEngine = a_context.pServices->pMainEngine->RefGraphicsEngine();
-			m_anchor.pixelPos = {
+			m_transform.pixelPos = {
 				static_cast<float>(_pGraphicsEngine->GetRenderWidth()) * 0.5f,
 				static_cast<float>(_pGraphicsEngine->GetRenderHeight()) * 0.5f
 			};

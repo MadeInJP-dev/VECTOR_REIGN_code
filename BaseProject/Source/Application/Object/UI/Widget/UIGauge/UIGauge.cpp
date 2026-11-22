@@ -117,7 +117,7 @@ namespace App::Object
 	{
 		if (m_tape.valueStep <= 0.0f || m_tape.spacing <= 0.0f || m_tape.length <= 0.0f) return;
 
-		const UIAnchor _world = CalcWorldAnchor();
+		const Engine::GameObject::SpriteTransform _world = CalcWorldTransform();
 		const float _half = m_tape.length * 0.5f;
 		const float _pxPerValue = m_tape.spacing / m_tape.valueStep;
 		const float _halfValue = _half / _pxPerValue;

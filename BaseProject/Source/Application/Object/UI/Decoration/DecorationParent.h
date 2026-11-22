@@ -32,10 +32,10 @@ namespace App::Object::Decoration
 	struct ParentOption
 	{
 		// 弧が張る幅の基準になる、親自身の矩形(px)。
-		// これが弧の -1..1 になる。UIAnchor::pixelSize がそのまま入る
+		// これが弧の -1..1 になる。SpriteTransform::pixelSize がそのまま入る
 		Math::Vector2 parentSize = {};
 
-		// 親自身の矩形のピボット(正規化[0,1])。UIAnchor::pivot がそのまま入る。
+		// 親自身の矩形のピボット(正規化[0,1])。SpriteTransform::pivot がそのまま入る。
 		// 親の矩形に当てるボディ(UIHitBody::isUseParentRect)が使う
 		Math::Vector2 parentPivot = { 0.5f, 0.5f };
 
@@ -52,7 +52,7 @@ namespace App::Object::Decoration
 		// (スクロールする一覧の項目など。UIBase::SetClipRect)
 		std::optional<Engine::Graphics::UIClipRect> opClipRect = std::nullopt;
 
-		// スキャンライン(ScanLinePass)を掛けるか。UIAnchor::isScanLine がそのまま入る
+		// スキャンライン(ScanLinePass)を掛けるか。UISurface::isScanLine がそのまま入る
 		bool isScanLine = false;
 
 		// 掛ける効果(UIマテリアル)。UI 単位で1つ持ち、飾りは全部これに従う。

@@ -66,7 +66,7 @@ namespace App::Object
 		/// </summary>
 		/// <param name="a_outUIs">並べた先(中身は捨ててから入れる)。引けなかったものは入らない</param>
 		/// <remarks>
-		/// 並びは描画と同じ : 画面での Z順(CalcWorldAnchor の layer)の大きい順、
+		/// 並びは描画と同じ : 画面での Z順(CalcWorldTransform の layer)の大きい順、
 		/// 同じ値ならヒエラルキーの更新の並び(根 → 子 → 孫)で後のほうが手前
 		/// </remarks>
 		void CollectFrontToBack(std::vector<UIBase*>& a_outUIs) const;

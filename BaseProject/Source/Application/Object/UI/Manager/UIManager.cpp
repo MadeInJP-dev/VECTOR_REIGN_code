@@ -55,7 +55,7 @@ namespace App::Object
 
 				UIBase* _pUI = m_pObjectManager->RefObjectAs<UIBase>(_handle);
 				if (!_pUI) continue;
-				_entries.push_back({ _pUI, _pUI->CalcWorldAnchor().layer });
+				_entries.push_back({ _pUI, _pUI->CalcWorldTransform().layer });
 			}
 		}
 
@@ -277,7 +277,7 @@ namespace App::Object
 		{
 			const bool _isVisible = _pContext && _pUI->IsVisibleInHierarchy(*_pContext);
 			Engine::EditorField::Text("%8.2f  %s%s%s%s  %s",
-				_pUI->CalcWorldAnchor().layer,
+				_pUI->CalcWorldTransform().layer,
 				_isVisible ? "V" : "-",
 				Core::TypeInfo::Cast<const UISelectable>(_pUI) ? "S" : (_pUI->IsCursorBlocker() ? "B" : "-"),
 				_pUI->IsHitTarget() ? "H" : "-",

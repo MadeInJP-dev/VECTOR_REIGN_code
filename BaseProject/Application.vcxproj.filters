@@ -575,7 +575,7 @@
     <ClCompile Include="Source\Application\Object\UI\Manager\UIManager.cpp">
       <Filter>Object\UI\Manager</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Core\UIAnchor.cpp">
+    <ClCompile Include="Source\Application\Object\UI\Core\UISurface.cpp">
       <Filter>Object\UI\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\Core\UIInteraction.cpp">
@@ -1558,7 +1558,7 @@
     <ClInclude Include="Source\Application\Object\UI\Manager\UIManager.h">
       <Filter>Object\UI\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Core\UIAnchor.h">
+    <ClInclude Include="Source\Application\Object\UI\Core\UISurface.h">
       <Filter>Object\UI\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Core\UIInteraction.h">

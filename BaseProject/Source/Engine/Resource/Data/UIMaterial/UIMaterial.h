@@ -43,7 +43,7 @@ namespace Engine::Resource
 		float edgeWidth = 0.08f;					// 縁の幅(ノイズの値の幅, 0〜1)
 		Math::Color edgeColor = { 1.0f, 0.55f, 0.15f, 1.0f };	// 縁の色(a は乗せる強さ)
 
-		// スキャンライン(ScanLinePass)を掛けるか。UIAnchor の IsScanLine と同じ印を立てる
+		// スキャンライン(ScanLinePass)を掛けるか。UI の IsScanLine(UISurface)と同じ印を立てる
 		bool isScanLine = false;
 
 		//---------------------------------------

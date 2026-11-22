@@ -124,7 +124,7 @@
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseInspector.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseMerge.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Manager\UIManager.cpp" />
-    <ClCompile Include="Source\Application\Object\UI\Core\UIAnchor.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Core\UISurface.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIInteraction.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UITransition.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Widget\UIElement\UIElement.cpp" />
@@ -469,7 +469,7 @@
     <ClInclude Include="Source\Application\Object\Sequence\Stage\SceneSequence\SequenceActor.h" />
     <ClInclude Include="Source\Application\Object\UI\Core\UIBase.h" />
     <ClInclude Include="Source\Application\Object\UI\Manager\UIManager.h" />
-    <ClInclude Include="Source\Application\Object\UI\Core\UIAnchor.h" />
+    <ClInclude Include="Source\Application\Object\UI\Core\UISurface.h" />
     <ClInclude Include="Source\Application\Object\UI\Core\UIInteraction.h" />
     <ClInclude Include="Source\Application\Object\UI\Core\UITransition.h" />
     <ClInclude Include="Source\Application\Object\UI\Widget\UIElement\UIElement.h" />

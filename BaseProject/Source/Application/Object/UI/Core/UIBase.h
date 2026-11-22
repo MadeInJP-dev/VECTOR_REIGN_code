@@ -1,10 +1,11 @@
 #pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Engine/GameObject/Objects/SpriteObject/SpriteObject.h"
+#include "Application/Object/UI/Decoration/DecorationDraw.h"
 #include "Application/Object/UI/Decoration/UIDecoration.h"
 #include "Application/Object/UI/Decoration/DecorationElement/UISpriteElement/UISpriteElement.h"
 #include "Application/Object/UI/Decoration/DecorationElement/UITextElement/UITextElement.h"
-#include "Application/Object/UI/Core/UIAnchor.h"
+#include "Application/Object/UI/Core/UISurface.h"
 #include "Application/Object/UI/Core/UITransition.h"
 
 namespace App::Object
@@ -22,9 +23,10 @@ namespace App::Object
 	//======================================================================================
 	// UIの土台
 	//
-	// UI 1つは次の3つを組み合わせたもの。それぞれの中身は別のファイルにある。
+	// UI 1つは 2D の土台(SpriteObject)の上に、次の3つを組み合わせたもの。それぞれの中身は別のファイルにある。
 	//
-	//   UIAnchor      … 画面のどこに、どの向き・どの大きさで置くか(位置・大きさ・回転・倍率・色・Z順・湾曲)
+	//   SpriteObject  … 画面のどこに、どの向き・どの大きさで置くか(位置・大きさ・回転・倍率・Z順・色)と親子の行列。エンジン側
+	//   UISurface     … UI 全体の面に掛かるもの(湾曲・スキャンライン)
 	//   UIDecoration  … そこから相対で出す絵(矩形・文字のエレメント)。何枚でも重ねられ、UIマテリアルもここが持つ
 	//                   コントローラー用の UIDecoration を別に持たせると、コントローラーを触っている間はそちらを出す
 	//   UITransition  … 出し入れと合図の演出(拡大して戻る・薄くなって消える など)。全部の飾りの上から掛かる
@@ -49,7 +51,7 @@ namespace App::Object
 	//   (画面いっぱいの HUD が下のボタンを塞ぐことがない)。
 	//
 	// ・親子(BaseObject の親)の下に置いた UI は、親の行列(位置・回転・倍率・Z順)に追従する。
-	//   アンカーの値は親から見たもの。画面での値は CalcWorldAnchor で引く。
+	//   置き場所の値は親から見たもの。画面での値は CalcWorldTransform で引く(どちらも SpriteObject)。
 	//
 	// ・表示も親から伝わる。親を隠せば、下にあるものは自分の Visible に関係なく描かれず、押せなくなる。
 	//   親の UI が消える演出の最中は子も一緒に描かれ、親の濃さで薄れる。
@@ -59,12 +61,12 @@ namespace App::Object
 	//
 	// インスペクター・ギズモ(エディター用)は UIBaseInspector.cpp にある
 	//======================================================================================
-	class UIBase : public Engine::GameObject::BaseObject
+	class UIBase : public Engine::GameObject::SpriteObject
 	{
 	public:
 
 		// 継承されるうえに Cast の行き先にもなるので、型の連鎖に載せる
-		ENGINE_TYPE_CHAIN_BASE(UIBase, Engine::GameObject::BaseObject);
+		ENGINE_TYPE_CHAIN_BASE(UIBase, Engine::GameObject::SpriteObject);
 
 		UIBase() = default;
 
@@ -260,42 +262,15 @@ namespace App::Object
 		void SetMaterialGUID(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
 
 		//-----------------------------------------------------------------------
-		// アンカー
+		// UI 全体の面(湾曲・スキャンライン)
 		//
-		// アンカーの位置・回転・倍率は**親から見た値**(ローカル)。
-		// 画面での置き場所は、これに親の行列を掛けたもの(CalcWorldAnchor)。
-		// 親が居ない・親が置き場所を持たない(進行役など)なら、ローカルがそのまま画面での値になる
+		// 置き場所(位置・大きさ・回転・倍率・Z順)と色は SpriteObject にある。
+		// 子の UI は SpriteObject の行列に追従する
 		//-----------------------------------------------------------------------
-		const UIAnchor& GetAnchor() const { return m_anchor; }
 
-		/// <summary>
-		/// 画面での置き場所 : アンカーに実行中だけのずらしと親の行列を掛けたもの
-		/// </summary>
-		/// <remarks>
-		/// 変わるのは位置・回転・倍率・Z順(layer は親の Z順との足し算)。大きさ(pixelSize)と色は自分の値のまま
-		/// (大きさへ倍率を掛けるかは使う側の決まりに従う。親の倍率も scale に入っている)。
-		/// 描画・当たり判定はこれを使う。他の UI の画面での位置を見たいときもこちら
-		/// </remarks>
-		UIAnchor CalcWorldAnchor() const;
-
-		// 画面でのピボットの位置(px)
-		Math::Vector2 GetWorldPixelPos() const { return CalcWorldAnchor().pixelPos; }
-
-		/// <summary>
-		/// 画面でのピボットの位置(px)を入れる
-		/// </summary>
-		/// <remarks>親の行列を戻して、親から見た値に直してからアンカーへ入れる(並べる側が画面の座標で決めるとき用)</remarks>
-		void SetWorldPixelPos(const Math::Vector2& a_screenPos);
-
-		/// <summary>
-		/// 画面での左上と大きさ(px)で置く
-		/// </summary>
-		/// <remarks>
-		/// 当たり判定(アンカーの大きさ)も合わせる。ピボットが左上でなくても、矩形の左上が
-		/// a_topLeft に来るようにずらす。見た目(飾りの大きさ)は飾り側が持つので変わらない。
-		/// 並べる側(設定画面のパネル・スクロールバー)が毎フレーム入れる用
-		/// </remarks>
-		void SetWorldPixelRect(const Math::Vector2& a_topLeft, const Math::Vector2& a_size);
+		/// <summary>UI 全体の面に掛かるもの(湾曲・スキャンライン)</summary>
+		/// <returns>保存される値そのもの</returns>
+		const UISurface& GetSurface() const { return m_surface; }
 
 		//-----------------------------------------------------------------------
 		// 別の UI を GUID で指す部品用
@@ -307,16 +282,6 @@ namespace App::Object
 		// GUID からシーンの UI を引く(見つからなければ nullptr)。
 		// エディターで選ぶコンボは Picker::DrawCombo<UIBase>(Application/Object/ObjectPicker.h)
 		static UIBase* FindUI(const Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
-
-		//-----------------------------------------------------------------------
-		// 行列(BaseObject) : 子の UI はこの行列に追従する
-		//-----------------------------------------------------------------------
-
-		// アンカーの位置(実行中だけのずらし込み)・回転・倍率・Z順から組み立てる
-		Math::Matrix CalcLocalMatrix() const override;
-
-		// 親が変わっても画面での置き場所が変わらないよう、アンカーの位置・回転・倍率・Z順を直す
-		void RebaseLocal(const Math::Matrix& a_oldParentWorld, const Math::Matrix& a_newParentWorld) override;
 
 		//-----------------------------------------------------------------------
 		// 切り抜き(保存しない)
@@ -332,18 +297,6 @@ namespace App::Object
 		/// </remarks>
 		void SetClipRect(const Engine::Graphics::UIClipRect& a_clipRect) { m_opClipRect = a_clipRect; }
 		void ClearClipRect() { m_opClipRect = std::nullopt; }
-
-		/// <summary>
-		/// 実行中だけのずらし(px) : 描画と当たり判定の両方に掛かる
-		/// </summary>
-		/// <remarks>
-		/// 横から滑り込むメニュー(SideMenu)のように、置き場所は変えずに一時的に動かすときに使う。
-		/// アンカーの PixelPos を書き換えると、動いている途中でシーンを保存したときにずれたまま残るため、
-		/// 別に持って保存しない。
-		/// ローカル行列に入るので、子の UI も一緒にずれる(親1つへ入れれば足りる)。
-		/// ※ 位置を自前で差し替えて描く派生(DrawOverride::isUsePos)には掛からない
-		/// </remarks>
-		void SetRuntimeOffset(const Math::Vector2& a_offset) { m_runtimeOffset = a_offset; }
 
 		//-----------------------------------------------------------------------
 		// 飾り(いま出している組 : 下の「コントローラー用の飾り」)
@@ -499,8 +452,8 @@ namespace App::Object
 
 	protected:
 
-		// 置き場所(保存される)
-		UIAnchor m_anchor = {};
+		// UI 全体の面に掛かるもの(保存される)。置き場所と色は SpriteObject の m_transform / m_color
+		UISurface m_surface = {};
 
 		// 表示するか(保存される)。切ると描画も入力も止まる
 		bool m_isVisible = true;
@@ -550,10 +503,10 @@ namespace App::Object
 		// インスペクター : どちらの組を編集するか・どちらを出して確かめるか
 		void DrawDecorationSetInspector(Engine::GameObject::ObjectContext& a_context);
 
-		// 飾りへ渡す親の設定 : アンカーの設定に、実行中だけの切り抜きを足したもの
+		// 飾りへ渡す親の設定 : 自分の矩形と面の設定に、実行中だけの切り抜きを足したもの
 		Decoration::ParentOption MakeParentOption() const;
 
-		// 飾りへ渡す親の位置・回転など : アンカーの値に、実行中だけのずらしを足したもの
+		// 飾りへ渡す親の位置・回転など : 画面での置き場所(実行中だけのずらし・親の行列込み)と色
 		Decoration::ParentTransform MakeParentTransform() const;
 
 		// HUD として隠れているか : HUD で、プレイヤーが HUD を消しているとき true
@@ -601,8 +554,5 @@ namespace App::Object
 
 		// 切り抜き(px)。持ち主(スクロールする一覧など)が毎フレーム入れる。保存しない
 		std::optional<Engine::Graphics::UIClipRect> m_opClipRect = std::nullopt;
-
-		// 実行中だけのずらし(px)。持ち主(滑り込むメニューなど)が入れる。保存しない
-		Math::Vector2 m_runtimeOffset = {};
 	};
 }
