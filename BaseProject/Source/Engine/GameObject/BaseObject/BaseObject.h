@@ -109,6 +109,8 @@ namespace Engine::GameObject
 
 		virtual void PreUpdate(ObjectContext&) {}
 		virtual void Update(ObjectContext&) {}
+		/// <summary> 全員の Update が済んでから呼ばれる。他のオブジェクトが Update で入れた値を、並びに頼らずに受け取れる </summary>
+		virtual void PostUpdate(ObjectContext&) {}
 		virtual void Draw(ObjectContext&) {}
 
 		//----------------------------------------------------------------------------

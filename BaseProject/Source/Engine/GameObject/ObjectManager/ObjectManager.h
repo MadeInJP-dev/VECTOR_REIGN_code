@@ -53,7 +53,7 @@ namespace Engine::GameObject
 		void PreUpdate(float a_dt);
 		/// <summary> 更新 </summary>
 		void Update(float a_dt);
-		/// <summary> 事後更新(BaseObject にまだ受け口が無いので何もしない) </summary>
+		/// <summary> 事後更新 : 全員の Update が済んでから回す </summary>
 		void PostUpdate(float a_dt);
 		/// <summary> 描画まえ更新(BaseObject にまだ受け口が無いので何もしない) </summary>
 		void PreDraw(float a_dt);
@@ -204,11 +204,12 @@ namespace Engine::GameObject
 		/// <summary>
 		/// 回す段 : 今 BaseObject に受け口があるものだけ
 		/// </summary>
-		/// <remarks>PostUpdate / PreDraw / PostDraw は、BaseObject に受け口を足したときにここへ足す</remarks>
+		/// <remarks>PreDraw / PostDraw は、BaseObject に受け口を足したときにここへ足す</remarks>
 		enum class EUpdatePhase : uint8_t
 		{
 			PreUpdate,
 			Update,
+			PostUpdate,
 			Draw
 		};
 

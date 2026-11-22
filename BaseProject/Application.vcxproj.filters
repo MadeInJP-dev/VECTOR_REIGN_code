@@ -259,6 +259,9 @@
     <Filter Include="Object\UI\HUD">
       <UniqueIdentifier>{c7954c4b-5a12-4961-8983-f70eef49eb4b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\UI\HUD\BattleHUD">
+      <UniqueIdentifier>{1ea0b8b3-15b0-41d6-bb8e-331aa9838647}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Object\UI\HUD\AimReticleHUD">
       <UniqueIdentifier>{8c41b2a7-5d63-4e19-9a08-3f7b2c6e4d15}</UniqueIdentifier>
     </Filter>
@@ -592,6 +595,9 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\Widget\UIElement\UIElement.cpp">
       <Filter>Object\UI\Widget\UIElement</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\HUD\BattleHUD\BattleHUD.cpp">
+      <Filter>Object\UI\HUD\BattleHUD</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.cpp">
       <Filter>Object\UI\HUD\AimReticleHUD</Filter>
@@ -1578,6 +1584,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Widget\UIElement\UIElement.h">
       <Filter>Object\UI\Widget\UIElement</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\HUD\BattleHUD\BattleHUD.h">
+      <Filter>Object\UI\HUD\BattleHUD</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.h">
       <Filter>Object\UI\HUD\AimReticleHUD</Filter>
