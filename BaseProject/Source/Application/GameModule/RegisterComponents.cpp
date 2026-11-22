@@ -36,7 +36,6 @@
 #include "Engine/ECS/Components/TransientTag.h"
 #include "Application/Components/Entity/NameComponent.h"
 #include "Engine/ECS/Components/HierarchyComponent.h"
-#include "Application/Components/Transform/JointSwayComponent.h"
 #include "Application/Components/Transform/FollowAnimationNodeComponent.h"
 #include "Application/Components/Entity/SpawnerComponent.h"
 #include "Application/Components/Transform/PreviousWorldMatrixComponent.h"
@@ -163,7 +162,6 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::NameComponent>("NameComponent");
 		// 実行中にプレハブから出したものの印。シーンの保存(BaseScene::Archive)はこれを飛ばす
 		a_registry.RegisterType<Engine::ECS::TransientTag>("TransientTag");
-		a_registry.RegisterType<Component::JointSwayComponent>("JointSwayComponent");
 		// 出現させた側(SceneSequence)の印。ウェーブの全滅判定に使う
 		a_registry.RegisterType<Component::SpawnerComponent>("SpawnerComponent");
 		a_registry.RegisterType<Component::FollowAnimationNodeComponent>("FollowAnimationNodeComponent");

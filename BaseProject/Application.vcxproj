@@ -201,7 +201,6 @@
     <ClCompile Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Transform\CalcMatrixSystem.cpp" />
-    <ClCompile Include="Source\Application\Systems\Transform\JointSwaySystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Combat\LockOnTargetSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Weapon\MissileSalvoSystem.cpp" />
     <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp" />
@@ -433,7 +432,6 @@
     <ClInclude Include="Source\Application\Components\Physics\SphereColliderComponent.h" />
     <ClInclude Include="Source\Application\Components\Movement\GravityComponent.h" />
     <ClInclude Include="Source\Application\Components\Transform\FollowAnimationNodeComponent.h" />
-    <ClInclude Include="Source\Application\Components\Transform\JointSwayComponent.h" />
     <ClInclude Include="Source\Application\Components\Entity\SpawnerComponent.h" />
     <ClInclude Include="Source\Application\Components\Combat\ActionIntentComponent.h" />
     <ClInclude Include="Source\Application\Components\Movement\MoveIntentComponent.h" />
@@ -539,7 +537,6 @@
     <ClInclude Include="Source\Application\Systems\Transform\FollowAnimationNodeSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\CommitHierarchyWorldMatrixSystem.h" />
     <ClInclude Include="Source\Application\Systems\Transform\CalcMatrixSystem.h" />
-    <ClInclude Include="Source\Application\Systems\Transform\JointSwaySystem.h" />
     <ClInclude Include="Source\Application\Systems\Combat\LockOnTargetSystem.h" />
     <ClInclude Include="Source\Application\Systems\Weapon\MissileSalvoSystem.h" />
     <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h" />
