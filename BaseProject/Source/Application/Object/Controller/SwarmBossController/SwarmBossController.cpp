@@ -61,7 +61,7 @@
 #include "Application/Components/Movement/ActualVelocityComponent.h"
 #include "Application/WorldResource/RadialBlurShakeResource.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
-#include "Application/Object/SequenceBgm.h"
+#include "Application/Object/Sequence/Core/SequenceBgm.h"
 #include "Application/WorldResource/DebugCommandResource.h"
 #include "Application/Game/DebugKeys/DebugCommands.h"
 

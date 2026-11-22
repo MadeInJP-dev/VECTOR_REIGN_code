@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/Sequence/SceneSequence/SequenceActor.h"
+#include "Application/Object/Sequence/Stage/SceneSequence/SequenceActor.h"
 
 #include "HumanoidBossBrain/HumanoidBossBrain.h"
 

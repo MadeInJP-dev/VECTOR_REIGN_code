@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/UI/UIBase.h"
+#include "Application/Object/UI/Core/UIBase.h"
 
 namespace Engine::GameObject
 {
@@ -29,19 +29,20 @@ namespace App::Object
 	{
 	public:
 
-		// 既定はカーソルを遮らない
-		UIElement() : UIBase(false) {}
-
 		//=======================================================================
-		// カーソルを遮るか
+		// カーソルを遮るか(既定は遮らない)
+		//
+		// 遮るだけで自分は反応しない(乗った・押したの状態を持たない)。
+		// 押されて何かをするもの・押して引くもの(ScrollBar のつまみ)は UISelectable の派生を使う
 		//=======================================================================
-		bool IsBlockCursor() const { return HasInteraction(); }
+		bool IsBlockCursor() const { return m_isBlockCursor; }
+		bool IsCursorBlocker() const override { return m_isBlockCursor; }
 
 		/// <summary>
 		/// カーソルを遮るかを切り替える
 		/// </summary>
-		/// <remarks>切るときは、借りている音(乗ったとき・押したとき)を返してから外す</remarks>
-		void SetBlockCursor(Engine::GameObject::ObjectContext& a_context, bool a_isBlock);
+		/// <remarks>遮るなら当たり判定も受ける(当たる場所は飾りのボディで決める)</remarks>
+		void SetBlockCursor(bool a_isBlock);
 
 		//=======================================================================
 		// オブジェクト
@@ -62,10 +63,7 @@ namespace App::Object
 
 	private:
 
-		/// <summary>
-		/// カーソルへの反応を持たせる・外す(音は触らない)
-		/// </summary>
-		/// <remarks>まだ音を借りていないとき(生成直後・読み込み中)だけ使う</remarks>
-		void ApplyBlockCursor(bool a_isBlock);
+		// カーソルを遮るか(保存される)
+		bool m_isBlockCursor = false;
 	};
 }

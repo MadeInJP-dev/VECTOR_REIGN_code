@@ -12,7 +12,7 @@
 
 namespace App::Object
 {
-	ScoreHUD::ScoreHUD() : UIBase(false)
+	ScoreHUD::ScoreHUD()
 	{
 		// 新しく置いたときの弾み方 : 増えた瞬間に大きくなって戻る
 		SetDefaultTransition();

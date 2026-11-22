@@ -14,8 +14,8 @@
 #include "Application/WorldResource/SwarmContactDamageResource.h"
 #include "Application/WorldResource/SwarmMissileResource.h"
 #include "Application/WorldResource/PlayerHUDResource.h"
-#include "Application/WorldResource/UICursorResource.h"
 #include "Application/WorldResource/UINavigationResource.h"
+#include "Application/Object/UI/Manager/UIManager.h"
 #include "Application/WorldResource/BoundaryResource.h"
 #include "Application/WorldResource/RadialBlurShakeResource.h"
 #include "Application/WorldResource/CameraShakeResource.h"
@@ -51,10 +51,10 @@ namespace App::GameModule
 		a_world.AddResource<WorldResource::SwarmMissileResource>();
 		// HUD が読む値(HUDGatherSystem が書き、HUD が読む)
 		a_world.AddResource<WorldResource::PlayerHUDResource>();
-		// UI のカーソルの取り合い(書くのも読むのも UI。システムは触らない)
-		a_world.AddResource<WorldResource::UICursorResource>();
 		// UI の項目移動(キー・パッドで選ぶ)の取り合い(書くのも読むのも UI。システムは触らない)
 		a_world.AddResource<WorldResource::UINavigationResource>();
+		// 画面全体の UI の一覧(UI が Awake で名乗り、Release で外れる)。当たり判定・Z順・パネルはこの後ここへ移す
+		a_world.AddResource<Object::UIManager>();
 		// 行ける範囲(Boundary オブジェクトが書き、BoundaryClampSystem が読む)
 		a_world.AddResource<WorldResource::BoundaryResource>();
 		// 画面のラジアルブラーの震え(ボスの咆哮が書き、RadialBlurShakeSystem が読む)

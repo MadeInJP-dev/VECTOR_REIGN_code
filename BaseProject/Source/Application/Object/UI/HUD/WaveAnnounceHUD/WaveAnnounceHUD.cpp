@@ -23,7 +23,7 @@ namespace App::Object
 		constexpr float DEFAULT_SCREEN_Y_RATE = 0.28f;
 	}
 
-	WaveAnnounceHUD::WaveAnnounceHUD() : UIBase(false)
+	WaveAnnounceHUD::WaveAnnounceHUD()
 	{
 		m_isHUD = true;
 
@@ -74,6 +74,8 @@ namespace App::Object
 	//======================================================================================
 	void WaveAnnounceHUD::Awake(Engine::GameObject::ObjectContext& a_context)
 	{
+		UIBase::Awake(a_context);
+
 		// 飾り(文字・枠)は差し替え前提なので既定の絵は持たない
 		RequestDecorationResources(a_context);
 

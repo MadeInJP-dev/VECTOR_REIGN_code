@@ -11,17 +11,17 @@ namespace App::Object
 	//======================================================================================
 	// UIのカーソルへの反応 : 当たり判定の設定・押下の進行・音
 	//
-	// UIBase から切り出したもの。押せる UI(UIButton・カーソルを遮る UIElement など)だけが持ち、
-	// HUD のように押されることのない UI は持たない(UIBase のコンストラクタで決まる)。
+	// 反応する UI の土台 UISelectable が持つ(UIButton・UIRadioButton・UIScrollHandle)。
+	// HUD や遮るだけの UIElement は持たない。
 	//
 	// 押されて何をするかは持たない。背景でもパネルでも「乗ったら枠を出す」「押したら縮む」が
 	// 付けられるように、判定と状態だけをここで作る。見た目の変化は飾り側(Decoration の Reaction)。
 	//
-	// 重なったときは **手前の1つだけ** が反応する(layer が大きいほど手前。
-	// 同じ値なら後に描かれるほう)。決めるのは UICursorResource で、
-	//   PreUpdate … ClaimCursor で名乗る
-	//   Update    … Advance で取れたかを見て、押下を進める
-	// の2段に分けてある。下になったUIは矩形の中にカーソルが居ても乗っていない扱いになるので、
+	// 重なったときは **手前の1つだけ** が反応する(画面での Z順が大きいほど手前。
+	// 同じ値なら後に描かれるほう)。決めるのは UIManager::ResolveCursor で、
+	//   ResolveCursor … 持ち主(UISelectable::QueryCursor)が「内側か」を isCursorInside へ入れる
+	//   Advance       … 受け取れたか(IsCursorOwner)を見て、押下を進める
+	// の順に進む。下になったUIは矩形の中にカーソルが居ても乗っていない扱いになるので、
 	// 上のパネルごしに裏のボタンが押せることはない。
 	// カーソルを通したい(奥のUIを押させたい)ものは isInteractable を切ること。
 	//
@@ -79,7 +79,7 @@ namespace App::Object
 		// 押している間に選択が移ったら、離しても押し切りにしない
 		bool isNavPressStarted = false;
 
-		// 矩形の中にカーソルが居るか。ClaimCursor で見た結果。
+		// 矩形の中にカーソルが居るか。UIManager::ResolveCursor が問い合わせたときに入る。
 		// これが true でも、手前に別のUIが重なっていれば isHovered は false になる
 		bool isCursorInside = false;
 
@@ -104,24 +104,10 @@ namespace App::Object
 		/// <param name="a_isVisible">持ち主が出ているか(パネルの表示も含めたもの)</param>
 		/// <remarks>
 		/// 出ていて・触れて・プレイモード中(エディターで文字を打っていない)のときだけ true。
-		/// 名乗り(ClaimCursor)と進行(Advance)で同じ条件を見ること。
-		/// ここがずれると、反応しないUIが名乗って下のUIを塞ぐ
+		/// 問い合わせ(UISelectable::QueryCursor)と進行(Advance)で同じ条件を見ること。
+		/// ここがずれると、反応しないUIが受け取って下のUIを塞ぐ
 		/// </remarks>
 		bool IsReceivable(const Engine::GameObject::ObjectContext& a_context, bool a_isVisible) const;
-
-		/// <summary>
-		/// カーソルの上に居ると名乗る(持ち主の PreUpdate から)
-		/// </summary>
-		/// <param name="a_pOwner">持ち主。アドレスの比較にしか使わない</param>
-		/// <param name="a_layer">重なり順(大きいほど手前)</param>
-		/// <param name="a_isReceivable">IsReceivable の結果</param>
-		/// <param name="a_isInside">持ち主の判定矩形の内側にカーソルが居るか</param>
-		void ClaimCursor(
-			Engine::GameObject::ObjectContext& a_context,
-			const void* a_pOwner,
-			float a_layer,
-			bool a_isReceivable,
-			bool a_isInside);
 
 		/// <summary>
 		/// 取り合いの結果を見て、乗った・押したを進める(持ち主の Update から)

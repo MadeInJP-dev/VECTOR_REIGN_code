@@ -1,5 +1,7 @@
 ﻿#include "UIRadioGroup.h"
 
+#include "Application/Object/UI/Core/UISelectable.h"
+
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/EditorField/EditorField.h"
 
@@ -61,7 +63,7 @@ namespace App::Object
 	{
 		for (const Item& _item : m_itemVec)
 		{
-			const UIBase* _pUI = UIBase::FindUI(a_context, _item.guid);
+			const UISelectable* _pUI = UISelectable::FindSelectable(a_context, _item.guid);
 			if (_pUI && _pUI->IsNavFocused()) return true;
 		}
 		return false;

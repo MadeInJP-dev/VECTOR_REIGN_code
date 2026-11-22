@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/UI/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 namespace App::Object
 {
@@ -15,16 +15,16 @@ namespace App::Object
 	///     _pButton->SetOnClick([]() { シーンを切り替える等 });
 	///
 	/// ・カーソルの判定・押下の進行・音・状態(Normal/Hovered/Pressed/Disabled)は
-	///   すべて UIBase が持っている。ここに残っているのは差し込み口だけ。
+	///   すべて UISelectable が持っている。ここに残っているのは差し込み口だけ。
 	///   見た目の変化は飾り側(Decoration の Reaction)で作る。
 	///
-	/// ・押した/乗っている といった状態は UIBase の IsHovered / IsPressed / IsClicked
+	/// ・押した/乗っている といった状態は UISelectable の IsHovered / IsPressed / IsClicked
 	///   でも取れるので、コールバックを使わずに呼び出し側で毎フレーム見に行く形でもよい。
 	///
 	/// ※ カーソルを画面中央へ固定する設定(InputOption)が入っていると、カーソルは毎フレーム
 	///    中央へ戻されるため中央のボタンしか押せない。メニューを出す場面では固定を切ること。
 	/// </remarks>
-	class UIButton final : public UIBase
+	class UIButton final : public UISelectable
 	{
 	public:
 

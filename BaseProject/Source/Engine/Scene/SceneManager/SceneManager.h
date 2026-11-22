@@ -219,6 +219,9 @@ namespace Engine::Scene
 		// 出ている間はスタックのシーンを更新も描画もしない : 読み込みが済んだ行き先が
 		// ロード画面の裏で動き出さないように(ステージの時間が進む・敵が撃ってくる)。
 		// 重ねる(Push)ときは染めないので出さない(後ろのシーンがそのまま見えている)。
+		// 行き先のシーンの設定(SceneConfig::IsUseLoadingScreen)で使わないとしたものも出さない :
+		// その間は染めた色のまま待つ(カメラが無くても下地の色で染まって見える)。
+		// 起動直後のタイトルのように、ロード画面を挟むと不自然な行き先のため。
 		//
 		// ロード画面はスタックの外で常駐させるので、シーンの切り替えの掃除(SweepUnusedAll)で消えない。
 		//------------------------------------------------------------------------------------------
@@ -266,6 +269,7 @@ namespace Engine::Scene
 		void SubmitScreenColor(float a_alpha, float a_zLayer);	// 染める色を画面全体に1枚積む
 
 		void UpdateLoadingScreen(float a_dt, bool a_isLoading);	// ロード画面の出し入れ
+		bool IsLoadingSceneUseLoadingScreen() const;			// 読み込み中の行き先がロード画面を使う設定か
 		void UpdateBackdropBlur(float a_dt);					// 重ねたシーンの後ろのぼかし
 
 		// 出だしと終わりをなだらかにする(0〜1 → 0〜1)

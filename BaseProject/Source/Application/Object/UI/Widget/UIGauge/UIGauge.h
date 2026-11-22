@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/UI/UIBase.h"
+#include "Application/Object/UI/Core/UIBase.h"
 
 namespace App::Object
 {
@@ -155,7 +155,7 @@ namespace App::Object
 	public:
 
 		// 押されることのない HUD なので、カーソルへの反応を持たない
-		UIGauge() : UIBase(false) {}
+		UIGauge() {}
 
 		//=======================================================================
 		// 値

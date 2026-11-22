@@ -152,6 +152,17 @@ namespace Engine::Graphics
 		// エディターの描画もバックバッファへ載せるので、それが済んだ後に呼ぶ
 		void Present(bool a_isVsync);
 
+		/// <summary>
+		/// 画面の下地の色(バックバッファをクリアする色)を決める
+		/// </summary>
+		/// <param name="a_color">下地の色(a は使わない)</param>
+		/// <remarks>
+		/// 画面に出るカメラが無いフレーム(シーンの読み込み中など)は、この色がそのまま映る。
+		/// フェードの色も UI としてカメラの中で描かれるので、カメラが無いと出ない。
+		/// SceneManager が毎フレーム、染めている色を渡す
+		/// </remarks>
+		void SetScreenClearColor(const Math::Color& a_color) { m_screenClearColor = a_color; }
+
 		//--------------------------------------------------------------------------------------------
 		// 仕事ごとの持ち物
 		//--------------------------------------------------------------------------------------------
@@ -410,5 +421,8 @@ namespace Engine::Graphics
 		// プレイヤーの画面設定(作り手の値へ重ねる)
 		float m_userExposureScale = 1.0f;
 		bool m_isUserBloomEnable = true;
+
+		// 画面の下地の色 : カメラが無いフレームはこの色が映る(SetScreenClearColor)
+		Math::Color m_screenClearColor = Math::Color(0.0f, 0.0f, 0.0f, 1.0f);
 	};
 }

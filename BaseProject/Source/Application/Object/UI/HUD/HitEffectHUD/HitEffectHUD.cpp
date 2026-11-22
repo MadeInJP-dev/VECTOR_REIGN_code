@@ -18,7 +18,7 @@ namespace App::Object
 		constexpr float DEFAULT_MARK_SIZE = 64.0f;
 	}
 
-	HitEffectHUD::HitEffectHUD() : UIBase(false)
+	HitEffectHUD::HitEffectHUD()
 	{
 		m_isHUD = true;
 
@@ -69,6 +69,8 @@ namespace App::Object
 	//======================================================================================
 	void HitEffectHUD::Awake(Engine::GameObject::ObjectContext& a_context)
 	{
+		UIBase::Awake(a_context);
+
 		// 飾り(クロスマーク)は差し替え前提なので既定の絵は持たない
 		RequestDecorationResources(a_context);
 

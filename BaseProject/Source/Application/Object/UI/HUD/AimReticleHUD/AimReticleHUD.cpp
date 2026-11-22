@@ -41,6 +41,8 @@ namespace App::Object
 	//======================================================================================
 	void AimReticleHUD::Awake(Engine::GameObject::ObjectContext& a_context)
 	{
+		UIBase::Awake(a_context);
+
 		// 飾りは差し替え前提なので既定の絵は持たない。
 		// 実体の到着は待たない(描画側が IsReady を見てスキップする)
 		RequestDecorationResources(a_context);

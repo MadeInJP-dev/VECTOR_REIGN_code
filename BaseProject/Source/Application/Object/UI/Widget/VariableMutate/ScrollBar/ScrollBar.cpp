@@ -3,7 +3,8 @@
 #include "Engine/EditorField/EditorField.h"
 
 #include "Application/Object/ObjectPicker.h"
-#include "Application/Object/UI/UIBase.h"
+#include "Application/Object/UI/Core/UIBase.h"
+#include "Application/Object/UI/Core/UISelectable.h"
 
 //==========================================================================================
 // ScrollBar
@@ -68,8 +69,8 @@ namespace App::Object
 	//======================================================================================
 	bool ScrollBar::Update(Engine::GameObject::ObjectContext& a_context, float& a_inoutRate)
 	{
-		UIBase* _pThumb = UIBase::FindUI(a_context, m_thumbGUID);
-		UIBase* _pTrack = UIBase::FindUI(a_context, m_trackGUID);
+		UISelectable* _pThumb = UISelectable::FindSelectable(a_context, m_thumbGUID);
+		UISelectable* _pTrack = UISelectable::FindSelectable(a_context, m_trackGUID);
 
 		// 項目移動で選ばれているときの「押している」は決定キーなので、カーソルの位置へ飛ばさない
 		const bool _isThumbPressed = _pThumb && _pThumb->IsPressed() && !_pThumb->IsNavFocused();
@@ -130,8 +131,8 @@ namespace App::Object
 
 	bool ScrollBar::IsNavFocused(const Engine::GameObject::ObjectContext& a_context) const
 	{
-		const UIBase* _pTrack = UIBase::FindUI(a_context, m_trackGUID);
-		const UIBase* _pThumb = UIBase::FindUI(a_context, m_thumbGUID);
+		const UISelectable* _pTrack = UISelectable::FindSelectable(a_context, m_trackGUID);
+		const UISelectable* _pThumb = UISelectable::FindSelectable(a_context, m_thumbGUID);
 		return (_pTrack && _pTrack->IsNavFocused()) || (_pThumb && _pThumb->IsNavFocused());
 	}
 

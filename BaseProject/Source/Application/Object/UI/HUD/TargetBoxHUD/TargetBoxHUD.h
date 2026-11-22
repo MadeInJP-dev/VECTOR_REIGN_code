@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/UI/UIBase.h"
+#include "Application/Object/UI/Core/UIBase.h"
 
 namespace App::Object
 {
@@ -29,7 +29,7 @@ namespace App::Object
 	public:
 
 		// 押されることのない HUD なので、カーソルへの反応を持たない
-		TargetBoxHUD() : UIBase(false) { m_isHUD = true; }	// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
+		TargetBoxHUD() { m_isHUD = true; }	// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
 
 		// 飾りの群 : 0 = 画面内の敵に出す枠 / 1 = ロック中の相手に出す枠
 		static constexpr uint32_t GROUP_NORMAL = 0;

@@ -163,7 +163,7 @@
     <Filter Include="Object\Scene\Boundary">
       <UniqueIdentifier>{b3827752-6b41-4bbf-adf5-6c1f81eb6064}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Scene\ControllNavigation">
+    <Filter Include="Object\UI\Navigation\ControllNavigation">
       <UniqueIdentifier>{23b991b8-b4bb-489f-9669-92ac88fe10f9}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\Scene\ECSBenchmark">
@@ -178,55 +178,55 @@
     <Filter Include="Object\Sequence">
       <UniqueIdentifier>{6f2d9c15-3a84-4f0b-8f57-1d2a4b6c9e30}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\CreditSequence">
+    <Filter Include="Object\Sequence\Menu\CreditSequence">
       <UniqueIdentifier>{5331e83e-1f66-4a11-b0a1-2681e6938948}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence">
+    <Filter Include="Object\Sequence\Menu\GarageSequence">
       <UniqueIdentifier>{2f04de7f-b3be-4d11-a482-c33c61f8882e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Attachment">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment">
       <UniqueIdentifier>{7fc8df85-253b-4aa1-8fd9-bf3cb7493e10}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Attachment\AttachmentPoint">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint">
       <UniqueIdentifier>{58fcd77f-e4af-4cd6-baad-82421cb23550}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations">
       <UniqueIdentifier>{fa5ea4a3-81a1-4789-b3f5-37ca4f729ef9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem">
       <UniqueIdentifier>{b64e8698-86ac-492b-94cc-582daa787454}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon">
       <UniqueIdentifier>{d49e6de6-f0ab-4953-8781-3716a19b2c26}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon">
       <UniqueIdentifier>{9ee1be36-d637-4d39-81b2-11c40bfd7d45}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\GarageSequence\Common">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Common">
       <UniqueIdentifier>{a5c37d91-d396-4f36-a6f0-55dd1861e75c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\HomeSequence">
+    <Filter Include="Object\Sequence\Menu\HomeSequence">
       <UniqueIdentifier>{8e7fbc0c-8408-410f-bea0-e67969f04b8c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\LoadingSequence">
+    <Filter Include="Object\Sequence\Menu\LoadingSequence">
       <UniqueIdentifier>{ae4bd968-75e0-4f5d-97c8-dcb9dd1cd5bb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\MissionSelect">
+    <Filter Include="Object\Sequence\Menu\MissionSelect">
       <UniqueIdentifier>{78d06404-cc4f-4309-8e51-a58917e730ee}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\PauseSequence">
+    <Filter Include="Object\Sequence\Menu\PauseSequence">
       <UniqueIdentifier>{ae36ba85-9ecf-45d4-9717-d265a9d8dfef}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\ResultSequence">
+    <Filter Include="Object\Sequence\Menu\ResultSequence">
       <UniqueIdentifier>{9bdd3ccf-4975-46d7-bde0-7b49028c58be}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\SceneSequence">
+    <Filter Include="Object\Sequence\Stage\SceneSequence">
       <UniqueIdentifier>{6f2d9c15-3a84-4f0b-8f57-1d2a4b6c9e31}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\TitleSequence">
+    <Filter Include="Object\Sequence\Menu\TitleSequence">
       <UniqueIdentifier>{c8d2e3f4-9a51-4b62-8d73-1e84f5a6b702}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\UINavigationGroup">
+    <Filter Include="Object\UI\Navigation\UINavigationGroup">
       <UniqueIdentifier>{8fbc59b6-529b-4598-953b-c2bf27dda2d8}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\UI">
@@ -234,6 +234,9 @@
     </Filter>
     <Filter Include="Object\UI\Core">
       <UniqueIdentifier>{b675fbbe-143d-4781-9492-78e64235c081}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\UI\Manager">
+      <UniqueIdentifier>{36b24480-a8f9-4cdf-aab9-cf018c118e19}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\UI\Decoration">
       <UniqueIdentifier>{b4f57132-f9c5-41e4-878c-2b9e446a50b9}</UniqueIdentifier>
@@ -274,25 +277,25 @@
     <Filter Include="Object\UI\HUD\WaveAnnounceHUD">
       <UniqueIdentifier>{c59d7e01-7d42-41b4-ac87-a11018f0899d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Option">
+    <Filter Include="Object\UI\Screen\Option">
       <UniqueIdentifier>{37386e08-14d8-42c4-adb5-d0f3f2dfebf9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Option\GameOptionPanel">
+    <Filter Include="Object\UI\Screen\Option\GameOptionPanel">
       <UniqueIdentifier>{47bf508a-76d7-4a92-93e5-7257783fd2f0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Option\GraphicsOptionPanel">
+    <Filter Include="Object\UI\Screen\Option\GraphicsOptionPanel">
       <UniqueIdentifier>{64790f19-55cb-4895-ac22-fcae4dcb3de3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Option\InputOptionPanel">
+    <Filter Include="Object\UI\Screen\Option\InputOptionPanel">
       <UniqueIdentifier>{387e3264-5402-40c5-9273-8285295c8dc3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Option\SoundOptionPanel">
+    <Filter Include="Object\UI\Screen\Option\SoundOptionPanel">
       <UniqueIdentifier>{bc3e867d-9efd-48c1-be4a-ad9e7d479126}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\UI\Widget">
       <UniqueIdentifier>{c5f29a7d-8ee3-4abf-9b34-43060a3f9046}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Widget\SideMenu">
+    <Filter Include="Object\UI\Screen\SideMenu">
       <UniqueIdentifier>{3e7fb560-9e13-4529-9c0d-a3707aec13c3}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\UI\Widget\UIButton">
@@ -391,6 +394,24 @@
     <Filter Include="WorldResource">
       <UniqueIdentifier>{94dc490f-45ff-4d9c-922a-e4d48fb978ca}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\Sequence\Core">
+      <UniqueIdentifier>{09187afa-139b-47af-a715-cca3816a4170}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Sequence\Menu">
+      <UniqueIdentifier>{dbb64b8e-6c41-4dbd-a0aa-c953e606a100}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Sequence\Stage">
+      <UniqueIdentifier>{57f63348-2228-48d2-9cf9-86d160d7f410}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\UI\Navigation">
+      <UniqueIdentifier>{f44fabda-16db-4070-aee6-23d0b4f8a1eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\UI\Screen">
+      <UniqueIdentifier>{055fbdf0-22a0-4454-b1f7-cb3c8eaae607}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\UI\Widget\UIScrollHandle">
+      <UniqueIdentifier>{d5208b02-119e-42e8-9ae2-a94bf79e01a8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Application\AppPCH.cpp" />
@@ -431,8 +452,8 @@
     <ClCompile Include="Source\Application\Game\GameManager\GameManager.cpp">
       <Filter>Game\GameManager</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\SequenceBgm.cpp">
-      <Filter>Object</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBgm.cpp">
+      <Filter>Object\Sequence\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Scene\AmbientDustObject\AmbientDustObject.cpp">
       <Filter>Object\Scene\AmbientDustObject</Filter>
@@ -449,62 +470,62 @@
     <ClCompile Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.cpp">
       <Filter>Object\Scene\ECSBenchmark</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.cpp">
-      <Filter>Object\Sequence\GarageSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\GarageSequence.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.cpp">
-      <Filter>Object\Sequence\GarageSequence\Common</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\GarageDecoration.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.cpp">
-      <Filter>Object\Sequence\GarageSequence\Common</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\WeaponSwapMotion.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.cpp">
-      <Filter>Object\Sequence\HomeSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\HomeSequence\HomeSequence.cpp">
+      <Filter>Object\Sequence\Menu\HomeSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\MissionSelect\MissionSelect.cpp">
-      <Filter>Object\Sequence\MissionSelect</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\MissionSelect\MissionSelect.cpp">
+      <Filter>Object\Sequence\Menu\MissionSelect</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\PauseSequence\PauseSequence.cpp">
-      <Filter>Object\Sequence\PauseSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\PauseSequence\PauseSequence.cpp">
+      <Filter>Object\Sequence\Menu\PauseSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\CreditSequence\CreditSequence.cpp">
-      <Filter>Object\Sequence\CreditSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\CreditSequence\CreditSequence.cpp">
+      <Filter>Object\Sequence\Menu\CreditSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\UINavigationGroup\UINavigationGroup.cpp">
-      <Filter>Object\Sequence\UINavigationGroup</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Navigation\UINavigationGroup\UINavigationGroup.cpp">
+      <Filter>Object\UI\Navigation\UINavigationGroup</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\ResultSequence\ResultSequence.cpp">
-      <Filter>Object\Sequence\ResultSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\ResultSequence\ResultSequence.cpp">
+      <Filter>Object\Sequence\Menu\ResultSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\SceneSequence\SceneSequence.cpp">
-      <Filter>Object\Sequence\SceneSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.cpp">
+      <Filter>Object\Sequence\Stage\SceneSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\TitleSequence\TitleSequence.cpp">
-      <Filter>Object\Sequence\TitleSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\TitleSequence\TitleSequence.cpp">
+      <Filter>Object\Sequence\Menu\TitleSequence</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\LoadingSequence\LoadingSequence.cpp">
-      <Filter>Object\Sequence\LoadingSequence</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\LoadingSequence\LoadingSequence.cpp">
+      <Filter>Object\Sequence\Menu\LoadingSequence</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\Decoration\Decoration.cpp">
       <Filter>Object\UI\Decoration</Filter>
@@ -539,14 +560,17 @@
     <ClCompile Include="Source\Application\Object\UI\Decoration\DecorationElement\UITextElement\UITextElement.cpp">
       <Filter>Object\UI\Decoration\DecorationElement\UITextElement</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\UIBase.cpp">
-      <Filter>Object\UI</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Core\UIBase.cpp">
+      <Filter>Object\UI\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\UIBaseInspector.cpp">
-      <Filter>Object\UI</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Core\UIBaseInspector.cpp">
+      <Filter>Object\UI\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\UIBaseMerge.cpp">
-      <Filter>Object\UI</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Core\UIBaseMerge.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Manager\UIManager.cpp">
+      <Filter>Object\UI\Manager</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\Core\UIAnchor.cpp">
       <Filter>Object\UI\Core</Filter>
@@ -596,29 +620,29 @@
     <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.cpp">
       <Filter>Object\UI\Widget\VariableMutate\ScrollBar</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Widget\SideMenu\SideMenu.cpp">
-      <Filter>Object\UI\Widget\SideMenu</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\SideMenu\SideMenu.cpp">
+      <Filter>Object\UI\Screen\SideMenu</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\SoundOptionPanel\SoundOptionPanel.cpp">
-      <Filter>Object\UI\Option\SoundOptionPanel</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\SoundOptionPanel\SoundOptionPanel.cpp">
+      <Filter>Object\UI\Screen\Option\SoundOptionPanel</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\OptionHUD.cpp">
-      <Filter>Object\UI\Option</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\OptionHUD.cpp">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\ScrollPanelBase.cpp">
-      <Filter>Object\UI\Option</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\ScrollPanelBase.cpp">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\OptionDropdown.cpp">
-      <Filter>Object\UI\Option</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\OptionDropdown.cpp">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\GameOptionPanel\GameOptionPanel.cpp">
-      <Filter>Object\UI\Option\GameOptionPanel</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\GameOptionPanel\GameOptionPanel.cpp">
+      <Filter>Object\UI\Screen\Option\GameOptionPanel</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\GraphicsOptionPanel\GraphicsOptionPanel.cpp">
-      <Filter>Object\UI\Option\GraphicsOptionPanel</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\GraphicsOptionPanel\GraphicsOptionPanel.cpp">
+      <Filter>Object\UI\Screen\Option\GraphicsOptionPanel</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Option\InputOptionPanel\InputOptionPanel.cpp">
-      <Filter>Object\UI\Option\InputOptionPanel</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Screen\Option\InputOptionPanel\InputOptionPanel.cpp">
+      <Filter>Object\UI\Screen\Option\InputOptionPanel</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.cpp">
       <Filter>Object\UI\HUD\WaveAnnounceHUD</Filter>
@@ -953,8 +977,8 @@
     <ClCompile Include="Source\Application\Game\UserData\UserData.cpp">
       <Filter>Game\UserData</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.cpp">
-      <Filter>Object\Scene\ControllNavigation</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.cpp">
+      <Filter>Object\UI\Navigation\ControllNavigation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Game\InputActions\InputManager\InputActionManager.cpp">
       <Filter>Game\InputActions\InputManager</Filter>
@@ -1075,6 +1099,21 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Render\GroundEffectSetSystem.cpp">
       <Filter>Systems\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Core\UISelectable.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Core\UISelectableInspector.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.cpp">
+      <Filter>Object\UI\Widget\UIScrollHandle</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Core\UIScreen.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBase.cpp">
+      <Filter>Object\Sequence\Core</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1378,9 +1417,6 @@
     <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h">
       <Filter>WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\WorldResource\UICursorResource.h">
-      <Filter>WorldResource</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\WorldResource\UINavigationResource.h">
       <Filter>WorldResource</Filter>
     </ClInclude>
@@ -1393,8 +1429,8 @@
     <ClInclude Include="Source\Application\Object\ObjectPicker.h">
       <Filter>Object</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\SequenceBgm.h">
-      <Filter>Object</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Core\SequenceBgm.h">
+      <Filter>Object\Sequence\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Scene\AmbientDustObject\AmbientDustObject.h">
       <Filter>Object\Scene\AmbientDustObject</Filter>
@@ -1411,68 +1447,68 @@
     <ClInclude Include="Source\Application\Object\Scene\ECSBenchmark\ECSBenchmark.h">
       <Filter>Object\Scene\ECSBenchmark</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\GarageSequence.h">
-      <Filter>Object\Sequence\GarageSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\GarageSequence.h">
+      <Filter>Object\Sequence\Menu\GarageSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\GarageDecoration.h">
-      <Filter>Object\Sequence\GarageSequence\Common</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\GarageDecoration.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Common\WeaponSwapMotion.h">
-      <Filter>Object\Sequence\GarageSequence\Common</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\WeaponSwapMotion.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPointList.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h">
-      <Filter>Object\Sequence\GarageSequence\Attachment\AttachmentPoint</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\HomeSequence\HomeSequence.h">
-      <Filter>Object\Sequence\HomeSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\HomeSequence\HomeSequence.h">
+      <Filter>Object\Sequence\Menu\HomeSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\MissionSelect\MissionSelect.h">
-      <Filter>Object\Sequence\MissionSelect</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\MissionSelect\MissionSelect.h">
+      <Filter>Object\Sequence\Menu\MissionSelect</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\PauseSequence\PauseSequence.h">
-      <Filter>Object\Sequence\PauseSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\PauseSequence\PauseSequence.h">
+      <Filter>Object\Sequence\Menu\PauseSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\CreditSequence\CreditSequence.h">
-      <Filter>Object\Sequence\CreditSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\CreditSequence\CreditSequence.h">
+      <Filter>Object\Sequence\Menu\CreditSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\UINavigationGroup\UINavigationGroup.h">
-      <Filter>Object\Sequence\UINavigationGroup</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Navigation\UINavigationGroup\UINavigationGroup.h">
+      <Filter>Object\UI\Navigation\UINavigationGroup</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\ResultSequence\ResultSequence.h">
-      <Filter>Object\Sequence\ResultSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\ResultSequence\ResultSequence.h">
+      <Filter>Object\Sequence\Menu\ResultSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\SceneSequence\SceneSequence.h">
-      <Filter>Object\Sequence\SceneSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.h">
+      <Filter>Object\Sequence\Stage\SceneSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\SceneSequence\SequenceActor.h">
-      <Filter>Object\Sequence\SceneSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Stage\SceneSequence\SequenceActor.h">
+      <Filter>Object\Sequence\Stage\SceneSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\TitleSequence\TitleSequence.h">
-      <Filter>Object\Sequence\TitleSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\TitleSequence\TitleSequence.h">
+      <Filter>Object\Sequence\Menu\TitleSequence</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\LoadingSequence\LoadingSequence.h">
-      <Filter>Object\Sequence\LoadingSequence</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\LoadingSequence\LoadingSequence.h">
+      <Filter>Object\Sequence\Menu\LoadingSequence</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Decoration\Decoration.h">
       <Filter>Object\UI\Decoration</Filter>
@@ -1516,8 +1552,11 @@
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationElement\UITextElement\UITextElement.h">
       <Filter>Object\UI\Decoration\DecorationElement\UITextElement</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\UIBase.h">
-      <Filter>Object\UI</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Core\UIBase.h">
+      <Filter>Object\UI\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Manager\UIManager.h">
+      <Filter>Object\UI\Manager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Core\UIAnchor.h">
       <Filter>Object\UI\Core</Filter>
@@ -1567,32 +1606,32 @@
     <ClInclude Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.h">
       <Filter>Object\UI\Widget\VariableMutate\ScrollBar</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Widget\SideMenu\SideMenu.h">
-      <Filter>Object\UI\Widget\SideMenu</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\SideMenu\SideMenu.h">
+      <Filter>Object\UI\Screen\SideMenu</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\SoundOptionPanel\SoundOptionPanel.h">
-      <Filter>Object\UI\Option\SoundOptionPanel</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\SoundOptionPanel\SoundOptionPanel.h">
+      <Filter>Object\UI\Screen\Option\SoundOptionPanel</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\OptionHUD.h">
-      <Filter>Object\UI\Option</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\OptionHUD.h">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\ScrollPanelBase.h">
-      <Filter>Object\UI\Option</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\ScrollPanelBase.h">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\OptionEnumSelector.h">
-      <Filter>Object\UI\Option</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\OptionEnumSelector.h">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\OptionDropdown.h">
-      <Filter>Object\UI\Option</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\OptionDropdown.h">
+      <Filter>Object\UI\Screen\Option</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\GameOptionPanel\GameOptionPanel.h">
-      <Filter>Object\UI\Option\GameOptionPanel</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\GameOptionPanel\GameOptionPanel.h">
+      <Filter>Object\UI\Screen\Option\GameOptionPanel</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\GraphicsOptionPanel\GraphicsOptionPanel.h">
-      <Filter>Object\UI\Option\GraphicsOptionPanel</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\GraphicsOptionPanel\GraphicsOptionPanel.h">
+      <Filter>Object\UI\Screen\Option\GraphicsOptionPanel</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Option\InputOptionPanel\InputOptionPanel.h">
-      <Filter>Object\UI\Option\InputOptionPanel</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Screen\Option\InputOptionPanel\InputOptionPanel.h">
+      <Filter>Object\UI\Screen\Option\InputOptionPanel</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.h">
       <Filter>Object\UI\HUD\WaveAnnounceHUD</Filter>
@@ -1948,8 +1987,8 @@
     <ClInclude Include="Source\Application\Game\UserData\UserData.h">
       <Filter>Game\UserData</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Scene\ControllNavigation\ControllNavigation.h">
-      <Filter>Object\Scene\ControllNavigation</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.h">
+      <Filter>Object\UI\Navigation\ControllNavigation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h">
       <Filter>Game\InputActions\InputManager</Filter>
@@ -2205,6 +2244,18 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Render\GroundEffectSetSystem.h">
       <Filter>Systems\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Core\UISelectable.h">
+      <Filter>Object\UI\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.h">
+      <Filter>Object\UI\Widget\UIScrollHandle</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Core\UIScreen.h">
+      <Filter>Object\UI\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\Core\SequenceBase.h">
+      <Filter>Object\Sequence\Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
