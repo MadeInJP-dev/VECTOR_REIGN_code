@@ -112,6 +112,7 @@
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\InputGuid\InputGuid.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\CombatReticleHUD\CombatReticleHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\TargetBoxHUD\TargetBoxHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.cpp" />
@@ -393,6 +394,7 @@
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.h" />
     <ClInclude Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\InputGuid\InputGuid.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\Decoration.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationAnimation.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationReaction.h" />

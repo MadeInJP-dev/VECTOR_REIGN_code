@@ -52,6 +52,7 @@
 #include "Application/Object/Scene/TitleRunBackdrop/TitleRunBackdrop.h"
 #include "Application/Object/Scene/ECSBenchmark/ECSBenchmark.h"
 #include "Application/Object/UI/Navigation/ControllNavigation/ControllNavigation.h"
+#include "Application/Object/Sequence/InputGuid/InputGuid.h"
 #include "Application/Object/Scene/Boundary/Boundary.h"
 #include "Application/Object/Sequence/Stage/SceneSequence/SceneSequence.h"
 #include "Application/Object/Controller/SwarmBossController/SwarmBossController.h"
@@ -183,6 +184,7 @@ namespace App::Game
 			_objRegistry.RegisterType<App::Object::ECSBenchmark>("ECSBenchmark");						// ECS の負荷テスト(TestECS シーン)。四角い魚を群れで泳がせ、匹数を増やしながら時間を測って ECSBenchmarkReport.txt へ書く
 			_objRegistry.RegisterType<App::Object::UINavigationGroup>("UINavigationGroup");		// キー・パッドで UI を順に選ぶ。最初の UI だけを持ち、各 UI の前・次をたどる
 			_objRegistry.RegisterType<App::Object::ControllNavigation>("ControllNavigation");	// 画面下部の操作説明(Enter で決定など)。今できる操作の項目だけを帯の左端から詰めて並べる
+			_objRegistry.RegisterType<App::Object::InputGuid>("InputGuid");					// 戦闘中の左下の操作説明。最初は一定時間出し、その後は Tab で板と札を入れ替える(ユーザー設定で切れる)
 			_objRegistry.RegisterType<App::Object::UIRadioButton>("UIRadioButton");				// 並んだ選択肢のうち1つだけが選ばれている押せる UI。選ばれているかで飾りを出し分ける(組は UIRadioGroup)
 			_objRegistry.RegisterType<App::Object::UIScrollHandle>("UIScrollHandle");				// 押して引く UI(スクロールバーのつまみと溝)。押している間を知らせるだけで、値はスクロールバー側が動かす
 			_objRegistry.RegisterType<App::Object::UIScreen>("UIScreen");						// パネル(画面のまとまり)の根。開いた順に UIManager が積み、モーダルなら外の UI を塞ぐ

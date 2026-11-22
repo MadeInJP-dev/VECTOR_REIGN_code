@@ -23,6 +23,7 @@ namespace App::Game
 		RMissileLock,	// 右肩のミサイルの照準開始、離すと発射
 		LMissileLock,	// 左肩のミサイルの照準開始、離すと発射
 		Pose,			// 一時停止
+		InputGuid,		// 操作説明の表示切替
 
 		GameActionMax,		// ここまでがゲーム側のアクション
 		//--------------------------------------------------------------------------
@@ -125,6 +126,7 @@ namespace App::Game
 		_settings.keyboard[EGameAction::RMissileLock] = ButtonInputData{ 'E' };				// 右肩ミサイル
 
 		_settings.keyboard[EGameAction::Pose] = ButtonInputData{ VK_ESCAPE };				// 一時停止
+		_settings.keyboard[EGameAction::InputGuid] = ButtonInputData{ VK_TAB };			// 操作説明の表示切替(メニューと同じキー。戦闘中はメニューを読む相手が居ない)
 
 		// ---- UI ----
 		_settings.keyboard[EGameAction::Select]     = ButtonInputData{ VK_LBUTTON };			// 決定
@@ -156,6 +158,7 @@ namespace App::Game
 		_settings.controller[EGameAction::RMissileLock] = ButtonInputData{ Pad::RShoulder };		// 右肩ミサイル
 
 		_settings.controller[EGameAction::Pose] = ButtonInputData{ Pad::Start };					// 一時停止
+		_settings.controller[EGameAction::InputGuid] = ButtonInputData{ Pad::Back };				// 操作説明の表示切替
 
 		// UI
 		_settings.controller[EGameAction::Select]     = ButtonInputData{ Pad::A };				// 決定

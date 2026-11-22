@@ -163,6 +163,9 @@
     <Filter Include="Object\Scene\Boundary">
       <UniqueIdentifier>{b3827752-6b41-4bbf-adf5-6c1f81eb6064}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Object\Sequence\InputGuid">
+      <UniqueIdentifier>{6d1f4b8e-3c2a-4e57-9b0d-8a7c5e21f3b4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Object\UI\Navigation\ControllNavigation">
       <UniqueIdentifier>{23b991b8-b4bb-489f-9669-92ac88fe10f9}</UniqueIdentifier>
     </Filter>
@@ -976,6 +979,9 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.cpp">
       <Filter>Object\UI\Navigation\ControllNavigation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\InputGuid\InputGuid.cpp">
+      <Filter>Object\Sequence\InputGuid</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Game\InputActions\InputManager\InputActionManager.cpp">
       <Filter>Game\InputActions\InputManager</Filter>
@@ -1980,6 +1986,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.h">
       <Filter>Object\UI\Navigation\ControllNavigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\InputGuid\InputGuid.h">
+      <Filter>Object\Sequence\InputGuid</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h">
       <Filter>Game\InputActions\InputManager</Filter>
