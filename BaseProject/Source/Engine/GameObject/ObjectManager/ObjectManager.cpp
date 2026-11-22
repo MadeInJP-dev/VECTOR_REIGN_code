@@ -49,9 +49,9 @@ namespace Engine::GameObject
 
 	void ObjectManager::PreUpdate(float a_dt)	{ ExecutePhase(EUpdatePhase::PreUpdate, a_dt); }
 	void ObjectManager::Update(float a_dt)		{ ExecutePhase(EUpdatePhase::Update, a_dt); }
+	void ObjectManager::PostUpdate(float a_dt)	{ ExecutePhase(EUpdatePhase::PostUpdate, a_dt); }
 
 	// BaseObject に受け口が無いので、全員を回さずに抜ける(受け口を足したら ExecutePhase を呼ぶ)
-	void ObjectManager::PostUpdate(float /*a_dt*/)	{}
 	void ObjectManager::PreDraw(float /*a_dt*/)		{}
 	void ObjectManager::Draw(float a_dt)		{ ExecutePhase(EUpdatePhase::Draw, a_dt); }
 	void ObjectManager::PostDraw(float /*a_dt*/)	{}
@@ -92,6 +92,12 @@ namespace Engine::GameObject
 			// 遅いフレームの記録 : 長くかかったオブジェクト(群れを一度に出す進行役など)を見分ける
 			ENGINE_HITCH_SCOPE("Object", 1.0, std::string("Update : ") + a_object.GetDisplayName());
 			a_object.Update(a_context);
+			break;
+		}
+		case EUpdatePhase::PostUpdate:
+		{
+			ENGINE_HITCH_SCOPE("Object", 1.0, std::string("PostUpdate : ") + a_object.GetDisplayName());
+			a_object.PostUpdate(a_context);
 			break;
 		}
 		case EUpdatePhase::Draw:

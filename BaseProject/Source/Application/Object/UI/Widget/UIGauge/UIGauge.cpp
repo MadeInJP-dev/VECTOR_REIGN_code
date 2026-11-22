@@ -32,6 +32,18 @@ namespace App::Object
 		m_max = a_max;
 		m_min = a_min;
 		m_current = a_current;
+		m_hasValue = true;
+	}
+
+	void UIGauge::ClearValue()
+	{
+		m_hasValue = false;
+		m_isLocked = false;
+	}
+
+	void UIGauge::SetLocked(bool a_isLocked)
+	{
+		m_isLocked = a_isLocked;
 	}
 
 	float UIGauge::GetRatio() const
@@ -56,19 +68,23 @@ namespace App::Object
 		// 値の取り込み
 		//
 		// 見る相手も値も毎フレーム引き直す。覚え込むと、
-		// ロックが外れた・敵が消えた・武器を持ち替えた のいずれも取りこぼす
+		// ロックが外れた・敵が消えた・武器を持ち替えた のいずれも取りこぼす。
+		// Manual のときは、入れるのは外(SetValue / ClearValue / SetLocked)なので、ここは何もしない
 		//------------------------------------------------------------------
-		if (m_source == EGaugeSource::Manual)
-		{
-			// 入れるのは外(SetValue)。ここは何もしない
-			m_hasValue = true;
-			m_isLocked = false;
-		}
-		else
+		if (m_source != EGaugeSource::Manual)
 		{
 			m_hasValue = PickValue(a_context);
 		}
+	}
 
+	//======================================================================================
+	// 事後更新
+	//--------------------------------------------------------------------------------------
+	// 値に応じた処理は全員の Update の後で行う。
+	// 値を入れる側がこのゲージより後に Update されても、同じフレームの値で見せられる
+	//======================================================================================
+	void UIGauge::PostUpdate(Engine::GameObject::ObjectContext& a_context)
+	{
 		// 伸び縮みの向きへピボットを合わせる
 		ApplyFillPivot();
 

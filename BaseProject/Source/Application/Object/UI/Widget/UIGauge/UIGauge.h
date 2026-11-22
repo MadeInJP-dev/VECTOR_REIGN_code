@@ -167,8 +167,27 @@ namespace App::Object
 		/// <param name="a_current">現在値</param>
 		/// <param name="a_max">最大値。最小値以下だと空として扱う</param>
 		/// <param name="a_min">最小値(空のときの値)。数値の飾りには現在値がそのまま出る</param>
-		/// <remarks>Source が Manual のときだけ効く。それ以外は毎フレーム上書きされる</remarks>
+		/// <remarks>
+		/// Source が Manual のときだけ効く。それ以外は毎フレーム上書きされる。
+		/// 入れると「値がある」状態になる(ClearValue で消したものも戻る)
+		/// </remarks>
 		void SetValue(float a_current, float a_max, float a_min = 0.0f);
+
+		/// <summary>
+		/// このフレームは出す値が無いことにする
+		/// </summary>
+		/// <remarks>
+		/// 相手が居ない・そのコンポーネントを持っていない、といったとき用。
+		/// IsHideWhenNoValue なら描かず、切ってあれば最後に入れた値を出したままにする。
+		/// 使えない状態(SetLocked)も外れる
+		/// </remarks>
+		void ClearValue();
+
+		/// <summary>
+		/// 見ている値が今は使えない状態か(オーバーヒートで撃てない間など)を入れる
+		/// </summary>
+		/// <param name="a_isLocked">使えない状態か。IsBlinkWhenLocked なら、その間は点滅する</param>
+		void SetLocked(bool a_isLocked);
 
 		// 残量(0〜1) : 最小値から最大値までのどこにいるか
 		float GetRatio() const;
@@ -177,8 +196,21 @@ namespace App::Object
 		// オブジェクト
 		//=======================================================================
 
-		// 更新処理 : 数値の流し込みと、ピボットの合わせ込み
+		/// <summary>
+		/// 更新処理 : カーソルの判定・飾りのアニメーションと、値の取り込み(Source が Manual でないとき)
+		/// </summary>
+		/// <param name="a_context">オブジェクトに配られるサービス</param>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
+
+		/// <summary>
+		/// 事後更新 : 入った値から、ピボット・数値の文字・光・点滅・テープを進める
+		/// </summary>
+		/// <param name="a_context">オブジェクトに配られるサービス</param>
+		/// <remarks>
+		/// 全員の Update の後に回るので、値を入れる側(持ち主)とこのゲージのどちらが先に
+		/// Update されても、同じフレームに入れた値で見せられる
+		/// </remarks>
+		void PostUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
 		// 描画処理 : 中身だけ横に縮めて描く
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
@@ -354,7 +386,7 @@ namespace App::Object
 		Math::Color m_flashColor = Engine::Color::WHITE;	// 今流している光の色(満タン / 減った で切り替わる)
 		bool m_isUseFlash = false;							// 今流している光が「減った」側か(枠いっぱいに敷く)
 
-		// 見ている値が使えない状態か(PlayerHUDResource から取る)と、点滅の経過時間
+		// 見ている値が使えない状態か(SetLocked か、PlayerHUDResource から取る)と、点滅の経過時間
 		bool m_isLocked = false;
 		float m_lockedTime = 0.0f;
 
