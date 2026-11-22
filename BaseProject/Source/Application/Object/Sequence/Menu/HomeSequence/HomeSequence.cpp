@@ -10,6 +10,9 @@
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/Core/UIBase.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
+#include "Application/Object/UI/Core/UIScreen.h"
+#include "Application/Object/UI/Manager/UIManager.h"
+#include "Engine/ECS/World/World.h"
 #include "Application/Object/UI/Screen/SideMenu/SideMenu.h"
 #include "Application/Object/Sequence/Menu/MissionSelect/MissionSelect.h"
 #include "Application/Object/UI/Navigation/ControllNavigation/ControllNavigation.h"
@@ -181,6 +184,9 @@ namespace App::Object
 	//--------------------------------------------------------------------------------------
 	// 消して作り直すのではなく SetVisible で出し入れする。
 	// 非表示のUIは描画も入力も止まるので、裏で押せてしまうことがない。
+	//
+	// トップ・ミッションセレクトのパネル(UIScreen)を指していれば、パネルを開け閉めし、
+	// パネルの中の UI は1つずつ触らない(パネルの表示に従う)。パネルを持たない旧シーンは1つずつ出し入れする
 	//======================================================================================
 	void HomeSequence::ApplyVisible(Engine::GameObject::ObjectManager* a_pObjectManager)
 	{
@@ -188,45 +194,74 @@ namespace App::Object
 
 		const bool _isHome = (m_mode == EHomeMode::Home);
 
-		// トップのボタン
-		if (auto* _pUI = Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, m_missionSelectButtonGUID))
-		{
-			_pUI->SetVisible(_isHome);
-		}
-		if (auto* _pUI = Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, m_warehouseButtonGUID))
-		{
-			_pUI->SetVisible(_isHome);
+		UIScreen* _pTopScreen = Picker::Find<UIScreen>(a_pObjectManager, m_topScreenGUID);
+		UIScreen* _pSelectScreen = Picker::Find<UIScreen>(a_pObjectManager, m_missionSelectScreenGUID);
 
-			// ガレージのシーンが無ければ押せない状態(灰色)にしておく
-			if (auto* _pButton = Core::TypeInfo::Cast<UIButton>(_pUI))
-			{
-				_pButton->SetInteractable(m_isWarehouseInteractable && m_garageSceneGUID.IsValid());
-			}
+		// パネル : 見せるほうを後に開いて、積み重ねの上に来るようにする
+		if (_pTopScreen && !_isHome) SetScreenOpen(*_pTopScreen, false);
+		if (_pSelectScreen && _isHome) SetScreenOpen(*_pSelectScreen, false);
+		if (_pTopScreen && _isHome) SetScreenOpen(*_pTopScreen, true);
+		if (_pSelectScreen && !_isHome) SetScreenOpen(*_pSelectScreen, true);
+
+		// トップのボタン
+		SetVisibleOutsideScreen(Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, m_missionSelectButtonGUID), _isHome, _pTopScreen);
+		SetVisibleOutsideScreen(Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, m_warehouseButtonGUID), _isHome, _pTopScreen);
+
+		// ガレージのシーンが無ければ押せない状態(灰色)にしておく
+		if (auto* _pButton = Picker::Find<UIButton>(a_pObjectManager, m_warehouseButtonGUID))
+		{
+			_pButton->SetInteractable(m_isWarehouseInteractable && m_garageSceneGUID.IsValid());
 		}
 
 		// 戻るボタンはミッションセレクト側
-		if (auto* _pUI = Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, m_backButtonGUID))
-		{
-			_pUI->SetVisible(!_isHome);
-		}
+		SetVisibleOutsideScreen(Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, m_backButtonGUID), !_isHome, _pSelectScreen);
 
 		// トップでだけ出すもの
 		for (const Core::GUID& _guid : m_homeUIGUIDVec)
 		{
-			if (auto* _pUI = Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, _guid))
-			{
-				_pUI->SetVisible(_isHome);
-			}
+			SetVisibleOutsideScreen(Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, _guid), _isHome, _pTopScreen);
 		}
 
 		// 押したときに出すもの(MissionSelect など)
 		for (const Core::GUID& _guid : m_missionObjectGUIDVec)
 		{
-			if (auto* _pObject = Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, _guid))
+			SetVisibleOutsideScreen(Picker::Find<Engine::GameObject::BaseObject>(a_pObjectManager, _guid), !_isHome, _pSelectScreen);
+		}
+	}
+
+	//======================================================================================
+	// 1つ出し入れする
+	//--------------------------------------------------------------------------------------
+	// パネルの中にある UI は飛ばす(パネルが閉じれば一緒に隠れ、開けば自分の Visible で出る)。
+	// UI でない部品(MissionSelect など)は、自分の出し入れで中の処理を止めるので、パネルの中でも出し入れする
+	//======================================================================================
+	void HomeSequence::SetVisibleOutsideScreen(Engine::GameObject::BaseObject* a_pObject, bool a_isVisible, const UIScreen* a_pScreen) const
+	{
+		if (!a_pObject) return;
+
+		if (a_pScreen && Core::TypeInfo::Cast<const UIBase>(a_pObject))
+		{
+			const Engine::GameObject::ObjectManager* _pManager = a_pObject->GetObjectManager();
+			for (Engine::GameObject::ObjectHandle _handle = a_pObject->GetHandle(); _pManager && _handle.IsValid(); _handle = _pManager->GetParent(_handle))
 			{
-				_pObject->SetVisible(!_isHome);
+				if (_handle == a_pScreen->GetHandle()) return;
 			}
 		}
+
+		a_pObject->SetVisible(a_isVisible);
+	}
+
+	void HomeSequence::SetScreenOpen(UIScreen& a_screen, bool a_isOpen)
+	{
+		Engine::ECS::World* _pWorld = RefObjectManager() ? RefContext().pWorld : nullptr;
+		if (_pWorld && _pWorld->HasResource<UIManager>())
+		{
+			UIManager& _manager = _pWorld->RefResource<UIManager>();
+			if (a_isOpen)	_manager.Open(a_screen);
+			else			_manager.Close(a_screen);
+			return;
+		}
+		a_screen.SetVisible(a_isOpen);
 	}
 
 	//======================================================================================
@@ -290,6 +325,8 @@ namespace App::Object
 			a_ar.GUIDField("ControllNavigationGUID", m_controllNavigationGUID);
 			a_ar.GUIDField("CreditButtonGUID", m_creditButtonGUID);
 			a_ar.GUIDField("CreditSceneGUID", m_creditSceneGUID);
+			a_ar.GUIDField("TopScreenGUID", m_topScreenGUID);
+			a_ar.GUIDField("MissionSelectScreenGUID", m_missionSelectScreenGUID);
 		}
 
 		if (a_ar.IsLoading())
@@ -373,6 +410,10 @@ namespace App::Object
 		// 出し分け
 		//----------------------------------------------------------------------
 		Engine::EditorField::Header("Visible Group");
+
+		Engine::EditorField::HelpText("トップ / ミッションセレクトのパネル(UIScreen)。指せばモードの切り替えはパネルの開け閉めになり、中の UI は1つずつ出し入れしない");
+		if (Picker::DrawCombo<UIScreen>("Top Screen", _pObjectManager, m_topScreenGUID))					ApplyVisible(_pObjectManager);
+		if (Picker::DrawCombo<UIScreen>("MissionSelect Screen", _pObjectManager, m_missionSelectScreenGUID))	ApplyVisible(_pObjectManager);
 
 		Engine::EditorField::HelpText("トップでだけ出すもの(背景・ロゴ・見出しなど)");
 		if (Picker::DrawList<Engine::GameObject::BaseObject>("Home Only", _pObjectManager, m_homeUIGUIDVec))
