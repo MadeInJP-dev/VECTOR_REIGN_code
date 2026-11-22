@@ -2,6 +2,8 @@
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/GameObject/ObjectManager/ObjectManager.h"	// 項目移動の前・次を GUID で引く
+#include "Engine/ECS/World/World.h"
+#include "Application/Object/UI/Manager/UIManager.h"		// 当たり判定を解かせる
 
 namespace App::Object
 {
@@ -15,34 +17,39 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 名乗り
+	// カーソルへの答え
 	//--------------------------------------------------------------------------------------
-	// 名乗りそのものと、受け取り手の決め方は UIInteraction / UICursorResource
+	// 受け取り手の決め方は UIManager::ResolveCursor。
+	// 受け付けないフレームは「内側」も落とす(反応しない UI が見えない蓋にならないように)
 	//======================================================================================
-	void UISelectable::ClaimCursor(Engine::GameObject::ObjectContext& a_context)
+	UICursorQuery UISelectable::QueryCursor(Engine::GameObject::ObjectContext& a_context, const Math::Vector2* a_pCursorPos)
 	{
-		bool _isReceivable = m_interaction.IsReceivable(a_context, IsVisibleInHierarchy(a_context));
+		UICursorQuery _query = {};
+		_query.isReceivable = a_pCursorPos && IsHitTarget() && m_interaction.IsReceivable(a_context, IsVisibleInHierarchy(a_context));
+		_query.isInside = _query.isReceivable && IsPointInsideSelf(*a_pCursorPos);
 
-		Math::Vector2 _cursorPos = {};
-		bool _isInside = false;
-		if (_isReceivable)
-		{
-			// カーソルの位置が取れない(最小化中など)フレームは名乗らない
-			_isReceivable = UIInteraction::CalcCursorUIPos(a_context, _cursorPos);
-			if (_isReceivable) _isInside = IsPointInsideSelf(_cursorPos);
-		}
+		// 押している最中は、カーソルが外れても持ち続ける。
+		// 押したまま手を滑らせただけで下の UI が光り始めるのを止めるため
+		// (押し切りが成立するかどうかは Advance が「内側か」で見ている)
+		_query.isCapture = _query.isReceivable && m_interaction.isPressStartedInside;
 
-		// 取り合いは画面での Z順(親の Z順込み)で比べる
-		m_interaction.ClaimCursor(a_context, this, CalcWorldAnchor().layer, _isReceivable, _isInside);
+		m_interaction.isCursorInside = _query.isInside;
+		return _query;
 	}
 
 	//======================================================================================
-	// 更新 : 押下を進めてから、飾りと演出を進める
+	// 更新 : 当たり判定を解かせ、押下を進めてから、飾りと演出を進める
 	//--------------------------------------------------------------------------------------
+	// 当たり判定はこのフレームで最初に来た UI が UIManager に解かせる(2回目からは何もしない)。
 	// 先に押下を進めるのは、飾りの反応がこのフレームの状態(乗った・押した)を見るため
 	//======================================================================================
 	void UISelectable::Update(Engine::GameObject::ObjectContext& a_context)
 	{
+		if (a_context.pWorld && a_context.pWorld->HasResource<UIManager>())
+		{
+			a_context.pWorld->RefResource<UIManager>().ResolveCursor(a_context);
+		}
+
 		const bool _isReceivable = m_interaction.IsReceivable(a_context, IsVisibleInHierarchy(a_context));
 		m_interaction.Advance(a_context, this, _isReceivable);
 

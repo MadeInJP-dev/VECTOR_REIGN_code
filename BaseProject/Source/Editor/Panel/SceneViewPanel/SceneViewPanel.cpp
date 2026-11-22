@@ -36,6 +36,7 @@
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"
 #include "Application/Object/UI/Core/UIBase.h"	// Objects を開いている間は UI をクリックで選ぶ
+#include "Application/Object/UI/Manager/UIManager.h"	// 手前からの並び(当たり判定と同じ)
 
 
 namespace Editor
@@ -319,25 +320,26 @@ namespace Editor
 		};
 
 		//------------------------------------------------------------------
-		// 一番手前(画面での Z順が大きい)の UI を選ぶ
+		// 一番手前の UI を選ぶ
 		//
-		// 子は親の Z順に足し算で乗るので、親と子が重なっていれば子が選ばれる。
-		// 同じ Z順なら後に描かれる(一覧の後ろにある)ほう
+		// 並びは UIManager の手前から(描画と同じ : 画面での Z順が大きいほど手前、
+		// 同じ値ならヒエラルキーで後に回る = 後に描かれるほう)。カーソルの当たり判定と同じ並びを見る。
+		// 子は親の Z順に足し算で乗るので、親と子が重なっていれば子が選ばれる
 		//------------------------------------------------------------------
 		const Engine::GameObject::ObjectContext& _context = _pManager->RefObjectContext();
+		Engine::ECS::World* _pWorld = a_editContext.pServices->pSceneManager->RefWorld();
+		if (!_pWorld || !_pWorld->HasResource<App::Object::UIManager>()) return;
+
+		std::vector<App::Object::UIBase*> _frontToBack = {};
+		_pWorld->GetResource<App::Object::UIManager>().CollectFrontToBack(_frontToBack);
 
 		App::Object::UIBase* _pPicked = nullptr;
-		float _pickedLayer = 0.0f;
-		for (Engine::GameObject::BaseObject* _pObject : _pManager->GetObjects())
+		for (App::Object::UIBase* _pUI : _frontToBack)
 		{
-			auto* _pUI = Core::TypeInfo::Cast<App::Object::UIBase>(_pObject);
-			if (!_pUI || !_pUI->IsPickedAt(_context, _uiPos)) continue;
-
-			const float _layer = _pUI->CalcWorldAnchor().layer;
-			if (_pPicked && _layer < _pickedLayer) continue;
+			if (!_pUI->IsPickedAt(_context, _uiPos)) continue;
 
 			_pPicked = _pUI;
-			_pickedLayer = _layer;
+			break;
 		}
 
 		// 何も無いところを押したときは選択を変えない(エンティティと同じ)

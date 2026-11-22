@@ -452,7 +452,6 @@
     <ClInclude Include="Source\Application\Game\GameManager\GameManager.h" />
     <ClInclude Include="Source\Application\WorldResource\SingletonEntityResource.h" />
     <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h" />
-    <ClInclude Include="Source\Application\WorldResource\UICursorResource.h" />
     <ClInclude Include="Source\Application\WorldResource\UINavigationResource.h" />
     <ClInclude Include="Source\Application\WorldResource\BoundaryResource.h" />
     <ClInclude Include="Source\Application\WorldResource\HitEventResource.h" />

@@ -47,6 +47,12 @@ namespace App::Object
 		// 触れる間は、反応しない UI と同じく裏の UI へカーソルを渡さない
 		bool IsCursorBlocker() const override { return m_interaction.isInteractable; }
 
+		/// <summary>
+		/// カーソルについて答える(UIManager::ResolveCursor から、1フレームに1回)
+		/// </summary>
+		/// <remarks>答えるついでに「内側か」を自分の状態へ入れる(押下の進行が見る)。押している最中は占有を答える</remarks>
+		UICursorQuery QueryCursor(Engine::GameObject::ObjectContext& a_context, const Math::Vector2* a_pCursorPos) override;
+
 		//-----------------------------------------------------------------------
 		// カーソルへの反応
 		//-----------------------------------------------------------------------
@@ -100,12 +106,6 @@ namespace App::Object
 		static UISelectable* FindSelectable(const Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
 
 	protected:
-
-		/// <summary>
-		/// カーソルの上に居ると名乗る(UIBase::PreUpdate から)
-		/// </summary>
-		/// <remarks>押している最中は、カーソルが外れても持ち続ける(占有)</remarks>
-		void ClaimCursor(Engine::GameObject::ObjectContext& a_context) override;
 
 		// 自分の状態(Normal / Hovered / Pressed / Disabled)
 		Decoration::EUIState GetSelfUIState() const override { return m_interaction.GetState(); }

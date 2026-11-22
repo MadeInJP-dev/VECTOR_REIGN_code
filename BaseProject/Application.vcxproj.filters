@@ -1411,9 +1411,6 @@
     <ClInclude Include="Source\Application\WorldResource\PlayerHUDResource.h">
       <Filter>WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\WorldResource\UICursorResource.h">
-      <Filter>WorldResource</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Application\WorldResource\UINavigationResource.h">
       <Filter>WorldResource</Filter>
     </ClInclude>

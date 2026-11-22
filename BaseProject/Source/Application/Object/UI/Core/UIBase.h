@@ -10,6 +10,16 @@
 namespace App::Object
 {
 	//======================================================================================
+	// カーソルの問い合わせの答え(UIManager が当たり判定を解くときに UI へ聞く)
+	//======================================================================================
+	struct UICursorQuery
+	{
+		bool isReceivable = false;	// カーソルを受け付けるか(遮る・反応する UI で、出ていて、ゲームの入力を受けている)
+		bool isInside = false;		// 当たり判定(飾りのボディ)の内側にカーソルが居るか
+		bool isCapture = false;		// 押している最中か。外れても持ち続ける(手前の UI より強い)
+	};
+
+	//======================================================================================
 	// UIの土台
 	//
 	// UI 1つは次の3つを組み合わせたもの。それぞれの中身は別のファイルにある。
@@ -71,11 +81,10 @@ namespace App::Object
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
-		/// 更新前処理 : 出す飾りの組を決め、カーソルの上に居ると名乗る(ClaimCursor)
+		/// 更新前処理 : 出す飾りの組を決め、指しているプリセットを写す
 		/// </summary>
 		/// <remarks>
-		/// 重なっているUIのうち手前の1つだけが反応するように、
-		/// 判定そのものはここで済ませて、勝ち負けは Update で見る。
+		/// 当たり判定の大きさは出している組で決まるので、判定(UIManager::ResolveCursor。Update の頭)より先に済ませる。
 		/// 継承先で持つ場合は、先頭で UIBase::PreUpdate を呼ぶこと
 		/// </remarks>
 		void PreUpdate(Engine::GameObject::ObjectContext& a_context) override;
@@ -203,6 +212,16 @@ namespace App::Object
 		/// 遮っても当たり判定(IsHitTarget と飾りのボディ)が無ければ当たらない
 		/// </remarks>
 		virtual bool IsCursorBlocker() const { return false; }
+
+		/// <summary>
+		/// カーソルについて答える(UIManager::ResolveCursor から、1フレームに1回)
+		/// </summary>
+		/// <param name="a_pCursorPos">カーソルの位置(UI のピクセル座標)。取れないフレーム(最小化中など)は nullptr</param>
+		/// <remarks>
+		/// ここでは遮るだけの UI(IsCursorBlocker)が答える。受け取っても反応はしない。
+		/// 反応する UI は UISelectable が差し替える(答えるついでに「内側か」を自分の状態へ入れる)
+		/// </remarks>
+		virtual UICursorQuery QueryCursor(Engine::GameObject::ObjectContext& a_context, const Math::Vector2* a_pCursorPos);
 
 		// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの。
 		// ReactToChildren を立てていれば、自分が何もされていない間は子の乗った・押したも拾う
@@ -417,17 +436,8 @@ namespace App::Object
 	protected:
 
 		//-----------------------------------------------------------------------
-		// カーソル(UISelectable が差し替える)
+		// 反応(UISelectable が差し替える)
 		//-----------------------------------------------------------------------
-
-		/// <summary>
-		/// カーソルの上に居ると名乗る(PreUpdate から)
-		/// </summary>
-		/// <remarks>
-		/// ここでは遮るだけの UI(IsCursorBlocker)が名乗る。名乗って勝っても反応はしない。
-		/// 反応する UI は UISelectable が差し替える
-		/// </remarks>
-		virtual void ClaimCursor(Engine::GameObject::ObjectContext& a_context);
 
 		// 自分の状態(子の状態は含まない)。反応しない UI は常に Normal
 		virtual Decoration::EUIState GetSelfUIState() const { return Decoration::EUIState::Normal; }

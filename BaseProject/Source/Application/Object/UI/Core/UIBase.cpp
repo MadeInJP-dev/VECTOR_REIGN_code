@@ -13,8 +13,6 @@
 #include "Engine/ECS/World/World.h"
 #include "Application/Object/UI/Manager/UIManager.h"			// 名乗る先(画面全体の UI を見る係)
 #include "Application/Object/UI/Core/UISelectable.h"			// 子の乗った・押した(ReactToChildren)
-#include "Application/Object/UI/Core/UIInteraction.h"			// カーソルの位置(遮る UI の名乗り)
-#include "Application/WorldResource/UICursorResource.h"
 #include "Application/Game/UserData/UserData.h"
 
 namespace App::Object
@@ -101,10 +99,9 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 更新前 : 出す飾りの組を決めて、カーソルの上に居ると名乗る
+	// 更新前 : 出す飾りの組を決めて、プリセットを写す
 	//--------------------------------------------------------------------------------------
-	// 判定の矩形はここで組み立てる(飾りの範囲を使うことがあるため)。
-	// 受け取り手の決め方は UICursorResource
+	// 当たり判定(UIManager::ResolveCursor)は Update の頭で解くので、その前に大きさを決めておく
 	//======================================================================================
 	void UIBase::PreUpdate(Engine::GameObject::ObjectContext& a_context)
 	{
@@ -114,33 +111,26 @@ namespace App::Object
 
 		// プリセットが変わっていれば、判定の大きさを測る前に写しておく
 		SyncDecorationPresets(a_context);
-
-		ClaimCursor(a_context);
 	}
 
 	//======================================================================================
-	// 遮るだけの UI の名乗り
+	// 遮るだけの UI の答え
 	//--------------------------------------------------------------------------------------
-	// 名乗って勝っても自分は何もしない。勝つことで、裏の UI がカーソルを取れなくなる。
+	// 受け取っても自分は何もしない。受け取ることで、裏の UI がカーソルを取れなくなる。
 	// 受け付ける条件は反応する UI と同じ(出ている・ゲームの入力を受けている)
 	//======================================================================================
-	void UIBase::ClaimCursor(Engine::GameObject::ObjectContext& a_context)
+	UICursorQuery UIBase::QueryCursor(Engine::GameObject::ObjectContext& a_context, const Math::Vector2* a_pCursorPos)
 	{
-		if (!IsCursorBlocker() || !m_isHitTarget) return;
-		if (!a_context.pServices || !a_context.pServices->pInputManager) return;
-		if (!a_context.pServices->pInputManager->IsGameInputEnable()) return;
-		if (!IsVisibleInHierarchy(a_context)) return;
+		UICursorQuery _query = {};
+		if (!a_pCursorPos) return _query;
+		if (!IsCursorBlocker() || !m_isHitTarget) return _query;
+		if (!a_context.pServices || !a_context.pServices->pInputManager) return _query;
+		if (!a_context.pServices->pInputManager->IsGameInputEnable()) return _query;
+		if (!IsVisibleInHierarchy(a_context)) return _query;
 
-		// カーソルの位置が取れない(最小化中など)フレームは名乗らない
-		Math::Vector2 _cursorPos = {};
-		if (!UIInteraction::CalcCursorUIPos(a_context, _cursorPos)) return;
-		if (!IsPointInsideSelf(_cursorPos)) return;
-
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UICursorResource>()) return;
-
-		// 取り合いは画面での Z順(親の Z順込み)で比べる。押すことは無いので占有はしない
-		a_context.pWorld->RefResource<WorldResource::UICursorResource>().Claim(
-			a_context.frameIndex, this, CalcWorldAnchor().layer, false);
+		_query.isReceivable = true;
+		_query.isInside = IsPointInsideSelf(*a_pCursorPos);
+		return _query;
 	}
 
 	//======================================================================================

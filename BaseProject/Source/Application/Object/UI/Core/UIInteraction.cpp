@@ -10,7 +10,7 @@
 #include "Engine/EditorField/EditorField.h"
 
 #include "Engine/ECS/World/World.h"
-#include "Application/WorldResource/UICursorResource.h"
+#include "Application/Object/UI/Manager/UIManager.h"		// カーソルを受け取った UI
 #include "Application/WorldResource/UINavigationResource.h"
 
 namespace App::Object
@@ -42,45 +42,9 @@ namespace App::Object
 		return a_context.pServices->pInputManager->IsGameInputEnable();
 	}
 
-	//======================================================================================
-	// 名乗り
-	//--------------------------------------------------------------------------------------
-	// 重なっているUIのうち手前の1つだけを反応させるための前半分。
-	//
-	// 「自分の矩形にカーソルが居るか」までをここで出し、受け取り手を決めるのは
-	// 名乗りが揃ってから(Advance)。
-	// 各UIがその場で hover を決めてしまうと、重なりを知らないまま全員が光る。
-	//
-	// ※位置を Update で動かすUIは、名乗りが1フレーム前の位置になる
-	//======================================================================================
-	void UIInteraction::ClaimCursor(
-		Engine::GameObject::ObjectContext& a_context,
-		const void* a_pOwner,
-		float a_layer,
-		bool a_isReceivable,
-		bool a_isInside)
-	{
-		// 反応しないUIは名乗らない。名乗ると、自分は光らないのに
-		// 下のUIだけを塞ぐ「見えない蓋」になってしまう
-		isCursorInside = a_isReceivable && a_isInside;
-		if (!a_isReceivable) return;
-
-		// 押している最中は、カーソルが矩形から外れても持ち続ける。
-		// 押したまま手を滑らせただけで下のUIが光り始めるのを止めるため
-		// (押し切りが成立するかどうかは Advance が矩形で見ている)
-		const bool _isCapture = isPressStartedInside;
-
-		if (!isCursorInside && !_isCapture) return;
-
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UICursorResource>()) return;
-
-		a_context.pWorld->RefResource<WorldResource::UICursorResource>().Claim(
-			a_context.frameIndex, a_pOwner, a_layer, _isCapture);
-	}
-
 	bool UIInteraction::IsCursorOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const
 	{
-		if (!a_context.pWorld || !a_context.pWorld->HasResource<WorldResource::UICursorResource>()) return false;
+		if (!a_context.pWorld || !a_context.pWorld->HasResource<UIManager>()) return false;
 
 		// キー・パッドで選んでいる間は、カーソルは誰にも乗らない。
 		// 乗せると、選んでいる UI とカーソルの下の UI が両方光る
@@ -90,7 +54,7 @@ namespace App::Object
 			return false;
 		}
 
-		return a_context.pWorld->GetResource<WorldResource::UICursorResource>().IsOwner(a_context.frameIndex, a_pOwner);
+		return a_context.pWorld->GetResource<UIManager>().IsCursorOwner(a_context.frameIndex, a_pOwner);
 	}
 
 	bool UIInteraction::IsNavFocusedOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const

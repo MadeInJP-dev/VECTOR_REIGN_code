@@ -40,7 +40,7 @@ namespace Engine::GameObject
 		/// <remarks>
 		/// PreUpdate で全員から集めて Update で答えを見る、といった
 		/// 「1フレームだけ有効な集計」を持つ側が、作り直すきっかけに使う。
-		/// (UI のカーソルの取り合いは App 側の UICursorResource がこれを見ている。
+		/// (UI のカーソルの当たり判定は App 側の UIManager がこれを見ている。
 		///  以前はその集計そのものをここに持っていたが、UI の都合なのでエンジンから外した)
 		/// </remarks>
 		uint64_t frameIndex = 0;
