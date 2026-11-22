@@ -169,7 +169,7 @@ namespace App::Game
 			_objRegistry.RegisterType<App::Object::PauseSequence>("PauseSequence");				// ポーズ画面の進行役。重ねたシーンを閉じる側(重ねるのは SceneSequence)
 			_objRegistry.RegisterType<App::Object::CreditSequence>("CreditSequence");			// クレジット画面の進行役。文字を流し、戻るで閉じる(重ねるのは HomeSequence)
 			_objRegistry.RegisterType<App::Object::MissionSelect>("MissionSelect");				// ミッションセレクト。ホームから出し入れされ、選ぶと確認ボックスを出して出撃する
-			_objRegistry.RegisterType<App::Object::UIGauge>("UIGauge");							// ゲージ(HP / オーバーヒート / ブーストなど)。値は SetValue で外から入れる
+			_objRegistry.RegisterType<App::Object::UIGauge>("UIGauge");							// ゲージ(HP / オーバーヒート / ブーストなど)。表示だけで、値は持ち主(BattleHUD・LoadingSequence・NumericMutate)が SetValue で入れる
 			_objRegistry.RegisterType<App::Object::WaveAnnounceHUD>("WaveAnnounceHUD");			// ウェーブが出た合図(何番目かの表示と音)
 			_objRegistry.RegisterType<App::Object::BattleHUD>("BattleHUD");						// 戦闘 HUD。PlayerHUDResource の値を、GUID で指したゲージへ毎フレーム入れる(見た目はゲージ側)
 			_objRegistry.RegisterType<App::Object::SwarmBossController>("SwarmBossController");	// 群れのボス。リーダー→小隊長→ボイドを生成して束ねる

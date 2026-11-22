@@ -124,7 +124,7 @@ namespace App::Object
 		auto* _pObjectManager = a_context.pObjectManager;
 
 		Engine::EditorField::Header("BattleHUD");
-		Engine::EditorField::HelpText("選んだ UIGauge へ毎フレーム値を入れる。ゲージの Source は Manual にしておく(そうでないとゲージ自身が値を上書きする)");
+		Engine::EditorField::HelpText("選んだ UIGauge へ毎フレーム値を入れる。見た目(置き場所・飾り・色)はゲージ側で決める");
 
 		Engine::EditorField::Header("Player");
 		Picker::DrawCombo<UIGauge>("PlayerHealth", _pObjectManager, m_playerHealthGauge);

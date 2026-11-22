@@ -34,47 +34,6 @@ namespace App::Object
 	};
 
 	/// <summary>
-	/// 誰の値を出すか
-	/// </summary>
-	/// <remarks>
-	/// 見るエンティティの決め方。実際に探すのは HUDGatherSystem で、
-	/// 毎フレーム引き直すので、ロックが外れた・敵が消えた といった入れ替わりにそのまま追従する
-	///
-	/// ※ 値は保存されるので、増やすときは末尾へ足すこと
-	/// </remarks>
-	enum class EGaugeTarget : uint32_t
-	{
-		Manual,				// 相手を持たない(値は SetValue で入れる。Source も Manual にすること)
-		Player,				// 操作しているプレイヤー
-		LockedEnemy,		// プレイヤーがロックしている敵
-		PlayerRightWeapon,	// プレイヤーの右手武器(オーバーヒート用)
-		PlayerLeftWeapon,	// プレイヤーの左手武器(オーバーヒート用)
-		PlayerRightShoulderWeapon,	// プレイヤーの右肩の武器(次を撃てるまでの間隔用)
-		PlayerLeftShoulderWeapon,	// プレイヤーの左肩の武器(次を撃てるまでの間隔用)
-	};
-
-	/// <summary>
-	/// 何の値を出すか
-	/// </summary>
-	/// <remarks>
-	/// 対応するコンポーネントを持っていなければ、そのフレームは何も出さない。
-	/// 「HPを出すゲージにロック中の敵を入れたが、その敵はHPを持っていない」
-	/// といった組み合わせでも落ちないようにするため
-	/// </remarks>
-	enum class EGaugeSource : uint32_t
-	{
-		Manual,			// 外から SetValue で入れる(コンポーネントを見ない)
-		Health,			// HealthComponent      : currentHealth / maxHealth
-		BoostFuel,		// BoostStateComponent / BoostParamsComponent : currentFuel / maxFuel
-		Overheat,		// WeaponOverHeatComponent : heat / limit
-		ChargeDash,		// ChargeDashComponent  : chargeTimer / chargeTime
-		Magazine,		// WeaponReloadComponent : 残弾 / 容量(リロード中は進み具合)。※ 保存値なので末尾に足すこと
-		Altitude,		// 真下の地面までの高さ(m)。Player のときだけ取れる
-		Speed,			// 実速度の速さ(km/h)。Player のときだけ取れる
-		FireInterval,	// MissileFireComponent : 次を撃てるまでの溜まり具合(満タンで撃てる)
-	};
-
-	/// <summary>
 	/// 残量ごとの色
 	/// </summary>
 	struct GaugeColorStop
@@ -107,12 +66,17 @@ namespace App::Object
 	// ゲージUI : HP / オーバーヒート / ブーストのエナジーなど
 	//
 	// 受け取るのは「現在値」と「最大値」の2つだけ。何の値かは知らない。
-	// 入れるのは持っている側(SetValue)で、UIButton が SetOnClick で外から
-	// ふるまいを差し込むのと同じ作り。
+	// 入れるのは持ち主(SetValue / SetLocked / ClearValue)で、UIButton が SetOnClick で外から
+	// ふるまいを差し込むのと同じ作り。ゲージ自身はワールドもゲームの値も見ない。
 	//
-	// ・Target / Source を選ぶと PlayerHUDResource から毎フレーム取る
-	//     ワールドを直接は見ない。集めるのは HUDGatherSystem で、
-	//     見る値を増やすときは EHUDGaugeKind と HUDGatherSystem へ足してから、ここの対応を足す。
+	// ・入れる側
+	//     戦闘 HUD は BattleHUD(GUID でゲージを指し、PlayerHUDResource の値を毎フレーム入れる)。
+	//     ロード画面は LoadingSequence、設定画面の数値の行は NumericMutate。
+	//     熱を「残り」で出す・高度を何 m で満タンにする、といった見せ方も入れる側が決める。
+	//
+	// ・値に応じた処理は PostUpdate
+	//     文字・ピボット・光・点滅・テープは全員の Update の後で進めるので、
+	//     入れる側とゲージのどちらが先に Update されても、同じフレームの値で見せられる。
 	//
 	// ・伸び縮みは飾り1つの横幅で表す
 	//     選んだ飾り(番号で指す)の横幅へ残量を掛けて描く。
@@ -136,13 +100,11 @@ namespace App::Object
 	//     チャージのように「溜まりきったら使える」ゲージの合図に使う。
 	//     IsFlashOnUse を立てると、満タンから減った瞬間(撃った瞬間など)にも UseFlashColor で同じように光らせる。
 	//
-	// ・向きを反転する(IsInvertRatio)
-	//     取った値を「最大 − 値」にして出す。熱のように溜まるほど悪い値を、
-	//     「あとどれだけ使えるか」で見せたいときに使う(HUD のゲージは全部「長い = 使える」にそろえる)。
-	//     数値の飾りにも反転した値が出る。Source が Manual のときは効かない。
+	// ・値が無いフレームは描かない(IsHideWhenNoValue)
+	//     ClearValue されたフレーム(ロックしていない敵の HP など)は何も出さない。
 	//
 	// ・使えない間の点滅(IsBlinkWhenLocked)
-	//     見ている値が「今は使えない」(オーバーヒートで撃てない間など)のとき、
+	//     SetLocked(true) の間(オーバーヒートで撃てない間など)は、
 	//     中身を LockedColor で点滅させ、枠いっぱいにも薄く同じ色を敷く。
 	//
 	// ・テープ表示(Tape の MinorDecoration を選ぶと有効)
@@ -167,10 +129,7 @@ namespace App::Object
 		/// <param name="a_current">現在値</param>
 		/// <param name="a_max">最大値。最小値以下だと空として扱う</param>
 		/// <param name="a_min">最小値(空のときの値)。数値の飾りには現在値がそのまま出る</param>
-		/// <remarks>
-		/// Source が Manual のときだけ効く。それ以外は毎フレーム上書きされる。
-		/// 入れると「値がある」状態になる(ClearValue で消したものも戻る)
-		/// </remarks>
+		/// <remarks>入れると「値がある」状態になる(ClearValue で消したものも戻る)</remarks>
 		void SetValue(float a_current, float a_max, float a_min = 0.0f);
 
 		/// <summary>
@@ -195,12 +154,6 @@ namespace App::Object
 		//=======================================================================
 		// オブジェクト
 		//=======================================================================
-
-		/// <summary>
-		/// 更新処理 : カーソルの判定・飾りのアニメーションと、値の取り込み(Source が Manual でないとき)
-		/// </summary>
-		/// <param name="a_context">オブジェクトに配られるサービス</param>
-		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
 		/// 事後更新 : 入った値から、ピボット・数値の文字・光・点滅・テープを進める
@@ -231,11 +184,8 @@ namespace App::Object
 	private:
 
 		//-------------------------------------------------------------------
-		// 値の取り込み
+		// 見せ方
 		//-------------------------------------------------------------------
-
-		// 設定に沿って PlayerHUDResource から値を取る。取れたら true
-		bool PickValue(Engine::GameObject::ObjectContext& a_context);
 
 		// 残量に対応する色を出す
 		Math::Color CalcGaugeColor(float a_ratio) const;
@@ -315,31 +265,19 @@ namespace App::Object
 		int m_decimals = 0;
 
 		//-------------------------------------------------------------------
-		// 設定(保存される) : どこから値を取るか
+		// 設定(保存される) : 値が無いとき
 		//-------------------------------------------------------------------
-		EGaugeTarget m_target = EGaugeTarget::Manual;
-		EGaugeSource m_source = EGaugeSource::Manual;
-
 		/// <summary>
-		/// 値が取れないフレームは何も描かないか
+		/// 値が無いフレーム(ClearValue されたフレーム)は何も描かないか
 		/// </summary>
 		/// <remarks>
 		/// ロックしていない・相手がそのコンポーネントを持っていない、といったとき用。
-		/// 切ると最後に取れた値を出したままにする。
+		/// 切ると最後に入った値を出したままにする。
 		///
 		/// Visible ではなく描画だけを止めるのは、
 		/// 進行役(HomeSequence など)が握っている出し入れと取り合いにならないようにするため
 		/// </remarks>
 		bool m_isHideWhenNoValue = true;
-
-		/// <summary>
-		/// 最大値の上書き。0 以下なら見ている値の最大をそのまま使う
-		/// </summary>
-		/// <remarks>
-		/// 高度のように「どこまでを満タンとして見せたいか」が UI ごとに違う値向け。
-		/// 超えたぶんは満タンで止まる(数値はそのまま出る)
-		/// </remarks>
-		float m_maxOverride = 0.0f;
 
 		//-------------------------------------------------------------------
 		// 設定(保存される) : 満タンになった瞬間の光
@@ -349,9 +287,8 @@ namespace App::Object
 		Math::Color m_fullFlashColor = Engine::Color::WHITE;	// 光った瞬間の中身の色
 
 		//-------------------------------------------------------------------
-		// 設定(保存される) : 向きと使えない間の点滅
+		// 設定(保存される) : 使えない間の点滅
 		//-------------------------------------------------------------------
-		bool m_isInvertRatio = false;									// 取った値を「最大 − 値」にして出すか
 		bool m_isBlinkWhenLocked = false;								// 使えない間に点滅させるか
 		Math::Color m_lockedColor = { 1.0f, 0.15f, 0.08f, 1.0f };		// 点滅の色
 		float m_lockedBlinkInterval = 0.3f;								// 点滅の1周の秒数
@@ -374,7 +311,7 @@ namespace App::Object
 		float m_max = 100.0f;
 		float m_min = 0.0f;		// 空のときの値(SetValue で入れる。範囲が 0 から始まらない数値の行用)
 
-		// このフレームに値を取れたか
+		// 値があるか(SetValue で立ち、ClearValue で落ちる)
 		bool m_hasValue = true;
 
 		// 最後に流し込んだ文字列。変わったときだけ書き換える
@@ -386,7 +323,7 @@ namespace App::Object
 		Math::Color m_flashColor = Engine::Color::WHITE;	// 今流している光の色(満タン / 減った で切り替わる)
 		bool m_isUseFlash = false;							// 今流している光が「減った」側か(枠いっぱいに敷く)
 
-		// 見ている値が使えない状態か(SetLocked か、PlayerHUDResource から取る)と、点滅の経過時間
+		// 見ている値が使えない状態か(SetLocked で入る)と、点滅の経過時間
 		bool m_isLocked = false;
 		float m_lockedTime = 0.0f;
 

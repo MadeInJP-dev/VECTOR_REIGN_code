@@ -233,7 +233,7 @@ namespace App::Object
 		Engine::EditorField::Tooltip("Button : 下げる・上げるボタンで刻みずつ / ScrollBar : 横のバーを掴んで動かす");
 
 		DrawRowItemInspector(a_context, "Gauge", m_gauge);
-		Engine::EditorField::Tooltip("今の値を出す UIGauge(Source は Manual にしておく)。行の土台");
+		Engine::EditorField::Tooltip("今の値を出す UIGauge(値はここが SetValue で入れる)。行の土台");
 
 		if (m_mode == ENumericMutateMode::Button)
 		{

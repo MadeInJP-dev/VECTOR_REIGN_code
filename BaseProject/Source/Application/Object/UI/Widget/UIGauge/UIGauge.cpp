@@ -1,10 +1,7 @@
 ﻿#include "UIGauge.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
-#include "Engine/ECS/World/World.h"
 #include "Engine/EditorField/EditorField.h"
-
-#include "Application/WorldResource/PlayerHUDResource.h"
 
 //==========================================================================================
 // UIGauge
@@ -54,27 +51,6 @@ namespace App::Object
 		if (m_max <= m_min) return 0.0f;
 
 		return std::clamp((m_current - m_min) / (m_max - m_min), 0.0f, 1.0f);
-	}
-
-	//======================================================================================
-	// 更新
-	//======================================================================================
-	void UIGauge::Update(Engine::GameObject::ObjectContext& a_context)
-	{
-		// カーソルの判定と飾りのアニメーション
-		UIBase::Update(a_context);
-
-		//------------------------------------------------------------------
-		// 値の取り込み
-		//
-		// 見る相手も値も毎フレーム引き直す。覚え込むと、
-		// ロックが外れた・敵が消えた・武器を持ち替えた のいずれも取りこぼす。
-		// Manual のときは、入れるのは外(SetValue / ClearValue / SetLocked)なので、ここは何もしない
-		//------------------------------------------------------------------
-		if (m_source != EGaugeSource::Manual)
-		{
-			m_hasValue = PickValue(a_context);
-		}
 	}
 
 	//======================================================================================
@@ -208,80 +184,6 @@ namespace App::Object
 		{
 			m_fullFlashTimer = (std::max)(0.0f, m_fullFlashTimer - a_dt);
 		}
-	}
-
-	//======================================================================================
-	// 値を取る
-	//--------------------------------------------------------------------------------------
-	// 見る相手も値も HUDGatherSystem が PlayerHUDResource へ集めてある。ここは引くだけ。
-	// 毎フレーム引き直すので、ロックが外れた・敵が消えた・武器を持ち替えた のいずれにも追従する
-	//======================================================================================
-	namespace
-	{
-		// 見る相手 : Manual は相手を持たない(値は SetValue で入れる)
-		bool ToHUDSubject(EGaugeTarget a_target, WorldResource::EHUDSubject& a_outSubject)
-		{
-			switch (a_target)
-			{
-			case EGaugeTarget::Player:				a_outSubject = WorldResource::EHUDSubject::Player;		return true;
-			case EGaugeTarget::LockedEnemy:			a_outSubject = WorldResource::EHUDSubject::LockedEnemy;	return true;
-			case EGaugeTarget::PlayerRightWeapon:	a_outSubject = WorldResource::EHUDSubject::RightWeapon;	return true;
-			case EGaugeTarget::PlayerLeftWeapon:	a_outSubject = WorldResource::EHUDSubject::LeftWeapon;	return true;
-			case EGaugeTarget::PlayerRightShoulderWeapon:	a_outSubject = WorldResource::EHUDSubject::RightShoulderWeapon;	return true;
-			case EGaugeTarget::PlayerLeftShoulderWeapon:	a_outSubject = WorldResource::EHUDSubject::LeftShoulderWeapon;	return true;
-
-			case EGaugeTarget::Manual:
-			default:								return false;
-			}
-		}
-
-		// 見る値 : Manual はコンポーネントを見ない
-		bool ToHUDGaugeKind(EGaugeSource a_source, WorldResource::EHUDGaugeKind& a_outKind)
-		{
-			switch (a_source)
-			{
-			case EGaugeSource::Health:		a_outKind = WorldResource::EHUDGaugeKind::Health;		return true;
-			case EGaugeSource::BoostFuel:	a_outKind = WorldResource::EHUDGaugeKind::BoostFuel;		return true;
-			case EGaugeSource::Overheat:	a_outKind = WorldResource::EHUDGaugeKind::Overheat;		return true;
-			case EGaugeSource::ChargeDash:	a_outKind = WorldResource::EHUDGaugeKind::ChargeDash;	return true;
-			case EGaugeSource::Magazine:	a_outKind = WorldResource::EHUDGaugeKind::Magazine;		return true;
-			case EGaugeSource::Altitude:	a_outKind = WorldResource::EHUDGaugeKind::Altitude;		return true;
-			case EGaugeSource::Speed:		a_outKind = WorldResource::EHUDGaugeKind::Speed;			return true;
-			case EGaugeSource::FireInterval:	a_outKind = WorldResource::EHUDGaugeKind::FireInterval;	return true;
-
-			case EGaugeSource::Manual:
-			default:						return false;
-			}
-		}
-	}
-
-	bool UIGauge::PickValue(Engine::GameObject::ObjectContext& a_context)
-	{
-		WorldResource::EHUDSubject _subject = {};
-		WorldResource::EHUDGaugeKind _kind = {};
-		if (!ToHUDSubject(m_target, _subject)) return false;
-		if (!ToHUDGaugeKind(m_source, _kind)) return false;
-
-		auto* _pWorld = a_context.pWorld;
-		if (!_pWorld) return false;
-		if (!_pWorld->HasResource<WorldResource::PlayerHUDResource>()) return false;
-
-		// 相手が居ない・そのコンポーネントを持っていないときは isValid が立っていない
-		const auto& _hud = _pWorld->GetResource<WorldResource::PlayerHUDResource>();
-		const WorldResource::HUDGaugeValue& _value = _hud.GetGauge(_subject, _kind);
-		if (!_value.isValid)
-		{
-			m_isLocked = false;
-			return false;
-		}
-
-		m_max = (m_maxOverride > 0.0f) ? m_maxOverride : _value.max;
-		m_min = 0.0f;
-		m_isLocked = _value.isLocked;
-
-		// 反転 : 溜まるほど悪い値(熱など)を「あとどれだけ使えるか」で出す
-		m_current = m_isInvertRatio ? (m_max - _value.current) : _value.current;
-		return true;
 	}
 
 	//======================================================================================
@@ -540,10 +442,12 @@ namespace App::Object
 		a_ar.Field("Decimals", m_decimals);
 
 		//----------------------------------------------------------------------
-		// どこから値を取るか
+		// 値が無いとき
+		//
+		// 以前はこの前に Target / Source(どこから値を取るか)があった。
+		// 値は持ち主(BattleHUD など)が入れる形にしたので消した(2026-11-22)。
+		// 区切りの途中の値を消したので、それより前の .ob* は .oj* から作り直してある
 		//----------------------------------------------------------------------
-		a_ar.Field("Target", m_target);
-		a_ar.Field("Source", m_source);
 		a_ar.Field("IsHideWhenNoValue", m_isHideWhenNoValue);
 
 		// ---- ここから下は区切りを入れた後に足したもの : 追加は必ず末尾へ ----
@@ -552,11 +456,9 @@ namespace App::Object
 		{
 			a_ar.Field("FillDecorationId", m_fillDecorationId);
 			a_ar.Field("TextDecorationId", m_textDecorationId);
-			a_ar.Field("MaxOverride", m_maxOverride);
 			a_ar.Field("IsFlashOnFull", m_isFlashOnFull);
 			a_ar.Field("FullFlashTime", m_fullFlashTime);
 			a_ar.Field("FullFlashColor", m_fullFlashColor);
-			a_ar.Field("IsInvertRatio", m_isInvertRatio);
 			a_ar.Field("IsBlinkWhenLocked", m_isBlinkWhenLocked);
 			a_ar.Field("LockedColor", m_lockedColor);
 			a_ar.Field("LockedBlinkInterval", m_lockedBlinkInterval);
@@ -588,45 +490,22 @@ namespace App::Object
 		UIBase::DrawInspector(a_context);
 
 		//----------------------------------------------------------------------
-		// どこから値を取るか
+		// 値が無いとき・使えない間 : 値を入れるのは持ち主(BattleHUD など)
 		//----------------------------------------------------------------------
-		Engine::EditorField::Header("Source");
+		Engine::EditorField::Header("State");
 
-		Engine::EditorField::Field("Target", m_target);
-		Engine::EditorField::Tooltip("見るエンティティの決め方");
+		Engine::EditorField::Field("HideWhenNoValue", m_isHideWhenNoValue);
+		Engine::EditorField::Tooltip("値が無いフレーム(ClearValue されたフレーム。ロックしていない敵の HP など)は描かない");
 
-		Engine::EditorField::Field("Source", m_source);
-		Engine::EditorField::Tooltip("見るコンポーネント。持っていなければ何も出ない");
-
-		if (m_source != EGaugeSource::Manual)
+		Engine::EditorField::Field("BlinkWhenLocked", m_isBlinkWhenLocked);
+		Engine::EditorField::Tooltip("SetLocked(true) の間(オーバーヒートで撃てない間など)に点滅させる");
+		if (m_isBlinkWhenLocked)
 		{
-			Engine::EditorField::Field("HideWhenNoValue", m_isHideWhenNoValue);
-			Engine::EditorField::Tooltip("値が取れないフレームは描かない(ロックしていない等)");
-
-			Engine::EditorField::Field("MaxOverride", m_maxOverride, 1.0f, 0.0f, 100000.0f);
-			Engine::EditorField::Tooltip("満タンとして見せる値。0 なら見ている値の最大をそのまま使う(高度など)");
-
-			Engine::EditorField::Field("InvertRatio", m_isInvertRatio);
-			Engine::EditorField::Tooltip("取った値を「最大 − 値」にして出す。熱のように溜まるほど悪い値を「あと使える量」で見せる");
-
-			Engine::EditorField::Field("BlinkWhenLocked", m_isBlinkWhenLocked);
-			Engine::EditorField::Tooltip("使えない間(オーバーヒートで撃てない間など)に点滅させる");
-			if (m_isBlinkWhenLocked)
-			{
-				Engine::EditorField::Field("LockedColor", m_lockedColor);
-				Engine::EditorField::Field("LockedBlinkInterval (s)", m_lockedBlinkInterval, 0.01f, 0.0f, 3.0f);
-			}
-
-			// 今取れているかが分かるようにしておく
-			if (m_target == EGaugeTarget::Manual)
-			{
-				Engine::EditorField::HelpText("Target が Manual のときは値を取れない(Source も Manual にして SetValue で入れる)");
-			}
-			else
-			{
-				Engine::EditorField::Value("Value", "%s", m_hasValue ? "ok" : "none (相手が居ない/コンポーネントなし)");
-			}
+			Engine::EditorField::Field("LockedColor", m_lockedColor);
+			Engine::EditorField::Field("LockedBlinkInterval (s)", m_lockedBlinkInterval, 0.01f, 0.0f, 3.0f);
 		}
+
+		Engine::EditorField::Value("HasValue", "%s", m_hasValue ? "yes" : "no (ClearValue された)");
 
 		Engine::EditorField::Header("Gauge");
 
@@ -751,14 +630,7 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		Engine::EditorField::Header("Value");
 
-		if (m_source == EGaugeSource::Manual)
-		{
-			Engine::EditorField::HelpText("実行中は SetValue を呼ぶ側の値で上書きされる");
-		}
-		else
-		{
-			Engine::EditorField::HelpText("実行中は見ているコンポーネントの値で毎フレーム上書きされる");
-		}
+		Engine::EditorField::HelpText("実行中は持ち主(BattleHUD など)が SetValue で入れる値で上書きされる");
 
 		Engine::EditorField::Field("Max", m_max, 1.0f, 0.0f, 100000.0f);
 		Engine::EditorField::Slider("Current", m_current, 0.0f, std::max(m_max, 1.0f));
