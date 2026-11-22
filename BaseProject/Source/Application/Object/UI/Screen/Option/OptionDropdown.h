@@ -6,6 +6,8 @@
 
 namespace App::Object
 {
+	class UIScreen;
+
 	//===============================================================================================
 	// プルダウンの操作 : 選択欄を押すと候補が開き、候補を押すとそれに決まって閉じる
 	//
@@ -17,6 +19,11 @@ namespace App::Object
 	//   閉じる … 候補を押す(選んで閉じる) / 選択欄をもう一度押す / 外を押す / 戻るキー
 	//
 	// 開いている間は、戻るキーで設定画面ごと閉じないよう、パネルの IsCapturingInput で知らせること
+	//
+	// 候補の入れ物 : 候補のボタンの親が UIScreen なら、候補はその入れ物ごと開け閉めする(UIManager の積み重ねに載る)。
+	// 入れ物をモーダルにしておけば、開いている間は裏の行へカーソルも項目移動も届かない。
+	// 入れ物が外から閉じられた(UIManager::Back など)ら、こちらも閉じた状態へ合わせる。
+	// 親が UIScreen でなければ、これまでどおり候補を1つずつ出し入れする
 	//===============================================================================================
 	class OptionDropdown
 	{
@@ -49,6 +56,9 @@ namespace App::Object
 
 		// 候補の出し入れと名前の書き込み
 		void ApplyCandidates(Engine::GameObject::ObjectContext& a_context, std::span<const char* const> a_names) const;
+
+		// 候補の入れ物(最初の候補の親が UIScreen ならそれ。無ければ nullptr)
+		UIScreen* FindCandidateScreen(Engine::GameObject::ObjectContext& a_context) const;
 
 	private:
 
