@@ -120,6 +120,7 @@
     <ClCompile Include="Source\Application\Object\UI\HUD\MissileLockBoxHUD\MissileLockBoxHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\HitEffectHUD\HitEffectHUD.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\HUD\BattleHUD\BattleHUD.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBase.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseInspector.cpp" />
@@ -467,6 +468,7 @@
     <ClInclude Include="Source\Application\Object\UI\HUD\MissileLockBoxHUD\MissileLockBoxHUD.h" />
     <ClInclude Include="Source\Application\Object\UI\HUD\WaveAnnounceHUD\WaveAnnounceHUD.h" />
     <ClInclude Include="Source\Application\Object\UI\HUD\HitEffectHUD\HitEffectHUD.h" />
+    <ClInclude Include="Source\Application\Object\UI\HUD\BattleHUD\BattleHUD.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Stage\SceneSequence\SequenceActor.h" />
     <ClInclude Include="Source\Application\Object\UI\Core\UIBase.h" />
