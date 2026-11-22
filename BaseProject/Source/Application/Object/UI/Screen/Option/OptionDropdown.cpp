@@ -6,6 +6,10 @@
 
 #include "Application/Object/UI/Core/UIBase.h"
 #include "Application/Object/UI/Core/UISelectable.h"
+#include "Application/Object/UI/Core/UIScreen.h"
+#include "Application/Object/UI/Manager/UIManager.h"
+#include "Engine/ECS/World/World.h"
+#include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Application/Game/Core/InputSettings.h"	// 押す・戻るのアクション
 
 namespace App::Object
@@ -20,6 +24,12 @@ namespace App::Object
 	int OptionDropdown::Update(Engine::GameObject::ObjectContext& a_context, std::span<const char* const> a_names)
 	{
 		int _chosen = -1;
+
+		// 候補の入れ物が外から閉じられていたら(戻るなど)、こちらも閉じた状態へ合わせる
+		if (m_isOpen)
+		{
+			if (const UIScreen* _pScreen = FindCandidateScreen(a_context); _pScreen && !_pScreen->IsVisible()) m_isOpen = false;
+		}
 
 		UISelectable* _pField = UISelectable::FindSelectable(a_context, m_ui.field.guid);
 		auto* _pInputManager = a_context.pServices ? a_context.pServices->pInputManager : nullptr;
@@ -80,6 +90,22 @@ namespace App::Object
 
 	void OptionDropdown::ApplyCandidates(Engine::GameObject::ObjectContext& a_context, std::span<const char* const> a_names) const
 	{
+		// 入れ物があれば入れ物ごと開け閉めし、候補は「使うか」だけで出し入れする
+		UIScreen* _pScreen = FindCandidateScreen(a_context);
+		if (_pScreen && _pScreen->IsVisible() != m_isOpen)
+		{
+			if (a_context.pWorld && a_context.pWorld->HasResource<UIManager>())
+			{
+				UIManager& _manager = a_context.pWorld->RefResource<UIManager>();
+				if (m_isOpen)	_manager.Open(*_pScreen);
+				else			_manager.Close(*_pScreen);
+			}
+			else
+			{
+				_pScreen->SetVisible(m_isOpen);
+			}
+		}
+
 		for (size_t _i = 0; _i < m_ui.candidateGUIDVec.size(); ++_i)
 		{
 			UIBase* _pCandidate = ScrollPanelBase::FindUI(a_context, m_ui.candidateGUIDVec[_i]);
@@ -87,12 +113,22 @@ namespace App::Object
 
 			// 選択肢より多く置かれた候補は使わない
 			const bool _isUsed = (_i < a_names.size());
-			_pCandidate->SetVisible(m_isOpen && _isUsed);
+			_pCandidate->SetVisible((_pScreen || m_isOpen) && _isUsed);
 
 			if (_isUsed)
 			{
 				ScrollPanelBase::SetUIText(a_context, m_ui.candidateGUIDVec[_i], m_ui.candidateTextId, a_names[_i]);
 			}
 		}
+	}
+
+	UIScreen* OptionDropdown::FindCandidateScreen(Engine::GameObject::ObjectContext& a_context) const
+	{
+		if (m_ui.candidateGUIDVec.empty() || !a_context.pObjectManager) return nullptr;
+
+		const UIBase* _pFirst = ScrollPanelBase::FindUI(a_context, m_ui.candidateGUIDVec.front());
+		if (!_pFirst) return nullptr;
+
+		return a_context.pObjectManager->RefObjectAs<UIScreen>(_pFirst->GetParentHandle());
 	}
 }

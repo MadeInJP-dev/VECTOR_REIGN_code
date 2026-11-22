@@ -7,6 +7,7 @@
 namespace App::Object
 {
 	class MissionSelect;
+	class UIScreen;
 
 	//==============================================================================
 	// ホーム画面のモード
@@ -104,6 +105,15 @@ namespace App::Object
 		// 今のモードに合わせて表示を切り替える
 		void ApplyVisible(Engine::GameObject::ObjectManager* a_pObjectManager);
 
+		/// <summary>
+		/// 1つ出し入れする。パネルの中にある UI はパネルの開け閉めに任せて飛ばす
+		/// </summary>
+		/// <param name="a_pScreen">このモードのパネル(無ければ nullptr。そのときは必ず出し入れする)</param>
+		void SetVisibleOutsideScreen(Engine::GameObject::BaseObject* a_pObject, bool a_isVisible, const UIScreen* a_pScreen) const;
+
+		// パネルを開く・閉じる(UIManager を通して積み重ねの一番上へ。UIManager が無ければ表示だけ)
+		void SetScreenOpen(UIScreen& a_screen, bool a_isOpen);
+
 		// 操作説明の決定・戻るを、今できるかどうかで出し入れする
 		void UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context);
 
@@ -140,6 +150,12 @@ namespace App::Object
 		// ミッションセレクトボタンを押したときに出すもの
 		// (MissionSelect 本体のほか、専用の背景なども並べられる)
 		std::vector<Core::GUID> m_missionObjectGUIDVec = {};
+
+		// トップとミッションセレクトのパネル(UIScreen)。どちらも任意。
+		// 指していれば、モードの切り替えはパネルの開け閉めで行い、パネルの中にある UI は1つずつ出し入れしない
+		// (上の一覧やボタンのうち、パネルの中の UI は飛ばす。パネルの外のものと UI でない部品はこれまでどおり出し入れする)
+		Core::GUID m_topScreenGUID = {};
+		Core::GUID m_missionSelectScreenGUID = {};
 
 		//-------------------------------------------------------------------
 		// 設定(保存される) : ふるまい
