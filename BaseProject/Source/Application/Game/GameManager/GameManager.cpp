@@ -57,6 +57,7 @@
 #include "Application/Object/Sequence/Stage/SceneSequence/SceneSequence.h"
 #include "Application/Object/Controller/SwarmBossController/SwarmBossController.h"
 #include "Application/Object/Controller/HumanoidBossController/HumanoidBossController.h"
+#include "Application/Object/Core/EmptyObject/EmptyObject.h"
 
 // App
 #include "Application/Game/UserData/UserData.h"
@@ -150,6 +151,7 @@ namespace App::Game
 		// ------------------------------------------------------------------
 		{
 			auto& _objRegistry = *m_pEngine->GetEngineServices().pObjectRegistry;
+			_objRegistry.RegisterType<App::Object::EmptyObject2D>("EmptyObject2D");						// 見た目を持たない 2D の入れ物。UI などを下に置いてフォルダのようにまとめ、まとめて動かす・隠す
 			_objRegistry.RegisterType<App::Object::CombatReticleHUD>("CombatReticleHUD");
 			_objRegistry.RegisterType<App::Object::TargetBoxHUD>("TargetBoxHUD");
 			_objRegistry.RegisterType<App::Object::SceneSequence>("SceneSequence");

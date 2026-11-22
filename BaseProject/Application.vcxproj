@@ -75,6 +75,7 @@
     <ClCompile Include="Source\Application\AppPCH.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Core\EmptyObject\EmptyObject.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\NumericMutate.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.cpp" />
     <ClCompile Include="Source\Application\Systems\Effect\EffectEventSystem.cpp" />
@@ -311,6 +312,7 @@
     <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBase.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Application\Object\Core\EmptyObject\EmptyObject.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\UIDecorationDrawContext.h" />
     <ClInclude Include="Source\Application\Object\UI\Widget\VariableMutate\NumericMutate.h" />
     <ClInclude Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.h" />
