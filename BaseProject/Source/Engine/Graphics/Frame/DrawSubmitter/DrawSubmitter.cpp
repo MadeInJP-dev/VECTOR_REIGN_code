@@ -65,7 +65,7 @@ namespace Engine::Graphics
 			return ((static_cast<uint64_t>(a_modelHandle.GetIndex()) << 4) ^ a_localIndex) & SORT_ID_MASK;
 		}
 
-		// 度で回す : UIAnchor::IsPointInside と同じ向き(時計回り)
+		// 度で回す : SpriteTransform::IsPointInside と同じ向き(時計回り)
 		Math::Vector2 RotateDeg(const Math::Vector2& a_value, float a_degree)
 		{
 			if (a_degree == 0.0f) return a_value;

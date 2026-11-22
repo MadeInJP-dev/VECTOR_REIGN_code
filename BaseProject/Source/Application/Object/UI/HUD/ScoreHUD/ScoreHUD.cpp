@@ -269,7 +269,7 @@ namespace App::Object
 	{
 		// 桁の送りは「元の大きさ」で決める。
 		// 弾んでいる間の大きさで送ると、拡大するたびに桁が横へ広がってしまう
-		const float _step = m_anchor.pixelSize.x + m_digitSpacing;
+		const float _step = m_transform.pixelSize.x + m_digitSpacing;
 
 		//--------------------------------------------------------------
 		// 1枚に並んだ数字から1コマだけ切り出す

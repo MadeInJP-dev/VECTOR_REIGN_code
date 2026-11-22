@@ -53,7 +53,7 @@ namespace App::Object
 		// 「矩形には入っているのに反応しない」の原因がここだと分かるようにする
 		if (m_interaction.isCursorInside && !m_interaction.IsCursorOwner(a_context, this))
 		{
-			Engine::EditorField::WarningText("Cursor : 手前の別UIに取られています(Layer %.1f)", CalcWorldAnchor().layer);
+			Engine::EditorField::WarningText("Cursor : 手前の別UIに取られています(Layer %.1f)", CalcWorldTransform().layer);
 		}
 	}
 
