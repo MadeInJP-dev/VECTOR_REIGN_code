@@ -66,7 +66,7 @@ namespace App::Game
 			std::optional<Engine::EFPSRate> opFPSRate = std::nullopt;
 
 			bool isFPSVisible = false;		// 画面の右上に FPS を出すか(デバッグの表示とは別。製品でも使う)
-			bool isControlGuideVisible = true;	// 戦闘中に操作説明(下の帯・ゲージ横のキー)を出すか
+			bool isControlGuideVisible = true;	// 戦闘中に操作説明(左下の板・下の帯・ゲージ横のキー)を出すか
 		};
 
 		//------------------------------------------------------------------------------

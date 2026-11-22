@@ -125,7 +125,7 @@ namespace App::Object
 		DrawToggleInspector(a_context, "FPSVisible", m_fpsVisibleToggle);
 		Engine::EditorField::Tooltip("画面の右上に FPS を出すか(デバッグの表示とは別)");
 		DrawToggleInspector(a_context, "ControlGuide", m_controlGuideToggle);
-		Engine::EditorField::Tooltip("戦闘中に操作説明(下の帯・ゲージ横のキー)を出すか。ControllNavigation の FollowUserSetting が読む");
+		Engine::EditorField::Tooltip("戦闘中に操作説明(左下の板・下の帯・ゲージ横のキー)を出すか。InputGuid と ControllNavigation の FollowUserSetting が読む");
 
 		const std::string _name = m_settings.opFPSRate
 			? m_fpsRateSelector.GetName(m_settings.opFPSRate.value())
