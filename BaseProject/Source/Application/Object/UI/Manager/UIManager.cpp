@@ -151,6 +151,21 @@ namespace App::Object
 		return false;
 	}
 
+	bool UIManager::CanBack() const
+	{
+		if (!m_pObjectManager) return false;
+
+		for (auto _it = m_screenStack.rbegin(); _it != m_screenStack.rend(); ++_it)
+		{
+			const UIScreen* _pScreen = m_pObjectManager->RefObjectAs<UIScreen>(*_it);
+			if (!IsScreenShown(_pScreen)) continue;
+
+			if (_pScreen->IsCloseOnBack()) return true;
+			if (_pScreen->IsModal()) return false;
+		}
+		return false;
+	}
+
 	UIScreen* UIManager::FindTopScreen() const
 	{
 		if (!m_pObjectManager) return nullptr;

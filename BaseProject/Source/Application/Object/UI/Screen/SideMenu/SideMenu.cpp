@@ -26,6 +26,17 @@ namespace App::Object
 		// プレイ中以外(エディター操作中・文字入力中)はカーソルを見ずに閉じておく
 		const bool _isInputEnable = _pInputManager && _pInputManager->IsGameInputEnable();
 
+		// 出していたはずの入れ物が隠れている = 外から閉じられた(Panel を UIScreen にしたとき、戻るで UIManager が閉じる)。
+		// 開いたままにしておくと、下の ApplySlide がすぐ出し直してしまうので、こちらも閉じた状態へ合わせる
+		if (m_openRate > 0.0f && !m_isPreviewOpen && _pObjectManager)
+		{
+			if (const UIBase* _pPanel = Picker::Find<UIBase>(_pObjectManager, m_panelGUID); _pPanel && !_pPanel->IsVisible())
+			{
+				Close();
+				m_openRate = 0.0f;
+			}
+		}
+
 		// キーで開閉する : カーソルの位置によらない
 		if (_isInputEnable && _pInputManager->IsPress(m_toggleAction))
 		{

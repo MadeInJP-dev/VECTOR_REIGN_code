@@ -49,6 +49,14 @@ namespace App::Object
 		// 隠れている間は何も追わない(裏で詳細が切り替わっても意味が無い)
 		if (!m_isVisible) return;
 
+		// 出しているはずの確認ボックスが隠れている = 外から閉じられた(UIScreen にしたとき、戻るで UIManager が閉じる)。
+		// 確認中のままだと一覧のボタンが押せないままになるので、こちらも閉じる
+		if (IsConfirmOpen() && !m_confirmUIGUIDVec.empty())
+		{
+			const auto* _pConfirm = Picker::Find<Engine::GameObject::BaseObject>(m_pObjectManager, m_confirmUIGUIDVec.front());
+			if (_pConfirm && !_pConfirm->IsVisible()) CloseConfirm();
+		}
+
 		UpdateHover();
 	}
 

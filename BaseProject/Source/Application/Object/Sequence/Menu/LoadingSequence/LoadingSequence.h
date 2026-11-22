@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 
 namespace App::Object
 {
@@ -15,7 +15,7 @@ namespace App::Object
 	/// 背景の画像は UIElement、バーの見た目は UIGauge 側が持つ。
 	/// ゲージは値の取り元を Manual にしておくこと(それ以外だと毎フレーム上書きされる)。
 	/// </remarks>
-	class LoadingSequence : public Engine::GameObject::BaseObject
+	class LoadingSequence : public SequenceBase
 	{
 	public:
 
@@ -34,6 +34,11 @@ namespace App::Object
 
 		// インスペクター : 対象のゲージの設定
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
+
+	protected:
+
+		// ロード画面は戻るを受けない(読み込みが済めば SceneManager が外す)
+		bool IsBackEnabled() const override { return false; }
 
 	private:
 

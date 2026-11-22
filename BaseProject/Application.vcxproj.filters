@@ -1112,6 +1112,9 @@
     <ClCompile Include="Source\Application\Object\UI\Core\UIScreen.cpp">
       <Filter>Object\UI\Core</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBase.cpp">
+      <Filter>Object\Sequence\Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Application\AppPCH.h" />
@@ -2250,6 +2253,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Core\UIScreen.h">
       <Filter>Object\UI\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Sequence\Core\SequenceBase.h">
+      <Filter>Object\Sequence\Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

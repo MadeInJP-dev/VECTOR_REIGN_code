@@ -44,8 +44,8 @@ namespace App::Object
 			}
 		}
 
-		// ボタンへの差し込み(済んでいれば何もしない)
-		TryBindButtons(a_context);
+		// ボタンへの差し込みと、戻る(開いたのと同じキーで閉じる)
+		SequenceBase::Update(a_context);
 
 		//==============================================================
 		// BGM
@@ -61,108 +61,34 @@ namespace App::Object
 
 		// 下のゲームの HUD を隠す(閉じるときに戻す)
 		if (m_isHideGameHUD) UIBase::SetHUDSuppressed(true);
-
-		//==============================================================
-		// 開いたのと同じキーで閉じる
-		//--------------------------------------------------------------
-		// 開いたフレームの押下はゲーム側が受け取っており、こちらが動き出す
-		// 次のフレームには押しっぱなし(Hold)になっている。
-		// 押した瞬間(Press)だけを見ているので、開いた勢いで閉じることはない
-		//==============================================================
-		if (!m_isClosing && a_context.pServices && a_context.pServices->pInputManager && a_context.pServices->pSceneManager)
-		{
-			if (a_context.pServices->pInputManager->IsPress(m_pauseAction))
-			{
-				ReserveResume(*a_context.pServices->pSceneManager);
-			}
-		}
 	}
 
 	//======================================================================================
 	// ボタンへ押下時の処理を差し込む
-	//======================================================================================
-	void PauseSequence::TryBindButtons(Engine::GameObject::ObjectContext& a_context)
-	{
-		if (m_isBound) return;
-		if (!a_context.pObjectManager) return;
-
-		// 押されたときにシーンを積み替えるので、ここで受け取って掴ませる
-		auto* _pSceneManager = a_context.pServices ? a_context.pServices->pSceneManager : nullptr;
-		if (!_pSceneManager) return;
-
-		auto* _pResume = Core::TypeInfo::Cast<UIButton>(
-			m_resumeButtonGUID.IsValid() ? a_context.pObjectManager->FindByGUID(m_resumeButtonGUID) : nullptr);
-		auto* _pExit = Core::TypeInfo::Cast<UIButton>(
-			m_exitButtonGUID.IsValid() ? a_context.pObjectManager->FindByGUID(m_exitButtonGUID) : nullptr);
-		auto* _pOption = Core::TypeInfo::Cast<UIButton>(
-			m_optionButtonGUID.IsValid() ? a_context.pObjectManager->FindByGUID(m_optionButtonGUID) : nullptr);
-
-		// 設定されているのに見つからないものがあれば、まだ読み込みの途中とみなして次のフレームへ回す
-		if (m_resumeButtonGUID.IsValid() && !_pResume) return;
-		if (m_exitButtonGUID.IsValid() && !_pExit) return;
-		if (m_optionButtonGUID.IsValid() && !_pOption) return;
-
-		// ボタンは同じシーンに居るので、this を掴んでも寿命は一緒に尽きる
-		if (_pResume) _pResume->SetOnClick([this, _pSceneManager]() { ReserveResume(*_pSceneManager); });
-		if (_pExit)   _pExit->SetOnClick([this, _pSceneManager]() { ReserveExitScene(*_pSceneManager); });
-		if (_pOption) _pOption->SetOnClick([this, _pSceneManager]() { ReserveOpenOption(*_pSceneManager); });
-
-		m_isBound = true;
-	}
-
-	//======================================================================================
-	// ポーズを閉じてゲームへ戻る
-	//======================================================================================
-	void PauseSequence::ReserveResume(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		// 連打で何度も積まないようにする
-		if (m_isClosing) return;
-		m_isClosing = true;
-
-		// 自分を外すだけ。後ろのゲームは残っているので続きから動き出す
-		a_sceneManager.ReserveChangeScene(
-			Core::DEFAULT_GUID, Engine::Scene::ESceneChangeType::Pop);
-	}
-
-	//======================================================================================
-	// ポーズごとゲームのシーンを外して、行き先へ差し替える
-	//======================================================================================
-	void PauseSequence::ReserveExitScene(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		if (m_isClosing) return;
-
-		if (!m_exitSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[PauseSequence] やめたときの行き先が設定されていません");
-			return;
-		}
-
-		m_isClosing = true;
-
-		// 下のゲームまで全部外して行き先へ。ポーズ画面を出したまま染めてから切り替わるので、
-		// 先に自分だけ外したとき(ポーズが消えて HUD が戻ってから暗くなる)のちらつきが出ない
-		a_sceneManager.ReserveChangeScene(m_exitSceneGUID, Engine::Scene::ESceneChangeType::ReplaceAll);
-	}
-
-	//======================================================================================
-	// 設定画面を重ねる
 	//--------------------------------------------------------------------------------------
-	// ポーズは閉じずに、その上へ重ねる。更新されるのは一番上のシーンだけなので、
-	// 開いている間はここも止まり、設定画面が自分を外せばポーズの続きへ戻る。
-	// カーソルの固定はポーズが切ったままなので、設定画面でもそのまま狙える
+	// ・再開 : 自分を外すだけ(後ろのゲームは続きから動き出す)
+	// ・やめる : 下のゲームまで全部外して行き先へ。ポーズ画面を出したまま染めてから切り替わるので、
+	//           先に自分だけ外したとき(ポーズが消えて HUD が戻ってから暗くなる)のちらつきが出ない
+	// ・設定 : ポーズは閉じずに上へ重ねる。設定画面が自分を外せばポーズの続きへ戻る
+	//
+	// 開いたのと同じキーで閉じるのは OnBack。開いたフレームの押下はゲーム側が受け取っており、
+	// こちらが動き出す次のフレームには押しっぱなし(Hold)になっているので、開いた勢いで閉じることはない
 	//======================================================================================
-	void PauseSequence::ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager)
+	void PauseSequence::BindButtons(Engine::GameObject::ObjectContext& a_context)
 	{
-		// 閉じる途中に重ねると、外す順番が崩れる
-		if (m_isClosing) return;
+		using Engine::Scene::ESceneChangeType;
 
-		if (!m_optionSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[PauseSequence] 設定画面のシーンが設定されていません");
-			return;
-		}
+		BindButton(a_context, m_resumeButtonGUID, "ResumeButton",
+			[this]() { ReserveResume(RefContext()); });
+		BindButton(a_context, m_exitButtonGUID, "ExitButton",
+			[this]() { ReserveScene(RefContext(), m_exitSceneGUID, ESceneChangeType::ReplaceAll, "Exit"); });
+		BindButton(a_context, m_optionButtonGUID, "OptionButton",
+			[this]() { ReserveScene(RefContext(), m_optionSceneGUID, ESceneChangeType::Push, "Option"); });
+	}
 
-		a_sceneManager.ReserveChangeScene(m_optionSceneGUID, Engine::Scene::ESceneChangeType::Push);
+	void PauseSequence::ReserveResume(Engine::GameObject::ObjectContext& a_context)
+	{
+		ReserveScene(a_context, Core::DEFAULT_GUID, Engine::Scene::ESceneChangeType::Pop, "Resume");
 	}
 
 	//======================================================================================
@@ -233,7 +159,7 @@ namespace App::Object
 				if (Engine::EditorField::Selectable("None", !a_inoutGUID.IsValid()))
 				{
 					a_inoutGUID = {};
-					m_isBound = false;
+					RequestRebind();
 				}
 
 				if (a_context.pObjectManager)
@@ -253,7 +179,7 @@ namespace App::Object
 							a_inoutGUID = _pButton->GetGUID();
 
 							// 差し込み直させる
-							m_isBound = false;
+							RequestRebind();
 						}
 						if (_isSelected) Engine::EditorField::SetItemDefaultFocus();
 					}
@@ -302,7 +228,7 @@ namespace App::Object
 
 		// 実行中の状態は表示のみ
 		Engine::EditorField::Header("Runtime");
-		Engine::EditorField::Value("Bound", "%s", m_isBound ? "yes" : "no");
-		Engine::EditorField::Value("Closing", "%s", m_isClosing ? "yes" : "no");
+		Engine::EditorField::Value("Bound", "%s", IsBound() ? "yes" : "no");
+		Engine::EditorField::Value("Leaving", "%s", IsLeaving() ? "yes" : "no");
 	}
 }

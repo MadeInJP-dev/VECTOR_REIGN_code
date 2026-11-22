@@ -44,8 +44,8 @@ namespace App::Object
 			}
 		}
 
-		// ボタンへの差し込み(済んでいれば何もしない)
-		TryBindButton(a_context);
+		// ボタンへの差し込み(最初の更新で1回だけ)
+		SequenceBase::Update(a_context);
 
 		// 勝ち負けで出し分ける UI(済んでいれば何もしない)
 		ApplyResultVisible(a_context);
@@ -65,35 +65,14 @@ namespace App::Object
 
 	//======================================================================================
 	// ボタンへ押下時の処理を差し込む
+	//--------------------------------------------------------------------------------------
+	// 押されたらタイトルへ。ステージの上へ重ねて出していることがあるので、
+	// 下まで外して切り替える(重ねていなければ Replace と同じ)
 	//======================================================================================
-	void ResultSequence::TryBindButton(Engine::GameObject::ObjectContext& a_context)
+	void ResultSequence::BindButtons(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isBound) return;
-		if (!a_context.pObjectManager) return;
-		if (!m_homeButtonGUID.IsValid()) return;
-
-		// 押されたときにシーンを切り替えるので、ここで受け取って掴ませる
-		auto* _pSceneManager = a_context.pServices ? a_context.pServices->pSceneManager : nullptr;
-		if (!_pSceneManager) return;
-
-		auto* _pObject = a_context.pObjectManager->FindByGUID(m_homeButtonGUID);
-		if (!_pObject) return;
-
-		// 指定されたGUIDがボタン以外だった場合は差し込まない
-		auto* _pButton = Core::TypeInfo::Cast<UIButton>(_pObject);
-		if (!_pButton)
-		{
-			// 設定ミスに気付けるよう一度だけ知らせて、以降は試さない
-			ENGINE_WARNING("[ResultSequence] 指定されたGUIDは UIButton ではありません");
-			m_isBound = true;
-			return;
-		}
-
-		// 押されたらタイトルへ。
-		// this を掴むが、ボタンは同じシーンに居るので寿命は一緒に尽きる
-		_pButton->SetOnClick([this, _pSceneManager]() { ReserveBackToTitle(*_pSceneManager); });
-
-		m_isBound = true;
+		BindButton(a_context, m_homeButtonGUID, "HomeButton",
+			[this]() { ReserveScene(RefContext(), m_titleSceneGUID, Engine::Scene::ESceneChangeType::ReplaceAll, "Title"); });
 	}
 
 	//======================================================================================
@@ -119,27 +98,6 @@ namespace App::Object
 		if (_pFailed) _pFailed->SetVisible(_isFailed);
 
 		m_isResultApplied = true;
-	}
-
-	//======================================================================================
-	// タイトルへ戻る
-	//======================================================================================
-	void ResultSequence::ReserveBackToTitle(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		// 連打で何度も積まないようにする
-		if (m_isSceneRequested) return;
-		if (!m_titleSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[ResultSequence] タイトルシーンが設定されていません");
-			return;
-		}
-
-		m_isSceneRequested = true;
-
-		// ステージの上へ重ねて出していることがあるので、下まで外して切り替える
-		// (重ねていなければ Replace と同じ)
-		a_sceneManager.ReserveChangeScene(
-			m_titleSceneGUID, Engine::Scene::ESceneChangeType::ReplaceAll);
 	}
 
 	//======================================================================================
@@ -204,7 +162,7 @@ namespace App::Object
 			if (Engine::EditorField::Selectable("None", !m_homeButtonGUID.IsValid()))
 			{
 				m_homeButtonGUID = {};
-				m_isBound = false;
+				RequestRebind();
 			}
 
 			if (a_context.pObjectManager)
@@ -224,7 +182,7 @@ namespace App::Object
 						m_homeButtonGUID = _pButton->GetGUID();
 
 						// 差し込み直させる
-						m_isBound = false;
+						RequestRebind();
 					}
 					if (_isSelected) Engine::EditorField::SetItemDefaultFocus();
 				}
@@ -285,7 +243,7 @@ namespace App::Object
 
 		// 実行中の状態は表示のみ
 		Engine::EditorField::Header("Runtime");
-		Engine::EditorField::Value("Bound", "%s", m_isBound ? "yes" : "no");
-		Engine::EditorField::Value("Requested", "%s", m_isSceneRequested ? "yes" : "no");
+		Engine::EditorField::Value("Bound", "%s", IsBound() ? "yes" : "no");
+		Engine::EditorField::Value("Leaving", "%s", IsLeaving() ? "yes" : "no");
 	}
 }

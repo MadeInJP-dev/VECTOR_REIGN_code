@@ -96,20 +96,11 @@ namespace App::Object
 			}
 		}
 
-		TryBindButtons(a_context);
+		// 戻るボタンへの差し込みと、戻る(ボタンかキー)
+		SequenceBase::Update(a_context);
 
 		auto* _pPointList = FindPointList();
 		auto* _pSpawner = Picker::Find<PlayerSpawner>(a_context.pObjectManager, m_spawnerGUID);
-
-		// 戻る : ボタンかキー(エディター操作中・文字入力中は受けない)
-		bool _isBack = m_isBackRequested;
-		m_isBackRequested = false;
-		if (m_isBound && a_context.pServices && a_context.pServices->pInputManager)
-		{
-			const auto& _input = *a_context.pServices->pInputManager;
-			if (_input.IsGameInputEnable() && _input.IsPress(m_backAction)) _isBack = true;
-		}
-		if (_isBack) OnBack(a_context, _pPointList);
 
 		// 武器を選ぶ部分
 		if (_pPointList) _pPointList->Tick(a_context, _pSpawner);
@@ -134,45 +125,27 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 戻るボタンへ差し込む
+	// 戻るボタンへ差し込む(押されたことだけ覚えて、次の更新で戻るを行う)
 	//======================================================================================
-	void GarageSequence::TryBindButtons(Engine::GameObject::ObjectContext& a_context)
+	void GarageSequence::BindButtons(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isBound) return;
-
-		auto* _pObjectManager = a_context.pObjectManager;
-		if (!_pObjectManager) return;
-
-		Picker::CheckFound<UIButton>(_pObjectManager, m_backButtonGUID, "GarageSequence", "BackButton");
-		if (auto* _pBack = Picker::Find<UIButton>(_pObjectManager, m_backButtonGUID))
-		{
-			_pBack->SetOnClick([this]() { m_isBackRequested = true; });
-		}
-
-		m_isBound = true;
+		BindButton(a_context, m_backButtonGUID, "BackButton", [this]() { RequestBack(); });
 	}
 
 	//======================================================================================
 	// 戻る : 項目を選んでいれば全体へ、全体ならホームへ
+	//--------------------------------------------------------------------------------------
+	// 一覧(ListPanel)は進行役が取り付け口と合わせて閉じるので、パネルとしては戻るで閉じない(IsCloseOnBack を切ってある)
 	//======================================================================================
-	void GarageSequence::OnBack(Engine::GameObject::ObjectContext& a_context, Garage::AttachmentPointList* a_pPointList)
+	void GarageSequence::OnBack(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (a_pPointList && a_pPointList->IsZoom())
+		if (auto* _pPointList = FindPointList(); _pPointList && _pPointList->IsZoom())
 		{
-			a_pPointList->ReserveSelect({});
+			_pPointList->ReserveSelect({});
 			return;
 		}
 
-		if (m_isLeaving) return;
-		if (!m_homeSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[GarageSequence] 戻る先(ホームのシーン)が設定されていません");
-			return;
-		}
-		if (!a_context.pServices || !a_context.pServices->pSceneManager) return;
-
-		m_isLeaving = true;
-		a_context.pServices->pSceneManager->ReserveChangeScene(m_homeSceneGUID, Engine::Scene::ESceneChangeType::Replace);
+		ReserveScene(a_context, m_homeSceneGUID, Engine::Scene::ESceneChangeType::Replace, "Home");
 	}
 
 	//======================================================================================
@@ -410,8 +383,7 @@ namespace App::Object
 		if (a_ar.IsLoading())
 		{
 			// 指し先が変わったので差し込み直す
-			m_isBound = false;
-			m_isBackRequested = false;
+			RequestRebind();
 		}
 	}
 
@@ -452,7 +424,7 @@ namespace App::Object
 		Engine::EditorField::AssetField(*a_context.pServices, "HomeScene", Engine::Resource::EAssetType::Scene, m_homeSceneGUID);
 
 		Engine::EditorField::Header("Back");
-		if (Picker::DrawCombo<UIButton>("BackButton", _pObjectManager, m_backButtonGUID)) m_isBound = false;
+		if (Picker::DrawCombo<UIButton>("BackButton", _pObjectManager, m_backButtonGUID)) RequestRebind();
 		Engine::EditorField::Field("BackAction", m_backAction);
 		Engine::EditorField::Tooltip("押すと Back ボタンと同じく、寄りなら全体へ・全体ならホームへ戻る");
 

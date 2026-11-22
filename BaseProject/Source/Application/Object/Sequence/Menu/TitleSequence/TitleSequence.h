@@ -1,18 +1,8 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 
 #include "Application/Object/Sequence/Core/SequenceBgm.h"
-
-namespace Engine
-{
-	class MainEngine;
-}
-
-namespace Engine::Scene
-{
-	class SceneManager;
-}
 
 namespace App::Object
 {
@@ -30,7 +20,7 @@ namespace App::Object
 	/// ボタンの見た目・位置は UIButton 側、背景は UIElement 側が持つ。
 	/// ここが持つのは「どのボタンを押したらどのシーンへ行くか」だけ。
 	/// </remarks>
-	class TitleSequence : public Engine::GameObject::BaseObject
+	class TitleSequence : public SequenceBase
 	{
 	public:
 
@@ -53,19 +43,13 @@ namespace App::Object
 		// インスペクター : 対象ボタンと遷移先の設定
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-	private:
+	protected:
 
-		// ボタンへ押下時の処理を差し込む(まだ見つからなければ何もしない)
-		void TryBindButton(Engine::GameObject::ObjectContext& a_context);
+		// ボタンへ押下時の処理を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
+		void BindButtons(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 遷移先のシーンを読み込む
-		void ReserveChangeScene(Engine::Scene::SceneManager& a_sceneManager);
-
-		// 設定画面を重ねる(タイトルは閉じない。設定画面が自分を外せば戻ってくる)
-		void ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager);
-
-		// アプリを閉じる
-		void ReserveQuit(Engine::MainEngine& a_engine);
+		// タイトルは戻る先が無い
+		bool IsBackEnabled() const override { return false; }
 
 	private:
 
@@ -88,16 +72,6 @@ namespace App::Object
 		// タイトルの間はカーソルの中央固定を切るか。
 		// 固定したままだとカーソルが毎フレーム中央へ戻され、ボタンを狙えない
 		bool m_isReleaseCursorLock = true;
-
-		//-------------------------------------------------------------------
-		// 状態(保存しない)
-		//-------------------------------------------------------------------
-		// 差し込み済みか。ボタンは同じシーンに居るので普通は初回で見つかるが、
-		// 読み込み順に依存しないよう、見つかるまで毎フレーム試す
-		bool m_isBound = false;
-
-		// 二重に遷移要求を出さないための印
-		bool m_isSceneRequested = false;
 
 		//-------------------------------------------------------------------
 		// BGM

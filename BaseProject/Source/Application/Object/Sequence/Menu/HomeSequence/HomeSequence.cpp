@@ -55,11 +55,10 @@ namespace App::Object
 			}
 		}
 
-		// ボタンへの差し込み(済んでいれば何もしない)
-		TryBindButtons(a_context);
+		// ボタンへの差し込みと戻る(パネル → OnBack)
+		SequenceBase::Update(a_context);
 
-		// 戻るのキーと、今できる操作の説明
-		UpdateBackInput(a_context);
+		// 今できる操作の説明
 		UpdateControllNavigation(a_context);
 
 		// BGM : 初回で鳴らし始め、フェードを進める
@@ -69,85 +68,48 @@ namespace App::Object
 	//======================================================================================
 	// ボタンへ押下時の処理を差し込む
 	//--------------------------------------------------------------------------------------
-	// 見つかったボタンにだけ差し込む。見つからないものは知らせるだけで待たない。
-	// シーンのオブジェクトは読み込みの時点で全部できているので、ここで引けないものは
-	// 消したボタンを指したままの設定漏れ。待つと残りのボタンまで全部押せなくなる。
+	// SequenceBase が最初の更新で1回だけ呼ぶ。見つからないボタンは知らせるだけで待たない。
+	// 切り替えはコールバックからその場で行う(押した瞬間に出る)
 	//======================================================================================
-	void HomeSequence::TryBindButtons(Engine::GameObject::ObjectContext& a_context)
+	void HomeSequence::BindButtons(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isBound) return;
-
+		using Engine::Scene::ESceneChangeType;
 		auto* _pObjectManager = a_context.pObjectManager;
-		if (!_pObjectManager) return;
 
-		WarnMissingButtons(_pObjectManager);
-
-		// ボタンは同じシーンに居るので、this もマネージャーも寿命は一緒に尽きる
-		if (auto* _pMissionSelect = Picker::Find<UIButton>(_pObjectManager, m_missionSelectButtonGUID))
-		{
-			_pMissionSelect->SetOnClick(
-				[this, _pObjectManager]() { SetMode(EHomeMode::MissionSelect, _pObjectManager); });
-		}
+		// トップ / セレクト
+		BindButton(a_context, m_missionSelectButtonGUID, "MissionSelectButton",
+			[this, _pObjectManager]() { SetMode(EHomeMode::MissionSelect, _pObjectManager); });
 
 		// ガレージ(押せるかどうかは ApplyVisible が設定値とシーンの有無を見て切り替える)
-		if (auto* _pGarage = Picker::Find<UIButton>(_pObjectManager, m_warehouseButtonGUID);
-			_pGarage && a_context.pServices && a_context.pServices->pSceneManager)
-		{
-			auto* _pSceneManager = a_context.pServices->pSceneManager;
-			_pGarage->SetOnClick([this, _pSceneManager]() { ReserveOpenGarage(*_pSceneManager); });
-		}
+		BindButton(a_context, m_warehouseButtonGUID, "WarehouseButton",
+			[this]() { ReserveScene(RefContext(), m_garageSceneGUID, ESceneChangeType::Replace, "Garage"); });
 
-		if (auto* _pBack = Picker::Find<UIButton>(_pObjectManager, m_backButtonGUID))
-		{
-			_pBack->SetOnClick(
-				[this, _pObjectManager]() { SetMode(EHomeMode::Home, _pObjectManager); });
-		}
+		BindButton(a_context, m_backButtonGUID, "BackButton",
+			[this, _pObjectManager]() { SetMode(EHomeMode::Home, _pObjectManager); });
 
-		//--------------------------------------------------------------
-		// 左上のメニュー(SideMenu)のボタン
-		//--------------------------------------------------------------
-		auto* _pSceneManager = a_context.pServices ? a_context.pServices->pSceneManager : nullptr;
-		auto* _pEngine = a_context.pServices ? a_context.pServices->pMainEngine : nullptr;
-
-		if (auto* _pOption = Picker::Find<UIButton>(_pObjectManager, m_optionButtonGUID); _pOption && _pSceneManager)
-		{
-			_pOption->SetOnClick([this, _pSceneManager]() { ReserveOpenOption(*_pSceneManager); });
-		}
-		if (auto* _pCredit = Picker::Find<UIButton>(_pObjectManager, m_creditButtonGUID); _pCredit && _pSceneManager)
-		{
-			_pCredit->SetOnClick([this, _pSceneManager]() { ReserveOpenCredit(*_pSceneManager); });
-		}
-		if (auto* _pTitle = Picker::Find<UIButton>(_pObjectManager, m_titleButtonGUID); _pTitle && _pSceneManager)
-		{
-			_pTitle->SetOnClick([this, _pSceneManager]() { ReserveReturnTitle(*_pSceneManager); });
-		}
-		if (auto* _pQuit = Picker::Find<UIButton>(_pObjectManager, m_quitButtonGUID); _pQuit && _pEngine)
-		{
-			_pQuit->SetOnClick([this, _pEngine]() { ReserveQuitGame(*_pEngine); });
-		}
-
-		m_isBound = true;
+		// 左上のメニュー(SideMenu)のボタン : 設定とクレジットは重ね(閉じるのは重ねた側)、タイトルへは切り替える
+		BindButton(a_context, m_optionButtonGUID, "OptionButton",
+			[this]() { ReserveScene(RefContext(), m_optionSceneGUID, ESceneChangeType::Push, "Option"); });
+		BindButton(a_context, m_creditButtonGUID, "CreditButton",
+			[this]() { ReserveScene(RefContext(), m_creditSceneGUID, ESceneChangeType::Push, "Credit"); });
+		BindButton(a_context, m_titleButtonGUID, "TitleButton",
+			[this]() { ReserveScene(RefContext(), m_titleSceneGUID, ESceneChangeType::Replace, "Title"); });
+		BindButton(a_context, m_quitButtonGUID, "QuitButton",
+			[this]() { ReserveQuitGame(RefContext()); });
 
 		// そろったところで、今のモードの見た目にしておく
 		ApplyVisible(_pObjectManager);
 	}
 
 	//======================================================================================
-	// 戻る : 手前にあるものから1つ閉じる
+	// 戻る : パネルで閉じるものが無かったとき
 	//--------------------------------------------------------------------------------------
-	// 1回押して閉じるのは1つだけ。重なっている順(メニュー → 出撃の確認 → ミッションセレクト)に見る。
+	// 左上のメニュー・出撃の確認がパネル(UIScreen)なら、ここへ来る前に UIManager::Back が閉じている。
+	// パネルになっていない旧シーンでも同じ順(メニュー → 出撃の確認 → ミッションセレクト)で閉じるよう、ここでも見る。
 	// 閉じる処理はそれぞれのボタン(CANCEL・BACK)を押したときと同じものを呼ぶ
 	//======================================================================================
-	void HomeSequence::UpdateBackInput(Engine::GameObject::ObjectContext& a_context)
+	void HomeSequence::OnBack(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isLeaving) return;
-		if (!a_context.pServices || !a_context.pServices->pInputManager) return;
-
-		// エディター操作中・文字入力中は受けない
-		const auto& _input = *a_context.pServices->pInputManager;
-		if (!_input.IsGameInputEnable()) return;
-		if (!_input.IsPress(m_backAction)) return;
-
 		auto* _pObjectManager = a_context.pObjectManager;
 
 		if (auto* _pSideMenu = Picker::Find<SideMenu>(_pObjectManager, m_sideMenuGUID); _pSideMenu && _pSideMenu->IsOpen())
@@ -168,28 +130,32 @@ namespace App::Object
 		}
 	}
 
-	//======================================================================================
-	// 操作説明 : 決定・戻るを、今できるかどうかで出し入れする
-	//--------------------------------------------------------------------------------------
-	// メニュー(SideMenu の開閉)はどこでもできるので、操作説明の側で出しっぱなしにしてある
-	//======================================================================================
-	void HomeSequence::UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context)
+	bool HomeSequence::HasBackTarget(const Engine::GameObject::ObjectContext& a_context) const
 	{
 		auto* _pObjectManager = a_context.pObjectManager;
 
-		auto* _pNavigation = Picker::Find<ControllNavigation>(_pObjectManager, m_controllNavigationGUID);
-		if (!_pNavigation) return;
-
 		const auto* _pSideMenu = Picker::Find<SideMenu>(_pObjectManager, m_sideMenuGUID);
-		const bool _isMenuOpen = _pSideMenu && _pSideMenu->IsOpen();
+		if (_pSideMenu && _pSideMenu->IsOpen()) return true;
 
 		const auto* _pMissionSelect = FindMissionSelect(_pObjectManager);
-		const bool _isConfirmOpen = _pMissionSelect && _pMissionSelect->IsConfirmOpen();
+		if (_pMissionSelect && _pMissionSelect->IsConfirmOpen()) return true;
 
-		// 決定は ControllNavigation が、キーで項目を選べる(UINavigationGroup が出ている)ときだけ出す
+		return m_mode == EHomeMode::MissionSelect;
+	}
 
-		// 戻る : 閉じる相手があるとき(UpdateBackInput と同じものを見る)
-		_pNavigation->SetActionEnabled(m_backAction, _isMenuOpen || _isConfirmOpen || (m_mode == EHomeMode::MissionSelect));
+	//======================================================================================
+	// 操作説明 : 戻るを、今できるかどうかで出し入れする
+	//--------------------------------------------------------------------------------------
+	// メニュー(SideMenu の開閉)はどこでもできるので、操作説明の側で出しっぱなしにしてある。
+	// 決定は ControllNavigation が、キーで項目を選べる(UINavigationGroup が出ている)ときだけ出す
+	//======================================================================================
+	void HomeSequence::UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context)
+	{
+		auto* _pNavigation = Picker::Find<ControllNavigation>(a_context.pObjectManager, m_controllNavigationGUID);
+		if (!_pNavigation) return;
+
+		// 戻る : 閉じる相手があるとき(パネル、またはメニュー・確認・セレクト)
+		_pNavigation->SetActionEnabled(m_backAction, CanGoBack(a_context));
 	}
 
 	MissionSelect* HomeSequence::FindMissionSelect(Engine::GameObject::ObjectManager* a_pObjectManager) const
@@ -199,103 +165,6 @@ namespace App::Object
 			if (auto* _pMissionSelect = Picker::Find<MissionSelect>(a_pObjectManager, _guid)) return _pMissionSelect;
 		}
 		return nullptr;
-	}
-
-	//======================================================================================
-	// 指しているのに見つからないボタンを知らせる
-	//======================================================================================
-	void HomeSequence::WarnMissingButtons(Engine::GameObject::ObjectManager* a_pObjectManager) const
-	{
-		constexpr const char* OWNER = "HomeSequence";
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_missionSelectButtonGUID, OWNER, "MissionSelectButton");
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_warehouseButtonGUID,     OWNER, "WarehouseButton");
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_backButtonGUID,          OWNER, "BackButton");
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_optionButtonGUID,        OWNER, "OptionButton");
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_creditButtonGUID,        OWNER, "CreditButton");
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_titleButtonGUID,         OWNER, "TitleButton");
-		Picker::CheckFound<UIButton>(a_pObjectManager, m_quitButtonGUID,          OWNER, "QuitButton");
-	}
-
-	//======================================================================================
-	// メニュー : 設定画面を重ねる
-	//--------------------------------------------------------------------------------------
-	// ホームは閉じずに上へ重ねる。更新されるのは一番上のシーンだけなので、
-	// 設定画面が自分を外せばホームの続きへ戻る
-	//======================================================================================
-	void HomeSequence::ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		if (m_isLeaving) return;
-
-		if (!m_optionSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[HomeSequence] 設定画面のシーンが設定されていません");
-			return;
-		}
-
-		a_sceneManager.ReserveChangeScene(m_optionSceneGUID, Engine::Scene::ESceneChangeType::Push);
-	}
-
-	//======================================================================================
-	// メニュー : クレジットを重ねる(設定画面と同じ形。閉じるのは CreditSequence)
-	//======================================================================================
-	void HomeSequence::ReserveOpenCredit(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		if (m_isLeaving) return;
-
-		if (!m_creditSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[HomeSequence] クレジットのシーンが設定されていません");
-			return;
-		}
-
-		a_sceneManager.ReserveChangeScene(m_creditSceneGUID, Engine::Scene::ESceneChangeType::Push);
-	}
-
-	//======================================================================================
-	// メニュー : タイトルへ戻る
-	//======================================================================================
-	void HomeSequence::ReserveReturnTitle(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		if (m_isLeaving) return;
-
-		if (!m_titleSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[HomeSequence] タイトルのシーンが設定されていません");
-			return;
-		}
-
-		m_isLeaving = true;
-		a_sceneManager.ReserveChangeScene(m_titleSceneGUID, Engine::Scene::ESceneChangeType::Replace);
-	}
-
-	//======================================================================================
-	// ガレージのシーンへ切り替える
-	//======================================================================================
-	void HomeSequence::ReserveOpenGarage(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		if (m_isLeaving) return;
-
-		if (!m_garageSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[HomeSequence] ガレージのシーンが設定されていません");
-			return;
-		}
-
-		m_isLeaving = true;
-		a_sceneManager.ReserveChangeScene(m_garageSceneGUID, Engine::Scene::ESceneChangeType::Replace);
-	}
-
-	//======================================================================================
-	// メニュー : ゲームを終了する
-	//--------------------------------------------------------------------------------------
-	// 起動モード(エディターの有無)によらず、アプリを閉じる
-	//======================================================================================
-	void HomeSequence::ReserveQuitGame(Engine::MainEngine& a_engine)
-	{
-		if (m_isLeaving) return;
-
-		m_isLeaving = true;
-		a_engine.ReserveQuit();
 	}
 
 	//======================================================================================
@@ -426,7 +295,7 @@ namespace App::Object
 		if (a_ar.IsLoading())
 		{
 			// 指し先が変わったので差し込み直す。開くのはトップから
-			m_isBound = false;
+			RequestRebind();
 			m_mode = EHomeMode::Home;
 		}
 	}
@@ -457,9 +326,9 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		Engine::EditorField::Header("Buttons");
 
-		if (Picker::DrawCombo<UIButton>("MissionSelect", _pObjectManager, m_missionSelectButtonGUID)) m_isBound = false;
-		if (Picker::DrawCombo<UIButton>("Garage", _pObjectManager, m_warehouseButtonGUID))            m_isBound = false;
-		if (Picker::DrawCombo<UIButton>("Back", _pObjectManager, m_backButtonGUID))                   m_isBound = false;
+		if (Picker::DrawCombo<UIButton>("MissionSelect", _pObjectManager, m_missionSelectButtonGUID)) RequestRebind();
+		if (Picker::DrawCombo<UIButton>("Garage", _pObjectManager, m_warehouseButtonGUID))            RequestRebind();
+		if (Picker::DrawCombo<UIButton>("Back", _pObjectManager, m_backButtonGUID))                   RequestRebind();
 
 		if (Engine::EditorField::Field("GarageInteractable", m_isWarehouseInteractable))
 		{
@@ -475,10 +344,10 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		Engine::EditorField::Header("Menu");
 
-		if (Picker::DrawCombo<UIButton>("Option", _pObjectManager, m_optionButtonGUID)) m_isBound = false;
-		if (Picker::DrawCombo<UIButton>("Credit", _pObjectManager, m_creditButtonGUID)) m_isBound = false;
-		if (Picker::DrawCombo<UIButton>("Title", _pObjectManager, m_titleButtonGUID))   m_isBound = false;
-		if (Picker::DrawCombo<UIButton>("Quit", _pObjectManager, m_quitButtonGUID))     m_isBound = false;
+		if (Picker::DrawCombo<UIButton>("Option", _pObjectManager, m_optionButtonGUID)) RequestRebind();
+		if (Picker::DrawCombo<UIButton>("Credit", _pObjectManager, m_creditButtonGUID)) RequestRebind();
+		if (Picker::DrawCombo<UIButton>("Title", _pObjectManager, m_titleButtonGUID))   RequestRebind();
+		if (Picker::DrawCombo<UIButton>("Quit", _pObjectManager, m_quitButtonGUID))     RequestRebind();
 		Engine::EditorField::Tooltip("起動モードによらず、アプリを閉じる");
 
 		Engine::EditorField::AssetField(*a_context.pServices, "OptionScene", Engine::Resource::EAssetType::Scene, m_optionSceneGUID);
@@ -528,6 +397,6 @@ namespace App::Object
 
 		// 実行中の状態は表示のみ
 		Engine::EditorField::Header("Runtime");
-		Engine::EditorField::Value("Bound", "%s", m_isBound ? "yes" : "no");
+		Engine::EditorField::Value("Bound", "%s", IsBound() ? "yes" : "no");
 	}
 }

@@ -1,19 +1,8 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
-
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 #include "Application/Object/Sequence/Core/SequenceBgm.h"
 #include "Application/Game/Core/InputSettings.h"	// 戻るのキー(アクション)
-
-namespace Engine
-{
-	class MainEngine;
-}
-
-namespace Engine::Scene
-{
-	class SceneManager;
-}
 
 namespace App::Object
 {
@@ -62,18 +51,19 @@ namespace App::Object
 	///     ゲームの終了は、起動モード(エディターの有無)によらずアプリを閉じる。
 	///
 	/// ・戻る(BackAction。既定は Esc / 右クリック / B)
-	///     手前にあるものから1つ閉じる : 左上のメニュー → 出撃の確認 → ミッションセレクト(トップへ)。
-	///     トップでは何もしない。
+	///     手前にあるものから1つ閉じる。左上のメニュー・出撃の確認はパネル(UIScreen)なので
+	///     土台(SequenceBase)が UIManager::Back で閉じ、残りの「ミッションセレクト → トップ」をここ(OnBack)が行う。
+	///     パネルになっていない旧シーンでも同じ順に閉じるよう、OnBack はメニュー・確認も見る。トップでは何もしない。
 	///
 	/// ・操作説明(ControllNavigation)
 	///     今できる操作だけを出すよう、決定・戻るの項目を毎フレーム出し入れする。
 	///     決定はキーで項目を選べる場所(UINavigationGroup を置いたトップとメニュー)だけ。
 	//==============================================================================
-	class HomeSequence : public Engine::GameObject::BaseObject
+	class HomeSequence : public SequenceBase
 	{
 	public:
 
-		// 更新処理 : ボタンへの差し込みと、カーソル固定の解除
+		// 更新処理 : カーソル固定の解除・操作説明・BGM(ボタンへの差し込みと戻るは SequenceBase)
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
 		// 解放処理 : カーソル固定を設定値へ戻す
@@ -92,37 +82,27 @@ namespace App::Object
 		// インスペクター : ボタンと出し分けの設定
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-	private:
+	protected:
 
-		// ボタンへ押下時の処理を差し込む(見つかったものだけ。見つからないものは知らせる)
-		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
+		// ボタンへ押下時の処理を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
+		void BindButtons(Engine::GameObject::ObjectContext& a_context) override;
+
+		// 戻る : パネルで閉じるものが無かったとき。ミッションセレクトならトップへ
+		void OnBack(Engine::GameObject::ObjectContext& a_context) override;
+
+		// 戻る先があるか : メニュー・出撃の確認が開いている、またはミッションセレクトを見ている
+		bool HasBackTarget(const Engine::GameObject::ObjectContext& a_context) const override;
+
+		// 戻るのキー(保存している値)
+		Game::EGameAction GetBackAction() const override { return m_backAction; }
+
+	private:
 
 		// 見ている場所を切り替える(表示の出し分けもここで行う)
 		void SetMode(EHomeMode a_mode, Engine::GameObject::ObjectManager* a_pObjectManager);
 
 		// 今のモードに合わせて表示を切り替える
 		void ApplyVisible(Engine::GameObject::ObjectManager* a_pObjectManager);
-
-		// 指しているのに見つからないボタンを知らせる
-		void WarnMissingButtons(Engine::GameObject::ObjectManager* a_pObjectManager) const;
-
-		// メニュー : 設定画面のシーンを重ねる
-		void ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager);
-
-		// メニュー : クレジットのシーンを重ねる
-		void ReserveOpenCredit(Engine::Scene::SceneManager& a_sceneManager);
-
-		// メニュー : タイトルへ戻る
-		void ReserveReturnTitle(Engine::Scene::SceneManager& a_sceneManager);
-
-		// メニュー : ゲームを終了する(起動モードによらずアプリを閉じる)
-		void ReserveQuitGame(Engine::MainEngine& a_engine);
-
-		// ガレージのシーンへ切り替える
-		void ReserveOpenGarage(Engine::Scene::SceneManager& a_sceneManager);
-
-		// 戻るを押したら、手前にあるものから1つ閉じる
-		void UpdateBackInput(Engine::GameObject::ObjectContext& a_context);
 
 		// 操作説明の決定・戻るを、今できるかどうかで出し入れする
 		void UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context);
@@ -183,9 +163,6 @@ namespace App::Object
 		// 状態(保存しない)
 		//-------------------------------------------------------------------
 		EHomeMode m_mode = EHomeMode::Home;	// 今見ている場所
-
-		bool m_isBound = false;	// ボタンへ差し込み済みか
-		bool m_isLeaving = false;	// タイトルへ戻る・終了を頼んだか(二重に頼まないため)
 
 		//-------------------------------------------------------------------
 		// BGM

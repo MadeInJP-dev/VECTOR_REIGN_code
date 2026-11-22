@@ -1,13 +1,8 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 
 #include "Application/Object/Sequence/Core/SequenceBgm.h"
-
-namespace Engine::Scene
-{
-	class SceneManager;
-}
 
 namespace App::Object
 {
@@ -29,7 +24,7 @@ namespace App::Object
 	/// ゲームシーンから持ってきた記録はリザルトを抜けても消さない
 	/// (消すのはゲームシーンの入り口 = SceneSequence)。
 	/// </remarks>
-	class ResultSequence : public Engine::GameObject::BaseObject
+	class ResultSequence : public SequenceBase
 	{
 	public:
 
@@ -52,13 +47,15 @@ namespace App::Object
 		// インスペクター : 対象ボタンと遷移先の設定
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
+	protected:
+
+		// ボタンへ押下時の処理を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
+		void BindButtons(Engine::GameObject::ObjectContext& a_context) override;
+
+		// リザルトは戻る先が無い(タイトルへはボタンで行く)
+		bool IsBackEnabled() const override { return false; }
+
 	private:
-
-		// ボタンへ押下時の処理を差し込む(まだ見つからなければ何もしない)
-		void TryBindButton(Engine::GameObject::ObjectContext& a_context);
-
-		// タイトルへ戻る
-		void ReserveBackToTitle(Engine::Scene::SceneManager& a_sceneManager);
 
 		// 勝ち負けで出し分ける UI の表示を決める(揃ったところで一度だけ)
 		void ApplyResultVisible(Engine::GameObject::ObjectContext& a_context);
@@ -92,8 +89,6 @@ namespace App::Object
 		//-------------------------------------------------------------------
 		// 状態(保存しない)
 		//-------------------------------------------------------------------
-		bool m_isBound = false;			// 差し込み済みか
-		bool m_isSceneRequested = false;	// 二重に遷移要求を出さないための印
 		bool m_isResultApplied = false;		// 勝ち負けの出し分けを済ませたか
 
 		//-------------------------------------------------------------------

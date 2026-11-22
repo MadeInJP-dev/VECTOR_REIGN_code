@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 
 #include "Application/Game/Core/InputSettings.h"	// 戻る・スクロールのキー(アクション)
 #include "Application/Object/UI/Widget/VariableMutate/ScrollBar/ScrollBar.h"
@@ -19,7 +19,7 @@ namespace App::Object
 	// ・操作の案内は見出しの UI の飾りが持つ(キーボード・マウス用とコントローラー用の組を UI が出し分ける)。
 	// ・クレジットの間はカーソルの中央固定を切る(スクロールバーを掴めるように)
 	//======================================================================================
-	class CreditSequence final : public Engine::GameObject::BaseObject
+	class CreditSequence final : public SequenceBase
 	{
 	public:
 
@@ -58,6 +58,14 @@ namespace App::Object
 		/// <param name="a_context">オブジェクトの文脈</param>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
+	protected:
+
+		// 戻る : 自分のシーンを外してホームへ戻る
+		void OnBack(Engine::GameObject::ObjectContext& a_context) override { ReserveClose(a_context); }
+
+		// 閉じるキー(保存している値)
+		Game::EGameAction GetBackAction() const override { return m_backAction; }
+
 	private:
 
 		/// <summary>
@@ -65,12 +73,6 @@ namespace App::Object
 		/// </summary>
 		/// <param name="a_context">オブジェクトの文脈</param>
 		void UpdateScroll(Engine::GameObject::ObjectContext& a_context);
-
-		/// <summary>
-		/// 戻るのキーを受け取ったら閉じる
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		void UpdateBack(Engine::GameObject::ObjectContext& a_context);
 
 		/// <summary>
 		/// 自分のシーンを外してホームへ戻る(1回だけ)
@@ -123,6 +125,5 @@ namespace App::Object
 		// 状態(保存しない)
 		//-------------------------------------------------------------------
 		float m_scroll = 0.0f;				// スクロールした長さ(px)
-		bool m_isClosing = false;			// 閉じるのを頼んだか(二重に頼まないため)
 	};
 }

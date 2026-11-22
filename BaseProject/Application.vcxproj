@@ -308,6 +308,7 @@
     <ClCompile Include="Source\Application\Object\UI\Core\UISelectableInspector.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIScreen.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBase.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Application\Object\UI\Decoration\UIDecorationDrawContext.h" />
@@ -691,6 +692,7 @@
     <ClInclude Include="Source\Application\Object\UI\Core\UISelectable.h" />
     <ClInclude Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.h" />
     <ClInclude Include="Source\Application\Object\UI\Core\UIScreen.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\Core\SequenceBase.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Core.vcxproj">

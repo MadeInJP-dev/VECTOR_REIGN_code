@@ -1,15 +1,10 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 
 #include "Application/Object/Sequence/Core/SequenceBgm.h"
 
 #include "Application/Game/Core/InputSettings.h"
-
-namespace Engine::Scene
-{
-	class SceneManager;
-}
 
 namespace App::Object
 {
@@ -34,7 +29,7 @@ namespace App::Object
 	///   重ねたまま差し替えると、入れ替わるのは後ろのゲームの方で、
 	///   ポーズ画面が乗りっぱなしになる。
 	/// </remarks>
-	class PauseSequence : public Engine::GameObject::BaseObject
+	class PauseSequence : public SequenceBase
 	{
 	public:
 
@@ -57,19 +52,21 @@ namespace App::Object
 		// インスペクター : 対象ボタンと行き先の設定
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
+	protected:
+
+		// ボタンへ押下時の処理を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
+		void BindButtons(Engine::GameObject::ObjectContext& a_context) override;
+
+		// 戻る(開いたのと同じキー) : ポーズを閉じてゲームへ戻る
+		void OnBack(Engine::GameObject::ObjectContext& a_context) override { ReserveResume(a_context); }
+
+		// 戻るのキーは、開いたのと同じキー(Pause)
+		Game::EGameAction GetBackAction() const override { return m_pauseAction; }
+
 	private:
 
-		// ボタンへ押下時の処理を差し込む(まだ見つからなければ何もしない)
-		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
-
-		// ポーズを閉じて後ろのゲームへ戻る
-		void ReserveResume(Engine::Scene::SceneManager& a_sceneManager);
-
-		// ポーズごとゲームのシーンを外して、行き先へ差し替える
-		void ReserveExitScene(Engine::Scene::SceneManager& a_sceneManager);
-
-		// 設定画面のシーンを上へ重ねる(ポーズは閉じない。設定画面を閉じればここへ戻る)
-		void ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager);
+		// ポーズを閉じてゲームへ戻る(自分を外すだけ。後ろのゲームは続きから動き出す)
+		void ReserveResume(Engine::GameObject::ObjectContext& a_context);
 
 	private:
 
@@ -109,16 +106,6 @@ namespace App::Object
 		// 下のゲームの HUD を隠すか(後から足したもの)。
 		// 後ろの画をぼかして見せるとき(シーン設定の Backdrop Blur)、HUD だけくっきり残らないように
 		bool m_isHideGameHUD = false;
-
-		//-------------------------------------------------------------------
-		// 状態(保存しない)
-		//-------------------------------------------------------------------
-		// 差し込み済みか。ボタンは同じシーンに居るので普通は初回で見つかるが、
-		// 読み込み順に依存しないよう、見つかるまで毎フレーム試す
-		bool m_isBound = false;
-
-		// 二重に要求を出さないための印
-		bool m_isClosing = false;
 
 		//-------------------------------------------------------------------
 		// BGM

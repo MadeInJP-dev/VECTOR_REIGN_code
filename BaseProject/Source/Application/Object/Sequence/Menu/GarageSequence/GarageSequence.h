@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Engine/GameObject/BaseObject/BaseObject.h"
+#include "Application/Object/Sequence/Core/SequenceBase.h"
 
 #include "Application/Components/Attachment/WeaponMountComponent.h"
 #include "Application/Object/Sequence/Core/SequenceBgm.h"
@@ -31,7 +31,7 @@ namespace App::Object
 	//
 	// ・機体は入力で動かないよう、PlayerSpawner の Controllable を切って置くこと。
 	//======================================================================================
-	class GarageSequence final : public Engine::GameObject::BaseObject
+	class GarageSequence final : public SequenceBase
 	{
 	public:
 
@@ -82,6 +82,21 @@ namespace App::Object
 		/// <param name="a_context">オブジェクトの文脈</param>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
+	protected:
+
+		/// <summary>
+		/// 戻るボタンへ「押されたら戻る」を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
+		/// </summary>
+		void BindButtons(Engine::GameObject::ObjectContext& a_context) override;
+
+		/// <summary>
+		/// 戻る : 項目を選んでいれば全体へ、全体ならホームへ
+		/// </summary>
+		void OnBack(Engine::GameObject::ObjectContext& a_context) override;
+
+		// 戻るのキー(保存している値)
+		Game::EGameAction GetBackAction() const override { return m_backAction; }
+
 	private:
 
 		//-------------------------------------------------------------------
@@ -94,18 +109,6 @@ namespace App::Object
 		/// <returns>無ければ nullptr</returns>
 		Garage::AttachmentPointList* FindPointList() const;
 
-		/// <summary>
-		/// 戻るボタンへ「押されたら戻る」を差し込む(押されたことだけ覚えて次の更新で処理する)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
-
-		/// <summary>
-		/// 戻る : 項目を選んでいれば全体へ、全体ならホームへ
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pPointList">武器を選ぶ部分(無ければホームへ戻る)</param>
-		void OnBack(Engine::GameObject::ObjectContext& a_context, Garage::AttachmentPointList* a_pPointList);
 
 		//-------------------------------------------------------------------
 		// 構え
@@ -178,10 +181,6 @@ namespace App::Object
 		//-------------------------------------------------------------------
 		// 状態(保存しない)
 		//-------------------------------------------------------------------
-		bool m_isBound = false;				// 戻るボタンへ差し込み済みか
-		bool m_isBackRequested = false;		// 戻るボタンが押された(次の更新で戻る)
-		bool m_isLeaving = false;			// ホームへ戻るのを頼んだか
-
 		// カメラ
 		bool m_isCameraCaptured = false;	// 全体の構図(読み込んだときの位置と向き)を覚えたか
 		Math::Vector3 m_overviewCamPos = {};

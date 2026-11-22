@@ -22,6 +22,8 @@ namespace App::Object
 {
 	void LoadingSequence::Update(Engine::GameObject::ObjectContext& a_context)
 	{
+		SequenceBase::Update(a_context);
+
 		if (a_context.pServices && a_context.pServices->pSceneManager)
 		{
 			m_progress = a_context.pServices->pSceneManager->GetLoadProgress();

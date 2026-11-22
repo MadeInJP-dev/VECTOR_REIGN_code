@@ -45,8 +45,8 @@ namespace App::Object
 			}
 		}
 
-		// ボタンへの差し込み(済んでいれば何もしない)
-		TryBindButton(a_context);
+		// ボタンへの差し込み(最初の更新で1回だけ)
+		SequenceBase::Update(a_context);
 
 		// BGM : 初回で鳴らし始め、フェードを進める
 		m_bgm.Update(a_context);
@@ -54,95 +54,21 @@ namespace App::Object
 
 	//======================================================================================
 	// ボタンへ押下時の処理を差し込む
-	//======================================================================================
-	void TitleSequence::TryBindButton(Engine::GameObject::ObjectContext& a_context)
-	{
-		if (m_isBound) return;
-		if (!a_context.pObjectManager) return;
-		if (!m_playButtonGUID.IsValid()) return;
-
-		// 押されたときにシーンを切り替えるので、ここで受け取って掴ませる
-		auto* _pSceneManager = a_context.pServices ? a_context.pServices->pSceneManager : nullptr;
-		if (!_pSceneManager) return;
-		auto* _pEngine = a_context.pServices->pMainEngine;
-
-		auto* _pObject = a_context.pObjectManager->FindByGUID(m_playButtonGUID);
-		if (!_pObject) return;
-
-		// 設定・終了のボタンは指定していれば揃うまで待つ(読み込み順に依存しないように)
-		auto* _pOption = Picker::Find<UIButton>(a_context.pObjectManager, m_optionButtonGUID);
-		auto* _pQuit = Picker::Find<UIButton>(a_context.pObjectManager, m_quitButtonGUID);
-		if (m_optionButtonGUID.IsValid() && !_pOption) return;
-		if (m_quitButtonGUID.IsValid() && !_pQuit) return;
-
-		// 指定されたGUIDがボタン以外だった場合は差し込まない
-		auto* _pButton = Core::TypeInfo::Cast<UIButton>(_pObject);
-		if (!_pButton)
-		{
-			// 設定ミスに気付けるよう一度だけ知らせて、以降は試さない
-			ENGINE_WARNING("[TitleSequence] 指定されたGUIDは UIButton ではありません");
-			m_isBound = true;
-			return;
-		}
-
-		// 押されたらシーンを切り替える。
-		// this を掴むが、ボタンは同じシーンに居るので寿命は一緒に尽きる
-		_pButton->SetOnClick([this, _pSceneManager]() { ReserveChangeScene(*_pSceneManager); });
-
-		if (_pOption) _pOption->SetOnClick([this, _pSceneManager]() { ReserveOpenOption(*_pSceneManager); });
-		if (_pQuit && _pEngine) _pQuit->SetOnClick([this, _pEngine]() { ReserveQuit(*_pEngine); });
-
-		m_isBound = true;
-	}
-
-	//======================================================================================
-	// 遷移先のシーンを読み込む
-	//======================================================================================
-	void TitleSequence::ReserveChangeScene(Engine::Scene::SceneManager& a_sceneManager)
-	{
-		// 連打で何度も積まないようにする
-		if (m_isSceneRequested) return;
-		if (!m_nextSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[TitleSequence] 遷移先のシーンが設定されていません");
-			return;
-		}
-
-		m_isSceneRequested = true;
-
-		// シーンの切り替えは SceneManager が持っている(ボタンを結んだときにサービスから受け取ったもの)
-		a_sceneManager.ReserveChangeScene(
-			m_nextSceneGUID, Engine::Scene::ESceneChangeType::Replace);
-	}
-
-	//======================================================================================
-	// 設定画面を重ねる
 	//--------------------------------------------------------------------------------------
-	// タイトルは閉じずに上へ重ねる。更新されるのは一番上のシーンだけなので、
-	// 設定画面が自分を外せばタイトルの続きへ戻る(何度でも開ける)
+	// ・はじめる : 遷移先のシーンへ切り替える
+	// ・設定     : タイトルは閉じずに上へ重ねる。設定画面が自分を外せばタイトルの続きへ戻る
+	// ・終了     : 起動モードによらずアプリを閉じる
 	//======================================================================================
-	void TitleSequence::ReserveOpenOption(Engine::Scene::SceneManager& a_sceneManager)
+	void TitleSequence::BindButtons(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isSceneRequested) return;
+		using Engine::Scene::ESceneChangeType;
 
-		if (!m_optionSceneGUID.IsValid())
-		{
-			ENGINE_WARNING("[TitleSequence] 設定画面のシーンが設定されていません");
-			return;
-		}
-
-		a_sceneManager.ReserveChangeScene(m_optionSceneGUID, Engine::Scene::ESceneChangeType::Push);
-	}
-
-	//======================================================================================
-	// アプリを閉じる(起動モードによらない)
-	//======================================================================================
-	void TitleSequence::ReserveQuit(Engine::MainEngine& a_engine)
-	{
-		if (m_isSceneRequested) return;
-
-		m_isSceneRequested = true;
-		a_engine.ReserveQuit();
+		BindButton(a_context, m_playButtonGUID, "PlayButton",
+			[this]() { ReserveScene(RefContext(), m_nextSceneGUID, ESceneChangeType::Replace, "Next"); });
+		BindButton(a_context, m_optionButtonGUID, "OptionButton",
+			[this]() { ReserveScene(RefContext(), m_optionSceneGUID, ESceneChangeType::Push, "Option"); });
+		BindButton(a_context, m_quitButtonGUID, "QuitButton",
+			[this]() { ReserveQuitGame(RefContext()); });
 	}
 
 	//======================================================================================
@@ -202,7 +128,7 @@ namespace App::Object
 			if (Engine::EditorField::Selectable("None", !m_playButtonGUID.IsValid()))
 			{
 				m_playButtonGUID = {};
-				m_isBound = false;
+				RequestRebind();
 			}
 
 			if (a_context.pObjectManager)
@@ -222,7 +148,7 @@ namespace App::Object
 						m_playButtonGUID = _pButton->GetGUID();
 
 						// 差し込み直させる
-						m_isBound = false;
+						RequestRebind();
 					}
 					if (_isSelected) Engine::EditorField::SetItemDefaultFocus();
 				}
@@ -235,10 +161,10 @@ namespace App::Object
 
 		Engine::EditorField::Header("Option / Quit");
 
-		if (Picker::DrawCombo<UIButton>("Option", a_context.pObjectManager, m_optionButtonGUID)) m_isBound = false;
+		if (Picker::DrawCombo<UIButton>("Option", a_context.pObjectManager, m_optionButtonGUID)) RequestRebind();
 		Engine::EditorField::AssetField(*a_context.pServices, "OptionScene", Engine::Resource::EAssetType::Scene, m_optionSceneGUID);
 		Engine::EditorField::Tooltip("Option を押したときに重ねる設定画面のシーン");
-		if (Picker::DrawCombo<UIButton>("Quit", a_context.pObjectManager, m_quitButtonGUID)) m_isBound = false;
+		if (Picker::DrawCombo<UIButton>("Quit", a_context.pObjectManager, m_quitButtonGUID)) RequestRebind();
 		Engine::EditorField::Tooltip("押したらアプリを閉じるボタン");
 
 		m_bgm.DrawInspector(a_context);
@@ -250,7 +176,7 @@ namespace App::Object
 
 		// 実行中の状態は表示のみ
 		Engine::EditorField::Header("Runtime");
-		Engine::EditorField::Value("Bound", "%s", m_isBound ? "yes" : "no");
-		Engine::EditorField::Value("Requested", "%s", m_isSceneRequested ? "yes" : "no");
+		Engine::EditorField::Value("Bound", "%s", IsBound() ? "yes" : "no");
+		Engine::EditorField::Value("Leaving", "%s", IsLeaving() ? "yes" : "no");
 	}
 }

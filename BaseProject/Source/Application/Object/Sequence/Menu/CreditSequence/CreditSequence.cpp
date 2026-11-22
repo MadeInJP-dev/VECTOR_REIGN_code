@@ -35,8 +35,10 @@ namespace App::Object
 			}
 		}
 
+		// 戻る(閉じるキー)は SequenceBase が受けて OnBack を呼ぶ
+		SequenceBase::Update(a_context);
+
 		UpdateScroll(a_context);
-		UpdateBack(a_context);
 	}
 
 	//======================================================================================
@@ -103,27 +105,13 @@ namespace App::Object
 	}
 
 	//======================================================================================
-	// 戻る
+	// 閉じる : 自分を外すだけ。後ろのホームは残っているので続きから動き出す
 	//======================================================================================
-	void CreditSequence::UpdateBack(Engine::GameObject::ObjectContext& a_context)
-	{
-		if (m_isClosing) return;
-		if (!a_context.pServices || !a_context.pServices->pInputManager) return;
-
-		const auto& _input = *a_context.pServices->pInputManager;
-		if (_input.IsGameInputEnable() && _input.IsPress(m_backAction)) ReserveClose(a_context);
-	}
-
 	void CreditSequence::ReserveClose(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isClosing) return;
-		if (!a_context.pServices || !a_context.pServices->pSceneManager) return;
+		if (!ReserveScene(a_context, Core::DEFAULT_GUID, Engine::Scene::ESceneChangeType::Pop, "Close")) return;
 
-		m_isClosing = true;
 		m_scrollBar.CancelDrag();
-
-		// 自分を外すだけ。後ろのホームは残っているので続きから動き出す
-		a_context.pServices->pSceneManager->ReserveChangeScene(Core::DEFAULT_GUID, Engine::Scene::ESceneChangeType::Pop);
 	}
 
 	//======================================================================================
@@ -166,7 +154,6 @@ namespace App::Object
 		{
 			// 開くのは一番上から
 			m_scroll = 0.0f;
-			m_isClosing = false;
 			m_scrollBar.CancelDrag();
 		}
 	}
