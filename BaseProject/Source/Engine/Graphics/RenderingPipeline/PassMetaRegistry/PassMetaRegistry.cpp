@@ -59,6 +59,9 @@
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/Shadow/ShadowMapPass/ShadowMapPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/Shadow/ShadowMapMaskPass/ShadowMapMaskPass.h"
 
+// ---- 環境光の遮蔽 ----
+#include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/AO/GTAOPass/GTAOPass.h"
+
 namespace Engine::Graphics::Pipeline
 {
 	ID<Pass> PassMetaRegistry::GetTypeID(const std::string& a_name) const
@@ -179,6 +182,9 @@ namespace Engine::Graphics::Pipeline
 		// ---- シャドウマップ(主光源の影をレイトレの代わりに求める) ----
 		a_registry.RegisterType<ShadowMapPass>("ShadowMapPass");
 		a_registry.RegisterType<ShadowMapMaskPass>("ShadowMapMaskPass");
+
+		// ---- 環境光の遮蔽(深度と法線から求める) ----
+		a_registry.RegisterType<GTAOPass>("GTAOPass");
 
 		// 配線が通っているかを画面の色で確かめる用
 		a_registry.RegisterType<TestClearPass>("TestClearPass");

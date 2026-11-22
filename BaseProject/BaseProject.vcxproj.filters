@@ -142,6 +142,9 @@
     <Filter Include="Asset\Shader\Source\Lighting\Shadow">
       <UniqueIdentifier>{990c4f4a-da8e-4a4e-900d-8e939f16ce9c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Asset\Shader\Source\Lighting\AO">
+      <UniqueIdentifier>{4b076035-a736-4958-9682-30512c728c29}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Asset\Shader\Source\PostProcess\GroundEffect">
       <UniqueIdentifier>{d8aea3e9-7a22-4efc-9874-77e89c5d3cf7}</UniqueIdentifier>
     </Filter>
@@ -428,6 +431,12 @@
     </None>
     <None Include="Asset\Shader\Source\Lighting\Shadow\ShadowMapMaskCS.hlsl">
       <Filter>Asset\Shader\Source\Lighting\Shadow</Filter>
+    </None>
+    <None Include="Asset\Shader\Source\Lighting\AO\GTAOCS.hlsl">
+      <Filter>Asset\Shader\Source\Lighting\AO</Filter>
+    </None>
+    <None Include="Asset\Shader\Common\RootParameters\GTAOOptionData.hlsli">
+      <Filter>Asset\Shader\Common\RootParameters</Filter>
     </None>
     <None Include="Asset\Shader\Source\Lighting\Sky\SkyShader.hlsl">
       <Filter>Asset\Shader\Source\Lighting\Sky</Filter>

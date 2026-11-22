@@ -14,7 +14,7 @@
 //
 //   0 : CBV(b0)            カメラ
 //   1 : CBV(b10)           環境光・フォグ
-//   2 : SRVの番号(t0-t7) GBuffer + 影マスク + GI + 鏡面反射
+//   2 : SRVの番号(t0-t8) GBuffer + 影マスク + GI + 鏡面反射 + AO
 //   3 : UAVの番号(u0)    出力カラー
 //   4 : CBV(b11)           ライティング調整値
 //   5 : SRVの番号(t7-t8) ポイントライト配列 + 平行光配列
@@ -25,7 +25,7 @@
 "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED)," \
 "CBV(b0, visibility = SHADER_VISIBILITY_ALL)," \
 "CBV(b10, visibility = SHADER_VISIBILITY_ALL)," \
-"RootConstants(num32BitConstants=8, b100), " \
+"RootConstants(num32BitConstants=9, b100), " \
 "RootConstants(num32BitConstants=1, b101), " \
 "CBV(b11, visibility = SHADER_VISIBILITY_ALL)," \
 "RootConstants(num32BitConstants=2, b102), " \
@@ -79,6 +79,7 @@ cbuffer PassDescriptorIndex0 : register(b100)
 	uint g_shadowMaskIndex;
 	uint g_rayGIIndex;
 	uint g_rayReflectionIndex;	// 鏡面反射(RaytracingReflectionPass)。繋がっていなければ 0xFFFFFFFF
+	uint g_aoIndex;				// 環境光の遮蔽(GTAOPass)。繋がっていなければ 0xFFFFFFFF
 }
 
 Texture2D Get_albedoTex() { Texture2D _r = ResourceDescriptorHeap[g_albedoTexIndex]; return _r; }
@@ -99,6 +100,9 @@ Texture2D Get_rayGI() { Texture2D _r = ResourceDescriptorHeap[g_rayGIIndex]; ret
 // 1920x1080 固定で出力と解像度が違うことがあるので、Load ではなく UV で引くこと
 Texture2D Get_rayReflection() { Texture2D _r = ResourceDescriptorHeap[g_rayReflectionIndex]; return _r; }
 #define g_rayReflection Get_rayReflection()
+// 環境光の遮蔽 : r = 1 : 遮蔽なし / 0 : 完全に遮蔽
+Texture2D<float> Get_aoTex() { Texture2D<float> _r = ResourceDescriptorHeap[g_aoIndex]; return _r; }
+#define g_aoTex Get_aoTex()
 
 // 出力
 // UAVの番号(ResourceDescriptorHeap の添字)。ルート定数で届く
@@ -225,6 +229,11 @@ void CSMain( uint3 DTid : SV_DispatchThreadID )
 	float3 _emissive = g_emiTex.Load(int3(_centerCoord, 0)).rgb; // エミッシブ(自己発光)
 
 	float _shadow = g_shadowMask.Load(int3(_centerCoord, 0)).r; // 影
+
+	// 環境光の遮蔽。繋がっていなければ番号が無効値で届くので、引かずに遮蔽なしにする
+	float _ao = (g_aoIndex != 0xFFFFFFFFu)
+		? g_aoTex.Load(int3(_centerCoord, 0))
+		: 1.0f;
 
 
 
@@ -408,7 +417,8 @@ void CSMain( uint3 DTid : SV_DispatchThreadID )
 	float3 _diffuseWeight = (1.0f - _specularWeight) * (1.0f - _metallic);
 
 	// アンビエント(GI/間接光) : 強さをオプションから調整可能にする
-	float3 _indirectLight = _rayGI * g_lightingOp.giIntensity;
+	// 環境光の遮蔽(AO)は間接光にだけ掛ける(直接光の遮りは影が受け持つ)
+	float3 _indirectLight = _rayGI * g_lightingOp.giIntensity * _ao;
 	_outColor += _indirectLight * _albedo * _diffuseWeight;
 
 	// 反射色

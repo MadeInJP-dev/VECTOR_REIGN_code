@@ -382,6 +382,12 @@
     <Filter Include="Graphics\RenderingPipeline\RenderingPasses\Lighting\RaytracingReflectionPass">
       <UniqueIdentifier>{9a7e3c51-2f64-4b8d-a0c9-6e1d5b3f8c24}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Graphics\RenderingPipeline\RenderingPasses\Lighting\AO">
+      <UniqueIdentifier>{7ee64e22-9817-4bb0-9942-2446b1f32190}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Graphics\RenderingPipeline\RenderingPasses\Lighting\AO\GTAOPass">
+      <UniqueIdentifier>{c0c5ea48-e4a0-4e45-ad42-546fd8482d9f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow">
       <UniqueIdentifier>{39ee30d4-f94a-4e2c-8df8-26b199ea2245}</UniqueIdentifier>
     </Filter>
@@ -1325,6 +1331,9 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapPass\ShadowMapPass.cpp">
       <Filter>Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapPass</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\AO\GTAOPass\GTAOPass.cpp">
+      <Filter>Graphics\RenderingPipeline\RenderingPasses\Lighting\AO\GTAOPass</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapMaskPass\ShadowMapMaskPass.cpp">
       <Filter>Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapMaskPass</Filter>
     </ClCompile>
@@ -2266,6 +2275,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapPass\ShadowMapPass.h">
       <Filter>Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapPass</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\AO\GTAOPass\GTAOPass.h">
+      <Filter>Graphics\RenderingPipeline\RenderingPasses\Lighting\AO\GTAOPass</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapMaskPass\ShadowMapMaskPass.h">
       <Filter>Graphics\RenderingPipeline\RenderingPasses\Lighting\Shadow\ShadowMapMaskPass</Filter>
