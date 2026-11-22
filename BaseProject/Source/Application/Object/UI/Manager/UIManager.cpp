@@ -2,6 +2,7 @@
 
 #include "Engine/GameObject/ObjectManager/ObjectManager.h"
 #include "Application/Object/UI/Core/UISelectable.h"
+#include "Application/Object/UI/Core/UIScreen.h"
 #include "Application/Object/UI/Core/UIInteraction.h"	// カーソルの位置(UI の座標)
 
 namespace App::Object
@@ -93,7 +94,9 @@ namespace App::Object
 		const UIBase* _pInsideOwner = nullptr;
 		for (UIBase* _pUI : m_frontToBackWork)
 		{
-			const UICursorQuery _query = _pUI->QueryCursor(a_context, _pCursorPos);
+			// モーダルのパネルに塞がれている UI にはカーソルを見せない(「内側」も落ちる)
+			const Math::Vector2* _pQueryPos = IsBlockedByModal(_pUI) ? nullptr : _pCursorPos;
+			const UICursorQuery _query = _pUI->QueryCursor(a_context, _pQueryPos);
 			if (!_query.isReceivable) continue;
 
 			if (_query.isCapture && !_pCaptureOwner) _pCaptureOwner = _pUI;
@@ -106,6 +109,113 @@ namespace App::Object
 	bool UIManager::IsCursorOwner(uint64_t a_frameIndex, const void* a_pUI) const
 	{
 		return a_pUI != nullptr && m_resolvedFrameIndex == a_frameIndex && m_pCursorOwner == a_pUI;
+	}
+
+	//======================================================================================
+	// パネルの積み重ね
+	//--------------------------------------------------------------------------------------
+	// 開く・閉じるは表示の切り替えで行い、積み重ねはパネルからの知らせ(OnScreenOpened / Closed)で動く。
+	// こうしておけば、進行役が SetVisible で直接出し入れしても積み重ねがずれない
+	//======================================================================================
+	void UIManager::Open(UIScreen& a_screen)
+	{
+		a_screen.SetVisible(true);
+
+		// もう出ていたパネルを開き直したときも、一番上へ持ってくる
+		OnScreenOpened(a_screen.GetHandle());
+	}
+
+	void UIManager::Close(UIScreen& a_screen)
+	{
+		a_screen.SetVisible(false);
+	}
+
+	bool UIManager::Back()
+	{
+		if (!m_pObjectManager) return false;
+
+		for (auto _it = m_screenStack.rbegin(); _it != m_screenStack.rend(); ++_it)
+		{
+			UIScreen* _pScreen = m_pObjectManager->RefObjectAs<UIScreen>(*_it);
+			if (!IsScreenShown(_pScreen)) continue;
+
+			if (_pScreen->IsCloseOnBack())
+			{
+				Close(*_pScreen);
+				return true;
+			}
+
+			// モーダルより下は見えていない扱い : 戻るで閉じない
+			if (_pScreen->IsModal()) return false;
+		}
+		return false;
+	}
+
+	UIScreen* UIManager::FindTopScreen() const
+	{
+		if (!m_pObjectManager) return nullptr;
+
+		for (auto _it = m_screenStack.rbegin(); _it != m_screenStack.rend(); ++_it)
+		{
+			UIScreen* _pScreen = m_pObjectManager->RefObjectAs<UIScreen>(*_it);
+			if (IsScreenShown(_pScreen)) return _pScreen;
+		}
+		return nullptr;
+	}
+
+	bool UIManager::IsBlockedByModal(const Engine::GameObject::BaseObject* a_pObject) const
+	{
+		if (!a_pObject || !m_pObjectManager) return false;
+
+		// 上から見て、最初のモーダルのパネルまでを「触れるパネル」とする
+		for (auto _it = m_screenStack.rbegin(); _it != m_screenStack.rend(); ++_it)
+		{
+			const UIScreen* _pScreen = m_pObjectManager->RefObjectAs<UIScreen>(*_it);
+			if (!IsScreenShown(_pScreen)) continue;
+
+			if (IsUnder(a_pObject, *_it)) return false;
+			if (_pScreen->IsModal()) return true;
+		}
+		return false;
+	}
+
+	int UIManager::FindScreenDepth(const Engine::GameObject::ObjectHandle& a_handle) const
+	{
+		for (size_t _i = 0; _i < m_screenStack.size(); ++_i)
+		{
+			if (m_screenStack[m_screenStack.size() - 1 - _i] == a_handle) return static_cast<int>(_i);
+		}
+		return -1;
+	}
+
+	void UIManager::OnScreenOpened(const Engine::GameObject::ObjectHandle& a_handle)
+	{
+		if (!a_handle.IsValid()) return;
+
+		std::erase(m_screenStack, a_handle);
+		m_screenStack.push_back(a_handle);
+	}
+
+	void UIManager::OnScreenClosed(const Engine::GameObject::ObjectHandle& a_handle)
+	{
+		std::erase(m_screenStack, a_handle);
+	}
+
+	// 積まれていても、上の親が隠れていて実際には出ていないパネルは数えない
+	// (出ていない窓が裏を塞いだり、戻るで閉じられたりしないように)
+	bool UIManager::IsScreenShown(const UIScreen* a_pScreen) const
+	{
+		return a_pScreen && m_pObjectManager && a_pScreen->IsVisibleInHierarchy(m_pObjectManager->RefObjectContext());
+	}
+
+	bool UIManager::IsUnder(const Engine::GameObject::BaseObject* a_pObject, const Engine::GameObject::ObjectHandle& a_rootHandle) const
+	{
+		// 親は ObjectHierarchy が輪を作らせないので、根まで辿れば必ず止まる
+		for (Engine::GameObject::ObjectHandle _handle = a_pObject->GetHandle(); _handle.IsValid(); _handle = m_pObjectManager->GetParent(_handle))
+		{
+			if (_handle == a_rootHandle) return true;
+		}
+		return false;
 	}
 
 	//======================================================================================
@@ -130,6 +240,19 @@ namespace App::Object
 			if (_pUI == m_pCursorOwner) _pOwner = _pUI;
 		}
 		Engine::EditorField::Value("Cursor", "%s", _pOwner ? _pOwner->GetName().c_str() : "(none)");
+
+		// 開いているパネル(上から)
+		if (m_pObjectManager)
+		{
+			Engine::EditorField::Value("Screens", "%zu", m_screenStack.size());
+			for (auto _it = m_screenStack.rbegin(); _it != m_screenStack.rend(); ++_it)
+			{
+				const UIScreen* _pScreen = m_pObjectManager->RefObjectAs<UIScreen>(*_it);
+				if (!_pScreen) continue;
+				Engine::EditorField::BulletText("%s%s%s", _pScreen->GetName().c_str(),
+					_pScreen->IsModal() ? "  [Modal]" : "", _pScreen->IsCloseOnBack() ? "  [Back]" : "");
+			}
+		}
 
 		if (!Engine::EditorField::CollapsingHeader("Front To Back")) return;
 

@@ -1109,6 +1109,9 @@
     <ClCompile Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.cpp">
       <Filter>Object\UI\Widget\UIScrollHandle</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\UI\Core\UIScreen.cpp">
+      <Filter>Object\UI\Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Application\AppPCH.h" />
@@ -2244,6 +2247,9 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.h">
       <Filter>Object\UI\Widget\UIScrollHandle</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\UI\Core\UIScreen.h">
+      <Filter>Object\UI\Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

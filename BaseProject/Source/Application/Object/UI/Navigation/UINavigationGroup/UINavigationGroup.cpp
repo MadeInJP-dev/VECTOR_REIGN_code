@@ -10,6 +10,7 @@
 #include "Application/WorldResource/UINavigationResource.h"
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/Core/UISelectable.h"
+#include "Application/Object/UI/Manager/UIManager.h"	// モーダルのパネルに塞がれているか
 
 namespace App::Object
 {
@@ -175,6 +176,14 @@ namespace App::Object
 
 		// 選べる UI が無い(隠れている)間は名乗らない。名乗るとカーソルを止めてしまう
 		if (!_pCurrent)
+		{
+			m_isFocusShown = false;
+			return;
+		}
+
+		// 一番上のモーダルのパネル(確認の窓・横のメニューなど)の外を選んでいるグループは動かさない。
+		// 窓を開いている間に、裏のグループが選択を見せたり動かしたりしないように
+		if (a_context.pWorld->HasResource<UIManager>() && a_context.pWorld->GetResource<UIManager>().IsBlockedByModal(_pCurrent))
 		{
 			m_isFocusShown = false;
 			return;

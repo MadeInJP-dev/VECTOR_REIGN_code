@@ -6,12 +6,14 @@
 namespace Engine::GameObject
 {
 	class ObjectManager;
+	class BaseObject;
 	struct ObjectContext;
 }
 
 namespace App::Object
 {
 	class UIBase;
+	class UIScreen;
 
 	//======================================================================================
 	// 画面全体の UI を見る係(ワールドリソース。ワールド = シーンごとに1つ)
@@ -30,8 +32,13 @@ namespace App::Object
 	//   遮るだけの UI(UIElement の BlockCursor)が勝ったときは、誰も反応しない。
 	//   決めるのは UISelectable::Update の頭(全員の PreUpdate が済んだ後)。順番に関係なく同じ答えになる。
 	//
+	// ・パネル : 開いているパネル(UIScreen)を開いた順に積み重ねて持つ。
+	//   一番上のモーダルのパネルが開いている間、その中に無い UI はカーソルを受け取らない
+	//   (項目移動グループも動かない。UINavigationGroup が IsBlockedByModal を見る)。
+	//   戻る(Back)は、戻るで閉じるパネルのうち一番上のものを閉じる。
+	//
 	// ワールドごとに置くので、重ねたシーン(ポーズ・設定画面)の UI とは混ざらない。
-	// パネルの開け閉め(UI 整理の Step 4)はこの後ここへ移す。計画は 資料/環境/UI_REFACTORING_PLAN.md
+	// 計画は 資料/環境/UI_REFACTORING_PLAN.md
 	//======================================================================================
 	class UIManager
 	{
@@ -87,6 +94,51 @@ namespace App::Object
 		bool IsCursorOwner(uint64_t a_frameIndex, const void* a_pUI) const;
 
 		//-----------------------------------------------------------------------
+		// パネル(UIScreen)の積み重ね
+		//
+		// 開いている(出ている)パネルを、開いた順に持つ。表示の正本は各パネルの Visible で、
+		// ここは「どれが上か」だけを持つ(パネルが表示の切り替わりを知らせてくる)
+		//-----------------------------------------------------------------------
+
+		// パネルを開く(出して一番上へ積む)
+		void Open(UIScreen& a_screen);
+
+		// パネルを閉じる(隠して積み重ねから外す)
+		void Close(UIScreen& a_screen);
+
+		/// <summary>
+		/// 戻る : 戻るで閉じるパネル(IsCloseOnBack)のうち、一番上のものを閉じる
+		/// </summary>
+		/// <returns>閉じたら true。閉じるものが無ければ false(進行役が自分の戻るを行う)</returns>
+		/// <remarks>モーダルのパネルより下にあるものは閉じない(見えている窓を飛ばして裏を閉じない)</remarks>
+		bool Back();
+
+		// 一番上に開いているパネル(無ければ nullptr)
+		UIScreen* FindTopScreen() const;
+
+		/// <summary>
+		/// モーダルのパネルに塞がれているか
+		/// </summary>
+		/// <param name="a_pObject">調べるオブジェクト(UI でも、そうでなくてもよい)</param>
+		/// <remarks>
+		/// 一番上のモーダルのパネル、またはそれより上に積まれたパネルの中(子孫か自分)に居なければ塞がれている。
+		/// モーダルのパネルが開いていなければ、誰も塞がれていない
+		/// </remarks>
+		bool IsBlockedByModal(const Engine::GameObject::BaseObject* a_pObject) const;
+
+		/// <summary>
+		/// パネルが積み重ねの上から何番目か(エディター用)
+		/// </summary>
+		/// <returns>一番上が 0。積まれていなければ -1</returns>
+		int FindScreenDepth(const Engine::GameObject::ObjectHandle& a_handle) const;
+
+		// パネルが開いた(UIScreen が表示の切り替わりで呼ぶ)。もう積まれていれば一番上へ移す
+		void OnScreenOpened(const Engine::GameObject::ObjectHandle& a_handle);
+
+		// パネルが閉じた(UIScreen が表示の切り替わりと解放で呼ぶ)
+		void OnScreenClosed(const Engine::GameObject::ObjectHandle& a_handle);
+
+		//-----------------------------------------------------------------------
 		// エディター用
 		//-----------------------------------------------------------------------
 
@@ -112,6 +164,17 @@ namespace App::Object
 
 		// 手前からの並びの作業場所(毎フレーム確保し直さないよう持っておく)
 		std::vector<UIBase*> m_frontToBackWork = {};
+
+		// 開いているパネル(後ろほど上)
+		std::vector<Engine::GameObject::ObjectHandle> m_screenStack = {};
+
+	private:
+
+		// パネルが実際に出ているか(自分と上の親が全員出ている)
+		bool IsScreenShown(const UIScreen* a_pScreen) const;
+
+		// a_pObject が a_rootHandle の子孫か自分か
+		bool IsUnder(const Engine::GameObject::BaseObject* a_pObject, const Engine::GameObject::ObjectHandle& a_rootHandle) const;
 	};
 }
 
