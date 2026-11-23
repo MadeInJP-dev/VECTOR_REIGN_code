@@ -22,6 +22,11 @@ namespace Engine::Graphics::Pipeline
 		DeclareInput("Normal", EAccessType::SRV);
 		DeclareInput("Depth", EAccessType::SRV);
 
+		// 前フレームの時間蓄積済み GI(GITemporalAccumulationPass の HistoryOut を繋ぐ)。
+		// レイが当たった面の間接光としてここから引き、跳ね返りを何回分でも効かせる。
+		// 前フレームを読むピンなので実行順の辺にならない。繋がっていなければ1バウンスのまま
+		DeclareInput("PrevGI", EAccessType::SRV, EPassSlotType::Texture, false, -1, true);
+
 		// GIはハーフ解像度で回る
 		Slot& _out = DeclareOutput("GI", "RayGI", DXGI_FORMAT_R16G16B16A16_FLOAT,
 			EAccessType::UAV);
@@ -86,8 +91,9 @@ namespace Engine::Graphics::Pipeline
 		_psoInit.AddHitGroup(L"HitGroup", L"ClosestHit");
 		_psoInit.AddHitGroup(L"ShadowHitGroup", L"ShadowCHS");
 
-		// 影のレイを1本またぐので2段
-		_psoInit.maxRecursionDepth = 2;
+		// RayGen → 1段目の当たり → 2バウンス目のレイ → その当たりから影のレイ、で3段。
+		// 2バウンス目は画面の放射キャッシュが使えないときだけ飛ぶ(シェーダーの MAX_BOUNCE_DEPTH)
+		_psoInit.maxRecursionDepth = 3;
 
 		_psoInit.globalRootSig = _pPSOManager->Request(_rayGlobal);
 		_psoInit.hitRootSig    = _pPSOManager->Request(_hitSigInit);
@@ -175,6 +181,16 @@ namespace Engine::Graphics::Pipeline
 		_gbIdx.depth = static_cast<int>(_pDepthRes->GetSRV().GetIndex());
 		_gbIdx.normal = static_cast<int>(_pNormalRes->GetSRV().GetIndex());
 		_gbIdx.frameCount = m_frameCount++;
+
+		// 前フレームの GI : 繋がっていないパイプラインでは -1(シェーダーは1バウンスのまま)
+		_gbIdx.prevGI = -1;
+		if (const Slot* _pPrevGI = FindInputSlot(MakeSlotID("PrevGI")))
+		{
+			if (D3D12::GPUResource* _pPrevGIRes = a_context.GetResource(*_pPrevGI))
+			{
+				_gbIdx.prevGI = static_cast<int>(_pPrevGIRes->GetSRV().GetIndex());
+			}
+		}
 		_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<GBufferIndex>(_pCmdList, 5, _gbIdx);
 
 		// 主光源

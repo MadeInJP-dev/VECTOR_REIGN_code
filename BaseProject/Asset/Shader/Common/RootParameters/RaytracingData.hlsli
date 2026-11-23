@@ -55,6 +55,7 @@ struct RayGIGBufferIndex
 	int depth;
 	int normal;
 	int frameCount;		// フレームごとに変える乱数の種
+	int prevGI;			// 前フレームの時間蓄積済み GI(ハーフ解像度)。繋がっていなければ -1
 };
 
 #endif
