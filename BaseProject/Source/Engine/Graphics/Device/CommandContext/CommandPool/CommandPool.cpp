@@ -45,6 +45,16 @@ namespace Engine::Graphics
 		m_cpCmdQueue.Reset();
 	}
 
+	bool CommandPool::TryGetLastSignaledValue(UINT64& a_outValue)
+	{
+		// 診断用 : 止まっている最中に呼ぶので待たない(握られていたらそのことを返す)
+		std::unique_lock<std::mutex> _lock(m_mutex, std::try_to_lock);
+		if (!_lock.owns_lock()) return false;
+
+		a_outValue = m_fenceValue;
+		return true;
+	}
+
 	void CommandPool::WaitIdle()
 	{
 		// キューとフェンスの存在チェック(解放済みなら待つものが無い)

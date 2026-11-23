@@ -87,6 +87,17 @@ namespace Engine::Resource
 	{
 		std::atomic<EResourceState>	state = EResourceState::Empty;	// リソースの状態
 
+		//------------------------------------------------------------------------------------------
+		// ビルドを誰かが引き受けたか(TryClaimBuild で先着1本だけが立てる)
+		//
+		// RequestLoad はジョブを積むだけで、ジョブが走るまでは誰も組み立てていない。
+		// その間に LoadImmediate で待つ側が寝ると、ワーカーが全員待ちでふさがったとき
+		// 積まれたジョブを回す者がいなくなり、全員が止まる(2026-11-23 のガレージのフリーズ)。
+		// そこで「組み立てる直前に担当を取る」ことにし、まだ誰も取っていなければ待つ側が自分で組み立てる。
+		// 遅れて走ったジョブは取れないので何もしない。待つのは、誰かが実際に組み立てている間だけになる
+		//------------------------------------------------------------------------------------------
+		std::atomic<bool>			isBuildClaimed = false;
+
 		// このリソースを読んだ場(LoadScope.h)。読み込みを頼まれるたびに、そのときの場が足される。
 		// 片付けでは、生きている場に1つも属さないものを捨てる
 		std::atomic<LoadScopeMask>	scopeMask = 0;
@@ -561,8 +572,18 @@ namespace Engine::Resource
 		void BuildIntoSlot(const Core::GUID& a_guid, const Handle<T>& a_handle, const ResourceBuildContext* a_pBuildContext);
 
 		/// <summary>
+		/// 押さえたスロットのビルドを引き受ける(先着1本だけが true を受け取る)
+		/// </summary>
+		/// <remarks>true を受け取ったら必ず BuildIntoSlot を呼ぶこと(呼ばないと Loading のまま残り、待つ側が起きない)</remarks>
+		/// <param name="a_handle">RequestSlot で押さえたハンドル</param>
+		/// <returns>自分が組み立てるなら true。ほかの誰かが組み立て中・組み立て済みなら false</returns>
+		template<typename T>
+		bool TryClaimBuild(const Handle<T>& a_handle);
+
+		/// <summary>
 		/// 対象スロットが Loading でなくなるまで待つ
 		/// </summary>
+		/// <remarks>担当を取れなかった(=誰かが実際に組み立てている)ときだけ呼ぶこと</remarks>
 		template<typename T>
 		void WaitUntilLoaded(const Handle<T>& a_handle);
 
@@ -650,7 +671,7 @@ namespace Engine::Resource
 		if (_pJobSystem == nullptr)
 		{
 			// ジョブシステムが未登録(起動直後・ツール実行など)ならその場で読む
-			BuildIntoSlot<T>(a_guid, _handle, nullptr);
+			if (TryClaimBuild<T>(_handle)) BuildIntoSlot<T>(a_guid, _handle, nullptr);
 			return _handle;
 		}
 
@@ -658,10 +679,12 @@ namespace Engine::Resource
 		// 読み終わるまで数えておく : 積めなかったときは下で戻す
 		m_inFlightLoadCount.fetch_add(1, std::memory_order_acq_rel);
 
+		// ジョブが走るまでに LoadImmediate で待つ側が先に担当を取っていたら、
+		// そちらが組み立てる(または組み立て終えている)ので何もしない
 		Thread::Job* _pJob = _pJobSystem->PushJob(
 			[this, a_guid, _handle]()
 			{
-				BuildIntoSlot<T>(a_guid, _handle, nullptr);
+				if (TryClaimBuild<T>(_handle)) BuildIntoSlot<T>(a_guid, _handle, nullptr);
 				m_inFlightLoadCount.fetch_sub(1, std::memory_order_acq_rel);
 			}
 		);
@@ -670,7 +693,7 @@ namespace Engine::Resource
 		// 放っておくと Loading のまま誰も読まず、待つ側が永久に起きてこない
 		if (_pJob == nullptr)
 		{
-			BuildIntoSlot<T>(a_guid, _handle, nullptr);
+			if (TryClaimBuild<T>(_handle)) BuildIntoSlot<T>(a_guid, _handle, nullptr);
 			m_inFlightLoadCount.fetch_sub(1, std::memory_order_acq_rel);
 		}
 
@@ -691,7 +714,10 @@ namespace Engine::Resource
 		bool _isOwner = false;
 		const Handle<T> _handle = RequestSlot<T>(a_guid, _isOwner);
 
-		if (_isOwner)
+		// 担当を取れたら自分で組み立てる。新しく押さえたときに加え、
+		// RequestLoad が積んだジョブがまだ走っていないときもここで取れる。
+		// 走っていないジョブを待って寝ると、ワーカーが全員待ちでふさがったときに誰も回さず止まる
+		if (TryClaimBuild<T>(_handle))
 		{
 			// 自分がビルド担当 : 呼び出しスレッドで読み切る。
 			// メインスレッドなら読み終わるまでフレームが止まるので、遅いフレームの記録に出す
@@ -700,7 +726,7 @@ namespace Engine::Resource
 		}
 		else
 		{
-			// ほかの誰か(ジョブ含む)が読込中なら、実体ができるまで待つ。
+			// ほかの誰かが実際に組み立てているなら、実体ができるまで待つ。
 			// 読込済みならすぐ抜けるので、待ったときだけ記録に出す
 			ENGINE_HITCH_SCOPE("LoadWait", 0.2, MakeHitchLoadLabel(a_guid));
 			WaitUntilLoaded<T>(_handle);
@@ -764,6 +790,8 @@ namespace Engine::Resource
 				std::lock_guard _depLock(_pSlot->dependencyMutex);
 				_pSlot->dependencies.clear();
 			}
+			// 担当はまだ誰も取っていない(使い回したスロットに前の印を残さない)
+			_pSlot->isBuildClaimed.store(false, std::memory_order_release);
 			_pSlot->state.store(EResourceState::Loading, std::memory_order_release);
 		}
 		RecordDependency<T>(_handle);
@@ -779,6 +807,20 @@ namespace Engine::Resource
 
 		a_outIsOwner = true;
 		return _handle;
+	}
+
+	// ビルドの担当を取る
+	template<typename T>
+	inline bool ResourceManager::TryClaimBuild(const Handle<T>& a_handle)
+	{
+		auto* _pSlot = RefSlot<T>(a_handle.GetIndex());
+		if (_pSlot == nullptr) return false;
+
+		// 読込済み・失敗済みなら組み立て直さない
+		if (_pSlot->state.load(std::memory_order_acquire) != EResourceState::Loading) return false;
+
+		// 先着1本だけが false -> true にできる
+		return !_pSlot->isBuildClaimed.exchange(true, std::memory_order_acq_rel);
 	}
 
 	// 読み込み完了待ち

@@ -16,6 +16,7 @@
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
 #include "Engine/DevTool/IDevTool.h"
+#include "Engine/Time/HangWatchdog/HangWatchdog.h"
 
 namespace Engine::Scene
 {
@@ -633,8 +634,10 @@ namespace Engine::Scene
 	{
 		std::string _fileDir = {};
 		std::string _fileName = {};
+		Time::HangWatchdog::MarkPhase("SceneManager::PushScene シーンを作る(Enter)");
 		auto _upScene = CreateScene(a_resourceManager, a_guid, _fileDir, _fileName);
 		if (!_upScene) return false;
+		Time::HangWatchdog::MarkPhase("SceneManager::PushScene 作った");
 
 		//------------------------------------------------------------------
 		// 先読み一覧の計測
@@ -676,7 +679,9 @@ namespace Engine::Scene
 	void SceneManager::UpdateSceneLoad(Resource::ResourceManager& a_resourceManager, BaseScene& a_scene)
 	{
 		m_pLoadingScene = &a_scene;
+		Time::HangWatchdog::MarkPhase("SceneManager::UpdateSceneLoad 読み込みを進める");
 		a_scene.UpdateLoad(a_resourceManager);
+		Time::HangWatchdog::MarkPhase("SceneManager::UpdateSceneLoad 済み");
 		m_pLoadingScene = nullptr;
 	}
 
@@ -762,7 +767,9 @@ namespace Engine::Scene
 		// GPU待ち
 		if (auto* _pGE = m_pEngine->RefGraphicsEngine())
 		{
+			Time::HangWatchdog::MarkPhase("SceneManager::PopScene GPU 待ち(WaitForFrame)");
 			_pGE->RefRenderDevice()->WaitForFrame();
+			Time::HangWatchdog::MarkPhase("SceneManager::PopScene カメラの実行インスタンスを捨てる");
 
 			//----------------------------------------------------------------------
 			// 消えるワールドのカメラの実行インスタンスを捨てる
@@ -788,8 +795,11 @@ namespace Engine::Scene
 			EndRecordPreLoadAssets(a_resourceManager);
 		}
 
+		Time::HangWatchdog::MarkPhase("SceneManager::PopScene シーンの Exit");
 		m_upBaseSceneVec.back()->Exit();
+		Time::HangWatchdog::MarkPhase("SceneManager::PopScene シーンを捨てる");
 		m_upBaseSceneVec.pop_back();
+		Time::HangWatchdog::MarkPhase("SceneManager::PopScene 環境設定の流し直し");
 
 		//----------------------------------------------------------------------
 		// 環境設定を流し込み直す
@@ -820,11 +830,14 @@ namespace Engine::Scene
 			// ※ 重ねたシーン(ポーズ)を外しただけのときは通らない。
 			//    後ろのゲームで鳴っている音を巻き添えにしないため
 			//--------------------------------------------------------------
+			Time::HangWatchdog::MarkPhase("SceneManager::PopScene 音を止める");
 			if (auto* _pAudioManager = m_pEngine->RefAudioManager()) _pAudioManager->ReleaseInstances();
 
 			// 誰も持っていないリソースはここで破棄する
+			Time::HangWatchdog::MarkPhase("SceneManager::PopScene SweepUnusedAll");
 			a_resourceManager.SweepUnusedAll();
 		}
+		Time::HangWatchdog::MarkPhase("SceneManager::PopScene 済み");
 	}
 	
 	//======================================================================================
@@ -1026,6 +1039,7 @@ namespace Engine::Scene
 			// 変わるため、どの切り替え方でも持ち越してはいけない。
 			// (パネル側の検証は描画時にしか回らないので、ここで先に断つ)
 			//----------------------------------------------------------------------
+			Time::HangWatchdog::MarkPhase("SceneManager 切り替え : エディターへ通知");
 			if (auto* _pDevTool = m_pEngine->RefDevTool()) _pDevTool->OnSceneChanged();
 
 			// 命令キューの戦闘要素を処理
