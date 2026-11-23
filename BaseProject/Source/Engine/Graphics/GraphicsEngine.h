@@ -273,8 +273,8 @@ namespace Engine::Graphics
 		//               UIの湾曲(UIData::IsCurved)が有効なものだけこちらで描く
 		//--------------------------------------------------------------------------------------------
 
-		// UIの湾曲用板ポリの横分割数
-		static constexpr uint32_t CURVE_DIVISION = 32;
+		// UIの湾曲用板ポリの横分割数(129×2=258頂点。32分割では大きな弧のゲージに角が見えた)
+		static constexpr uint32_t CURVE_DIVISION = 128;
 
 		Resource::QuadPolygon* RefQuadPolygon()			{ return m_upQuadPolygon.get(); }
 		Resource::QuadPolygon* RefCurvedQuadPolygon()	{ return m_upCurvedQuadPolygon.get(); }
