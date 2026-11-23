@@ -213,10 +213,20 @@ namespace App::Object::Decoration
 					a_edgeColor, {}, { 1.0f, 1.0f });
 			};
 
-		if (HasFlag(a_edgeSide, EDirection::UP))    _submit({ 0.0f, 0.0f }, { _size.x, _thickY });
-		if (HasFlag(a_edgeSide, EDirection::DOWN))  _submit({ 0.0f, _size.y - _thickY }, { _size.x, _thickY });
-		if (HasFlag(a_edgeSide, EDirection::LEFT))  _submit({ 0.0f, 0.0f }, { _thickX, _size.y });
-		if (HasFlag(a_edgeSide, EDirection::RIGHT)) _submit({ _size.x - _thickX, 0.0f }, { _thickX, _size.y });
+		const bool _hasUp   = HasFlag(a_edgeSide, EDirection::UP);
+		const bool _hasDown = HasFlag(a_edgeSide, EDirection::DOWN);
+		if (_hasUp)   _submit({ 0.0f, 0.0f }, { _size.x, _thickY });
+		if (_hasDown) _submit({ 0.0f, _size.y - _thickY }, { _size.x, _thickY });
+
+		// 左右の辺は上下の辺と重なる角を除いて描く。
+		// 重ねると半透明の枠で角だけ2回塗られ、四隅が濃く浮いて見える
+		const float _sideTop    = _hasUp ? _thickY : 0.0f;
+		const float _sideHeight = std::max(_size.y - _sideTop - (_hasDown ? _thickY : 0.0f), 0.0f);
+		if (_sideHeight > 0.0f)
+		{
+			if (HasFlag(a_edgeSide, EDirection::LEFT))  _submit({ 0.0f, _sideTop }, { _thickX, _sideHeight });
+			if (HasFlag(a_edgeSide, EDirection::RIGHT)) _submit({ _size.x - _thickX, _sideTop }, { _thickX, _sideHeight });
+		}
 	}
 
 	//--------------------------------------------------------------------------------------
