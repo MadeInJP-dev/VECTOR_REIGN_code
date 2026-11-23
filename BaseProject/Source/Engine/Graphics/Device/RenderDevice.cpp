@@ -168,6 +168,69 @@ namespace Engine::Graphics
 		m_upCommandContext->RefComputePool()->WaitIdle();
 	}
 
+	std::string RenderDevice::DescribeSyncState()
+	{
+		std::string _text = {};
+		char _buf[256] = {};
+
+		//------------------------------------------------------------------
+		// デバイスが落ちているか
+		//
+		// 落ちていればフェンスの完了値は UINT64_MAX になり、待ちはすぐ抜ける。
+		// 止まったのに落ちていないなら、GPU が詰まっている(キューの Wait が解けない)か CPU 側
+		//------------------------------------------------------------------
+		if (auto* _pDevice = RefDevice())
+		{
+			const HRESULT _hr = _pDevice->GetDeviceRemovedReason();
+			snprintf(_buf, sizeof(_buf), "  デバイス : %s (HRESULT %08X)\n",
+				(_hr == S_OK) ? "生きている" : "落ちている(Device Removed)", static_cast<unsigned int>(_hr));
+			_text += _buf;
+		}
+
+		// フレームのフェンス : 打った値は記録中フレームのもの。メインスレッドと競合するが診断なので読むだけ
+		if (m_upFrameManager)
+		{
+			const UINT64 _signaled = m_upFrameManager->GetCurrentFenceValue();
+			const UINT64 _completed = m_upFrameManager->GetCompletedFenceValue();
+			snprintf(_buf, sizeof(_buf), "  フレーム   : 打った %llu / 終わった %llu%s\n",
+				static_cast<unsigned long long>(_signaled), static_cast<unsigned long long>(_completed),
+				(_completed >= _signaled) ? "" : "  ← GPU が追いついていない");
+			_text += _buf;
+		}
+
+		// キューごと
+		if (m_upCommandContext)
+		{
+			struct PoolEntry { const char* name; CommandPool* pPool; };
+			const PoolEntry _entries[] = {
+				{ "描画      ", m_upCommandContext->RefDirectPool() },
+				{ "コピー    ", m_upCommandContext->RefCopyPool() },
+				{ "コンピュート", m_upCommandContext->RefComputePool() },
+			};
+			for (const auto& _entry : _entries)
+			{
+				if (!_entry.pPool || !_entry.pPool->RefFence()) continue;
+
+				const UINT64 _completed = _entry.pPool->RefFence()->GetCompletedValue();
+				UINT64 _signaled = 0;
+				if (_entry.pPool->TryGetLastSignaledValue(_signaled))
+				{
+					snprintf(_buf, sizeof(_buf), "  %s : 打った %llu / 終わった %llu%s\n",
+						_entry.name, static_cast<unsigned long long>(_signaled), static_cast<unsigned long long>(_completed),
+						(_completed >= _signaled) ? "" : "  ← GPU が追いついていない");
+				}
+				else
+				{
+					snprintf(_buf, sizeof(_buf), "  %s : 終わった %llu (キューのロックが握られたまま)\n",
+						_entry.name, static_cast<unsigned long long>(_completed));
+				}
+				_text += _buf;
+			}
+		}
+
+		return _text;
+	}
+
 	UINT64 RenderDevice::GetCurrentFenceValue() const
 	{
 		return m_upFrameManager->GetCurrentFenceValue();

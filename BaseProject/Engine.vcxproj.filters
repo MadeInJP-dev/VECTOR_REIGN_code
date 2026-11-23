@@ -838,6 +838,9 @@
     <Filter Include="Time\HitchMonitor">
       <UniqueIdentifier>{c3060bab-d8a9-4a6b-bfc5-293d1a1b7b4a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Time\HangWatchdog">
+      <UniqueIdentifier>{f279405a-b3c1-4890-8f71-0de378653931}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Utility">
       <UniqueIdentifier>{9508a125-c3b0-4adc-a45d-516c8aed527c}</UniqueIdentifier>
     </Filter>
@@ -1279,6 +1282,9 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\Time\HitchMonitor\HitchMonitor.cpp">
       <Filter>Time\HitchMonitor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Time\HangWatchdog\HangWatchdog.cpp">
+      <Filter>Time\HangWatchdog</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Config\ConfigRegistry.cpp">
       <Filter>Config</Filter>
@@ -2191,6 +2197,9 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\Time\HitchMonitor\HitchMonitor.h">
       <Filter>Time\HitchMonitor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Time\HangWatchdog\HangWatchdog.h">
+      <Filter>Time\HangWatchdog</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Utility\Pool\HandlePool\HandlePool.h">
       <Filter>Utility\Pool\HandlePool</Filter>

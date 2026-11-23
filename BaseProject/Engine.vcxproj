@@ -298,6 +298,7 @@
     <ClCompile Include="Source\Engine\Time\DeltaTime\DeltaTime.cpp" />
     <ClCompile Include="Source\Engine\Time\FPSController\FPSController.cpp" />
     <ClCompile Include="Source\Engine\Time\HitchMonitor\HitchMonitor.cpp" />
+    <ClCompile Include="Source\Engine\Time\HangWatchdog\HangWatchdog.cpp" />
     <ClCompile Include="Source\Engine\Time\TimeManager.cpp" />
     <ClCompile Include="Source\Engine\Window\NativeWindow.cpp" />
     <ClCompile Include="Source\Engine\Config\ConfigRegistry.cpp" />
@@ -642,6 +643,7 @@
     <ClInclude Include="Source\Engine\Time\DeltaTime\DeltaTime.h" />
     <ClInclude Include="Source\Engine\Time\FPSController\FPSController.h" />
     <ClInclude Include="Source\Engine\Time\HitchMonitor\HitchMonitor.h" />
+    <ClInclude Include="Source\Engine\Time\HangWatchdog\HangWatchdog.h" />
     <ClInclude Include="Source\Engine\Time\TimeManager.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\HandlePool\HandlePool.h" />
     <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\AtomicItemPool.h" />

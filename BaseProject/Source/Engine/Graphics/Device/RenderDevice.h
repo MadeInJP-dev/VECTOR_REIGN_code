@@ -68,6 +68,17 @@ namespace Engine::Graphics
 		UINT64 GetCompletedFenceValue() const;	// GPUが実際に完了させた値
 		UINT64 GetNextFenceValue() const;		// 記録中フレームの終わりにシグナルされる値(遅延解放のタグに使う)
 
+		/// <summary>
+		/// GPU の同期の様子を文字にする(止まったときの診断用)
+		/// </summary>
+		/// <returns>フレームと各キューのフェンス値(打った値 / 終わった値)と、デバイスが落ちているか</returns>
+		/// <remarks>
+		/// 見張り役(HangWatchdog)のスレッドから、メインスレッドが止まっている最中に呼ばれる。
+		/// フェンスの完了値とデバイスの状態はどのスレッドから引いてもよい。
+		/// キューのロックは待たずに試すだけ(握られたままなら、そのことを書く)
+		/// </remarks>
+		std::string DescribeSyncState();
+
 		// フレームのフェンスの持ち主(領域の遅延解放でフェンス値を引く側へ渡す)
 		const FrameManager* GetFrameManager() const { return m_upFrameManager.get(); }
 

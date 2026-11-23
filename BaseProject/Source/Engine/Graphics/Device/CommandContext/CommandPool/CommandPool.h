@@ -82,6 +82,13 @@ namespace Engine::Graphics
 		D3D12::CommandQueue* RefCommandQueue() { return m_cpCmdQueue.Get(); }
 		D3D12_COMMAND_LIST_TYPE GetQueueType() const { return m_type; }
 		D3D12::Fence* RefFence() { return m_cpFence.Get(); }
+
+		/// <summary>
+		/// 最後にシグナルを打った値を取る(止まったときの診断用。見張り役のスレッドから呼ぶ)
+		/// </summary>
+		/// <param name="a_outValue">最後にシグナルを打った値</param>
+		/// <returns>ロックが取れなければ false(誰かがロックを握ったまま止まっている印になる)</returns>
+		bool TryGetLastSignaledValue(UINT64& a_outValue);
 	private:
 		
 		// コマンドキューとフェンス

@@ -72,6 +72,10 @@ BaseProject/Asset/Shader/**/*.cso
 # 60FPS を割ったフレームの記録(起動のたびに作り直す。HitchMonitor)
 BaseProject/HitchLog.txt
 
+# メインスレッドが止まったときの記録(起動のたびに作り直す。HangWatchdog)
+BaseProject/HangLog.txt
+BaseProject/HangDump.dmp
+
 # ECS の計測(起動のたびに作り直す。起動設定 isECSProfileLog)
 BaseProject/ECSProfileLog.txt
 

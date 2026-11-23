@@ -5,6 +5,7 @@
 #include "Engine/Window/NativeWindow.h"
 #include "Engine/Time/TimeManager.h"
 #include "Engine/Time/HitchMonitor/HitchMonitor.h"
+#include "Engine/Time/HangWatchdog/HangWatchdog.h"
 #include "Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Resource/Manager/ResourceManager/ResourceManager.h"
 
@@ -237,10 +238,38 @@ namespace Engine
 
 		// ダイレクトキューの実行
 		m_upGraphicsEngine->RefRenderDevice()->ExecuteImmediate(_pCmdList);
+
+		//----------------------------------------------------------------------
+		// メインスレッドが止まったときの記録
+		//
+		// 止まったときに GPU の様子(フェンス・デバイス)と読み込み中の数も書く。
+		// 見張り役のスレッドから呼ばれるので、引くのはどのスレッドから触ってもよいものだけ
+		//----------------------------------------------------------------------
+		m_upHangWatchdog = std::make_unique<Time::HangWatchdog>();
+		m_upHangWatchdog->Init(
+			[this]() -> std::string
+			{
+				std::string _text = {};
+				if (m_upGraphicsEngine && m_upGraphicsEngine->RefRenderDevice())
+				{
+					_text += m_upGraphicsEngine->RefRenderDevice()->DescribeSyncState();
+				}
+				if (m_upResourceManager)
+				{
+					char _buf[128] = {};
+					snprintf(_buf, sizeof(_buf), "  読み込み中のアセット(ジョブ) : %u\n", m_upResourceManager->GetInFlightLoadCount());
+					_text += _buf;
+				}
+				return _text;
+			});
+		m_upHangWatchdog->SetEnabled(true);
 	}
 
 	void MainEngine::Release()
 	{
+		// 見張りは最初に止める : この先の後始末で止まって見えるのは正常
+		if (m_upHangWatchdog) m_upHangWatchdog->Release();
+
 		// 設定を保存(持ち主が壊れる前に)
 		m_upConfigRegistry->Save();
 
@@ -345,18 +374,28 @@ namespace Engine
 
 	bool MainEngine::BeginFrame()
 	{
+		// フレームが進んだ : 見張り役へ知らせる
+		if (m_upHangWatchdog)
+		{
+			m_upHangWatchdog->Heartbeat();
+			Time::HangWatchdog::MarkPhase("MainEngine::BeginFrame");
+		}
+
 		// フレーム開始
 		m_upTimeManager->BeginFrame();
 
 		// メッセージ処理
 		if (!m_upWindow->ProcessMessage())
 		{
+			// メインループを抜ける : 終了処理で止まって見えるのは正常なので見張りを切る
+			if (m_upHangWatchdog) m_upHangWatchdog->SetEnabled(false);
 			return false;
 		}
 
 		// ゲーム側から終了を頼まれていれば、ここでメインループを抜ける
 		if (m_isQuitReserved)
 		{
+			if (m_upHangWatchdog) m_upHangWatchdog->SetEnabled(false);
 			return false;
 		}
 
@@ -428,7 +467,9 @@ namespace Engine
 		// 描画開始 : ここでフレームインデックスが更新され、そのフレームのGPU完了を待機する
 		{
 			ENGINE_PROFILE_SCOPE("GraphicsBeginFrame");
+			Time::HangWatchdog::MarkPhase("MainEngine::BeginDraw GPU のフレーム待ち");
 			m_upGraphicsEngine->BeginFrame();
+			Time::HangWatchdog::MarkPhase("MainEngine::BeginDraw GPU のフレーム待ち 済み");
 		}
 
 		// 今から使うフレームに登録されているファンクションを実行して空にする
@@ -493,6 +534,7 @@ namespace Engine
 				m_upGraphicsEngine->RefRenderDevice()->SubmitDirectCommandList(_pCmdList);
 			}
 
+			Time::HangWatchdog::MarkPhase("MainEngine::EndDraw GraphicsEngine::EndFrame");
 			m_upGraphicsEngine->EndFrame();
 		}	// EditorPhase
 
@@ -500,7 +542,9 @@ namespace Engine
 			ENGINE_PROFILE_SCOPE("EndFramePhase");
 
 			// 描画終了 : バックバッファを表示できる状態へ落として画面を切り替える
+			Time::HangWatchdog::MarkPhase("MainEngine::EndDraw Present");
 			m_upGraphicsEngine->Present(GetFPSRate() == EFPSRate::VSync);
+			Time::HangWatchdog::MarkPhase("MainEngine::EndDraw Present 済み");
 		}
 	}
 

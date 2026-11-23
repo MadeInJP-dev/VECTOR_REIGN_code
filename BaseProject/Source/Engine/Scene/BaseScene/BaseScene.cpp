@@ -21,6 +21,7 @@
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/Graphics/Raytracing/RayEngine.h"
 #include "Engine/Audio/AudioManager.h"
+#include "Engine/Time/HangWatchdog/HangWatchdog.h"
 #include "Engine/GameObject/ObjectManager/ObjectManager.h"
 
 // アプリ側UIオブジェクト
@@ -307,6 +308,7 @@ namespace Engine::Scene
 		//------------------------------------------------------------------
 		if (m_state == EState::PreLoad)
 		{
+			Time::HangWatchdog::MarkPhase("BaseScene::UpdateLoad 先読み");
 			if (!UpdatePreLoad(a_resourceManager, PRELOAD_BUDGET_MS)) return;
 			m_state = EState::Build;
 
@@ -319,6 +321,7 @@ namespace Engine::Scene
 		//------------------------------------------------------------------
 		if (m_state == EState::Build)
 		{
+			Time::HangWatchdog::MarkPhase("BaseScene::UpdateLoad 組み立て(シーンファイル)");
 			BuildFromFile();
 			m_state = EState::Settle;
 
@@ -331,6 +334,7 @@ namespace Engine::Scene
 		//------------------------------------------------------------------
 		if (m_state == EState::Settle)
 		{
+			Time::HangWatchdog::MarkPhase("BaseScene::UpdateLoad 落ち着き待ち");
 			if (!UpdateSettle(a_resourceManager)) return;
 			m_state = EState::Ready;
 
@@ -507,6 +511,7 @@ namespace Engine::Scene
 
 		{
 			Resource::ScopedLoadScope _loadScope(m_loadScope);
+			Time::HangWatchdog::MarkPhase("BaseScene::Exit ワールドの Release");
 			m_upWorld->Release();
 		}
 
