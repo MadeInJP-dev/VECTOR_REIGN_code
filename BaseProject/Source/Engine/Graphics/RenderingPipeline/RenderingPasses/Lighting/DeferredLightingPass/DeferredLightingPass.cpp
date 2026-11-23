@@ -25,6 +25,9 @@ namespace Engine::Graphics::Pipeline
 		// 鏡面反射も無くてよい(RaytracingReflectionPass の出力。1920x1080 固定なので UV で引く)。
 		// 繋がっていなければ番号が無効値で届く
 		DeclareInput("Reflection", EAccessType::SRV, EPassSlotType::Texture, false, 2);
+		// 環境光の遮蔽も無くてよい(GTAOPass の出力。1 = 遮蔽なし)。
+		// 繋がっていなければ番号が無効値で届き、シェーダーは遮蔽なしとして扱う
+		DeclareInput("AO", EAccessType::SRV, EPassSlotType::Texture, false, 2);
 
 		Slot& _out = DeclareOutput("Color", "AfterLighting", DXGI_FORMAT_R16G16B16A16_FLOAT,
 			EAccessType::UAV, EPassSlotType::Texture, false, 3);

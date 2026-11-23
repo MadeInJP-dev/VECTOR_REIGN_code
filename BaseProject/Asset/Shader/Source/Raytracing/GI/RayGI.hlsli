@@ -1,6 +1,7 @@
 // ルートパラメーターの構造体
 #include "../../../Common/RootParameters/CameraData.hlsli"
 #include "../../../Common/RootParameters/LightData.hlsli"
+#include "../../../Common/RootParameters/AmbientData.hlsli"
 #include "../../../Common/RootParameters/RaytracingData.hlsli"
 #include "../../../Common/RootParameters/Vertex.hlsli"
 
@@ -21,6 +22,7 @@
 //   7 : SRVテーブル(t3) 頂点
 //   8 : SRVテーブル(t4) インデックス
 //   9 : SRVテーブル(t5) スキニング済み頂点
+//  10 : CBV(b11)        シーンの環境光(レイが何にも当たらなかったときの色)
 //
 // 実体は C++ 側(RaytracingGIPass)で組む。並びを変えるときは両方を揃えること
 //==========================================================================================
@@ -37,6 +39,11 @@ cbuffer CBGBufferIndex : register(b1)
 cbuffer CBSunLight : register(b10)
 {
 	SunLightData g_sun;
+}
+
+cbuffer CBAmbient : register(b11)
+{
+	AmbientData g_ambient;
 }
 
 RaytracingAccelerationStructure	g_raytracingWorld	: register(t0);

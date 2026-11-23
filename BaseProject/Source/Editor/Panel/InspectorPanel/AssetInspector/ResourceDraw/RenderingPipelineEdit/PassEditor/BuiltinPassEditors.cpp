@@ -34,6 +34,7 @@
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/Shadow/RaytracingVolumeShadowPass/RaytracingVolumeShadowPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/Shadow/ShadowMapPass/ShadowMapPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/Shadow/ShadowMapMaskPass/ShadowMapMaskPass.h"
+#include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/AO/GTAOPass/GTAOPass.h"
 
 // ---- Denoise ----
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/PostEffect/Denoise/GI/GISpatialDenoisePass/GISpatialDenoisePass.h"
@@ -518,6 +519,42 @@ namespace Editor::Inspector
 		// Distortion / ScanLine / DoF / ToneMap
 		//
 		//==================================================================================
+		class GTAOEditor : public PassEditor<GTAOPass>
+		{
+		protected:
+			EPassEditResult OnDrawDetail(GTAOPass& a_pass) override
+			{
+				auto& _params = a_pass.RefParams();
+				bool _isEdit = false;
+
+				// 探す範囲
+				_isEdit |= Engine::EditorField::Field("Radius", _params.radius, 0.01f, 0.01f, 10.0f);
+				_isEdit |= Engine::EditorField::Field("Radius Max(px)", _params.radiusMaxPx, 1.0f, 1.0f, 512.0f);
+				_isEdit |= Engine::EditorField::Field("Falloff Range", _params.falloffRange, 0.01f, 0.0f, 1.0f);
+				_isEdit |= Engine::EditorField::Field("Thickness", _params.thickness, 0.01f, 0.0f, 10.0f);
+
+				// 方向と歩数 : 増やすほどなめらかになるが重くなる
+				int _sliceCount = static_cast<int>(_params.sliceCount);
+				if (Engine::EditorField::Field("Slice Count", _sliceCount, 1.0f, 1, 16))
+				{
+					_params.sliceCount = static_cast<uint32_t>(std::max(_sliceCount, 1));
+					_isEdit = true;
+				}
+				int _stepCount = static_cast<int>(_params.stepCount);
+				if (Engine::EditorField::Field("Step Count", _stepCount, 1.0f, 1, 32))
+				{
+					_params.stepCount = static_cast<uint32_t>(std::max(_stepCount, 1));
+					_isEdit = true;
+				}
+
+				_isEdit |= Engine::EditorField::Field("Intensity", _params.intensity, 0.01f, 0.0f, 8.0f);
+
+				Engine::EditorField::HelpText("AO 出力を DeferredLightingPass の AO 入力へ繋いでください");
+
+				return _isEdit ? EPassEditResult::Param : EPassEditResult::None;
+			}
+		};
+
 		class TAAEditor : public PassEditor<TAAPass>
 		{
 		protected:
@@ -865,6 +902,7 @@ namespace Editor::Inspector
 		a_registry.Register<RaytracingVolumeShadowPass, RaytracingVolumeShadowEditor>();
 		a_registry.Register<RaytracingReflectionPass, RaytracingReflectionEditor>();
 		a_registry.Register<ShadowMapPass, ShadowMapEditor>();
+		a_registry.Register<GTAOPass, GTAOEditor>();
 		a_registry.Register<ShadowMapMaskPass, NoteOnlyEditor<ShadowMapMaskPass>>(std::initializer_list<const char*>{ "Shadow 入力にレイトレの影(デノイズ後)を繋いでください", "影の求め方が ShadowMap のときだけ上書きします" });
 
 		// ---- Denoise ----

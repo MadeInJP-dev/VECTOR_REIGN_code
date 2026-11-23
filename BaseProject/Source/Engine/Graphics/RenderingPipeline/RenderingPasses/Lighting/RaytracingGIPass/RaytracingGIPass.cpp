@@ -3,6 +3,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Frame/RenderContext/RenderContext.h"
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
+#include "Engine/Graphics/Frame/SceneView/AmbientData.h"
 #include "Engine/Graphics/RenderingPipeline/RenderGraph/RenderGraph.h"
 #include "Engine/Graphics/RenderingPipeline/RenderGraph/Resource/VirtualResource/VirtualResource.h"
 
@@ -52,6 +53,7 @@ namespace Engine::Graphics::Pipeline
 		_rayGlobal.AddDescriptorHeap({ {D3D12::ERangeType::SRV,3} });	// 頂点
 		_rayGlobal.AddDescriptorHeap({ {D3D12::ERangeType::SRV,4} });	// インデックス
 		_rayGlobal.AddDescriptorHeap({ {D3D12::ERangeType::SRV,5} });	// アニメ済み頂点バッファ(t5)
+		_rayGlobal.AddRoot(D3D12::ERootParameterType::RootCBV, 11);		// シーンの環境光(Miss の色)
 		_rayGlobal.flags = D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED;
 		_rayGlobal.name = "global";
 
@@ -188,6 +190,10 @@ namespace Engine::Graphics::Pipeline
 
 		// アニメ済み頂点バッファ(t5) : ヒットシェーダがスキニング済み頂点属性を読むために使う
 		_pCtx->ComputeBindSRVBindLess(9, _pMA->GetAnimatedVertexBuffer().GetSRV());
+
+		// シーンの環境光(b11) : レイが何にも当たらなかったときの空の色に使う。
+		// レイトレなしの DeferredLighting が間接光に使う値と同じものを渡し、明るさをそろえる
+		_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<AmbientData>(_pCmdList, 10, _pGE->GetSceneView()->GetAmbientData());
 
 		// ディスパッチ
 		_rayEngine.Dispatch(_pCtx, m_shaderTable);

@@ -343,7 +343,11 @@ void RayGen()
 [shader("miss")]
 void Miss(inout RayPayload a_payload)
 {
-	a_payload.color = float3(0.7, 0.7, 0.8);
+	// 空から来る光はシーンの環境光にする。
+	// レイトレを抜いたパイプラインでは DeferredLighting がこの環境光をそのまま間接光に使うので、
+	// 開けた場所の明るさがレイトレの有無でそろう。固定の明るい色にすると、
+	// 暗いシーン(Home_ver01 の環境光は 0.07 前後)でも空の見える面が 10 倍ほど明るくなる
+	a_payload.color = g_ambient.ambientColor;
 	a_payload.hitDistance = -1.0f;				// 当たらなかったらマイナス
 }
 
@@ -442,17 +446,37 @@ void ClosestHit(inout RayPayload a_payload, in BuiltInTriangleIntersectionAttrib
 	float dist = RayTCurrent();
 	float lod = clamp(log2(dist * 0.5), 0, 5);
 	Texture2D albedoTex = ResourceDescriptorHeap[_material.baseIndex];
-	Texture2D metaRogTex = ResourceDescriptorHeap[_material.metaRoughnessIndex];
 	float3 _albedo = albedoTex.SampleLevel(gSamp, _uv, lod).rgb * _material.baseColor.xyz;
+
+	// 金属度 : GBuffer と同じく、テクスチャの b × マテリアルの値(テクスチャが無ければ 1)。
+	// 金属は拡散反射を持たないので、周りへ返す拡散の光を (1 - 金属度) で減らす。
+	// これが無いと、金属の機体が明るい拡散面として周りを照らしてしまう
+	float _metallic = _material.metallic;
+	if (_material.metaRoughnessIndex >= 0)
+	{
+		Texture2D metaRogTex = ResourceDescriptorHeap[_material.metaRoughnessIndex];
+		_metallic *= metaRogTex.SampleLevel(gSamp, _uv, lod).b;
+	}
+	float3 _diffuseAlbedo = _albedo * (1.0f - saturate(_metallic));
+
+	// エミッシブ : GBuffer(MeshGBufferPS)と同じく、テクスチャ × マテリアルの発光色。
+	// マテリアルの emissive は「テクスチャに掛ける倍率」なので、テクスチャを掛けないと
+	// 光る線だけのはずの面(例 : 機体は係数 3 + 線だけ白いテクスチャ)が面全体で光ってしまう
+	float3 _emissiveTex = float3(1.0f, 1.0f, 1.0f);
+	if (_material.emissiveIndex >= 0)
+	{
+		Texture2D emissiveTex = ResourceDescriptorHeap[_material.emissiveIndex];
+		_emissiveTex = emissiveTex.SampleLevel(gSamp, _uv, lod).rgb;
+	}
+	float3 _emissive = _emissiveTex * _material.emissive + _material.emissiveAdd;
 
 	// 最終的な色の合成
 	float3 _directLight = (_lig / 3.141592f) * (g_sun.color.rgb * g_sun.brightness); // ライトの色をかける
 	float3 _indirectLight = _refPayload.color; // 飛んだ先から持ち帰ってきた色
 
-	// アルベド * (直接光 + 間接光) + エミッシブ(自己発光)
-	// emissiveAdd はマテリアルに依らない自己発光。ここに乗せることで、
-	// 光っている物体が跳ね返りのレイ経由で周りを照らす(GIの光源になる)
-	float3 _finalColor = _albedo * (_directLight + _indirectLight) + _material.emissive + _material.emissiveAdd;
+	// 拡散のアルベド * (直接光 + 間接光) + エミッシブ(自己発光)
+	// エミッシブをここに乗せることで、光っている物体が跳ね返りのレイ経由で周りを照らす(GIの光源になる)
+	float3 _finalColor = _diffuseAlbedo * (_directLight + _indirectLight) + _emissive;
 
 	// RGBの計算結果がマイナスや無限大（NaN）になるのを防ぐ
 	a_payload.color = clamp(_finalColor, 0.0f, 10.0f);
