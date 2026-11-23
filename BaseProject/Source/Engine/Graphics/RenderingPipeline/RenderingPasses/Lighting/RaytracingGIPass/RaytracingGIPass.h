@@ -40,7 +40,7 @@ namespace Engine::Graphics::Pipeline
 			int depth;
 			int normal;
 			int frameCount;		// フレームごとにサンプルをずらすための種
-			int pad;
+			int prevGI;			// 前フレームの時間蓄積済み GI。繋がっていなければ -1
 		};
 
 		Raytracing::RayPSO m_rayPSO = {};

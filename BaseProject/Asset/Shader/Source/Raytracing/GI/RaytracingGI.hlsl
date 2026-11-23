@@ -125,59 +125,50 @@ void TraceLightRay(inout RayPayload a_rayPayload, float3 a_normal, float3 a_geoN
 	);
 }
 
-// 反射レイを飛ばす
-void TraceIndirectRay(inout RayPayload a_rayPayload, float3 a_normal)
+// 跳ね返りのレイの最大段数。RayGen から数えて ClosestHit がこの段まで間接光のレイを飛ばす。
+// 2 段目の ClosestHit がさらに影のレイを飛ばすので、RayPSODesc::maxRecursionDepth は 3 にしてある
+static const int MAX_BOUNCE_DEPTH = 2;
+
+//------------------------------------------------------------------------------------------
+// 当たった面からもう1本、拡散の向きへレイを飛ばして届く光を持ち帰る(2バウンス目)
+//
+// 画面の放射キャッシュ(TryFetchScreenCacheGI)が使えなかったときだけ呼ぶ。
+// 画面の外の壁や物の陰も、1回ぶんは跳ね返りが入るようにするため。
+// 飛んだ先も、まずキャッシュを試してから必要ならさらに跳ねる(段数は MAX_BOUNCE_DEPTH まで)
+//------------------------------------------------------------------------------------------
+float3 TraceBounceRay(inout RayPayload a_payload, float3 a_posW, float3 a_normal, float3 a_geoNormal)
 {
-	// ※現状このガードは常に成立して即returnする(=GIは1バウンス)。
-	//   ClosestHit の先頭で depth を ++ してから呼ぶので、ここに来る時点で depth は必ず 1 以上。
-	//   2バウンス目を有効にするには RayPSODesc::maxRecursionDepth を 3 に上げたうえで
-	//   (バウンス先の ClosestHit がさらにシャドウレイを飛ばすため) このしきい値を緩める必要がある。
-	//   1sppのままバウンスを増やすとノイズが増えるので、デノイズが安定してから触ること。
-	if (a_rayPayload.depth >= 1)
+	float2 _rand = float2(Random01(a_payload.seed), Random01(a_payload.seed * 17 + 3));
+	a_payload.seed = Hash(a_payload.seed);
+
+	float3 _dir = SampleHemisphereCosine(a_normal, _rand);
+	// ポリゴン平面より下を向いた方向は上へ折り返す(自分自身に当たって黒くならないように)
+	if (dot(_dir, a_geoNormal) < 0.0f)
 	{
-		return;
+		_dir = normalize(reflect(_dir, a_geoNormal));
 	}
-	
-	float _hitT = RayTCurrent(); // レイが当たった距離
-	float3 _rayDirW = WorldRayDirection(); // レイのワールド空間での方向
-	float3 _rayOriginW = WorldRayOrigin(); // レイのワールド空間での開始位置
-	float3 _posW = _rayOriginW + _hitT * _rayDirW;
 
-	// ペイロードからシードを取り出し、乱数を２つ作って次のシードを更新する
-	float2 _rand = float2(Random01(a_rayPayload.seed), Random01(a_rayPayload.seed * 17 + 3));
-	a_rayPayload.seed = Hash(a_rayPayload.seed); // シードを更新
+	float _dist = length(g_camera.cameraPos.xyz - a_posW);
+	float _bias = max(0.01f, _dist * 0.002f);
 
-	// 法線ベースの半球ランダム方向を取得
-	float3 _diffuseDir = SampleHemisphereCosine(a_normal, _rand);
-
-	// ペイロードを作成
-	RayPayload _refPayload;
-	_refPayload.color = float3(0, 0, 0);
-	_refPayload.depth = a_rayPayload.depth;
-	_refPayload.hit = 0;
-	_refPayload.seed = a_rayPayload.seed; // 更新したシードを渡す
-	
-	// 反射レイを飛ばす
 	RayDesc _ray;
-	_ray.Origin = _posW + a_normal * 0.0001f;
-	_ray.Direction = _diffuseDir; // ランダムな方向に飛ばす
-	_ray.TMin = 0.001f;
+	_ray.Origin = a_posW + a_geoNormal * _bias;
+	_ray.Direction = _dir;
+	_ray.TMin = _bias;
 	_ray.TMax = 1000;
 
-	TraceRay(
-			g_raytracingWorld,
-			0,
-			0xFF,
-			0,
-			0,
-			0,
-			_ray,
-			_refPayload
-		);
+	RayPayload _bounce;
+	_bounce.color = float3(0, 0, 0);
+	_bounce.hit = 0;
+	_bounce.depth = a_payload.depth;
+	_bounce.seed = a_payload.seed;
+	_bounce.hitDistance = -1.0f;
 
-	a_rayPayload.color = _refPayload.color;
+	TraceRay(g_raytracingWorld, 0, 0xFF, 0, 0, 0, _ray, _bounce);
+
+	a_payload.seed = _bounce.seed;
+	return _bounce.color;
 }
-
 
 // フル解像度のピクセル座標とデバイス深度からワールド座標を復元する
 float3 ReconstructWorldPos(int2 a_fullResId, float2 a_fullResDim, float a_depth)
@@ -246,6 +237,60 @@ float3 ReconstructGeometryNormal(
 		_geoNormal = -_geoNormal;
 	}
 	return _geoNormal;
+}
+
+//------------------------------------------------------------------------------------------
+// 当たった面に届いている間接光を、前フレームの GI から引く(画面空間の放射キャッシュ)
+//
+// ・なぜ要るか
+//     GI のレイは1本だけ跳ね、当たった面は直接光(太陽)とエミッシブしか返さない(1バウンス)。
+//     閉じた部屋や日陰では、当たった壁が日に当たっていないので黒が返り、
+//     日だまりから1回跳ねた光しか届かずに真っ黒に沈んでいた。
+//
+// ・どうするか
+//     当たった点が画面に映っていれば、その画素の GI(=その面に届いている間接光)は
+//     前フレームにもう求めてある。それを当たった面の間接光として足す。
+//     毎フレーム前の結果を取り込むので、レイを増やさずに跳ね返りがフレームごとに1回ずつ重なり、
+//     何回分でも効く。光は壁のアルベド(1 未満)を掛けて戻るので、繰り返しても収束する。
+//
+// ・映っていない(画面の外・手前の物の陰)ときは false を返し、呼び出し側が
+//   もう1本だけレイを飛ばして2バウンス目を取る(TraceBounceRay)。
+//   壁の裏などを拾って光が漏れないよう、深度で位置を、GBuffer の法線で向きを確かめてから使う。
+//   読むのは前フレームの履歴なので、今フレームの画面の位置で引くとカメラが動いたぶんだけ
+//   わずかにずれるが、間接光はなめらかなので目立たない
+//------------------------------------------------------------------------------------------
+bool TryFetchScreenCacheGI(float3 a_posW, float3 a_normal, out float3 a_outGI)
+{
+	a_outGI = float3(0, 0, 0);
+	if (g_gbuffer.prevGI < 0) return false;
+
+	// 今のカメラの画面へ投影する
+	float4 _clip = mul(float4(a_posW, 1.0f), g_camera.viewProj);
+	if (_clip.w <= 0.0f) return false;
+	float3 _ndc = _clip.xyz / _clip.w;
+	float2 _uv = float2(_ndc.x * 0.5f + 0.5f, 0.5f - _ndc.y * 0.5f);
+	if (any(_uv < 0.0f) || any(_uv > 1.0f)) return false;
+
+	Texture2D _depthTex = ResourceDescriptorHeap[g_gbuffer.depth];
+	Texture2D _normalTex = ResourceDescriptorHeap[g_gbuffer.normal];
+	uint _w, _h;
+	_depthTex.GetDimensions(_w, _h);
+	int2 _pixel = min(int2(_uv * float2(_w, _h)), int2(_w, _h) - 1);
+
+	// その画素に映っているのが、当たった点そのものか
+	float _depth = _depthTex.Load(int3(_pixel, 0)).r;
+	if (_depth >= 1.0f) return false;
+	float3 _visiblePos = ReconstructWorldPos(_pixel, float2(_w, _h), _depth);
+	float _camDist = length(g_camera.cameraPos.xyz - a_posW);
+	if (length(_visiblePos - a_posW) > max(0.05f, _camDist * 0.01f)) return false;
+
+	// 同じ向きの面か(薄い壁の表と裏を取り違えない)
+	float3 _visibleNormal = DecsodeNormal(_normalTex.Load(int3(_pixel, 0)).rg);
+	if (dot(_visibleNormal, a_normal) < 0.6f) return false;
+
+	Texture2D _prevGITex = ResourceDescriptorHeap[g_gbuffer.prevGI];
+	a_outGI = max(_prevGITex.SampleLevel(gSamp, _uv, 0).rgb, 0.0f);
+	return true;
 }
 
 // レイ生成シェーダー
@@ -435,12 +480,14 @@ void ClosestHit(inout RayPayload a_payload, in BuiltInTriangleIntersectionAttrib
 
 	}
 	
-	// 間接光の取得
-	RayPayload _refPayload;
-	_refPayload.color = float3(0,0,0);
-	_refPayload.depth = a_payload.depth;
-	_refPayload.seed = a_payload.seed;
-	TraceIndirectRay(_refPayload, _normal); // 次のバウンスレイを飛ばす
+	// 間接光 : まず前フレームの GI から引く(TryFetchScreenCacheGI の説明を参照)。
+	// 画面に映っていない面だけ、もう1本レイを飛ばして跳ね返りを取る
+	float3 _hitPosW = WorldRayOrigin() + RayTCurrent() * WorldRayDirection();
+	float3 _indirectLight;
+	if (!TryFetchScreenCacheGI(_hitPosW, _normal, _indirectLight) && a_payload.depth < MAX_BOUNCE_DEPTH)
+	{
+		_indirectLight = TraceBounceRay(a_payload, _hitPosW, _normal, _geoNormal);
+	}
 
 	// テクスチャからのアルベド取得
 	float dist = RayTCurrent();
@@ -472,7 +519,6 @@ void ClosestHit(inout RayPayload a_payload, in BuiltInTriangleIntersectionAttrib
 
 	// 最終的な色の合成
 	float3 _directLight = (_lig / 3.141592f) * (g_sun.color.rgb * g_sun.brightness); // ライトの色をかける
-	float3 _indirectLight = _refPayload.color; // 飛んだ先から持ち帰ってきた色
 
 	// 拡散のアルベド * (直接光 + 間接光) + エミッシブ(自己発光)
 	// エミッシブをここに乗せることで、光っている物体が跳ね返りのレイ経由で周りを照らす(GIの光源になる)
@@ -481,8 +527,7 @@ void ClosestHit(inout RayPayload a_payload, in BuiltInTriangleIntersectionAttrib
 	// RGBの計算結果がマイナスや無限大（NaN）になるのを防ぐ
 	a_payload.color = clamp(_finalColor, 0.0f, 10.0f);
 	
-	// ペイロードの深度とシードを親に渡す
-	a_payload.seed = _refPayload.seed;
+	// ペイロードの深度を戻す
 	a_payload.depth--;
 }
 
