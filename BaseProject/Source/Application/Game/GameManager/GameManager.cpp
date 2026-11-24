@@ -83,6 +83,59 @@ namespace App::Game
 		constexpr const char* GAME_SETTING_NAME = "GameData";
 		constexpr const char* GAME_SETTING_EXT  = "gmdt";
 
+		//======================================================================================
+		// ECS外オブジェクト(GameObject)のクラスをメタマネージャーへ登録する。
+		// 登録したクラスはシーンの保存/読み込みと、エディターの AddObject 一覧で使われる。
+		// 新しいオブジェクトクラスを追加したら、ここに RegisterType を足すこと。
+		//
+		// タイプIDは第2引数の「登録名」のハッシュなので、どこへ足しても、
+		// 並べ替えても既存シーンには影響しない。逆に登録名を変えるとIDが変わるため、
+		// 名前を変えるときは、保存済みのシーン・プレハブの TypeIndex も書き換えること。
+		//======================================================================================
+		void RegisterObjectTypes(Engine::GameObject::ObjectMetaRegistry& a_registry)
+		{
+			a_registry.RegisterType<App::Object::EmptyObject2D>("EmptyObject2D");						// 見た目を持たない 2D の入れ物。UI などを下に置いてフォルダのようにまとめ、まとめて動かす・隠す
+			a_registry.RegisterType<App::Object::CombatReticleHUD>("CombatReticleHUD");
+			a_registry.RegisterType<App::Object::TargetBoxHUD>("TargetBoxHUD");
+			a_registry.RegisterType<App::Object::SceneSequence>("SceneSequence");
+			a_registry.RegisterType<App::Object::AimReticleHUD>("AimReticleHUD");
+			a_registry.RegisterType<App::Object::HitEffectHUD>("HitEffectHUD");
+			a_registry.RegisterType<App::Object::MissileLockBoxHUD>("MissileLockBoxHUD");
+			a_registry.RegisterType<App::Object::UIButton>("UIButton");						// 押せるUI。押されて何をするかは SetOnClick で外から差し込む
+			a_registry.RegisterType<App::Object::UIElement>("UIElement");						// 振る舞いを持たない UI(背景・見出し・窓・入れ物)。見た目は飾りで決まる。カーソルを遮るかは1つずつの設定
+			a_registry.RegisterType<App::Object::TitleSequence>("TitleSequence");				// タイトル画面の進行役。ボタンへ「押されたらシーンを切り替える」を差し込む
+			a_registry.RegisterType<App::Object::AmbientDustObject>("AmbientDustObject");		// カメラに追従する空間のチリ。環境光・フォグ・空はシーン(SceneAmbient)の持ち物
+			a_registry.RegisterType<App::Object::ScoreHUD>("ScoreHUD");						// スコアの表示。数える側(ScoreSystem)とは分かれていて、ここは出すだけ
+			a_registry.RegisterType<App::Object::ResultSequence>("ResultSequence");			// リザルト画面の進行役。ホームのボタンへ「押されたらタイトルへ」を差し込む
+			a_registry.RegisterType<App::Object::HomeSequence>("HomeSequence");				// ホーム画面の進行役。ステージセレクト(一覧・詳細・出撃)と倉庫のボタンを束ねる
+			a_registry.RegisterType<App::Object::PauseSequence>("PauseSequence");				// ポーズ画面の進行役。重ねたシーンを閉じる側(重ねるのは SceneSequence)
+			a_registry.RegisterType<App::Object::CreditSequence>("CreditSequence");			// クレジット画面の進行役。文字を流し、戻るで閉じる(重ねるのは HomeSequence)
+			a_registry.RegisterType<App::Object::MissionSelect>("MissionSelect");				// ミッションセレクト。ホームから出し入れされ、選ぶと確認ボックスを出して出撃する
+			a_registry.RegisterType<App::Object::UIGauge>("UIGauge");							// ゲージ(HP / オーバーヒート / ブーストなど)。表示だけで、値は持ち主(BattleHUD・LoadingSequence・NumericMutate)が SetValue で入れる
+			a_registry.RegisterType<App::Object::WaveAnnounceHUD>("WaveAnnounceHUD");			// ウェーブが出た合図(何番目かの表示と音)
+			a_registry.RegisterType<App::Object::BattleHUD>("BattleHUD");						// 戦闘 HUD。PlayerHUDResource の値を、GUID で指したゲージへ毎フレーム入れる(見た目はゲージ側)
+			a_registry.RegisterType<App::Object::SwarmBossController>("SwarmBossController");	// 群れのボス。リーダー→小隊長→ボイドを生成して束ねる
+			a_registry.RegisterType<App::Object::HumanoidBossController>("HumanoidBossController");	// 人型ボス。プレハブを出し、プレイヤーの入力と同じ形で動かす(ミサイルは肩の武器へ頼む)
+			a_registry.RegisterType<App::Object::LoadingSequence>("LoadingSequence");			// ロード画面の進行役。読み込みの進み具合をゲージへ流す
+			a_registry.RegisterType<App::Object::PlayerSpawner>("PlayerSpawner");				// プレイヤーのスポナー。シーンの始まりにプレハブから出し、カメラの追従先へつなぐ
+			a_registry.RegisterType<App::Object::OptionHUD>("OptionHUD");						// 設定画面。専用シーンに置き、開く側が Push する。パネル(ゲーム・グラフィック・サウンド・入力)を抱え、選んだ1つをスクロールして出す
+			a_registry.RegisterType<App::Object::GarageSequence>("GarageSequence");			// ガレージの進行役。カメラ・戻る・引き出し線・構えを持ち、子の AttachmentPointList を進める
+			a_registry.RegisterType<App::Object::Garage::AttachmentPointList>("AttachmentPointList");	// ガレージの武器を選ぶ部分。全体と寄りを切り替え、子の項目・一覧・性能の板を束ねる
+			a_registry.RegisterType<App::Object::Garage::AttachmentPoint>("AttachmentPoint");		// ガレージの取り付け口1つ。選べる武器・箱・寄ったときのカメラの目標値を持つ
+			a_registry.RegisterType<App::Object::Garage::AttachmentList>("AttachmentList");		// ガレージの武器の一覧。ホバーで機体の武器を付け替えて見せ、押すと装備する(出撃構成を書き換える)
+			a_registry.RegisterType<App::Object::Garage::PerformanceView>("PerformanceView");		// ガレージの性能の板。ホバー中(無ければ装備中)の武器の性能を、装備中のものと並べて出す
+			a_registry.RegisterType<App::Object::Boundary>("Boundary");						// 行ける範囲の境界。近づいた面だけが見えてくる壁を描く(外へ出さないのはシステム側)
+			a_registry.RegisterType<App::Object::SideMenu>("SideMenu");						// カーソルを乗せると開く横のメニュー(ホームの左上)。開閉だけを持ち、中のボタンは進行役が差し込む
+			a_registry.RegisterType<App::Object::TitleRunBackdrop>("TitleRunBackdrop");		// タイトルの背景。出した機体を床の上でブーストさせ続け、板1枚の床を足元へ寄せてカメラで追う
+			a_registry.RegisterType<App::Object::ECSBenchmark>("ECSBenchmark");						// ECS の負荷テスト(TestECS シーン)。四角い魚を群れで泳がせ、匹数を増やしながら時間を測って ECSBenchmarkReport.txt へ書く
+			a_registry.RegisterType<App::Object::UINavigationGroup>("UINavigationGroup");		// キー・パッドで UI を順に選ぶ。最初の UI だけを持ち、各 UI の前・次をたどる
+			a_registry.RegisterType<App::Object::ControlNavigation>("ControlNavigation");	// 画面下部の操作説明(Enter で決定など)。今できる操作の項目だけを帯の左端から詰めて並べる
+			a_registry.RegisterType<App::Object::InputGuide>("InputGuide");					// 戦闘中の左下の操作説明。最初は一定時間出し、その後は Tab で板と札を入れ替える(ユーザー設定で切れる)
+			a_registry.RegisterType<App::Object::UIRadioButton>("UIRadioButton");				// 並んだ選択肢のうち1つだけが選ばれている押せる UI。選ばれているかで飾りを出し分ける(組は UIRadioGroup)
+			a_registry.RegisterType<App::Object::UIScrollHandle>("UIScrollHandle");				// 押して引く UI(スクロールバーのつまみと溝)。押している間を知らせるだけで、値はスクロールバー側が動かす
+			a_registry.RegisterType<App::Object::UIScreen>("UIScreen");						// パネル(画面のまとまり)の根。開いた順に UIManager が積み、モーダルなら外の UI を塞ぐ
+		}
+
 		// 起動時に開くシーンの2項目 : ゲーム設定の頭にある。
 		// 読み書き(ArchiveGameSetting)と書き出しの確認(ReadStartupScenesFromBinary)で同じキーを使う
 		void ArchiveStartupScenes(Engine::Persistence::Archive& a_ar, Core::GUID& a_first, Core::GUID& a_loading)
@@ -102,6 +155,27 @@ namespace App::Game
 		// 出撃構成は既定のものから始める(ホームで選び直せば上書きされる)
 		m_gameData.loadout = m_defaultLoadout;
 
+		CreateGameServices();
+		RegisterObjectTypes(*m_pEngine->GetEngineServices().pObjectRegistry);
+		SetupGameModule();
+		StartFirstScene();
+
+		// エディター関数登録
+		if (auto* _pDevTool = m_pEngine->RefDevTool())
+			_pDevTool->RegisterEditFunc(
+			[&]()
+			{
+				if (Engine::EditorField::WindowScope _window{ "GameSetting" })
+				{
+					DrawGameSettingEdit();
+				}
+			}
+		);
+	}
+
+	// ユーザーデータ・入力設定・カーソル・FPS の表示・デバッグキー
+	void App::Game::GameManager::CreateGameServices()
+	{
 		// ユーザーデータの復元
 		if (!m_upUserData)
 		{
@@ -140,68 +214,18 @@ namespace App::Game
 			m_upDebugKeys = std::make_unique<DebugKeys>();
 			m_upDebugKeys->Init(*m_pEngine);
 		}
+	}
 
-		// ------------------------------------------------------------------
-		// ECS外オブジェクト(GameObject)のクラスをメタマネージャーへ登録する。
-		// 登録したクラスはシーンの保存/読み込みと、エディターの AddObject 一覧で使われる。
-		// 新しいオブジェクトクラスを追加したら、ここに RegisterType を足すこと。
-		//
-		// タイプIDは第2引数の「登録名」のハッシュなので、どこへ足しても、
-		// 並べ替えても既存シーンには影響しない。逆に登録名を変えるとIDが変わるため、
-		// 名前を変えるときは、保存済みのシーン・プレハブの TypeIndex も書き換えること。
-		// ------------------------------------------------------------------
-		{
-			auto& _objRegistry = *m_pEngine->GetEngineServices().pObjectRegistry;
-			_objRegistry.RegisterType<App::Object::EmptyObject2D>("EmptyObject2D");						// 見た目を持たない 2D の入れ物。UI などを下に置いてフォルダのようにまとめ、まとめて動かす・隠す
-			_objRegistry.RegisterType<App::Object::CombatReticleHUD>("CombatReticleHUD");
-			_objRegistry.RegisterType<App::Object::TargetBoxHUD>("TargetBoxHUD");
-			_objRegistry.RegisterType<App::Object::SceneSequence>("SceneSequence");
-			_objRegistry.RegisterType<App::Object::AimReticleHUD>("AimReticleHUD");
-			_objRegistry.RegisterType<App::Object::HitEffectHUD>("HitEffectHUD");
-			_objRegistry.RegisterType<App::Object::MissileLockBoxHUD>("MissileLockBoxHUD");
-			_objRegistry.RegisterType<App::Object::UIButton>("UIButton");						// 押せるUI。押されて何をするかは SetOnClick で外から差し込む
-			_objRegistry.RegisterType<App::Object::UIElement>("UIElement");						// 振る舞いを持たない UI(背景・見出し・窓・入れ物)。見た目は飾りで決まる。カーソルを遮るかは1つずつの設定
-			_objRegistry.RegisterType<App::Object::TitleSequence>("TitleSequence");				// タイトル画面の進行役。ボタンへ「押されたらシーンを切り替える」を差し込む
-			_objRegistry.RegisterType<App::Object::AmbientDustObject>("AmbientDustObject");		// カメラに追従する空間のチリ。環境光・フォグ・空はシーン(SceneAmbient)の持ち物
-			_objRegistry.RegisterType<App::Object::ScoreHUD>("ScoreHUD");						// スコアの表示。数える側(ScoreSystem)とは分かれていて、ここは出すだけ
-			_objRegistry.RegisterType<App::Object::ResultSequence>("ResultSequence");			// リザルト画面の進行役。ホームのボタンへ「押されたらタイトルへ」を差し込む
-			_objRegistry.RegisterType<App::Object::HomeSequence>("HomeSequence");				// ホーム画面の進行役。ステージセレクト(一覧・詳細・出撃)と倉庫のボタンを束ねる
-			_objRegistry.RegisterType<App::Object::PauseSequence>("PauseSequence");				// ポーズ画面の進行役。重ねたシーンを閉じる側(重ねるのは SceneSequence)
-			_objRegistry.RegisterType<App::Object::CreditSequence>("CreditSequence");			// クレジット画面の進行役。文字を流し、戻るで閉じる(重ねるのは HomeSequence)
-			_objRegistry.RegisterType<App::Object::MissionSelect>("MissionSelect");				// ミッションセレクト。ホームから出し入れされ、選ぶと確認ボックスを出して出撃する
-			_objRegistry.RegisterType<App::Object::UIGauge>("UIGauge");							// ゲージ(HP / オーバーヒート / ブーストなど)。表示だけで、値は持ち主(BattleHUD・LoadingSequence・NumericMutate)が SetValue で入れる
-			_objRegistry.RegisterType<App::Object::WaveAnnounceHUD>("WaveAnnounceHUD");			// ウェーブが出た合図(何番目かの表示と音)
-			_objRegistry.RegisterType<App::Object::BattleHUD>("BattleHUD");						// 戦闘 HUD。PlayerHUDResource の値を、GUID で指したゲージへ毎フレーム入れる(見た目はゲージ側)
-			_objRegistry.RegisterType<App::Object::SwarmBossController>("SwarmBossController");	// 群れのボス。リーダー→小隊長→ボイドを生成して束ねる
-			_objRegistry.RegisterType<App::Object::HumanoidBossController>("HumanoidBossController");	// 人型ボス。プレハブを出し、プレイヤーの入力と同じ形で動かす(ミサイルは肩の武器へ頼む)
-			_objRegistry.RegisterType<App::Object::LoadingSequence>("LoadingSequence");			// ロード画面の進行役。読み込みの進み具合をゲージへ流す
-			_objRegistry.RegisterType<App::Object::PlayerSpawner>("PlayerSpawner");				// プレイヤーのスポナー。シーンの始まりにプレハブから出し、カメラの追従先へつなぐ
-			_objRegistry.RegisterType<App::Object::OptionHUD>("OptionHUD");						// 設定画面。専用シーンに置き、開く側が Push する。パネル(ゲーム・グラフィック・サウンド・入力)を抱え、選んだ1つをスクロールして出す
-			_objRegistry.RegisterType<App::Object::GarageSequence>("GarageSequence");			// ガレージの進行役。カメラ・戻る・引き出し線・構えを持ち、子の AttachmentPointList を進める
-			_objRegistry.RegisterType<App::Object::Garage::AttachmentPointList>("AttachmentPointList");	// ガレージの武器を選ぶ部分。全体と寄りを切り替え、子の項目・一覧・性能の板を束ねる
-			_objRegistry.RegisterType<App::Object::Garage::AttachmentPoint>("AttachmentPoint");		// ガレージの取り付け口1つ。選べる武器・箱・寄ったときのカメラの目標値を持つ
-			_objRegistry.RegisterType<App::Object::Garage::AttachmentList>("AttachmentList");		// ガレージの武器の一覧。ホバーで機体の武器を付け替えて見せ、押すと装備する(出撃構成を書き換える)
-			_objRegistry.RegisterType<App::Object::Garage::PerformanceView>("PerformanceView");		// ガレージの性能の板。ホバー中(無ければ装備中)の武器の性能を、装備中のものと並べて出す
-			_objRegistry.RegisterType<App::Object::Boundary>("Boundary");						// 行ける範囲の境界。近づいた面だけが見えてくる壁を描く(外へ出さないのはシステム側)
-			_objRegistry.RegisterType<App::Object::SideMenu>("SideMenu");						// カーソルを乗せると開く横のメニュー(ホームの左上)。開閉だけを持ち、中のボタンは進行役が差し込む
-			_objRegistry.RegisterType<App::Object::TitleRunBackdrop>("TitleRunBackdrop");		// タイトルの背景。出した機体を床の上でブーストさせ続け、板1枚の床を足元へ寄せてカメラで追う
-			_objRegistry.RegisterType<App::Object::ECSBenchmark>("ECSBenchmark");						// ECS の負荷テスト(TestECS シーン)。四角い魚を群れで泳がせ、匹数を増やしながら時間を測って ECSBenchmarkReport.txt へ書く
-			_objRegistry.RegisterType<App::Object::UINavigationGroup>("UINavigationGroup");		// キー・パッドで UI を順に選ぶ。最初の UI だけを持ち、各 UI の前・次をたどる
-			_objRegistry.RegisterType<App::Object::ControlNavigation>("ControlNavigation");	// 画面下部の操作説明(Enter で決定など)。今できる操作の項目だけを帯の左端から詰めて並べる
-			_objRegistry.RegisterType<App::Object::InputGuide>("InputGuide");					// 戦闘中の左下の操作説明。最初は一定時間出し、その後は Tab で板と札を入れ替える(ユーザー設定で切れる)
-			_objRegistry.RegisterType<App::Object::UIRadioButton>("UIRadioButton");				// 並んだ選択肢のうち1つだけが選ばれている押せる UI。選ばれているかで飾りを出し分ける(組は UIRadioGroup)
-			_objRegistry.RegisterType<App::Object::UIScrollHandle>("UIScrollHandle");				// 押して引く UI(スクロールバーのつまみと溝)。押している間を知らせるだけで、値はスクロールバー側が動かす
-			_objRegistry.RegisterType<App::Object::UIScreen>("UIScreen");						// パネル(画面のまとまり)の根。開いた順に UIManager が積み、モーダルなら外の UI を塞ぐ
-		}
-
-		// ------------------------------------------------------------------
-		// ECS へゲーム側の登録の入口を渡す(中身は Application/GameModule/)。
-		//
-		// シーンをまたぐ記録(m_gameData)の入口もここで各ワールドへ置く。
-		// 使う側(システム・オブジェクト)はワールドから GameDataResource で引く。
-		// ユーザーデータ(設定画面が書き換えるもの)も同じく UserDataResource で引かせる。
-		// デバッグキーの命令(Development まで)は DebugCommandResource で、キーを作ったときだけ置く
-		// ------------------------------------------------------------------
+	//======================================================================================
+	// ECS へゲーム側の登録の入口を渡す(中身は Application/GameModule/)。
+	//
+	// シーンをまたぐ記録(m_gameData)の入口もここで各ワールドへ置く。
+	// 使う側(システム・オブジェクト)はワールドから GameDataResource で引く。
+	// ユーザーデータ(設定画面が書き換えるもの)も同じく UserDataResource で引かせる。
+	// デバッグキーの命令(Development まで)は DebugCommandResource で、キーを作ったときだけ置く
+	//======================================================================================
+	void App::Game::GameManager::SetupGameModule()
+	{
 		Engine::ECS::GameModule _gameModule = {};
 		_gameModule.registerComponents = &App::GameModule::RegisterComponents;
 		_gameModule.registerResources = &App::GameModule::RegisterResources;
@@ -229,14 +253,17 @@ namespace App::Game
 				App::GameModule::SetupWorldResources(a_world);
 			};
 		m_pEngine->RefECSEngine()->SetGameModule(std::move(_gameModule));
+	}
 
-		// ------------------------------------------------------------------
-		// ロード画面
-		//
-		// スタックの外で常駐させ、シーンの読み込みが長引いたときだけ重ねて出す。
-		// ワールドを作るのでワールドの作り手を差し込んだ後に置くこと。
-		// 最初のシーンより先に渡しておくと、最初のシーンの読み込みにも間に合いやすい
-		// ------------------------------------------------------------------
+	//======================================================================================
+	// ロード画面
+	//
+	// スタックの外で常駐させ、シーンの読み込みが長引いたときだけ重ねて出す。
+	// ワールドを作るのでワールドの作り手を差し込んだ後に置くこと。
+	// 最初のシーンより先に渡しておくと、最初のシーンの読み込みにも間に合いやすい
+	//======================================================================================
+	void App::Game::GameManager::StartFirstScene()
+	{
 		m_pEngine->RefSceneManager()->SetLoadingScreen(
 			*m_pEngine->GetEngineServices().pResourceManager, m_loadingScene);
 
@@ -249,18 +276,6 @@ namespace App::Game
 		{
 			ENGINE_ERRLOG(false,"初めのシーンが設定されていません");
 		}
-
-		// エディター関数登録
-		if (auto* _pDevTool = m_pEngine->RefDevTool())
-			_pDevTool->RegisterEditFunc(
-			[&]()
-			{
-				if (Engine::EditorField::WindowScope _window{ "GameSetting" })
-				{
-					DrawGameSettingEdit();
-				}
-			}
-		);
 	}
 	void GameManager::Update(float a_dt)
 	{	

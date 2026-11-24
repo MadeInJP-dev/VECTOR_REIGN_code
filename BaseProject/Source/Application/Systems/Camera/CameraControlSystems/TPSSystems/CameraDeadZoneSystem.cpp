@@ -54,6 +54,84 @@ namespace App::System
 
 
 
+		// 自機をカメラ空間と画面(NDC)へ落とした結果
+		struct TargetProjection
+		{
+			Math::Vector3 targetCam = {};		// カメラ原点から見た自機(カメラ空間)
+			Math::Vector2 ndc = { 0.0f, 0.0f };
+			float tanX = 0.0f;					// 画角の半分の tan
+			float tanY = 0.0f;
+			bool isFront = false;				// 自機がカメラの前に居て、NDC を求められたか
+		};
+
+		//======================================================================================
+		// 画面のどこに映っているかを求める
+		//
+		// カメラは pivot から見て「構図オフセット + 後方へ距離」の位置にある。
+		// 自機(=goalPivot)をカメラ空間へ落とせば、割り算だけで NDC が出る。
+		// z が手前(0以下)のときは計算できないので isFront を下ろす
+		//======================================================================================
+		TargetProjection ProjectTarget(
+			const Component::CameraParamComponent& a_camParam,
+			const Component::TPSCameraStateComponent& a_stat,
+			const Math::Vector3& a_goalPivot,
+			float a_distanceToCamera)
+		{
+			TargetProjection _proj = {};
+
+			// ワールド空間のピボット位置の位置をカメラ空間へ変換
+			_proj.targetCam = Math::Vector3::Transform(a_goalPivot - a_stat.currentGoalPos, a_stat.currentOrbit.Conjugate());
+
+			// カメラ自身のずれ(構図オフセットと引き)を引いて、カメラ原点基準にする
+			_proj.targetCam -= a_stat.currentLookAtPos;
+			_proj.targetCam.z -= a_distanceToCamera;
+
+			// 画角から NDC へ
+			_proj.tanY = std::tan(DirectX::XMConvertToRadians(a_camParam.GetFovY()) * 0.5f);
+			_proj.tanX = _proj.tanY * std::max(a_camParam.aspectRatio, MIN_ASPECT_RATIO);
+
+			_proj.isFront = (_proj.targetCam.z > MIN_FRONT_DEPTH) && (_proj.tanX > MIN_HALF_FOV_TAN) && (_proj.tanY > MIN_HALF_FOV_TAN);
+			if (_proj.isFront)
+			{
+				_proj.ndc.x = (_proj.targetCam.x / _proj.targetCam.z) / _proj.tanX;
+				_proj.ndc.y = (_proj.targetCam.y / _proj.targetCam.z) / _proj.tanY;
+			}
+			return _proj;
+		}
+
+		// 1軸ぶん : 枠(半径 a_half)からはみ出した NDC を、カメラ空間の距離に直す。はみ出していなければ 0
+		float OverflowAxis(float a_ndc, float a_half, float a_tan, float a_depth, bool& a_refIsOutside)
+		{
+			if (a_ndc > a_half)
+			{
+				a_refIsOutside = true;
+				return (a_ndc - a_half) * a_tan * a_depth;
+			}
+			if (a_ndc < -a_half)
+			{
+				a_refIsOutside = true;
+				return (a_ndc + a_half) * a_tan * a_depth;
+			}
+			return 0.0f;
+		}
+
+		// 枠(半径 a_half)からはみ出したぶんを、カメラ空間の移動量(x, y)に直す。カメラの前に居るときだけ使う
+		Math::Vector3 CalcOverflow(const TargetProjection& a_proj, const Math::Vector2& a_half, bool& a_refIsOutside)
+		{
+			Math::Vector3 _push = {};
+			_push.x = OverflowAxis(a_proj.ndc.x, a_half.x, a_proj.tanX, a_proj.targetCam.z, a_refIsOutside);
+			_push.y = OverflowAxis(a_proj.ndc.y, a_half.y, a_proj.tanY, a_proj.targetCam.z, a_refIsOutside);
+			return _push;
+		}
+
+		// 1軸ぶん : スクリーン領域を超えているなら、最低限必要な追従量を保証する
+		float KeepInsideScreen(float a_push, float a_limit)
+		{
+			if (a_limit > 0.0f) return std::max(a_push, a_limit);
+			if (a_limit < 0.0f) return std::min(a_push, a_limit);
+			return a_push;
+		}
+
 		// 自機が画面の枠から出たぶんだけ、ピボットを押し戻す
 		void PushPivot(
 			const Component::CameraParamComponent& a_camParam,
@@ -64,70 +142,19 @@ namespace App::System
 			const Component::CameraFramingComponent& a_framing)
 		{
 			const Math::Quaternion _orbit = a_ioStat.currentOrbit;
-			const Math::Vector3 _lookAtLocal = a_ioStat.currentLookAtPos;
 
-			//------------------------------------------------------------------------------
-			// カメラか見た追従対象の位置を求める
 			// ピボットからカメラまでの距離(符号付き)
 			const float _distanceToCamera = CalcDistanceToCamera(a_followParam, a_ioStat);
 
-			// ---- 画面のどこに映っているかを求める ----
-			// カメラは pivot から見て「構図オフセット + 後方へ距離」の位置にある。
-			// 自機(=goalPivot)をカメラ空間へ落とせば、割り算だけで NDC が出る。
-			Math::Vector3 _pivot = a_ioStat.currentGoalPos;
-			Math::Vector3 _targetCam = Math::Vector3::Transform(a_goalPivot - _pivot, _orbit.Conjugate());		// ワールド空間のピボット位置の位置をカメラ空間へ変換
-
-			// カメラ自身のずれ(構図オフセットと引き)を引いて、カメラ原点基準にする
-			_targetCam -= _lookAtLocal;
-			_targetCam.z -= _distanceToCamera;
-			//------------------------------------------------------------------------------
-			// 画角から NDC へ。z が手前(0以下)のときは計算できないので追従だけさせる
-			const float _tanY = std::tan(DirectX::XMConvertToRadians(a_camParam.GetFovY()) * 0.5f);
-			const float _tanX = _tanY * std::max(a_camParam.aspectRatio, MIN_ASPECT_RATIO);
-
-
-			Math::Vector2 _ndc = { 0.0f, 0.0f };
-			const bool _isFront = (_targetCam.z > MIN_FRONT_DEPTH) && (_tanX > MIN_HALF_FOV_TAN) && (_tanY > MIN_HALF_FOV_TAN);			// 追従対象が前方向にいるかどうか
-			if (_isFront)
-			{
-				_ndc.x = (_targetCam.x / _targetCam.z) / _tanX;
-				_ndc.y = (_targetCam.y / _targetCam.z) / _tanY;
-			}
+			const TargetProjection _proj = ProjectTarget(a_camParam, a_ioStat, a_goalPivot, _distanceToCamera);
+			const Math::Vector3& _targetCam = _proj.targetCam;
 
 			// ---- 枠からはみ出したぶんを、カメラ空間の移動量に直す ----
-			const Math::Vector2 _half = a_framing.GetSafeHalfExtents();
-
 			Math::Vector3 _pushCam = {};
 			bool _isOutside = false;
-
-			if (_isFront)
+			if (_proj.isFront)
 			{
-				// はみ出し量(NDC) → カメラ空間の距離
-				if (_ndc.x > _half.x)
-				{
-					// 右側にはみ出したため左側に押し戻す
-					_pushCam.x = (_ndc.x - _half.x) * _tanX * _targetCam.z;
-					_isOutside = true;
-				}
-				else if (_ndc.x < -_half.x)
-				{
-					// 左側にはみ出したため右側に押し戻す
-					_pushCam.x = (_ndc.x + _half.x) * _tanX * _targetCam.z;
-					_isOutside = true;
-				}
-
-				if (_ndc.y > _half.y)
-				{
-					// 上側にはみ出したため下側に押し戻す
-					_pushCam.y = (_ndc.y - _half.y) * _tanY * _targetCam.z;
-					_isOutside = true;
-				}
-				else if (_ndc.y < -_half.y)
-				{
-					// 下側にはみ出したため上側に押し戻す
-					_pushCam.y = (_ndc.y + _half.y) * _tanY * _targetCam.z;
-					_isOutside = true;
-				}
+				_pushCam = CalcOverflow(_proj, a_framing.GetSafeHalfExtents(), _isOutside);
 			}
 			else
 			{
@@ -136,8 +163,6 @@ namespace App::System
 				_pushCam.y = _targetCam.y;
 				_isOutside = true;
 			}
-
-
 
 			// ---- 奥行き ----
 			// 画面の枠では前後を直せないので、離れ/寄りすぎだけ別に詰める
@@ -155,51 +180,15 @@ namespace App::System
 			const Math::Vector3 _camUp      = Math::Vector3::Transform(Math::Vector3::Up(), _orbit);
 			const Math::Vector3 _camForward = Math::Vector3::Transform(Math::Vector3::Forward(), _orbit);
 
-			// スクリーン領域から出さないようにする
-			const Math::Vector2 _screenHalf = a_framing.GetScreenHalfExtents();
-
 			Math::Vector3 _push = _pushCam * _tXY;
-			// スクリーン領域から出ている幅を求める
-			Math::Vector3 _limitPushCam = {};
 
-			// スクリーン領域からのはみだし量を求める
-			if (_isFront)
+			// スクリーン領域から出さないようにする : 出ている軸だけ、そのフレームで打ち消す
+			if (_proj.isFront)
 			{
-				if (_ndc.x > _screenHalf.x)
-				{
-					_limitPushCam.x = (_ndc.x - _screenHalf.x) * _tanX * _targetCam.z;
-				}
-				else if (_ndc.x < -_screenHalf.x)
-				{
-					_limitPushCam.x = (_ndc.x + _screenHalf.x) * _tanX * _targetCam.z;
-				}
-				if (_ndc.y > _screenHalf.y)
-				{
-					_limitPushCam.y = (_ndc.y - _screenHalf.y) * _tanY * _targetCam.z;
-				}
-				else if (_ndc.y < -_screenHalf.y)
-				{
-					_limitPushCam.y = (_ndc.y + _screenHalf.y) * _tanY * _targetCam.z;
-				}
-			}
-
-			// スクリーン領域を超えている軸だけ、最低限必要な追従量を保証する
-			if (_limitPushCam.x > 0.0f)
-			{
-				_push.x = std::max(_push.x, _limitPushCam.x);
-			}
-			else if (_limitPushCam.x < 0.0f)
-			{
-				_push.x = std::min(_push.x, _limitPushCam.x);
-			}
-
-			if (_limitPushCam.y > 0.0f)
-			{
-				_push.y = std::max(_push.y, _limitPushCam.y);
-			}
-			else if (_limitPushCam.y < 0.0f)
-			{
-				_push.y = std::min(_push.y, _limitPushCam.y);
+				bool _isOutsideScreen = false;
+				const Math::Vector3 _limitPushCam = CalcOverflow(_proj, a_framing.GetScreenHalfExtents(), _isOutsideScreen);
+				_push.x = KeepInsideScreen(_push.x, _limitPushCam.x);
+				_push.y = KeepInsideScreen(_push.y, _limitPushCam.y);
 			}
 
 			// 奥行きの下限 : 自機がカメラへ minCameraDistance より近づく分は、そのフレームで下げる。
@@ -216,6 +205,7 @@ namespace App::System
 			}
 
 			// 最終的なピボット位置を求める
+			Math::Vector3 _pivot = a_ioStat.currentGoalPos;
 			_pivot += _camForward * _depthPush;
 			_pivot += _camRight * _push.x;
 			_pivot += _camUp * _push.y;
@@ -234,7 +224,7 @@ namespace App::System
 			a_ioStat.currentFramingOffset = Math::Vector3::Transform(_pivot - a_goalPivot, _orbit.Conjugate());
 
 			// 確認用に結果を残す
-			a_ioStat.currentNdc = _ndc;
+			a_ioStat.currentNdc = _proj.ndc;
 			a_ioStat.isOutside  = _isOutside;
 		}
 

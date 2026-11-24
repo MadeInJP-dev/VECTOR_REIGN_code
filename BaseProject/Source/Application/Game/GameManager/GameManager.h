@@ -75,6 +75,11 @@ namespace App::Game
 		// ゲーム設定の読み込み : Init から一度だけ
 		void LoadGameSetting();
 
+		// Init の段 : ゲームの道具を作る / ECS へ入口を渡す / 最初のシーンを開く
+		void CreateGameServices();
+		void SetupGameModule();
+		void StartFirstScene();
+
 		// ゲーム設定の保存 : エディターの Save ボタンから
 		void SaveGameSetting();
 
