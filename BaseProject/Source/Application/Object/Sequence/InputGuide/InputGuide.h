@@ -20,7 +20,7 @@ namespace App::Object
 	/// ・その後は切り替えのアクション(既定 : Tab / Back ボタン)を押すたびに板と札を入れ替える。
 	///   一度切り替えたら時間では消えない(最初の時間内に押しても同じ)。
 	/// </summary>
-	class InputGuid final : public Engine::GameObject::BaseObject
+	class InputGuide final : public Engine::GameObject::BaseObject
 	{
 	public:
 
@@ -60,7 +60,7 @@ namespace App::Object
 		/// <summary>
 		/// ヒエラルキー/インスペクターの表示名
 		/// </summary>
-		const char* GetEditorName() const override { return "InputGuid"; }
+		const char* GetEditorName() const override { return "InputGuide"; }
 
 		/// <summary>
 		/// インスペクター

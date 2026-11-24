@@ -15,7 +15,7 @@
 #include "Engine/ECS/World/World.h"
 #include "Application/Object/UI/Screen/SideMenu/SideMenu.h"
 #include "Application/Object/Sequence/Menu/MissionSelect/MissionSelect.h"
-#include "Application/Object/UI/Navigation/ControllNavigation/ControllNavigation.h"
+#include "Application/Object/UI/Navigation/ControlNavigation/ControlNavigation.h"
 
 //==========================================================================================
 // HomeSequence
@@ -62,7 +62,7 @@ namespace App::Object
 		SequenceBase::Update(a_context);
 
 		// 今できる操作の説明
-		UpdateControllNavigation(a_context);
+		UpdateControlNavigation(a_context);
 
 		// BGM : 初回で鳴らし始め、フェードを進める
 		m_bgm.Update(a_context);
@@ -150,11 +150,11 @@ namespace App::Object
 	// 操作説明 : 戻るを、今できるかどうかで出し入れする
 	//--------------------------------------------------------------------------------------
 	// メニュー(SideMenu の開閉)はどこでもできるので、操作説明の側で出しっぱなしにしてある。
-	// 決定は ControllNavigation が、キーで項目を選べる(UINavigationGroup が出ている)ときだけ出す
+	// 決定は ControlNavigation が、キーで項目を選べる(UINavigationGroup が出ている)ときだけ出す
 	//======================================================================================
-	void HomeSequence::UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context)
+	void HomeSequence::UpdateControlNavigation(Engine::GameObject::ObjectContext& a_context)
 	{
-		auto* _pNavigation = Picker::Find<ControllNavigation>(a_context.pObjectManager, m_controllNavigationGUID);
+		auto* _pNavigation = Picker::Find<ControlNavigation>(a_context.pObjectManager, m_controlNavigationGUID);
 		if (!_pNavigation) return;
 
 		// 戻る : 閉じる相手があるとき(パネル、またはメニュー・確認・セレクト)
@@ -322,7 +322,7 @@ namespace App::Object
 			a_ar.GUIDField("GarageSceneGUID", m_garageSceneGUID);
 			Game::ActionField(a_ar, "BackActionName", m_backAction);
 			a_ar.GUIDField("SideMenuGUID", m_sideMenuGUID);
-			a_ar.GUIDField("ControllNavigationGUID", m_controllNavigationGUID);
+			a_ar.GUIDField("ControllNavigationGUID", m_controlNavigationGUID);
 			a_ar.GUIDField("CreditButtonGUID", m_creditButtonGUID);
 			a_ar.GUIDField("CreditSceneGUID", m_creditSceneGUID);
 			a_ar.GUIDField("TopScreenGUID", m_topScreenGUID);
@@ -403,7 +403,7 @@ namespace App::Object
 		Engine::EditorField::Tooltip("押すと手前にあるものから1つ閉じる : メニュー → 出撃の確認 → ミッションセレクト");
 		Picker::DrawCombo<SideMenu>("SideMenu", _pObjectManager, m_sideMenuGUID);
 		Engine::EditorField::Tooltip("左上のメニュー。開いていれば戻るで閉じる");
-		Picker::DrawCombo<ControllNavigation>("ControllNavigation", _pObjectManager, m_controllNavigationGUID);
+		Picker::DrawCombo<ControlNavigation>("ControlNavigation", _pObjectManager, m_controlNavigationGUID);
 		Engine::EditorField::Tooltip("画面下部の操作説明。決定・戻るの項目を、今できるかどうかで出し入れする");
 
 		//----------------------------------------------------------------------

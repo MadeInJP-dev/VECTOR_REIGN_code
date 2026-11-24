@@ -305,8 +305,8 @@ namespace App::System
 			// 個体ごとのパラメータの倍率(ParticleSpeed)も初速に掛ける
 			const float _speedScale = a_place.lengthScale *
 				a_pEffect->EvaluateParamScale(Engine::Resource::EEffectParamTarget::ParticleSpeed, a_partIndex, a_pParams);
-			_emitData.minSpeed    = a_pParticle->GetInitalSpeedMin() * _speedScale;
-			_emitData.maxSpeed    = a_pParticle->GetInitalSpeedMax() * _speedScale;
+			_emitData.minSpeed    = a_pParticle->GetInitialSpeedMin() * _speedScale;
+			_emitData.maxSpeed    = a_pParticle->GetInitialSpeedMax() * _speedScale;
 			_emitData.minLifeTime = a_pParticle->GetLifeTimeMin();
 			_emitData.maxLifeTime = a_pParticle->GetLifeTimeMax();
 

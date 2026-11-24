@@ -1,4 +1,4 @@
-﻿#include "TextureCreater.h"
+﻿#include "TextureCreator.h"
 
 D3D12_RESOURCE_DESC Engine::Resource::BuildTextureResourceDesc(const TextureCreateDesc& a_desc)
 {

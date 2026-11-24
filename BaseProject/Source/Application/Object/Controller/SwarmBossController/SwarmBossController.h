@@ -92,7 +92,7 @@ namespace App::Object
 		/// </summary>
 		bool IsAlive() const override
 		{
-			if (!m_isSpown || m_isBurst) return false;
+			if (!m_isSpawned || m_isBurst) return false;
 			return !m_isBodyCounted || m_currentBoids > 0;
 		}
 
@@ -257,7 +257,7 @@ namespace App::Object
 
 	private:
 		// 生成されたかどうか
-		bool m_isSpown = false;
+		bool m_isSpawned = false;
 
 		// シーケンスに呼ばれるまで出さないか(保存しない。読み込みのたびにシーケンスが立てる)
 		bool m_isHoldAppear = false;

@@ -11,7 +11,7 @@ namespace App::Object
 	/// 見た目(キーのアイコンと「決定」などの文字)はシーンに置いた UI が持つ。
 	/// ここが持つのは、どの UI を・どのアクションの説明として・いつ出すかだけ
 	/// </summary>
-	struct ControllNavigationItem
+	struct ControlNavigationItem
 	{
 		Game::EGameAction action = Game::EGameAction::Decide;	// 説明するアクション。進行役が出し入れするときの名指しに使う
 		Core::GUID uiGUID = {};									// 出す UI(アイコンと文字を飾りに持つ UIElement)
@@ -45,7 +45,7 @@ namespace App::Object
 	///   切られている間は帯・項目・Linked の UI を全部隠す(戦闘の操作説明。ホームのように常に要るものは入れない)。
 	///   Linked は並べずに出し入れだけする UI(ゲージ横のキー表示など)。
 	/// </summary>
-	class ControllNavigation final : public Engine::GameObject::BaseObject
+	class ControlNavigation final : public Engine::GameObject::BaseObject
 	{
 	public:
 
@@ -70,7 +70,7 @@ namespace App::Object
 		//=======================================================================
 
 		/// <summary>ヒエラルキー/インスペクター表示名</summary>
-		const char* GetEditorName() const override { return "ControllNavigation"; }
+		const char* GetEditorName() const override { return "ControlNavigation"; }
 
 		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
@@ -78,7 +78,7 @@ namespace App::Object
 	private:
 
 		// 項目を今出すか : 有効か(上書き込み)と条件
-		bool IsItemShown(Engine::GameObject::ObjectContext& a_context, const ControllNavigationItem& a_item) const;
+		bool IsItemShown(Engine::GameObject::ObjectContext& a_context, const ControlNavigationItem& a_item) const;
 
 		// オブジェクトが出ているか : UI なら上の親も含めて見る。シーンに無ければ出ていない扱い
 		static bool IsObjectShown(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
@@ -98,7 +98,7 @@ namespace App::Object
 		// 設定(保存される)
 		//------------------------------------------------------------------------------
 		Core::GUID m_bandGUID = {};							// 帯の UI。項目はこの左端から並ぶ
-		std::vector<ControllNavigationItem> m_itemVec = {};	// 項目(左から並ぶ順)
+		std::vector<ControlNavigationItem> m_itemVec = {};	// 項目(左から並ぶ順)
 
 		float m_paddingLeft = 32.0f;	// 帯の左端から最初の項目までの余白(px)
 		float m_spacing = 40.0f;		// 項目どうしの間(px)

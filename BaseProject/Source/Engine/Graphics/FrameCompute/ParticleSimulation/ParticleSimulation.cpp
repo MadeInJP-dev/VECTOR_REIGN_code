@@ -87,7 +87,7 @@ namespace Engine::Graphics
 		m_pResourceManager = &a_resourceManager;
 
 		SetupComputeShader(
-			"Asset/Shader/Source/Particle/Emit/EmitParticleShaeder.cso",
+			"Asset/Shader/Source/Particle/Emit/EmitParticleShader.cso",
 			"EmitParticleShader",
 			m_emitRootSig, m_emitPSO);
 

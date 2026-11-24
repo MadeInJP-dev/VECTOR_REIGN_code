@@ -89,7 +89,7 @@ namespace Editor
 		// 累積をフレーム数で割って平均に反映し、次の区間のために累積を空にする
 		//-----------------------------------------------------------------
 		++m_frameCount;
-		if (m_frameCount >= m_avelageRate)
+		if (m_frameCount >= m_averageRate)
 		{
 			m_frameCount = 0;
 

@@ -11,7 +11,7 @@
 
 ComPtr<ID3DBlob> Engine::Resource::RequestShader(
 	const std::string& a_path,
-	const wchar_t* a_plofileVersion,
+	const wchar_t* a_profileVersion,
 	std::vector<LPCWSTR> a_setting,
 	EShaderStage a_forceStage
 )
@@ -156,12 +156,12 @@ ComPtr<ID3DBlob> Engine::Resource::RequestShader(
 
 	switch (_stage)
 	{
-	case EShaderStage::MS:	_profile = std::wstring(L"ms_") + a_plofileVersion;	_entryPoint = L"MSMain";	break;
-	case EShaderStage::AS:	_profile = std::wstring(L"as_") + a_plofileVersion;	_entryPoint = L"ASMain";	break;
-	case EShaderStage::VS:	_profile = std::wstring(L"vs_") + a_plofileVersion;	_entryPoint = L"VSMain";	break;
-	case EShaderStage::PS:	_profile = std::wstring(L"ps_") + a_plofileVersion;	_entryPoint = L"PSMain";	break;
-	case EShaderStage::CS:	_profile = std::wstring(L"cs_") + a_plofileVersion;	_entryPoint = L"CSMain";	break;
-	case EShaderStage::Lib:	_profile = std::wstring(L"lib_") + a_plofileVersion;	_entryPoint = L"";			break;
+	case EShaderStage::MS:	_profile = std::wstring(L"ms_") + a_profileVersion;	_entryPoint = L"MSMain";	break;
+	case EShaderStage::AS:	_profile = std::wstring(L"as_") + a_profileVersion;	_entryPoint = L"ASMain";	break;
+	case EShaderStage::VS:	_profile = std::wstring(L"vs_") + a_profileVersion;	_entryPoint = L"VSMain";	break;
+	case EShaderStage::PS:	_profile = std::wstring(L"ps_") + a_profileVersion;	_entryPoint = L"PSMain";	break;
+	case EShaderStage::CS:	_profile = std::wstring(L"cs_") + a_profileVersion;	_entryPoint = L"CSMain";	break;
+	case EShaderStage::Lib:	_profile = std::wstring(L"lib_") + a_profileVersion;	_entryPoint = L"";			break;
 	default:
 		ENGINE_ERRLOG(false, "シェーダーステージを判別できませんでした : %s", a_path.c_str());
 		break;

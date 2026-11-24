@@ -61,7 +61,7 @@ namespace App::Utility::ProjectileSpawn
 		//------------------------------------------------------------------------------
 		// その弾が当たりに行く相手
 		//
-		// 地形(StaticObject)と機体(DiynamicObject)には当たる。
+		// 地形(StaticObject)と機体(DynamicObject)には当たる。
 		// 弾同士は「相手側の弾」だけ。自分側を入れると、同じ銃口から続けて出た弾や
 		// 斉射したミサイルが発射直後にぶつかって消える。
 		// 相手側は残してあるので、敵のミサイルは撃ち落とせる。
@@ -74,7 +74,7 @@ namespace App::Utility::ProjectileSpawn
 				? Component::ECollisionLayer::PlayerProjectile
 				: Component::ECollisionLayer::EnemyProjectile;
 
-			Component::ECollisionLayer _result = Component::ECollisionLayer::StaticObject | Component::ECollisionLayer::DiynamicObject | _otherSide;
+			Component::ECollisionLayer _result = Component::ECollisionLayer::StaticObject | Component::ECollisionLayer::DynamicObject | _otherSide;
 
 			// Enemy(群れのボスのボイドなど)はプレイヤー側の攻撃でだけ落ちる。
 			// 敵の弾にも当てると、敵同士の流れ弾でボスの体力が減ってしまう

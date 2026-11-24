@@ -9,13 +9,13 @@ namespace Engine::Resource
 	/// インクルードパスには、指定されたシェーダー自身のディレクトリが必ず追加される。
 	/// </summary>
 	/// <param name="a_path">パス名</param>
-	/// <param name="a_plofileVersion">シェーダーバージョン</param>
+	/// <param name="a_profileVersion">シェーダーバージョン</param>
 	/// <param name="a_setting">シェーダーの特殊設定 : なければデフォルト</param>
 	/// <param name="a_forceStage">ステージの明示指定 : Unknown ならファイル名から推論</param>
 	/// <returns>バイナリデータ</returns>
 	ComPtr<ID3DBlob> RequestShader(
 		const std::string& a_path,
-		const wchar_t* a_plofileVersion = L"6_6",
+		const wchar_t* a_profileVersion = L"6_6",
 		std::vector<LPCWSTR> a_setting = {},
 		EShaderStage a_forceStage = EShaderStage::Unknown
 	);

@@ -151,7 +151,7 @@
     <Filter Include="Object\Controller\SwarmBossController\SwarmBossStates\SwarmRandomWalk">
       <UniqueIdentifier>{d13a0299-dfa4-4e5f-a68a-c7fbb17f9c98}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Controller\SwarmBossController\SwarmBossStates\UperAttack">
+    <Filter Include="Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack">
       <UniqueIdentifier>{9cb6d12e-1367-4f68-b5ef-6b82cbbea5f3}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\Scene">
@@ -163,10 +163,10 @@
     <Filter Include="Object\Scene\Boundary">
       <UniqueIdentifier>{b3827752-6b41-4bbf-adf5-6c1f81eb6064}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\InputGuid">
+    <Filter Include="Object\Sequence\InputGuide">
       <UniqueIdentifier>{6d1f4b8e-3c2a-4e57-9b0d-8a7c5e21f3b4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\UI\Navigation\ControllNavigation">
+    <Filter Include="Object\UI\Navigation\ControlNavigation">
       <UniqueIdentifier>{23b991b8-b4bb-489f-9669-92ac88fe10f9}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\Scene\ECSBenchmark">
@@ -193,7 +193,7 @@
     <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint">
       <UniqueIdentifier>{58fcd77f-e4af-4cd6-baad-82421cb23550}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations">
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation">
       <UniqueIdentifier>{fa5ea4a3-81a1-4789-b3f5-37ca4f729ef9}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem">
@@ -494,11 +494,11 @@
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.cpp">
       <Filter>Object\Sequence\Menu\GarageSequence\Attachment</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\AttachmentList.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\PerformanceView.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp">
       <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
@@ -989,11 +989,11 @@
     <ClCompile Include="Source\Application\Game\UserData\UserData.cpp">
       <Filter>Game\UserData</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.cpp">
-      <Filter>Object\UI\Navigation\ControllNavigation</Filter>
+    <ClCompile Include="Source\Application\Object\UI\Navigation\ControlNavigation\ControlNavigation.cpp">
+      <Filter>Object\UI\Navigation\ControlNavigation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\InputGuid\InputGuid.cpp">
-      <Filter>Object\Sequence\InputGuid</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\InputGuide\InputGuide.cpp">
+      <Filter>Object\Sequence\InputGuide</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Game\InputActions\InputManager\InputActionManager.cpp">
       <Filter>Game\InputActions\InputManager</Filter>
@@ -1037,8 +1037,8 @@
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\StateMachine.cpp">
       <Filter>Object\Controller\SwarmBossController\SwarmBossStates</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.cpp">
-      <Filter>Object\Controller\SwarmBossController\SwarmBossStates\UperAttack</Filter>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack\UpperAttack.cpp">
+      <Filter>Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack\DiveAttack.cpp">
       <Filter>Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack</Filter>
@@ -1477,11 +1477,11 @@
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.h">
       <Filter>Object\Sequence\Menu\GarageSequence\Attachment</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\AttachmentList.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\PerformanceView.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h">
       <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
@@ -2002,11 +2002,11 @@
     <ClInclude Include="Source\Application\Game\UserData\UserData.h">
       <Filter>Game\UserData</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.h">
-      <Filter>Object\UI\Navigation\ControllNavigation</Filter>
+    <ClInclude Include="Source\Application\Object\UI\Navigation\ControlNavigation\ControlNavigation.h">
+      <Filter>Object\UI\Navigation\ControlNavigation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\InputGuid\InputGuid.h">
-      <Filter>Object\Sequence\InputGuid</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\InputGuide\InputGuide.h">
+      <Filter>Object\Sequence\InputGuide</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h">
       <Filter>Game\InputActions\InputManager</Filter>
@@ -2083,8 +2083,8 @@
     <ClInclude Include="Source\Application\Components\Boss\SwarmBossWave.h">
       <Filter>Components\Boss</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.h">
-      <Filter>Object\Controller\SwarmBossController\SwarmBossStates\UperAttack</Filter>
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack\UpperAttack.h">
+      <Filter>Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack\DiveAttack.h">
       <Filter>Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack</Filter>

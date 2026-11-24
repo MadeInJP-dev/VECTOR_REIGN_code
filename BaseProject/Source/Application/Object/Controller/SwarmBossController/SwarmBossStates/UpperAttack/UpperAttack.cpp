@@ -1,4 +1,4 @@
-﻿#include "UperAttack.h"
+﻿#include "UpperAttack.h"
 
 // エンジン
 #include "Engine/GameObject/BaseObject/BaseObject.h"
@@ -67,12 +67,12 @@ namespace App::Object
 		}
 	}
 
-	void SwarmBossUperAttackState::Enter(SwarmBossStateContext& /*a_context*/)
+	void SwarmBossUpperAttackState::Enter(SwarmBossStateContext& /*a_context*/)
 	{
 		ChangePhase(EPhase::Burrow);
 	}
 
-	void SwarmBossUperAttackState::Update(SwarmBossStateContext& a_context)
+	void SwarmBossUpperAttackState::Update(SwarmBossStateContext& a_context)
 	{
 		if (m_phase == EPhase::End) return;
 		if (!a_context.pObject || !a_context.pObject->pWorld) return;
@@ -173,7 +173,7 @@ namespace App::Object
 			// 真下に来たか、時間切れならその場で突き上げる。突き上げの瞬間に鳴く
 			if (_distXZ <= m_underDistance || m_phaseTime >= m_approachMaxTime)
 			{
-				ChangePhase(EPhase::Uper);
+				ChangePhase(EPhase::Upper);
 				a_context.cry = ESwarmBossCry::Attack;
 			}
 			break;
@@ -182,12 +182,12 @@ namespace App::Object
 		//--------------------------------------------------------------
 		// 突き上げ : 真上へ飛び出す。プレイヤーの高さを越えたら終わり
 		//--------------------------------------------------------------
-		case EPhase::Uper:
+		case EPhase::Upper:
 		{
-			_intent = Math::Vector3::Up() * std::max(m_uperSpeedScale, 0.0f);
+			_intent = Math::Vector3::Up() * std::max(m_upperSpeedScale, 0.0f);
 
 			const bool _isPassed = _pos.y >= m_playerPos.y + m_overshootHeight;
-			if (_isPassed || m_phaseTime >= m_uperMaxTime)
+			if (_isPassed || m_phaseTime >= m_upperMaxTime)
 			{
 				ChangePhase(EPhase::Recover);
 			}
@@ -216,7 +216,7 @@ namespace App::Object
 		_world.RefData<Component::MoveIntentComponent>(_leader)->value = _intent;
 	}
 
-	void SwarmBossUperAttackState::Exit(SwarmBossStateContext& a_context)
+	void SwarmBossUpperAttackState::Exit(SwarmBossStateContext& a_context)
 	{
 		// 突き上げの速さの入力を次のステートへ持ち越さない
 		if (!a_context.pObject || !a_context.pObject->pWorld) return;
@@ -229,13 +229,13 @@ namespace App::Object
 		_world.RefData<Component::MoveIntentComponent>(_leader)->value = Math::Vector3(0.0f, 0.0f, 0.0f);
 	}
 
-	void SwarmBossUperAttackState::ChangePhase(EPhase a_phase)
+	void SwarmBossUpperAttackState::ChangePhase(EPhase a_phase)
 	{
 		m_phase     = a_phase;
 		m_phaseTime = 0.0f;
 	}
 
-	void SwarmBossUperAttackState::Finish(SwarmBossStateContext& a_context)
+	void SwarmBossUpperAttackState::Finish(SwarmBossStateContext& a_context)
 	{
 		if (m_phase == EPhase::End) return;
 		m_phase = EPhase::End;
@@ -246,7 +246,7 @@ namespace App::Object
 		}
 	}
 
-	void SwarmBossUperAttackState::Archive(Engine::Persistence::Archive& a_ar)
+	void SwarmBossUpperAttackState::Archive(Engine::Persistence::Archive& a_ar)
 	{
 		// ステートの調整値は同じ階層に並ぶので、名前の頭に UperAttack を付けて区別する
 		a_ar.Field("UperAttackBurrowDepth", m_burrowDepth);
@@ -257,14 +257,14 @@ namespace App::Object
 		a_ar.Field("UperAttackApproachSpeedScale", m_approachSpeedScale);
 		a_ar.Field("UperAttackUnderDistance", m_underDistance);
 		a_ar.Field("UperAttackApproachMaxTime", m_approachMaxTime);
-		a_ar.Field("UperAttackSpeedScale", m_uperSpeedScale);
+		a_ar.Field("UperAttackSpeedScale", m_upperSpeedScale);
 		a_ar.Field("UperAttackOvershootHeight", m_overshootHeight);
-		a_ar.Field("UperAttackMaxTime", m_uperMaxTime);
+		a_ar.Field("UperAttackMaxTime", m_upperMaxTime);
 		a_ar.Field("UperAttackRecoverTime", m_recoverTime);
 		a_ar.Field("UperAttackRecoverThrottle", m_recoverThrottle);
 	}
 
-	void SwarmBossUperAttackState::DrawInspector()
+	void SwarmBossUpperAttackState::DrawInspector()
 	{
 		Engine::EditorField::Field("潜る深さ", m_burrowDepth, 0.5f, 0.0f);
 		Engine::EditorField::Field("深さの許容範囲", m_depthTolerance, 0.1f, 0.0f);
@@ -274,9 +274,9 @@ namespace App::Object
 		Engine::EditorField::Field("地中移動の速さの倍率", m_approachSpeedScale, 0.05f, 0.0f);
 		Engine::EditorField::Field("真下とみなす距離", m_underDistance, 0.1f, 0.0f);
 		Engine::EditorField::Field("地中移動の最長時間", m_approachMaxTime, 0.1f, 0.0f);
-		Engine::EditorField::Field("突き上げの速さの倍率", m_uperSpeedScale, 0.05f, 0.0f);
+		Engine::EditorField::Field("突き上げの速さの倍率", m_upperSpeedScale, 0.05f, 0.0f);
 		Engine::EditorField::Field("突き上げをやめる高さ", m_overshootHeight, 0.5f, 0.0f);
-		Engine::EditorField::Field("突き上げの最長時間", m_uperMaxTime, 0.1f, 0.0f);
+		Engine::EditorField::Field("突き上げの最長時間", m_upperMaxTime, 0.1f, 0.0f);
 		Engine::EditorField::Field("余韻の長さ", m_recoverTime, 0.05f, 0.0f);
 		Engine::EditorField::Field("余韻中の移動入力の強さ", m_recoverThrottle, 0.01f, 0.0f, 1.0f);
 		Engine::EditorField::Tooltip("小隊長の倍率を超える速さにすると列が千切れる");

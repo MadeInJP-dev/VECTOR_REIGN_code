@@ -631,7 +631,7 @@
     <Filter Include="Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter">
       <UniqueIdentifier>{9d24b36b-94b3-451e-b3df-6f40b5602b88}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Physics\Core\PysicsObjectLayerPairFilter">
+    <Filter Include="Physics\Core\PhysicsObjectLayerPairFilter">
       <UniqueIdentifier>{a288b10f-d350-4929-af84-199ba965e86f}</UniqueIdentifier>
     </Filter>
     <Filter Include="Physics\Internal">
@@ -763,7 +763,7 @@
     <Filter Include="Resource\Data\Texture\IO">
       <UniqueIdentifier>{fb9f49a2-6db4-4eb1-9e3e-ab3081fc8735}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource\Data\Texture\IO\Creater">
+    <Filter Include="Resource\Data\Texture\IO\Creator">
       <UniqueIdentifier>{b4513f5b-7bf7-45a8-b534-1dbb01ac4756}</UniqueIdentifier>
     </Filter>
     <Filter Include="Resource\Data\Texture\IO\Importer">
@@ -1235,8 +1235,8 @@
     <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\TextureIO.cpp">
       <Filter>Resource\Data\Texture\IO</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Creater\TextureCreater.cpp">
-      <Filter>Resource\Data\Texture\IO\Creater</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Creator\TextureCreator.cpp">
+      <Filter>Resource\Data\Texture\IO\Creator</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Texture\IO\Importer\TextureImporter.cpp">
       <Filter>Resource\Data\Texture\IO\Importer</Filter>
@@ -1487,8 +1487,8 @@
     <ClCompile Include="Source\Engine\Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter\PhysicsObjectVsBroadPhaseLayerFilter.cpp">
       <Filter>Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Physics\Core\PysicsObjectLayerPairFilter\PysicsObjectLayerPairFilter.cpp">
-      <Filter>Physics\Core\PysicsObjectLayerPairFilter</Filter>
+    <ClCompile Include="Source\Engine\Physics\Core\PhysicsObjectLayerPairFilter\PhysicsObjectLayerPairFilter.cpp">
+      <Filter>Physics\Core\PhysicsObjectLayerPairFilter</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\ECS\World\EntityManager\EntityManager.cpp">
       <Filter>ECS\World\EntityManager</Filter>
@@ -2129,8 +2129,8 @@
     <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\TextureIO.h">
       <Filter>Resource\Data\Texture\IO</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Creater\TextureCreater.h">
-      <Filter>Resource\Data\Texture\IO\Creater</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Creator\TextureCreator.h">
+      <Filter>Resource\Data\Texture\IO\Creator</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Texture\IO\Importer\TextureImporter.h">
       <Filter>Resource\Data\Texture\IO\Importer</Filter>
@@ -2444,8 +2444,8 @@
     <ClInclude Include="Source\Engine\Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter\PhysicsObjectVsBroadPhaseLayerFilter.h">
       <Filter>Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Physics\Core\PysicsObjectLayerPairFilter\PysicsObjectLayerPairFilter.h">
-      <Filter>Physics\Core\PysicsObjectLayerPairFilter</Filter>
+    <ClInclude Include="Source\Engine\Physics\Core\PhysicsObjectLayerPairFilter\PhysicsObjectLayerPairFilter.h">
+      <Filter>Physics\Core\PhysicsObjectLayerPairFilter</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Physics\Internal\JoltMath.h">
       <Filter>Physics\Internal</Filter>
