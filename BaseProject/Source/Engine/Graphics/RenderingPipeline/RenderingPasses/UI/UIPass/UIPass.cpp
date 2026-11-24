@@ -76,8 +76,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void UIPass::Archive(Engine::Persistence::Archive& a_arch)
+	void UIPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

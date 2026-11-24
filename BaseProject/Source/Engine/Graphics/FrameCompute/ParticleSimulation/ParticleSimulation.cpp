@@ -76,6 +76,24 @@ namespace
 		uint32_t pad[3] = {};
 	};
 	static_assert(sizeof(SortCB) == 48, "HLSL 側 CBParticleSort と大きさを合わせること");
+
+	//======================================================================================
+	// 更新するプールか
+	//
+	// 眠っているプール(最後に出してから最大寿命が経った)には生きている粒が無い。
+	// 更新は容量ぶん走るので、回さずに飛ばす。
+	// 引数バッファと生存リストが無ければ、更新シェーダーの書き先が無い
+	//======================================================================================
+	bool IsUpdatable(
+		const Engine::Graphics::Particle::ParticleBufferManager& a_manager,
+		const Engine::Handle<Engine::Resource::ParticlesAsset>& a_handle,
+		const std::unique_ptr<Engine::Graphics::Particle::GPUParticlePool>& a_upPool)
+	{
+		if (!a_upPool) return false;
+		if (!a_manager.IsReady(a_handle)) return false;
+		if (!a_manager.IsAwake(a_handle)) return false;
+		return a_upPool->GetDrawArgsResource() && a_upPool->RefAliveList().GetResource();
+	}
 }
 
 namespace Engine::Graphics
@@ -135,6 +153,10 @@ namespace Engine::Graphics
 		return a_outPSO.IsValid();
 	}
 
+	//======================================================================================
+	// 伸ばす → 発生 → 更新 の順で回す。
+	// 発生と更新は同じ deadList / counter を触るので、各段の中で Dispatch のたびに UAV バリアで区切る
+	//======================================================================================
 	void ParticleSimulation::Execute(GraphicsEngine* a_pGE, RenderContext* a_pCtx)
 	{
 		if (!a_pGE || !a_pCtx) return;
@@ -146,88 +168,94 @@ namespace Engine::Graphics
 		auto* _pParticleManager = a_pGE->RefParticleManager();
 		if (!_pParticleManager) return;
 
-		//----------------------------------------------------------------------------------
-		// 容量を伸ばす(発生より前)
-		//
-		// UploadEmitData が「足りない」と見たプールだけ。
-		// 作り直して古い中身を写し(BeginGrowPool)、増えた範囲を CS で使えるようにする :
-		//   mode 0 : 増えた粒を 0 で埋め、その番号をデッドリストの上へ積む(カウンターは読むだけ)
-		//   mode 1 : カウンターを増えたぶん足す(1スレッド)
-		// 2つの間は UAV バリアで区切る(読み終わる前に足すと積む位置がずれる)。
-		// 伸ばす CS が読めていなければ伸ばさない(出す数は空きが無いぶん減るだけで、壊れはしない)
-		//----------------------------------------------------------------------------------
-		const bool _isGrowReady = m_growRootSig.IsValid() && m_growPSO.IsValid();
-		if (_isGrowReady)
-		{
-			for (auto& [_handle, _pool] : _pParticleManager->GetPoolMap())
-			{
-				if (!_pool) continue;
-				if (!_pParticleManager->HasGrowTarget(_handle)) continue;
-				if (!_pParticleManager->BeginGrowPool(_handle, _pCmd)) continue;
+		GrowPools(a_pCtx, *_pParticleManager, _pCmd);
 
-				const UINT _oldCapacity = _pool->GetGrowFromCapacity();
-				const UINT _addCount = _pool->GetMaxCapacity() - _oldCapacity;
-
-				a_pCtx->BindBindlessHeaps();
-				a_pCtx->SetComputeRootSignature(m_growRootSig);
-				a_pCtx->SetComputePSO(m_growPSO);
-
-				// ※ HLSL 側 GrowParam(GrowParticlePool.hlsl)と並びを合わせること
-				UINT _growParam[] = {
-					_pool->GetParticlePoolUAV().GetIndex(),
-					_pool->GetDeadListUAV().GetIndex(),
-					_pool->GetCounterUAV().GetIndex(),
-					_oldCapacity,
-					_addCount,
-					0u,		// mode 0 : 埋めて積む
-				};
-				a_pCtx->ComputeBindDescriptorIndices(0, _growParam);
-
-				// シェーダーの numthreads(64) と合わせる
-				constexpr UINT GROW_THREAD_GROUP_SIZE = 64u;
-				a_pCtx->Dispatch((_addCount + GROW_THREAD_GROUP_SIZE - 1u) / GROW_THREAD_GROUP_SIZE, 1, 1);
-
-				D3D12::UAVBarrier(
-					_pCmd,
-					{
-						_pool->GetParticlePoolResource(),
-						_pool->GetDeadListResource(),
-						_pool->GetCounterResource()
-					}
-				);
-
-				_growParam[5] = 1u;		// mode 1 : カウンターを足す
-				a_pCtx->ComputeBindDescriptorIndices(0, _growParam);
-				a_pCtx->Dispatch(1, 1, 1);
-
-				// COMMON へ戻す(遷移が CS の書き込みの完了待ちも兼ねる)。
-				// この下の発生と更新は COMMON から使う
-				_pool->EndGrow(_pCmd);
-			}
-		}
-
-		//----------------------------------------------------------------------------------
-		// 発生
-		//----------------------------------------------------------------------------------
 		// このフレームの乱数の種を進める
 		++m_frameCounter;
+		const UINT _emitIndex = EmitParticles(a_pCtx, *_pParticleManager, _pCmd);
 
-		//----------------------------------------------------------------------------------
+		UpdateParticles(a_pGE, a_pCtx, *_pParticleManager, _pCmd, _emitIndex);
+	}
+
+	//======================================================================================
+	// 容量を伸ばす(発生より前)
+	//
+	// UploadEmitData が「足りない」と見たプールだけ。
+	// 作り直して古い中身を写し(BeginGrowPool)、増えた範囲を CS で使えるようにする :
+	//   mode 0 : 増えた粒を 0 で埋め、その番号をデッドリストの上へ積む(カウンターは読むだけ)
+	//   mode 1 : カウンターを増えたぶん足す(1スレッド)
+	// 2つの間は UAV バリアで区切る(読み終わる前に足すと積む位置がずれる)。
+	// 伸ばす CS が読めていなければ伸ばさない(出す数は空きが無いぶん減るだけで、壊れはしない)
+	//======================================================================================
+	void ParticleSimulation::GrowPools(RenderContext* a_pCtx, Particle::ParticleBufferManager& a_manager, D3D12::GraphicsCommandList* a_pCmd)
+	{
+		// 伸ばす CS が読めていなければ伸ばさない
+		if (!m_growRootSig.IsValid() || !m_growPSO.IsValid()) return;
+
+		for (auto& [_handle, _pool] : a_manager.GetPoolMap())
+		{
+			if (!_pool) continue;
+			if (!a_manager.HasGrowTarget(_handle)) continue;
+			if (!a_manager.BeginGrowPool(_handle, a_pCmd)) continue;
+
+			const UINT _oldCapacity = _pool->GetGrowFromCapacity();
+			const UINT _addCount = _pool->GetMaxCapacity() - _oldCapacity;
+
+			a_pCtx->BindBindlessHeaps();
+			a_pCtx->SetComputeRootSignature(m_growRootSig);
+			a_pCtx->SetComputePSO(m_growPSO);
+
+			// ※ HLSL 側 GrowParam(GrowParticlePool.hlsl)と並びを合わせること
+			UINT _growParam[] = {
+				_pool->GetParticlePoolUAV().GetIndex(),
+				_pool->GetDeadListUAV().GetIndex(),
+				_pool->GetCounterUAV().GetIndex(),
+				_oldCapacity,
+				_addCount,
+				0u,		// mode 0 : 埋めて積む
+			};
+			a_pCtx->ComputeBindDescriptorIndices(0, _growParam);
+
+			// シェーダーの numthreads(64) と合わせる
+			constexpr UINT GROW_THREAD_GROUP_SIZE = 64u;
+			a_pCtx->Dispatch((_addCount + GROW_THREAD_GROUP_SIZE - 1u) / GROW_THREAD_GROUP_SIZE, 1, 1);
+
+			D3D12::UAVBarrier(
+				a_pCmd,
+				{
+					_pool->GetParticlePoolResource(),
+					_pool->GetDeadListResource(),
+					_pool->GetCounterResource()
+				}
+			);
+
+			_growParam[5] = 1u;		// mode 1 : カウンターを足す
+			a_pCtx->ComputeBindDescriptorIndices(0, _growParam);
+			a_pCtx->Dispatch(1, 1, 1);
+
+			// COMMON へ戻す(遷移が CS の書き込みの完了待ちも兼ねる)。
+			// この下の発生と更新は COMMON から使う
+			_pool->EndGrow(a_pCmd);
+		}
+	}
+
+	// 発生 : 戻り値は発生命令の SRV 番号(更新でも席を埋めるのに使う)
+	UINT ParticleSimulation::EmitParticles(RenderContext* a_pCtx, Particle::ParticleBufferManager& a_manager, D3D12::GraphicsCommandList* a_pCmd)
+	{
 		// 発生命令は全プール共通の1本(UploadEmitData がつなげて送ったもの)。
 		// プールごとに「どこからどこまでか」を引いて、そこだけを読ませる。
 		// まだ一度も送っていなければ、出す命令はどこにも無い
-		//----------------------------------------------------------------------------------
-		const auto* _pEmitBuff = _pParticleManager->GetEmitterBuffer();
+		const auto* _pEmitBuff = a_manager.GetEmitterBuffer();
 		const UINT _emitIndex = _pEmitBuff ? static_cast<UINT>(_pEmitBuff->GetSRVHandle().GetIndex()) : 0xFFFFFFFFu;
 
-		for (auto& [_handle, _pool] : _pParticleManager->GetPoolMap())
+		for (auto& [_handle, _pool] : a_manager.GetPoolMap())
 		{
 			if (!_pool || !_pEmitBuff) continue;
 			// プールが読み込み済みかチェック
-			if (!_pParticleManager->IsReady(_handle)) continue;
+			if (!a_manager.IsReady(_handle)) continue;
 
 			// このフレームに出す粒が無いなら何もしない
-			const auto _range = _pParticleManager->GetEmitRange(_handle);
+			const auto _range = a_manager.GetEmitRange(_handle);
 			if (_range.count == 0 || _range.emitTotal == 0) continue;
 
 			// ヒープとルートシグネチャ、PSOをセット
@@ -255,7 +283,7 @@ namespace Engine::Graphics
 
 			// プールごとにも種をずらす(同一フレームに複数プールが出しても被らないように)
 			_cbEmit.frameSeed = m_frameCounter * 2654435761u + _handle.id;
-			a_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<EmitCB>(_pCmd, 0, _cbEmit);
+			a_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<EmitCB>(a_pCmd, 0, _cbEmit);
 
 			// GPUパーティクルプールバインド : 本体 / デッドリスト / カウンターの順(シェーダーの u0-u2 と同じ)
 			const UINT _poolIndices[] = {
@@ -282,7 +310,7 @@ namespace Engine::Graphics
 			// ・返却したインデックスがカウンターの上に取り残されて二度と拾われない
 			// が起き、空きスロットが少しずつ減り続けてエミット数が先細りする
 			D3D12::UAVBarrier(
-				_pCmd,
+				a_pCmd,
 				{
 					_pool->GetParticlePoolResource(),
 					_pool->GetDeadListResource(),
@@ -291,14 +319,21 @@ namespace Engine::Graphics
 			);
 		}
 
-		//----------------------------------------------------------------------------------
-		// 更新
-		//
+		return _emitIndex;
+	}
+
+	// 更新 : 描画設定の表を組み、プールごとに粒を進めて、描く一覧へ集めて並べる
+	void ParticleSimulation::UpdateParticles(
+		GraphicsEngine* a_pGE,
+		RenderContext* a_pCtx,
+		Particle::ParticleBufferManager& a_manager,
+		D3D12::GraphicsCommandList* a_pCmd,
+		UINT a_emitIndex)
+	{
 		// 発生源の席は全プール共通の1本。まだ一度も転送されていなければ
 		// 引けない番号で読ませないよう、更新ごと見送る
 		// (席 0 は初期化で取っているので、最初のフレームの転送で必ずできる)
-		//----------------------------------------------------------------------------------
-		const auto* _pSlotPool = _pParticleManager->GetEmitterSlotPool();
+		const auto* _pSlotPool = a_manager.GetEmitterSlotPool();
 		if (!_pSlotPool) return;
 		const UINT _slotSRVIndex = _pSlotPool->GetSRVIndex();
 		if (_slotSRVIndex == (std::numeric_limits<UINT>::max)()) return;
@@ -313,49 +348,9 @@ namespace Engine::Graphics
 		// 描く板ポリのインデックス数。ParticlePass が張るもの(平らな1枚板)と合わせる
 		const UINT _quadIndexCount = a_pGE->RefQuadPolygon() ? a_pGE->RefQuadPolygon()->GetIndexCount() : 0u;
 
-		// 更新するプールか。
-		// 眠っているプール(最後に出してから最大寿命が経った)には生きている粒が無い。
-		// 更新は容量ぶん走るので、回さずに飛ばす。
-		// 引数バッファと生存リストが無ければ、更新シェーダーの書き先が無い
-		auto _isUpdatable = [_pParticleManager](const Handle<Resource::ParticlesAsset>& a_handle, const auto& a_upPool)
-			{
-				if (!a_upPool) return false;
-				if (!_pParticleManager->IsReady(a_handle)) return false;
-				if (!_pParticleManager->IsAwake(a_handle)) return false;
-				return a_upPool->GetDrawArgsResource() && a_upPool->RefAliveList().GetResource();
-			};
-
-		//----------------------------------------------------------------------------------
-		// 描画設定の表を組む
-		//
-		// 更新するプールのうち、アセットと絵が引けるもの(描けるもの)を全部積む。
-		// 粒は集めるときに表の番号を持たせ、描くときにその番号で設定を引く
-		//----------------------------------------------------------------------------------
-		auto* _pDrawTable = _pParticleManager->RefDrawTable();
+		auto* _pDrawTable = a_manager.RefDrawTable();
 		if (!_pDrawTable || !m_pResourceManager) return;
-
-		_pDrawTable->BeginBuild();
-		for (auto& [_handle, _pool] : _pParticleManager->GetPoolMap())
-		{
-			if (!_isUpdatable(_handle, _pool)) continue;
-
-			const auto* _pParticle = m_pResourceManager->Get(_handle);
-			if (!_pParticle) continue;
-			const auto* _pTex = m_pResourceManager->Get(_pParticle->GetTexHandle());
-			if (!_pTex) continue;
-
-			_pDrawTable->AddRecord(
-				_handle,
-				MakeDrawRecord(*_pool, *_pParticle, _pTex->GetSRV().GetIndex()),
-				_pool->GetMaxCapacity(),
-				_pParticle->GetSortOrder(),
-				_pParticle->GetName());
-		}
-		_pDrawTable->Commit(
-			a_pGE->RefRenderDevice()->RefDevice(),
-			a_pGE->RefDescriptorHeapManager(),
-			_pCmd,
-			a_pGE->RefRenderDevice()->GetCurrentFrameIndex());
+		BuildDrawTable(a_pGE, a_manager, *_pDrawTable, a_pCmd);
 
 		//----------------------------------------------------------------------------------
 		// 粒を集める準備(加算も半透明も同じ一覧へ集める)
@@ -376,118 +371,11 @@ namespace Engine::Graphics
 			BeginGatherSortList(a_pCtx, *_pDrawTable, _quadIndexCount);
 		}
 
-		for (auto& [_handle, _pool] : _pParticleManager->GetPoolMap())
+		for (auto& [_handle, _pool] : a_manager.GetPoolMap())
 		{
-			if (!_isUpdatable(_handle, _pool)) continue;
+			if (!IsUpdatable(a_manager, _handle, _pool)) continue;
 
-			// ヒープを先に張る。
-			// ルートシグネチャが CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED のときは、
-			// SetComputeRootSignature より前に SetDescriptorHeaps を済ませておく決まり
-			// (このフレームに発生命令が無いと、上の発生ループで張られていない)
-			a_pCtx->BindBindlessHeaps();
-
-			//------------------------------------------------------------------
-			// 間接描画の引数をリセットする
-			//
-			// フレームの頭は COMMON(前のフレームの終わりで FinishFrame が戻す)なので、書く前に UAV へ。
-			// 生存リストも Update が書くので一緒に UAV へ。
-			// インスタンス数は 0 から始め、Update が生き残った粒を数えて足す。
-			// インデックス数は描く板ポリ(ParticlePass が張るもの)と合わせる
-			//------------------------------------------------------------------
-			_pool->RefDrawArgs().Barrier(_pCmd, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-			_pool->RefAliveList().Barrier(_pCmd, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-
-			a_pCtx->SetComputeRootSignature(m_resetRootSig);
-			a_pCtx->SetComputePSO(m_resetPSO);
-			const UINT _resetParam[] = {
-				_pool->RefDrawArgs().GetUAV().GetIndex(),	// 引数バッファの UAV 番号
-				_quadIndexCount,							// 板ポリのインデックス数(1枚板なら 6)
-				0u,											// インスタンス数(Update が数えて足す)
-			};
-			a_pCtx->ComputeBindDescriptorIndices(0, _resetParam);
-			a_pCtx->Dispatch(1, 1, 1);
-			D3D12::UAVBarrier(_pCmd, { _pool->RefDrawArgs().GetResource() });
-
-			// ルートシグネチャ、PSOをセット
-			a_pCtx->SetComputeRootSignature(m_updateRootSig);
-			a_pCtx->SetComputePSO(m_pPSOManager->GetPSO(m_updatePSO));
-
-			// 更新設定バインド
-			// ※ HLSL 側 UpdateCB(UpdateParticleShader.hlsl)と並びを合わせること
-			struct UpdateCB
-			{
-				float deltaTime;
-				Math::Vector3 gravity;
-
-				float drag;
-				Math::Vector3 pad;
-			};
-			// 固定値だと実フレームレートと寿命の減りが一致しない(重いほど長生きする)ため
-			// 実際の経過時間を渡す
-			// 重ねたシーン(ポーズ・リザルト)で下のシーンが止まっている間は粒子も止める
-			UpdateCB _cbData = {};
-			_cbData.deltaTime = _pParticleManager->IsTimeFrozen() ? 0.0f : MainEngine::Instance().GetDeltaTime();
-
-			// 重力と減衰はアセット単位。プールごとに回しているのでここで引ける
-			const auto* _pParticle = m_pResourceManager ? m_pResourceManager->Get(_handle) : nullptr;
-			if (_pParticle)
-			{
-				// GravityPow は「重力をどれだけ受けるか」の倍率。
-				// 1 で普通に落ち、0 で無重力、負にすると浮き上がる(煙向き)
-				constexpr float GRAVITY = 9.81f;
-				_cbData.gravity = { 0.0f, -GRAVITY * _pParticle->GetGravityPow(), 0.0f };
-
-				_cbData.drag = _pParticle->GetDrag();
-			}
-
-			a_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<UpdateCB>(_pCmd, 0, _cbData);
-
-			// 命令と発生源の席のバインド。並びはシェーダーの PassDescriptorIndex0(命令 → 席)と同じ。
-			// 更新シェーダーは発生命令を読まないが、ルートシグネチャの席は埋めておく(共通の1本の番号)。
-			// 発生源の席はローカル空間の粒に重力を掛けるときに読む(席の回転で重力をローカルへ回す)
-			{
-				const UINT _updateIndices[] = {
-					_emitIndex,
-					_slotSRVIndex,
-				};
-				a_pCtx->ComputeBindDescriptorIndices(1, _updateIndices);
-			}
-
-			// GPUパーティクルプールバインド。並びはシェーダーの PassDescriptorIndex1 と同じ :
-			// 本体 / デッドリスト / カウンター / 生存リスト / 間接描画の引数
-			// (発生シェーダーは前の3つだけ。こちらは生き残りを積む先と数える先も渡す)
-			const UINT _poolIndices[] = {
-				_pool->GetParticlePoolUAV().GetIndex(),
-				_pool->GetDeadListUAV().GetIndex(),
-				_pool->GetCounterUAV().GetIndex(),
-				_pool->GetAliveListUAV().GetIndex(),
-				_pool->RefDrawArgs().GetUAV().GetIndex(),
-			};
-			a_pCtx->ComputeBindDescriptorIndices(2, _poolIndices);
-
-			// 実行
-			// 切り上げること。切り捨てると容量が32の倍数でない場合に
-			// 末尾のパーティクルが一度も更新されず、寿命が減らないまま残り続ける。
-			// (デッドリストは末尾から取り出すので、最初に発生した粒がまさにそこに入る)
-			// シェーダー側は GetDimensions で範囲外スレッドを弾いているため多い分は安全
-			const UINT _threadNum = _pool->GetMaxCapacity();
-			const UINT _dispatchNum = (_threadNum + 31u) / 32u;
-			a_pCtx->Dispatch(_dispatchNum, 1, 1);
-
-			// ★UAVバリア必須。
-			// 次フレームの発生が同じ deadList / counter から取り出す。
-			// D3D12 は同一キューでもバリアが無ければ Dispatch 同士が重なって走れるため、
-			// (コマンドリストをまたいでも)ここで区切らないと
-			// このフレームの返却が終わる前に次の取り出しが走り、
-			// 空きスロットが取りこぼされて減り続ける
-			D3D12::UAVBarrier(
-				_pCmd,
-				{
-					_pool->GetParticlePoolResource(),
-					_pool->GetDeadListResource(),
-					_pool->GetCounterResource()
-				}
-			);
+			UpdatePool(a_pCtx, a_manager, _handle, *_pool, a_pCmd, a_emitIndex, _slotSRVIndex, _quadIndexCount);
 
 			// 粒は全アセットぶん1本の一覧へ集める(並べるのは全プールの後)。
 			// 加算も集める : 煙(半透明)と前後を並べないと、煙の奥の炎が煙の上に乗って見える
@@ -503,8 +391,8 @@ namespace Engine::Graphics
 			// 描画で読むので、引数は間接引数の状態へ、生存リストは VS が SRV で読む状態へ。
 			// 遷移のバリアが Update の書き込みの完了待ちも兼ねる。
 			// 印を立てたプールだけが描かれ、フレームの終わりで COMMON へ戻される
-			_pool->RefDrawArgs().Barrier(_pCmd, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT);
-			_pool->RefAliveList().Barrier(_pCmd, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+			_pool->RefDrawArgs().Barrier(a_pCmd, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT);
+			_pool->RefAliveList().Barrier(a_pCmd, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
 			_pool->SetArgsReady(true);
 		}
 
@@ -513,6 +401,163 @@ namespace Engine::Graphics
 		{
 			SortParticles(a_pCtx, *_pDrawTable, _cameraPos);
 		}
+	}
+
+	//======================================================================================
+	// 描画設定の表を組む
+	//
+	// 更新するプールのうち、アセットと絵が引けるもの(描けるもの)を全部積む。
+	// 粒は集めるときに表の番号を持たせ、描くときにその番号で設定を引く
+	//======================================================================================
+	void ParticleSimulation::BuildDrawTable(
+		GraphicsEngine* a_pGE,
+		Particle::ParticleBufferManager& a_manager,
+		Particle::ParticleDrawTable& a_table,
+		D3D12::GraphicsCommandList* a_pCmd)
+	{
+		a_table.BeginBuild();
+		for (auto& [_handle, _pool] : a_manager.GetPoolMap())
+		{
+			if (!IsUpdatable(a_manager, _handle, _pool)) continue;
+
+			const auto* _pParticle = m_pResourceManager->Get(_handle);
+			if (!_pParticle) continue;
+			const auto* _pTex = m_pResourceManager->Get(_pParticle->GetTexHandle());
+			if (!_pTex) continue;
+
+			a_table.AddRecord(
+				_handle,
+				MakeDrawRecord(*_pool, *_pParticle, _pTex->GetSRV().GetIndex()),
+				_pool->GetMaxCapacity(),
+				_pParticle->GetSortOrder(),
+				_pParticle->GetName());
+		}
+		a_table.Commit(
+			a_pGE->RefRenderDevice()->RefDevice(),
+			a_pGE->RefDescriptorHeapManager(),
+			a_pCmd,
+			a_pGE->RefRenderDevice()->GetCurrentFrameIndex());
+	}
+
+	// 1プールぶんの更新 : 間接描画の引数を 0 に戻してから、粒を進めて生き残りを数える
+	void ParticleSimulation::UpdatePool(
+		RenderContext* a_pCtx,
+		Particle::ParticleBufferManager& a_manager,
+		const Handle<Resource::ParticlesAsset>& a_handle,
+		Particle::GPUParticlePool& a_pool,
+		D3D12::GraphicsCommandList* a_pCmd,
+		UINT a_emitIndex,
+		UINT a_slotSRVIndex,
+		UINT a_quadIndexCount)
+	{
+		// ヒープを先に張る。
+		// ルートシグネチャが CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED のときは、
+		// SetComputeRootSignature より前に SetDescriptorHeaps を済ませておく決まり
+		// (このフレームに発生命令が無いと、上の発生ループで張られていない)
+		a_pCtx->BindBindlessHeaps();
+
+		//------------------------------------------------------------------
+		// 間接描画の引数をリセットする
+		//
+		// フレームの頭は COMMON(前のフレームの終わりで FinishFrame が戻す)なので、書く前に UAV へ。
+		// 生存リストも Update が書くので一緒に UAV へ。
+		// インスタンス数は 0 から始め、Update が生き残った粒を数えて足す。
+		// インデックス数は描く板ポリ(ParticlePass が張るもの)と合わせる
+		//------------------------------------------------------------------
+		a_pool.RefDrawArgs().Barrier(a_pCmd, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+		a_pool.RefAliveList().Barrier(a_pCmd, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+
+		a_pCtx->SetComputeRootSignature(m_resetRootSig);
+		a_pCtx->SetComputePSO(m_resetPSO);
+		const UINT _resetParam[] = {
+			a_pool.RefDrawArgs().GetUAV().GetIndex(),	// 引数バッファの UAV 番号
+			a_quadIndexCount,							// 板ポリのインデックス数(1枚板なら 6)
+			0u,											// インスタンス数(Update が数えて足す)
+		};
+		a_pCtx->ComputeBindDescriptorIndices(0, _resetParam);
+		a_pCtx->Dispatch(1, 1, 1);
+		D3D12::UAVBarrier(a_pCmd, { a_pool.RefDrawArgs().GetResource() });
+
+		// ルートシグネチャ、PSOをセット
+		a_pCtx->SetComputeRootSignature(m_updateRootSig);
+		a_pCtx->SetComputePSO(m_pPSOManager->GetPSO(m_updatePSO));
+
+		// 更新設定バインド
+		// ※ HLSL 側 UpdateCB(UpdateParticleShader.hlsl)と並びを合わせること
+		struct UpdateCB
+		{
+			float deltaTime;
+			Math::Vector3 gravity;
+
+			float drag;
+			Math::Vector3 pad;
+		};
+		// 固定値だと実フレームレートと寿命の減りが一致しない(重いほど長生きする)ため
+		// 実際の経過時間を渡す
+		// 重ねたシーン(ポーズ・リザルト)で下のシーンが止まっている間は粒子も止める
+		UpdateCB _cbData = {};
+		_cbData.deltaTime = a_manager.IsTimeFrozen() ? 0.0f : MainEngine::Instance().GetDeltaTime();
+
+		// 重力と減衰はアセット単位。プールごとに回しているのでここで引ける
+		const auto* _pParticle = m_pResourceManager ? m_pResourceManager->Get(a_handle) : nullptr;
+		if (_pParticle)
+		{
+			// GravityPow は「重力をどれだけ受けるか」の倍率。
+			// 1 で普通に落ち、0 で無重力、負にすると浮き上がる(煙向き)
+			constexpr float GRAVITY = 9.81f;
+			_cbData.gravity = { 0.0f, -GRAVITY * _pParticle->GetGravityPow(), 0.0f };
+
+			_cbData.drag = _pParticle->GetDrag();
+		}
+
+		a_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<UpdateCB>(a_pCmd, 0, _cbData);
+
+		// 命令と発生源の席のバインド。並びはシェーダーの PassDescriptorIndex0(命令 → 席)と同じ。
+		// 更新シェーダーは発生命令を読まないが、ルートシグネチャの席は埋めておく(共通の1本の番号)。
+		// 発生源の席はローカル空間の粒に重力を掛けるときに読む(席の回転で重力をローカルへ回す)
+		{
+			const UINT _updateIndices[] = {
+				a_emitIndex,
+				a_slotSRVIndex,
+			};
+			a_pCtx->ComputeBindDescriptorIndices(1, _updateIndices);
+		}
+
+		// GPUパーティクルプールバインド。並びはシェーダーの PassDescriptorIndex1 と同じ :
+		// 本体 / デッドリスト / カウンター / 生存リスト / 間接描画の引数
+		// (発生シェーダーは前の3つだけ。こちらは生き残りを積む先と数える先も渡す)
+		const UINT _poolIndices[] = {
+			a_pool.GetParticlePoolUAV().GetIndex(),
+			a_pool.GetDeadListUAV().GetIndex(),
+			a_pool.GetCounterUAV().GetIndex(),
+			a_pool.GetAliveListUAV().GetIndex(),
+			a_pool.RefDrawArgs().GetUAV().GetIndex(),
+		};
+		a_pCtx->ComputeBindDescriptorIndices(2, _poolIndices);
+
+		// 実行
+		// 切り上げること。切り捨てると容量が32の倍数でない場合に
+		// 末尾のパーティクルが一度も更新されず、寿命が減らないまま残り続ける。
+		// (デッドリストは末尾から取り出すので、最初に発生した粒がまさにそこに入る)
+		// シェーダー側は GetDimensions で範囲外スレッドを弾いているため多い分は安全
+		const UINT _threadNum = a_pool.GetMaxCapacity();
+		const UINT _dispatchNum = (_threadNum + 31u) / 32u;
+		a_pCtx->Dispatch(_dispatchNum, 1, 1);
+
+		// ★UAVバリア必須。
+		// 次フレームの発生が同じ deadList / counter から取り出す。
+		// D3D12 は同一キューでもバリアが無ければ Dispatch 同士が重なって走れるため、
+		// (コマンドリストをまたいでも)ここで区切らないと
+		// このフレームの返却が終わる前に次の取り出しが走り、
+		// 空きスロットが取りこぼされて減り続ける
+		D3D12::UAVBarrier(
+			a_pCmd,
+			{
+				a_pool.GetParticlePoolResource(),
+				a_pool.GetDeadListResource(),
+				a_pool.GetCounterResource()
+			}
+		);
 	}
 
 	//======================================================================================

@@ -14,9 +14,8 @@ namespace Editor::Build
 			EffectAssetConverter() : ResourceSaveConverter(".obeffect") {}
 
 		protected:
-			bool Save(Engine::Resource::EffectAsset& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Save(Engine::Resource::EffectAsset& a_resource, const AssetConvertContext& a_context, std::string& /*a_outError*/) const override
 			{
-				(void)a_outError;
 				Engine::Resource::EffectAssetIO::Write(a_context.filePath, a_resource);
 				return true;
 			}

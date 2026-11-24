@@ -96,8 +96,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void BoundaryPass::Archive(Engine::Persistence::Archive& a_arch)
+	void BoundaryPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

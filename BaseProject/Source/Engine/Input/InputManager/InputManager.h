@@ -10,7 +10,11 @@ namespace Engine::Input
 	class InputDeviceManager;
 
 	/// <summary>
-	/// 様々な入力を管理するクラス : 複数のInputCllectorを管理
+	/// 様々な入力を管理するクラス : 複数のInputCollectorを管理
+	///
+	/// エンジン側の入力の窓口。デバイスの状態を集め、アクション番号で押下を答える。
+	/// どのキーをどのアクションに割り当てるか(ゲームの設定)は持たず、
+	/// それはゲーム側の InputActionManager(Application 層)が決めてここへ流し込む。
 	///
 	/// アクションの指定は ActionID(uint32_t)。取得も登録もこの番号を鍵にしている。
 	/// 引数の ActionKey は番号・enum class・文字列のどれでも受け取れるので、

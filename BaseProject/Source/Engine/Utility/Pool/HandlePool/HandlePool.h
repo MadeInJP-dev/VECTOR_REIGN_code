@@ -2,7 +2,17 @@
 
 namespace Engine::Pool
 {
-	/// <summary>ハンドルを管理するクラス</summary>
+	/// <summary>
+	/// 番号(世代つきハンドル)だけを配るプール。実体は持たない。
+	/// 返した番号を古いハンドルで使うと IsValid が false になる。
+	/// </summary>
+	/// <remarks>
+	/// プールの使い分け :
+	///   HandlePool      番号だけ(実体は呼ぶ側が別に持つ)
+	///   ItemPool        実体を 1 つずつ入れてハンドルで引く。AtomicItemPool はその複数スレッド版
+	///   RangePool       CPU 側の配列から連続した範囲を配る。返した範囲はすぐ使い回す
+	///   RangeAllocator  GPU バッファの範囲を配る。返した範囲は GPU が使い終わるまで待ってから戻す
+	/// </remarks>
 	template<typename T>
 	class HandlePool
 	{

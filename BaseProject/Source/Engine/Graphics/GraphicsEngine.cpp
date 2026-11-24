@@ -151,10 +151,23 @@ namespace Engine::Graphics
 
 		auto* _pDevice = m_upRenderDevice ? m_upRenderDevice->RefDevice() : nullptr;
 
+		InitCoreObjects(_pDevice);
+		InitRenderContexts(a_pCmdList, _pDevice);
+		InitQuadPolygons();
+		InitDrawIndexedSignature(_pDevice);
+		InitFrameBuffers(_pDevice);
+		InitFrameCompute();
+		InitMeshBuffer(a_pCmdList, _pDevice);
+		InitDrawPipeline(a_pCmdList, _pDevice);
+	}
+
+	// パイプラインステート管理・デバッグ線・計測・BLAS の圧縮 : 後の初期化が引くものを先に作る
+	void GraphicsEngine::InitCoreObjects(D3D12::Device* a_pDevice)
+	{
 		// パイプラインステート・ルートシグネチャ管理。
 		// スキニングやパーティクルの用意、パスの組み立てが引くので最初に作る
 		m_upPipelineStateManager = std::make_unique<PipelineStateManager>();
-		m_upPipelineStateManager->Init(_pDevice);
+		m_upPipelineStateManager->Init(a_pDevice);
 
 		// デバッグ用ワイヤーの置き場。
 		// レンダーコンテキストが毎フレーム中身を読むので、先に用意しておく
@@ -165,15 +178,18 @@ namespace Engine::Graphics
 
 		// 静的 BLAS の圧縮。メッシュを読むと頼まれるので、リソースを読み始めるより前に作る
 		m_upBLASCompactor = std::make_unique<Raytracing::BLASCompactor>();
-		m_upBLASCompactor->Init(_pDevice, m_upRenderDevice ? m_upRenderDevice->GetFrameManager() : nullptr);
+		m_upBLASCompactor->Init(a_pDevice, m_upRenderDevice ? m_upRenderDevice->GetFrameManager() : nullptr);
+	}
 
+	void GraphicsEngine::InitRenderContexts(D3D12::GraphicsCommandList* a_pCmdList, D3D12::Device* a_pDevice)
+	{
 		// レンダーコンテキストの作成
 		for (int _i = 0; _i < CPU_FRAME_COUNT; ++_i)
 		{
 			auto _upCtx = std::make_unique<RenderContext>();
 
 			RenderContextDesc _desc = {};
-			_desc.pDevice = _pDevice;
+			_desc.pDevice = a_pDevice;
 			_desc.pHeapManager = m_upDescriptorHeapManager.get();
 			_desc.pPipelineStateManager = m_upPipelineStateManager.get();
 			_desc.pDrawLists = &m_drawLists;
@@ -188,54 +204,63 @@ namespace Engine::Graphics
 			_upCtx->Init(this, a_pCmdList, _desc);
 			m_upRenderContextVec.push_back(std::move(_upCtx));
 		}
+	}
 
-		//------------------------------------------------------------------
-		// 描画用の板ポリ
-		//
-		// UIもパーティクルも同じものを使い回すだけで、フレームごとに書き換えたりしない。
-		// レンダーコンテキストに持たせるとフレーム数ぶん同じ頂点バッファができるので、
-		// エンジンが1つずつ持って配る。
-		//
-		// 湾曲用は横に kCurveDivision 分割したもの。
-		// 4頂点の板をいくら曲げようとしても、間に頂点が無いのでまっすぐな
-		// 台形にしかならない(頂点シェーダーは頂点の位置しか動かせない)。
-		// 縦は分割しない : 曲げる量はUVのx(横位置)だけで決まるので、
-		// 横に割りさえすれば弧になり、縦を割っても頂点が増えるだけで形は変わらない
-		//------------------------------------------------------------------
+	//======================================================================================
+	// 描画用の板ポリ
+	//
+	// UIもパーティクルも同じものを使い回すだけで、フレームごとに書き換えたりしない。
+	// レンダーコンテキストに持たせるとフレーム数ぶん同じ頂点バッファができるので、
+	// エンジンが1つずつ持って配る。
+	//
+	// 湾曲用は横に kCurveDivision 分割したもの。
+	// 4頂点の板をいくら曲げようとしても、間に頂点が無いのでまっすぐな
+	// 台形にしかならない(頂点シェーダーは頂点の位置しか動かせない)。
+	// 縦は分割しない : 曲げる量はUVのx(横位置)だけで決まるので、
+	// 横に割りさえすれば弧になり、縦を割っても頂点が増えるだけで形は変わらない
+	//======================================================================================
+	void GraphicsEngine::InitQuadPolygons()
+	{
 		m_upQuadPolygon = std::make_unique<Resource::QuadPolygon>();
 		m_upQuadPolygon->Init(m_upDescriptorHeapManager.get());
 
 		m_upCurvedQuadPolygon = std::make_unique<Resource::QuadPolygon>();
 		m_upCurvedQuadPolygon->Init(m_upDescriptorHeapManager.get(), CURVE_DIVISION + 1, 2);
+	}
 
-		//------------------------------------------------------------------
-		// 間接描画のコマンドシグネチャ
-		//
-		// 引数バッファの1件 = D3D12_DRAW_INDEXED_ARGUMENTS(DrawIndexedInstanced の5引数)。
-		// 描く引数だけでルート引数(定数・ビュー)は変えないので、ルートシグネチャは渡さない
-		// (D3D12 の決まりで、引数が描画/Dispatch だけのときは nullptr でよい)
-		//------------------------------------------------------------------
-		if (_pDevice)
+	//======================================================================================
+	// 間接描画のコマンドシグネチャ
+	//
+	// 引数バッファの1件 = D3D12_DRAW_INDEXED_ARGUMENTS(DrawIndexedInstanced の5引数)。
+	// 描く引数だけでルート引数(定数・ビュー)は変えないので、ルートシグネチャは渡さない
+	// (D3D12 の決まりで、引数が描画/Dispatch だけのときは nullptr でよい)
+	//======================================================================================
+	void GraphicsEngine::InitDrawIndexedSignature(D3D12::Device* a_pDevice)
+	{
+		if (!a_pDevice) return;
+
+		D3D12_INDIRECT_ARGUMENT_DESC _argDesc = {};
+		_argDesc.Type = D3D12_INDIRECT_ARGUMENT_TYPE_DRAW_INDEXED;
+
+		D3D12_COMMAND_SIGNATURE_DESC _sigDesc = {};
+		_sigDesc.ByteStride = sizeof(D3D12_DRAW_INDEXED_ARGUMENTS);	// 20バイト
+		_sigDesc.NumArgumentDescs = 1;
+		_sigDesc.pArgumentDescs = &_argDesc;
+		_sigDesc.NodeMask = 0;
+
+		if (FAILED(a_pDevice->CreateCommandSignature(&_sigDesc, nullptr, IID_PPV_ARGS(m_cpDrawIndexedSignature.ReleaseAndGetAddressOf()))))
 		{
-			D3D12_INDIRECT_ARGUMENT_DESC _argDesc = {};
-			_argDesc.Type = D3D12_INDIRECT_ARGUMENT_TYPE_DRAW_INDEXED;
-
-			D3D12_COMMAND_SIGNATURE_DESC _sigDesc = {};
-			_sigDesc.ByteStride = sizeof(D3D12_DRAW_INDEXED_ARGUMENTS);	// 20バイト
-			_sigDesc.NumArgumentDescs = 1;
-			_sigDesc.pArgumentDescs = &_argDesc;
-			_sigDesc.NodeMask = 0;
-
-			if (FAILED(_pDevice->CreateCommandSignature(&_sigDesc, nullptr, IID_PPV_ARGS(m_cpDrawIndexedSignature.ReleaseAndGetAddressOf()))))
-			{
-				ENGINE_WARNING("[GraphicsEngine] 間接描画のコマンドシグネチャを作れませんでした");
-			}
-			else
-			{
-				m_cpDrawIndexedSignature->SetName(L"DrawIndexedSignature");
-			}
+			ENGINE_WARNING("[GraphicsEngine] 間接描画のコマンドシグネチャを作れませんでした");
 		}
+		else
+		{
+			m_cpDrawIndexedSignature->SetName(L"DrawIndexedSignature");
+		}
+	}
 
+	// ライト・トレイル・グラウンドフィールドの衝撃 : フレームごとに詰め直すバッファ
+	void GraphicsEngine::InitFrameBuffers(D3D12::Device* a_pDevice)
+	{
 		// ライト
 		// バッファは上限ぶんを固定確保する(FrameLightData::Create の中)。
 		// ライトが増えるたびに作り直すと、GPUが読んでいる最中のリソースを解放することになる
@@ -245,20 +270,23 @@ namespace Engine::Graphics
 		m_upTrailNodePool = std::make_unique<Effect::TrailNodePool>();
 		for (auto& _frameLight : m_frameLightDataArr)
 		{
-			_frameLight.Create(_pDevice, m_upDescriptorHeapManager.get());
+			_frameLight.Create(a_pDevice, m_upDescriptorHeapManager.get());
 		}
 
 		// グラウンドフィールドの衝撃 : ライトと同じく上限ぶんを固定確保する
 		for (auto& _impulseBuffer : m_groundImpulseBufferArr)
 		{
-			_impulseBuffer.Create(_pDevice, m_upDescriptorHeapManager.get(), MAX_GROUND_IMPULSES);
+			_impulseBuffer.Create(a_pDevice, m_upDescriptorHeapManager.get(), MAX_GROUND_IMPULSES);
 		}
+	}
 
-		//------------------------------------------------------------------------------------
-		// カメラに依存しない、フレームに1回で足りるGPU処理
-		//
-		// スキニング・BLAS更新・パーティクルの発生と更新は、どのカメラの描画でも同じ結果を読む
-		//------------------------------------------------------------------------------------
+	//======================================================================================
+	// カメラに依存しない、フレームに1回で足りるGPU処理
+	//
+	// スキニング・BLAS更新・パーティクルの発生と更新は、どのカメラの描画でも同じ結果を読む
+	//======================================================================================
+	void GraphicsEngine::InitFrameCompute()
+	{
 		m_upSkinningCompute = std::make_unique<SkinningCompute>();
 		m_upSkinningCompute->Setup(m_upPipelineStateManager.get(), *m_pResourceManager);
 		m_upParticleSimulation = std::make_unique<ParticleSimulation>();
@@ -267,7 +295,10 @@ namespace Engine::Graphics
 		// シーンの見え方(カメラ・画面効果・空・環境光)
 		m_upSceneView = std::make_unique<SceneView>();
 		m_upSceneView->Init(m_renderWidth, m_renderHeight);
+	}
 
+	void GraphicsEngine::InitMeshBuffer(D3D12::GraphicsCommandList* a_pCmdList, D3D12::Device* a_pDevice)
+	{
 		// バッファ管理クラス
 		BufferSizeDesc _bufferSizeDesc = {};
 		_bufferSizeDesc.staticVertexBufferSize = 20000000;
@@ -276,7 +307,7 @@ namespace Engine::Graphics
 		_bufferSizeDesc.skinVertexBufferSize = 5000000;
 		m_upMeshBufferAllocator = std::make_unique<MeshBufferAllocator>();
 		m_upMeshBufferAllocator->Init(
-			_pDevice,
+			a_pDevice,
 			m_upDescriptorHeapManager.get(),
 			m_upRenderDevice->GetFrameManager(),
 			a_pCmdList,
@@ -294,12 +325,14 @@ namespace Engine::Graphics
 					return _pMeshBufferAllocator->FlushTileMappings(a_type, a_pQueue, a_pFence, a_signalValue);
 				});
 		}
+	}
 
-		//------------------------------------------------------------------------------------
+	// パスの一覧・カメラごとの描画構成・描画要求の受け口・パーティクル・レイトレ
+	void GraphicsEngine::InitDrawPipeline(D3D12::GraphicsCommandList* a_pCmdList, D3D12::Device* a_pDevice)
+	{
 		// 生成できるパスの一覧を作る。
 		// パイプラインアセットのロードで型IDからパスを作り直すのに使うので、
 		// リソースを読み始めるより前に用意しておく必要がある
-		//------------------------------------------------------------------------------------
 		m_upPassMetaRegistry = std::make_unique<Pipeline::PassMetaRegistry>();
 		Pipeline::RegisterBuiltinPasses(*m_upPassMetaRegistry);
 
@@ -317,7 +350,7 @@ namespace Engine::Graphics
 
 		// レイトレワールド構築
 		m_upRayEngine = std::make_unique<Raytracing::RayEngine>();
-		m_upRayEngine->CommitWorld(_pDevice, m_upDescriptorHeapManager.get(), a_pCmdList, m_pResourceManager);
+		m_upRayEngine->CommitWorld(a_pDevice, m_upDescriptorHeapManager.get(), a_pCmdList, m_pResourceManager);
 	}
 
 	Pipeline::PassMetaRegistry* GraphicsEngine::RefPassMetaRegistry()
@@ -449,6 +482,9 @@ namespace Engine::Graphics
 		// 配り直したパス番号とアイテムのパス番号が食い違わないようにする
 		m_upCameraPipelines->BeginFrame();
 	}
+	//======================================================================================
+	// 1フレームの描画(CPU 側) : 段ごとの関数を上から順に通すだけ
+	//======================================================================================
 	void GraphicsEngine::Execute()
 	{
 		// 描画の CPU 側の全体(積み終わった後の並べ替え・アップロード・コマンドの記録・提出)
@@ -458,32 +494,47 @@ namespace Engine::Graphics
 		// 積むのは呼び出し側(Application::MainLoop の GameManager::Draw)の仕事で、
 		// エンジンはゲームを知らない
 		auto* _pCmdList = m_upRenderDevice->AcquireDirectCommandList();
+
+		PrepareFrame(_pCmdList);
+		UploadFrameData();
+		SortDrawItems();
+		ExecuteFrameCompute(_pCmdList);
+		ExecuteCameraPipelinesAndSubmit(_pCmdList);
+	}
+
+	// GPU が使い終わった領域の回収・バックバッファのクリア
+	void GraphicsEngine::PrepareFrame(D3D12::GraphicsCommandList* a_pCmdList)
+	{
 		// GPUが実際に完了させた値 : これ以下でタグ付けされた領域だけをフリーリストに戻す
 		auto _completedFence = m_upRenderDevice->GetCompletedFenceValue();
 
 		// メッシュバッファの更新
-		m_upMeshBufferAllocator->UpdateFrame(_pCmdList, _completedFence);
+		m_upMeshBufferAllocator->UpdateFrame(a_pCmdList, _completedFence);
 
 		// 返すことにした実メモリの外しを、ロードの無いキュー(コピー)にも流しておく。
 		// 流さないとヒープを手放せず、返したことにならない
 		m_upRenderDevice->FlushBeforeExecuteHooks();
 
 		// パーティクルのバッファ更新
-		m_upParticleManager->UploadEmitData(_pCmdList, m_currentFrameIndex);
+		m_upParticleManager->UploadEmitData(a_pCmdList, m_currentFrameIndex);
 
 		// バックバッファを描き込める状態にしてクリアする
-		m_upBackBuffer->TransitionToRenderTarget(_pCmdList);
+		m_upBackBuffer->TransitionToRenderTarget(a_pCmdList);
 		auto _cpuHandle = m_upDescriptorHeapManager->GetCPU(
 			m_upBackBuffer->GetBackBuffer().GetRTV()
 		);
 		// 下地の色 : カメラが無いフレーム(シーンの読み込み中)はこれがそのまま映る。
 		// 固定の灰色にすると、切り替えのたびに染めた色の間へ灰色が挟まる
 		const float _clearColor[] = { m_screenClearColor.r, m_screenClearColor.g, m_screenClearColor.b, 1.0f };
-		_pCmdList->ClearRenderTargetView(_cpuHandle, _clearColor, 0, nullptr);
+		a_pCmdList->ClearRenderTargetView(_cpuHandle, _clearColor, 0, nullptr);
 
 		// レンダーコンテキストにコマンドリストをセット
-		m_upRenderContextVec[m_currentFrameIndex]->SetDirectCommandList(_pCmdList);
+		m_upRenderContextVec[m_currentFrameIndex]->SetDirectCommandList(a_pCmdList);
+	}
 
+	// カメラ・インスタンス・UI・ライト・影のカスケードを GPU へ上げる
+	void GraphicsEngine::UploadFrameData()
+	{
 		// GPUへ送るカメラを確定する。
 		// ECS側のカメラ設定は GameManager::Draw() の中(PreDraw)で済んでいるので、
 		// エディターカメラなどの割り込みはここ(GPUデータ作成の直前)で当たる
@@ -538,15 +589,18 @@ namespace Engine::Graphics
 		// 平行光(上で詰めた先頭)とカメラ(UpdateGPUCameraData で確定)の両方が要るので、この位置。
 		// シャドウマップを使わないフレームはカスケード数 0 になり、描くパスも読むパスも何もしない
 		m_lightManager.BuildShadowCascades(m_upSceneView->GetCPUCameraData());
+	}
 
-		//------------------------------------------------------------------
-		// 半透明の配列を並べる
-		//
-		// 描画要求は積み終わっていて、カメラ(エディターカメラの上書き込み)もここで確定している。
-		// パスを回す前のこの位置で、カメラから遠い順に一度だけ並べておき、
-		// 半透明パス(TransparentPass)はその並びを先頭から描くだけにする。
-		// パスが読むのは共有のカメラなので、どのカメラのパスもこの位置を基準に並ぶ
-		//------------------------------------------------------------------
+	//======================================================================================
+	// 描画アイテムを並べる
+	//
+	// 描画要求は積み終わっていて、カメラ(エディターカメラの上書き込み)もここで確定している。
+	// パスを回す前のこの位置で、カメラから遠い順に一度だけ並べておき、
+	// 半透明パス(TransparentPass)はその並びを先頭から描くだけにする。
+	// パスが読むのは共有のカメラなので、どのカメラのパスもこの位置を基準に並ぶ
+	//======================================================================================
+	void GraphicsEngine::SortDrawItems()
+	{
 		const auto& _cameraData = m_upSceneView->GetCPUCameraData();
 		const Math::Vector3 _cameraPos(_cameraData.pos.x, _cameraData.pos.y, _cameraData.pos.z);
 
@@ -587,14 +641,17 @@ namespace Engine::Graphics
 
 		// トレイルの頂点を上げる。並べ替えるのは描画情報だけなので、頂点はいつ上げてもよい
 		m_upRenderContextVec[m_currentFrameIndex]->UpdateTrailBuffer(m_drawLists.GetTrailVertexVec());
+	}
 
-		//------------------------------------------------------------------
-		// カメラに依存しない毎フレームの計算
-		//
-		// スキニングの結果とBLASは、どのカメラの描画でも同じものを読む。
-		// カメラごとに回すと同じ計算を何度も走らせることになるので、
-		// パイプラインより前でまとめて1回だけ通す
-		//------------------------------------------------------------------
+	//======================================================================================
+	// カメラに依存しない毎フレームの計算
+	//
+	// スキニングの結果とBLASは、どのカメラの描画でも同じものを読む。
+	// カメラごとに回すと同じ計算を何度も走らせることになるので、
+	// パイプラインより前でまとめて1回だけ通す
+	//======================================================================================
+	void GraphicsEngine::ExecuteFrameCompute(D3D12::GraphicsCommandList* a_pCmdList)
+	{
 		{
 			ENGINE_PROFILE_SCOPE("GPUSkinning");
 			m_upSkinningCompute->Execute(this, m_upRenderContextVec[m_currentFrameIndex].get());
@@ -607,7 +664,7 @@ namespace Engine::Graphics
 		// 静的 BLAS の圧縮を進める。差し替えた実体を、この後の TLAS のビルドから指す
 		{
 			ENGINE_PROFILE_SCOPE("BLASCompaction");
-			if (m_upBLASCompactor) m_upBLASCompactor->Execute(_pCmdList);
+			if (m_upBLASCompactor) m_upBLASCompactor->Execute(a_pCmdList);
 		}
 
 		// 発生と更新は間のUAVバリアごと1つの関数にまとめてある。
@@ -616,7 +673,10 @@ namespace Engine::Graphics
 			ENGINE_PROFILE_SCOPE("ParticleSimulation");
 			m_upParticleSimulation->Execute(this, m_upRenderContextVec[m_currentFrameIndex].get());
 		}
+	}
 
+	void GraphicsEngine::ExecuteCameraPipelinesAndSubmit(D3D12::GraphicsCommandList* a_pCmdList)
+	{
 		// カメラごとの描画構成を回す。
 		// 各カメラは自分の最終出力テクスチャへ描くだけで、画面へ出すのは下の PresentTo
 		{
@@ -625,19 +685,19 @@ namespace Engine::Graphics
 		}
 
 		// メインカメラが描いた絵をバックバッファへ載せる
-		m_upCameraPipelines->PresentTo(_pCmdList);
+		m_upCameraPipelines->PresentTo(a_pCmdList);
 
 		// パーティクルの間接描画の引数を COMMON へ戻す。
 		// カメラごとの描画(上の Execute)がすべて読み終わった後、コマンドリストを流す前にやる
 		// (流したあとは COMMON に戻るが、CPU 側の覚えている状態は戻らないため)
 		if (m_upParticleManager)
 		{
-			m_upParticleManager->FinishFrame(_pCmdList);
+			m_upParticleManager->FinishFrame(a_pCmdList);
 		}
 
 		{
 			ENGINE_PROFILE_SCOPE("GfxSubmit");
-			m_upRenderDevice->SubmitDirectCommandList(_pCmdList);
+			m_upRenderDevice->SubmitDirectCommandList(a_pCmdList);
 		}
 		m_upRenderContextVec[m_currentFrameIndex]->SetDirectCommandList(nullptr);
 

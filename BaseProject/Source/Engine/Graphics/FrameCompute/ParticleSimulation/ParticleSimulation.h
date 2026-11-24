@@ -5,12 +5,14 @@
 namespace Engine::Resource
 {
 	class ResourceManager;
+	class ParticlesAsset;
 }
 
 namespace Engine::Graphics::Particle
 {
 	class GPUParticlePool;
 	class ParticleDrawTable;
+	class ParticleBufferManager;
 }
 
 namespace Engine::Graphics
@@ -25,7 +27,7 @@ namespace Engine::Graphics
 	/// 発生(Emit)と更新(Update)は、カメラに依存せずフレームに1回で足りる計算なので
 	/// レンダーグラフのパスにはしていない。GraphicsEngine が持ち、直接呼ぶ。
 	///
-	/// 2つを1つの関数にまとめてあるのは、間に挟むUAVバリアを外せなくするため。
+	/// 2つを1つのクラスの Execute から決まった順に呼ぶのは、間に挟むUAVバリアを外せなくするため。
 	/// 両者は同じ deadList / counter を触るので、バリアが無いと
 	/// Dispatch がGPU上で並列に走り、空きスロットが少しずつ減ってエミットが先細りする。
 	/// パスに分かれていると「間に別のパスが入る」余地が残るが、
@@ -52,6 +54,32 @@ namespace Engine::Graphics
 			const std::string& a_psoName,
 			Handle<ID3D12RootSignature>& a_outRootSig,
 			Handle<ID3D12PipelineState>& a_outPSO);
+
+		//------------------------------------------------------------------
+		// Execute の段 : 伸ばす → 発生 → 更新
+		//------------------------------------------------------------------
+		void GrowPools(RenderContext* a_pCtx, Particle::ParticleBufferManager& a_manager, D3D12::GraphicsCommandList* a_pCmd);
+		UINT EmitParticles(RenderContext* a_pCtx, Particle::ParticleBufferManager& a_manager, D3D12::GraphicsCommandList* a_pCmd);
+		void UpdateParticles(
+			GraphicsEngine* a_pGE,
+			RenderContext* a_pCtx,
+			Particle::ParticleBufferManager& a_manager,
+			D3D12::GraphicsCommandList* a_pCmd,
+			UINT a_emitIndex);
+		void BuildDrawTable(
+			GraphicsEngine* a_pGE,
+			Particle::ParticleBufferManager& a_manager,
+			Particle::ParticleDrawTable& a_table,
+			D3D12::GraphicsCommandList* a_pCmd);
+		void UpdatePool(
+			RenderContext* a_pCtx,
+			Particle::ParticleBufferManager& a_manager,
+			const Handle<Resource::ParticlesAsset>& a_handle,
+			Particle::GPUParticlePool& a_pool,
+			D3D12::GraphicsCommandList* a_pCmd,
+			UINT a_emitIndex,
+			UINT a_slotSRVIndex,
+			UINT a_quadIndexCount);
 
 		//------------------------------------------------------------------
 		// 粒を加算・半透明を問わず全アセットぶん1本の一覧へ集め、カメラから遠い順に並べる

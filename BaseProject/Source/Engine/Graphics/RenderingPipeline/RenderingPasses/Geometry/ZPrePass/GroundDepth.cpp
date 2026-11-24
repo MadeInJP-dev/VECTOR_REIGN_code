@@ -61,8 +61,7 @@ namespace Engine::Graphics::Pipeline
 
 		_pCtx->DrawQueueDispatchMesh(GetPassIndex());
 	}
-	void GroundDepthPass::Archive(Engine::Persistence::Archive & a_arch)
+	void GroundDepthPass::Archive(Engine::Persistence::Archive & /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

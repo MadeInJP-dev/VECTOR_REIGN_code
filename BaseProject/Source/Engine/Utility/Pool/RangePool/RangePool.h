@@ -1,6 +1,10 @@
 ﻿#pragma once
 namespace Engine::Pool
 {
+	/// <summary>
+	/// 中に持つ配列から、連続した範囲を切り出して配るプール。返した範囲はすぐ使い回す。
+	/// GPU が読むバッファの範囲には RangeAllocator を使う。使い分けは HandlePool.h の頭
+	/// </summary>
 	template<typename T>
 	class RangePool
 	{

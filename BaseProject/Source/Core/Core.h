@@ -19,7 +19,6 @@
 
 // ---- アルゴリズム ----
 #include "Core/Algorithm/Graph/TopologicalSort.h"		// トポロジカルソート
-#include "Core/Algorithm/Graph/GroupTopologicalSort.h"	// グループ分けトポロジカルソート
 
 // ---- enum class のフラグ演算 ----
 #include "Core/EnumFlags/EnumFlags.h"

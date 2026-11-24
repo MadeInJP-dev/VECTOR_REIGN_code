@@ -24,7 +24,7 @@ namespace Engine::Graphics
 		float progress = 0.0f;						// 進み具合(0 で何もしない・1 で全部消える)
 		float noisePixel = 128.0f;					// ノイズ1枚ぶんの大きさ(px)
 		float edgeWidth = 0.08f;					// 縁の幅(ノイズの値の幅)
-		Math::Color edgeColor = Math::Color::White();	// 縁の色(a は乗せる強さ)
+		Math::Color edgeColor = Engine::Color::WHITE;	// 縁の色(a は乗せる強さ)
 
 		// ノイズを引く原点(px)。1つのUIの飾りは全部同じ原点を使う(1枚の絵として崩れるように)
 		Math::Vector2 originPixel = {};
@@ -50,7 +50,7 @@ namespace Engine::Graphics
 		float Zlayer = 0;							// Z順 : 大きいほど上に描画される
 
 		// スプライトスタイル
-		Math::Color color = Math::Color::White();	// 色
+		Math::Color color = Engine::Color::WHITE;	// 色
 		Math::Vector2 uvOffset = { 0,0 };			// UVのオフセット値
 		Math::Vector2 pivot = { 0.5f, 0.5f };		// 中心点 : 回転軸、基準点
 		Math::Vector2 uvScale = { 1.0f, 1.0f };		// UVの拡大値

@@ -256,8 +256,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void ParticlePass::Archive(Engine::Persistence::Archive& a_arch)
+	void ParticlePass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

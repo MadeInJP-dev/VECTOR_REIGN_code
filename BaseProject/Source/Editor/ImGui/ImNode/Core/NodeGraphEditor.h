@@ -64,18 +64,18 @@ namespace Editor
 		//----------------------------------------------------------------------------------
 		// 描き始める前の確認 : false を返すとこのフレームは何も描かない。
 		// 編集対象を引き直して、無ければ抜けるのに使う
-		virtual bool OnBeginDraw(EditorContext& a_editContext) { (void)a_editContext; return true; }
+		virtual bool OnBeginDraw(EditorContext& /*a_editContext*/) { return true; }
 
 		// グラフの外に出すもの(ボタン・検証結果・選択中ノードの詳細など)。
 		// ここまで来た時点でコンテキストは有効なので、選択状態を見てよい
-		virtual void OnDrawHeader(EditorContext& a_editContext) { (void)a_editContext; }
+		virtual void OnDrawHeader(EditorContext& /*a_editContext*/) {}
 
 		// BeginNodeEditor と EndNodeEditor の間。ノードと線はここで描く
 		virtual void OnDrawNodes(EditorContext& a_editContext) = 0;
 
 		// EndNodeEditor の後。
 		// 線が引かれたか・Delete キーが押されたかは、ここでしか拾えない
-		virtual void OnPostDraw(EditorContext& a_editContext) { (void)a_editContext; }
+		virtual void OnPostDraw(EditorContext& /*a_editContext*/) {}
 
 		// 保存されている座標を ImNodes へ流し込む
 		virtual void OnApplyNodePositions() {}

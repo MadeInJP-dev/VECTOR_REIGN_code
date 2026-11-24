@@ -55,9 +55,9 @@ namespace Engine::Effect
 		}
 	}
 
-	void EffectPlayer::PrepareSounds(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst)
+	void EffectPlayer::PrepareSounds(const Resource::EffectAsset& /*a_asset*/, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst)
 	{
-		(void)a_asset;	// 声は鳴らす直前に借りるので、ここでは借りない
+		// 声は鳴らす直前に借りるので、ここでは借りない
 
 		// 作り直しでも漏らさないよう、持っているものを返して空にする
 		a_inst.ReleaseSounds(a_audioManager);
@@ -120,10 +120,8 @@ namespace Engine::Effect
 		}
 	}
 
-	void EffectPlayer::Play(const Resource::EffectAsset& a_asset, EffectInstance& a_inst)
+	void EffectPlayer::Play(const Resource::EffectAsset& /*a_asset*/, EffectInstance& a_inst)
 	{
-		(void)a_asset;	// いまは見ない
-
 		// 止めている最中に再生し直されたら、止めたあとのパーツは打ち切って頭から。
 		// (OnStop のループ音が鳴っていれば、次の Update で止める)
 		a_inst.Reset();

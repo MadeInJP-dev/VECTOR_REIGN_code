@@ -74,8 +74,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void ZPrePass::Archive(Engine::Persistence::Archive& a_arch)
+	void ZPrePass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

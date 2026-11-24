@@ -191,8 +191,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void RaytracingShadowPass::Archive(Engine::Persistence::Archive& a_arch)
+	void RaytracingShadowPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

@@ -2,7 +2,7 @@
 namespace Engine
 {
 	/// <summary>
-	/// デフォルトは uint32_t型 のIndex Strong Typeクラス
+	/// デフォルトは uint32_t型 のIndex Strong Typeクラス(使い分けは ID.h の頭)
 	/// </summary>
 	/// <typeparam name="Tag">型</typeparam>
 	/// <typeparam name="T">内部数値</typeparam>

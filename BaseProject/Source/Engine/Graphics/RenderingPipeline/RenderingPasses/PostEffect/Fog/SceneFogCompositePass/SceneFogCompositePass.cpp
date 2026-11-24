@@ -45,9 +45,8 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void SceneFogCompositePass::Archive(Engine::Persistence::Archive& a_arch)
+	void SceneFogCompositePass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
 		// 値はシーンの持ち物なので、パスとして保存するものは無い
-		(void)a_arch;
 	}
 }

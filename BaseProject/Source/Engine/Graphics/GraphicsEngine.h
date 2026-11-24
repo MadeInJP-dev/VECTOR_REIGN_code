@@ -323,6 +323,28 @@ namespace Engine::Graphics
 
 	private:
 		//--------------------------------------------------------------------------------------------
+		// 初期化の段(Init が上から順に呼ぶ)
+		//--------------------------------------------------------------------------------------------
+		void InitCoreObjects(D3D12::Device* a_pDevice);
+		void InitRenderContexts(D3D12::GraphicsCommandList* a_pCmdList, D3D12::Device* a_pDevice);
+		void InitQuadPolygons();
+		void InitDrawIndexedSignature(D3D12::Device* a_pDevice);
+		void InitFrameBuffers(D3D12::Device* a_pDevice);
+		void InitFrameCompute();
+		void InitMeshBuffer(D3D12::GraphicsCommandList* a_pCmdList, D3D12::Device* a_pDevice);
+		void InitDrawPipeline(D3D12::GraphicsCommandList* a_pCmdList, D3D12::Device* a_pDevice);
+
+		//--------------------------------------------------------------------------------------------
+		// 1フレームの段(Execute が上から順に呼ぶ)
+		//--------------------------------------------------------------------------------------------
+		void PrepareFrame(D3D12::GraphicsCommandList* a_pCmdList);
+		void UploadFrameData();
+		void SortDrawItems();
+		void ExecuteFrameCompute(D3D12::GraphicsCommandList* a_pCmdList);
+		void ExecuteCameraPipelinesAndSubmit(D3D12::GraphicsCommandList* a_pCmdList);
+
+	private:
+		//--------------------------------------------------------------------------------------------
 		// 仕事ごとの持ち物
 		//--------------------------------------------------------------------------------------------
 		// デバイス・コマンドキュー・フレーム同期・非同期転送。アプリに1つだけ存在する

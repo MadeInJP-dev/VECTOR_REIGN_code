@@ -203,8 +203,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void TransparentPass::Archive(Engine::Persistence::Archive& a_arch)
+	void TransparentPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

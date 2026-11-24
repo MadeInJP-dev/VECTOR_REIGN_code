@@ -14,9 +14,8 @@ namespace Editor::Build
 			UIMaterialConverter() : ResourceSaveConverter(".obuimat") {}
 
 		protected:
-			bool Save(Engine::Resource::UIMaterial& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Save(Engine::Resource::UIMaterial& a_resource, const AssetConvertContext& a_context, std::string& /*a_outError*/) const override
 			{
-				(void)a_outError;
 				Engine::Resource::UIMaterialIO::Write(a_context.filePath, a_resource);
 				return true;
 			}

@@ -53,6 +53,14 @@ namespace Engine
 	{
 		// エンジン設定のファイル(JSON 固定。ConfigRegistry を参照)
 		constexpr const char* ENGINE_CONFIG_FILE_PATH = "Asset/Data/Engine/EngineData.ojoptn";
+
+		// ワーカーの本数。スレッド数の少ない CPU でも最低1本は動かす(符号なしのまま引くと桁あふれする)。
+		// Jolt のワーカーが動くのは自前のジョブが待ち終わっている時間帯なので、どちらも同じ本数にする
+		int GetWorkerThreadCount()
+		{
+			const int _hardwareThreads = static_cast<int>(std::thread::hardware_concurrency());
+			return (std::max)(1, _hardwareThreads - 5);
+		}
 	}
 
 	MainEngine::MainEngine()
@@ -61,7 +69,38 @@ namespace Engine
 	MainEngine::~MainEngine()
 	{}
 
+	//======================================================================================
+	// 初期化 : 作る順番に意味があるので、並びを変えるときは各関数の頭のコメントを見る
+	//======================================================================================
 	void MainEngine::Init()
+	{
+		InitConfig();
+		if (!InitPlatform()) return;
+		if (!InitGraphicsDevice()) return;
+
+		// 初期化中のGPU操作を積むコマンドリスト。最後に ExecuteImmediate で流す
+		auto* _pCmdList = m_upGraphicsEngine->RefRenderDevice()->AcquireDirectCommandList();
+
+		InitCoreSystems();
+
+		// アセットマネージャー作成
+		InitializeAssetDatabase();
+
+		if (!InitGraphics(_pCmdList)) return;
+
+		// アプリ寿命のサービス一式 : エディターもワールドもここを見る
+		BuildEngineServices();
+
+		if (!InitDevTool()) return;
+
+		// ダイレクトキューの実行
+		m_upGraphicsEngine->RefRenderDevice()->ExecuteImmediate(_pCmdList);
+
+		InitHangWatchdog();
+	}
+
+	// リソースマネージャー・エンジン設定・起動設定
+	void MainEngine::InitConfig()
 	{
 		// リソースマネージャー(とアセットデータベース)。
 		// 誰よりも先に作る : ほかのマネージャーやシーンは作られた時点からこれを使う
@@ -70,24 +109,26 @@ namespace Engine
 		// エンジン設定の読み込み。
 		// 値は各システムが持ち、持ち主を作った直後に登録すると読んである値が流し込まれる
 		m_upConfigRegistry = std::make_unique<Config::ConfigRegistry>();
-		auto& _configRegistry = *m_upConfigRegistry;
-		_configRegistry.Load(ENGINE_CONFIG_FILE_PATH);
+		m_upConfigRegistry->Load(ENGINE_CONFIG_FILE_PATH);
 
 		m_appMode = EAppMode::Game;
 
 		// 起動設定 : 次の起動から効く項目はここで決まり、終わるまで変わらない
-		_configRegistry.Register("BuildConfig", "Engine::MainEngine", Config::EConfigCategory::Project, m_editBuildConfig);
+		m_upConfigRegistry->Register("BuildConfig", "Engine::MainEngine", Config::EConfigCategory::Project, m_editBuildConfig);
 		m_buildConfig = m_editBuildConfig;
 		LogBuildConfig();
+	}
 
+	// 入力・ウィンドウ・時間 : D3D のデバッグレイヤーもデバイスより先にここで有効にする
+	bool MainEngine::InitPlatform()
+	{
 		// インプット初期化
 		m_upInputManager = std::make_unique<Input::InputManager>();
-		_configRegistry.Register("InputConfig", "Engine::Input::InputManager", Config::EConfigCategory::Input, m_upInputManager->RefConfig());
+		m_upConfigRegistry->Register("InputConfig", "Engine::Input::InputManager", Config::EConfigCategory::Input, m_upInputManager->RefConfig());
 		m_upInputManager->Init();
 
 		// D3D のデバッグレイヤーはデバイスを作る前に有効にする
-		const bool _isD3DDebug = m_buildConfig.isD3DDebugLayer;
-		if (_isD3DDebug)
+		if (m_buildConfig.isD3DDebugLayer)
 		{
 			ComPtr<ID3D12Debug> _debug;
 			if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&_debug))))
@@ -98,7 +139,7 @@ namespace Engine
 
 		// ウィンドウクラスの生成
 		m_upWindow = std::make_unique<Window::NativeWindow>();
-		_configRegistry.Register("WindowConfig", "Engine::Window::NativeWindow", Config::EConfigCategory::Window, m_upWindow->RefConfig());
+		m_upConfigRegistry->Register("WindowConfig", "Engine::Window::NativeWindow", Config::EConfigCategory::Window, m_upWindow->RefConfig());
 		const auto& _winConfig = m_upWindow->GetConfig();
 
 		// フォーカスの出入りで入力を止める・戻す。
@@ -118,39 +159,41 @@ namespace Engine
 		if (!m_upWindow->Create(_desc))
 		{
 			ENGINE_ERRLOG(false, "ウィンドウ作成失敗");
-			return;
+			return false;
 		}
 
 		// タイムマネージャークラスの生成
 		m_upTimeManager = std::make_unique<Time::TimeManager>();
-		_configRegistry.Register("TimeConfig", "Engine::Time::TimeManager", Config::EConfigCategory::Window, m_upTimeManager->RefConfig());
+		m_upConfigRegistry->Register("TimeConfig", "Engine::Time::TimeManager", Config::EConfigCategory::Window, m_upTimeManager->RefConfig());
 		m_upTimeManager->Init();
 
 		// 60FPS を割ったフレームの記録 : 受け口はワーカーが動き出す前に登録する
 		m_upHitchMonitor = std::make_unique<Time::HitchMonitor>();
 		m_upHitchMonitor->Init();
 		m_upHitchMonitor->SetEnabled(m_buildConfig.isHitchLog);
+		return true;
+	}
 
+	bool MainEngine::InitGraphicsDevice()
+	{
 		// 描画周りの器を先に作る。
 		// デバイス・コマンドキュー・ディスクリプタヒープ・バックバッファはどれもグラフィックスエンジンの持ち物で、
 		// 他のD3Dオブジェクトはすべてデバイスから作るので、何よりも先に用意する
 		m_upGraphicsEngine = std::make_unique<Graphics::GraphicsEngine>();
-		if (!m_upGraphicsEngine->InitDevice(_isD3DDebug))
+		if (!m_upGraphicsEngine->InitDevice(m_buildConfig.isD3DDebugLayer))
 		{
 			ENGINE_ERRLOG(false, "デバイスの作成に失敗");
-			return;
+			return false;
 		}
+		return true;
+	}
 
-		// 初期化中のGPU操作を積むコマンドリスト。最後に ExecuteImmediate で流す
-		auto* _pCmdList = m_upGraphicsEngine->RefRenderDevice()->AcquireDirectCommandList();
-
+	// ジョブ・ECS・シーン・物理・音 : 描画に関係しない土台
+	void MainEngine::InitCoreSystems()
+	{
 		// ジョブシステム起動
 		m_upJobSystem = std::make_unique<Thread::JobSystem>();
-		{
-			// スレッド数の少ない CPU でも最低1本は動かす(符号なしのまま引くと桁あふれする)
-			const int _hardwareThreads = static_cast<int>(std::thread::hardware_concurrency());
-			m_upJobSystem->Init(static_cast<uint32_t>((std::max)(1, _hardwareThreads - 5)));
-		}
+		m_upJobSystem->Init(static_cast<uint32_t>(GetWorkerThreadCount()));
 
 		// 非同期ロードの実行先として登録する。
 		// ResourceManager 側からエンジンのシングルトンを引かせないよう、ここで渡す
@@ -175,33 +218,30 @@ namespace Engine
 		// Jolt のワーカーが動くのは Physics フェーズの PhysicsWorld::Update の中だけで、
 		// 自前のジョブはシステムの中で待ち終わっている時間帯なので、同じ本数にしておく
 		m_upPhysicsEngine = std::make_unique<Physics::PhysicsEngine>();
-		{
-			const int _hardwareThreads = static_cast<int>(std::thread::hardware_concurrency());
-			m_upPhysicsEngine->Init((std::max)(1, _hardwareThreads - 5));
-		}
+		m_upPhysicsEngine->Init(GetWorkerThreadCount());
 
 		// オーディオエンジンの初期化
 		m_upAudioManager = std::make_unique<Audio::AudioManager>();
 		// 出力の設定は作る前に流し込む(リミッターはオーディオエンジンを作るときにしか付けられない)
-		_configRegistry.Register("AudioConfig", "Engine::Audio::AudioManager", Config::EConfigCategory::Audio, m_upAudioManager->RefConfig());
+		m_upConfigRegistry->Register("AudioConfig", "Engine::Audio::AudioManager", Config::EConfigCategory::Audio, m_upAudioManager->RefConfig());
 		m_upAudioManager->Init(m_upResourceManager.get());
 
 		// サウンドの読み込み(SoundIO)はオーディオエンジンから作るので、ローダーの行き先として渡す
 		m_upResourceManager->SetAudioEngine(m_upAudioManager->RefAudioEngine());
 
 		// 音量はシーンが開くときに席を取って流し込む(SceneAudio)
+	}
 
-		// アセットマネージャー作成
-		InitializeAssetDatabase();
-
+	// ディスクリプタヒープ・バックバッファ・描画周り
+	bool MainEngine::InitGraphics(Graphics::D3D12::GraphicsCommandList* a_pCmdList)
+	{
 		// ディスクリプタヒープの初期化。
 		// バックバッファのRTVを取るより前に用意しておく必要がある
 		if (!m_upGraphicsEngine->InitDescriptorHeap())
 		{
 			ENGINE_ERRLOG(false, "ディスクリプタヒープマネージャーの初期化に失敗");
-			return;
+			return false;
 		}
-		auto* _pHeapManager = m_upGraphicsEngine->RefDescriptorHeapManager();
 
 		// バックバッファの生成
 		// バックバッファは「描画解像度」で作る。
@@ -209,6 +249,7 @@ namespace Engine
 		// 最終段がバックバッファへ CopyResource するためサイズを一致させておく必要がある。
 		// クライアント領域へはスワップチェインの STRETCH で伸ばされる。
 		// スワップチェインは描画キューに紐づくので、InitDevice の後でないと作れない
+		const auto& _winConfig = m_upWindow->GetConfig();
 		m_upGraphicsEngine->CreateBackBuffer(
 			m_upWindow->GetWindowHandle(),
 			static_cast<UINT>(_winConfig.windowWidth),
@@ -220,31 +261,33 @@ namespace Engine
 		_geDesc.width = static_cast<UINT>(_winConfig.windowWidth);
 		_geDesc.height = static_cast<UINT>(_winConfig.windowHeight);
 		_geDesc.pResourceManager = m_upResourceManager.get();
-		m_upGraphicsEngine->Init(_pCmdList,_geDesc);
+		m_upGraphicsEngine->Init(a_pCmdList, _geDesc);
 
 		// 描画の設定は、持ち主(SceneView・DebugDraw)が Init で作られてから登録する
-		_configRegistry.Register("SceneViewConfig", "Engine::Graphics::SceneView", Config::EConfigCategory::Graphics, m_upGraphicsEngine->RefSceneView()->RefConfig());
-		_configRegistry.Register("DebugDrawConfig", "Engine::Graphics::DebugDraw", Config::EConfigCategory::Debug, m_upGraphicsEngine->RefDebugDraw()->RefConfig());
+		m_upConfigRegistry->Register("SceneViewConfig", "Engine::Graphics::SceneView", Config::EConfigCategory::Graphics, m_upGraphicsEngine->RefSceneView()->RefConfig());
+		m_upConfigRegistry->Register("DebugDrawConfig", "Engine::Graphics::DebugDraw", Config::EConfigCategory::Debug, m_upGraphicsEngine->RefDebugDraw()->RefConfig());
+		return true;
+	}
 
-		// アプリ寿命のサービス一式 : エディターもワールドもここを見る
-		BuildEngineServices();
-
+	bool MainEngine::InitDevTool()
+	{
 		// 開発ツール(エディター)初期化 : 差し込まれていなければツール無しで動く
-		if (m_pDevTool && !m_pDevTool->Init(m_upWindow->GetWindowHandle(), _pHeapManager, m_upEngineServices.get()))
+		if (m_pDevTool && !m_pDevTool->Init(m_upWindow->GetWindowHandle(), m_upGraphicsEngine->RefDescriptorHeapManager(), m_upEngineServices.get()))
 		{
 			ENGINE_ERRLOG(false, "エディターの初期化に失敗");
-			return;
+			return false;
 		}
+		return true;
+	}
 
-		// ダイレクトキューの実行
-		m_upGraphicsEngine->RefRenderDevice()->ExecuteImmediate(_pCmdList);
-
-		//----------------------------------------------------------------------
-		// メインスレッドが止まったときの記録
-		//
-		// 止まったときに GPU の様子(フェンス・デバイス)と読み込み中の数も書く。
-		// 見張り役のスレッドから呼ばれるので、引くのはどのスレッドから触ってもよいものだけ
-		//----------------------------------------------------------------------
+	//======================================================================================
+	// メインスレッドが止まったときの記録
+	//
+	// 止まったときに GPU の様子(フェンス・デバイス)と読み込み中の数も書く。
+	// 見張り役のスレッドから呼ばれるので、引くのはどのスレッドから触ってもよいものだけ
+	//======================================================================================
+	void MainEngine::InitHangWatchdog()
+	{
 		m_upHangWatchdog = std::make_unique<Time::HangWatchdog>();
 		m_upHangWatchdog->Init(
 			[this]() -> std::string

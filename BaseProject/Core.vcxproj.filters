@@ -80,9 +80,6 @@
     <ClInclude Include="Source\Core\EnumFlags\EnumFlags.h">
       <Filter>EnumFlags</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Core\Algorithm\Graph\GroupTopologicalSort.h">
-      <Filter>Algorithm\Graph</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Core\Algorithm\Graph\TopologicalSort.h">
       <Filter>Algorithm\Graph</Filter>
     </ClInclude>

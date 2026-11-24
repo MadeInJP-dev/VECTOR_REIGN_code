@@ -333,10 +333,9 @@ namespace Engine::ECS
 			(
 				Chunk* a_pChunk,
 				uint32_t a_count,
-				ReleaseTag* a_releaseTag
+				ReleaseTag* /*a_releaseTag*/
 				)
 			{
-				(void)a_releaseTag;
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
 					ReserveRemoveEntity(a_pChunk->entityData[_i]);
@@ -377,10 +376,9 @@ namespace Engine::ECS
 			(
 				Chunk* a_pChunk,
 				uint32_t a_count,
-				ReleaseTag* a_releaseTag
+				ReleaseTag* /*a_releaseTag*/
 				)
 			{
-				(void)a_releaseTag;
 				for (uint32_t _i = 0; _i < a_count; ++_i)
 				{
 					_releasing.insert(a_pChunk->entityData[_i]);

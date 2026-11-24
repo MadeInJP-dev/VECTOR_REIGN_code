@@ -65,8 +65,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void ShadowMapMaskPass::Archive(Engine::Persistence::Archive& a_arch)
+	void ShadowMapMaskPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

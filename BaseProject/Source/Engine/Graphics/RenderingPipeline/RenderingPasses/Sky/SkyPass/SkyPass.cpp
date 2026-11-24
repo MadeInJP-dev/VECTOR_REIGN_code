@@ -66,8 +66,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void SkyPass::Archive(Engine::Persistence::Archive& a_arch)
+	void SkyPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

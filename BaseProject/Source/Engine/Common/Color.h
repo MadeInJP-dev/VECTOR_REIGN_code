@@ -5,6 +5,7 @@
 
 namespace Engine
 {
+	/// <summary>よく使う色の定数(リニア RGBA)。色の定数はここにだけ置く</summary>
 	namespace Color
 	{
 		constexpr Math::Color BLACK	= { 0.0f,0.0f,0.0f,1.0f };
@@ -14,6 +15,7 @@ namespace Engine
 		constexpr Math::Color BLUE	= { 0.0f,0.0f,1.0f,1.0f };
 	}
 
+	/// <summary>テクスチャの既定値に使う色(0〜255)</summary>
 	namespace TexColor
 	{
 		constexpr Math::Color WHITE		= {255,255,255,255};

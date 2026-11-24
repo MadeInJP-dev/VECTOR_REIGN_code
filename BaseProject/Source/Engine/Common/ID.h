@@ -3,6 +3,10 @@ namespace Engine
 {
 	/// <summary>
 	/// デフォルトは uint32_t型 のID Strong Typeクラス
+	///
+	/// 番号の型の使い分け :
+	///   ID / Index  数値に型を付けて取り違えを防ぐだけ(中身は同じ)。名前で「識別子」か「配列の位置」かを表す
+	///   Handle      世代つき。指していたものが消えて席が使い回されても、古いハンドルだと分かる(プールが配る)
 	/// </summary>
 	/// <typeparam name="Tag">型</typeparam>
 	/// <typeparam name="T">内部数値</typeparam>

@@ -20,9 +20,8 @@ namespace Engine::Graphics::Pipeline
 			EAccessType::CopyDst);
 	}
 
-	void FinalOutputPass::Compile(const PassContext& a_context)
+	void FinalOutputPass::Compile(const PassContext& /*a_context*/)
 	{
-		(void)a_context;
 	}
 
 	void FinalOutputPass::Update(const PassContext& a_context)
@@ -73,8 +72,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void FinalOutputPass::Archive(Engine::Persistence::Archive& a_arch)
+	void FinalOutputPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }
