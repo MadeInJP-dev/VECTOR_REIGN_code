@@ -11,7 +11,7 @@ namespace App::Component
 	//
 	// ・銃側(子エンティティ)にも付けておくと、AttachmentDispatchSystem が親から狙点をコピーする。
 	// ・人型ボスは HumanoidBossController が偏差撃ちの狙点を書く。
-	// ・以前は AimTargetPosComponent として、レイの設定(AimConfigComponent)と同じ型に入っていた。
+	// ・毎フレーム書く結果なので、レイの設定(AimConfigComponent)とは型を分けてある。
 	//   AimConfigComponent の必須コンポーネントなので、設定を持つものには自動で付く。保存しない。
 	//==========================================================================================
 	struct AimResultComponent

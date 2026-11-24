@@ -31,15 +31,13 @@ namespace App::System
 	// ・撃破しても ここでは消さない。HealthComponent を「死亡状態」にするだけで、
 	//   実際に消す(解放予約する)のは releaseDelay 秒あとの DeathStateSystem。
 	//
-	//   以前はここで ReserveReleaseEntity まで済ませていたが、それだと死亡を読む側が
-	//   1フレームでも遅れると本人がもう居らず、死亡エフェクトが出せなかった。
+	//   ここで解放予約(ReserveReleaseEntity)まで済ませると、死亡を読む側が
+	//   1フレームでも遅れたとき本人がもう居らず、死亡エフェクトが出せない。
 	//   死んだ本人のコンポーネントを引く処理(EffectEventSystem など)のために、
 	//   死んでからしばらくは生かしておく。
 	// ・爆発の位置に WorldMatrix ではなく LocalTransform を使っている。
 	//   体力を持つのは敵やプレイヤーのような親を持たないエンティティなので、
 	//   ローカル座標がそのままワールド座標になる。
-	//   (以前は WorldMatrix を読むとソートが循環したための選択。フェーズのタグを
-	//    依存に数えなくなった(IsQueryOnlyTag)ので、今はその理由は無い)
 	// ・受けたダメージの合計には DefenseRatioComponent の比率を掛ける(持っていなければそのまま)。
 	//   0 なら無敵。ワームボスが小隊長を整理している間などに使う。
 	// ・デバッグキーの無敵(DebugCommands::isPlayerInvincible。Development まで)が立っていれば、

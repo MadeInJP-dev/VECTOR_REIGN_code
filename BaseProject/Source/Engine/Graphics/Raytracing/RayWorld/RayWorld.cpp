@@ -233,7 +233,7 @@ namespace Engine::Graphics::Raytracing
 			_data.indexStart = _instance.megaIndexHandle.startIndex;
 			_data.indexCount = _instance.megaIndexHandle.count;
 
-			// アニメーション情報を転送(以前は未設定で常に静的頂点が使われていた)
+			// アニメーション情報を転送(無いと常に静的頂点が使われる)
 			_data.isAnimated = _instance.isAnimated ? 1u : 0u;
 			_data.animatedVertexStart = _instance.animatedVertexOffset;
 

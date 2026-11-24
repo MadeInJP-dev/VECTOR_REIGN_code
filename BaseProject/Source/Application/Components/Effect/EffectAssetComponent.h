@@ -25,7 +25,7 @@ namespace App::Component
 	//   EffectRuntimeComponent     … 解決したハンドルと進行状態(EffectFixup / EffectUpdate / EffectDraw)
 	//   EffectPlayRequestComponent … 再生させたいか(制御側が書く)
 	//   EffectOverrideComponent    … 置き方の上書き(制御側が書く)
-	// 以前は1つの型に全部入っていて、要求を出すだけの側まで進行状態の書き手とぶつかっていた。
+	// 1つの型にまとめると、要求を出すだけの側まで進行状態の書き手とぶつかるため。
 	//==========================================================================================
 	struct EffectAssetComponent
 	{

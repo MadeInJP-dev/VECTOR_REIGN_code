@@ -58,10 +58,10 @@ struct Engine::ECS::ComponentTraits<App::Component::MuzzleComponent>
 	//--------------------------------------------------------------------------
 	// マズルフラッシュの再生枠は最初から付けておく
 	//
-	// 以前は武器が出てきた後(Start)に足していた。初期化へ戻されるのは動いている
+	// 武器が出てきた後(Start)に足してはいけない。初期化へ戻されるのは動いている
 	// (ActiveTag を持つ)エンティティだけなので、Start の最中に足した枠は
 	// エフェクトの解決(EffectFixupSystem / PostDeserialize)を一度も通らず、
-	// ハンドルが空のままで何も出なかった。
+	// ハンドルが空のままで何も出ない。
 	// 生成と同時に付いていれば、最初の PostDeserialize で解決される
 	//--------------------------------------------------------------------------
 	using Requires = Engine::ECS::RequireComponents<App::Component::EffectAssetComponent>;

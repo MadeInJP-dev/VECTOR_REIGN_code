@@ -53,7 +53,7 @@ namespace App::GameModule
 		a_world.AddResource<WorldResource::PlayerHUDResource>();
 		// UI の項目移動(キー・パッドで選ぶ)の取り合い(書くのも読むのも UI。システムは触らない)
 		a_world.AddResource<WorldResource::UINavigationResource>();
-		// 画面全体の UI の一覧(UI が Awake で名乗り、Release で外れる)。当たり判定・Z順・パネルはこの後ここへ移す
+		// 画面全体の UI の一覧(UI が Awake で名乗り、Release で外れる)と、当たり判定・Z順・パネルの積み重ね
 		a_world.AddResource<Object::UIManager>();
 		// 行ける範囲(Boundary オブジェクトが書き、BoundaryClampSystem が読む)
 		a_world.AddResource<WorldResource::BoundaryResource>();

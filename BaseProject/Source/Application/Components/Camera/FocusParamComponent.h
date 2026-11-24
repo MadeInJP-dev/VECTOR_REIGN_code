@@ -11,7 +11,7 @@ namespace App::Component
 	//
 	// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
 	// CoCパス/DoFパスが定数バッファとして受け取る。
-	// (以前は全体設定の DoFOption が持っていたが、ピントはカメラの持ち物なので移した)
+	// ピントはカメラの持ち物なので、全体の設定ではなくカメラに持たせる。
 	struct FocusParamComponent
 	{
 		float focusDistance		= 1.0f;		// ピントが合う距離(カメラからの深度)

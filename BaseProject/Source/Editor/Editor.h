@@ -113,9 +113,8 @@ namespace Editor
 		//=======================================================================
 		// デバッグ描画について
 		//
-		// ワイヤーを積む場所はエンジン側(Engine::Graphics::DebugDraw)に移した。
-		// ここに Draw～ を置いていた頃は、積みたい側(ECSのシステム・GameObject・
-		// コリジョン)がすべてエディターを名指ししていて、依存が逆流していた。
+		// ワイヤーを積む場所はエンジン側(Engine::Graphics::DebugDraw)にある。
+		// 積みたい側(ECSのシステム・GameObject・コリジョン)がエディターを名指ししないため。
 		//
 		//   積む   : SystemContext / ObjectContext の pServices->pDebugDraw
 		//            エンジン内部なら GraphicsEngine::RefDebugDraw()

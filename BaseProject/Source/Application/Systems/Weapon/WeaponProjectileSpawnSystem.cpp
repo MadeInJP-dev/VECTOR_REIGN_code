@@ -17,7 +17,7 @@
 namespace App::System
 {
 	//==========================================================================================
-	// WeaponProjectileSpawnSystem(旧 GunProjectileSpawnSystem)
+	// WeaponProjectileSpawnSystem
 	//
 	// 撃ち方のシステムが「撃った」と決めた手持ちの武器(WeaponFireComponent::isFired)から、
 	// WeaponStateComponent の弾を、その初速と威力で出す。位置と向きは WeaponMuzzleSystem が埋めてある。

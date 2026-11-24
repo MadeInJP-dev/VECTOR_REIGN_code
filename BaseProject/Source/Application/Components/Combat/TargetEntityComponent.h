@@ -7,7 +7,7 @@ namespace App::Component
 	//
 	// 敵が狙うターゲット(プレイヤー)と、その索敵結果を持つ。SearchPlayerSystem が更新する。
 	//
-	// 索敵は距離だけで行う(視界コーン/遮蔽判定は廃止)。距離は 2 段階に分かれている。
+	// 索敵は距離だけで行う(向きや遮蔽は見ない)。距離は 2 段階に分かれている。
 	//
 	//   発見距離(detectDistance)   … ここまで近づかれたら戦闘モード(isFind)へ入り、追従を始める
 	//   攻撃可能距離(attackDistance)… ここまで詰めたら攻撃してよい(isInAttackRange)
@@ -46,7 +46,7 @@ struct Engine::ECS::ComponentTraits<App::Component::TargetEntityComponent>
 		App::Component::TargetEntityComponent& _comp = Engine::EditorField::RefValue<App::Component::TargetEntityComponent>(a_pData);
 		a_ar.Field("targetGUID",_comp.targetGUID);
 
-		// 索敵距離。旧データにキーが無い場合は既定値のまま読み飛ばされる。
+		// 索敵距離。キーが無いデータでは既定値のまま読み飛ばされる。
 		a_ar.Field("detectDistance", _comp.detectDistance);
 		a_ar.Field("detectExitDistance", _comp.detectExitDistance);
 		a_ar.Field("attackDistance", _comp.attackDistance);

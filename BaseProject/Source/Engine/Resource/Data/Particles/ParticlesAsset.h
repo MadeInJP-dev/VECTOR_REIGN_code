@@ -34,8 +34,7 @@ namespace Engine::Resource
 		/// 保存と読み込みで共通の項目並び
 		/// </summary>
 		/// <remarks>
-		/// 以前は Save と Load に同じ並びを書いていて、
-		/// 項目を足すときに片方だけ直すと読み書きがずれた。1箇所に寄せてある。
+		/// 読みと書きを1箇所に寄せてある(片方だけ直して読み書きがずれないように)。
 		/// ※ 追加は末尾に。バイナリは順次読みなので途中に挿すと既存データが全部ずれる
 		/// </remarks>
 		void Archive(Persistence::Archive& a_ar);
@@ -147,7 +146,7 @@ namespace Engine::Resource
 		float m_lifeTimeMax = 2.0f;
 
 		// 最初に用意しておく粒の数(目安)。
-		// 以前は上限だったが、今はプールが足りなくなったら自動で伸びる(PARTICLE_POOL_BLOCK_SIZE 単位)。
+		// 上限ではなく、プールが足りなくなったら自動で伸びる(PARTICLE_POOL_BLOCK_SIZE 単位)。
 		// 大きく伸びたプールは、眠ってしばらくするとこの数まで縮む。保存のキーは m_capacity のまま
 		int m_capacity = 10000;
 

@@ -49,7 +49,7 @@ namespace App::System
 					_desc.worldMat = App::Utility::HierarchyTransform::CalcWorldMatrix(*a_ctx.pWorld, _entity);
 
 					// 形状 : Mesh は判定メッシュ、それ以外は描画メッシュのAABBの箱。
-					// (Sphere/Box/Capsule の寸法はコンポーネントに無い。以前の自作判定もAABBで概算していた)
+					// (Sphere/Box/Capsule の寸法はコンポーネントに無いので、AABB で概算する)
 					_desc.shape = (_collComp.shapeType == Engine::Physics::EShapeType::Mesh)
 						? Engine::Physics::EModelBodyShape::CollisionMesh
 						: Engine::Physics::EModelBodyShape::DrawBounds;

@@ -340,7 +340,7 @@ namespace App::Object
 
 	void SwarmBossFormationAttackState::WriteFormationRequest(SwarmBossStateContext& a_context) const
 	{
-		// 中心へ向かう間は並べない(今までどおり列で追う)
+		// 中心へ向かう間は並べない(列で追う)
 		if (m_phase == EPhase::Approach || m_phase == EPhase::End) return;
 
 		SwarmBossFormationRequest& _request = a_context.formation;

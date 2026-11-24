@@ -86,8 +86,7 @@ namespace Engine::Graphics::Animation
 	//======================================================================================
 	// 評価
 	//
-	// 旧 StateGraph::EvaluateTransition と同じ判定。
-	// 違うのは、値が無いときに箱へ既定値を書き足さず、既定値を読むだけにしたところ
+	// 値が無いときは箱へ既定値を書き足さず、既定値を読むだけにする
 	// (評価中にマップへ要素を増やさないため)。
 	//======================================================================================
 	bool IsConditionMet(const TransitionCondition& a_condition, const std::vector<AnimatorParam>& a_params, const ParamSet& a_paramSet)
@@ -130,7 +129,7 @@ namespace Engine::Graphics::Animation
 		}
 		else if (a_arrow.conditions.empty())
 		{
-			// 終了時間も条件も無い矢印は遷移しない(旧仕様のまま)
+			// 終了時間も条件も無い矢印は遷移しない
 			return false;
 		}
 

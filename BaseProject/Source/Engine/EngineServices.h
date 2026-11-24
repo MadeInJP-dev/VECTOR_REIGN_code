@@ -75,8 +75,7 @@ namespace Engine
 		Config::ConfigRegistry*		pConfigRegistry		= nullptr;
 
 		// デバッグ用ワイヤーの置き場(GraphicsEngine が持っている)。
-		// 以前はここに MainEditor を入れてシステムから直接描かせていたが、
-		// アプリからエディターへの依存になるのでエンジン側の置き場に差し替えた。
+		// アプリからエディターへ依存しないよう、エディターではなくエンジン側の置き場を渡す。
 		// 表示のオンオフは DebugDraw の設定(DebugDrawConfig)が持ち、エディターはそれを触るだけ
 		Graphics::DebugDraw*		pDebugDraw			= nullptr;
 

@@ -52,9 +52,8 @@ RWStructuredBuffer<uint> Get_counterBuffer() { RWStructuredBuffer<uint> _r = Res
 //==========================================================================================
 // 1スレッド = 1粒
 //
-// 以前は 1スレッド = 1命令で、命令の emitCount 個を順番に作っていた。
-// 1命令で数百粒出す爆発だと1スレッドだけが長く回り、他のスレッドは待つだけになる。
-// 今は出す粒の合計ぶんスレッドを立て、各スレッドが「どの命令の何個目か」を引いて1粒だけ作る。
+// 1スレッド = 1命令にすると、1命令で数百粒出す爆発で1スレッドだけが長く回り、他のスレッドは待つだけになる。
+// そこで出す粒の合計ぶんスレッドを立て、各スレッドが「どの命令の何個目か」を引いて1粒だけ作る。
 //
 //   どの命令か : 命令ごとの emitStart(このプールの中で何粒目から始まるか)を二分探索
 //   何個目か   : スレッド番号 - その命令の emitStart
@@ -95,7 +94,7 @@ void CSMain( uint3 DTid : SV_DispatchThreadID )
 	const uint _emitterIndex = _lo;
 	const EmitData _emitInfo = g_emitData[g_emit.requestOffset + _emitterIndex];
 
-	// その命令の何個目か(以前のループの _i と同じ)
+	// その命令の何個目か
 	const uint _i = _particleNo - _emitInfo.emitStart;
 
 	{

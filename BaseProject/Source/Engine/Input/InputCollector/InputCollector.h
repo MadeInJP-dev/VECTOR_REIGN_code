@@ -19,7 +19,7 @@ namespace Engine::Input
 	/// <remarks>
 	/// ボタンと軸は ActionID(uint32_t)を鍵にして持つ。
 	/// 引数の ActionKey は番号・enum class・文字列のどれでも受け取れるので、
-	/// 呼ぶ側は今までどおり名前で書いても、ゲーム側の enum をそのまま渡してもよい。
+	/// 呼ぶ側は名前で書いても、ゲーム側の enum をそのまま渡してもよい。
 	/// </remarks>
 	class InputCollector
 	{

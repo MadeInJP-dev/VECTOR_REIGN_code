@@ -65,7 +65,7 @@ float4 PSMain(VSOutput a_input) : SV_TARGET
 	//
 	//   半透明 (色 × α, α) : 下地を α のぶん隠して色を置く
 	//   加算   (色 × α, 0) : 下地を隠さず色を足す
-	// どちらも以前の2つの PSO(SrcAlpha/InvSrcAlpha と SrcAlpha/One)と同じ色になる
+	// どちらも SrcAlpha/InvSrcAlpha と SrcAlpha/One で合成したときと同じ色になる(PSO は1つで済む)
 	//------------------------------------------------------------------
 	const float3 _premultiplied = _outColor.rgb * _outColor.a;
 	const float _coverAlpha = (a_input.blendMode == PARTICLE_BLEND_ADDITIVE) ? 0.0f : _outColor.a;

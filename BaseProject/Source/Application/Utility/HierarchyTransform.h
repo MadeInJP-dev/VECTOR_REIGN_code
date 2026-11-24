@@ -12,11 +12,10 @@
 // Start で登録を済ませたい側(物理空間へのボディ登録 RegisterPhysicsBodySystem)は
 // WorldMatrixComponent を読んでも単位行列しか取れない。
 //
-// かといって LocalTransformComponent だけで組むと親の変換が丸ごと抜ける。
-// 実際 以前の当たり判定の登録(RegisterCollisionWorldSystem)がそれをやっていて、
-// 親のグループノードに位置が入っているステージ(Desert_02 の Terrain)で
-// 絵と当たり判定が別の場所に出ていた。
-// 親が全部原点のステージでは答えが偶然一致するので、長いあいだ表に出ていない。
+// かといって LocalTransformComponent だけで組むと親の変換が丸ごと抜け、
+// 親のグループノードに位置が入っているステージ(Desert_02 の Terrain など)で
+// 絵と当たり判定が別の場所に出る。
+// 親が全部原点のステージでは答えが偶然一致するので、気づきにくい。
 //
 // 継承フラグ(ETransformInheritance)の扱いを含めて
 // CommitHierarchyWorldMatrixSystem と同じ計算をここに置き、

@@ -134,7 +134,7 @@ void CSMain(uint3 DTid : SV_DispatchThreadID)
 			// レイ生成シェーダー(RaytracingGI.hlsl)は 2x2 ブロックの左上テクセル
 			// (fullResId = id * 2) を見ているので、ここも同じテクセルを指さないと
 			// ガイドが1テクセルずれ、シルエット際でにじみ・ちらつきになる。
-			// ※以前は「+ scaleRatio * 0.5」でブロックの右下寄りを見ていた
+			// (「+ scaleRatio * 0.5」を足すとブロックの右下寄りを見てしまう)
 			int2 _sampleFullPos = (int2) (_sampleLowPos * g_upScale.scaleRatio);
 			_sampleFullPos = clamp(_sampleFullPos, int2(0, 0), int2(_fullWidth - 1, _fullHeight - 1));
 

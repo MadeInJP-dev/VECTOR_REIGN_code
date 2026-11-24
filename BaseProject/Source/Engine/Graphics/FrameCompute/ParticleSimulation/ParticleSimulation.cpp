@@ -201,7 +201,7 @@ namespace Engine::Graphics
 				a_pCtx->Dispatch(1, 1, 1);
 
 				// COMMON へ戻す(遷移が CS の書き込みの完了待ちも兼ねる)。
-				// この下の発生と更新は今まで通り COMMON から使う
+				// この下の発生と更新は COMMON から使う
 				_pool->EndGrow(_pCmd);
 			}
 		}

@@ -196,8 +196,7 @@ namespace App::GameModule
 		a_world.RegisterSystem<System::LookAroundSystem>();
 		// ポーズ処理へ渡す入力(機体の向き・照準・速度・接地など)
 		a_world.RegisterSystem<System::AnimatorInputSystem>();
-		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成・ポーズ処理(加算・腰のひねり・構え)。
-		// 旧 StateMachineCommitSystem・AnimationSystem・UpperAnimationSystem・AdditivePoseSystem・LowerBodyTurnSystem・StancePoseSystem
+		// アニメーターのインスタンス : ステート遷移・クリップ・レイヤーの合成・ポーズ処理(加算・腰のひねり・構え)
 		a_world.RegisterSystem<System::AnimatorSystem>();
 		a_world.RegisterSystem<System::PositionIntegrationSystem>();
 		a_world.RegisterSystem<System::MovementIntegrationSystem>();

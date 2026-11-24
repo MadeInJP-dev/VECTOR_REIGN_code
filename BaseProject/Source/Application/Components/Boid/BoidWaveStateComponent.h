@@ -7,10 +7,9 @@ namespace App::Component
 	//
 	// ワームの体(ボイド)を走る発光ウェーブの計算途中の値。書くのは BoidWaveSystem だけ。
 	//
-	// ・以前は BoidComponent::distanceFromPlatoonLeader に置いていた。
-	//   BoidComponent は操舵の設定と所属(小隊長)を持つもので、BoidSystem / SwarmLookSystem が読む。
-	//   そこへ BoidWaveSystem が書き込むと、読むだけの側まで書き手とぶつかり、
-	//   Update フェーズの依存が循環していた(ソートが失敗していた)。
+	// ・操舵の設定・所属(BoidSteeringParamsComponent / BoidMembershipComponent)とは分ける。
+	//   読むだけの型へ BoidWaveSystem が書き込むと、読む側まで書き手とぶつかり、
+	//   Update フェーズの依存が循環する(ソートが失敗する)。
 	// ・付けるのは SwarmBossController(ボイドの生成時)。プレハブには入れない。
 	// ・実行中の値だけなので保存しない。
 	//==========================================================================================

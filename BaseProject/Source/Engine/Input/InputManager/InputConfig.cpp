@@ -92,7 +92,7 @@ void Engine::Input::InputConfig::Archive(Persistence::Archive& a_archive)
 {
 	a_archive.Field("isCursorLockedToCenter", isCursorLockedToCenter);
 
-	// 旧データにキーが無い場合は既定値のまま読み飛ばされる
+	// キーが無いデータでは既定値のまま読み飛ばされる
 	a_archive.Field("lookSensitivityX", lookSensitivityX);
 	a_archive.Field("lookSensitivityY", lookSensitivityY);
 	a_archive.Field("isInvertLookY", isInvertLookY);

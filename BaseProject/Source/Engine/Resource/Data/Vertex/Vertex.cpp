@@ -74,7 +74,7 @@ namespace Engine::Resource
 		MeshSkinVertex _dst = {};
 		for (size_t _i = 0; _i < _dst.boneIndex.size(); ++_i)
 		{
-			// 読み込み側は short で持っているが、シェーダーは 16 ビットの符号なしとして読む(以前と同じ)
+			// 読み込み側は short で持っているが、シェーダーは 16 ビットの符号なしとして読む
 			_dst.boneIndex[_i] = static_cast<uint16_t>(a_src.skinIndexList[_i]);
 			_dst.boneWeight[_i] = ToUnorm16(a_src.skinWeightList[_i]);
 		}

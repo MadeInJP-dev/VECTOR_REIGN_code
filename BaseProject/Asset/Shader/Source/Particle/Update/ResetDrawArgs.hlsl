@@ -2,7 +2,7 @@
 // 間接描画の引数をフレームの頭で書き直す(1スレッドだけ)
 //
 // 引数は D3D12_DRAW_INDEXED_ARGUMENTS(uint ×5)。ParticlePass が ExecuteIndirect で読む。
-//   1段目 : インスタンス数 = 容量(今までの DrawIndexedInstanced と同じ)
+//   1段目 : インスタンス数 = 容量
 //   2段目 : インスタンス数 = 0 から始め、Update が生き残った粒を数えて足す
 //
 // ルートパラメーター

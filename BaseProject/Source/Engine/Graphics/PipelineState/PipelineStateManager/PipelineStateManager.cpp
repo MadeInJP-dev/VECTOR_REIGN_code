@@ -131,7 +131,7 @@ namespace Engine::Graphics
 		);
 		if (FAILED(_hr))
 		{
-			// 抽出に失敗。無効ハンドルを返す(以前は何も返さず未定義動作だった)
+			// 抽出に失敗。無効ハンドルを返す
 			ENGINE_ERRLOG(false, ".cso内にRootSignatureが見つかりませんでした : %s", a_shaderPath.c_str());
 			return {};
 		}
@@ -176,7 +176,7 @@ namespace Engine::Graphics
 		);
 		if (FAILED(_hr))
 		{
-			// 抽出に失敗。無効ハンドルを返す(以前は何も返さず未定義動作だった)
+			// 抽出に失敗。無効ハンドルを返す
 			ENGINE_ERRLOG(false, "シェーダー内にRootSignatureが見つかりませんでした");
 			return {};
 		}

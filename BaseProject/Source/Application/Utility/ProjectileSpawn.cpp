@@ -61,10 +61,10 @@ namespace App::Utility::ProjectileSpawn
 		//------------------------------------------------------------------------------
 		// その弾が当たりに行く相手
 		//
-		// 地形(StaticObject)と機体(DiynamicObject)には今までどおり当たる。
+		// 地形(StaticObject)と機体(DiynamicObject)には当たる。
 		// 弾同士は「相手側の弾」だけ。自分側を入れると、同じ銃口から続けて出た弾や
 		// 斉射したミサイルが発射直後にぶつかって消える。
-		// 相手側は残してあるので、敵のミサイルは今までどおり撃ち落とせる。
+		// 相手側は残してあるので、敵のミサイルは撃ち落とせる。
 		//------------------------------------------------------------------------------
 		Component::ECollisionLayer MakeProjectileCollideLayer(Component::ECollisionLayer a_myLayer)
 		{

@@ -17,9 +17,7 @@ namespace App::Object
 	/// ボスのプレハブを出し、人の代わりにスティックとボタンを操作する
 	/// </summary>
 	/// <remarks>
-	/// 以前はボスのプレハブが BossParamsComponent を持ち、BossCombatIntentSystem と
-	/// BossMissileSalvoSystem(ECS のシステム)が動かしていた。
-	/// ボイドワーム(SwarmBossController)と同じく、ボスは「持ち主のオブジェクト」が束ねる形にそろえた。
+	/// ボイドワーム(SwarmBossController)と同じく、ボスは「持ち主のオブジェクト」が束ねる。
 	///
 	/// ・作るのはプレイヤーの入力と同じもの(視点角・移動入力・ブースト入力・発射入力・狙点)だけで、
 	///   動かすのは既存のシステム(RotationSystem / CharacterMovementSystem / RobotBoostSystem /
@@ -30,8 +28,7 @@ namespace App::Object
 	/// ・書くのはオブジェクトの更新(ECS の PostUpdate の後)。システムが読むのは次のフレーム。
 	/// ・出したボスには TransientTag が付く(BuildSpawnInstanceData)ので、シーンには保存されない。
 	/// ・SceneSequence のウェーブに載せると、そのウェーブが来るまで出ない(SequenceActor)。
-	///   載せていなければ Awake で出る。戦い始めるのは出てから m_combatStartDelay 秒後
-	///   (以前の SceneSequence の BossOrder の代わり)。
+	///   載せていなければ Awake で出る。戦い始めるのは出てから m_combatStartDelay 秒後。
 	/// </remarks>
 	class HumanoidBossController final : public SequenceActor
 	{
@@ -57,8 +54,7 @@ namespace App::Object
 		void HoldAppear() override { m_isHoldAppear = true; }
 		bool Appear(Engine::GameObject::ObjectContext& a_context) override { return Spawn(a_context); }
 
-		// 出ていて、ボスのエンティティがまだ残っている(死亡から消えるまでの間も数える。
-		// 以前プレハブをウェーブで出していたときと同じ数え方)
+		// 出ていて、ボスのエンティティがまだ残っている(死亡から消えるまでの間も数える)
 		bool IsAlive() const override { return m_isSpawned && m_isEntityAlive; }
 
 		Math::Vector3 GetAppearPos() const override { return m_spawnPos; }

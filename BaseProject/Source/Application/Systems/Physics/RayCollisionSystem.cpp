@@ -24,8 +24,8 @@ namespace App::System
 	// ・GroundStateComponent はプレハブに入れなくてよい。RayColliderComponent を持つものへ
 	//   Start フェーズで自動で足す(下の GroundStateAttachSystem)。
 	//   Start の時点ではまだ ActiveTag が付いていないので、足しても初期化のやり直しにはならない。
-	// ・以前は接地判定を StateMachineComponent::isGround に書いていた。
-	//   ステートマシンの書き手が増えると読みたいだけの側の宣言がぶつかるので、分けてある。
+	// ・接地判定はアニメーションの状態とは別の型(GroundStateComponent)に書く。
+	//   同じ型だと書き手が増え、読みたいだけの側の宣言がぶつかるため。
 	//==========================================================================================
 	namespace
 	{

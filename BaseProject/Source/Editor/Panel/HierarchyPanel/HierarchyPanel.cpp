@@ -351,7 +351,7 @@ namespace Editor
 	// (GetChildEntities と同じ見方。GUID を持たない親(スポナーが出したプレイヤー)の子は ID でしか引けない)。
 	//
 	// 指している親が見つからないものは「親が居ない」として扱い、ルートに出す。
-	// 以前はルートにも誰かの子にも出ず、一覧から消えていた(居るのに選べない)
+	// (そうしないとルートにも誰かの子にも出ず、居るのに一覧から選べない)
 	//======================================================================================
 	Editor::HierarchyPanel::EParentState Editor::HierarchyPanel::GetParentState(Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity) const
 	{

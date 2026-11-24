@@ -9,8 +9,7 @@ namespace Engine::Graphics::Pipeline
 	//
 	// レイトレ影を前フレームの結果と混ぜて、時間方向にノイズをならす。
 	//
-	// 旧版は偶数/奇数フレーム用の2本で履歴を入れ替えていたが、
-	// History 出力を Temporal にすることで1本で済ませている。
+	// History 出力を Temporal にして、偶数・奇数フレームで履歴を入れ替える(パスは1本)。
 	// HistoryOut を History へ繋ぐと、前フレームが書いたほうが入ってくる
 	//======================================================================================
 	class ShadowTemporalAccumulationPass : public Pass

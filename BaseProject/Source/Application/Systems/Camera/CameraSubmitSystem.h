@@ -13,7 +13,6 @@ namespace App::System
 	//                       (画面へ出ないサブカメラ・モニター用カメラも含む)
 	//   ・読み込んだカメラの pipelineGUID から描画構成のハンドルを取り直す(PostDeserialize)
 	//
-	// 以前は CamSetShaderSystem / CameraPipelineSubmitSystem / CameraPipelineFixupSystem の3つだった。
 	// バックバッファへ出すのはまだ SceneView 側の経路なので、全パスの移植が済むまで2つの送り先が並走する。
 	//==========================================================================================
 	class CameraSubmitSystem

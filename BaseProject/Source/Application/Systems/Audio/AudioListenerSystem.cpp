@@ -22,9 +22,6 @@ namespace App::System
 	// ・PostUpdate 帯に置く。ワールド行列が確定した後に読みたいため。
 	// ・カスタムタスクで登録している。WorldMatrix を ReadList で読むので、
 	//   行列確定(CommitHierarchyWorldMatrixSystem)の後ろに並ぶ。
-	//   (以前は ActiveTask が ActiveTag を書く扱いになり、ソートが循環するのを避けるためだった。
-	//    今はフェーズのタグを依存に数えない(IsQueryOnlyTag)ので、その心配は無い。
-	//    以前あった FlyingSoundSystem も同じ経緯でカスタムタスクになっていた)
 	//==============================================================================
 	void AudioListenerSystem::Init(Engine::ECS::World& a_world)
 	{

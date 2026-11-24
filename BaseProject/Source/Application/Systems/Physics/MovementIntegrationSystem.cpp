@@ -14,7 +14,6 @@ namespace App::System
 	//
 	// DesiredVelocityComponent(目標速度)へ MovementParamsComponent の加速度/減速度で追従させ、
 	// その実速度(ActualVelocityComponent)で座標を進める。
-	// 旧 InertiaIntegrationSystem(時定数による指数追従)の置き換え。
 	//
 	// ・加減速をかけるのは水平(XZ)だけ。上下は重力/ジャンプ/ブーストが直接作る値なので
 	//   そのまま通す。加減速を挟むと落下や着地が鈍るため。

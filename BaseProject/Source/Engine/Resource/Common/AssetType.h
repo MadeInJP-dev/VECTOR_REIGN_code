@@ -90,7 +90,7 @@ namespace Engine::Resource
 	// 種別の表 : 並びは EAssetType と同じ(下の static_assert で確かめる)
 	//
 	// ・.fbx / .obj は ModelIO::Import が読めないので載せない
-	// ・Shader / Sound / RenderingPipelineAsset は今まで片付けてこなかったので isSweepable を偽のままにしてある
+	// ・Shader / Sound / RenderingPipelineAsset は片付けの対象にしない(isSweepable が偽)
 	//   (シェーダーはパスの構築時に引くだけで、持ち主の居ない時間帯がある)
 	//------------------------------------------------------------------------------------------
 	inline constexpr AssetTypeInfo ASSET_TYPE_INFOS[] =

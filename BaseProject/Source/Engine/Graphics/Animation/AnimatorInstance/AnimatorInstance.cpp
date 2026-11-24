@@ -37,7 +37,7 @@ namespace Engine::Graphics::Animation
 		}
 
 		/// <summary>
-		/// クリップの再生位置を進める(旧 AnimationSystem と同じ。ループは頭へ戻し、ループしなければ終わりで止める)
+		/// クリップの再生位置を進める(ループは頭へ戻し、ループしなければ終わりで止める)
 		/// </summary>
 		/// <param name="a_dt">経過時間(秒)</param>
 		/// <param name="a_clip">ノードとクリップ</param>
@@ -365,7 +365,7 @@ namespace Engine::Graphics::Animation
 			if (!(_weight > 0.0f)) continue;
 
 			//------------------------------------------------------------------------------
-			// 効く範囲 : 0 なら全身。選んでいるのにモデルに無いときは何もしない(旧 UpperAnimationSystem と同じ)
+			// 効く範囲 : 0 なら全身。選んでいるのにモデルに無いときは何もしない
 			//------------------------------------------------------------------------------
 			const UINT _maskHash = _pLayer->GetBoneMaskHash();
 			const Resource::BoneMask* _pMask = (_maskHash != 0) ? _model.FindBoneMask(_maskHash) : nullptr;
@@ -398,7 +398,7 @@ namespace Engine::Graphics::Animation
 					}
 					else if (_nodeWeight >= 1.0f)
 					{
-						// 重み 1 の上書きは補間せずにそのまま写す(基本レイヤーを旧版と同じ値にする)
+						// 重み 1 の上書きは補間せずにそのまま写す(補間の誤差を入れず、クリップの値と一致させる)
 						_rLocal = _layerLocal[a_idx];
 					}
 					else
@@ -634,7 +634,7 @@ namespace Engine::Graphics::Animation
 		float _weight = 1.0f;
 		bool _hasWeight = false;
 
-		// 旧 AdditivePoseSystem と同じ混ぜ方 : 古い順に重ね、後のものを入り具合で混ぜる
+		// 混ぜ方 : 古い順に重ね、後のものを入り具合で混ぜる
 		auto _Mix = [&](uint32_t a_nodeIndex, float a_rate)
 			{
 				const AnimatorNode* _pNode = _graph.GetNode(a_nodeIndex);

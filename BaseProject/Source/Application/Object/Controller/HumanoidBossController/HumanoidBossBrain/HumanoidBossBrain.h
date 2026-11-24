@@ -42,7 +42,7 @@ namespace App::Object
 	//==========================================================================================
 	// 調整値(保存する)
 	//
-	// 以前は BossParamsComponent としてボスのプレハブが持っていた。保存キーはそのまま。
+	// 保存キーは保存済みのシーンと合わせてあるので変えないこと。
 	//==========================================================================================
 	struct HumanoidBossParams
 	{
@@ -165,7 +165,6 @@ namespace App::Object
 	/// </summary>
 	/// <remarks>
 	/// ワールドには触らない。読むのも書くのも持ち主の HumanoidBossController。
-	/// 以前は BossCombatIntentSystem(ECS のシステム)がボスのコンポーネントへ直接書いていた。
 	///
 	/// ・機動(アーマードコア/オメガフェニックス風)
 	///     間合いは keepDistance ± keepMargin の幅で保つ。遠ければ詰め、近すぎれば下がり、
@@ -187,10 +186,10 @@ namespace App::Object
 		/// <param name="a_isCombat">戦闘中か。false なら全部止めた命令を返す</param>
 		HumanoidBossOrder Think(const HumanoidBossSense& a_sense, bool a_isCombat, float a_dt);
 
-		/// <summary>死んだ : 撃つ番を下ろす(以前は DeathBossOrderGateSystem がやっていた)</summary>
+		/// <summary>死んだ : 撃つ番を下ろす</summary>
 		void Stop() { m_isGunActive = false; }
 
-		// 保存(キーは以前の BossParamsComponent と同じ)
+		// 保存(キーは保存済みのシーンと合わせてある)
 		void Archive(Engine::Persistence::Archive& a_ar);
 
 		// 調整値と今の状態

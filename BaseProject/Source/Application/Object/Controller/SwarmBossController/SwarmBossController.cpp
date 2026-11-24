@@ -421,7 +421,7 @@ namespace App::Object
 		// 胴回りの回転(頼まない行動は既定の 0 = 緩めて畳む)
 		UpdateBodySpin(a_context, _stateContext.bodySpinRate);
 
-		// 円陣(頼まない行動では解いて、今までどおり列で追わせる)
+		// 円陣(頼まない行動では解いて、列で追わせる)
 		UpdateFormation(a_context, _stateContext.formation);
 	}
 
@@ -476,7 +476,7 @@ namespace App::Object
 	// 頭の小隊長を内側(θ = 0)、尾を外側に置き、体に沿って等間隔に並べる。
 	// 等間隔にするため、弧の長さ s ≒ aθ + bθ²/2 から θ を逆算する
 	//   θ = (-a + √(a² + 2bs)) / b
-	// 並べる数は頭から joinRate の割合。残りの小隊長は今までどおり前の相手を追う。
+	// 並べる数は頭から joinRate の割合。残りの小隊長は前の相手を追う。
 	//
 	// 小隊長への書き込みは 100 体ぶんだけなので毎フレーム行う。頼まれなくなったら解く命令を一度書いて以降は書かない
 	//======================================================================================
@@ -2185,7 +2185,7 @@ namespace App::Object
 		a_ar.Field("BoidSpeedScale", m_boidSpeedScale);
 
 		// ---- 行動 ----
-		// 調整値は各ステートが持つ(名前は以前と同じなので既存シーンもそのまま読める)
+		// 調整値は各ステートが持つ(保存名は保存済みのシーンと合わせてある)
 		m_stateMachine.Archive(a_ar);
 		a_ar.Field("ReorganizeHpInterval", m_reorganizeHpInterval);
 		a_ar.Field("DeathHp", m_deathHp);

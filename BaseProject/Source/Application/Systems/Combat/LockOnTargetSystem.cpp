@@ -265,8 +265,7 @@ namespace App::System
 					_lockOn.lockedEntity = Engine::ECS::Limits::INVALID_ENTITY;
 
 					// 判定の円は画面中央 × 設定値。中心は HUD がレティクルを出す位置にもなるので書いておく
-					// (以前は内側のレティクル(AimReticleHUD)が円を書き込んでいたが、
-					//  それだと HUD を置き忘れたシーンで判定が変わるので、こちらを正解にした)
+					// (HUD からは書かない。HUD を置き忘れたシーンでも判定が変わらないように、こちらを正解にする)
 					_lockOn.reticleCenter = _defaultCenter;
 
 					// カメラがいないフレームは誰も狙えない

@@ -23,8 +23,8 @@ namespace App::Component
 	// ・加減速がかかるのは水平(XZ)だけ。上下は重力/ジャンプ/ブーストの担当なので、
 	//   目標速度をそのまま通す(加減速を挟むと落下や着地が鈍る)。
 	// ・acceleration / deceleration が 0 以下なら「加減速なし」= 目標速度が即座に乗る。
-	// ・以前の MovementComponent から実速度(ActualVelocityComponent)を分けた残り。
-	//   目標速度と実速度は必須コンポーネントとして自動で付く。
+	// ・目標速度(DesiredVelocityComponent)と実速度(ActualVelocityComponent)は
+	//   必須コンポーネントとして自動で付く。
 	//==========================================================================================
 	struct MovementParamsComponent
 	{

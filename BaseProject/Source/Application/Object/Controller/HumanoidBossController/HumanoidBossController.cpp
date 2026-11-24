@@ -367,7 +367,7 @@ namespace App::Object
 		a_ar.Field("CombatStartDelay", m_combatStartDelay);
 		a_ar.Field("IsStartCombatOnAppear", m_isStartCombatOnAppear);
 
-		// 調整値(キーは以前の BossParamsComponent と同じ)
+		// 調整値
 		m_brain.Archive(a_ar);
 	}
 

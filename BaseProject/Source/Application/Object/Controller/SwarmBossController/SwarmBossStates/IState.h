@@ -85,7 +85,7 @@ namespace App::Object
 		float innerRadius = 12.0f;					// 頭の小隊長を置く半径(m)
 		float ringSpacing = 12.0f;					// 1周ごとに外へ広がる幅(m)
 		float turns = 3.0f;							// 巻く周回数
-		float joinRate = 1.0f;						// 頭から何割の小隊長を並べるか(0〜1。残りは今までどおり列で追う)
+		float joinRate = 1.0f;						// 頭から何割の小隊長を並べるか(0〜1。残りは列で追う)
 		bool isLookAtTarget = false;				// 並べた小隊長を lookTarget へ向けるか(false なら進む向き)
 		Math::Vector3 lookTarget = {};				// 向ける先(ワールド)
 	};
@@ -144,7 +144,7 @@ namespace App::Object
 		// 頼んでいる間はコントローラーが回転を最高速まで上げていき、やめると緩めて輪を畳む
 		float bodySpinRate = 0.0f;			// 回転の強さ(0〜1。最高速に対する割合。毎フレーム頼む)
 
-		// 体を渦巻きの円陣に並べる(円陣ミサイル)。頼まなくなったら今までどおり列で追う
+		// 体を渦巻きの円陣に並べる(円陣ミサイル)。頼まなくなったら列で追う
 		SwarmBossFormationRequest formation = {};
 	};
 

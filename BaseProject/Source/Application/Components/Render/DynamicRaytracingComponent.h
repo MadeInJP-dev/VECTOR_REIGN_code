@@ -11,7 +11,7 @@ namespace App::Component
 	//
 	// ・確保は AnimationModelStartSystem、解放は AnimationMatrixFreeSystem。
 	// ・読むのは描画側(AnimatedModelDrawSystem)。
-	// ・以前は AnimatorComponent が持っていた。アニメーターの状態とは関係のない描画用の資源なので分けた。
+	// ・アニメーターの状態とは関係のない描画用の資源なので、AnimatorComponent とは分けてある。
 	// ・AnimatorComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
 	//==========================================================================================
 	struct DynamicRaytracingComponent

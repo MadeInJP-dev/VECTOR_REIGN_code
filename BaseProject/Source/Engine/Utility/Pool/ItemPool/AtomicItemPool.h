@@ -20,7 +20,7 @@ namespace Engine::Pool
 	//
 	// 2) GetAll()/RefAll() を提供しない
 	//    コンテナの参照をそのまま返すと、中身がロックの外へ丸ごと漏れる。
-	//    件数は Size()、走査は ForEach() に置き換えること。
+	//    件数は Size()、走査は ForEach() を使う。
 	//
 	// ---- 返ってくるポインタの寿命 ----
 	// Ref()/Get()/Access() が返すポインタは Add() に対しては安全だが、
@@ -32,7 +32,7 @@ namespace Engine::Pool
 	// ---- 破棄はロックの外で ----
 	// Remove()/Release() はロックの中で実体をスロットから取り出すだけにして、
 	// デストラクタはロックを外してから走らせる。
-	// 実体のデストラクタが同じプールへ触ると(以前の ResourceRef がそうだった)、
+	// 実体のデストラクタが同じプールへ触ると(参照カウントを持つハンドルなど)、
 	// IsValid() などでこのプールのロックを取りに来る。
 	// std::shared_mutex は同じスレッドでも二重に取れないので、ロックの中で壊すと
 	// 自分で自分を待ち続けて止まる(LOD モデルを持つ Model で、終了時に固まった)
@@ -153,7 +153,7 @@ namespace Engine::Pool
 		bool Write(const Handle<T>& a_handle, F&& a_func);
 
 		/// <summary>
-		/// 中身のあるスロットだけを走査する : ItemPool の RefAll() の置き換え
+		/// 中身のあるスロットだけを走査する
 		/// </summary>
 		/// <param name="a_func">(uint16_t インデックス, T&amp; 実体) を受け取る処理</param>
 		template<typename F>

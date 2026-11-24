@@ -58,8 +58,8 @@ namespace App::System
 	//     落とすのは HealthSystem で、死亡エフェクトもボイドの EffectEventsComponent(OnDeath)のまま出る。
 	//     ヒットを積むのは PreUpdate のクリアより後・HealthSystem(PostUpdate)より前なので
 	//     当たり判定と同じ Physics 帯で、積分・押し出しの後に回す。
-	//     以前は Update 帯で、物理空間(SyncPhysicsBodySystem が書く)を読みつつ位置を書くので、
-	//     旋回・向き・ボディの同期と依存が一周していた。
+	//     Update 帯に置くと、物理空間(SyncPhysicsBodySystem が書く)を読みつつ位置を書くので、
+	//     旋回・向き・ボディの同期と依存が一周する。
 	//==============================================================================
 	namespace
 	{

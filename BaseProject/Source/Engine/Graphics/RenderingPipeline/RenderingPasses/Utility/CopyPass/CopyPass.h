@@ -9,10 +9,9 @@ namespace Engine::Graphics::Pipeline
 	//
 	// 入力をそのまま別のリソースへ写すだけのパス。シェーダーもPSOも持たない。
 	//
-	// 旧版の GBufferHistoryPass / PostHistoryPass の中身はリソースコピーだけだったので、
-	// 汎用のこれ1つで置き換える。
-	//   GBufferHistoryPass : Depth -> PrevDepth と Normal -> PrevNormal の2本 = ノード2つ
-	//   PostHistoryPass    : AfterTAAColor -> HistoryTAAColor = ノード1つ
+	// 前フレームの値を残すためのコピーは、これを必要な数だけ置いて作る。
+	//   深度・法線の履歴 : Depth -> PrevDepth と Normal -> PrevNormal の2本 = ノード2つ
+	//   TAA の履歴       : AfterTAAColor -> HistoryTAAColor = ノード1つ
 	//
 	// 出力の名前とフォーマットはノードごとに変えられる。
 	// コピーなので、入力と出力のフォーマットと大きさは一致している必要がある

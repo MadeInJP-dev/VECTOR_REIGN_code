@@ -94,11 +94,11 @@ struct Engine::ECS::ComponentTraits<App::Component::PatrolComponent>
 		a_ar.Field("keepMargin", _comp.keepMargin);
 		a_ar.Field("backThrottle", _comp.backThrottle);
 
-		// 徘徊で立ち止まったとき。旧データにキーが無い場合は既定値のまま読み飛ばされる。
+		// 徘徊で立ち止まったとき。キーが無いデータでは既定値のまま読み飛ばされる。
 		a_ar.Field("patrolPauseTime", _comp.patrolPauseTime);
 		a_ar.Field("patrolLookYawDeg", _comp.patrolLookYawDeg);
 
-		// 見失い探索。旧データにキーが無い場合は既定値のまま読み飛ばされる。
+		// 見失い探索。キーが無いデータでは既定値のまま読み飛ばされる。
 		a_ar.Field("lostThrottle", _comp.lostThrottle);
 		a_ar.Field("lostArriveDistance", _comp.lostArriveDistance);
 		a_ar.Field("lostMoveTimeout", _comp.lostMoveTimeout);
