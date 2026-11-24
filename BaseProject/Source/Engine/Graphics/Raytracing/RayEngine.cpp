@@ -2,7 +2,6 @@
 
 #include "Engine/Graphics/Raytracing/RayWorld/RayWorld.h"
 
-//#include "Engine/Resource/Manager/TextureManager/TextureManager.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 #include "Engine/Graphics/D3D12/DescriptorHeapManager/DescriptorHeapManager.h"

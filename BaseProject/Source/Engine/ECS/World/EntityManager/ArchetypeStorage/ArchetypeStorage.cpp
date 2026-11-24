@@ -283,7 +283,7 @@ namespace Engine::ECS
 				return _size;
 			};
 
-		// 最大容量がメモリーサイズを下回るまで入るエンティティの数を１づつ減らしていく
+		// 最大容量がメモリーサイズを下回るまで入るエンティティの数を1づつ減らしていく
 		size_t _capacity = a_memorySize / _entityStride;
 		while (_capacity > 0 && _calcRequiredSize(_capacity) > a_memorySize)
 		{

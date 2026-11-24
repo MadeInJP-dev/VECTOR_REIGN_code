@@ -2,7 +2,7 @@
 namespace Engine
 {
 	/// <summary>
-	/// デフォルトは uint32_t型 のID StorongTypeクラス
+	/// デフォルトは uint32_t型 のID Strong Typeクラス
 	/// </summary>
 	/// <typeparam name="Tag">型</typeparam>
 	/// <typeparam name="T">内部数値</typeparam>

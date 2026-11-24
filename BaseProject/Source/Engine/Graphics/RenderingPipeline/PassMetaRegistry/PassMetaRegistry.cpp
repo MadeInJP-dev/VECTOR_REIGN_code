@@ -110,10 +110,10 @@ namespace Engine::Graphics::Pipeline
 	// 一度出したら変えないこと。変えると既存のパイプラインからパスが消える
 	void RegisterBuiltinPasses(PassMetaRegistry& a_registry)
 	{
-		// 不透明モデルをGBufferへ描く(既存パスの移植)
+		// 不透明モデルをGBufferへ描く
 		a_registry.RegisterType<GBufferPass>("GBufferPass");
 
-		// GBufferと影・GIを合成して色を作る(既存パスの移植)
+		// GBufferと影・GIを合成して色を作る
 		a_registry.RegisterType<DeferredLightingPass>("DeferredLightingPass");
 
 		// ---- ポストプロセス ----

@@ -270,7 +270,7 @@ namespace Engine::Graphics
 			};
 			uint32_t _sampleIndex = m_totalFrameCount % 16;
 
-			// プロジェクション空間（NDC）のサイズに変換 : NDCは幅が２(-1～1)だから2倍
+			// プロジェクション空間（NDC）のサイズに変換 : NDCは幅が2(-1～1)だから2倍
 			_jitterX = (HALTON_X[_sampleIndex] / static_cast<float>(m_renderWidth)) * 2.0f;
 			_jitterY = (HALTON_Y[_sampleIndex] / static_cast<float>(m_renderHeight)) * 2.0f;
 		}

@@ -8,7 +8,7 @@ namespace Engine::Resource
 	/// <summary>
 	/// パーティクルアセット : 
 	/// データとして保存される。
-	/// インスタンスからの参照を受けるため１パーティクルにつき一つ
+	/// インスタンスからの参照を受けるため1パーティクルにつき一つ
 	/// </summary>
 	class ParticlesAsset
 	{

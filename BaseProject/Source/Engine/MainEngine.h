@@ -159,7 +159,7 @@ namespace Engine
 		const Config::BuildConfig& GetBuildConfig() const { return m_buildConfig; }
 
 		/// <summary>
-		/// 遅延開放
+		/// 遅延解放
 		/// GPUの解放後フレームを跨いで解放したいものをstd::sharedptrに入れて解放する
 		/// GPUの解放後に処理したいものを入れて解放されたら処理を呼ぶ
 		/// </summary>

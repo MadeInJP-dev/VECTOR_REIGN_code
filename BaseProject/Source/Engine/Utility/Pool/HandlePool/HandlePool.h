@@ -63,7 +63,7 @@ namespace Engine::Pool
 		m_maxCount = a_maxCount;
 		m_peakUsedCount = 0;
 
-		// ０で初期化
+		// 0で初期化
 		m_genVec.assign(a_maxCount, 0);
 	}
 

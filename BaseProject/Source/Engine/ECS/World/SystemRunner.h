@@ -30,7 +30,7 @@ namespace Engine::ECS
 		std::vector<Thread::Job*> m_jobScratch;				// 並び位置 → いまフレームのジョブ
 		std::vector<Thread::Job*> m_depScratch;				// 1タスク分の待つ相手
 
-		std::vector<Thread::Job*> m_batchScratch;			// １タスクを分割した際のジョブたち
+		std::vector<Thread::Job*> m_batchScratch;			// 1タスクを分割した際のジョブたち
 
 		// 並び位置 → 計測時間(ns)
 		// 分割したタスクは複数のワーカーが同時に足し込むのでアトミックで持つ。

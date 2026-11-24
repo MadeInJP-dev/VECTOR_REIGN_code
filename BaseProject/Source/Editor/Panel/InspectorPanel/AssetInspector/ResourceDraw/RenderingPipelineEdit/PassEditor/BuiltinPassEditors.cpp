@@ -2,7 +2,7 @@
 //
 // BuiltinPassEditors (Editor::Inspector)
 //
-// エンジン標準のパス30種ぶんの編集UI。
+// エンジン標準のパスの編集UI。
 //
 // ランタイムのパスが ImGui を直接呼ばないよう、編集UIはパスの外(ここ)に置く。
 //

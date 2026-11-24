@@ -88,7 +88,7 @@ namespace App::Object
 
 		if (m_mode == ENumericMutateMode::Button)
 		{
-			// TODO : 押しっぱなしで送り続ける
+			// 押した回数だけ1段ずつ動かす(押しっぱなしでは送らない)
 			if (const int _step = UpdateButtons(a_context); _step != 0)
 			{
 				a_inoutValue = std::clamp(a_inoutValue + a_step * static_cast<float>(_step), a_min, a_max);

@@ -7,7 +7,7 @@
 namespace Engine::Graphics::Particle
 {
 	/// <summary>
-	/// １種類のアセットに対するGPU上のバッファ群を束ねるクラス
+	/// 1種類のアセットに対するGPU上のバッファ群を束ねるクラス
 	/// </summary>
 	class GPUParticlePool
 	{

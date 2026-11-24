@@ -107,7 +107,7 @@ namespace Engine::Graphics::Particle
 		uint32_t m_liveCount = 0;		// 配って、まだ空きへ戻していない数
 		uint32_t m_pendingCount = 0;	// 返却待ちの数
 
-		// GPU側は１本 : 足りなくなったら作り直して古いほうは遅延開放
+		// GPU側は1本 : 足りなくなったら作り直して古いほうは遅延解放
 		std::unique_ptr<Graphics::D3D12::StaticStructuredBuffer<EmitterTransform>> m_upGPUBuffer;
 		uint32_t m_gpuCapacity = 0;
 	};

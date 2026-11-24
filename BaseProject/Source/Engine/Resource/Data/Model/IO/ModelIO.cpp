@@ -405,7 +405,7 @@ namespace Engine::Resource::ModelIO
 			auto _rawModel = GLTF::Load(a_filePath);
 
 			// 加工 : 座標系の変換など、エンジンの仕様へ合わせる
-			// TODO: インポート設定はアセットの .meta から読めるようにする
+			// インポート設定はいつも既定値(アセットごとの設定は持たない)
 			Processor::ModelImportSettings _importSettings = {};
 			Processor::ModelProcessor::Process(_rawModel, _importSettings);
 

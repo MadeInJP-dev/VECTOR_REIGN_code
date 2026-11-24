@@ -50,7 +50,7 @@ namespace Engine::Graphics
 
 		
 		/// <summary>
-		/// 毎フレーム呼ばれる : 遅延開放処理
+		/// 毎フレーム呼ばれる : 遅延解放処理
 		/// </summary>
 		/// <param name="currentFenceValue">フェンス値</param>
 		void UpdateFrame(D3D12::GraphicsCommandList* a_pCmdList,uint64_t a_completedFenceValue);

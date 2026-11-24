@@ -20,7 +20,7 @@ namespace Engine::Input
 		void PreUpdate() override;
 
 		// マウスのマイフレームの移動量を使って、軸の入力状況を更新
-		// 初めの１フレームのみ、０ベクトル
+		// 初めの1フレームのみ、0ベクトル
 		void Update(InputContext& a_inputContext) override;
 
 		// 覚えている座標も捨てて、次のフレームを「開始フレーム」に戻す。

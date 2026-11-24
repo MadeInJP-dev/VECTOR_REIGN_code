@@ -6,7 +6,7 @@ namespace Engine::Graphics
 	{
 		Math::Matrix worldMat;			// 現在フレームのワールド行列
 
-		Math::Matrix prevWorldMat;		// １フレーム前のワールド行列
+		Math::Matrix prevWorldMat;		// 1フレーム前のワールド行列
 
 		uint32_t materialOffset;			// メッシュが参照するマテリアル
 		uint32_t meshletOffset;				// メッシュレットオフセット

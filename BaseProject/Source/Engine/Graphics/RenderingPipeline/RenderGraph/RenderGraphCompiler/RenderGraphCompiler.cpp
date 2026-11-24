@@ -577,7 +577,7 @@ namespace Engine::Graphics::Pipeline
 				VirtualResource* _pVRes = m_pRenderGraph->RefVirtualResource(a_slot.resourceID);
 				if (!_pVRes) return;
 
-				// テンポラルは２枚の物理リソースが別々の遷移をたどるので、ステートもスライスごとに追う
+				// テンポラルは2枚の物理リソースが別々の遷移をたどるので、ステートもスライスごとに追う
 				// 出力は Current / 入力は Previous
 				const uint32_t _slice = VirtualResource::ToSlice(a_slot,_pVRes->IsTemporal());
 

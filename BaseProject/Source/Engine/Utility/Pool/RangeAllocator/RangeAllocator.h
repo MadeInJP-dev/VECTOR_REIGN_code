@@ -14,7 +14,7 @@ namespace Engine
 	};
 
 	/// <summary>
-	/// バッファと１対１で持つアロケータークラス
+	/// バッファと1対1で持つアロケータークラス
 	/// </summary>
 	template<typename T>
 	class RangeAllocator
@@ -37,7 +37,7 @@ namespace Engine
 		RangeHandle<T> AllocateRange(uint32_t a_count);
 
 		/// <summary>
-		/// 指定した領域の解放 : 現在のフレームでは解放しずにフェンス値によって遅延開放される
+		/// 指定した領域の解放 : 現在のフレームでは解放せずにフェンス値によって遅延解放される
 		/// </summary>
 		/// <param name="a_handle">指定した領域</param>
 		/// <param name="a_releaseFenceValue">この値をGPUが完了させたら再利用可能になる。
