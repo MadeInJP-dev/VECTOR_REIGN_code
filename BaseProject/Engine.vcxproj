@@ -291,6 +291,7 @@
     <ClCompile Include="Source\Engine\Resource\Data\Font\Font.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Font\IO\FontIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.cpp" />
+    <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabaseWatch.cpp" />
     <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.cpp" />
     <ClCompile Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.cpp" />
     <ClCompile Include="Source\Engine\Scene\BaseScene\BaseScene.cpp" />
@@ -633,6 +634,7 @@
     <ClInclude Include="Source\Engine\Resource\Data\Vertex\Vertex.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\Internal\ResourceReaders.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabaseInternal.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetTypes.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h" />
