@@ -1004,6 +1004,18 @@
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.cpp">
       <Filter>Object\Controller\SwarmBossController</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerDeath.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerBody.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerSpawn.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerEditor.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Systems\Boid\PlatoonFollowSystem.cpp">
       <Filter>Systems\Boid</Filter>
     </ClCompile>
@@ -2027,6 +2039,9 @@
       <Filter>Components\Boid</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.h">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerShared.h">
       <Filter>Object\Controller\SwarmBossController</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Boid\PlatoonFollowSystem.h">
