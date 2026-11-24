@@ -1,4 +1,4 @@
-#include "CompositeNode.h"
+﻿#include "CompositeNode.h"
 
 #include "Engine/Graphics/RenderingPipeline/Core/Pass/Pass.h"
 #include "Engine/Graphics/RenderingPipeline/Internal/Connection.h"

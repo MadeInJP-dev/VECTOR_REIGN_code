@@ -1,4 +1,4 @@
-#include "WaveAnnounceHUD.h"
+﻿#include "WaveAnnounceHUD.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/MainEngine.h"

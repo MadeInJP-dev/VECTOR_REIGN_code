@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace Engine::ECS { class World; }
 

@@ -1,4 +1,4 @@
-#include "Application/Object/UI/Decoration/Internal/DecorationInternal.h"
+﻿#include "Application/Object/UI/Decoration/Internal/DecorationInternal.h"
 
 //==========================================================================================
 // デコレーションの保存

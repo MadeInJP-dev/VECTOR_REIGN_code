@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
 
 namespace App::Component

@@ -1,4 +1,4 @@
-#include "DeathEventClearSystem.h"
+﻿#include "DeathEventClearSystem.h"
 
 #include "Engine/ECS/World/World.h"
 

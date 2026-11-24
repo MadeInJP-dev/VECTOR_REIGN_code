@@ -1,4 +1,4 @@
-#include "ScopedResourceBuild.h"
+﻿#include "ScopedResourceBuild.h"
 
 #include "Engine/MainEngine.h"
 #include "Engine/Graphics/GraphicsEngine.h"

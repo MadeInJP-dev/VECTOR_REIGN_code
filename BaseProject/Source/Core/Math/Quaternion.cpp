@@ -1,4 +1,4 @@
-#include "Quaternion.h"
+﻿#include "Quaternion.h"
 
 #include "Vector/Vector3.h"
 #include "Matrix.h"

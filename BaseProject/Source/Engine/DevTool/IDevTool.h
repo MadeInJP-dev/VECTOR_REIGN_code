@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/Common/EngineConfigTypes.h"
 #include "Engine/Graphics/D3D12/D3D12Types.h"

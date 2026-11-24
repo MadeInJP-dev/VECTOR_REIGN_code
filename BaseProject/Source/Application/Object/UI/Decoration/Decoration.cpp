@@ -1,4 +1,4 @@
-#include "Application/Object/UI/Decoration/Internal/DecorationInternal.h"
+﻿#include "Application/Object/UI/Decoration/Internal/DecorationInternal.h"
 
 //==========================================================================================
 // デコレーション : 種類の切り替えと、アニメーション・反応の進行

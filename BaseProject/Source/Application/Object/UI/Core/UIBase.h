@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/GameObject/Objects/SpriteObject/SpriteObject.h"
 #include "Application/Object/UI/Decoration/DecorationDraw.h"

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/Graphics/RenderingPipeline/Core/Pass/Pass.h"
 

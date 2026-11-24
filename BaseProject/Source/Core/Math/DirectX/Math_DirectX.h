@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Core/Math/Vector/Vector2.h"
 #include "Core/Math/Vector/Vector3.h"

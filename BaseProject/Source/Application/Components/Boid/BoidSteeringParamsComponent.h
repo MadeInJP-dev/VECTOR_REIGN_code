@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "BoidMembershipComponent.h"
 #include "BoidTargetComponent.h"

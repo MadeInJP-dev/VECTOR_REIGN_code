@@ -1,4 +1,4 @@
-#include "Job.h"
+﻿#include "Job.h"
 
 namespace Engine::Thread
 {

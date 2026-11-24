@@ -1,4 +1,4 @@
-#include "UIInteraction.h"
+﻿#include "UIInteraction.h"
 
 #include "Engine/GameObject/BaseObject/BaseObject.h"	// ObjectContext
 #include "Engine/ECS/Schedule/SystemContext.h"			// ObjectContext が運ぶサービス群

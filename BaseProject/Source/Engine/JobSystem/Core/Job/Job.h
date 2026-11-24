@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 // 積んだときの読み込みの場を、走らせるスレッドへ受け渡す
 #include "Engine/Resource/Common/LoadScope.h"

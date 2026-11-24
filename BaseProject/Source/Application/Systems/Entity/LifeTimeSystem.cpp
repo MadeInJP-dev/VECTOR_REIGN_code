@@ -1,4 +1,4 @@
-#include "LifeTimeSystem.h"
+﻿#include "LifeTimeSystem.h"
 
 #include "Engine/ECS/World/World.h"
 

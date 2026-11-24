@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "SystemTask.h"
 #include "Engine/ECS/World/ResourceStore/ResourceTypeID.h"

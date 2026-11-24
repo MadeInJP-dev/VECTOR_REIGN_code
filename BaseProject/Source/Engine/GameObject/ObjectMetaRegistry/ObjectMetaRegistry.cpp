@@ -1,4 +1,4 @@
-#include "ObjectMetaRegistry.h"
+﻿#include "ObjectMetaRegistry.h"
 
 namespace Engine::GameObject
 {
