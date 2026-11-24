@@ -638,6 +638,7 @@
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetTypes.h" />
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h" />
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.inl" />
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h" />
     <ClInclude Include="Source\Engine\Scene\BaseScene\BaseScene.h" />
     <ClInclude Include="Source\Engine\Scene\SceneAmbient\SceneAmbient.h" />

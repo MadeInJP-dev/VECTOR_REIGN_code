@@ -2174,6 +2174,9 @@
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h">
       <Filter>Resource\Manager\ResourceManager</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.inl">
+      <Filter>Resource\Manager\ResourceManager</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h">
       <Filter>Resource\Manager\ResourceManager</Filter>
     </ClInclude>
