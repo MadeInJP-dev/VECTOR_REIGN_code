@@ -886,6 +886,9 @@
     <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.cpp">
       <Filter>Graphics\Frame\DrawSubmitter</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitterUI.cpp">
+      <Filter>Graphics\Frame\DrawSubmitter</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneView.cpp">
       <Filter>Graphics\Frame\SceneView</Filter>
     </ClCompile>

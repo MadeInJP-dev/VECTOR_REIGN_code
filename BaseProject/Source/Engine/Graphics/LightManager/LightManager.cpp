@@ -117,6 +117,122 @@ namespace Engine::Graphics
 		// 増幅シェーダーは「カメラ位置からメッシュレットへの向き」で裏表を判定するので、
 		// 平行光として扱えるだけ遠くへ置く(近いと箱の端で向きがずれ、影を落とす面まで間引く)
 		constexpr float CULL_EYE_DISTANCE = 100000.0f;
+
+		// カメラの近い面・遠い面と、奥行き 1 での画面の半分の幅と高さ
+		struct CameraFrustum
+		{
+			bool isPerspective = true;
+			float nearZ = 0.0f;
+			float farZ = FLT_MAX;
+			float halfW = 1.0f;
+			float halfH = 1.0f;
+		};
+
+		//======================================================================================
+		// カメラの近い面・遠い面と画角を射影行列から取り出す
+		//
+		// 左手系 : 透視は _33 = f/(f-n) / 平行投影は _33 = 1/(f-n)。どちらも _43 = -n * _33
+		//======================================================================================
+		bool ExtractCameraFrustum(const Math::Matrix& a_proj, CameraFrustum& a_out)
+		{
+			if (a_proj._11 == 0.0f || a_proj._22 == 0.0f || a_proj._33 == 0.0f) return false;
+
+			a_out.isPerspective = (a_proj._34 != 0.0f);
+
+			a_out.nearZ = -a_proj._43 / a_proj._33;
+			a_out.farZ = FLT_MAX;
+			if (!a_out.isPerspective)		a_out.farZ = a_out.nearZ + 1.0f / a_proj._33;
+			else if (a_proj._33 != 1.0f)	a_out.farZ = a_proj._33 * a_out.nearZ / (a_proj._33 - 1.0f);
+
+			// 奥行き d での画面の半分の幅と高さ : 透視は d に比例、平行投影は一定
+			a_out.halfW = 1.0f / a_proj._11;
+			a_out.halfH = 1.0f / a_proj._22;
+			return true;
+		}
+
+		// 奥行きの区間 [a_near, a_far] を覆う視錐台の角8つ(ワールド)
+		void CalcSliceCorners(const CameraFrustum& a_frustum, const Math::Matrix& a_viewInv, float a_near, float a_far, Math::Vector3(&a_outCorners)[8])
+		{
+			constexpr float SIGNS[2] = { -1.0f, 1.0f };
+			const float _depths[2] = { a_near, a_far };
+
+			int _index = 0;
+			for (float _depth : _depths)
+			{
+				const float _w = a_frustum.isPerspective ? a_frustum.halfW * _depth : a_frustum.halfW;
+				const float _h = a_frustum.isPerspective ? a_frustum.halfH * _depth : a_frustum.halfH;
+
+				for (float _sy : SIGNS)
+				{
+					for (float _sx : SIGNS)
+					{
+						const Math::Vector3 _viewPos(_w * _sx, _h * _sy, _depth);
+						a_outCorners[_index++] = Math::Vector3::Transform(_viewPos, a_viewInv);
+					}
+				}
+			}
+		}
+
+		// 角8つを囲む球。半径の端数でもテクセルの大きさが揺れるので、1/16 単位へ切り上げる
+		void CalcBoundingSphere(const Math::Vector3(&a_corners)[8], Math::Vector3& a_outCenter, float& a_outRadius)
+		{
+			a_outCenter = {};
+			for (const auto& _corner : a_corners) a_outCenter += _corner;
+			a_outCenter /= 8.0f;
+
+			a_outRadius = 0.0f;
+			for (const auto& _corner : a_corners)
+			{
+				a_outRadius = std::max(a_outRadius, Math::Vector3::Distance(a_outCenter, _corner));
+			}
+
+			a_outRadius = std::max(std::ceil(a_outRadius * 16.0f) / 16.0f, 0.0625f);
+		}
+
+		// 箱の中心を、光源から見た平面上でテクセルの格子へ寄せる(SNAP_DIVISION を参照)
+		Math::Vector3 SnapToShadowTexel(const Math::Vector3& a_center, float a_radius, const Math::Matrix& a_lightRot, const Math::Matrix& a_lightRotInv)
+		{
+			const float _grid = (a_radius * 2.0f) / SNAP_DIVISION;
+			Math::Vector3 _centerLS = Math::Vector3::Transform(a_center, a_lightRot);
+			_centerLS.x = std::floor(_centerLS.x / _grid) * _grid;
+			_centerLS.y = std::floor(_centerLS.y / _grid) * _grid;
+			return Math::Vector3::Transform(_centerLS, a_lightRotInv);
+		}
+
+		//======================================================================================
+		// カスケード1段ぶんの影を描くカメラ
+		//
+		// メッシュシェーダーはカメラの定数バッファをそのまま読むので、同じ形で詰める。
+		// ジッターも前フレームも無いので、どれも今の行列で埋める
+		//======================================================================================
+		void FillShadowCamera(CameraData& a_cam, const Math::Matrix& a_view, const Math::Matrix& a_orthoProj, const Math::Vector3& a_center, const Math::Vector3& a_lightDir)
+		{
+			const Math::Matrix _viewProj = a_view * a_orthoProj;
+
+			a_cam = {};
+			a_cam.viewMat = a_view.Transpose();
+			a_cam.projMat = a_orthoProj.Transpose();
+			a_cam.viewInvMat = a_view.Invert().Transpose();
+			a_cam.projInvMat = a_orthoProj.Invert().Transpose();
+			a_cam.viewProjMat = _viewProj.Transpose();
+			a_cam.invViewProjMat = _viewProj.Invert().Transpose();
+			a_cam.nonJitteredProj = a_cam.projMat;
+			a_cam.nonJitteredViewProj = a_cam.viewProjMat;
+			a_cam.nonJitteredInvViewProj = a_cam.invViewProjMat;
+			a_cam.prevView = a_cam.viewMat;
+			a_cam.prevProj = a_cam.projMat;
+			a_cam.prevViewProj = a_cam.viewProjMat;
+
+			const Math::Vector3 _cullEye = a_center - a_lightDir * CULL_EYE_DISTANCE;
+			a_cam.pos = Math::Vector4(_cullEye.x, _cullEye.y, _cullEye.z, 1.0f);
+
+			// 視錐台カリングの面 : 箱の6面になる
+			a_cam.ExtractFrustumPlanes(_viewProj);
+
+			// 増幅シェーダーはカリング用カメラを読むので、この段そのものを入れる。
+			// (空のままだと面が全部 0 になって何も間引かれず、裏面判定は原点から見てしまう)
+			a_cam.UseSelfAsCullCamera();
+		}
 	}
 
 	void LightManager::BuildShadowCascades(const CameraData& a_camera)
@@ -138,50 +254,12 @@ namespace Engine::Graphics
 		if (_lightDir.LengthSquared() < 1e-8f) return;
 		_lightDir = _lightDir.Normalized();
 
-		//------------------------------------------------------------------
-		// カメラの近い面・遠い面と画角を射影行列から取り出す
-		//
-		// 左手系 : 透視は _33 = f/(f-n) / 平行投影は _33 = 1/(f-n)。どちらも _43 = -n * _33
-		//------------------------------------------------------------------
-		const Math::Matrix& _proj = a_camera.projMat;
-		if (_proj._11 == 0.0f || _proj._22 == 0.0f || _proj._33 == 0.0f) return;
+		CameraFrustum _frustum = {};
+		if (!ExtractCameraFrustum(a_camera.projMat, _frustum)) return;
+		const float _nearZ = _frustum.nearZ;
 
-		const bool _isPerspective = (_proj._34 != 0.0f);
-
-		const float _nearZ = -_proj._43 / _proj._33;
-		float _farZ = FLT_MAX;
-		if (!_isPerspective)			_farZ = _nearZ + 1.0f / _proj._33;
-		else if (_proj._33 != 1.0f)		_farZ = _proj._33 * _nearZ / (_proj._33 - 1.0f);
-
-		const float _shadowFar = std::min(_settings.distance, _farZ);
+		const float _shadowFar = std::min(_settings.distance, _frustum.farZ);
 		if (!(_shadowFar > _nearZ)) return;
-
-		// 奥行き d での画面の半分の幅と高さ : 透視は d に比例、平行投影は一定
-		const float _halfW = 1.0f / _proj._11;
-		const float _halfH = 1.0f / _proj._22;
-
-		// 奥行きの区間 [a_near, a_far] を覆う視錐台の角8つ(ワールド)
-		auto _calcSliceCorners = [&](float a_near, float a_far, Math::Vector3(&a_outCorners)[8])
-			{
-				constexpr float SIGNS[2] = { -1.0f, 1.0f };
-				const float _depths[2] = { a_near, a_far };
-
-				int _index = 0;
-				for (float _depth : _depths)
-				{
-					const float _w = _isPerspective ? _halfW * _depth : _halfW;
-					const float _h = _isPerspective ? _halfH * _depth : _halfH;
-
-					for (float _sy : SIGNS)
-					{
-						for (float _sx : SIGNS)
-						{
-							const Math::Vector3 _viewPos(_w * _sx, _h * _sy, _depth);
-							a_outCorners[_index++] = Math::Vector3::Transform(_viewPos, a_camera.viewInvMat);
-						}
-					}
-				}
-			};
 
 		//------------------------------------------------------------------
 		// 光源の向き
@@ -229,27 +307,14 @@ namespace Engine::Graphics
 			// 箱ではなく球で囲むのは、カメラが回っても大きさが変わらないようにするため。
 			// 大きさが変わるとテクセルの大きさも毎フレーム変わり、影の縁がちらつく
 			Math::Vector3 _corners[8] = {};
-			_calcSliceCorners(_sliceNear, _far, _corners);
+			CalcSliceCorners(_frustum, a_camera.viewInvMat, _sliceNear, _far, _corners);
 
 			Math::Vector3 _center = {};
-			for (const auto& _corner : _corners) _center += _corner;
-			_center /= 8.0f;
-
 			float _radius = 0.0f;
-			for (const auto& _corner : _corners)
-			{
-				_radius = std::max(_radius, Math::Vector3::Distance(_center, _corner));
-			}
-
-			// 半径の端数でもテクセルの大きさが揺れるので、1/16 単位へ切り上げる
-			_radius = std::max(std::ceil(_radius * 16.0f) / 16.0f, 0.0625f);
+			CalcBoundingSphere(_corners, _center, _radius);
 
 			// ---- 中心を格子へ寄せる(光源から見た平面上で) ----
-			const float _grid = (_radius * 2.0f) / SNAP_DIVISION;
-			Math::Vector3 _centerLS = Math::Vector3::Transform(_center, _lightRot);
-			_centerLS.x = std::floor(_centerLS.x / _grid) * _grid;
-			_centerLS.y = std::floor(_centerLS.y / _grid) * _grid;
-			_center = Math::Vector3::Transform(_centerLS, _lightRotInv);
+			_center = SnapToShadowTexel(_center, _radius, _lightRot, _lightRotInv);
 
 			// ---- ライトのカメラ ----
 			// 球の手前から、さらに _backDistance だけ光源側へ下がったところから見る。
@@ -269,32 +334,8 @@ namespace Engine::Graphics
 			_cascadeRadius[_i] = _radius;
 			_cascadeDepthRange[_i] = _depthRange;
 
-			// 描く側 : メッシュシェーダーはカメラの定数バッファをそのまま読むので、同じ形で詰める。
-			// ジッターも前フレームも無いので、どれも今の行列で埋める
-			CameraData& _cam = m_shadowCameraArr[_i];
-			_cam = {};
-			_cam.viewMat = _view.Transpose();
-			_cam.projMat = _orthoProj.Transpose();
-			_cam.viewInvMat = _view.Invert().Transpose();
-			_cam.projInvMat = _orthoProj.Invert().Transpose();
-			_cam.viewProjMat = _viewProj.Transpose();
-			_cam.invViewProjMat = _viewProj.Invert().Transpose();
-			_cam.nonJitteredProj = _cam.projMat;
-			_cam.nonJitteredViewProj = _cam.viewProjMat;
-			_cam.nonJitteredInvViewProj = _cam.invViewProjMat;
-			_cam.prevView = _cam.viewMat;
-			_cam.prevProj = _cam.projMat;
-			_cam.prevViewProj = _cam.viewProjMat;
-
-			const Math::Vector3 _cullEye = _center - _lightDir * CULL_EYE_DISTANCE;
-			_cam.pos = Math::Vector4(_cullEye.x, _cullEye.y, _cullEye.z, 1.0f);
-
-			// 視錐台カリングの面 : 箱の6面になる
-			_cam.ExtractFrustumPlanes(_viewProj);
-
-			// 増幅シェーダーはカリング用カメラを読むので、この段そのものを入れる。
-			// (空のままだと面が全部 0 になって何も間引かれず、裏面判定は原点から見てしまう)
-			_cam.UseSelfAsCullCamera();
+			// 描く側 : メッシュシェーダーが読むカメラ
+			FillShadowCamera(m_shadowCameraArr[_i], _view, _orthoProj, _center, _lightDir);
 
 			// 次の段は、この段が混ぜ始めるところから覆う(混ぜる区間では両方を引くため)
 			_sliceNear = _blendStart;

@@ -183,6 +183,23 @@ namespace Engine::Graphics
 		// 計測中なら今のカウンター、止めていれば 0
 		uint64_t BeginTiming() const { return m_isTiming ? __rdtsc() : 0; }
 
+		// 静的モデルの2つの経路 : 描画コマンドのキャッシュを読む(ふつう) / 毎回引く(フェード中)
+		void SubmitCachedModel(
+			const ModelSubmitDesc& a_desc,
+			const Resource::Model& a_model,
+			const Resource::DrawCommandCache& a_cache,
+			const Math::Matrix& a_prevWorldMat,
+			const Math::Vector4* a_pWorldSphere,
+			uint32_t a_materialOffset,
+			uint64_t& a_refTick);
+		void SubmitFadingModel(
+			const ModelSubmitDesc& a_desc,
+			const Resource::Model& a_model,
+			const Math::Matrix& a_prevWorldMat,
+			const Math::Vector4* a_pWorldSphere,
+			uint32_t a_materialOffset,
+			uint64_t& a_refTick);
+
 		// テクスチャハンドルからSRVのインデックスを取得する(引けなければ -1)
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 

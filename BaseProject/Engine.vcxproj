@@ -100,6 +100,7 @@
     <ClCompile Include="Source\Engine\Graphics\Animation\BlendBuffer\AnimationBlendBuffer.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\CameraPipelineManager\CameraPipelineManager.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitterUI.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneView.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Device\RenderDevice.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\ZPrePass\GroundDepth.cpp" />
