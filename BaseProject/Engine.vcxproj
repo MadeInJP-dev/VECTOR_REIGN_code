@@ -204,6 +204,8 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\GraphicsPipeline\GraphicsPipeline.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\IO\RenderingPipelineAssetIO.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraph.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphValidate.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphResolve.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\VirtualResource\VirtualResource.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\PassMetaRegistry\PassMetaRegistry.cpp" />

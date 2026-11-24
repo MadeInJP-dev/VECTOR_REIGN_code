@@ -1448,6 +1448,12 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraph.cpp">
       <Filter>Graphics\RenderingPipeline\RenderGraph</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphValidate.cpp">
+      <Filter>Graphics\RenderingPipeline\RenderGraph</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphResolve.cpp">
+      <Filter>Graphics\RenderingPipeline\RenderGraph</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.cpp">
       <Filter>Graphics\RenderingPipeline\RenderGraph\Resource</Filter>
     </ClCompile>
