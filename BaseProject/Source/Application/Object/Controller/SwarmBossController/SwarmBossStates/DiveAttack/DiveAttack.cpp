@@ -109,19 +109,7 @@ namespace App::Object
 		}
 
 		// 地面との関係(SearchGroundSystem が書いた結果)。潜るのに使う
-		m_isGroundFound = false;
-		m_isUnderGround = false;
-		if (_world.HasComponent<Component::SearchGroundComponent>(_leader))
-		{
-			const Component::SearchGroundComponent& _ground = *_world.RefData<Component::SearchGroundComponent>(_leader);
-			m_isGroundFound = _ground.isFoundGround != 0;
-			m_isUnderGround = _ground.isUnderGround != 0;
-			if (m_isGroundFound)
-			{
-				m_groundHeight = _ground.groundHeight;
-				m_depth        = m_groundHeight - _pos.y;
-			}
-		}
+		ReadGround(_world, _leader, _pos);
 
 		m_phaseTime += _dt;
 
@@ -135,164 +123,202 @@ namespace App::Object
 
 		switch (m_phase)
 		{
-		//--------------------------------------------------------------
-		// 離れる : プレイヤーから見て自分側の、高いところへ
-		//--------------------------------------------------------------
-		case EPhase::Rise:
-		{
-			// 離れる向き(水平)。プレイヤーの真上に居て向きが出ないなら +Z へ
-			Math::Vector3 _away = _pos - m_playerPos;
-			_away.y = 0.0f;
-			if (_away.LengthSquared() <= 1e-6f) _away = Math::Vector3(0.0f, 0.0f, 1.0f);
-			_away.Normalize();
-
-			m_launchPos = m_playerPos + _away * m_launchDistance + Math::Vector3::Up() * m_launchHeight;
-
-			const Math::Vector3 _toLaunch = m_launchPos - _pos;
-			_intent = ScaledDir(_toLaunch, std::clamp(m_riseThrottle, 0.0f, 1.0f));
-
-			// 狙いに入る瞬間に鳴く(これから降ってくる合図)
-			if (_toLaunch.Length() <= m_arriveDistance || m_phaseTime >= m_riseMaxTime)
-			{
-				ChangePhase(EPhase::Hover);
-				a_context.cry = ESwarmBossCry::Attack;
-			}
-			break;
-		}
-
-		//--------------------------------------------------------------
-		// 狙う : ゆっくりプレイヤーへ寄って体を向ける。終わった瞬間の位置で曲線を組む
-		//--------------------------------------------------------------
-		case EPhase::Hover:
-		{
-			_intent = ScaledDir(m_playerPos - _pos, std::clamp(m_hoverThrottle, 0.0f, 1.0f));
-
-			if (m_phaseTime >= m_hoverTime)
-			{
-				BuildCurve(_pos, m_playerPos);
-				ChangePhase(EPhase::Dive);
-			}
-			break;
-		}
-
-		//--------------------------------------------------------------
-		// 急降下 : 曲線上の目標点を進め、それを追う
-		//
-		//   入力 = 目標点の進む向き × 速さ  +  目標点とのずれ × 詰める強さ
-		//
-		// 目標点はリーダーの速さで曲線上を進める(接線の長さで割ると、曲線上の距離になる)
-		//--------------------------------------------------------------
-		case EPhase::Dive:
-		{
-			const float _speed = _moveSpeed * std::max(m_diveSpeedScale, 0.0f);
-
-			const float _tangentLen = CurveTangent(m_curveT).Length();
-			if (_tangentLen > 1e-4f)
-			{
-				m_curveT += _speed * _dt / _tangentLen;
-			}
-			else
-			{
-				m_curveT = 1.0f;	// 始点と終点が重なっていて進めない
-			}
-			m_curveT = std::min(m_curveT, 1.0f);
-
-			const Math::Vector3 _tangent = CurveTangent(m_curveT);
-			if (_tangent.LengthSquared() > 1e-6f)
-			{
-				m_moveDir = _tangent;
-				m_moveDir.Normalize();
-			}
-
-			_intent = m_moveDir * std::max(m_diveSpeedScale, 0.0f);
-			if (_moveSpeed > 0.0f)
-			{
-				_intent += (CurvePos(m_curveT) - _pos) * (m_followGain / _moveSpeed);
-			}
-
-			// 曲線のデバッグ表示
-			if (a_context.pObject->pServices && a_context.pObject->pServices->pDebugDraw)
-			{
-				auto& _debugDraw = *a_context.pObject->pServices->pDebugDraw;
-				Math::Vector3 _prev = m_curveStart;
-				for (int _i = 1; _i <= CURVE_DRAW_SEGMENTS; ++_i)
-				{
-					const Math::Vector3 _next = CurvePos(static_cast<float>(_i) / CURVE_DRAW_SEGMENTS);
-					_debugDraw.DrawLine(_prev, _next, Engine::Color::RED);
-					_prev = _next;
-				}
-			}
-
-			// 終点(プレイヤーが居た所)を通り過ぎた(か時間切れ)なら、その勢いのまま地面へ
-			if (m_curveT >= 1.0f || m_phaseTime >= m_diveMaxTime)
-			{
-				ChangePhase(EPhase::Burrow);
-			}
-			break;
-		}
-
-		//--------------------------------------------------------------
-		// 潜る : 進んでいた向き(水平)へ少し進みながら、地表から決まった深さまで突っ込む。
-		// 速さは急降下のまま(勢いを落とさずに地面へ入る)
-		//--------------------------------------------------------------
-		case EPhase::Burrow:
-		{
-			const float _speedScale = std::max(m_diveSpeedScale, 0.0f);
-			const Math::Vector3 _forwardXZ = ScaledDir(Math::Vector3(m_moveDir.x, 0.0f, m_moveDir.z), 1.0f);
-
-			if (m_isGroundFound)
-			{
-				const float _targetY = m_groundHeight - m_burrowDepth;
-				const Math::Vector3 _target =
-					_pos + _forwardXZ * std::max(m_burrowForward, 0.0f) + Math::Vector3(0.0f, _targetY - _pos.y, 0.0f);
-				_intent = ScaledDir(_target - _pos, _speedScale);
-			}
-			else
-			{
-				// レイの届く範囲に地面が無い(まだ高い)。見つかるまで斜め下へ
-				_intent = ScaledDir(_forwardXZ * 0.3f + Math::Vector3::Down(), _speedScale);
-			}
-
-			if (_intent.LengthSquared() > 1e-6f)
-			{
-				m_moveDir = _intent;
-				m_moveDir.Normalize();
-			}
-
-			// 地中で狙いの深さに入ったら(か時間切れで)、その深さのまま進む余韻へ
-			const bool _isReachedDepth = m_isUnderGround && m_depth >= m_burrowDepth - m_depthTolerance;
-			if (_isReachedDepth || m_phaseTime >= m_burrowMaxTime)
-			{
-				ChangePhase(EPhase::Recover);
-			}
-			break;
-		}
-
-		//--------------------------------------------------------------
-		// 余韻 : 潜った深さを保ったまま、同じ向き(水平)へ進んでから徘徊へ戻る。
-		// 頭が止まると体が地表から出たまま残るので、その間に体を地中へ引き込む
-		//--------------------------------------------------------------
+		case EPhase::Rise:		_intent = UpdateRise(a_context, _pos);						break;
+		case EPhase::Hover:		_intent = UpdateHover(_pos);								break;
+		case EPhase::Dive:		_intent = UpdateDive(a_context, _pos, _moveSpeed, _dt);	break;
+		case EPhase::Burrow:	_intent = UpdateBurrow(_pos);								break;
 		case EPhase::Recover:
 		{
-			const Math::Vector3 _forwardXZ = ScaledDir(Math::Vector3(m_moveDir.x, 0.0f, m_moveDir.z), 1.0f);
-			Math::Vector3 _target = _pos + _forwardXZ * std::max(m_burrowForward, 1.0f);
-			if (m_isGroundFound) _target.y = m_groundHeight - m_burrowDepth;
-
-			_intent = ScaledDir(_target - _pos, std::clamp(m_recoverThrottle, 0.0f, 1.0f));
-
-			if (m_phaseTime >= m_recoverTime)
+			bool _isFinished = false;
+			_intent = UpdateRecover(_pos, _isFinished);
+			if (_isFinished)
 			{
 				Finish(a_context);
 				return;
 			}
 			break;
 		}
-
 		default:
 			break;
 		}
 
 		_world.RefData<Component::MoveIntentComponent>(_leader)->value = _intent;
+	}
+
+	// 地面との関係(SearchGroundSystem が書いた結果)を読む
+	void SwarmBossDiveAttackState::ReadGround(Engine::ECS::World& a_world, Engine::ECS::Entity a_leader, const Math::Vector3& a_pos)
+	{
+		m_isGroundFound = false;
+		m_isUnderGround = false;
+		if (a_world.HasComponent<Component::SearchGroundComponent>(a_leader))
+		{
+			const Component::SearchGroundComponent& _ground = *a_world.RefData<Component::SearchGroundComponent>(a_leader);
+			m_isGroundFound = _ground.isFoundGround != 0;
+			m_isUnderGround = _ground.isUnderGround != 0;
+			if (m_isGroundFound)
+			{
+				m_groundHeight = _ground.groundHeight;
+				m_depth        = m_groundHeight - a_pos.y;
+			}
+		}
+	}
+
+	//======================================================================================
+	// 離れる : プレイヤーから見て自分側の、高いところへ
+	//======================================================================================
+	Math::Vector3 SwarmBossDiveAttackState::UpdateRise(SwarmBossStateContext& a_context, const Math::Vector3& a_pos)
+	{
+		// 離れる向き(水平)。プレイヤーの真上に居て向きが出ないなら +Z へ
+		Math::Vector3 _away = a_pos - m_playerPos;
+		_away.y = 0.0f;
+		if (_away.LengthSquared() <= 1e-6f) _away = Math::Vector3(0.0f, 0.0f, 1.0f);
+		_away.Normalize();
+
+		m_launchPos = m_playerPos + _away * m_launchDistance + Math::Vector3::Up() * m_launchHeight;
+
+		const Math::Vector3 _toLaunch = m_launchPos - a_pos;
+		Math::Vector3 _intent = ScaledDir(_toLaunch, std::clamp(m_riseThrottle, 0.0f, 1.0f));
+
+		// 狙いに入る瞬間に鳴く(これから降ってくる合図)
+		if (_toLaunch.Length() <= m_arriveDistance || m_phaseTime >= m_riseMaxTime)
+		{
+			ChangePhase(EPhase::Hover);
+			a_context.cry = ESwarmBossCry::Attack;
+		}
+		return _intent;
+	}
+
+	//======================================================================================
+	// 狙う : ゆっくりプレイヤーへ寄って体を向ける。終わった瞬間の位置で曲線を組む
+	//======================================================================================
+	Math::Vector3 SwarmBossDiveAttackState::UpdateHover(const Math::Vector3& a_pos)
+	{
+		Math::Vector3 _intent = ScaledDir(m_playerPos - a_pos, std::clamp(m_hoverThrottle, 0.0f, 1.0f));
+
+		if (m_phaseTime >= m_hoverTime)
+		{
+			BuildCurve(a_pos, m_playerPos);
+			ChangePhase(EPhase::Dive);
+		}
+		return _intent;
+	}
+
+	//======================================================================================
+	// 急降下 : 曲線上の目標点を進め、それを追う
+	//
+	//   入力 = 目標点の進む向き × 速さ  +  目標点とのずれ × 詰める強さ
+	//
+	// 目標点はリーダーの速さで曲線上を進める(接線の長さで割ると、曲線上の距離になる)
+	//======================================================================================
+	Math::Vector3 SwarmBossDiveAttackState::UpdateDive(SwarmBossStateContext& a_context, const Math::Vector3& a_pos, float a_moveSpeed, float a_dt)
+	{
+		const float _speed = a_moveSpeed * std::max(m_diveSpeedScale, 0.0f);
+
+		const float _tangentLen = CurveTangent(m_curveT).Length();
+		if (_tangentLen > 1e-4f)
+		{
+			m_curveT += _speed * a_dt / _tangentLen;
+		}
+		else
+		{
+			m_curveT = 1.0f;	// 始点と終点が重なっていて進めない
+		}
+		m_curveT = std::min(m_curveT, 1.0f);
+
+		const Math::Vector3 _tangent = CurveTangent(m_curveT);
+		if (_tangent.LengthSquared() > 1e-6f)
+		{
+			m_moveDir = _tangent;
+			m_moveDir.Normalize();
+		}
+
+		Math::Vector3 _intent = m_moveDir * std::max(m_diveSpeedScale, 0.0f);
+		if (a_moveSpeed > 0.0f)
+		{
+			_intent += (CurvePos(m_curveT) - a_pos) * (m_followGain / a_moveSpeed);
+		}
+
+		// 曲線のデバッグ表示
+		DrawCurve(a_context);
+
+		// 終点(プレイヤーが居た所)を通り過ぎた(か時間切れ)なら、その勢いのまま地面へ
+		if (m_curveT >= 1.0f || m_phaseTime >= m_diveMaxTime)
+		{
+			ChangePhase(EPhase::Burrow);
+		}
+		return _intent;
+	}
+
+	// 組んだ曲線を赤い線で出す(デバッグ表示)
+	void SwarmBossDiveAttackState::DrawCurve(SwarmBossStateContext& a_context) const
+	{
+		if (!a_context.pObject->pServices || !a_context.pObject->pServices->pDebugDraw) return;
+
+		auto& _debugDraw = *a_context.pObject->pServices->pDebugDraw;
+		Math::Vector3 _prev = m_curveStart;
+		for (int _i = 1; _i <= CURVE_DRAW_SEGMENTS; ++_i)
+		{
+			const Math::Vector3 _next = CurvePos(static_cast<float>(_i) / CURVE_DRAW_SEGMENTS);
+			_debugDraw.DrawLine(_prev, _next, Engine::Color::RED);
+			_prev = _next;
+		}
+	}
+
+	//======================================================================================
+	// 潜る : 進んでいた向き(水平)へ少し進みながら、地表から決まった深さまで突っ込む。
+	// 速さは急降下のまま(勢いを落とさずに地面へ入る)
+	//======================================================================================
+	Math::Vector3 SwarmBossDiveAttackState::UpdateBurrow(const Math::Vector3& a_pos)
+	{
+		Math::Vector3 _intent = {};
+		const float _speedScale = std::max(m_diveSpeedScale, 0.0f);
+		const Math::Vector3 _forwardXZ = ScaledDir(Math::Vector3(m_moveDir.x, 0.0f, m_moveDir.z), 1.0f);
+
+		if (m_isGroundFound)
+		{
+			const float _targetY = m_groundHeight - m_burrowDepth;
+			const Math::Vector3 _target =
+				a_pos + _forwardXZ * std::max(m_burrowForward, 0.0f) + Math::Vector3(0.0f, _targetY - a_pos.y, 0.0f);
+			_intent = ScaledDir(_target - a_pos, _speedScale);
+		}
+		else
+		{
+			// レイの届く範囲に地面が無い(まだ高い)。見つかるまで斜め下へ
+			_intent = ScaledDir(_forwardXZ * 0.3f + Math::Vector3::Down(), _speedScale);
+		}
+
+		if (_intent.LengthSquared() > 1e-6f)
+		{
+			m_moveDir = _intent;
+			m_moveDir.Normalize();
+		}
+
+		// 地中で狙いの深さに入ったら(か時間切れで)、その深さのまま進む余韻へ
+		const bool _isReachedDepth = m_isUnderGround && m_depth >= m_burrowDepth - m_depthTolerance;
+		if (_isReachedDepth || m_phaseTime >= m_burrowMaxTime)
+		{
+			ChangePhase(EPhase::Recover);
+		}
+		return _intent;
+	}
+
+	//======================================================================================
+	// 余韻 : 潜った深さを保ったまま、同じ向き(水平)へ進んでから徘徊へ戻る。
+	// 頭が止まると体が地表から出たまま残るので、その間に体を地中へ引き込む
+	//======================================================================================
+	Math::Vector3 SwarmBossDiveAttackState::UpdateRecover(const Math::Vector3& a_pos, bool& a_refIsFinished)
+	{
+		const Math::Vector3 _forwardXZ = ScaledDir(Math::Vector3(m_moveDir.x, 0.0f, m_moveDir.z), 1.0f);
+		Math::Vector3 _target = a_pos + _forwardXZ * std::max(m_burrowForward, 1.0f);
+		if (m_isGroundFound) _target.y = m_groundHeight - m_burrowDepth;
+
+		const Math::Vector3 _intent = ScaledDir(_target - a_pos, std::clamp(m_recoverThrottle, 0.0f, 1.0f));
+
+		if (m_phaseTime >= m_recoverTime)
+		{
+			a_refIsFinished = true;
+		}
+		return _intent;
 	}
 
 	void SwarmBossDiveAttackState::Exit(SwarmBossStateContext& a_context)

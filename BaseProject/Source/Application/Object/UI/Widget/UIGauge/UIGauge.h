@@ -183,6 +183,11 @@ namespace App::Object
 
 	private:
 
+		// インスペクターの見出しごと
+		void DrawGaugeInspector();
+		void DrawColorInspector();
+		void DrawValueInspector();
+
 		//-------------------------------------------------------------------
 		// 見せ方
 		//-------------------------------------------------------------------

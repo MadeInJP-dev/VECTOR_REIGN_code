@@ -212,6 +212,16 @@ namespace App::Object
 		// 重みつきの抽選。今と違うパターンを優先する
 		EHumanoidBossPattern PickPattern(EHumanoidBossPattern a_current) const;
 
+		// Think の段 : パターン → 狙い → 移動(前後・横・上下) → ブースト・銃・ミサイル
+		void UpdatePattern(float a_dt);
+		void DecideAim(const HumanoidBossSense& a_sense, float a_dt, HumanoidBossOrder& a_order, float& a_outDistance, float& a_outDesiredYaw);
+		float DecideForward(const HumanoidBossSense& a_sense, const PatternProfile& a_profile);
+		bool UpdateStrafe(const PatternProfile& a_profile, float a_dt);
+		float DecideUp(const HumanoidBossSense& a_sense, const PatternProfile& a_profile);
+		void DecideBoost(const HumanoidBossSense& a_sense, const PatternProfile& a_profile, bool a_isHolding, float a_dt, HumanoidBossOrder& a_order);
+		void DecideGun(const PatternProfile& a_profile, float a_distance, float a_desiredYaw, float a_dt, HumanoidBossOrder& a_order);
+		void DecideMissile(const PatternProfile& a_profile, float a_distance, float a_dt, HumanoidBossOrder& a_order);
+
 	private:
 
 		HumanoidBossParams m_params = {};

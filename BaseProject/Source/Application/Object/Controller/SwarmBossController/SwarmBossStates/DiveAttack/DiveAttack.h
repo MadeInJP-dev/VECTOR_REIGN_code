@@ -63,6 +63,15 @@ namespace App::Object
 		// 徘徊へ戻す(要求は一度だけ出す)
 		void Finish(SwarmBossStateContext& a_context);
 
+		// 段ごとの移動入力(Update が今の段のものを呼ぶ)
+		void ReadGround(Engine::ECS::World& a_world, Engine::ECS::Entity a_leader, const Math::Vector3& a_pos);
+		Math::Vector3 UpdateRise(SwarmBossStateContext& a_context, const Math::Vector3& a_pos);
+		Math::Vector3 UpdateHover(const Math::Vector3& a_pos);
+		Math::Vector3 UpdateDive(SwarmBossStateContext& a_context, const Math::Vector3& a_pos, float a_moveSpeed, float a_dt);
+		void DrawCurve(SwarmBossStateContext& a_context) const;
+		Math::Vector3 UpdateBurrow(const Math::Vector3& a_pos);
+		Math::Vector3 UpdateRecover(const Math::Vector3& a_pos, bool& a_refIsFinished);
+
 	private:
 		//------------------------------------------------------------------------------------------
 		// 調整値

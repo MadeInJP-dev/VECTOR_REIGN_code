@@ -938,6 +938,14 @@ namespace App::Object
 
 		Engine::EditorField::Line();
 
+		DrawResultInspector(a_context);
+		DrawPauseInspector(a_context);
+		DrawWavesInspector(a_context);
+	}
+
+	// 決着(リザルトへの遷移)
+	void SceneSequence::DrawResultInspector(Engine::GameObject::ObjectContext& a_context)
+	{
 		//----------------------------------------------------------------------
 		// 決着(リザルトへの遷移)
 		//----------------------------------------------------------------------
@@ -984,7 +992,11 @@ namespace App::Object
 			Engine::EditorField::Value("PlayerHit", "%s", m_isPlayerFound ? "found" : "not yet");
 			Engine::EditorField::Value("Requested", "%s", m_isSceneRequested ? "yes" : "no");
 		}
+	}
 
+	// ポーズ(重ねるシーン)
+	void SceneSequence::DrawPauseInspector(Engine::GameObject::ObjectContext& a_context)
+	{
 		//----------------------------------------------------------------------
 		// ポーズ(重ねるシーン)
 		//----------------------------------------------------------------------
@@ -1007,95 +1019,111 @@ namespace App::Object
 		}
 
 		Engine::EditorField::Line();
+	}
 
+	// ウェーブ1つぶん。消すボタンが押されたら true
+	bool SceneSequence::DrawWaveInspector(Engine::GameObject::ObjectContext& a_context, size_t a_index)
+	{
+		Wave& _wave = m_waves[a_index];
+
+		// ---- 基準位置 ----
+		// ここを動かすと配下の出現位置(相対座標)がまとめて動く
+		Engine::EditorField::Field("Wave Pos", _wave.pos, 0.1f);
+
+		const bool _isGizmoWave =
+			(m_gizmoWaveIndex == static_cast<int>(a_index)) && (m_gizmoSpawnIndex < 0);
+		if (Engine::EditorField::RadioButton("Gizmo##wave", _isGizmoWave))
+		{
+			m_gizmoWaveIndex  = static_cast<int>(a_index);
+			m_gizmoSpawnIndex = -1;
+		}
+
+		// ---- 出現条件 ----
+		Engine::EditorField::Field("IsAnnihilation", _wave.isAnnihilation);
+		Engine::EditorField::Tooltip(_wave.isAnnihilation ? "(after prev cleared)" : "(from scene start)");
+
+		Engine::EditorField::Field("Timing", _wave.timing, 0.1f, 0.0f, 3600.0f);
+
+		// ---- 進行状況 ----
+		Engine::EditorField::HelpText("Spawned : %s / Alive : %d / Cleared : %s", _wave.isSpawned ? "yes" : "no", _wave.aliveCount, _wave.isCleared ? "yes" : "no");
+
+		// ---- 出現させるエンティティ ----
+		DrawSpawnListInspector(a_context, _wave, a_index);
+
+		// ---- 呼び出すシーンのオブジェクト ----
+		Engine::EditorField::Line();
+		Engine::EditorField::HelpText("シーンに置いたボスなど。このウェーブまで出てこない(載せた後は読み直すと効く)");
+		Picker::DrawList<SequenceActor>("Scene Actors", a_context.pObjectManager, _wave.actorGUIDs);
+
+		Engine::EditorField::Line();
+		return Engine::EditorField::DeleteButton("Remove Wave");
+	}
+
+	// ウェーブが出すエンティティの一覧(プレハブ・位置・向き)
+	void SceneSequence::DrawSpawnListInspector(Engine::GameObject::ObjectContext& a_context, Wave& a_wave, size_t a_index)
+	{
+		if (Engine::EditorField::CreateButton("Add Spawn")) a_wave.spawnEntities.emplace_back();
+
+		int _removeSpawnIndex = -1;
+
+		for (size_t _s = 0; _s < a_wave.spawnEntities.size(); ++_s)
+		{
+			SpawnSettings& _settings = a_wave.spawnEntities[_s];
+
+			Engine::EditorField::IDScope _spawnID(static_cast<int>(_s));
+			Engine::EditorField::Line();
+
+			// プレハブを選び直したらハンドルを捨てて解決し直させる
+			if (Engine::EditorField::AssetField(
+				*a_context.pServices,
+				"Prefab", Engine::Resource::EAssetType::Prefab, _settings.spawnEntityGUID))
+			{
+				_settings.spawnPrefabHandle = {};
+			}
+
+			// 位置はウェーブからの相対
+			Engine::EditorField::Field("Pos (relative)", _settings.pos, 0.1f);
+
+			const bool _isGizmoSpawn =
+				(m_gizmoWaveIndex == static_cast<int>(a_index)) &&
+				(m_gizmoSpawnIndex == static_cast<int>(_s));
+			if (Engine::EditorField::RadioButton("Gizmo##spawn", _isGizmoSpawn))
+			{
+				m_gizmoWaveIndex  = static_cast<int>(a_index);
+				m_gizmoSpawnIndex = static_cast<int>(_s);
+			}
+
+			Engine::EditorField::Field("Dir", _settings.dir, 0.01f);
+			Engine::EditorField::Tooltip("World : %.2f, %.2f, %.2f", a_wave.pos.x + _settings.pos.x, a_wave.pos.y + _settings.pos.y, a_wave.pos.z + _settings.pos.z);
+
+			if (Engine::EditorField::DeleteButton("Remove Spawn")) _removeSpawnIndex = static_cast<int>(_s);
+		}
+
+		if (_removeSpawnIndex >= 0)
+		{
+			a_wave.spawnEntities.erase(
+				a_wave.spawnEntities.begin() + _removeSpawnIndex);
+
+			// 添え字がずれるのでギズモの対象は外す
+			ClearGizmoTarget();
+		}
+	}
+
+	// ウェーブの一覧
+	void SceneSequence::DrawWavesInspector(Engine::GameObject::ObjectContext& a_context)
+	{
 		if (Engine::EditorField::CreateButton("Add Wave")) m_waves.emplace_back();
 
 		int _removeWaveIndex = -1;
 
 		for (size_t _i = 0; _i < m_waves.size(); ++_i)
 		{
-			Wave& _wave = m_waves[_i];
-
 			Engine::EditorField::IDScope _id(static_cast<int>(_i));
 
 			const std::string _label = "Wave " + std::to_string(_i);
 			if (Engine::EditorField::CollapsingHeader(_label.c_str(), true))
 			{
-				// ---- 基準位置 ----
-				// ここを動かすと配下の出現位置(相対座標)がまとめて動く
-				Engine::EditorField::Field("Wave Pos", _wave.pos, 0.1f);
-
-				const bool _isGizmoWave =
-					(m_gizmoWaveIndex == static_cast<int>(_i)) && (m_gizmoSpawnIndex < 0);
-				if (Engine::EditorField::RadioButton("Gizmo##wave", _isGizmoWave))
-				{
-					m_gizmoWaveIndex  = static_cast<int>(_i);
-					m_gizmoSpawnIndex = -1;
-				}
-
-				// ---- 出現条件 ----
-				Engine::EditorField::Field("IsAnnihilation", _wave.isAnnihilation);
-				Engine::EditorField::Tooltip(_wave.isAnnihilation ? "(after prev cleared)" : "(from scene start)");
-
-				Engine::EditorField::Field("Timing", _wave.timing, 0.1f, 0.0f, 3600.0f);
-
-				// ---- 進行状況 ----
-				Engine::EditorField::HelpText("Spawned : %s / Alive : %d / Cleared : %s", _wave.isSpawned ? "yes" : "no", _wave.aliveCount, _wave.isCleared ? "yes" : "no");
-
-				// ---- 出現させるエンティティ ----
-				if (Engine::EditorField::CreateButton("Add Spawn")) _wave.spawnEntities.emplace_back();
-
-				int _removeSpawnIndex = -1;
-
-				for (size_t _s = 0; _s < _wave.spawnEntities.size(); ++_s)
-				{
-					SpawnSettings& _settings = _wave.spawnEntities[_s];
-
-					Engine::EditorField::IDScope _spawnID(static_cast<int>(_s));
-					Engine::EditorField::Line();
-
-					// プレハブを選び直したらハンドルを捨てて解決し直させる
-					if (Engine::EditorField::AssetField(
-						*a_context.pServices,
-						"Prefab", Engine::Resource::EAssetType::Prefab, _settings.spawnEntityGUID))
-					{
-						_settings.spawnPrefabHandle = {};
-					}
-
-					// 位置はウェーブからの相対
-					Engine::EditorField::Field("Pos (relative)", _settings.pos, 0.1f);
-
-					const bool _isGizmoSpawn =
-						(m_gizmoWaveIndex == static_cast<int>(_i)) &&
-						(m_gizmoSpawnIndex == static_cast<int>(_s));
-					if (Engine::EditorField::RadioButton("Gizmo##spawn", _isGizmoSpawn))
-					{
-						m_gizmoWaveIndex  = static_cast<int>(_i);
-						m_gizmoSpawnIndex = static_cast<int>(_s);
-					}
-
-					Engine::EditorField::Field("Dir", _settings.dir, 0.01f);
-					Engine::EditorField::Tooltip("World : %.2f, %.2f, %.2f", _wave.pos.x + _settings.pos.x, _wave.pos.y + _settings.pos.y, _wave.pos.z + _settings.pos.z);
-
-					if (Engine::EditorField::DeleteButton("Remove Spawn")) _removeSpawnIndex = static_cast<int>(_s);
-				}
-
-				if (_removeSpawnIndex >= 0)
-				{
-					_wave.spawnEntities.erase(
-						_wave.spawnEntities.begin() + _removeSpawnIndex);
-
-					// 添え字がずれるのでギズモの対象は外す
-					ClearGizmoTarget();
-				}
-
-				// ---- 呼び出すシーンのオブジェクト ----
-				Engine::EditorField::Line();
-				Engine::EditorField::HelpText("シーンに置いたボスなど。このウェーブまで出てこない(載せた後は読み直すと効く)");
-				Picker::DrawList<SequenceActor>("Scene Actors", a_context.pObjectManager, _wave.actorGUIDs);
-
-				Engine::EditorField::Line();
-				if (Engine::EditorField::DeleteButton("Remove Wave")) _removeWaveIndex = static_cast<int>(_i);
+				if (DrawWaveInspector(a_context, _i)) _removeWaveIndex = static_cast<int>(_i);
 			}
 		}
 

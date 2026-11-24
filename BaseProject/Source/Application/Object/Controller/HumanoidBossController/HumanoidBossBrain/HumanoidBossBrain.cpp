@@ -43,6 +43,9 @@ namespace App::Object
 	//======================================================================================
 	// 1フレームぶん考える
 	//======================================================================================
+	//======================================================================================
+	// 1フレームぶん考える
+	//======================================================================================
 	HumanoidBossOrder HumanoidBossBrain::Think(const HumanoidBossSense& a_sense, bool a_isCombat, float a_dt)
 	{
 		HumanoidBossOrder _order = {};
@@ -65,12 +68,38 @@ namespace App::Object
 
 		const HumanoidBossParams& _p = m_params;
 
-		//==========================================================
-		// 行動パターンの抽選
-		//----------------------------------------------------------
-		// 一定時間ごとに「今回はどう戦うか」を引き直す。
-		// 切り替えた瞬間は横の向きも選び直して、前のパターンの流れを引きずらせない。
-		//==========================================================
+		UpdatePattern(a_dt);
+		const PatternProfile _profile = MakeProfile(m_pattern);
+
+		// 狙点と視点角
+		float _distance = 0.0f;
+		float _desiredYaw = 0.0f;
+		DecideAim(a_sense, a_dt, _order, _distance, _desiredYaw);
+
+		// 移動 : 前後・横・上下(視点基準の移動入力。プレイヤーのスティック入力と同じ意味)
+		const float _forward = DecideForward(a_sense, _profile);
+		const bool _isHolding = UpdateStrafe(_profile, a_dt);
+		const float _side = _isHolding ? 0.0f : m_strafeSign * _p.strafeThrottle * _profile.strafeScale;
+		const float _up = DecideUp(a_sense, _profile);
+		_order.move = { _side, _up, _isHolding ? 0.0f : _forward };
+
+		// 攻め : ブースト・銃・ミサイル
+		DecideBoost(a_sense, _profile, _isHolding, a_dt, _order);
+		DecideGun(_profile, _distance, _desiredYaw, a_dt, _order);
+		DecideMissile(_profile, _distance, a_dt, _order);
+
+		return _order;
+	}
+
+	//======================================================================================
+	// 行動パターンの抽選
+	// 一定時間ごとに「今回はどう戦うか」を引き直す。
+	// 切り替えた瞬間は横の向きも選び直して、前のパターンの流れを引きずらせない。
+	//======================================================================================
+	void HumanoidBossBrain::UpdatePattern(float a_dt)
+	{
+		const HumanoidBossParams& _p = m_params;
+
 		m_patternTimer -= a_dt;
 		if (m_patternTimer <= 0.0f)
 		{
@@ -81,14 +110,16 @@ namespace App::Object
 			m_strafeTimer     = 0.0f;
 			m_strafeHoldTimer = 0.0f;	// 前のパターンの静止は引きずらない
 		}
+	}
 
-		const PatternProfile _profile = MakeProfile(m_pattern);
+	//======================================================================================
+	// 狙点(偏差撃ち)
+	// 弾が届くまでの時間だけ相手の未来位置を読む。弾速は手の武器から(武器ごとに変わるため)。
+	//======================================================================================
+	void HumanoidBossBrain::DecideAim(const HumanoidBossSense& a_sense, float a_dt, HumanoidBossOrder& a_order, float& a_outDistance, float& a_outDesiredYaw)
+	{
+		const HumanoidBossParams& _p = m_params;
 
-		//==========================================================
-		// 狙点(偏差撃ち)
-		//----------------------------------------------------------
-		// 弾が届くまでの時間だけ相手の未来位置を読む。弾速は手の武器から(武器ごとに変わるため)。
-		//==========================================================
 		Math::Vector3 _aimPos = a_sense.targetPos;
 		_aimPos.y += _p.aimOffsetY;
 
@@ -109,39 +140,43 @@ namespace App::Object
 
 		// カメラのレイ(AimTargetSystem)の代わりに自分で決める。
 		// AttachmentDispatchSystem が銃へ配り、撃ち方のシステムが狙点へ撃つ
-		_order.isAimValid = true;
-		_order.aimPos     = _aimPos;
-		_order.aimDir     = _aimDir;
+		a_order.isAimValid = true;
+		a_order.aimPos     = _aimPos;
+		a_order.aimDir     = _aimDir;
 
-		//==========================================================
 		// 視点角を狙点へ寄せる
-		//----------------------------------------------------------
 		// 左手系 +Z 前方なので Yaw = atan2(x, z)。Pitch は上向きが正
 		// (AdditivePoseSystem が符号を反転して使う側の規約に合わせている)。
-		//==========================================================
 		const float _desiredYaw   = DirectX::XMConvertToDegrees(std::atan2(_aimDir.x, _aimDir.z));
 		const float _pitchLimit   = std::min(_p.maxPitchDeg, a_sense.lookMaxPitch);
 		const float _desiredPitch = std::clamp(
 			DirectX::XMConvertToDegrees(std::asin(std::clamp(_aimDir.y, -1.0f, 1.0f))),
 			-_pitchLimit, _pitchLimit);
 
-		_order.lookYaw   = MoveTowardDeg(a_sense.lookYaw, _desiredYaw, _p.turnSpeedDeg * a_dt);
-		_order.lookPitch = MoveTowardDeg(a_sense.lookPitch, _desiredPitch, _p.pitchSpeedDeg * a_dt);
-		_order.lookPitch = std::clamp(_order.lookPitch, -a_sense.lookMaxPitch, a_sense.lookMaxPitch);
+		a_order.lookYaw   = MoveTowardDeg(a_sense.lookYaw, _desiredYaw, _p.turnSpeedDeg * a_dt);
+		a_order.lookPitch = MoveTowardDeg(a_sense.lookPitch, _desiredPitch, _p.pitchSpeedDeg * a_dt);
+		a_order.lookPitch = std::clamp(a_order.lookPitch, -a_sense.lookMaxPitch, a_sense.lookMaxPitch);
 
-		//==========================================================
-		// 前後 : 間合いを幅で保つ
-		//----------------------------------------------------------
-		// 高さは別に見るので、前後の判断は水平距離で行う。
-		// 3D距離で見ると、真上に居るだけで「近すぎる」と判断してしまう。
-		//==========================================================
+		a_outDistance = _distance;
+		a_outDesiredYaw = _desiredYaw;
+	}
+
+	//======================================================================================
+	// 前後 : 間合いを幅で保つ
+	// 高さは別に見るので、前後の判断は水平距離で行う。
+	// 3D距離で見ると、真上に居るだけで「近すぎる」と判断してしまう。
+	//======================================================================================
+	float HumanoidBossBrain::DecideForward(const HumanoidBossSense& a_sense, const PatternProfile& a_profile)
+	{
+		const HumanoidBossParams& _p = m_params;
+
 		Math::Vector3 _flat = a_sense.targetPos - a_sense.selfPos;
 		_flat.y = 0.0f;
 		const float _horizontalDist = _flat.Length();
 
-		const float _margin = _p.keepMargin * _profile.marginScale;
-		const float _far    = _profile.distance + _margin;
-		const float _near   = std::max(_profile.distance - _margin, 0.0f);
+		const float _margin = _p.keepMargin * a_profile.marginScale;
+		const float _far    = a_profile.distance + _margin;
+		const float _near   = std::max(a_profile.distance - _margin, 0.0f);
 
 		float _forward = 0.0f;
 		if (_horizontalDist > _far)
@@ -159,12 +194,19 @@ namespace App::Object
 			m_maneuver = EHumanoidBossManeuver::Keep;
 		}
 
-		//==========================================================
-		// 横 : 一定時間ごとに向きを切り替えて流し続ける
-		//----------------------------------------------------------
-		// 切り返しの間隔はパターン任せ。回り込み(Orbit)は長く、
-		// 詰め(Rush)は真っ直ぐ行きたいので実質切り返さない。
-		//==========================================================
+
+		return _forward;
+	}
+
+	//======================================================================================
+	// 横 : 一定時間ごとに向きを切り替えて流し続ける
+	// 切り返しの間隔はパターン任せ。回り込み(Orbit)は長く、
+	// 詰め(Rush)は真っ直ぐ行きたいので実質切り返さない。
+	//======================================================================================
+	bool HumanoidBossBrain::UpdateStrafe(const PatternProfile& a_profile, float a_dt)
+	{
+		const HumanoidBossParams& _p = m_params;
+
 		m_strafeHoldTimer = std::max(m_strafeHoldTimer - a_dt, 0.0f);
 
 		m_strafeTimer -= a_dt;
@@ -174,7 +216,7 @@ namespace App::Object
 			if (Math::Random::Bool()) m_strafeSign = -m_strafeSign;
 			if (m_strafeSign == 0.0f) m_strafeSign = 1.0f;
 
-			m_strafeTimer = NextInterval(_p.strafeInterval * _profile.strafeIntervalScale, _p.strafeIntervalRand);
+			m_strafeTimer = NextInterval(_p.strafeInterval * a_profile.strafeIntervalScale, _p.strafeIntervalRand);
 
 			//------------------------------------------------------
 			// 折り返しの瞬間だけ足を止める
@@ -183,7 +225,7 @@ namespace App::Object
 			// 動きとして不自然にならず、狙える隙になる。
 			// 毎回止まると読まれるので、止まるかどうかも時間も抽選する。
 			//------------------------------------------------------
-			if (_profile.canHold && Math::Random::Chance(_p.strafeHoldChance))
+			if (a_profile.canHold && Math::Random::Chance(_p.strafeHoldChance))
 			{
 				const float _minTime = std::max(_p.strafeHoldTimeMin, 0.0f);
 				const float _maxTime = std::max(_p.strafeHoldTimeMax, _minTime);
@@ -199,15 +241,19 @@ namespace App::Object
 		const bool _isHolding = (m_strafeHoldTimer > 0.0f);
 		if (_isHolding) m_maneuver = EHumanoidBossManeuver::Hold;
 
-		const float _side = _isHolding ? 0.0f : m_strafeSign * _p.strafeThrottle * _profile.strafeScale;
+		return _isHolding;
+	}
 
-		//==========================================================
-		// 上下 : パターンが決めた高さに居座る
-		//----------------------------------------------------------
-		// ずれの大きさに比例させる。段階的に ±1 を入れると、境界で
-		// 上昇と降下を往復して細かく震えてしまう。
-		//==========================================================
-		const float _heightError = (a_sense.targetPos.y + _profile.height) - a_sense.selfPos.y;
+	//======================================================================================
+	// 上下 : パターンが決めた高さに居座る
+	// ずれの大きさに比例させる。段階的に ±1 を入れると、境界で
+	// 上昇と降下を往復して細かく震えてしまう。
+	//======================================================================================
+	float HumanoidBossBrain::DecideUp(const HumanoidBossSense& a_sense, const PatternProfile& a_profile)
+	{
+		const HumanoidBossParams& _p = m_params;
+
+		const float _heightError = (a_sense.targetPos.y + a_profile.height) - a_sense.selfPos.y;
 
 		float _up = 0.0f;
 		if (std::fabs(_heightError) > _p.heightMargin)
@@ -221,34 +267,42 @@ namespace App::Object
 		// 地面より下を目標にする低空パターン(LowGround)で横へ動けなくなってしまう
 		if (_up < 0.0f && a_sense.isGrounded) _up = 0.0f;
 
-		// 視点基準の移動入力(プレイヤーのスティック入力と同じ意味)
-		_order.move = { _side, _up, _isHolding ? 0.0f : _forward };
+		return _up;
+	}
 
-		//==========================================================
-		// ブースト
-		//----------------------------------------------------------
-		// 余力があるうちは吹かしっぱなしで飛び回り、間隔ごとに単押しを
-		// 混ぜてクイックブーストをかける。残量が予備を切ったら休んで回復させる。
-		// 静止中は吹かさない(吹かしたままだと止まれない)。
-		//==========================================================
+	//======================================================================================
+	// ブースト
+	// 余力があるうちは吹かしっぱなしで飛び回り、間隔ごとに単押しを
+	// 混ぜてクイックブーストをかける。残量が予備を切ったら休んで回復させる。
+	// 静止中は吹かさない(吹かしたままだと止まれない)。
+	//======================================================================================
+	void HumanoidBossBrain::DecideBoost(const HumanoidBossSense& a_sense, const PatternProfile& a_profile, bool a_isHolding, float a_dt, HumanoidBossOrder& a_order)
+	{
+		const HumanoidBossParams& _p = m_params;
+
 		const bool _canBoost =
-			!_isHolding &&
+			!a_isHolding &&
 			a_sense.boostFuel > (a_sense.boostFuelPerUse + _p.boostFuelReserve);
 
-		_order.isBoost = _canBoost;
+		a_order.isBoost = _canBoost;
 
 		m_dashTimer -= a_dt;
 		if (m_dashTimer <= 0.0f)
 		{
-			if (_canBoost) _order.isBoostTrigger = true;
+			if (_canBoost) a_order.isBoostTrigger = true;
 
 			// 頻度もパターン任せ。詰めや回り込みでは短くして踏み込みを増やす
-			m_dashTimer = NextInterval(_p.dashInterval * _profile.dashIntervalScale, _p.dashIntervalRand);
+			m_dashTimer = NextInterval(_p.dashInterval * a_profile.dashIntervalScale, _p.dashIntervalRand);
 		}
+	}
 
-		//==========================================================
-		// 銃 : 撃つ/休むを交互に。正面に入っていない間は撃たない
-		//==========================================================
+	//======================================================================================
+	// 銃 : 撃つ/休むを交互に。正面に入っていない間は撃たない
+	//======================================================================================
+	void HumanoidBossBrain::DecideGun(const PatternProfile& a_profile, float a_distance, float a_desiredYaw, float a_dt, HumanoidBossOrder& a_order)
+	{
+		const HumanoidBossParams& _p = m_params;
+
 		m_gunTimer -= a_dt;
 		if (m_gunTimer <= 0.0f)
 		{
@@ -257,33 +311,35 @@ namespace App::Object
 		}
 
 		// 旋回が追いついていない間に撃つと明後日へ飛ぶので、正面に入るまで待つ
-		const bool _isInCone = std::fabs(WrapDeg180(_desiredYaw - _order.lookYaw)) <= _p.gunConeDeg;
+		const bool _isInCone = std::fabs(WrapDeg180(a_desiredYaw - a_order.lookYaw)) <= _p.gunConeDeg;
 
 		// 撃ち始める距離もパターン任せ。離脱中(Retreat)は届かないので撃たない
-		const float _gunRange = _p.gunRange * _profile.gunRangeScale;
+		const float _gunRange = _p.gunRange * a_profile.gunRangeScale;
 
 		// 左右の区別は付けない。ボスは両手ぶんの武器を同じリズムで撃つ
-		_order.isShoot = m_isGunActive && _isInCone && (_distance <= _gunRange);
+		a_order.isShoot = m_isGunActive && _isInCone && (a_distance <= _gunRange);
+	}
 
-		//==========================================================
-		// ミサイル : 間隔ごとに一斉射を頼む
-		//----------------------------------------------------------
-		// 射程外の間はタイマーを 0 で止めておき、入った瞬間に撃たせる。
-		//==========================================================
+	//======================================================================================
+	// ミサイル : 間隔ごとに一斉射を頼む
+	// 射程外の間はタイマーを 0 で止めておき、入った瞬間に撃たせる。
+	//======================================================================================
+	void HumanoidBossBrain::DecideMissile(const PatternProfile& a_profile, float a_distance, float a_dt, HumanoidBossOrder& a_order)
+	{
+		const HumanoidBossParams& _p = m_params;
+
 		if (m_missileTimer > 0.0f)
 		{
 			m_missileTimer = std::max(m_missileTimer - a_dt, 0.0f);
 		}
 
-		if (m_missileTimer <= 0.0f && _distance <= _p.missileRange)
+		if (m_missileTimer <= 0.0f && a_distance <= _p.missileRange)
 		{
-			_order.isMissileRequest = true;
+			a_order.isMissileRequest = true;
 
 			// 上を取ったときや離脱中はミサイル主体にしたいので、間隔もパターン任せ
-			m_missileTimer = NextInterval(_p.missileInterval * _profile.missileIntervalScale, _p.missileIntervalRand);
+			m_missileTimer = NextInterval(_p.missileInterval * a_profile.missileIntervalScale, _p.missileIntervalRand);
 		}
-
-		return _order;
 	}
 
 	//======================================================================================
