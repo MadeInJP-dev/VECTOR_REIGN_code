@@ -14,21 +14,21 @@ namespace App::Object::Garage
 	class AttachmentPoint;
 	class AttachmentItemBase;
 
-	//======================================================================================
-	// アタッチメントポイントを選択した際に出てくるポイントに所属するアタッチメント一覧
-	//
-	// 選択中アイテムは左上に斜めで帯が出て選択中とわかるようにする
-	// アイテムはホバーされると付け替えられ、性能と説明が出てくる。
-	// アイテムをクリックすると選択され装備中アイテムが変わり、全体へ戻る
-	//
-	// ・シーンに1つ置き、AttachmentPointList の子にする。開いた項目(AttachmentPoint)の中身を流し込む。
-	// ・一覧のボタン(UIButton)は並べる数の上限ぶんシーンに置き、GUID で指す。足りない分は隠す。
-	//   飾り : "Name"(武器名)/ "Icon"(画像)/ "Bg"(下地。装備中だけ濃い)/ "Equipped"(装備中の帯。装備中だけ出す)
-	// ・ホバーで機体の武器を付け替えて見せ、外れたら装備中の武器へ戻す(出撃構成は変えない)。
-	//   押すと装備し(出撃構成を書き換える)、全体へ戻る。装備中のものを押したときも変えずに戻る。
-	//   乗せる = 試しに付けて見せる(仮決定) / 押す = 確定して全体へ / 戻る = 変えずに全体へ、の3つにしてある
-	// ・付け替えは一瞬で入れ替えず、古い武器が抜けて新しい武器が収まる動きを見せる(WeaponSwapMotion)
-	//======================================================================================
+	/// <summary>
+	/// アタッチメントポイントを選択した際に出てくるポイントに所属するアタッチメント一覧
+	///
+	/// 選択中アイテムは左上に斜めで帯が出て選択中とわかるようにする
+	/// アイテムはホバーされると付け替えられ、性能と説明が出てくる。
+	/// アイテムをクリックすると選択され装備中アイテムが変わり、全体へ戻る
+	///
+	/// ・シーンに1つ置き、AttachmentPointList の子にする。開いた項目(AttachmentPoint)の中身を流し込む。
+	/// ・一覧のボタン(UIButton)は並べる数の上限ぶんシーンに置き、GUID で指す。足りない分は隠す。
+	///   飾り : "Name"(武器名)/ "Icon"(画像)/ "Bg"(下地。装備中だけ濃い)/ "Equipped"(装備中の帯。装備中だけ出す)
+	/// ・ホバーで機体の武器を付け替えて見せ、外れたら装備中の武器へ戻す(出撃構成は変えない)。
+	///   押すと装備し(出撃構成を書き換える)、全体へ戻る。装備中のものを押したときも変えずに戻る。
+	///   乗せる = 試しに付けて見せる(仮決定) / 押す = 確定して全体へ / 戻る = 変えずに全体へ、の3つにしてある
+	/// ・付け替えは一瞬で入れ替えず、古い武器が抜けて新しい武器が収まる動きを見せる(WeaponSwapMotion)
+	/// </summary>
 	class AttachmentList final : public Engine::GameObject::BaseObject
 	{
 	public:
@@ -94,46 +94,21 @@ namespace App::Object::Garage
 		/// <returns>乗っていなければ nullptr</returns>
 		const AttachmentItemBase* GetHoverItem() const { return m_pHoverItem; }
 
-		/// <summary>
-		/// 開いている項目
-		/// </summary>
-		/// <returns>閉じていれば nullptr</returns>
-		const AttachmentPoint* GetOpenPoint() const { return m_pPoint; }
-
 	private:
 
-		/// <summary>
-		/// 一覧のボタンへ押下時の処理を差し込む(押された番号を覚えるだけ)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 一覧のボタンへ押下時の処理を差し込む(押された番号を覚えるだけ)
 		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 見出しと一覧のボタンへ中身を流し込む
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 見出しと一覧のボタンへ中身を流し込む
 		void Refresh(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// カーソルが乗っているボタンの番号を探す
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <returns>乗っていなければ SIZE_MAX</returns>
+		// カーソルが乗っているボタンの番号を探す
 		size_t FindHoverIndex(Engine::GameObject::ObjectContext& a_context) const;
 
-		/// <summary>
-		/// 機体の武器を、見せたい武器(ホバー中のもの、無ければ装備中のもの)に合わせる
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pSpawner">機体を出したスポナー</param>
-		/// <param name="a_weaponGUID">見せたい武器のプレハブ</param>
+		// 機体の武器を、見せたい武器(ホバー中のもの、無ければ装備中のもの)に合わせる
 		void ShowWeapon(Engine::GameObject::ObjectContext& a_context, PlayerSpawner* a_pSpawner, const Core::GUID& a_weaponGUID);
 
-		/// <summary>
-		/// 入れ物の表示を変える
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_isVisible">出すなら true</param>
+		// 入れ物の表示を変える
 		void SetPanelVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible);
 
 	private:

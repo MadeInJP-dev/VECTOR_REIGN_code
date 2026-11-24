@@ -7,14 +7,7 @@ namespace Engine::Resource::ShaderIO
 {
 	namespace
 	{
-		/// <summary>
-		/// 読み込みの共通部分 : コンパイルの引数を決めて中身を作る
-		/// </summary>
-		/// <param name="a_path">ファイルパス</param>
-		/// <param name="a_setting">コンパイルの引数(空なら既定)</param>
-		/// <param name="a_version">シェーダーモデル</param>
-		/// <param name="a_forceStage">段を決め打つとき(ライブラリなど)。Unknown ならファイルから決める</param>
-		/// <returns>読んだシェーダー</returns>
+		// 読み込みの共通部分 : コンパイルの引数を決めて中身を作る
 		Shader ReadInternal(const std::string& a_path, std::vector<LPCWSTR> a_setting, const wchar_t* a_version, EShaderStage a_forceStage)
 		{
 			std::vector<LPCWSTR> _setting = {};

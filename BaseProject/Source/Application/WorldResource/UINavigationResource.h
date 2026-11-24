@@ -4,30 +4,28 @@
 
 namespace App::WorldResource
 {
-	//==========================================================================================
-	//
-	// UI の項目移動(キー・パッドで UI を順に選ぶ)を決めるワールドリソース。
-	//
-	// ・操作の切り替え
-	//   いまキー・パッドで選んでいるのか(isNavMode)、カーソル(マウス)で触っているのかを持つ。
-	//   矢印・スティック・十字キー・決定を押すと項目移動へ、マウスを動かす・クリックするとカーソルへ戻る。
-	//   項目移動の間はカーソルがどの UI にも乗らない(選んでいる UI とカーソルの下の UI が両方光らないように)。
-	//
-	// ・グループの取り合い
-	//   同じワールドに UINavigationGroup が複数あって同時に出ているときは、
-	//   priority のいちばん大きい1つだけが選択を見せる(同じ値なら後から名乗ったほう)。
-	//     PreUpdate … 各グループが、選んでいる UI と一緒に名乗る(Claim)
-	//     Update    … UI が自分が選ばれているかを見る(IsFocused)
-	//   入力で選択を動かすのは、前のフレームに勝ったグループ(WasOwner)。
-	//   動かすのは名乗りより前なので、このフレームの結果はまだ出ていないため。
-	//
-	// ・操作の切り替えと移動量は、そのフレームで最初に PreUpdate を通ったグループが1回だけ作る。
-	//   どのグループから見ても同じ値になるように、ここへ置いてある。
-	//
-	// 書くのも読むのも UI(GameObject)で、ECS のシステムは触らない(カーソルの当たり判定を持つ UIManager と同じ)。
-	// アドレスは比較にしか使わないので、名乗った相手がこの後に消えても安全
-	//
-	//==========================================================================================
+	/// <summary>
+	/// UI の項目移動(キー・パッドで UI を順に選ぶ)を決めるワールドリソース。
+	///
+	/// ・操作の切り替え
+	///   いまキー・パッドで選んでいるのか(isNavMode)、カーソル(マウス)で触っているのかを持つ。
+	///   矢印・スティック・十字キー・決定を押すと項目移動へ、マウスを動かす・クリックするとカーソルへ戻る。
+	///   項目移動の間はカーソルがどの UI にも乗らない(選んでいる UI とカーソルの下の UI が両方光らないように)。
+	///
+	/// ・グループの取り合い
+	///   同じワールドに UINavigationGroup が複数あって同時に出ているときは、
+	///   priority のいちばん大きい1つだけが選択を見せる(同じ値なら後から名乗ったほう)。
+	///     PreUpdate … 各グループが、選んでいる UI と一緒に名乗る(Claim)
+	///     Update    … UI が自分が選ばれているかを見る(IsFocused)
+	///   入力で選択を動かすのは、前のフレームに勝ったグループ(WasOwner)。
+	///   動かすのは名乗りより前なので、このフレームの結果はまだ出ていないため。
+	///
+	/// ・操作の切り替えと移動量は、そのフレームで最初に PreUpdate を通ったグループが1回だけ作る。
+	///   どのグループから見ても同じ値になるように、ここへ置いてある。
+	///
+	/// 書くのも読むのも UI(GameObject)で、ECS のシステムは触らない(カーソルの当たり判定を持つ UIManager と同じ)。
+	/// アドレスは比較にしか使わないので、名乗った相手がこの後に消えても安全
+	/// </summary>
 	struct UINavigationResource
 	{
 		//--------------------------------------------------------------------------------------
@@ -123,7 +121,7 @@ namespace App::WorldResource
 		/// </remarks>
 		void LockMove(uint64_t a_frameIndex) { moveLockFrameIndex = a_frameIndex; }
 
-		// 移動を止めているか
+		/// <summary>移動を止めているか</summary>
 		bool IsMoveLocked(uint64_t a_frameIndex) const
 		{
 			return moveLockFrameIndex != UINT64_MAX && a_frameIndex <= moveLockFrameIndex + 1;
@@ -135,7 +133,7 @@ namespace App::WorldResource
 		/// <remarks>LockMove と同じく、頼んだフレームと次のフレームに効く</remarks>
 		void LockHorizontal(uint64_t a_frameIndex) { horizontalLockFrameIndex = a_frameIndex; }
 
-		// 左右での移動を止めているか
+		/// <summary>左右での移動を止めているか</summary>
 		bool IsHorizontalLocked(uint64_t a_frameIndex) const
 		{
 			return horizontalLockFrameIndex != UINT64_MAX && a_frameIndex <= horizontalLockFrameIndex + 1;

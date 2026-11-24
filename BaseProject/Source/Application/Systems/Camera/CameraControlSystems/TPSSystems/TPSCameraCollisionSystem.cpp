@@ -216,9 +216,7 @@ namespace App::System
 			a_ioPos.y += _lift;
 		}
 
-		/// <summary>
-		/// 地形との判定で位置を直し、フェードの依頼を書く
-		/// </summary>
+		// 地形との判定で位置を直し、フェードの依頼を書く
 		void ApplyCameraCollision(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::ECS::Entity a_self,

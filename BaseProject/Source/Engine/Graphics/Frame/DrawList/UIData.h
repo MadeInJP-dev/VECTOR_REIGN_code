@@ -19,17 +19,19 @@ namespace Engine::Graphics
 	// ※ HLSL 側(UI_NOISE_TEX_NONE)と値を合わせること
 	inline constexpr UINT UI_NOISE_TEX_NONE = 0xFFFFFFFFu;
 
-	// UIデータ
-	// StructuredBuffer<UIData> と1バイトもズレないよう、16バイト(float4)境界を意識して並べる。
-	// HLSLの構造化バッファは float2 が16バイト境界をまたぐ位置に来ると次の境界へ押し出される。
-	// 各行がちょうど float4 に収まる順序にしておけばパディングのズレが起きない。
-	// (row0: pos+axisX / row1: axisY+uvOffset / row2: color / row3: layer+texIndex+uvScale
-	//  / row4: 湾曲 / row5: clipRect / row6: postEffectFlags+効果 / row7: ノイズの座標
-	//  / row8: 縁の色 / row9: 縁の幅+湾曲の半分の高さ)
-	//
-	// 回転・アスペクト補正・ピボットはCPU(SubmitUI)側でピクセル空間で計算し、
-	// クアッド頂点(-1..1)を線形変換する基底(axisX/axisY)とNDC中心座標(pos)として渡す。
-	// シェーダーは pos + axisX*q.x + axisY*q.y を計算するだけでよい。
+	/// <summary>
+	/// UIデータ
+	/// StructuredBuffer&lt;UIData&gt; と1バイトもズレないよう、16バイト(float4)境界を意識して並べる。
+	/// HLSLの構造化バッファは float2 が16バイト境界をまたぐ位置に来ると次の境界へ押し出される。
+	/// 各行がちょうど float4 に収まる順序にしておけばパディングのズレが起きない。
+	/// (row0: pos+axisX / row1: axisY+uvOffset / row2: color / row3: layer+texIndex+uvScale
+	///  / row4: 湾曲 / row5: clipRect / row6: postEffectFlags+効果 / row7: ノイズの座標
+	///  / row8: 縁の色 / row9: 縁の幅+湾曲の半分の高さ)
+	///
+	/// 回転・アスペクト補正・ピボットはCPU(SubmitUI)側でピクセル空間で計算し、
+	/// クアッド頂点(-1..1)を線形変換する基底(axisX/axisY)とNDC中心座標(pos)として渡す。
+	/// シェーダーは pos + axisX*q.x + axisY*q.y を計算するだけでよい。
+	/// </summary>
 	struct UIData
 	{
 		Math::Vector2 pos;			// クアッド中心のNDC座標(平行移動成分)
@@ -101,19 +103,23 @@ namespace Engine::Graphics
 		float pad0 = 0.0f;
 		float pad1 = 0.0f;
 
-		// 曲げるかどうか。
-		// 曲げるものは横に分割した板ポリで描く必要があるので、
-		// 描く側(RenderContext::DrawUI)がこれを見て使う板ポリを選ぶ。
-		//
-		// 頂点シェーダー(UIVS)側の分岐より必ず広く拾うこと。
-		// こちらが取りこぼすと、曲げるつもりのUIが4頂点の板で来て曲がらない
-		// (逆に多めに拾うぶんには、分割板でまっすぐ描かれるだけで害はない)
+		/// <summary>
+		/// 曲げるかどうか。
+		/// 曲げるものは横に分割した板ポリで描く必要があるので、
+		/// 描く側(RenderContext::DrawUI)がこれを見て使う板ポリを選ぶ。
+		///
+		/// 頂点シェーダー(UIVS)側の分岐より必ず広く拾うこと。
+		/// こちらが取りこぼすと、曲げるつもりのUIが4頂点の板で来て曲がらない
+		/// (逆に多めに拾うぶんには、分割板でまっすぐ描かれるだけで害はない)
+		/// </summary>
 		bool IsCurved() const { return curvature != 0.0f; }
 	};
 	static_assert(sizeof(UIData) == 16 * 10, "UIData は float4 の10行ぶん。HLSL 側と並びを合わせること");
 
-	// UIの切り抜き矩形 : 座標はピクセル(左上原点/Y下向き)。
-	// SubmitUI へ渡すと、この外へ出たぶんを描かない(UIData::clipRect へ直して積まれる)
+	/// <summary>
+	/// UIの切り抜き矩形 : 座標はピクセル(左上原点/Y下向き)。
+	/// SubmitUI へ渡すと、この外へ出たぶんを描かない(UIData::clipRect へ直して積まれる)
+	/// </summary>
 	struct UIClipRect
 	{
 		Math::Vector2 min = {};		// 左上(px)

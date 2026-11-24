@@ -15,16 +15,14 @@ namespace Engine::Resource
 
 namespace App::System
 {
-	//==========================================================================================
-	// WeaponMuzzleSystem
-	//
-	// このフレームに撃った武器(WeaponFireComponent::isFired)の、弾を出す位置と向きを
-	// 銃口(MuzzleComponent)と狙点(AimResultComponent)から決めて WeaponFireComponent へ書く。
-	//
-	// ・撃つかどうかの判定(撃ち方のシステム)から切り離してあるのは、撃ち方が3つあっても
-	//   「どこから・どっちへ」は同じだから。撃ち方を足しても、ここは触らずに済む。
-	// ・狙点がある武器は銃口から狙点へ向けて撃つ。無い武器は銃口の向き(MuzzleComponent::dir)へ。
-	//==========================================================================================
+	/// <summary>
+	/// このフレームに撃った武器(WeaponFireComponent::isFired)の、弾を出す位置と向きを
+	/// 銃口(MuzzleComponent)と狙点(AimResultComponent)から決めて WeaponFireComponent へ書く。
+	///
+	/// ・撃つかどうかの判定(撃ち方のシステム)から切り離してあるのは、撃ち方が3つあっても
+	///   「どこから・どっちへ」は同じだから。撃ち方を足しても、ここは触らずに済む。
+	/// ・狙点がある武器は銃口から狙点へ向けて撃つ。無い武器は銃口の向き(MuzzleComponent::dir)へ。
+	/// </summary>
 	class WeaponMuzzleSystem
 	{
 	public:

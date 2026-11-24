@@ -56,7 +56,7 @@ namespace App::Game
 		/// </summary>
 		void Release();
 
-		// 起動時に開くシーン(ゲーム設定の頭の2項目)
+		/// <summary>起動時に開くシーン(ゲーム設定の頭の2項目)</summary>
 		struct StartupScenes
 		{
 			Core::GUID first;		// 初回シーン
@@ -72,24 +72,16 @@ namespace App::Game
 
 	private:
 
-		/// <summary>
-		/// ゲーム設定の読み込み : Init から一度だけ
-		/// </summary>
+		// ゲーム設定の読み込み : Init から一度だけ
 		void LoadGameSetting();
 
-		/// <summary>
-		/// ゲーム設定の保存 : エディターの Save ボタンから
-		/// </summary>
+		// ゲーム設定の保存 : エディターの Save ボタンから
 		void SaveGameSetting();
 
-		/// <summary>
-		/// ゲーム設定の編集UI(起動時に立ち上げるシーン・既定の出撃構成を選ぶ)
-		/// </summary>
+		// ゲーム設定の編集UI(起動時に立ち上げるシーン・既定の出撃構成を選ぶ)
 		void DrawGameSettingEdit();
 
-		/// <summary>
-		/// ゲーム設定の項目の読み書き(Load / Save で同じ並びを使う)
-		/// </summary>
+		// ゲーム設定の項目の読み書き(Load / Save で同じ並びを使う)
 		void ArchiveGameSetting(Engine::Persistence::Archive& a_ar);
 
 	private:

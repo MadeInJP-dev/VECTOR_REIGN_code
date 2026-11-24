@@ -13,7 +13,7 @@ namespace Engine::Graphics::Raytracing
 	{
 	public:
 
-		// 作成
+		/// <summary>作成</summary>
 		void Create(
 			Graphics::D3D12::Device* a_pDevice,
 			Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,
@@ -21,20 +21,20 @@ namespace Engine::Graphics::Raytracing
 			UINT a_maxInstanceNum
 		);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
-		// 更新
-		// a_frameIndex : 今のCPUフレーム番号(0 ～ CPU_FRAME_COUNT-1)。
-		// インスタンスバッファはフレームごとに区画を分けてあり、この番号の区画へ書く
+		/// <summary>
+		/// 更新
+		/// a_frameIndex : 今のCPUフレーム番号(0 ～ CPU_FRAME_COUNT-1)。
+		/// インスタンスバッファはフレームごとに区画を分けてあり、この番号の区画へ書く
+		/// </summary>
 		void Update(Graphics::D3D12::GraphicsCommandList* a_pCmdList, const std::vector<Instance>& a_instanceVec, UINT a_frameIndex);
 
 		D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress() const
 		{
 			return m_cpResource->GetGPUVirtualAddress();
 		}
-
-		D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle() const;
 
 	private:
 

@@ -12,7 +12,7 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	// リソース、パスの入出力データ
+	/// <summary>リソース、パスの入出力データ</summary>
 	struct Slot
 	{
 		// リソースのステート
@@ -28,7 +28,6 @@ namespace Engine::Graphics::Pipeline
 
 		// リソースのパス間の設定
 		ELoadOp loadOp = ELoadOp::Load;				// クリアは明示的に設定する必要がある
-		EStoreOp storeOp = EStoreOp::DontCare;		// 後続が出れば自動で Store に変換
 
 		// クリアする色 : loadOp == Clear のときに使う。
 		// 生成時のクリアバリューにもなるので、出力スロット側で決める
@@ -78,7 +77,7 @@ namespace Engine::Graphics::Pipeline
 		std::string pinName = "";	// スロットの役割名(Albedo / Depth など) : 表示とID生成に使う
 		int pinID = 0;				// ImNodes 上のピンID(実行には関係しない)
 
-		// 入力ピンにリソースが流れ込んでいるか
+		/// <summary>入力ピンにリソースが流れ込んでいるか</summary>
 		bool IsConnected() const { return !name.empty(); }
 	};
 }

@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 生成された HealthComponent の現在体力を最大体力で満たすシステム。
+	/// <summary>生成された HealthComponent の現在体力を最大体力で満たすシステム。</summary>
 	class HealthFixupSystem
 	{
 	public:

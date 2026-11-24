@@ -4,23 +4,21 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// FinalOutputPass
-	//
-	// グラフの出口。どのパイプラインにも必ず1つだけ常駐する。
-	//
-	// 受け取った絵を、カメラの最終出力(GraphicsEngine が差し込む "CameraOutput")へ
-	// そのまま写すだけのパス。シェーダーもPSOも持たず、GPU側はリソースコピー1回で済ませる。
-	//
-	// これがあることで、パス側は「自分がメインカメラ用かどうか」を知らなくてよくなる。
-	// どのカメラも同じ設計図を使い回せる
-	//======================================================================================
+	/// <summary>
+	/// グラフの出口。どのパイプラインにも必ず1つだけ常駐する。
+	///
+	/// 受け取った絵を、カメラの最終出力(GraphicsEngine が差し込む "CameraOutput")へ
+	/// そのまま写すだけのパス。シェーダーもPSOも持たず、GPU側はリソースコピー1回で済ませる。
+	///
+	/// これがあることで、パス側は「自分がメインカメラ用かどうか」を知らなくてよくなる。
+	/// どのカメラも同じ設計図を使い回せる
+	/// </summary>
 	class FinalOutputPass : public Pass
 	{
 	public:
 		~FinalOutputPass() override = default;
 
-		// 入口の絵を1本受けて、カメラの最終出力へ写す
+		/// <summary>入口の絵を1本受けて、カメラの最終出力へ写す</summary>
 		void SetupSlots() override;
 
 		void Compile(const PassContext& a_context) override;
@@ -28,7 +26,7 @@ namespace Engine::Graphics::Pipeline
 
 		// エディター用
 
-		// シリアライズ : 固有のパラメータを持たない
+		/// <summary>シリアライズ : 固有のパラメータを持たない</summary>
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
 		// 入口のスロット名 : 常駐ノードなので固定でよい

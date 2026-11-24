@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 武器を撃ったとき、持っている機体のアニメーターの反動のレイヤー(手・肩の左右)を頭から再生させるシステム
+	/// <summary>武器を撃ったとき、持っている機体のアニメーターの反動のレイヤー(手・肩の左右)を頭から再生させるシステム</summary>
 	class WeaponBodyRecoilSystem
 	{
 	public:

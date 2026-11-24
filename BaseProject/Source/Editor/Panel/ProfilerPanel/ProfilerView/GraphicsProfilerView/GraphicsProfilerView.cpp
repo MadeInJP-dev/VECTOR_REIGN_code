@@ -50,9 +50,7 @@ namespace Editor
 			return _buf;
 		}
 
-		/// <summary>
-		/// 埋まり具合のバー : 色は閾値で変わり、中に「使用 / 容量 (割合)」を出す
-		/// </summary>
+		// 埋まり具合のバー : 色は閾値で変わり、中に「使用 / 容量 (割合)」を出す
 		void DrawUsageBar(uint64_t a_used, uint64_t a_capacity, const char* a_overlay = nullptr)
 		{
 			const double _ratio = ToRatio(a_used, a_capacity);

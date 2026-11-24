@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 死亡モーション(SimpleDeathMotionComponent)へ移るボイドを、群れから外すシステム
+	/// <summary>死亡モーション(SimpleDeathMotionComponent)へ移るボイドを、群れから外すシステム</summary>
 	class BoidDeathLeaveSystem
 	{
 	public:

@@ -28,7 +28,7 @@ namespace Engine::Graphics::Raytracing
 	class RayPSO;
 	class ShaderTable;
 
-	// 持ち主はグラフィックスエンジン
+	/// <summary>持ち主はグラフィックスエンジン</summary>
 	class RayEngine
 	{
 	public:
@@ -37,7 +37,7 @@ namespace Engine::Graphics::Raytracing
 		~RayEngine();
 		NON_COPYABLE_NON_MOVABLE(RayEngine);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		// コミット : a_frameIndex は今のCPUフレーム番号(RenderDevice::GetCurrentFrameIndex)
@@ -48,7 +48,7 @@ namespace Engine::Graphics::Raytracing
 		void BindTLAS(Graphics::RenderContext* a_pRCT, UINT a_rootIndex = 1);
 		void Dispatch(Graphics::RenderContext* a_pRCT, ShaderTable& a_shadertable);
 
-		// レイトレワールドに登録
+		/// <summary>レイトレワールドに登録</summary>
 		void RegisterModel(
 			const Math::Matrix& a_worldMat,
 			const Engine::Handle<Resource::Model>& a_modelHandle,
@@ -77,7 +77,7 @@ namespace Engine::Graphics::Raytracing
 		void BeginFrame();
 		void EndFrame();
 
-		// インスタンス配列取得
+		/// <summary>インスタンス配列取得</summary>
 		const std::vector<Instance>& GetInstanceVec() const;
 
 		// インスタンス・マテリアル配列のSRV。

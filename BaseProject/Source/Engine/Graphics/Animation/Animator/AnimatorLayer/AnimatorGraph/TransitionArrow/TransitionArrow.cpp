@@ -4,12 +4,8 @@ namespace Engine::Graphics::Animation
 {
 	namespace
 	{
-		/// <summary>
-		/// 条件が指す定義を引く。番号が古ければ nullptr
-		/// </summary>
-		/// <param name="a_condition">条件</param>
-		/// <param name="a_params">パラメーターの定義</param>
-		/// <returns>定義。無いときや番号が古いときは nullptr</returns>
+		// 条件が指す定義を引く。番号が古ければ nullptr
+		// 戻り値 : 定義。無いときや番号が古いときは nullptr
 		const AnimatorParam* FindConditionParam(const TransitionCondition& a_condition, const std::vector<AnimatorParam>& a_params)
 		{
 			if (a_condition.paramIndex >= a_params.size()) return nullptr;
@@ -18,14 +14,8 @@ namespace Engine::Graphics::Animation
 			return (_param.hash == a_condition.paramHash) ? &_param : nullptr;
 		}
 
-		/// <summary>
-		/// 数値を比較する
-		/// </summary>
-		/// <typeparam name="T">float か int</typeparam>
-		/// <param name="a_op">比較演算子</param>
-		/// <param name="a_value">今の値</param>
-		/// <param name="a_threshold">閾値</param>
-		/// <returns>満たしていれば true。数値に使えない演算子は false</returns>
+		// 数値を比較する
+		// 戻り値 : 満たしていれば true。数値に使えない演算子は false
 		template<typename T>
 		bool CompareNumber(ECompareOp a_op, T a_value, T a_threshold)
 		{

@@ -39,7 +39,7 @@ namespace App::Object
 			, m_entryState(a_entryState)
 		{}
 
-		// 次に出す攻撃を重みで抽選する(全部0なら突進)
+		/// <summary>次に出す攻撃を重みで抽選する(全部0なら突進)</summary>
 		ESwarmBossState PickAttack() const;
 
 		uint32_t GetEndReorganizeCount() const { return m_endReorganizeCount; }

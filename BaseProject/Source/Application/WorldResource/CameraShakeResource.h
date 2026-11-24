@@ -2,19 +2,17 @@
 
 namespace App::WorldResource
 {
-	//==========================================================================================
-	//
-	// 映しているカメラを揺らす依頼と、揺れの今の値。
-	//
-	// 頼む側(今は WeaponRecoilSystem が撃つたび)が AddTrauma / AddKick で足し、
-	// CameraShakeSystem が毎フレーム減らしながら shakeMat を作る。
-	// CameraSubmitSystem がメインカメラの行列へ shakeMat を掛けて描画へ送る。
-	//
-	// ・揺らすのは描画へ送る行列だけ。カメラのコンポーネントの行列は書き換えないので、
-	//   狙点(AimTargetSystem)や音の聞き手は揺れない(弾は揺れに関係なく狙った所へ飛ぶ)。
-	// ・強さにはユーザー設定の「画面の揺れ(%)」が掛かる(CameraShakeSystem)。
-	//
-	//==========================================================================================
+	/// <summary>
+	/// 映しているカメラを揺らす依頼と、揺れの今の値。
+	///
+	/// 頼む側(今は WeaponRecoilSystem が撃つたび)が AddTrauma / AddKick で足し、
+	/// CameraShakeSystem が毎フレーム減らしながら shakeMat を作る。
+	/// CameraSubmitSystem がメインカメラの行列へ shakeMat を掛けて描画へ送る。
+	///
+	/// ・揺らすのは描画へ送る行列だけ。カメラのコンポーネントの行列は書き換えないので、
+	///   狙点(AimTargetSystem)や音の聞き手は揺れない(弾は揺れに関係なく狙った所へ飛ぶ)。
+	/// ・強さにはユーザー設定の「画面の揺れ(%)」が掛かる(CameraShakeSystem)。
+	/// </summary>
 	struct CameraShakeResource
 	{
 		//--------------------------------------------------------------------------
@@ -50,7 +48,7 @@ namespace App::WorldResource
 		void AddTrauma(float a_value) { trauma = std::clamp(trauma + a_value, 0.0f, std::clamp(maxTrauma, 0.0f, 1.0f)); }
 		void AddKick(float a_degree) { kick = std::clamp(kick + a_degree, 0.0f, maxKick); }
 
-		// カメラのワールド行列へ揺れを掛ける
+		/// <summary>カメラのワールド行列へ揺れを掛ける</summary>
 		Math::Matrix Apply(const Math::Matrix& a_cameraMat) const { return shakeMat * a_cameraMat; }
 	};
 }

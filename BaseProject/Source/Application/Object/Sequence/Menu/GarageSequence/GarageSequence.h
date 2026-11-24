@@ -15,22 +15,22 @@ namespace App::Object
 		class AttachmentPointList;
 	}
 
-	//======================================================================================
-	// ガレージの進行役 : ガレージのシーンに一つ置く
-	//
-	// ホームの GARAGE ボタンから来る画面。出撃構成(GlobalGameContext::loadout)の武器を見て、付け替える。
-	// 武器を選ぶ部分は子の AttachmentPointList(取り付け口ごとの項目・一覧・性能の板)が持ち、
-	// ここはシーン全体にかかわるものだけを持つ :
-	//
-	//   ・カメラ : 全体では読み込んだときの位置と向き、項目を選んでいるときはその項目の目標値(CameraState)へ寄せる。
-	//              カメラはシーンのカメラ(エンティティの GUID)を直接動かす
-	//   ・戻る : 戻るボタンと戻るのアクション。項目を選んでいれば全体へ、全体ならホームへ
-	//   ・引き出し線 : 全体のとき、取り付け口から各項目の箱まで。端が機体の動きについていくよう毎フレーム描く
-	//   ・構え : 機体のアニメーターのパラメーター StanceWeight を書く。角度はアニメーターが持つ
-	//   ・カーソル固定・BGM
-	//
-	// ・機体は入力で動かないよう、PlayerSpawner の Controllable を切って置くこと。
-	//======================================================================================
+	/// <summary>
+	/// ガレージの進行役 : ガレージのシーンに一つ置く
+	///
+	/// ホームの GARAGE ボタンから来る画面。出撃構成(GlobalGameContext::loadout)の武器を見て、付け替える。
+	/// 武器を選ぶ部分は子の AttachmentPointList(取り付け口ごとの項目・一覧・性能の板)が持ち、
+	/// ここはシーン全体にかかわるものだけを持つ :
+	///
+	///   ・カメラ : 全体では読み込んだときの位置と向き、項目を選んでいるときはその項目の目標値(CameraState)へ寄せる。
+	///              カメラはシーンのカメラ(エンティティの GUID)を直接動かす
+	///   ・戻る : 戻るボタンと戻るのアクション。項目を選んでいれば全体へ、全体ならホームへ
+	///   ・引き出し線 : 全体のとき、取り付け口から各項目の箱まで。端が機体の動きについていくよう毎フレーム描く
+	///   ・構え : 機体のアニメーターのパラメーター StanceWeight を書く。角度はアニメーターが持つ
+	///   ・カーソル固定・BGM
+	///
+	/// ・機体は入力で動かないよう、PlayerSpawner の Controllable を切って置くこと。
+	/// </summary>
 	class GarageSequence final : public SequenceBase
 	{
 	public:
@@ -84,14 +84,10 @@ namespace App::Object
 
 	protected:
 
-		/// <summary>
-		/// 戻るボタンへ「押されたら戻る」を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
-		/// </summary>
+		// 戻るボタンへ「押されたら戻る」を差し込む(SequenceBase が最初の更新で1回だけ呼ぶ)
 		void BindButtons(Engine::GameObject::ObjectContext& a_context) override;
 
-		/// <summary>
-		/// 戻る : 項目を選んでいれば全体へ、全体ならホームへ
-		/// </summary>
+		// 戻る : 項目を選んでいれば全体へ、全体ならホームへ
 		void OnBack(Engine::GameObject::ObjectContext& a_context) override;
 
 		// 戻るのキー(保存している値)
@@ -103,10 +99,8 @@ namespace App::Object
 		// 進行
 		//-------------------------------------------------------------------
 
-		/// <summary>
-		/// 子から AttachmentPointList を探す
-		/// </summary>
-		/// <returns>無ければ nullptr</returns>
+		// 子から AttachmentPointList を探す
+		// 戻り値 : 無ければ nullptr
 		Garage::AttachmentPointList* FindPointList() const;
 
 
@@ -114,41 +108,22 @@ namespace App::Object
 		// 構え
 		//-------------------------------------------------------------------
 
-		/// <summary>
-		/// 出した機体のアニメーターへ、構えを効かせるか(StanceWeight)を書く
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pSpawner">機体を出したスポナー</param>
+		// 出した機体のアニメーターへ、構えを効かせるか(StanceWeight)を書く
 		void UpdateStance(Engine::GameObject::ObjectContext& a_context, const PlayerSpawner* a_pSpawner);
 
 		//-------------------------------------------------------------------
 		// カメラと画面
 		//-------------------------------------------------------------------
 
-		/// <summary>
-		/// カメラを目標値へ寄せる(全体の構図、または選んでいる項目の目標値)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pPointList">武器を選ぶ部分(無ければ全体の構図)</param>
+		// カメラを目標値へ寄せる(全体の構図、または選んでいる項目の目標値)
 		void UpdateCamera(Engine::GameObject::ObjectContext& a_context, const Garage::AttachmentPointList* a_pPointList);
 
-		/// <summary>
-		/// 取り付け口のワールド座標。武器が付いていれば武器の位置
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_spawner">機体を出したスポナー</param>
-		/// <param name="a_mount">取り付け口</param>
-		/// <param name="a_outPos">ワールド座標</param>
-		/// <returns>取れなければ false</returns>
+		// 取り付け口のワールド座標。武器が付いていれば武器の位置
+		// 戻り値 : 取れなければ false
 		bool TryGetMountPos(Engine::GameObject::ObjectContext& a_context, const PlayerSpawner& a_spawner, Component::EWeaponMount a_mount, Math::Vector3& a_outPos) const;
 
-		/// <summary>
-		/// ワールド座標 → スクリーン(px, 左上原点)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_world">ワールド座標</param>
-		/// <param name="a_outScreen">スクリーン座標</param>
-		/// <returns>カメラの後ろなら false</returns>
+		// ワールド座標 → スクリーン(px, 左上原点)
+		// 戻り値 : カメラの後ろなら false
 		bool WorldToScreen(Engine::GameObject::ObjectContext& a_context, const Math::Vector3& a_world, Math::Vector2& a_outScreen) const;
 
 	private:

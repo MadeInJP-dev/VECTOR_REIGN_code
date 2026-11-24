@@ -19,11 +19,11 @@ namespace Engine::Graphics::Pipeline
 {
 	class RenderGraph;
 
-	//======================================================================================
-	// 矩形1つぶん = 仮想リソース1本
-	//
-	// 1リソース = 1つの生存区間なので、1本が1つの矩形になる
-	//======================================================================================
+	/// <summary>
+	/// 矩形1つぶん = 仮想リソース1本
+	///
+	/// 1リソース = 1つの生存区間なので、1本が1つの矩形になる
+	/// </summary>
 	struct AliasingReportEntry
 	{
 		ResourceID resourceID = {};
@@ -48,7 +48,7 @@ namespace Engine::Graphics::Pipeline
 		const char* pUnaliasableReason = nullptr;
 	};
 
-	// 席1つぶん
+	/// <summary>席1つぶん</summary>
 	struct AliasingReportSlot
 	{
 		uint64_t offset = 0;			// ヒープ内での開始位置
@@ -58,8 +58,10 @@ namespace Engine::Graphics::Pipeline
 		uint64_t usedSizeMax = 0;		// 実際に使われた最大 : reservedSize との差が無駄
 	};
 
-	// 実際に積まれたエイリアシングバリア。
-	// 並びから推測した継ぎ目と突き合わせると、張り忘れが見つかる
+	/// <summary>
+	/// 実際に積まれたエイリアシングバリア。
+	/// 並びから推測した継ぎ目と突き合わせると、張り忘れが見つかる
+	/// </summary>
 	struct AliasingReportBarrier
 	{
 		uint32_t passIndex = 0;
@@ -67,9 +69,7 @@ namespace Engine::Graphics::Pipeline
 		ResourceID after = {};
 	};
 
-	//======================================================================================
-	// 割り当て結果の写し
-	//======================================================================================
+	/// <summary>割り当て結果の写し</summary>
 	struct AliasingReport
 	{
 		std::vector<std::string> passNames = {};				// 実行順のパス名 : そのまま横軸になる

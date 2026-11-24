@@ -23,7 +23,7 @@ namespace Engine::Graphics
 		Num
 	};
 
-	// 積算値
+	/// <summary>積算値</summary>
 	struct SubmitTiming
 	{
 		std::array<uint64_t, static_cast<size_t>(ESubmitSection::Num)> ticks = {};	// 区間ごとのカウンターの差の合計

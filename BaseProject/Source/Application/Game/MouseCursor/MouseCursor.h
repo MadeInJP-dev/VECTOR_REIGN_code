@@ -34,14 +34,16 @@ namespace App::Game
 	{
 	public:
 
-		// 初期化・解放
-		// a_pServices : カーソル画像の読み込み先・入力・ウィンドウ・設定の登録先を引く(借り物)。
-		// 設定はエンジン設定へ登録し、解放で外す
+		/// <summary>
+		/// 初期化・解放
+		/// a_pServices : カーソル画像の読み込み先・入力・ウィンドウ・設定の登録先を引く(借り物)。
+		/// 設定はエンジン設定へ登録し、解放で外す
+		/// </summary>
 		void Init(const Engine::EngineServices* a_pServices);
-		// テクスチャの参照を握っているので、リソースの解放より前に呼ぶこと
+		/// <summary>テクスチャの参照を握っているので、リソースの解放より前に呼ぶこと</summary>
 		void Release();
 
-		// 設定(画像・大きさ・ホットスポット)
+		/// <summary>設定(画像・大きさ・ホットスポット)</summary>
 		const CursorConfig& GetConfig() const { return m_config; }
 
 		/// <summary>
@@ -53,7 +55,7 @@ namespace App::Game
 		/// </remarks>
 		void Update();
 
-		// ゲーム画面へ描く : UIを積み終えた最後に呼ぶ(UIパスは積んだ順に重なる)
+		/// <summary>ゲーム画面へ描く : UIを積み終えた最後に呼ぶ(UIパスは積んだ順に重なる)</summary>
 		void SubmitUI(Engine::Graphics::DrawSubmitter* a_pDrawSubmitter) const;
 
 	private:
@@ -64,10 +66,7 @@ namespace App::Game
 		// カーソルのクライアント座標を取り、クライアント領域の内側かどうかも見る
 		bool TryGetCursorClientPos(Math::Vector2& a_outClientPos) const;
 
-		/// <summary>
-		/// 自動で消す : マウスを触っていない時間とコントローラーを見て、出ている割合(m_visibleRate)を進める
-		/// </summary>
-		/// <param name="a_isMouseTouched">このフレームにマウスを動かした・押した・回したか</param>
+		// 自動で消す : マウスを触っていない時間とコントローラーを見て、出ている割合(m_visibleRate)を進める
 		void UpdateAutoHide(bool a_isMouseTouched);
 
 		// このフレームにマウスを触ったか(動かした・ボタンを押した・ホイールを回した)

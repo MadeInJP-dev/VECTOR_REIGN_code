@@ -4,12 +4,12 @@
 
 namespace App::Object::Decoration
 {
-	//======================================================================================
-	// 文字のエレメント
-	//
-	// フォントから文字列を組んで出す。グリフの並べ方はエンジン側(DrawSubmitter::SubmitString)。
-	// 大きさは pixelSize ではなく文字の大きさ(fontPixelSize)で決まり、ピボットは文字列のブロック全体に効く
-	//======================================================================================
+	/// <summary>
+	/// 文字のエレメント
+	///
+	/// フォントから文字列を組んで出す。グリフの並べ方はエンジン側(DrawSubmitter::SubmitString)。
+	/// 大きさは pixelSize ではなく文字の大きさ(fontPixelSize)で決まり、ピボットは文字列のブロック全体に効く
+	/// </summary>
 	class UITextElement final : public UIDecorationElementBase
 	{
 	public:

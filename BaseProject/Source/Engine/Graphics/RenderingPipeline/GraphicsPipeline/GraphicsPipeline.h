@@ -37,7 +37,7 @@ namespace Engine::Graphics::Pipeline
 		GraphicsPipeline();
 		~GraphicsPipeline();
 
-		// パスの実体を抱えるのでコピー禁止
+		/// <summary>パスの実体を抱えるのでコピー禁止</summary>
 		GraphicsPipeline(const GraphicsPipeline&) = delete;
 		GraphicsPipeline& operator=(const GraphicsPipeline&) = delete;
 
@@ -56,7 +56,7 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		void SetViewportSize(UINT a_width, UINT a_height);
 
-		// グラフの外で作られたリソースを名前で差し込む(このカメラの最終出力など)
+		/// <summary>グラフの外で作られたリソースを名前で差し込む(このカメラの最終出力など)</summary>
 		void ImportResource(
 			const std::string& a_name,
 			D3D12::GPUResource* a_pResource,
@@ -70,11 +70,13 @@ namespace Engine::Graphics::Pipeline
 		// a_pDevice を渡すと、続けて物理リソースの割り当てまで済ませる
 		bool Compile(GraphicsEngine* a_pGraphicsEngine = nullptr, D3D12::Device* a_pDevice = nullptr);
 
-		// コンパイル済みのグラフを実行する
+		/// <summary>コンパイル済みのグラフを実行する</summary>
 		void Render(GraphicsEngine* a_pGraphicsEngine, RenderContext* a_pRenderContext);
 
-		// GPUリソースを手放す。
-		// DescriptorHeapManager の解放より前に呼ぶこと
+		/// <summary>
+		/// GPUリソースを手放す。
+		/// DescriptorHeapManager の解放より前に呼ぶこと
+		/// </summary>
 		void Release();
 
 		//----------------------------------------------------------------------------------
@@ -83,7 +85,7 @@ namespace Engine::Graphics::Pipeline
 		RenderGraph* RefRenderGraph() { return m_upRenderGraph.get(); }
 		const RenderGraph* GetRenderGraph() const { return m_upRenderGraph.get(); }
 
-		// 直近のコンパイルが通っているか
+		/// <summary>直近のコンパイルが通っているか</summary>
 		bool IsCompiled() const { return m_isCompiled; }
 
 	private:

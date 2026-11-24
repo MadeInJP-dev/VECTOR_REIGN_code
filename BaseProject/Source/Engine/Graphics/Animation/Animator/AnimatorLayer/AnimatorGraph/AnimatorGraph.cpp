@@ -65,21 +65,6 @@ namespace Engine::Graphics::Animation
 		RebuildNodeIndices();
 	}
 
-	bool AnimatorGraph::RenameNode(const Core::GUID& a_guid, const std::string& a_name)
-	{
-		const uint32_t _index = FindNodeIndex(a_guid);
-		if (_index == ANIMATOR_INVALID_INDEX) return false;
-
-		const UINT _newHash = Core::String::ToHash(a_name);
-		const uint32_t _sameNameIndex = FindNodeIndexByName(_newHash);
-		if (_sameNameIndex != ANIMATOR_INVALID_INDEX && _sameNameIndex != _index) return false;
-
-		m_nodes[_index].name = a_name;
-		m_nodes[_index].nameHash = _newHash;
-		RebuildNodeIndices();
-		return true;
-	}
-
 	void AnimatorGraph::SetStartNode(const Core::GUID& a_guid)
 	{
 		const uint32_t _index = FindNodeIndex(a_guid);
@@ -144,20 +129,6 @@ namespace Engine::Graphics::Animation
 			for (auto& _arrow : _node.outArrows)
 			{
 				std::erase_if(_arrow.conditions, [a_paramHash](const TransitionCondition& a_condition) { return a_condition.paramHash == a_paramHash; });
-			}
-		}
-	}
-
-	void AnimatorGraph::ReplaceParamReferences(UINT a_oldHash, UINT a_newHash)
-	{
-		for (auto& _node : m_nodes)
-		{
-			for (auto& _arrow : _node.outArrows)
-			{
-				for (auto& _condition : _arrow.conditions)
-				{
-					if (_condition.paramHash == a_oldHash) _condition.paramHash = a_newHash;
-				}
 			}
 		}
 	}

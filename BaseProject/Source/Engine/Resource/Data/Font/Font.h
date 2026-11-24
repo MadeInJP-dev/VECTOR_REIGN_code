@@ -8,17 +8,17 @@ struct stbtt_fontinfo;
 
 namespace Engine::Resource
 {
-	//==========================================================================================
-	// フォントの1文字ぶんの情報
-	//
-	// 座標系はすべてピクセル(左上原点/Y下向き)。基準サイズ(Font::GetFontSize())で焼いた値なので、
-	// 実際に出したい大きさが違うときは呼び出し側で (出したいサイズ / 基準サイズ) を掛ける。
-	//
-	// ペン位置を (penX, baselineY) とすると、この文字の描画矩形の左上は
-	//   (penX + xOffset, baselineY + yOffset)
-	// になり、次の文字のペン位置は penX + xAdvance へ進む。
-	// yOffset はベースラインより上が負になる
-	//==========================================================================================
+	/// <summary>
+	/// フォントの1文字ぶんの情報
+	///
+	/// 座標系はすべてピクセル(左上原点/Y下向き)。基準サイズ(Font::GetFontSize())で焼いた値なので、
+	/// 実際に出したい大きさが違うときは呼び出し側で (出したいサイズ / 基準サイズ) を掛ける。
+	///
+	/// ペン位置を (penX, baselineY) とすると、この文字の描画矩形の左上は
+	///   (penX + xOffset, baselineY + yOffset)
+	/// になり、次の文字のペン位置は penX + xAdvance へ進む。
+	/// yOffset はベースラインより上が負になる
+	/// </summary>
 	struct Glyph
 	{
 		uint32_t codePoint = 0;
@@ -36,23 +36,23 @@ namespace Engine::Resource
 		// 次のGlyphを配置するまでの移動量
 		float xAdvance = 0.0f;
 
-		// 絵を持たない文字(半角スペースなど)か
+		/// <summary>絵を持たない文字(半角スペースなど)か</summary>
 		bool IsEmpty() const { return width == 0 || height == 0; }
 	};
 
-	//==========================================================================================
-	// グリフを1枚のテクスチャへ敷き詰めるアトラス
-	//
-	// ・CPU側に同じ大きさのグレースケール配列を持ち、そこへ焼いてからGPUへ転送する。
-	//   転送は「汚れた矩形」をまとめて1回だけ行うので、まとめ焼き(Font::Preload)なら転送も1回で済む。
-	//
-	// ・テクスチャは R8_UNORM 1枚。SRVのスウィズルで (r,r,r,r) に配ってあるので、
-	//   既存のUIシェーダーがそのまま「白い文字 × 頂点カラー」として扱える
-	//   (UIData 側にフォント用のフラグを足さずに済ませるため)。
-	//
-	// ・並べ方は横一列に詰めて、入らなくなったら次の行へ落とすだけの単純なもの。
-	//   一度置いた場所は動かさないので、確定したグリフのUVは後から変わらない
-	//==========================================================================================
+	/// <summary>
+	/// グリフを1枚のテクスチャへ敷き詰めるアトラス
+	///
+	/// ・CPU側に同じ大きさのグレースケール配列を持ち、そこへ焼いてからGPUへ転送する。
+	///   転送は「汚れた矩形」をまとめて1回だけ行うので、まとめ焼き(Font::Preload)なら転送も1回で済む。
+	///
+	/// ・テクスチャは R8_UNORM 1枚。SRVのスウィズルで (r,r,r,r) に配ってあるので、
+	///   既存のUIシェーダーがそのまま「白い文字 × 頂点カラー」として扱える
+	///   (UIData 側にフォント用のフラグを足さずに済ませるため)。
+	///
+	/// ・並べ方は横一列に詰めて、入らなくなったら次の行へ落とすだけの単純なもの。
+	///   一度置いた場所は動かさないので、確定したグリフのUVは後から変わらない
+	/// </summary>
 	class FontAtlas
 	{
 	public:
@@ -61,7 +61,7 @@ namespace Engine::Resource
 		~FontAtlas() = default;
 		NON_COPYABLE_MOVABLE(FontAtlas);
 
-		// 解放 : テクスチャのハンドルを手放して、詰め位置を巻き戻す
+		/// <summary>解放 : テクスチャのハンドルを手放して、詰め位置を巻き戻す</summary>
 		void Release();
 
 		/// <summary>
@@ -136,18 +136,18 @@ namespace Engine::Resource
 		bool m_isWarnedFull = false;
 	};
 
-	//==========================================================================================
-	// フォント(.ttf / .otf / .ttc)
-	//
-	// ・大きめの基準サイズ(既定 64px)で1回だけ焼き、使う側で縮小して出す前提。
-	//   サイズごとにアトラスを持たない代わりに、拡大するとぼやける。
-	//
-	// ・グリフは要求されたときに焼く(RequestGlyph)。出てくる文字が分かっているなら
-	//   Preload でまとめて焼いておくと、GPUへの転送が1回で済む。
-	//
-	// ・メインスレッドから触る前提でロックを持っていない。
-	//   ワーカースレッドから RequestGlyph を呼ばないこと(読むだけでも作りに行くため)
-	//==========================================================================================
+	/// <summary>
+	/// フォント(.ttf / .otf / .ttc)
+	///
+	/// ・大きめの基準サイズ(既定 64px)で1回だけ焼き、使う側で縮小して出す前提。
+	///   サイズごとにアトラスを持たない代わりに、拡大するとぼやける。
+	///
+	/// ・グリフは要求されたときに焼く(RequestGlyph)。出てくる文字が分かっているなら
+	///   Preload でまとめて焼いておくと、GPUへの転送が1回で済む。
+	///
+	/// ・メインスレッドから触る前提でロックを持っていない。
+	///   ワーカースレッドから RequestGlyph を呼ばないこと(読むだけでも作りに行くため)
+	/// </summary>
 	class Font
 	{
 	public:
@@ -161,7 +161,7 @@ namespace Engine::Resource
 		Font();
 		~Font();
 
-		// コピー禁止・ムーブ可 : stbtt_fontinfo が不完全型なので実装は cpp 側に置く
+		/// <summary>コピー禁止・ムーブ可 : stbtt_fontinfo が不完全型なので実装は cpp 側に置く</summary>
 		Font(const Font&) = delete;
 		Font& operator=(const Font&) = delete;
 		Font(Font&&) noexcept;
@@ -184,10 +184,10 @@ namespace Engine::Resource
 		/// <returns>作れたら true(作れなければ中身を捨てる)</returns>
 		bool Upload(const ResourceBuildContext* a_pContext = nullptr, uint32_t a_atlasSize = DEFAULT_ATLAS_SIZE);
 
-		// 中身を捨てる
+		/// <summary>中身を捨てる</summary>
 		void Clear();
 
-		// 使える状態か
+		/// <summary>使える状態か</summary>
 		bool IsValid() const;
 
 		//--------------------------------------------------------------------------------------
@@ -206,7 +206,7 @@ namespace Engine::Resource
 		/// <param name="a_utf8Text">UTF-8文字列</param>
 		void Preload(const std::string& a_utf8Text, const ResourceBuildContext* a_pContext = nullptr);
 
-		// 半角の英数字・記号(U+0020〜U+007E)をまとめて焼く
+		/// <summary>半角の英数字・記号(U+0020〜U+007E)をまとめて焼く</summary>
 		void PreloadAscii(const ResourceBuildContext* a_pContext = nullptr);
 
 		/// <summary>
@@ -223,16 +223,16 @@ namespace Engine::Resource
 		// 取得
 		//--------------------------------------------------------------------------------------
 
-		// 焼き付けた基準サイズ(px)
+		/// <summary>焼き付けた基準サイズ(px)</summary>
 		float GetFontSize() const { return m_fontSize; }
 
-		// 行送り(px) : ascent - descent + lineGap
+		/// <summary>行送り(px) : ascent - descent + lineGap</summary>
 		float GetLineHeight() const;
 
-		// ベースラインから上の高さ(px, 正)
+		/// <summary>ベースラインから上の高さ(px, 正)</summary>
 		float GetAscent() const { return m_ascent; }
 
-		// 出したいピクセルサイズに対する縮小率
+		/// <summary>出したいピクセルサイズに対する縮小率</summary>
 		float GetScaleForSize(float a_pixelSize) const { return (m_fontSize > 0.0f) ? (a_pixelSize / m_fontSize) : 1.0f; }
 
 		// アトラス

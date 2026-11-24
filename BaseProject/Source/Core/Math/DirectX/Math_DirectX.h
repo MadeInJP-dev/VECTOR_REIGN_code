@@ -55,18 +55,6 @@ namespace Core::Math::DX
 		DirectX::XMStoreFloat4(&_result, a_value);
 		return _result;
 	}
-	inline Quaternion StoreQuaternion(DirectX::FXMVECTOR a_value) noexcept
-	{
-		DirectX::XMFLOAT4 _result = {};
-		DirectX::XMStoreFloat4(&_result, a_value);
-		return _result;
-	}
-	inline Matrix StoreMatrix(DirectX::FXMMATRIX a_value) noexcept
-	{
-		DirectX::XMFLOAT4X4 _result = {};
-		DirectX::XMStoreFloat4x4(&_result, a_value);
-		return _result;
-	}
 
 	//-----------------------------------------------------------------------------------------------------
 	// 同じ4成分だが意味が違うもの。暗黙にすると事故るので明示

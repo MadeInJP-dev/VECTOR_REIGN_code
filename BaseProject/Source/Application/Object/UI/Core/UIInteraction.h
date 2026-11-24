@@ -8,31 +8,31 @@ namespace Engine::GameObject { struct ObjectContext; }
 
 namespace App::Object
 {
-	//======================================================================================
-	// UIのカーソルへの反応 : 当たり判定の設定・押下の進行・音
-	//
-	// 反応する UI の土台 UISelectable が持つ(UIButton・UIRadioButton・UIScrollHandle)。
-	// HUD や遮るだけの UIElement は持たない。
-	//
-	// 押されて何をするかは持たない。背景でもパネルでも「乗ったら枠を出す」「押したら縮む」が
-	// 付けられるように、判定と状態だけをここで作る。見た目の変化は飾り側(Decoration の Reaction)。
-	//
-	// 重なったときは **手前の1つだけ** が反応する(画面での Z順が大きいほど手前。
-	// 同じ値なら後に描かれるほう)。決めるのは UIManager::ResolveCursor で、
-	//   ResolveCursor … 持ち主(UISelectable::QueryCursor)が「内側か」を isCursorInside へ入れる
-	//   Advance       … 受け取れたか(IsCursorOwner)を見て、押下を進める
-	// の順に進む。下になったUIは矩形の中にカーソルが居ても乗っていない扱いになるので、
-	// 上のパネルごしに裏のボタンが押せることはない。
-	// カーソルを通したい(奥のUIを押させたい)ものは isInteractable を切ること。
-	//
-	// 当たり判定の矩形そのものは UIBase が組み立てる(飾りの範囲を使うことがあるため)。
-	// **判定は UI 1つにつき1枚だけ**で、ここが持つ状態(乗っている・押している)もその1枚に対するもの。
-	// 押せる場所を増やしたいときは、判定を足すのではなく UI を増やすこと
-	//
-	// キー・パッドでの項目移動(UINavigationGroup)のために、前・次・左・右の UI を GUID で持つ。
-	// 項目移動で選ばれている間は「乗っている」と同じ扱いになり、決定(Decide)で押される。
-	// 項目移動の間はカーソルが誰にも乗らない(UINavigationResource が止める)
-	//======================================================================================
+	/// <summary>
+	/// UIのカーソルへの反応 : 当たり判定の設定・押下の進行・音
+	///
+	/// 反応する UI の土台 UISelectable が持つ(UIButton・UIRadioButton・UIScrollHandle)。
+	/// HUD や遮るだけの UIElement は持たない。
+	///
+	/// 押されて何をするかは持たない。背景でもパネルでも「乗ったら枠を出す」「押したら縮む」が
+	/// 付けられるように、判定と状態だけをここで作る。見た目の変化は飾り側(Decoration の Reaction)。
+	///
+	/// 重なったときは **手前の1つだけ** が反応する(画面での Z順が大きいほど手前。
+	/// 同じ値なら後に描かれるほう)。決めるのは UIManager::ResolveCursor で、
+	///   ResolveCursor … 持ち主(UISelectable::QueryCursor)が「内側か」を isCursorInside へ入れる
+	///   Advance       … 受け取れたか(IsCursorOwner)を見て、押下を進める
+	/// の順に進む。下になったUIは矩形の中にカーソルが居ても乗っていない扱いになるので、
+	/// 上のパネルごしに裏のボタンが押せることはない。
+	/// カーソルを通したい(奥のUIを押させたい)ものは isInteractable を切ること。
+	///
+	/// 当たり判定の矩形そのものは UIBase が組み立てる(飾りの範囲を使うことがあるため)。
+	/// **判定は UI 1つにつき1枚だけ**で、ここが持つ状態(乗っている・押している)もその1枚に対するもの。
+	/// 押せる場所を増やしたいときは、判定を足すのではなく UI を増やすこと
+	///
+	/// キー・パッドでの項目移動(UINavigationGroup)のために、前・次・左・右の UI を GUID で持つ。
+	/// 項目移動で選ばれている間は「乗っている」と同じ扱いになり、決定(Decide)で押される。
+	/// 項目移動の間はカーソルが誰にも乗らない(UINavigationResource が止める)
+	/// </summary>
 	struct UIInteraction
 	{
 		//-----------------------------------------------------------------------
@@ -97,7 +97,7 @@ namespace App::Object
 
 		//=======================================================================
 
-		// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの
+		/// <summary>今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの</summary>
 		Decoration::EUIState GetState() const;
 
 		/// <summary>カーソルを受け取れる状態か</summary>
@@ -117,22 +117,22 @@ namespace App::Object
 		/// </remarks>
 		void Advance(Engine::GameObject::ObjectContext& a_context, const void* a_pOwner, bool a_isReceivable);
 
-		// このフレームのカーソルを自分が取ったか(項目移動の間は誰も取れない)
+		/// <summary>このフレームのカーソルを自分が取ったか(項目移動の間は誰も取れない)</summary>
 		bool IsCursorOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const;
 
-		// このフレームに項目移動で選ばれているか
+		/// <summary>このフレームに項目移動で選ばれているか</summary>
 		bool IsNavFocusedOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const;
 
-		// 借りている音のインスタンスを返す
+		/// <summary>借りている音のインスタンスを返す</summary>
 		void ReleaseSounds(Engine::GameObject::ObjectContext& a_context);
 
-		// 設定の保存(UIBase::Archive から、並びの途中で呼ばれる)
+		/// <summary>設定の保存(UIBase::Archive から、並びの途中で呼ばれる)</summary>
 		void ArchiveSettings(Engine::Persistence::Archive& a_ar);
 
-		// インスペクター : 判定の設定(エディター用)
+		/// <summary>インスペクター : 判定の設定(エディター用)</summary>
 		void DrawSettingsInspector();
 
-		// インスペクター : 音と今の状態(エディター用)
+		/// <summary>インスペクター : 音と今の状態(エディター用)</summary>
 		void DrawSoundInspector(Engine::GameObject::ObjectContext& a_context);
 
 		/// <summary>
@@ -143,18 +143,13 @@ namespace App::Object
 
 	private:
 
-		/// <summary>
-		/// 音を鳴らす
-		/// </summary>
-		/// <remarks>
-		/// インスタンスは初めて鳴らすときに借りる。
-		/// UIは画面ぶん並ぶので、鳴らさないものにまで先に確保させると席が尽きる。
-		///
-		/// 間引きの残り時間が残っているうちは鳴らさない。
-		/// インスタンスは1つで Play は頭出しの鳴らし直しになるため、
-		/// 判定の縁でカーソルが揺れると毎フレーム鳴り直してしまう
-		/// (残響が重なって、だんだん大きくなったように聞こえる)
-		/// </remarks>
+		// 音を鳴らす
+		// インスタンスは初めて鳴らすときに借りる。
+		// UIは画面ぶん並ぶので、鳴らさないものにまで先に確保させると席が尽きる。
+		// 間引きの残り時間が残っているうちは鳴らさない。
+		// インスタンスは1つで Play は頭出しの鳴らし直しになるため、
+		// 判定の縁でカーソルが揺れると毎フレーム鳴り直してしまう
+		// (残響が重なって、だんだん大きくなったように聞こえる)
 		void PlaySound(
 			Engine::GameObject::ObjectContext& a_context,
 			const Core::GUID& a_guid,

@@ -1,9 +1,7 @@
 ﻿#pragma once
 namespace Engine::Resource
 {
-	//==========================================================
-	// レイトレ用データ
-	//==========================================================
+	/// <summary>レイトレ用データ</summary>
 	struct RaytracingMesh
 	{
 		/// <summary>
@@ -16,7 +14,7 @@ namespace Engine::Resource
 			const std::vector<MeshSubset>& a_subset
 		);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		Engine::Graphics::Raytracing::BLAS blas;

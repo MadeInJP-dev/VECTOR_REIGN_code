@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 球コライダーのテスト用システム
-	// 球をコリジョンワールドから押し出し、結果をデバッグワイヤーで表示する
+	/// <summary>
+	/// 球コライダーのテスト用システム
+	/// 球をコリジョンワールドから押し出し、結果をデバッグワイヤーで表示する
+	/// </summary>
 	class SphereCollisionSystem
 	{
 	public:

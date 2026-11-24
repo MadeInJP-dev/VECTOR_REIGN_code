@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// TPSカメラの位置を地形に合わせて直し、手前の地形と自機のフェードの依頼を書くシステム
+	/// <summary>TPSカメラの位置を地形に合わせて直し、手前の地形と自機のフェードの依頼を書くシステム</summary>
 	class TPSCameraCollisionSystem
 	{
 	public:

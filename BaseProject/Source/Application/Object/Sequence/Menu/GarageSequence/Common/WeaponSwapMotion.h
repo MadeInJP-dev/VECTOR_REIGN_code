@@ -9,17 +9,17 @@ namespace Engine::ECS
 
 namespace App::Object::Garage
 {
-	//======================================================================================
-	// ガレージで武器を付け替えるときの動き
-	//
-	// 古い武器は下へ抜けながら縮んで消え、新しい武器は上から降りてきて、少し行き過ぎて戻るように収まる。
-	// どちらも取り付け口の子のまま、ローカルの位置と大きさだけを動かす(取り付け口はノードを追うので、
-	// 武器のローカルを書いても上書きされない)。ずらす向きはワールドの上下で決め、親の向きで戻して使う。
-	//
-	// ・動きは1つずつ。動いている最中に次を始めたら、今の動きは終わった形にしてから始める。
-	// ・古い武器を消すのはここ(PlayerSpawner::ReplaceWeapon から受け取ったもの)。
-	// ・GameObject の更新から呼ぶ。書いた位置が行列に入るのは次の ECS の更新
-	//======================================================================================
+	/// <summary>
+	/// ガレージで武器を付け替えるときの動き
+	///
+	/// 古い武器は下へ抜けながら縮んで消え、新しい武器は上から降りてきて、少し行き過ぎて戻るように収まる。
+	/// どちらも取り付け口の子のまま、ローカルの位置と大きさだけを動かす(取り付け口はノードを追うので、
+	/// 武器のローカルを書いても上書きされない)。ずらす向きはワールドの上下で決め、親の向きで戻して使う。
+	///
+	/// ・動きは1つずつ。動いている最中に次を始めたら、今の動きは終わった形にしてから始める。
+	/// ・古い武器を消すのはここ(PlayerSpawner::ReplaceWeapon から受け取ったもの)。
+	/// ・GameObject の更新から呼ぶ。書いた位置が行列に入るのは次の ECS の更新
+	/// </summary>
 	class WeaponSwapMotion final
 	{
 	public:
@@ -54,15 +54,7 @@ namespace App::Object::Garage
 
 	private:
 
-		/// <summary>
-		/// 1本の武器を、元の位置からのずらしと大きさで置く
-		/// </summary>
-		/// <param name="a_world">ワールド</param>
-		/// <param name="a_entity">武器</param>
-		/// <param name="a_basePos">元のローカル位置</param>
-		/// <param name="a_baseScale">元のローカルの大きさ</param>
-		/// <param name="a_offsetRate">ずらしの割合(1 で m_localOffset ぶん)</param>
-		/// <param name="a_scaleRate">大きさの割合(1 で元の大きさ)</param>
+		// 1本の武器を、元の位置からのずらしと大きさで置く
 		void Place(Engine::ECS::World& a_world, Engine::ECS::Entity a_entity, const Math::Vector3& a_basePos, const Math::Vector3& a_baseScale, float a_offsetRate, float a_scaleRate) const;
 
 	private:

@@ -53,9 +53,7 @@ namespace Editor::Inspector
 			GraphView(const GraphView&) = delete;
 			GraphView& operator=(const GraphView&) = delete;
 
-			/// <summary>ノードの ImNodes の ID を返す。無ければ振る(入力ピン = +1、出力ピン = +2)</summary>
-			/// <param name="a_guid">ノードの GUID</param>
-			/// <returns>ノードの ID</returns>
+			// ノードの ImNodes の ID を返す。無ければ振る(入力ピン = +1、出力ピン = +2)
 			int RequestNodeID(const Core::GUID& a_guid)
 			{
 				auto _it = nodeIDs.find(a_guid);
@@ -86,10 +84,7 @@ namespace Editor::Inspector
 			size_t editingArrowIndex = 0;
 		};
 
-		/// <summary>アセットごとのエディターの状態を返す(読み直されていたら作り直す)</summary>
-		/// <param name="a_handle">アセットのハンドル</param>
-		/// <param name="a_animator">アセット</param>
-		/// <returns>状態</returns>
+		// アセットごとのエディターの状態を返す(読み直されていたら作り直す)
 		EditorState& RefEditorState(const Handle<Anim::Animator>& a_handle, const Anim::Animator& a_animator)
 		{
 			static std::unordered_map<Resource::ID, EditorState> s_states;
@@ -102,22 +97,13 @@ namespace Editor::Inspector
 			return _state;
 		}
 
-		/// <summary>参照モデルを返す(無ければ nullptr)</summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_animator">アニメーター</param>
-		/// <returns>モデル</returns>
+		// 参照モデルを返す(無ければ nullptr)
 		const Resource::Model* GetModel(const Engine::EngineServices& a_services, const Anim::Animator& a_animator)
 		{
 			return a_services.pResourceManager->Get(a_animator.GetModelHandle());
 		}
 
-		/// <summary>パラメーターを選ぶ欄(0 は「なし」)</summary>
-		/// <param name="a_label">欄の名前</param>
-		/// <param name="a_animator">アニメーター</param>
-		/// <param name="a_rHash">選んでいるパラメーターのハッシュ</param>
-		/// <param name="a_isTypeAllowed">選択肢に出す型</param>
-		/// <param name="a_hasNone">「なし」を出すか</param>
-		/// <returns>選び直したら true</returns>
+		// パラメーターを選ぶ欄(0 は「なし」)
 		bool ParamCombo(const char* a_label, const Anim::Animator& a_animator, UINT& a_rHash, const std::function<bool(Anim::EParamType)>& a_isTypeAllowed, bool a_hasNone)
 		{
 			const auto& _params = a_animator.GetParams();
@@ -149,12 +135,7 @@ namespace Editor::Inspector
 			return _isChanged;
 		}
 
-		/// <summary>入力を選ぶコンボ(型の合う入力だけを出す)</summary>
-		/// <param name="a_label">欄の名前</param>
-		/// <param name="a_animator">アニメーター</param>
-		/// <param name="a_type">選べる型</param>
-		/// <param name="a_rRef">選んでいる入力</param>
-		/// <returns>選び直したら true</returns>
+		// 入力を選ぶコンボ(型の合う入力だけを出す)
 		bool InputRefCombo(const char* a_label, const Anim::Animator& a_animator, Anim::EAnimatorInputType a_type, Anim::AnimatorInputRef& a_rRef)
 		{
 			const auto& _inputs = a_animator.GetInputs();
@@ -187,10 +168,7 @@ namespace Editor::Inspector
 			return _isChanged;
 		}
 
-		/// <summary>名前を入れて作るポップアップ(開くのは呼ぶ側)</summary>
-		/// <param name="a_popupID">ポップアップの ID</param>
-		/// <param name="a_rName">入力中の名前</param>
-		/// <returns>作るボタンが押されたら true</returns>
+		// 名前を入れて作るポップアップ(開くのは呼ぶ側)
 		bool NamePopup(const char* a_popupID, std::string& a_rName)
 		{
 			bool _isDecided = false;
@@ -213,10 +191,7 @@ namespace Editor::Inspector
 		// 保存・参照モデル
 		//----------------------------------------------------------------------------------
 
-		/// <summary>保存ボタン : ファイルパスはハンドル → GUID → パスで引く</summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_rAnimator">アニメーター</param>
-		/// <param name="a_handle">ハンドル</param>
+		// 保存ボタン : ファイルパスはハンドル → GUID → パスで引く
 		void DrawSave(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, const Handle<Anim::Animator>& a_handle)
 		{
 			if (!Engine::EditorField::Button("Save") || !a_services.pAssetDatabase) return;
@@ -229,9 +204,7 @@ namespace Editor::Inspector
 			ENGINE_LOG("%s : Save Animator", _path.c_str());
 		}
 
-		/// <summary>参照モデル。変えたらアニメーションを引き直す</summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_rAnimator">アニメーター</param>
+		// 参照モデル。変えたらアニメーションを引き直す
 		void DrawModel(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator)
 		{
 			if (Engine::EditorField::AssetField<Resource::Model>(a_services, "Model", a_rAnimator.RefModelGUID(), a_rAnimator.RefModelHandle()))
@@ -244,8 +217,7 @@ namespace Editor::Inspector
 		// パラメーター
 		//----------------------------------------------------------------------------------
 
-		/// <summary>パラメーターの一覧(既定値の編集・追加・削除)</summary>
-		/// <param name="a_rAnimator">アニメーター</param>
+		// パラメーターの一覧(既定値の編集・追加・削除)
 		void DrawParams(Anim::Animator& a_rAnimator)
 		{
 			if (!Engine::EditorField::CollapsingHeader("Parameters", true)) return;
@@ -300,8 +272,7 @@ namespace Editor::Inspector
 		// 入力
 		//----------------------------------------------------------------------------------
 
-		/// <summary>入力の一覧(名前・型の変更・追加・削除)。並びが値の枠の番号になる</summary>
-		/// <param name="a_rAnimator">アニメーター</param>
+		// 入力の一覧(名前・型の変更・追加・削除)。並びが値の枠の番号になる
 		void DrawInputs(Anim::Animator& a_rAnimator)
 		{
 			if (!Engine::EditorField::CollapsingHeader("Inputs")) return;
@@ -362,21 +333,14 @@ namespace Editor::Inspector
 		// ポーズ処理の列
 		//----------------------------------------------------------------------------------
 
-		/// <summary>ノードを名前で選ぶ欄(参照モデルのノードから)</summary>
-		/// <param name="a_label">欄の名前</param>
-		/// <param name="a_pModel">参照モデル</param>
-		/// <param name="a_rName">ノード名</param>
-		/// <returns>選び直したら true</returns>
+		// ノードを名前で選ぶ欄(参照モデルのノードから)
 		bool NodeNameField(const char* a_label, const Resource::Model* a_pModel, std::string& a_rName)
 		{
 			UINT _hash = a_rName.empty() ? 0 : Core::String::ToHash(a_rName);
 			return Engine::EditorField::ModelNodeField(a_label, a_pModel, a_rName, _hash);
 		}
 
-		/// <summary>加算の設定</summary>
-		/// <param name="a_pModel">参照モデル</param>
-		/// <param name="a_rSettings">設定</param>
-		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		// 加算の設定
 		void DrawAdditivePoseSettings(const Resource::Model* a_pModel, Anim::AdditivePoseSettings& a_rSettings, bool& a_rIsNodeChanged)
 		{
 			Engine::EditorField::Field("Master Weight", a_rSettings.masterWeight, 0.01f, 0.0f, 1.0f);
@@ -431,10 +395,7 @@ namespace Editor::Inspector
 			}
 		}
 
-		/// <summary>腰のひねりの設定</summary>
-		/// <param name="a_pModel">参照モデル</param>
-		/// <param name="a_rSettings">設定</param>
-		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		// 腰のひねりの設定
 		void DrawLowerBodyTurnSettings(const Resource::Model* a_pModel, Anim::LowerBodyTurnSettings& a_rSettings, bool& a_rIsNodeChanged)
 		{
 			a_rIsNodeChanged |= NodeNameField("Pivot Node", a_pModel, a_rSettings.pivotNodeName);
@@ -443,11 +404,7 @@ namespace Editor::Inspector
 			Engine::EditorField::Slider("Min Move Speed", a_rSettings.minMoveSpeed, 0.0f, 5.0f, "%.2f");
 		}
 
-		/// <summary>構えの設定</summary>
-		/// <param name="a_animator">アニメーター(効きのパラメーターを選ぶ)</param>
-		/// <param name="a_pModel">参照モデル</param>
-		/// <param name="a_rSettings">設定</param>
-		/// <param name="a_rIsNodeChanged">ノードを選び直したら true にする</param>
+		// 構えの設定
 		void DrawFixedPoseSettings(const Anim::Animator& a_animator, const Resource::Model* a_pModel, Anim::FixedPoseSettings& a_rSettings, bool& a_rIsNodeChanged)
 		{
 			Engine::EditorField::Slider("Weight", a_rSettings.weight, 0.0f, 1.0f, "%.2f");
@@ -474,9 +431,7 @@ namespace Editor::Inspector
 			}
 		}
 
-		/// <summary>ポーズ処理の列(追加・削除・並べ替え・有効・種類ごとの設定)</summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_rAnimator">アニメーター</param>
+		// ポーズ処理の列(追加・削除・並べ替え・有効・種類ごとの設定)
 		void DrawPoseModifiers(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator)
 		{
 			if (!Engine::EditorField::CollapsingHeader("Pose Modifiers")) return;
@@ -576,9 +531,7 @@ namespace Editor::Inspector
 		// レイヤー
 		//----------------------------------------------------------------------------------
 
-		/// <summary>レイヤーの一覧(選択・並べ替え・追加・削除)</summary>
-		/// <param name="a_rAnimator">アニメーター</param>
-		/// <param name="a_rState">エディターの状態</param>
+		// レイヤーの一覧(選択・並べ替え・追加・削除)
 		void DrawLayerList(Anim::Animator& a_rAnimator, EditorState& a_rState)
 		{
 			if (!Engine::EditorField::CollapsingHeader("Layers", true)) return;
@@ -635,10 +588,7 @@ namespace Editor::Inspector
 			}
 		}
 
-		/// <summary>選んだレイヤーの設定(名前・中身の種類・重ね方・重み・ボーンレイヤー・単発のクリップ)</summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_rAnimator">アニメーター</param>
-		/// <param name="a_rLayer">レイヤー</param>
+		// 選んだレイヤーの設定(名前・中身の種類・重ね方・重み・ボーンレイヤー・単発のクリップ)
 		void DrawLayerSettings(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, Anim::AnimatorLayer& a_rLayer)
 		{
 			Engine::EditorField::Header("Layer Settings");
@@ -695,13 +645,7 @@ namespace Editor::Inspector
 		// グラフ
 		//----------------------------------------------------------------------------------
 
-		/// <summary>ノード1つを描く(タイトル・ピン・クリップの設定・開始にする・削除)</summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_pModel">参照モデル</param>
-		/// <param name="a_rGraph">グラフ</param>
-		/// <param name="a_rNode">ノード</param>
-		/// <param name="a_nodeID">ノードの ImNodes の ID</param>
-		/// <param name="a_rRemoveGUID">削除が押されたらここへ GUID を書く</param>
+		// ノード1つを描く(タイトル・ピン・クリップの設定・開始にする・削除)
 		void DrawNode(const Engine::EngineServices& a_services, const Resource::Model* a_pModel, Anim::AnimatorGraph& a_rGraph, Anim::AnimatorNode& a_rNode, int a_nodeID, Core::GUID& a_rRemoveGUID)
 		{
 			const bool _isStart = (a_rGraph.GetStartNodeGUID() == a_rNode.guid);
@@ -740,10 +684,7 @@ namespace Editor::Inspector
 			ImNodes::EndNode();
 		}
 
-		/// <summary>矢印の編集ポップアップ(ブレンド・終了時間・優先度・条件)</summary>
-		/// <param name="a_rAnimator">アニメーター</param>
-		/// <param name="a_rGraph">グラフ</param>
-		/// <param name="a_rState">エディターの状態(編集中の矢印)</param>
+		// 矢印の編集ポップアップ(ブレンド・終了時間・優先度・条件)
 		void DrawArrowPopup(Anim::Animator& a_rAnimator, Anim::AnimatorGraph& a_rGraph, EditorState& a_rState)
 		{
 			if (!ImGui::BeginPopup("EditArrowPopup")) return;
@@ -842,13 +783,7 @@ namespace Editor::Inspector
 			ImGui::EndPopup();
 		}
 
-		/// <summary>
-		/// 選んだレイヤーのグラフ(ノードの追加・開始ノード・ImNodes のノードエディター)
-		/// </summary>
-		/// <param name="a_services">エンジンのサービス</param>
-		/// <param name="a_rAnimator">アニメーター</param>
-		/// <param name="a_rLayer">レイヤー</param>
-		/// <param name="a_rState">エディターの状態</param>
+		// 選んだレイヤーのグラフ(ノードの追加・開始ノード・ImNodes のノードエディター)
 		void DrawGraph(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, Anim::AnimatorLayer& a_rLayer, EditorState& a_rState)
 		{
 			Engine::EditorField::Header("Graph");

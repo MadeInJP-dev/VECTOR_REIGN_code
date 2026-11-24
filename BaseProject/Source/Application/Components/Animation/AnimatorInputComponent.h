@@ -23,14 +23,12 @@ namespace App::Component
 		Count
 	};
 
-	//==========================================================================================
-	// AnimatorInputComponent
-	//
-	// アニメーターのポーズ処理へ渡す入力。保存しない。
-	// AnimatorInputSystem が毎フレーム機体の状態から書き、アニメーターが読む。
-	// AnimatorComponent の必須コンポーネントなので、プレハブに書かなくても付く。
-	// 値は AnimatorComponent の編集欄に、アニメーターの入力の定義の名前で出す。
-	//==========================================================================================
+	/// <summary>
+	/// アニメーターのポーズ処理へ渡す入力。保存しない。
+	/// AnimatorInputSystem が毎フレーム機体の状態から書き、アニメーターが読む。
+	/// AnimatorComponent の必須コンポーネントなので、プレハブに書かなくても付く。
+	/// 値は AnimatorComponent の編集欄に、アニメーターの入力の定義の名前で出す。
+	/// </summary>
 	struct AnimatorInputComponent
 	{
 		Engine::Graphics::Animation::AnimatorInput input = {};

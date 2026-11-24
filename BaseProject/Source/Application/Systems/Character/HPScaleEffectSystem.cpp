@@ -126,9 +126,7 @@ namespace App::System
 			return true;
 		}
 
-		/// <summary>
-		/// 番が来た箇所からエフェクトを出す
-		/// </summary>
+		// 番が来た箇所からエフェクトを出す
 		void SpawnPointEffects(
 			Engine::ECS::World& a_world,
 			Engine::ECS::Entity a_self,
@@ -180,9 +178,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// エフェクトを読み切って先読みし、進み具合を戻す
-		/// </summary>
+		// エフェクトを読み切って先読みし、進み具合を戻す
 		void RunHPScaleFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -216,9 +212,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 体力を見て、番が来た箇所からエフェクトを出す
-		/// </summary>
+		// 体力を見て、番が来た箇所からエフェクトを出す
 		void RunHPScaleEffect(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,
@@ -281,9 +275,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 親が死んだ・居なくなったら、煙の軌道を止めて消す
-		/// </summary>
+		// 親が死んだ・居なくなったら、煙の軌道を止めて消す
 		void RunSmokeTrailCleanup(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

@@ -8,36 +8,36 @@
 
 namespace Engine::ECS
 {
-	//==========================================================================================
-	// システムの管理
-	//
-	// タスクはフェーズごとにソートされた順に回す。
-	//   MainThread : メインスレッドでその場で実行する
-	//   Job        : ワーカーへ積む。RegisterTask のものはチャンクを分けて複数のジョブで回し、
-	//                カスタムタスクは1ジョブで回す
-	//
-	// 読み書きシグネチャが衝突するタスク同士は、後ろのタスクの直前(同期)か
-	// 後続として積む(Job)ことで待ち合わせる。フェーズの終わりでは全ジョブを待つ。
-	//
-	// 衝突がどちらもクエリの配列越し(RegisterTask の型)だけで起きている組は、
-	// 実行時にクエリが一致したアーキタイプを突き合わせ、重ならなければ待たない。
-	// 型は同じでも対象のエンティティが別(例 : 加減速の有無で分かれた積分)なら並んで走れる。
-	// フェーズの途中では構造が変わらない(予約は BeginFrame で反映する)ことが前提。
-	// リソース・カスタムタスク・TaskAccess::Reads / Writes が絡む衝突は、型だけで判断する。
-	//
-	// シグネチャに出てこない依存(コリジョンワールドへの submit、デバッグ描画、
-	// オーディオ、構造変更の予約等)は拾えないので、Job にするタスクは
-	// 宣言したもの以外に触らないこと(オプトイン)。
-	// またチャンクを分けて同時に回すので、別のエンティティへ書き込むタスクは Job にしないこと
-	//==========================================================================================
+	/// <summary>
+	/// システムの管理
+	///
+	/// タスクはフェーズごとにソートされた順に回す。
+	///   MainThread : メインスレッドでその場で実行する
+	///   Job        : ワーカーへ積む。RegisterTask のものはチャンクを分けて複数のジョブで回し、
+	///                カスタムタスクは1ジョブで回す
+	///
+	/// 読み書きシグネチャが衝突するタスク同士は、後ろのタスクの直前(同期)か
+	/// 後続として積む(Job)ことで待ち合わせる。フェーズの終わりでは全ジョブを待つ。
+	///
+	/// 衝突がどちらもクエリの配列越し(RegisterTask の型)だけで起きている組は、
+	/// 実行時にクエリが一致したアーキタイプを突き合わせ、重ならなければ待たない。
+	/// 型は同じでも対象のエンティティが別(例 : 加減速の有無で分かれた積分)なら並んで走れる。
+	/// フェーズの途中では構造が変わらない(予約は BeginFrame で反映する)ことが前提。
+	/// リソース・カスタムタスク・TaskAccess::Reads / Writes が絡む衝突は、型だけで判断する。
+	///
+	/// シグネチャに出てこない依存(コリジョンワールドへの submit、デバッグ描画、
+	/// オーディオ、構造変更の予約等)は拾えないので、Job にするタスクは
+	/// 宣言したもの以外に触らないこと(オプトイン)。
+	/// またチャンクを分けて同時に回すので、別のエンティティへ書き込むタスクは Job にしないこと
+	/// </summary>
 	class SystemSchedule
 	{
 	public:
 
-		// 登録されたタスクをフェーズごとにソートする
+		/// <summary>登録されたタスクをフェーズごとにソートする</summary>
 		void Sort();
 
-		// タスクの登録 : 登録したタスクの実体を返す(依存の追加宣言に使う。アドレスは動かない)
+		/// <summary>タスクの登録 : 登録したタスクの実体を返す(依存の追加宣言に使う。アドレスは動かない)</summary>
 		SystemTask* AddSystemTask(
 			ESystemPhase a_systemType,const SystemTask& a_systemTask,const std::string& a_taskName
 		);
@@ -49,7 +49,7 @@ namespace Engine::ECS
 		const std::unordered_map<ESystemPhase, std::vector<CompileTask>>& GetCompiledTaskMap() const { return m_compiledTaskMap; }
 		std::unordered_map<ESystemPhase, std::vector<CompileTask>>& RefCompiledTaskMap() { return m_compiledTaskMap; }
 
-		// 並びの診断
+		/// <summary>並びの診断</summary>
 		const std::unordered_map<ESystemPhase, PhaseScheduleReport>& GetScheduleReportMap() const { return m_scheduleReportMap; }
 
 	private:

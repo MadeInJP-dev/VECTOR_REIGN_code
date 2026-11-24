@@ -18,13 +18,11 @@ namespace Engine::Effect
 	class TrailNode;
 	class TrailNodePool;
 
-	//==========================================================================================
-	// EffectInstance
-	//
-	// エフェクトを再生するものが1つずつ持つ、実行中の値(コンポーネントに持たせる)。
-	// アセット(EffectAsset)は全員で共有する設計図なので、進み具合や借りている声はこちらが持つ。
-	// 進めるのは EffectPlayer。設計図(EffectAsset)とは分けて、実行中の値だけを持つ。
-	//==========================================================================================
+	/// <summary>
+	/// エフェクトを再生するものが1つずつ持つ、実行中の値(コンポーネントに持たせる)。
+	/// アセット(EffectAsset)は全員で共有する設計図なので、進み具合や借りている声はこちらが持つ。
+	/// 進めるのは EffectPlayer。設計図(EffectAsset)とは分けて、実行中の値だけを持つ。
+	/// </summary>
 	struct EffectInstance
 	{
 		bool  isPlaying = false;	// 再生中か
@@ -40,7 +38,7 @@ namespace Engine::Effect
 		bool  isStopping = false;
 		float stopElapsed = 0.0f;	// 止めてからの経過時間(秒)
 
-		// 時間を進める必要があるか(再生中か、止めている最中か)
+		/// <summary>時間を進める必要があるか(再生中か、止めている最中か)</summary>
 		bool IsActive() const { return isPlaying || isStopping; }
 
 		// パーティクルパーツごとの進行状態
@@ -89,7 +87,7 @@ namespace Engine::Effect
 		//------------------------------------------------------------------
 		Handle<TrailNode> trailHandles[Resource::EFFECT_TRAIL_MAX] = {};
 
-		// 頭から再生し直す
+		/// <summary>頭から再生し直す</summary>
 		void Reset()
 		{
 			elapsed = 0.0f;
@@ -116,16 +114,16 @@ namespace Engine::Effect
 		// アセットが読めていない・破棄された後でも呼べる
 		//------------------------------------------------------------------
 
-		// 3D再生の位置を更新する。鳴っている音にも即時反映される
+		/// <summary>3D再生の位置を更新する。鳴っている音にも即時反映される</summary>
 		void SetSoundPos(Engine::Audio::AudioManager& a_audioManager, const Math::Vector3& a_pos);
 
-		// 発行済みインスタンスをすべて返却して空にする
+		/// <summary>発行済みインスタンスをすべて返却して空にする</summary>
 		void ReleaseSounds(Engine::Audio::AudioManager& a_audioManager);
 
-		// 借りているポイントライトをすべて返す
+		/// <summary>借りているポイントライトをすべて返す</summary>
 		void ReleaseLights(Engine::Graphics::LightManager& a_lightManager);
 
-		// 借りているトレイルをすべて手放す(残りの点は消えきるまで描かれる)
+		/// <summary>借りているトレイルをすべて手放す(残りの点は消えきるまで描かれる)</summary>
 		void ReleaseTrails(TrailNodePool& a_trailNodePool);
 	};
 }

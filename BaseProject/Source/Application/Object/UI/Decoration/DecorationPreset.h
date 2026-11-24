@@ -40,9 +40,7 @@ namespace App::Object::Decoration
 	// つないだときに付いていく部分 : 大きさと中身は飾りごとに違うことが多いので、既定では付いていかない
 	inline constexpr EPresetPart DEFAULT_PRESET_FOLLOW = EPresetPart::LOOK | EPresetPart::REACTION | EPresetPart::ANIMATION;
 
-	//======================================================================================
-	// プリセットとのつながり : 飾り1つが1つ持つ
-	//======================================================================================
+	/// <summary>プリセットとのつながり : 飾り1つが1つ持つ</summary>
 	struct PresetLink
 	{
 		//---------------------------------------
@@ -63,7 +61,7 @@ namespace App::Object::Decoration
 		bool IsLinked() const { return presetGUID.IsValid(); }
 		bool IsFollow(EPresetPart a_part) const { return IsLinked() && Core::HasFlag(follow, a_part); }
 
-		// 付いていく部分を、この飾りのインスペクターで触れないようにするか
+		/// <summary>付いていく部分を、この飾りのインスペクターで触れないようにするか</summary>
 		bool IsLocked(EPresetPart a_part) const { return IsFollow(a_part) && !isEditPreset; }
 	};
 
@@ -77,13 +75,13 @@ namespace App::Object::Decoration
 	/// <remarks>置き場所(位置・回転・Z順)・名前・番号・表示・つながりは写さない</remarks>
 	void ApplyPresetParts(Decoration& a_dst, const Decoration& a_preset, EPresetPart a_parts);
 
-	// 飾り1つぶんを、プリセットに入れる JSON の文字列にする(つながりは書かない)
+	/// <summary>飾り1つぶんを、プリセットに入れる JSON の文字列にする(つながりは書かない)</summary>
 	std::string SerializePresetDecoration(const Decoration& a_decoration);
 
-	// プリセットの JSON の文字列から飾りを作る。空なら既定の飾り。読めなければ false
+	/// <summary>プリセットの JSON の文字列から飾りを作る。空なら既定の飾り。読めなければ false</summary>
 	bool DeserializePresetDecoration(const std::string& a_json, Decoration& a_outDecoration);
 
-	// 指すプリセットを変えたあとに呼ぶ : 読み込みを頼み、次の SyncPreset で写し直させる
+	/// <summary>指すプリセットを変えたあとに呼ぶ : 読み込みを頼み、次の SyncPreset で写し直させる</summary>
 	void RequestPreset(Decoration& a_decoration, Engine::Resource::ResourceManager* a_pResourceManager);
 
 	/// <summary>

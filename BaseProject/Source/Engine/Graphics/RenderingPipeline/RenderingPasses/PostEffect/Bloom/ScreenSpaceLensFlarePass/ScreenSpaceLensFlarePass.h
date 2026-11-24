@@ -4,14 +4,12 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// ScreenSpaceLensFlarePass
-	//
-	// まとめ終わったブルームを画面の中心で折り返して、メインカラーへ加算する。
-	// 明るいところの反対側にゴーストが映る、簡易的なレンズフレア。
-	//
-	// ブルームから作るので、プレイヤーがブルームを切っていれば一緒に掛けない
-	//======================================================================================
+	/// <summary>
+	/// まとめ終わったブルームを画面の中心で折り返して、メインカラーへ加算する。
+	/// 明るいところの反対側にゴーストが映る、簡易的なレンズフレア。
+	///
+	/// ブルームから作るので、プレイヤーがブルームを切っていれば一緒に掛けない
+	/// </summary>
 	class ScreenSpaceLensFlarePass final : public Pass
 	{
 	public:
@@ -25,7 +23,7 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// ※ HLSL の ScreenSpaceLensFlareData と並びを合わせること
+		/// <summary>※ HLSL の ScreenSpaceLensFlareData と並びを合わせること</summary>
 		struct ScreenSpaceLensFlareCB
 		{
 			float intensity;	// 強度

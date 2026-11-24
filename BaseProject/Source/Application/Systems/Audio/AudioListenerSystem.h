@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// AudioListenerComponent を持つエンティティ(プレイヤー)の位置・向きを
-	// 毎フレーム AudioManager へ送るシステム。
+	/// <summary>
+	/// AudioListenerComponent を持つエンティティ(プレイヤー)の位置・向きを
+	/// 毎フレーム AudioManager へ送るシステム。
+	/// </summary>
 	class AudioListenerSystem
 	{
 	public:

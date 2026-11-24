@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// HUD が読む値を集めて PlayerHUDResource へ書き込むシステム。
+	/// <summary>HUD が読む値を集めて PlayerHUDResource へ書き込むシステム。</summary>
 	class HUDGatherSystem
 	{
 	public:

@@ -22,23 +22,25 @@ namespace Engine::Resource
 		// 登録を伴わず、転送だけのバッチを開くときに渡す目印
 		struct TransferOnly {};
 
-		// a_pResourceManager : 作ったものを登録する先。コンテキストへそのまま載せる
+		/// <summary>a_pResourceManager : 作ったものを登録する先。コンテキストへそのまま載せる</summary>
 		explicit ScopedResourceBuild(ResourceManager* a_pResourceManager, bool a_useCopy = true, bool a_useCompute = true);
 
-		// 転送だけ : 登録先(ResourceManager)を持たないコンテキストを組む。
-		// 既にあるリソースの中身を書き換えるだけで、新しく登録するものが無い処理向け
-		// (使う側がコンテキストから ResourceManager を引かないこと)
+		/// <summary>
+		/// 転送だけ : 登録先(ResourceManager)を持たないコンテキストを組む。
+		/// 既にあるリソースの中身を書き換えるだけで、新しく登録するものが無い処理向け
+		/// (使う側がコンテキストから ResourceManager を引かないこと)
+		/// </summary>
 		explicit ScopedResourceBuild(TransferOnly, bool a_useCopy = true, bool a_useCompute = true);
 
 		~ScopedResourceBuild();
 
-		// コピーもムーブも禁止 : スコープと寿命を一致させる
+		/// <summary>コピーもムーブも禁止 : スコープと寿命を一致させる</summary>
 		ScopedResourceBuild(const ScopedResourceBuild&) = delete;
 		ScopedResourceBuild& operator=(const ScopedResourceBuild&) = delete;
 		ScopedResourceBuild(ScopedResourceBuild&&) = delete;
 		ScopedResourceBuild& operator=(ScopedResourceBuild&&) = delete;
 
-		// ビルドコンテキストの取得
+		/// <summary>ビルドコンテキストの取得</summary>
 		const ResourceBuildContext& GetContext() const { return m_context; }
 
 	private:
@@ -76,8 +78,10 @@ namespace Engine::Resource
 			m_pContext = &m_upOwned->GetContext();
 		}
 
-		// 転送だけ : 渡されたコンテキストが使えなければ、登録先を持たないバッチを自分で開く。
-		// コピーしか積まないので、自分で開くときはコンピュートのリストを取らない
+		/// <summary>
+		/// 転送だけ : 渡されたコンテキストが使えなければ、登録先を持たないバッチを自分で開く。
+		/// コピーしか積まないので、自分で開くときはコンピュートのリストを取らない
+		/// </summary>
 		ResourceBuildScope(const ResourceBuildContext* a_pContext, ScopedResourceBuild::TransferOnly a_tag)
 		{
 			if (a_pContext && a_pContext->pDevice)

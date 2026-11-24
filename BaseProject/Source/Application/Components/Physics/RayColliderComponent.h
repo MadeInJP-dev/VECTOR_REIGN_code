@@ -2,8 +2,10 @@
 
 namespace App::Component
 {
-	// 地面判定用のレイ（足元原点から真下へ撃つ前提）
-	// 発射点は「足元 + stepUp」、長さは「stepUp + snapDown」の単一プローブ。
+	/// <summary>
+	/// 地面判定用のレイ（足元原点から真下へ撃つ前提）
+	/// 発射点は「足元 + stepUp」、長さは「stepUp + snapDown」の単一プローブ。
+	/// </summary>
 	struct RayColliderComponent
 	{
 		float stepUp   = 0.3f;	// 登れる段差＝発射点を足元より上げる量

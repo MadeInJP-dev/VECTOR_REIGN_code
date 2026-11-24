@@ -22,16 +22,13 @@ namespace Engine::Window
 {
 	namespace
 	{
-		/// <summary>
-		/// マニフェストを使わずにDPI対応を有効化する
-		///
-		/// 必ずウィンドウ作成より前に呼ぶこと。
-		/// ウィンドウのDPI意識レベルは生成時のスレッド設定で決まるため、
-		/// 後から有効化しても既存のウィンドウには反映されず、
-		/// OSによる拡大(DPI仮想化)が掛かったままになる。
-		/// そうなるとGetClientRectが返す値と実際のピクセル数が食い違い、
-		/// ImGuiのレイアウトが画面外へはみ出す。
-		/// </summary>
+		// マニフェストを使わずにDPI対応を有効化する
+		// 必ずウィンドウ作成より前に呼ぶこと。
+		// ウィンドウのDPI意識レベルは生成時のスレッド設定で決まるため、
+		// 後から有効化しても既存のウィンドウには反映されず、
+		// OSによる拡大(DPI仮想化)が掛かったままになる。
+		// そうなるとGetClientRectが返す値と実際のピクセル数が食い違い、
+		// ImGuiのレイアウトが画面外へはみ出す。
 		void EnableDpiAwareness()
 		{
 			using PFN_SetProcessDpiAwarenessContext = BOOL(WINAPI*)(DPI_AWARENESS_CONTEXT);
@@ -53,14 +50,7 @@ namespace Engine::Window
 			SetProcessDPIAware();
 		}
 
-		/// <summary>
-		/// 各種メッセージを処理する関数
-		/// </summary>
-		/// <param name="a_hWnd">ウィンドウハンドル</param>
-		/// <param name="a_message">メッセージID</param>
-		/// <param name="a_wParam">メッセージの追加情報</param>
-		/// <param name="a_lParam">メッセージの追加情報</param>
-		/// <returns>処理結果</returns>
+		// 各種メッセージを処理する関数
 		LRESULT CALLBACK WndProc(HWND a_hWnd, UINT a_message, WPARAM a_wParam, LPARAM a_lParam)
 		{
 			// CreateWindowExで渡した this をウィンドウ側へ保存する

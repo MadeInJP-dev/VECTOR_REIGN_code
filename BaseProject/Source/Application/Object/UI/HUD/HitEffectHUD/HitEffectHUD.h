@@ -21,31 +21,33 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない。
-		// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
+		/// <summary>
+		/// 押されることのない HUD なので、カーソルへの反応を持たない。
+		/// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
+		/// </summary>
 		HitEffectHUD();
 
 		// 初期化処理 : テクスチャとサウンドインスタンスの用意
 		void PostDeserialize(Engine::GameObject::ObjectContext& a_context) override;
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 解放処理 : サウンドインスタンスを返す
+		/// <summary>解放処理 : サウンドインスタンスを返す</summary>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 自分の弾のヒットを拾って合図を流す
+		/// <summary>更新処理 : 自分の弾のヒットを拾って合図を流す</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "HitEffectHUD"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

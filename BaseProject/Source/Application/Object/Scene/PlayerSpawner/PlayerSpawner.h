@@ -9,64 +9,64 @@ namespace App::Component { struct AttachmentSlot; }
 
 namespace App::Object
 {
-	//======================================================================================
-	// プレイヤーのスポナー
-	//
-	// シーンにプレイヤーを直接置かず、ここからプレハブを出す。
-	// 機体の中身(武器・ブースター・アニメーター)はプレハブ側だけで直せば
-	// どのステージにも同じものが出るようにするため。
-	//
-	// ・出すのはシーンの始まりに1回だけ(Start)。
-	//   Start の時点でプレハブが未設定なら、設定されたところで出す(エディターで置いた直後)。
-	// ・プレイヤーは GUID を持たない。親子・アタッチメント・カメラの追従先は
-	//   すべてエンティティIDで、出したときに付ける。
-	// ・そのため即時生成で出す(遅延生成ではIDが返らない)。
-	//   親子とアタッチメントは CreateInstanceNow が付け、カメラはここで付ける。
-	//   Start / Update は ECS の反復の外なので、その場で CreateEntity してよい。
-	// ・出したプレイヤーには TransientTag が付く(BuildSpawnInstanceData)ので、
-	//   シーンを保存しても書き込まれない。シーンに残るのはこのスポナーだけ。
-	// ・カメラはシーンの持ち物のまま(GUID で指定する)。
-	// ・本体のプレハブとモデルはアプリケーションの寿命にする(エンジンの場へも記録する)。
-	//   タイトル・ガレージ・戦闘のどこでも同じ機体を出すので、シーンの切れ目で捨てて読み直さない。
-	//   最初に出したときに記録され、以降のシーンでは読み込み済みのものを使う。
-	//
-	// 出撃構成(GlobalGameContext::loadout)
-	// ・本体が設定されていれば、自分のプレハブではなくそちらを出す。
-	//   ホームで選んだ機体と武器を、次に開いたゲームシーンへ持ち込むため。
-	// ・本体を出したら、本体の子の取り付け口(WeaponMountComponent)へ武器のプレハブを子として出し、
-	//   本体のアタッチメントのスロット(rightWeapon / leftWeapon / missile)へ ID で入れる。
-	// ・構成の本体が未設定なら、自分のプレハブ(武器込みの一体物)をそのまま出す
-	//   (出撃構成を持たない起動のしかたでも、ゲームシーンを単体で試せるように)。
-	//
-	// 見せるだけの出し方(ガレージ)
-	// ・IsControllable を切ると、出したあと操作の印(PlayerControlTag)を外す。入力では動かない。
-	// ・取り付け口の武器はあとから付け替えられる(ReplaceWeapon)。付け替えるのは出した機体の武器だけで、
-	//   出撃構成(GlobalGameContext::loadout)は呼んだ側が書き換える。
-	//======================================================================================
+	/// <summary>
+	/// プレイヤーのスポナー
+	///
+	/// シーンにプレイヤーを直接置かず、ここからプレハブを出す。
+	/// 機体の中身(武器・ブースター・アニメーター)はプレハブ側だけで直せば
+	/// どのステージにも同じものが出るようにするため。
+	///
+	/// ・出すのはシーンの始まりに1回だけ(Start)。
+	///   Start の時点でプレハブが未設定なら、設定されたところで出す(エディターで置いた直後)。
+	/// ・プレイヤーは GUID を持たない。親子・アタッチメント・カメラの追従先は
+	///   すべてエンティティIDで、出したときに付ける。
+	/// ・そのため即時生成で出す(遅延生成ではIDが返らない)。
+	///   親子とアタッチメントは CreateInstanceNow が付け、カメラはここで付ける。
+	///   Start / Update は ECS の反復の外なので、その場で CreateEntity してよい。
+	/// ・出したプレイヤーには TransientTag が付く(BuildSpawnInstanceData)ので、
+	///   シーンを保存しても書き込まれない。シーンに残るのはこのスポナーだけ。
+	/// ・カメラはシーンの持ち物のまま(GUID で指定する)。
+	/// ・本体のプレハブとモデルはアプリケーションの寿命にする(エンジンの場へも記録する)。
+	///   タイトル・ガレージ・戦闘のどこでも同じ機体を出すので、シーンの切れ目で捨てて読み直さない。
+	///   最初に出したときに記録され、以降のシーンでは読み込み済みのものを使う。
+	///
+	/// 出撃構成(GlobalGameContext::loadout)
+	/// ・本体が設定されていれば、自分のプレハブではなくそちらを出す。
+	///   ホームで選んだ機体と武器を、次に開いたゲームシーンへ持ち込むため。
+	/// ・本体を出したら、本体の子の取り付け口(WeaponMountComponent)へ武器のプレハブを子として出し、
+	///   本体のアタッチメントのスロット(rightWeapon / leftWeapon / missile)へ ID で入れる。
+	/// ・構成の本体が未設定なら、自分のプレハブ(武器込みの一体物)をそのまま出す
+	///   (出撃構成を持たない起動のしかたでも、ゲームシーンを単体で試せるように)。
+	///
+	/// 見せるだけの出し方(ガレージ)
+	/// ・IsControllable を切ると、出したあと操作の印(PlayerControlTag)を外す。入力では動かない。
+	/// ・取り付け口の武器はあとから付け替えられる(ReplaceWeapon)。付け替えるのは出した機体の武器だけで、
+	///   出撃構成(GlobalGameContext::loadout)は呼んだ側が書き換える。
+	/// </summary>
 	class PlayerSpawner final : public Engine::GameObject::BaseObject
 	{
 	public:
 
-		// 開始処理 : プレイヤーを出してカメラへつなぐ
+		/// <summary>開始処理 : プレイヤーを出してカメラへつなぐ</summary>
 		void Start(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 出し損ねていれば出す / 出現位置の目印を描く
+		/// <summary>更新処理 : 出し損ねていれば出す / 出現位置の目印を描く</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "PlayerSpawner"; }
 
-		// インスペクター : プレハブ・出現位置・向き・カメラ
+		/// <summary>インスペクター : プレハブ・出現位置・向き・カメラ</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-		// ギズモ : 出現位置を動かす
+		/// <summary>ギズモ : 出現位置を動かす</summary>
 		bool DrawGizmo(
 			const Engine::GameObject::ObjectGizmoContext& a_ctx,
 			Engine::GameObject::ObjectContext& a_context) override;
@@ -75,13 +75,13 @@ namespace App::Object
 		// 出した機体(ガレージなど、外から見せたり付け替えたりする用)
 		//=======================================================================
 
-		// 出したプレイヤーのルート。出していなければ INVALID
+		/// <summary>出したプレイヤーのルート。出していなければ INVALID</summary>
 		Engine::ECS::Entity GetPlayerEntity() const { return m_playerEntity; }
 
-		// 取り付け口のエンティティ。その口が無い機体・出していなければ INVALID
+		/// <summary>取り付け口のエンティティ。その口が無い機体・出していなければ INVALID</summary>
 		Engine::ECS::Entity GetMountEntity(Component::EWeaponMount a_mount) const;
 
-		// 取り付け口に付いている武器。付いていなければ INVALID
+		/// <summary>取り付け口に付いている武器。付いていなければ INVALID</summary>
 		Engine::ECS::Entity GetWeaponEntity(Component::EWeaponMount a_mount) const;
 
 		/// <summary>
@@ -121,12 +121,8 @@ namespace App::Object
 			const Game::PlayerLoadout& a_loadout,
 			const std::vector<Engine::ECS::Entity>& a_bodyEntityVec);
 
-		/// <summary>
-		/// 出した本体のモデルを、アプリケーションの寿命(エンジンの場)として記録する
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_bodyEntityVec">出した本体のエンティティ(先頭がルート)</param>
-		/// <remarks>モデルの中のメッシュ・マテリアル・テクスチャは依存としてたどられるので一緒に残る</remarks>
+		// 出した本体のモデルを、アプリケーションの寿命(エンジンの場)として記録する
+		// モデルの中のメッシュ・マテリアル・テクスチャは依存としてたどられるので一緒に残る
 		void KeepBodyModelsForApplication(
 			Engine::GameObject::ObjectContext& a_context,
 			const std::vector<Engine::ECS::Entity>& a_bodyEntityVec);

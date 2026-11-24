@@ -63,19 +63,15 @@ namespace App::System
 		// 回転の長さの二乗がこれ以下なら、まだ作られていないとみなす
 		constexpr float MIN_ORBIT_LENGTH_SQ = 0.000001f;
 
-		/// <summary>
-		/// カメラ自身が持っていれば、そのコンポーネントを返す
-		/// </summary>
-		/// <returns>持っていなければ nullptr</returns>
+		// カメラ自身が持っていれば、そのコンポーネントを返す
+		// 戻り値 : 持っていなければ nullptr
 		template<typename Comp>
 		const Comp* FindOwnComponent(const Engine::ECS::SystemContext& a_ctx, Engine::ECS::Entity a_self)
 		{
 			return a_ctx.pWorld->HasComponent<Comp>(a_self) ? a_ctx.pWorld->RefData<Comp>(a_self) : nullptr;
 		}
 
-		/// <summary>
-		/// ターゲットの回転を求める
-		/// </summary>
+		// ターゲットの回転を求める
 		Math::Quaternion CalcGoalOrbit(const Component::LookAngleComponent* a_pLook)
 		{
 			// Yaw / Pitch は degree で保存されているのでラジアンへ変換する。
@@ -90,9 +86,7 @@ namespace App::System
 			return _targetRot;
 		}
 
-		/// <summary>
-		/// ターゲットの移動量を返す
-		/// </summary>
+		// ターゲットの移動量を返す
 		Math::Vector3 CalcTargetSpeed(const Engine::ECS::SystemContext& a_ctx, Engine::ECS::Entity a_target)
 		{
 			Math::Vector3 _targetVel = {};
@@ -117,9 +111,7 @@ namespace App::System
 			return _targetVel;
 		}
 
-		/// <summary>
-		/// 追従対象データ
-		/// </summary>
+		// 追従対象データ
 		struct TargetData
 		{
 			Math::Vector3 pos;					// 座標
@@ -128,10 +120,7 @@ namespace App::System
 			Math::Vector3 velocity;
 		};
 
-		/// <summary>
-		/// 追従対象のデータを取得する
-		/// </summary>
-		/// <returns>取得に成功したか否か</returns>
+		// 追従対象のデータを取得する
 		bool GetTargetData(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::ECS::Entity a_target,
@@ -164,9 +153,7 @@ namespace App::System
 			return true;
 		}
 
-		/// <summary>
-		/// このフレームでの追従目標地点
-		/// </summary>
+		// このフレームでの追従目標地点
 		struct CameraGoal
 		{
 			Math::Vector3 pos;				// 目標座標
@@ -176,9 +163,7 @@ namespace App::System
 			float rawSpeed01 = 0.0f;		// 現在のスピード 0～1
 		};
 
-		/// <summary>
-		/// ターゲットの速さをカメラ側のウェイトを含んで正規化する
-		/// </summary>
+		// ターゲットの速さをカメラ側のウェイトを含んで正規化する
 		float CalcNormalizeTargetSpeed(const TargetData& a_targetData, const Component::CameraSpeedResponseComponent& a_speedResponse)
 		{
 			const float _vWeight = std::clamp(a_speedResponse.verticalSpeedWeight, 0.0f, 1.0f);
@@ -195,9 +180,7 @@ namespace App::System
 			return 0.0f;
 		}
 
-		/// <summary>
-		/// このフレームでの追従目標地点を求める。カメラはこのゴールに向かって補間される
-		/// </summary>
+		// このフレームでの追従目標地点を求める。カメラはこのゴールに向かって補間される
 		CameraGoal CalcCameraGoal(
 			const TargetData& a_targetData,
 			const Component::TPSFollowComponent& a_followParam,
@@ -234,9 +217,7 @@ namespace App::System
 			return _out;
 		}
 
-		/// <summary>
-		/// 初回は目標値をそのまま入れる(原点や保存時の座標からカメラが飛んでこないように)
-		/// </summary>
+		// 初回は目標値をそのまま入れる(原点や保存時の座標からカメラが飛んでこないように)
 		void SnapOnFirstFrame(
 			const Component::CameraFovResponseComponent* a_pFovResponse,
 			const CameraGoal& a_goal,
@@ -256,9 +237,7 @@ namespace App::System
 			a_stat.isInitialized		= true;
 		}
 
-		/// <summary>
-		/// 引き量を追従させ、ピボットからカメラまでの距離(符号付き)を返す
-		/// </summary>
+		// 引き量を追従させ、ピボットからカメラまでの距離(符号付き)を返す
 		float UpdatePullBack(const Component::TPSFollowComponent& a_followParam, Component::TPSCameraStateComponent& a_stat, float a_goalPullBack, float a_dt)
 		{
 			// offset.z は「前方向にどれだけ進めるか」なので、後方から見る設定では負の値になる。
@@ -272,9 +251,7 @@ namespace App::System
 			return a_followParam.offset.z + _distanceSign * a_stat.currentPullBack;
 		}
 
-		/// <summary>
-		/// オービット回転を補間して返す
-		/// </summary>
+		// オービット回転を補間して返す
 		Math::Quaternion UpdateOrbit(const Component::TPSFollowComponent& a_followParam, Component::TPSCameraStateComponent& a_stat, const Math::Quaternion& a_targetRot, float a_dt)
 		{
 			// これがそのままカメラの姿勢になる。元は視点角(クランプ済み)なので、
@@ -292,9 +269,7 @@ namespace App::System
 			return _orbit;
 		}
 
-		/// <summary>
-		/// 注視点(構図)を追従させて返す
-		/// </summary>
+		// 注視点(構図)を追従させて返す
 		Math::Vector3 UpdateLookAtLocal(const Component::CameraFramingComponent* a_pFraming, const Component::TPSCameraStateComponent& a_stat, const Math::Vector3& a_goalLookAtLocal, float a_dt)
 		{
 			// 構図の設定を持たないカメラは目標の構図のまま
@@ -308,9 +283,7 @@ namespace App::System
 			return _lookAtLocal;
 		}
 
-		/// <summary>
-		/// ピボットを追従させて返す
-		/// </summary>
+		// ピボットを追従させて返す
 		Math::Vector3 UpdatePivot(
 			const Engine::ECS::SystemContext& a_ctx,
 			const Component::CameraFramingComponent* a_pFraming,

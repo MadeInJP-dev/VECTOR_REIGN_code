@@ -7,7 +7,7 @@ namespace App::Game
 
 namespace App
 {
-	// アプリの寿命そのもの。ゲーム(GameManager)の持ち主
+	/// <summary>アプリの寿命そのもの。ゲーム(GameManager)の持ち主</summary>
 	class Application
 	{
 	public:
@@ -15,7 +15,7 @@ namespace App
 		Application();
 		~Application();
 
-		// アプリケーション実行
+		/// <summary>アプリケーション実行</summary>
 		void Execute();
 
 	private:

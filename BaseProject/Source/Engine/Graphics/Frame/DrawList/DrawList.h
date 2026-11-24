@@ -21,10 +21,10 @@ namespace Engine::Graphics
 	{
 	public:
 
-		// フレームの終わりに呼ぶ : 空にしつつ、次フレームぶんの容量を確保し直す
+		/// <summary>フレームの終わりに呼ぶ : 空にしつつ、次フレームぶんの容量を確保し直す</summary>
 		void Clear();
 
-		// フレームの番号。Clear のたびに1つ進む(積んだ位置がこのフレームのものかを見分ける)
+		/// <summary>フレームの番号。Clear のたびに1つ進む(積んだ位置がこのフレームのものかを見分ける)</summary>
 		uint64_t GetFrameSerial() const { return m_frameSerial; }
 
 		//--------------------------------------------------------------------------------------------
@@ -36,26 +36,32 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		void AddItem(const LightWeightDrawItem& a_item);
 
-		// 半透明の配列を並べる : ソートキーへカメラからの距離を入れてから、遠い順に並べる。
-		// トレイルの描画情報も同じく遠い順に並べる。
-		// カメラが確定してから(エディターカメラの上書きも済んでから)、SortItems の前に呼ぶ。
-		// GetTransparentPassItems() はこの後でしか引けない
+		/// <summary>
+		/// 半透明の配列を並べる : ソートキーへカメラからの距離を入れてから、遠い順に並べる。
+		/// トレイルの描画情報も同じく遠い順に並べる。
+		/// カメラが確定してから(エディターカメラの上書きも済んでから)、SortItems の前に呼ぶ。
+		/// GetTransparentPassItems() はこの後でしか引けない
+		/// </summary>
 		void SortTransparentItems(const Math::Vector3& a_cameraPos);
 
-		// 不透明の配列をソートキー順に並べる。GetPassItems() はこの後でしか引けない。
-		// 並べたあとで、描く順のインスタンス番号の表(GetDrawInstanceIndexVec)も作り直す。
-		// 表には半透明の並びも入れるので、SortTransparentItems の後で呼ぶこと
+		/// <summary>
+		/// 不透明の配列をソートキー順に並べる。GetPassItems() はこの後でしか引けない。
+		/// 並べたあとで、描く順のインスタンス番号の表(GetDrawInstanceIndexVec)も作り直す。
+		/// 表には半透明の並びも入れるので、SortTransparentItems の後で呼ぶこと
+		/// </summary>
 		void SortItems();
 
-		// 指定したパス番号のアイテムだけを返す(ソート済みであること)。
-		// a_pOutFirstIndex には、返した範囲の先頭が描く順のインスタンス番号の表の何番目かを入れる
-		// (表を引くときの土台になる)
+		/// <summary>
+		/// 指定したパス番号のアイテムだけを返す(ソート済みであること)。
+		/// a_pOutFirstIndex には、返した範囲の先頭が描く順のインスタンス番号の表の何番目かを入れる
+		/// (表を引くときの土台になる)
+		/// </summary>
 		std::span<const LightWeightDrawItem> GetPassItems(uint8_t a_passIndex, UINT* a_pOutFirstIndex = nullptr) const;
 
-		// 半透明版。返す範囲は奥から手前の順に並んでいる
+		/// <summary>半透明版。返す範囲は奥から手前の順に並んでいる</summary>
 		std::span<const LightWeightDrawItem> GetTransparentPassItems(uint8_t a_passIndex, UINT* a_pOutFirstIndex = nullptr) const;
 
-		// 積まれた描画アイテムの数(全パスぶん。不透明と半透明の合計)
+		/// <summary>積まれた描画アイテムの数(全パスぶん。不透明と半透明の合計)</summary>
 		size_t GetItemCount() const { return m_lightWeightDrawItemVec.size() + m_transparentDrawItemVec.size(); }
 
 		//--------------------------------------------------------------------------------------------
@@ -77,8 +83,10 @@ namespace Engine::Graphics
 		UINT AddInstanceData(const MeshInstanceData& a_instanceData);
 		UINT AddMeshMaterial(const MeshMaterial& a_meshMaterial);
 
-		// LOD の表 : 1つのインスタンスの段をまとめて積み、先頭の位置を返す。
-		// 容量(MESH_LOD_DATA_CAPACITY)に収まらなければ積まずに false
+		/// <summary>
+		/// LOD の表 : 1つのインスタンスの段をまとめて積み、先頭の位置を返す。
+		/// 容量(MESH_LOD_DATA_CAPACITY)に収まらなければ積まずに false
+		/// </summary>
 		bool AddMeshLodData(std::span<const MeshLodData> a_levels, UINT& a_outStart);
 
 		const std::vector<MeshInstanceData>& GetInstanceDataVec() const { return m_meshInstanceDataVec; }
@@ -90,8 +98,10 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		void AddUI(const UIData& a_data);
 
-		// レイヤー順に並べる。
-		// UIパスは深度を持たないので、重なりを決めるのは描く順そのもの
+		/// <summary>
+		/// レイヤー順に並べる。
+		/// UIパスは深度を持たないので、重なりを決めるのは描く順そのもの
+		/// </summary>
 		void SortUIByLayer();
 
 		const std::vector<UIData>& GetUIDataVec() const { return m_uiDrawItemVec; }

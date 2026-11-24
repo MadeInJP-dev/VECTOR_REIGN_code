@@ -4,9 +4,11 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 球コライダー＋CollisionEvent を持つエンティティ(弾など)が、
-	// コリジョンワールドへ VsSphere で問い合わせ、当たった相手・自分双方の
-	// CollisionEvent を埋めるシステム。
+	/// <summary>
+	/// 球コライダー＋CollisionEvent を持つエンティティ(弾など)が、
+	/// コリジョンワールドへ VsSphere で問い合わせ、当たった相手・自分双方の
+	/// CollisionEvent を埋めるシステム。
+	/// </summary>
 	class HitDetectSystem
 	{
 	public:

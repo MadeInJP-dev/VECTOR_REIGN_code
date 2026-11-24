@@ -5,16 +5,14 @@
 
 namespace Engine::Effect
 {
-	//==========================================================================================
-	// EffectPlayer
-	//
-	// エフェクトの再生(実行)を受け持つ。データ(EffectAsset)と実行中の値(EffectInstance)を受け取って進める。
-	//
-	// ・使う側は「再生する・止める・時間を進める」だけを伝えればよく、
-	//   何個のパーティクルとメッシュと音で出来ているかを知らなくてよい。
-	// ・状態を持たない(関数はすべて static)。実行中の値は EffectInstance、設計図は EffectAsset が持つ。
-	// ・再生は設計図(EffectAsset、Resource 層)に持たせない。Resource 層を AudioManager に依存させないため。
-	//==========================================================================================
+	/// <summary>
+	/// エフェクトの再生(実行)を受け持つ。データ(EffectAsset)と実行中の値(EffectInstance)を受け取って進める。
+	///
+	/// ・使う側は「再生する・止める・時間を進める」だけを伝えればよく、
+	///   何個のパーティクルとメッシュと音で出来ているかを知らなくてよい。
+	/// ・状態を持たない(関数はすべて static)。実行中の値は EffectInstance、設計図は EffectAsset が持つ。
+	/// ・再生は設計図(EffectAsset、Resource 層)に持たせない。Resource 層を AudioManager に依存させないため。
+	/// </summary>
 	class EffectPlayer
 	{
 	public:
@@ -33,7 +31,7 @@ namespace Engine::Effect
 			Engine::Audio::AudioManager& a_audioManager,
 			EffectInstance& a_inst);
 
-		// 頭から再生する
+		/// <summary>頭から再生する</summary>
 		static void Play(const Resource::EffectAsset& a_asset, EffectInstance& a_inst);
 
 		/// <summary>
@@ -136,13 +134,9 @@ namespace Engine::Effect
 		// 止めたあとに動くパーツ(OnStop)が、全部出し終わったか(止めている最中を終えてよいか)
 		static bool IsStopPartsDone(const Resource::EffectAsset& a_asset, const EffectInstance& a_inst);
 
-		/// <summary>
-		/// 借りている声を、今のアセットの指定に合わせ直す
-		/// </summary>
-		/// <remarks>
-		/// 食い違っている声だけ返す(鳴らし直しは次に鳴らす番が来たときに、新しい指定で借りる)。
-		/// 毎フレーム呼んでよい。エディターで音や 3D 指定を差し替えたときの受け口
-		/// </remarks>
+		// 借りている声を、今のアセットの指定に合わせ直す
+		// 食い違っている声だけ返す(鳴らし直しは次に鳴らす番が来たときに、新しい指定で借りる)。
+		// 毎フレーム呼んでよい。エディターで音や 3D 指定を差し替えたときの受け口
 		static void SyncSoundInstances(
 			const Resource::EffectAsset& a_asset,
 			Engine::Audio::AudioManager& a_audioManager,

@@ -4,12 +4,12 @@
 
 namespace App::Object::Garage
 {
-	//======================================================================================
-	// 手に持つ武器のアタッチメント
-	//
-	// 性能 : 攻撃力 / 毎秒の発射数 / 毎秒のダメージ / 弾速 / 熱(弾倉)が尽きるまでの発射数。
-	// 手に付く武器は WeaponStateComponent を持つプレハブ
-	//======================================================================================
+	/// <summary>
+	/// 手に持つ武器のアタッチメント
+	///
+	/// 性能 : 攻撃力 / 毎秒の発射数 / 毎秒のダメージ / 弾速 / 熱(弾倉)が尽きるまでの発射数。
+	/// 手に付く武器は WeaponStateComponent を持つプレハブ
+	/// </summary>
 	class HandWeaponItem final : public AttachmentItemBase
 	{
 	public:
@@ -23,26 +23,14 @@ namespace App::Object::Garage
 
 	protected:
 
-		/// <summary>
-		/// プレハブが手の武器(WeaponStateComponent を持つ)か
-		/// </summary>
-		/// <param name="a_world">コンポーネントの型番号を引くワールド</param>
-		/// <param name="a_prefab">読んだプレハブ</param>
-		/// <returns>手の武器なら true</returns>
+		// プレハブが手の武器(WeaponStateComponent を持つ)か
+		// 戻り値 : 手の武器なら true
 		bool IsMatchPrefab(Engine::ECS::World& a_world, const Engine::Resource::Prefab& a_prefab) const override;
 
-		/// <summary>
-		/// プレハブの中身から性能を引く
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈(ワールドとリソースを引く)</param>
-		/// <param name="a_prefab">読んだプレハブ</param>
-		/// <returns>性能</returns>
+		// プレハブの中身から性能を引く
 		AttachmentStats BuildStats(Engine::GameObject::ObjectContext& a_context, const Engine::Resource::Prefab& a_prefab) const override;
 
-		/// <summary>
-		/// 種類の名前
-		/// </summary>
-		/// <returns>"Hand"</returns>
+		// 種類の名前
 		const char* GetKindName() const override { return "Hand"; }
 	};
 }

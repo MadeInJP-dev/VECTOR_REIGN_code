@@ -6,18 +6,18 @@
 
 namespace App::Component
 {
-	//================================================================================
-	// オーバーヒート : 撃つほど熱が溜まり、上限に届くと冷えるまで撃てなくなる
-	//
-	// リロード(WeaponReloadComponent)と対になる。持たせなければ熱は溜まらない。
-	//
-	// ・冷却は WeaponOverHeatSystem(毎フレーム。撃っていてもいなくても冷える)。
-	//   熱を溜めて上限で止めるのは、撃った瞬間の撃ち方のシステム。
-	// ・オーバーヒート中は overheatCoolScale を掛けて冷えを鈍らせられる
-	//   (無理をした分だけ復帰を待たされる、というペナルティ)。
-	//   熱が restartHeatRatio まで下がったらまた撃てる。
-	// ・上限に届いた瞬間に heatEffect を武器の位置へ1回出す(WeaponOverHeatEffectSystem)。
-	//================================================================================
+	/// <summary>
+	/// オーバーヒート : 撃つほど熱が溜まり、上限に届くと冷えるまで撃てなくなる
+	///
+	/// リロード(WeaponReloadComponent)と対になる。持たせなければ熱は溜まらない。
+	///
+	/// ・冷却は WeaponOverHeatSystem(毎フレーム。撃っていてもいなくても冷える)。
+	///   熱を溜めて上限で止めるのは、撃った瞬間の撃ち方のシステム。
+	/// ・オーバーヒート中は overheatCoolScale を掛けて冷えを鈍らせられる
+	///   (無理をした分だけ復帰を待たされる、というペナルティ)。
+	///   熱が restartHeatRatio まで下がったらまた撃てる。
+	/// ・上限に届いた瞬間に heatEffect を武器の位置へ1回出す(WeaponOverHeatEffectSystem)。
+	/// </summary>
 	struct WeaponOverHeatComponent
 	{
 		float perShot = 3.0f;				// 1発あたりに溜まる熱
@@ -45,7 +45,7 @@ namespace App::Component
 		};
 		Runtime runtimeData = {};
 
-		// 熱の溜まり具合(0〜1)。HUD やインスペクターの表示用
+		/// <summary>熱の溜まり具合(0〜1)。HUD やインスペクターの表示用</summary>
 		float HeatRatio() const { return (limit > 0.0f) ? (runtimeData.heat / limit) : 0.0f; }
 	};
 }

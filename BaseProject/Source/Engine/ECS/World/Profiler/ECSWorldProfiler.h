@@ -17,7 +17,7 @@ namespace Engine::ECS
 	// 取った後にワールドが変わっても、消えても読める
 	//==========================================================================================
 
-	// エンティティ
+	/// <summary>エンティティ</summary>
 	struct ECSEntityProfile
 	{
 		uint32_t	aliveCount = 0;		// 生存数
@@ -25,7 +25,7 @@ namespace Engine::ECS
 		size_t		recycleCount = 0;	// 再利用待ちの枠数
 	};
 
-	// チャンクのメモリ(ChunkAllocator)
+	/// <summary>チャンクのメモリ(ChunkAllocator)</summary>
 	struct ECSChunkMemoryProfile
 	{
 		size_t blockCount = 0;			// 確保済みブロック数
@@ -38,7 +38,7 @@ namespace Engine::ECS
 		size_t liveBytes = 0;			// 生きているエンティティが実際に使っているバイト数
 	};
 
-	// アーキタイプ内のコンポーネント配列の配置
+	/// <summary>アーキタイプ内のコンポーネント配列の配置</summary>
 	struct ECSComponentLayoutProfile
 	{
 		ComponentTypeID	typeID = 0;
@@ -49,7 +49,7 @@ namespace Engine::ECS
 		size_t			stride = 0;		// 要素の間隔
 	};
 
-	// チャンク1つ
+	/// <summary>チャンク1つ</summary>
 	struct ECSChunkProfile
 	{
 		uintptr_t	address = 0;		// 表示用(触らないこと)
@@ -57,7 +57,7 @@ namespace Engine::ECS
 		bool		isFreeChunk = false;// 空きとして手元に残しているチャンクか
 	};
 
-	// アーキタイプ1つ
+	/// <summary>アーキタイプ1つ</summary>
 	struct ECSArchetypeProfile
 	{
 		size_t									index = 0;			// 生成順
@@ -71,7 +71,7 @@ namespace Engine::ECS
 		std::vector<ECSChunkProfile>			chunks = {};
 	};
 
-	// コンポーネントの型ごとの使われ方
+	/// <summary>コンポーネントの型ごとの使われ方</summary>
 	struct ECSComponentUsageProfile
 	{
 		ComponentTypeID	typeID = 0;
@@ -82,7 +82,7 @@ namespace Engine::ECS
 		uint32_t		entityCount = 0;	// この型を持つエンティティ数
 	};
 
-	// システムのタスク1つ
+	/// <summary>システムのタスク1つ</summary>
 	struct ECSSystemTaskProfile
 	{
 		ESystemPhase					phase = ESystemPhase::Num;
@@ -117,7 +117,7 @@ namespace Engine::ECS
 		uint64_t					callCount = 0;
 	};
 
-	// フェーズ1つぶんの実時間(メインスレッドから見た時間で、Job の待ちを含む)
+	/// <summary>フェーズ1つぶんの実時間(メインスレッドから見た時間で、Job の待ちを含む)</summary>
 	struct ECSPhaseTimeProfile
 	{
 		ESystemPhase	phase = ESystemPhase::Num;
@@ -125,7 +125,7 @@ namespace Engine::ECS
 		uint64_t	callCount = 0;
 	};
 
-	// 衝突しているのに、依存(RAW)の経路で前後が保証されていない組
+	/// <summary>衝突しているのに、依存(RAW)の経路で前後が保証されていない組</summary>
 	struct ECSScheduleAmbiguityProfile
 	{
 		std::string					earlierName = {};		// 今の並びで先に走る方
@@ -133,7 +133,7 @@ namespace Engine::ECS
 		std::vector<std::string>	conflictNames = {};		// ぶつかっているコンポーネントとリソース(リソースは [Res] 付き)
 	};
 
-	// フェーズ1つぶんの並びの診断
+	/// <summary>フェーズ1つぶんの並びの診断</summary>
 	struct ECSPhaseScheduleProfile
 	{
 		ESystemPhase									phase = ESystemPhase::Num;
@@ -144,7 +144,7 @@ namespace Engine::ECS
 		std::vector<std::string>					unknownOrders = {};		// 見つからなかった順序の宣言
 	};
 
-	// リソース1つ
+	/// <summary>リソース1つ</summary>
 	struct ECSResourceProfile
 	{
 		ResourceTypeID	id = 0;
@@ -152,7 +152,7 @@ namespace Engine::ECS
 		size_t			size = 0;		// sizeof(ヒープに持っている分は含まない)
 	};
 
-	// 構造変更の合計 : 計測を始めてからの値(Capture では戻らない)
+	/// <summary>構造変更の合計 : 計測を始めてからの値(Capture では戻らない)</summary>
 	struct ECSStructuralTotalProfile
 	{
 		uint64_t	createdNum = 0;
@@ -163,7 +163,7 @@ namespace Engine::ECS
 		double		removeMs = 0.0;
 	};
 
-	// 構造変更
+	/// <summary>構造変更</summary>
 	struct ECSStructuralChangeProfile
 	{
 		ECSStructuralTotalProfile total = {};
@@ -180,7 +180,7 @@ namespace Engine::ECS
 		size_t pendingRefresh = 0;
 	};
 
-	// ワールド全体
+	/// <summary>ワールド全体</summary>
 	struct ECSWorldSnapshot
 	{
 		uint64_t								captureCount = 0;		// 何回目の Capture か(0 なら未取得)
@@ -201,18 +201,18 @@ namespace Engine::ECS
 	/// </summary>
 	void AppendECSProfileLog(const std::string& a_text);
 
-	//==========================================================================================
-	// ECSのワールドにオプションでつけれるプロファイラクラス
-	//
-	// あくまでECSに関することの計測を行うのでデバッグ描画などはエディター側に任せる
-	//
-	// ワールドは const でしか見ないので、ここからワールドの中身を変えることはできない。
-	// 見る側(エディター)は Capture で取り直して GetSnapshot を読むだけ。
-	//
-	// 実行中に溜める計測値(システムの時間・構造変更の数)は、ワールドとシステムの管理から
-	// 呼ばれるフックでのみ受け取る(フックは private で、呼べるのは World / SystemRunner だけ)。
-	// ワールドがプロファイラを持っていなければフックは呼ばれず、計測の負荷はかからない
-	//==========================================================================================
+	/// <summary>
+	/// ECSのワールドにオプションでつけれるプロファイラクラス
+	///
+	/// あくまでECSに関することの計測を行うのでデバッグ描画などはエディター側に任せる
+	///
+	/// ワールドは const でしか見ないので、ここからワールドの中身を変えることはできない。
+	/// 見る側(エディター)は Capture で取り直して GetSnapshot を読むだけ。
+	///
+	/// 実行中に溜める計測値(システムの時間・構造変更の数)は、ワールドとシステムの管理から
+	/// 呼ばれるフックでのみ受け取る(フックは private で、呼べるのは World / SystemRunner だけ)。
+	/// ワールドがプロファイラを持っていなければフックは呼ばれず、計測の負荷はかからない
+	/// </summary>
 	class ECSWorldProfiler
 	{
 	public:
@@ -229,10 +229,10 @@ namespace Engine::ECS
 		/// </summary>
 		void Capture();
 
-		// 直近の Capture の結果
+		/// <summary>直近の Capture の結果</summary>
 		const ECSWorldSnapshot& GetSnapshot() const { return m_snapshot; }
 
-		// システムの実行時間の記録を捨てる
+		/// <summary>システムの実行時間の記録を捨てる</summary>
 		void ResetTaskTimings();
 
 		/// <summary>

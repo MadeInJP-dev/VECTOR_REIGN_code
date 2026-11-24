@@ -8,20 +8,20 @@ namespace Engine::Graphics
 
 namespace Engine::Graphics::Raytracing
 {
-	//==========================================================================================
-	// 静的 BLAS の圧縮
-	//
-	// 静的 BLAS は ALLOW_COMPACTION を付けてビルドし、ビルドが終わってから次の順で作り直す。
-	//   1. GPU に圧縮後の大きさを書かせ、読み戻し用のバッファへ写す(フレーム N)
-	//   2. フレーム N が GPU で終わったら大きさを読み、その大きさの実体を作って
-	//      圧縮コピーを積み、BLAS の実体を差し替える(古い実体は GPU が使い終わってから手放す)
-	// どちらも描画のコマンドリストに積む。TLAS はフレームごとに BLAS のアドレスを
-	// 引き直すので、差し替えたフレームから新しい実体を指す。
-	//
-	// ビルドの完了は、ロードのバッチの完了通知(ワーカースレッド)で届く。
-	// 受け口だけを共有で持ち、通知の側は弱参照で触るので、
-	// エンジンの終了後に通知が来ても受け口が消えていれば何もしない
-	//==========================================================================================
+	/// <summary>
+	/// 静的 BLAS の圧縮
+	///
+	/// 静的 BLAS は ALLOW_COMPACTION を付けてビルドし、ビルドが終わってから次の順で作り直す。
+	///   1. GPU に圧縮後の大きさを書かせ、読み戻し用のバッファへ写す(フレーム N)
+	///   2. フレーム N が GPU で終わったら大きさを読み、その大きさの実体を作って
+	///      圧縮コピーを積み、BLAS の実体を差し替える(古い実体は GPU が使い終わってから手放す)
+	/// どちらも描画のコマンドリストに積む。TLAS はフレームごとに BLAS のアドレスを
+	/// 引き直すので、差し替えたフレームから新しい実体を指す。
+	///
+	/// ビルドの完了は、ロードのバッチの完了通知(ワーカースレッド)で届く。
+	/// 受け口だけを共有で持ち、通知の側は弱参照で触るので、
+	/// エンジンの終了後に通知が来ても受け口が消えていれば何もしない
+	/// </summary>
 	class BLASCompactor
 	{
 	public:
@@ -30,16 +30,16 @@ namespace Engine::Graphics::Raytracing
 		~BLASCompactor();
 		NON_COPYABLE_NON_MOVABLE(BLASCompactor);
 
-		// 大きさの書き込み先と読み戻し先を作る
+		/// <summary>大きさの書き込み先と読み戻し先を作る</summary>
 		bool Init(D3D12::Device* a_pDevice, const FrameManager* a_pFrameManager);
 
-		// 途中の圧縮は諦めて、持っているものを手放す
+		/// <summary>途中の圧縮は諦めて、持っているものを手放す</summary>
 		void Release();
 
 		// ビルドが終わったら呼ぶ処理を作る。ロードのバッチの完了通知へ積む
 		std::function<void()> MakeBuildCompleteNotifier(const std::shared_ptr<BLASCompactionTarget>& a_spTarget) const;
 
-		// 毎フレーム、BLAS を読むもの(TLAS のビルド・レイトレのパス)より前に呼ぶ
+		/// <summary>毎フレーム、BLAS を読むもの(TLAS のビルド・レイトレのパス)より前に呼ぶ</summary>
 		void Execute(D3D12::GraphicsCommandList* a_pCmdList);
 
 		// 計測用 : 圧縮が済んだ数と、それで減った大きさ(バイト)

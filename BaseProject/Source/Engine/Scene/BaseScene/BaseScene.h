@@ -83,11 +83,13 @@ namespace Engine::Scene
 		//   Ready   : 準備完了。通常の更新へ
 		//------------------------------------------------------------------------------------
 
-		// 読み込みを始める : シーンファイルの場所を覚えて PreLoad から始める。
-		// a_isPreLoad が false なら先読みを飛ばす(先読み一覧を計測するとき)
+		/// <summary>
+		/// 読み込みを始める : シーンファイルの場所を覚えて PreLoad から始める。
+		/// a_isPreLoad が false なら先読みを飛ばす(先読み一覧を計測するとき)
+		/// </summary>
 		void BeginLoad(const std::string& a_fileDir, const std::string& a_fileName, bool a_isPreLoad);
 
-		// 読み込みを1歩進める : 毎フレーム呼ぶ
+		/// <summary>読み込みを1歩進める : 毎フレーム呼ぶ</summary>
 		void UpdateLoad(Resource::ResourceManager& a_resourceManager);
 		
 		//------------------------------------------------------------------------------------
@@ -112,7 +114,7 @@ namespace Engine::Scene
 		// 現在のワールドを参照
 		Engine::ECS::World* RefWorld() { return m_upWorld.get(); }
 
-		// ECS外オブジェクトのマネージャーを取得
+		/// <summary>ECS外オブジェクトのマネージャーを取得</summary>
 		GameObject::ObjectManager* RefObjectManager() { return m_upObjectManager.get(); }
 
 		// シーンの環境設定(環境光・平行光・影・フォグ・ボリュメトリックフォグ・空)
@@ -124,7 +126,7 @@ namespace Engine::Scene
 		SceneAudio& RefAudio() { return m_audio; }
 		const SceneAudio& GetAudio() const { return m_audio; }
 
-		// シーンの物理の設定(重力) : シーンと一緒に保存され、ワールドの PhysicsWorld へ流し込まれる
+		/// <summary>シーンの物理の設定(重力) : シーンと一緒に保存され、ワールドの PhysicsWorld へ流し込まれる</summary>
 		ScenePhysics& RefPhysics() { return m_physics; }
 
 		// シーンの設定(先読み一覧・計測フラグ) : シーンファイルとは別のファイルに保存される
@@ -135,16 +137,16 @@ namespace Engine::Scene
 		void SetGUID(const Core::GUID& a_guid) { m_guid = a_guid; }
 		const Core::GUID& GetGUID() const { return m_guid; }
 
-		// 読み込みの場 : このシーンの更新・描画・組み立ての中で頼んだ読み込みはこの場に入る
+		/// <summary>読み込みの場 : このシーンの更新・描画・組み立ての中で頼んだ読み込みはこの場に入る</summary>
 		Resource::LoadScopeID GetLoadScope() const { return m_loadScope; }
 
-		// シーンファイルの名前(BeginLoad で渡されたもの)
+		/// <summary>シーンファイルの名前(BeginLoad で渡されたもの)</summary>
 		const std::string& GetFileName() const { return m_fileName; }
 
-		// 読み込みが済んで動いているか
+		/// <summary>読み込みが済んで動いているか</summary>
 		bool IsReady() const { return (m_state == EState::Ready); }
 
-		// 読み込みの進み具合(0〜1)。Ready なら 1
+		/// <summary>読み込みの進み具合(0〜1)。Ready なら 1</summary>
 		float GetLoadProgress() const;
 
 	private:
@@ -164,10 +166,7 @@ namespace Engine::Scene
 		bool UpdateSettle(Resource::ResourceManager& a_resourceManager);						// 全エンティティが動き出したら true
 		void UpdatePreLoadWait(Resource::ResourceManager& a_resourceManager);					// 先読みのうち届いたものを数える
 
-		/// <summary>
-		/// 保存の対象に登録されたワールドのリソースを読み書きする
-		/// </summary>
-		/// <param name="a_ar">アーカイブ</param>
+		// 保存の対象に登録されたワールドのリソースを読み書きする
 		void ArchiveWorldResources(Persistence::Archive& a_ar);
 
 	private:

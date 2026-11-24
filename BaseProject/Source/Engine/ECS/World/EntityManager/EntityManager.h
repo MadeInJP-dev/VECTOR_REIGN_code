@@ -12,21 +12,21 @@ namespace Engine::ECS
 
 	class ComponentMetaRegistry;
 
-	//==========================================================================================
-	// エンティティの置き場
-	//
-	// エンティティID(EntityTable)とチャンク上の実体(ArchetypeStorage)を
-	// 食い違わないように一緒に動かす。生成・削除・引っ越しの実処理はすべてここ。
-	//
-	// 「いつ動かすか」(予約と反映の順番)や「初期化をやり直すか」といった
-	// 決めごとは World が持ち、ここは言われたとおりに動かすだけ。
-	// 反復(ForEach / システム)の最中に構造を変える関数を呼んではいけない。
-	//==========================================================================================
+	/// <summary>
+	/// エンティティの置き場
+	///
+	/// エンティティID(EntityTable)とチャンク上の実体(ArchetypeStorage)を
+	/// 食い違わないように一緒に動かす。生成・削除・引っ越しの実処理はすべてここ。
+	///
+	/// 「いつ動かすか」(予約と反映の順番)や「初期化をやり直すか」といった
+	/// 決めごとは World が持ち、ここは言われたとおりに動かすだけ。
+	/// 反復(ForEach / システム)の最中に構造を変える関数を呼んではいけない。
+	/// </summary>
 	class EntityManager
 	{
 	public:
 
-		// 初期化 : 型情報と、解放フックに渡すサービスを受け取る
+		/// <summary>初期化 : 型情報と、解放フックに渡すサービスを受け取る</summary>
 		void Init(ComponentMetaRegistry* a_pRegistry, const EngineServices* a_pServices);
 
 		//------------------------------------------------------------------------------------------
@@ -67,12 +67,12 @@ namespace Engine::ECS
 		const std::vector<EntityLocation>& GetAllEntityLocation() const { return m_entityTable.GetAllEntityLocation(); }
 		UINT GetAliveEntityCount() const { return m_entityTable.GetAliveEntityCount(); }
 
-		// コンポーネント単体 : 持っていなければ nullptr
+		/// <summary>コンポーネント単体 : 持っていなければ nullptr</summary>
 		uint8_t* RefComponent(const Entity& a_entity, ComponentTypeID a_typeID);
 
 		uint8_t* RefComponent(const EntityLocation& a_entityLocation, ComponentTypeID a_typeID);
 
-		// チャンク内のコンポーネント配列の先頭 : 持っていなければ nullptr
+		/// <summary>チャンク内のコンポーネント配列の先頭 : 持っていなければ nullptr</summary>
 		uint8_t* RefComponentArray(Chunk* a_pChunk, ComponentTypeID a_typeID) { return m_archetypeStorage.RefComponentArray(a_pChunk, a_typeID); }
 
 		// アーキタイプ(生成順) : 反復(ForEach)とクエリのキャッシュが直接たどる
@@ -89,7 +89,7 @@ namespace Engine::ECS
 			ArchetypeStorage::GatherChunks(a_archetypeVec, a_outChunkVec);
 		}
 
-		// アーキタイプの世代 : チャンクが増減するたびに進む
+		/// <summary>アーキタイプの世代 : チャンクが増減するたびに進む</summary>
 		uint64_t GetArchetypeGeneration() const { return m_archetypeStorage.GetGeneration(); }
 
 		// 中身の参照のみ(プロファイラ用)
@@ -104,9 +104,7 @@ namespace Engine::ECS
 		// チャンクから抜く。末尾を穴へ詰めたときは、動いたエンティティの住所を直す
 		void DetachFromChunk(const EntityLocation& a_location);
 
-		/// <summary>
-		/// シグネチャを変更するにあたって、返却する必要があるリソースをコンポーネントが持っていた場合ワールド側に返却する処理を入れる
-		/// </summary>
+		// シグネチャを変更するにあたって、返却する必要があるリソースをコンポーネントが持っていた場合ワールド側に返却する処理を入れる
 		void ReleaseBeforeMove(const EntityLocation& a_location, const Signature& a_oldSig, const Signature& a_toSig, const ComponentDataMap& a_initData, bool a_isReleaseAll);
 
 		// コンポーネントが借りているものを返させる

@@ -27,9 +27,11 @@ namespace Engine::Graphics::Particle
 		~ParticleBufferManager();
 		NON_COPYABLE_NON_MOVABLE(ParticleBufferManager);
 
-		// このフレームの発生命令のうち、あるプールのぶんが共通の1本のどこからどこまでか。
-		// 発生の Dispatch は offset から count 件だけを読む(count = 0 なら出す命令が無い)。
-		// emitTotal はその命令で出す粒の合計(= 発生のスレッド数)。プールの容量(伸ばす先を含む)で頭打ちにしてある
+		/// <summary>
+		/// このフレームの発生命令のうち、あるプールのぶんが共通の1本のどこからどこまでか。
+		/// 発生の Dispatch は offset から count 件だけを読む(count = 0 なら出す命令が無い)。
+		/// emitTotal はその命令で出す粒の合計(= 発生のスレッド数)。プールの容量(伸ばす先を含む)で頭打ちにしてある
+		/// </summary>
 		struct EmitRange
 		{
 			uint32_t offset = 0;
@@ -136,11 +138,13 @@ namespace Engine::Graphics::Particle
 		/// </summary>
 		void CreateParticleDataAsync(const Handle<Resource::ParticlesAsset>& a_handle);
 
-		// 準備完了かどうか : BeginFrameで確定させる、メインスレッドでのみ触る
+		/// <summary>準備完了かどうか : BeginFrameで確定させる、メインスレッドでのみ触る</summary>
 		bool IsReady(const Handle<Resource::ParticlesAsset>& a_handle) const { return m_readyHandles.contains(a_handle); }
 
-		// 命令バッファがあふれたことがあるか(デバッグ表示用。警告を出したアセット)
-		// (共通の命令バッファの上限 EMIT_BUFFER_MAX_CAPACITY を超えて、命令を捨てたことがあるか)
+		/// <summary>
+		/// 命令バッファがあふれたことがあるか(デバッグ表示用。警告を出したアセット)
+		/// (共通の命令バッファの上限 EMIT_BUFFER_MAX_CAPACITY を超えて、命令を捨てたことがあるか)
+		/// </summary>
 		bool HasOverflowed(const Handle<Resource::ParticlesAsset>& a_handle) const { return m_overflowWarned.contains(a_handle); }
 
 		//----------------------------------------------------------------------------------
@@ -152,8 +156,10 @@ namespace Engine::Graphics::Particle
 		//----------------------------------------------------------------------------------
 		bool HasGrowTarget(const Handle<Resource::ParticlesAsset>& a_handle) const { return m_growTargets.contains(a_handle); }
 
-		// 伸ばす先の容量で作り直し、古い中身を写す(GPUParticlePool::BeginGrow)。
-		// 伸ばしたら true。そのあと呼ぶ側が増えた範囲を埋めて、GPUParticlePool::EndGrow を呼ぶ
+		/// <summary>
+		/// 伸ばす先の容量で作り直し、古い中身を写す(GPUParticlePool::BeginGrow)。
+		/// 伸ばしたら true。そのあと呼ぶ側が増えた範囲を埋めて、GPUParticlePool::EndGrow を呼ぶ
+		/// </summary>
 		bool BeginGrowPool(const Handle<Resource::ParticlesAsset>& a_handle, Graphics::D3D12::GraphicsCommandList* a_pCmdList);
 
 		// デバッグ表示用
@@ -173,7 +179,7 @@ namespace Engine::Graphics::Particle
 		//----------------------------------------------------------------------------------
 		bool IsAwake(const Handle<Resource::ParticlesAsset>& a_handle) const;
 
-		// 最後に粒を出してからの秒数(デバッグ表示用)。一度も出していなければ負
+		/// <summary>最後に粒を出してからの秒数(デバッグ表示用)。一度も出していなければ負</summary>
 		double GetSecondsSinceLastEmit(const Handle<Resource::ParticlesAsset>& a_handle) const;
 
 		//----------------------------------------------------------------------------------

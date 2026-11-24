@@ -9,20 +9,18 @@ namespace Engine::Graphics::Pipeline
 	inline constexpr float GROUND_FIELD_WORLD_SIZE = 256.0f;
 	inline constexpr uint32_t GROUND_FIELD_RESOLUTION = 512;
 
-	//======================================================================================
-	// GroundFieldPass
-	//
-	// 衝撃(GroundImpulse)が地面のチリをどう動かしたかを、真上から見たテクスチャへ書く。
-	// カメラを中心にした GROUND_FIELD_WORLD_SIZE (m) 四方を xz で並べたもの(解像度固定)。
-	//   r = 払われずに残ったチリの量 / g = 波頭に寄せられたチリの量
-	//
-	// 衝撃の数だけ回す計算をここで1テクセル1回に済ませ、
-	// SceneVolumetricFogPass はレイの1歩ごとにこれを1回引くだけにする。
-	//
-	// 衝撃の配列はグラフのリソースではないので、スロットには乗らない。
-	// GraphicsEngine が Execute() で今フレームぶんを詰め直したものの番号を直接渡す
-	// (衝撃を積むのはアプリ側 : SceneView::AddGroundImpulse)
-	//======================================================================================
+	/// <summary>
+	/// 衝撃(GroundImpulse)が地面のチリをどう動かしたかを、真上から見たテクスチャへ書く。
+	/// カメラを中心にした GROUND_FIELD_WORLD_SIZE (m) 四方を xz で並べたもの(解像度固定)。
+	///   r = 払われずに残ったチリの量 / g = 波頭に寄せられたチリの量
+	///
+	/// 衝撃の数だけ回す計算をここで1テクセル1回に済ませ、
+	/// SceneVolumetricFogPass はレイの1歩ごとにこれを1回引くだけにする。
+	///
+	/// 衝撃の配列はグラフのリソースではないので、スロットには乗らない。
+	/// GraphicsEngine が Execute() で今フレームぶんを詰め直したものの番号を直接渡す
+	/// (衝撃を積むのはアプリ側 : SceneView::AddGroundImpulse)
+	/// </summary>
 	class GroundFieldPass : public Pass
 	{
 	public:

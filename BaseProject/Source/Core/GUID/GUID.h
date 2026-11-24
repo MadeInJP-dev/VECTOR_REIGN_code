@@ -8,19 +8,19 @@ namespace Core
 
 		GUID() { std::memset(&value, 0, sizeof(UUID)); }
 
-		// 文字列から生成するコンストラクタ
+		/// <summary>文字列から生成するコンストラクタ</summary>
 		explicit GUID(const std::string& a_str) { FromString(a_str); }
 
-		// 新たに作成
+		/// <summary>新たに作成</summary>
 		void Create();
 
-		// 文字列へ変換
+		/// <summary>文字列へ変換</summary>
 		std::string String() const;
 
-		// 文字列からの再生
+		/// <summary>文字列からの再生</summary>
 		void FromString(const std::string& a_str);
 
-		// ハッシュの取得
+		/// <summary>ハッシュの取得</summary>
 		size_t Hash() const noexcept;
 
 		// 宇宙船が定義されていなさそうだから

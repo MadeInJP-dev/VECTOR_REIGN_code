@@ -31,9 +31,7 @@ namespace Engine::Graphics::Animation
 		OneShot		// トリガーで1本のクリップを頭から1回だけ再生する(反動など)
 	};
 
-	//===========================================
-	// 単発のレイヤーで再生するクリップ
-	//===========================================
+	/// <summary>単発のレイヤーで再生するクリップ</summary>
 	struct OneShotClip
 	{
 		uint32_t animID = 0;								// モデルの中のアニメーションの番号(保存用。0 なら無し)
@@ -50,17 +48,17 @@ namespace Engine::Graphics::Animation
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//===========================================
-	// アニメーションレイヤー(設計図)
-	//
-	// モデル側に登録されているボーンレイヤー(BoneMask)で範囲を絞り、
-	// ステートグラフか単発のクリップでポーズを作る。重ね方は上書きか加算。
-	// ベース、上半身は常に動く想定で、反動などのために単発のレイヤーも用意できるようにする。
-	//
-	// ポーズの計算はアニメーターのインスタンス側(レイヤーごとのバッファ)で行い、ここは設定だけを持つ。
-	// 親のアニメーターへのポインタは持たない。アニメーターはムーブされるので指す先が古くなるため。
-	// パラメーターの定義など親の持ち物が要る処理には、引数で渡す。
-	//===========================================
+	/// <summary>
+	/// アニメーションレイヤー(設計図)
+	///
+	/// モデル側に登録されているボーンレイヤー(BoneMask)で範囲を絞り、
+	/// ステートグラフか単発のクリップでポーズを作る。重ね方は上書きか加算。
+	/// ベース、上半身は常に動く想定で、反動などのために単発のレイヤーも用意できるようにする。
+	///
+	/// ポーズの計算はアニメーターのインスタンス側(レイヤーごとのバッファ)で行い、ここは設定だけを持つ。
+	/// 親のアニメーターへのポインタは持たない。アニメーターはムーブされるので指す先が古くなるため。
+	/// パラメーターの定義など親の持ち物が要る処理には、引数で渡す。
+	/// </summary>
 	class AnimatorLayer
 	{
 	public:
@@ -86,9 +84,6 @@ namespace Engine::Graphics::Animation
 		/// </summary>
 		/// <param name="a_boneMaskName">BoneMask の名前。空なら全身に効く</param>
 		void SetBoneMask(const std::string& a_boneMaskName);
-
-		/// <summary>ボーンレイヤーの名前を返す。空なら全身</summary>
-		const std::string& GetBoneMaskName() const { return m_boneMaskName; }
 
 		/// <summary>ボーンレイヤーの名前のハッシュを返す(Model::FindBoneMask で引く)。0 なら全身</summary>
 		UINT GetBoneMaskHash() const { return m_boneMaskHash; }
@@ -158,11 +153,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>パラメーターを消したとき、それを指す条件・重み・トリガーを外す</summary>
 		/// <param name="a_paramHash">消したパラメーターのハッシュ</param>
 		void RemoveParamReferences(UINT a_paramHash);
-
-		/// <summary>パラメーターの名前を変えたとき、それを指す条件・重み・トリガーを付け替える</summary>
-		/// <param name="a_oldHash">前のハッシュ</param>
-		/// <param name="a_newHash">新しいハッシュ</param>
-		void ReplaceParamReferences(UINT a_oldHash, UINT a_newHash);
 
 		//--------------------------------------------------------------------------------------------
 		// 保存

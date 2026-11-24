@@ -8,13 +8,8 @@ namespace Engine::Graphics::Animation
 {
 	namespace
 	{
-		/// <summary>
-		/// 構成の版数を振る。アニメーターをまたいで重ならない値にする
-		/// </summary>
-		/// <remarks>
-		/// アセットが読み直されて同じ場所に別の中身が入っても、インスタンスが前の版数と取り違えないように
-		/// </remarks>
-		/// <returns>新しい版数(0 は使わない)</returns>
+		// 構成の版数を振る。アニメーターをまたいで重ならない値にする
+		// アセットが読み直されて同じ場所に別の中身が入っても、インスタンスが前の版数と取り違えないように
 		uint32_t IssueStructureVersion()
 		{
 			static std::atomic<uint32_t> s_counter = 0;
@@ -266,15 +261,6 @@ namespace Engine::Graphics::Animation
 		return (a_index < m_upLayers.size()) ? m_upLayers[a_index].get() : nullptr;
 	}
 
-	uint32_t Animator::FindLayerIndex(std::string_view a_name) const
-	{
-		for (size_t _i = 0; _i < m_upLayers.size(); ++_i)
-		{
-			if (m_upLayers[_i]->GetName() == a_name) return static_cast<uint32_t>(_i);
-		}
-		return ANIMATOR_INVALID_INDEX;
-	}
-
 	//======================================================================================
 	// パラメーター
 	//======================================================================================
@@ -305,30 +291,6 @@ namespace Engine::Graphics::Animation
 			RemovePoseModifierParamReferences(_modifier, a_hash);
 		}
 		RebuildReferences();
-	}
-
-	bool Animator::RenameParam(UINT a_hash, const std::string& a_name)
-	{
-		const uint32_t _index = FindParamIndex(m_params, a_hash);
-		if (_index == ANIMATOR_INVALID_INDEX) return false;
-
-		const UINT _newHash = Core::String::ToHash(a_name);
-		if (_newHash == a_hash) return true;
-		if (FindParamIndex(m_params, _newHash) != ANIMATOR_INVALID_INDEX) return false;
-
-		m_params[_index].name = a_name;
-		m_params[_index].hash = _newHash;
-
-		for (auto& _upLayer : m_upLayers)
-		{
-			_upLayer->ReplaceParamReferences(a_hash, _newHash);
-		}
-		for (auto& _modifier : m_poseModifiers)
-		{
-			ReplacePoseModifierParamReferences(_modifier, a_hash, _newHash);
-		}
-		RebuildReferences();
-		return true;
 	}
 
 	AnimatorParam* Animator::RefParam(UINT a_hash)

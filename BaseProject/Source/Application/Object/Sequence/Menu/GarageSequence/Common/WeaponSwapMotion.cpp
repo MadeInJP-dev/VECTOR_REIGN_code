@@ -26,22 +26,14 @@ namespace App::Object::Garage
 		// 行き過ぎて戻る(OutBack)の強さ
 		constexpr float BACK = 1.70158f;
 
-		/// <summary>
-		/// 行き過ぎて戻る曲線(0 → 1。途中で 1 を少し越える)
-		/// </summary>
-		/// <param name="a_t">進み具合(0〜1)</param>
-		/// <returns>曲線の値</returns>
+		// 行き過ぎて戻る曲線(0 → 1。途中で 1 を少し越える)
 		float EaseOutBack(float a_t)
 		{
 			const float _u = a_t - 1.0f;
 			return 1.0f + (BACK + 1.0f) * _u * _u * _u + BACK * _u * _u;
 		}
 
-		/// <summary>
-		/// だんだん速くなる曲線(0 → 1)
-		/// </summary>
-		/// <param name="a_t">進み具合(0〜1)</param>
-		/// <returns>曲線の値</returns>
+		// だんだん速くなる曲線(0 → 1)
 		float EaseInQuad(float a_t)
 		{
 			return a_t * a_t;

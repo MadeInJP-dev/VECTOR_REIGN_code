@@ -16,15 +16,13 @@ namespace Engine::Resource
 		Lib,	// DXILライブラリ(レイトレ用)
 	};
 
-	//==========================================================================================
-	//
-	// シェーダー
-	//
-	// ラスタライザ用もレイトレ用(DXILライブラリ)も、このクラス1つで扱う。
-	// どちらも DXC で同じ手順でコンパイルするため分ける理由がなく、
-	// 統一することで .cso キャッシュとエラー出力がレイトレ側にも効く。
-	//
-	//==========================================================================================
+	/// <summary>
+	/// シェーダー
+	///
+	/// ラスタライザ用もレイトレ用(DXILライブラリ)も、このクラス1つで扱う。
+	/// どちらも DXC で同じ手順でコンパイルするため分ける理由がなく、
+	/// 統一することで .cso キャッシュとエラー出力がレイトレ側にも効く。
+	/// </summary>
 	class Shader
 	{
 	public:
@@ -40,10 +38,10 @@ namespace Engine::Resource
 		/// <param name="a_stage">シェーダーの段(分からなければ Unknown)</param>
 		void SetCompiled(const std::string& a_path, const ComPtr<ID3DBlob>& a_cpBlob, EShaderStage a_stage);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
-		// バイトコード取得
+		/// <summary>バイトコード取得</summary>
 		const D3D12_SHADER_BYTECODE& GetByteCode() const;
 
 		ID3DBlob* Get() const;

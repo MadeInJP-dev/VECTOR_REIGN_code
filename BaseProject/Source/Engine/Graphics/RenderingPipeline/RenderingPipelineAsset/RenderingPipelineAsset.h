@@ -19,11 +19,13 @@ namespace Engine::Graphics::Pipeline
 	class RenderGraph;
 	class PassMetaRegistry;
 
-	// レンダーグラフ1本ぶんを持つアセット
-	// カメラごとに参照する
-	//
-	// パス・つなぎ・実行順は RenderGraph の持ち物で、ここは
-	// 「グラフを1つ抱える」役に徹する
+	/// <summary>
+	/// レンダーグラフ1本ぶんを持つアセット
+	/// カメラごとに参照する
+	///
+	/// パス・つなぎ・実行順は RenderGraph の持ち物で、ここは
+	/// 「グラフを1つ抱える」役に徹する
+	/// </summary>
 	class RenderingPipelineAsset
 	{
 	public:
@@ -31,9 +33,11 @@ namespace Engine::Graphics::Pipeline
 		RenderingPipelineAsset();
 		~RenderingPipelineAsset();
 
-		// RenderGraph を unique_ptr で抱えるのでコピー禁止。
-		// ムーブは許可する : ResourceManager のプールは Add(T&&) で実体をムーブ代入するので、
-		// ムーブできないとプールに載せられない
+		/// <summary>
+		/// RenderGraph を unique_ptr で抱えるのでコピー禁止。
+		/// ムーブは許可する : ResourceManager のプールは Add(T&amp;&amp;) で実体をムーブ代入するので、
+		/// ムーブできないとプールに載せられない
+		/// </summary>
 		RenderingPipelineAsset(const RenderingPipelineAsset&) = delete;
 		RenderingPipelineAsset& operator=(const RenderingPipelineAsset&) = delete;
 		RenderingPipelineAsset(RenderingPipelineAsset&& a_other) noexcept;
@@ -53,10 +57,10 @@ namespace Engine::Graphics::Pipeline
 		// このアセットの拡張子(.oj / .ob の後ろに付く)
 		static constexpr const char* EXTENSION = "rpipe";
 
-		// 生成できるパスの一覧をもらい受ける : 持ち主から渡す(シングルトン直引きはしない)
+		/// <summary>生成できるパスの一覧をもらい受ける : 持ち主から渡す(シングルトン直引きはしない)</summary>
 		void SetMetaRegistry(PassMetaRegistry* a_pRegistry) { m_pMetaRegistry = a_pRegistry; }
 
-		// 編集UI(エディター側)がパスを足すのに要る
+		/// <summary>編集UI(エディター側)がパスを足すのに要る</summary>
 		PassMetaRegistry* RefMetaRegistry() const { return m_pMetaRegistry; }
 
 		//----------------------------------------------------------------------------------
@@ -67,15 +71,17 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		void EnsureFinalPass();
 
-		// このパスがグラフの出口か(削除させないための判定)
+		/// <summary>このパスがグラフの出口か(削除させないための判定)</summary>
 		bool IsFinalPass(const Pass& a_pass) const;
 
 		// 中身のグラフ
 		RenderGraph* RefRenderGraph() { return m_upRenderGraph.get(); }
 		const RenderGraph* GetRenderGraph() const { return m_upRenderGraph.get(); }
 
-		// 並べ替える : 中身は RenderGraph 側。
-		// 通すと Dirty は下りる
+		/// <summary>
+		/// 並べ替える : 中身は RenderGraph 側。
+		/// 通すと Dirty は下りる
+		/// </summary>
 		void Compile();
 
 		//----------------------------------------------------------------------------------
@@ -88,16 +94,20 @@ namespace Engine::Graphics::Pipeline
 		void SetDirty() { m_isDirty = true; ++m_structureVersion; }
 		bool IsDirty() const { return m_isDirty; }
 
-		// パラメータだけが変わった : 組み直しは要らず、カメラ側へ値を写すだけで済む
+		/// <summary>パラメータだけが変わった : 組み直しは要らず、カメラ側へ値を写すだけで済む</summary>
 		void SetParamDirty() { ++m_paramVersion; }
 
-		// 構成が変わるたびに上がる版。
-		// カメラごとの実行インスタンスは、これが変わったときだけ組み直す。
-		// 0 は「まだ何も組んでいない」印として使うので 1 から始める
+		/// <summary>
+		/// 構成が変わるたびに上がる版。
+		/// カメラごとの実行インスタンスは、これが変わったときだけ組み直す。
+		/// 0 は「まだ何も組んでいない」印として使うので 1 から始める
+		/// </summary>
 		uint32_t GetStructureVersion() const { return m_structureVersion; }
 
-		// パラメータだけが変わるたびに上がる版。
-		// カメラ側はこれが変わったら、組み直さずに値を写すだけで済む
+		/// <summary>
+		/// パラメータだけが変わるたびに上がる版。
+		/// カメラ側はこれが変わったら、組み直さずに値を写すだけで済む
+		/// </summary>
 		uint32_t GetParamVersion() const { return m_paramVersion; }
 
 	private:

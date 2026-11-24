@@ -23,9 +23,7 @@ namespace App::System
 {
 	namespace
 	{
-		/// <summary>
-		/// 読み込んだカメラの描画構成のハンドルを取り直す
-		/// </summary>
+		// 読み込んだカメラの描画構成のハンドルを取り直す
 		void RunCameraPipelineFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -43,9 +41,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ピント・ラジアルブラー・魚眼レンズの設定を SceneView へ送る
-		/// </summary>
+		// ピント・ラジアルブラー・魚眼レンズの設定を SceneView へ送る
 		void SubmitCameraEffects(const Engine::ECS::SystemContext& a_ctx, Engine::ECS::Entity a_camera, Engine::Graphics::GraphicsEngine* a_pGE)
 		{
 			//============================================================
@@ -113,9 +109,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// メインカメラのビュー/射影行列と画面効果を SceneView へ送る
-		/// </summary>
+		// メインカメラのビュー/射影行列と画面効果を SceneView へ送る
 		void RunSubmitMainCamera(const Engine::ECS::SystemContext& a_ctx)
 		{
 			if (!a_ctx.pWorld) return;
@@ -145,9 +139,7 @@ namespace App::System
 			SubmitCameraEffects(a_ctx, _camera, _pGE);
 		}
 
-		/// <summary>
-		/// 描画構成を持つカメラ全部を CameraPipelines へ送る
-		/// </summary>
+		// 描画構成を持つカメラ全部を CameraPipelines へ送る
 		void RunSubmitCameraPipelines(const Engine::ECS::SystemContext& a_ctx)
 		{
 			if (!a_ctx.pWorld) return;

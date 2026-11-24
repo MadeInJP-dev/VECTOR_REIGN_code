@@ -131,9 +131,7 @@ namespace App::System
 			Math::Vector3 pos = {};
 		};
 
-		/// <summary>
-		/// 要求された小隊長に属するボイドを1体ずつ拾い、群れから抜く
-		/// </summary>
+		// 要求された小隊長に属するボイドを1体ずつ拾い、群れから抜く
 		std::vector<LaunchEntry> CollectLaunchEntries(Engine::ECS::World& a_world, WorldResource::SwarmMissileResource& a_res)
 		{
 			// 叶えた要求は無効値で潰していく
@@ -189,9 +187,7 @@ namespace App::System
 			return _launchVec;
 		}
 
-		/// <summary>
-		/// 拾ったボイドの部品を入れ替えてミサイルにする予約を積む
-		/// </summary>
+		// 拾ったボイドの部品を入れ替えてミサイルにする予約を積む
 		void ReserveMissileConversions(Engine::ECS::World& a_world, const WorldResource::SwarmMissileResource& a_res, const std::vector<LaunchEntry>& a_launchVec)
 		{
 			//------------------------------------------------------------------
@@ -255,9 +251,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// プレイヤーへ向きを回す。一度捉えたあとで見失う角度の外へ外れたら、以降は直進する
-		/// </summary>
+		// プレイヤーへ向きを回す。一度捉えたあとで見失う角度の外へ外れたら、以降は直進する
 		void TurnTowardPlayer(
 			const Math::Vector3& a_pos,
 			const Math::Vector3& a_targetPos,
@@ -285,9 +279,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// プレイヤーに届いたらダメージを積んで true を返す
-		/// </summary>
+		// プレイヤーに届いたらダメージを積んで true を返す
 		bool CheckPlayerHit(
 			Engine::ECS::Entity a_self,
 			const Math::Vector3& a_pos,
@@ -324,9 +316,7 @@ namespace App::System
 			return _distSq < a_hitDistanceSq;
 		}
 
-		/// <summary>
-		/// 進む先のレイが地面や建造物に当たったら、面の手前へ寄せて true を返す
-		/// </summary>
+		// 進む先のレイが地面や建造物に当たったら、面の手前へ寄せて true を返す
 		bool CheckGroundHit(
 			const Engine::ECS::SystemContext& a_ctx,
 			const Engine::Physics::PhysicsWorld& a_physicsWorld,
@@ -356,9 +346,7 @@ namespace App::System
 			return false;
 		}
 
-		/// <summary>
-		/// 自分を落とす : 残りの体力ぶんのダメージを自分に積む
-		/// </summary>
+		// 自分を落とす : 残りの体力ぶんのダメージを自分に積む
 		void PushSelfExplosion(
 			Engine::ECS::Entity a_self,
 			const Math::Vector3& a_pos,
@@ -381,9 +369,7 @@ namespace App::System
 			a_hitEvents.Push(_selfEvent);
 		}
 
-		/// <summary>
-		/// 切り離しの要求を受けて、ボイドをミサイルにする
-		/// </summary>
+		// 切り離しの要求を受けて、ボイドをミサイルにする
 		void RunMissileLaunch(const Engine::ECS::SystemContext& a_ctx)
 		{
 			if (!a_ctx.pWorld) return;
@@ -397,9 +383,7 @@ namespace App::System
 			ReserveMissileConversions(_world, _res, _launchVec);
 		}
 
-		/// <summary>
-		/// 打ち上げ → 誘導。目標速度だけを書く
-		/// </summary>
+		// 打ち上げ → 誘導。目標速度だけを書く
 		void RunMissileFlight(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -456,9 +440,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// プレイヤーに近づいたら(か時間切れで)ダメージを積み、自分も落とす
-		/// </summary>
+		// プレイヤーに近づいたら(か時間切れで)ダメージを積み、自分も落とす
 		void RunMissileExplode(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

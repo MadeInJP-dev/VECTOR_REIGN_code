@@ -13,23 +13,23 @@ namespace Editor::Build
 	class BuildPlan;
 	class IAssetConverter;
 
-	//============================================================================
-	// "実行" フォルダ : exe を置けばそのまま遊べる一式
-	//
-	// <名前>/実行/  exe・dll・説明書など・Asset/
-	//
-	// Asset/ には製品が読む形(バイナリ)と .assetmeta だけを置く。
-	// 開発用の JSON(.oj*)や元データ(.gltf / .png / .hlsl など)は置かない。
-	// 例外は JSON 固定で読むもの(BuildSettings::jsonKeepExtensionVec)と、
-	// 変換の要らない種別(.wav / .ttf など、そのまま読むもの)。
-	//
-	// 書き出す予定を BuildPlan に積むだけ。実際に写すのは BuildPlan::Execute
-	//============================================================================
+	/// <summary>
+	/// "実行" フォルダ : exe を置けばそのまま遊べる一式
+	///
+	/// &lt;名前&gt;/実行/  exe・dll・説明書など・Asset/
+	///
+	/// Asset/ には製品が読む形(バイナリ)と .assetmeta だけを置く。
+	/// 開発用の JSON(.oj*)や元データ(.gltf / .png / .hlsl など)は置かない。
+	/// 例外は JSON 固定で読むもの(BuildSettings::jsonKeepExtensionVec)と、
+	/// 変換の要らない種別(.wav / .ttf など、そのまま読むもの)。
+	///
+	/// 書き出す予定を BuildPlan に積むだけ。実際に写すのは BuildPlan::Execute
+	/// </summary>
 	class ExecuteDirectoryWrite
 	{
 	public:
 
-		// 実行フォルダの書き出しを積む
+		/// <summary>実行フォルダの書き出しを積む</summary>
 		bool Build(const BuildContext& a_context, BuildPlan& a_plan);
 
 	private:

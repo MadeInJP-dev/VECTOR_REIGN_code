@@ -9,7 +9,7 @@ namespace Engine::Graphics::D3D12
 	{
 	public:
 	
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		void RootCBVCreate(Engine::Graphics::D3D12::Device* a_device, size_t a_memSize);
@@ -20,19 +20,19 @@ namespace Engine::Graphics::D3D12
 		size_t GetComputeUsedBytes() const { return static_cast<size_t>(m_useComputeCount) * 256; }
 		size_t GetComputeCapacityBytes() const { return m_computeCapacity; }
 
-		// 使用リセット
+		/// <summary>使用リセット</summary>
 		void ResetUse()
 		{
 			m_usedCount = 0;
 			m_useComputeCount = 0;
 		}
 
-		// データをバインドして転送
+		/// <summary>データをバインドして転送</summary>
 		void BindAndAttachDataRootCBV(Engine::Graphics::D3D12::GraphicsCommandList* a_pCmdList, int a_descIndex, const void* a_data, size_t a_size);
 		template<typename T>
 		void BindAndAttachDataRootCBV(Engine::Graphics::D3D12::GraphicsCommandList* a_pCmdList, int a_descIndex, const T& a_data);
 
-		// データをバインドして転送
+		/// <summary>データをバインドして転送</summary>
 		template<typename T>
 		void BindAndAttachDataComputeRootCBV(Engine::Graphics::D3D12::GraphicsCommandList* a_pCmdList, int a_descIndex, const T& a_data);
 

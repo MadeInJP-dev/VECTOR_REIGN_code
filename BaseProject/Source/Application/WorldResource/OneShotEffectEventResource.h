@@ -26,7 +26,7 @@
 
 namespace App::WorldResource
 {
-	// 単発エフェクト1件分
+	/// <summary>単発エフェクト1件分</summary>
 	struct OneShotEffectEvent
 	{
 		Core::GUID effectGUID = Core::DEFAULT_GUID;		// 出すエフェクト(未設定なら出さない)
@@ -34,7 +34,7 @@ namespace App::WorldResource
 		float scale = 1.0f;								// エフェクト全体の大きさ倍率
 	};
 
-	// 直近に出した単発エフェクト1件分(近くで続けて出たものを間引くのに使う)
+	/// <summary>直近に出した単発エフェクト1件分(近くで続けて出たものを間引くのに使う)</summary>
 	struct OneShotEffectRecent
 	{
 		Core::GUID effectGUID = Core::DEFAULT_GUID;		// 出したエフェクト
@@ -43,7 +43,7 @@ namespace App::WorldResource
 		float time = 0.0f;								// 出した時刻(OneShotEffectEventResource::time)
 	};
 
-	// ワールドに1つだけ置く単発エフェクトの配列
+	/// <summary>ワールドに1つだけ置く単発エフェクトの配列</summary>
 	struct OneShotEffectEventResource
 	{
 		std::vector<OneShotEffectEvent> events = {};
@@ -57,20 +57,20 @@ namespace App::WorldResource
 		// 同時に出せる数に上限を設ける(上限を超えた個体は煙なしで落ちる)
 		uint32_t activeDeathSmoke = 0;
 
-		// 単発エフェクトを追加する
+		/// <summary>単発エフェクトを追加する</summary>
 		void Push(const OneShotEffectEvent& a_event)
 		{
 			if (a_event.effectGUID == Core::DEFAULT_GUID) return;
 			events.push_back(a_event);
 		}
 
-		// capacity は残すので、毎フレームの再確保は起きない
+		/// <summary>capacity は残すので、毎フレームの再確保は起きない</summary>
 		void Clear()
 		{
 			events.clear();
 		}
 
-		// 事前確保(初期化時に一度だけ呼ぶ想定)
+		/// <summary>事前確保(初期化時に一度だけ呼ぶ想定)</summary>
 		void Reserve(size_t a_capacity)
 		{
 			events.reserve(a_capacity);

@@ -25,16 +25,16 @@ namespace App::Object
 
 		ENGINE_TYPE_CHAIN_BASE(SequenceActor, Engine::GameObject::BaseObject);
 
-		// 呼ばれるまで出ないようにする(Awake より前に届く)
+		/// <summary>呼ばれるまで出ないようにする(Awake より前に届く)</summary>
 		virtual void HoldAppear() = 0;
 
-		// 出す。出せた(出し済みも含む)なら true
+		/// <summary>出す。出せた(出し済みも含む)なら true</summary>
 		virtual bool Appear(Engine::GameObject::ObjectContext& a_context) = 0;
 
-		// 出ていて、まだ倒されていないか(ウェーブの生存数に数える)
+		/// <summary>出ていて、まだ倒されていないか(ウェーブの生存数に数える)</summary>
 		virtual bool IsAlive() const = 0;
 
-		// 出てくる位置(ワールド)。シーケンスの出現位置の印に使う
+		/// <summary>出てくる位置(ワールド)。シーケンスの出現位置の印に使う</summary>
 		virtual Math::Vector3 GetAppearPos() const = 0;
 	};
 }

@@ -2,14 +2,15 @@
 namespace Engine::Graphics
 {
 	//------------------------------------------------------------------------------------------
-	// 被弾の画面効果(DamageEffectPass)
-	//
-	// ゲーム側(HitDamageEffectSystem)が毎フレーム SceneView へ入れ、EndFrame で消える。
-	// 入れなかったフレームは intensity が 0 になり、パスは絵をそのまま通す。
-	//
-	// 各効果の値は「intensity が 1 のときの強さ」。シェーダーで intensity を掛ける。
-	// 画面(シーン)と HUD(UI)で別々に効かせられる
-	//------------------------------------------------------------------------------------------
+	/// <summary>
+	/// 被弾の画面効果(DamageEffectPass)
+	///
+	/// ゲーム側(HitDamageEffectSystem)が毎フレーム SceneView へ入れ、EndFrame で消える。
+	/// 入れなかったフレームは intensity が 0 になり、パスは絵をそのまま通す。
+	///
+	/// 各効果の値は「intensity が 1 のときの強さ」。シェーダーで intensity を掛ける。
+	/// 画面(シーン)と HUD(UI)で別々に効かせられる
+	/// </summary>
 	struct DamageEffectData
 	{
 		float intensity = 0.0f;			// 掛かり具合(0〜1)。0 なら何もしない

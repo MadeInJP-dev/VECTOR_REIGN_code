@@ -8,12 +8,12 @@ namespace Engine::ECS
 	class ECSWorldProfiler;
 	struct SystemContext;
 
-	//==========================================================================================
-	// タスクを実際に回す
-	//
-	// 並び順と待ち合わせの相手は SystemSchedule が決めたものを使う。
-	// ここが持つのは、1回の実行の間だけ有効な作業領域
-	//==========================================================================================
+	/// <summary>
+	/// タスクを実際に回す
+	///
+	/// 並び順と待ち合わせの相手は SystemSchedule が決めたものを使う。
+	/// ここが持つのは、1回の実行の間だけ有効な作業領域
+	/// </summary>
 	class SystemRunner
 	{
 	public:
@@ -30,7 +30,7 @@ namespace Engine::ECS
 		std::vector<Thread::Job*> m_jobScratch;				// 並び位置 → いまフレームのジョブ
 		std::vector<Thread::Job*> m_depScratch;				// 1タスク分の待つ相手
 
-		std::vector<Thread::Job*> m_batchScratch;			// １タスクを分割した際のジョブたち
+		std::vector<Thread::Job*> m_batchScratch;			// 1タスクを分割した際のジョブたち
 
 		// 並び位置 → 計測時間(ns)
 		// 分割したタスクは複数のワーカーが同時に足し込むのでアトミックで持つ。

@@ -18,16 +18,8 @@ namespace App::System
 		using BonePool = Engine::Pool::RangePool<Engine::Resource::BoneMatrix>;
 		using InstancePool = Engine::Pool::ItemPool<Engine::Graphics::Animation::AnimatorInstance>;
 
-		/// <summary>
-		/// アニメーターのインスタンスを作る(ポーズの範囲もインスタンスが取る)
-		/// </summary>
-		/// <remarks>
-		/// エンティティを写したときに前のハンドルが残っていても共有しないよう、必ず新しく作る
-		/// </remarks>
-		/// <param name="a_ctx">システムの文脈</param>
-		/// <param name="a_model">エンティティのモデル</param>
-		/// <param name="a_modelGUID">エンティティのモデルの GUID</param>
-		/// <param name="a_rAnimComp">アニメーター。インスタンスのハンドルと使うアニメーターを書く</param>
+		// アニメーターのインスタンスを作る(ポーズの範囲もインスタンスが取る)
+		// エンティティを写したときに前のハンドルが残っていても共有しないよう、必ず新しく作る
 		void StartAnimatorInstance(
 			const Engine::ECS::SystemContext& a_ctx,
 			const Engine::Resource::Model& a_model,

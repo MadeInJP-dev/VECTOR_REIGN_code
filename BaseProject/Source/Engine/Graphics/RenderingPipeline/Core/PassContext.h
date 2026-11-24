@@ -46,18 +46,18 @@ namespace Engine::Graphics::Pipeline
 	class RenderGraph;
 	struct Slot;
 
-	//======================================================================================
-	// パスへ渡す実行コンテキスト
-	//
-	// Compile 時は pGraph だけが入る(実行系はまだ無い)。
-	// Update 時は pRenderContext / pCmdList も入る。
-	//
-	// パスからシングルトンを直に引かないための入口でもある。
-	// アプリ寿命のものが要るようになったら、パスの中で Instance() を呼ばずに
-	// ここへ足して RenderGraph::MakeContext() で配ること。
-	// 直に引くと「そのパスが何に依存しているか」が呼び出し側から見えなくなり、
-	// プレビュー用の別ワールドのように実体が2つある場面で取り違える
-	//======================================================================================
+	/// <summary>
+	/// パスへ渡す実行コンテキスト
+	///
+	/// Compile 時は pGraph だけが入る(実行系はまだ無い)。
+	/// Update 時は pRenderContext / pCmdList も入る。
+	///
+	/// パスからシングルトンを直に引かないための入口でもある。
+	/// アプリ寿命のものが要るようになったら、パスの中で Instance() を呼ばずに
+	/// ここへ足して RenderGraph::MakeContext() で配ること。
+	/// 直に引くと「そのパスが何に依存しているか」が呼び出し側から見えなくなり、
+	/// プレビュー用の別ワールドのように実体が2つある場面で取り違える
+	/// </summary>
 	struct PassContext
 	{
 		//----------------------------------------------------------------------------------
@@ -81,7 +81,7 @@ namespace Engine::Graphics::Pipeline
 		RenderContext*					pRenderContext		= nullptr;	// 実行時のみ
 		D3D12::GraphicsCommandList*		pCmdList			= nullptr;	// 実行時のみ
 
-		// スロットに割り当てられたGPUリソースを引く : 未割り当てなら nullptr
+		/// <summary>スロットに割り当てられたGPUリソースを引く : 未割り当てなら nullptr</summary>
 		D3D12::GPUResource* GetResource(const Slot& a_slot) const;
 	};
 }

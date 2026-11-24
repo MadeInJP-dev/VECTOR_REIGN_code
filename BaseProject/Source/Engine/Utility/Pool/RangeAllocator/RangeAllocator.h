@@ -1,7 +1,7 @@
 ﻿#pragma once
 namespace Engine
 {
-	// RangeAllocator の使われ方(計測用)。単位はすべて要素数
+	/// <summary>RangeAllocator の使われ方(計測用)。単位はすべて要素数</summary>
 	struct RangeAllocatorStats
 	{
 		uint32_t capacity = 0;			// 全体
@@ -14,7 +14,7 @@ namespace Engine
 	};
 
 	/// <summary>
-	/// バッファと１対１で持つアロケータークラス
+	/// バッファと1対1で持つアロケータークラス
 	/// </summary>
 	template<typename T>
 	class RangeAllocator
@@ -37,7 +37,7 @@ namespace Engine
 		RangeHandle<T> AllocateRange(uint32_t a_count);
 
 		/// <summary>
-		/// 指定した領域の解放 : 現在のフレームでは解放しずにフェンス値によって遅延開放される
+		/// 指定した領域の解放 : 現在のフレームでは解放せずにフェンス値によって遅延解放される
 		/// </summary>
 		/// <param name="a_handle">指定した領域</param>
 		/// <param name="a_releaseFenceValue">この値をGPUが完了させたら再利用可能になる。
@@ -61,13 +61,11 @@ namespace Engine
 		/// </summary>
 		uint32_t GetUsedEnd() const;
 
-		// 使われ方の計測(ワーカーが確保中でも読めるようロックを取る)
+		/// <summary>使われ方の計測(ワーカーが確保中でも読めるようロックを取る)</summary>
 		RangeAllocatorStats GetStats() const;
 	private:
 
-		/// <summary>
-		/// 空いている領域を集めて塊にする
-		/// </summary>
+		// 空いている領域を集めて塊にする
 		void Merge();
 
 		// GetUsedEnd の中身。m_mutex を取ってから呼ぶ

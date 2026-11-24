@@ -2,14 +2,14 @@
 
 namespace Engine::Graphics::D3D12
 {
-	// グラフィックスパイプラインステートの設定
+	/// <summary>グラフィックスパイプラインステートの設定</summary>
 	struct GraphicsPipelineDesc
 	{
 		GraphicsPipelineDesc();
 
 		void SetName(const std::string& a_name);
 
-		// ルートシグネチャセット
+		/// <summary>ルートシグネチャセット</summary>
 		void SetRootSignature(ID3D12RootSignature* a_pRootSig);
 		// シェーダー系セット
 		void SetInputLayout(const D3D12_INPUT_LAYOUT_DESC& a_desc);
@@ -36,7 +36,7 @@ namespace Engine::Graphics::D3D12
 		void DepthFunc(D3D12_COMPARISON_FUNC a_func);
 		void SetDepthStencilState(const D3D12_DEPTH_STENCIL_DESC& a_desc);
 
-		// レンダーターゲットセット
+		/// <summary>レンダーターゲットセット</summary>
 		void AddRenderTargetFormat(DXGI_FORMAT a_format);
 
 		// 本体
@@ -54,13 +54,13 @@ namespace Engine::Graphics::D3D12
 		bool m_isDepthStencilStateSet = false;	// 深度ステンシルステートがセットされているか
 	};
 
-	// コンピュート用作成構造体
+	/// <summary>コンピュート用作成構造体</summary>
 	struct ComputePipelineDesc
 	{
-		// 名前セット
+		/// <summary>名前セット</summary>
 		void SetName(const std::string& a_name);
 
-		// ルートシグネチャセット
+		/// <summary>ルートシグネチャセット</summary>
 		void SetRootSignature(ID3D12RootSignature* a_pRootSig);
 
 		// 変数
@@ -68,7 +68,7 @@ namespace Engine::Graphics::D3D12
 		std::string name = "DefaultComputePSO";
 	};
 
-	// パイプラインステートオブジェクト
+	/// <summary>パイプラインステートオブジェクト</summary>
 	class PipelineState
 	{
 	public:

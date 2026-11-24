@@ -33,13 +33,13 @@ namespace App::Object::Garage
 		std::string description = "";	// 説明(性能の板に出す)
 	};
 
-	//======================================================================================
-	// 選べるアタッチメント
-	//
-	// アタッチメントのプレハブ、性能表、説明を持つ。持ち主は AttachmentPoint(unique_ptr)。
-	// シーンのオブジェクトではない(置き場所も毎フレームの処理も持たない、一覧のデータ)。
-	// 手と肩で性能の引き方・項目名が違うので、そこを派生(HandWeaponItem / ShoulderWeaponItem)が決める
-	//======================================================================================
+	/// <summary>
+	/// 選べるアタッチメント
+	///
+	/// アタッチメントのプレハブ、性能表、説明を持つ。持ち主は AttachmentPoint(unique_ptr)。
+	/// シーンのオブジェクトではない(置き場所も毎フレームの処理も持たない、一覧のデータ)。
+	/// 手と肩で性能の引き方・項目名が違うので、そこを派生(HandWeaponItem / ShoulderWeaponItem)が決める
+	/// </summary>
 	class AttachmentItemBase
 	{
 	public:
@@ -107,26 +107,14 @@ namespace App::Object::Garage
 
 	protected:
 
-		/// <summary>
-		/// プレハブがこの種類の武器か
-		/// </summary>
-		/// <param name="a_world">コンポーネントの型番号を引くワールド</param>
-		/// <param name="a_prefab">読んだプレハブ</param>
-		/// <returns>この種類なら true</returns>
+		// プレハブがこの種類の武器か
+		// 戻り値 : この種類なら true
 		virtual bool IsMatchPrefab(Engine::ECS::World& a_world, const Engine::Resource::Prefab& a_prefab) const = 0;
 
-		/// <summary>
-		/// プレハブの中身から性能を引く
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈(ワールドとリソースを引く)</param>
-		/// <param name="a_prefab">読んだプレハブ</param>
-		/// <returns>性能</returns>
+		// プレハブの中身から性能を引く
 		virtual AttachmentStats BuildStats(Engine::GameObject::ObjectContext& a_context, const Engine::Resource::Prefab& a_prefab) const = 0;
 
-		/// <summary>
-		/// 種類の名前(知らせる文に出す)
-		/// </summary>
-		/// <returns>種類の名前</returns>
+		// 種類の名前(知らせる文に出す)
 		virtual const char* GetKindName() const = 0;
 
 	private:

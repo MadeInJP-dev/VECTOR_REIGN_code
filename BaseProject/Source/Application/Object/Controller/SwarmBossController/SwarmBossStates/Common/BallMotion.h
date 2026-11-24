@@ -19,14 +19,16 @@ namespace App::Object
 	class SwarmBossBallMotion
 	{
 	public:
-		// 球を置く。a_centerHeight が 0 以上なら中心を地表からその高さに置き、
-		// 負なら今の高さのまま(下端が地表から m_clearance より下なら持ち上げる)
+		/// <summary>
+		/// 球を置く。a_centerHeight が 0 以上なら中心を地表からその高さに置き、
+		/// 負なら今の高さのまま(下端が地表から m_clearance より下なら持ち上げる)
+		/// </summary>
 		void Begin(SwarmBossStateContext& a_context, float a_centerHeight = -1.0f);
 
-		// 1フレーム進めて、リーダーの移動入力を書く。a_radiusScale は半径に掛ける倍率(縮めるとき用)
+		/// <summary>1フレーム進めて、リーダーの移動入力を書く。a_radiusScale は半径に掛ける倍率(縮めるとき用)</summary>
 		void Update(SwarmBossStateContext& a_context, float a_dt, float a_radiusScale = 1.0f);
 
-		// 球のデバッグ表示(赤道と子午線)
+		/// <summary>球のデバッグ表示(赤道と子午線)</summary>
 		void Draw(SwarmBossStateContext& a_context) const;
 
 		void Archive(Engine::Persistence::Archive& a_ar, const std::string& a_prefix);

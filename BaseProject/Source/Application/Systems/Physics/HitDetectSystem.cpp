@@ -17,9 +17,7 @@ namespace App::System
 {
 	namespace
 	{
-		/// <summary>
-		/// 球で当たりを調べる。弾のように速いものは前フレームの位置から掃く
-		/// </summary>
+		// 球で当たりを調べる。弾のように速いものは前フレームの位置から掃く
 		bool DetectHit(
 	const Engine::Physics::PhysicsWorld& a_physicsWorld,
 	const Component::SphereColliderComponent& a_sphere,
@@ -69,9 +67,7 @@ namespace App::System
 			return _isHit;
 		}
 
-		/// <summary>
-		/// 自分と当たった相手の CollisionEvent へ書く
-		/// </summary>
+		// 自分と当たった相手の CollisionEvent へ書く
 		void WriteCollisionEvents(
 	const Engine::ECS::SystemContext& a_ctx,
 	Engine::ECS::Entity a_self,
@@ -100,9 +96,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ワールドのヒットイベントへ1件積む
-		/// </summary>
+		// ワールドのヒットイベントへ1件積む
 		void PushHitEvent(
 	const Engine::ECS::SystemContext& a_ctx,
 	Engine::ECS::Entity a_self,

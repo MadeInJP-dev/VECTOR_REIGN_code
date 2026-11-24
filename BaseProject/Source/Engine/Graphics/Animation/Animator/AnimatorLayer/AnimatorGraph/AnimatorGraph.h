@@ -6,17 +6,17 @@ namespace Engine::Resource { class Model; }
 
 namespace Engine::Graphics::Animation
 {
-	//===========================================
-	// レイヤー1つぶんのステートグラフ(設計図)
-	//
-	// ノードの並びと、ノード同士のつながり(矢印はノードが持つ)を持ち、
-	// 渡されたパラメーターで次のステートを決める。
-	//
-	// ・保存するのは GUID だけ。番号(GUID → 番号、名前 → 番号、矢印の遷移先)は
-	//   ノードの追加・削除のたびにこのクラスが作り直す
-	// ・実行中は読み取り専用。ステートの番号・再生位置などはインスタンス側が持つ
-	// ・ノードの番号は追加・削除で変わる。エディターが選択を持つときは GUID で持つ
-	//===========================================
+	/// <summary>
+	/// レイヤー1つぶんのステートグラフ(設計図)
+	///
+	/// ノードの並びと、ノード同士のつながり(矢印はノードが持つ)を持ち、
+	/// 渡されたパラメーターで次のステートを決める。
+	///
+	/// ・保存するのは GUID だけ。番号(GUID → 番号、名前 → 番号、矢印の遷移先)は
+	///   ノードの追加・削除のたびにこのクラスが作り直す
+	/// ・実行中は読み取り専用。ステートの番号・再生位置などはインスタンス側が持つ
+	/// ・ノードの番号は追加・削除で変わる。エディターが選択を持つときは GUID で持つ
+	/// </summary>
 	class AnimatorGraph
 	{
 	public:
@@ -70,14 +70,6 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_guid">消すノード</param>
 		void RemoveNode(const Core::GUID& a_guid);
 
-		/// <summary>
-		/// ノードの名前を変える
-		/// </summary>
-		/// <param name="a_guid">変えるノード</param>
-		/// <param name="a_name">新しい名前</param>
-		/// <returns>変えられたら true。ノードが無いか、ほかのノードと名前が重なるときは false</returns>
-		bool RenameNode(const Core::GUID& a_guid, const std::string& a_name);
-
 		/// <summary>開始ステートを変える</summary>
 		/// <param name="a_guid">開始にするノード。グラフに無ければ何もしない</param>
 		void SetStartNode(const Core::GUID& a_guid);
@@ -113,11 +105,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>このパラメーターを使っている条件を消す</summary>
 		/// <param name="a_paramHash">消したパラメーターのハッシュ</param>
 		void RemoveParamReferences(UINT a_paramHash);
-
-		/// <summary>条件が指すパラメーターを付け替える(パラメーターの名前を変えたとき)</summary>
-		/// <param name="a_oldHash">前のハッシュ</param>
-		/// <param name="a_newHash">新しいハッシュ</param>
-		void ReplaceParamReferences(UINT a_oldHash, UINT a_newHash);
 
 		/// <summary>
 		/// 条件が指すパラメーターの番号を作り直す
@@ -161,7 +148,7 @@ namespace Engine::Graphics::Animation
 		/// 番号からノードを引く(エディターで中身を書き換える)
 		/// </summary>
 		/// <remarks>
-		/// 名前は RenameNode、矢印の追加・削除は AddArrow / RemoveArrow で変える。
+		/// 矢印の追加・削除は AddArrow / RemoveArrow で変える。
 		/// 条件を書き換えたら、アニメーターの RebuildReferences を呼ぶ
 		/// </remarks>
 		/// <param name="a_index">ノードの番号</param>
@@ -192,17 +179,12 @@ namespace Engine::Graphics::Animation
 
 	private:
 
-		/// <summary>
-		/// GUID → 番号・名前 → 番号の表と、矢印の遷移先の番号・開始ステートの番号を作り直す
-		/// </summary>
-		/// <remarks>遷移先が無い矢印はここで消す(消したノードを指したまま残さない)</remarks>
+		// GUID → 番号・名前 → 番号の表と、矢印の遷移先の番号・開始ステートの番号を作り直す
+		// 遷移先が無い矢印はここで消す(消したノードを指したまま残さない)
 		void RebuildNodeIndices();
 
-		/// <summary>
-		/// グラフの中で重ならない名前を作る
-		/// </summary>
-		/// <param name="a_name">付けたい名前</param>
-		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		// グラフの中で重ならない名前を作る
+		// 戻り値 : 重ならなければ a_name、重なれば後ろに番号を付けた名前
 		std::string MakeUniqueNodeName(const std::string& a_name) const;
 
 	private:

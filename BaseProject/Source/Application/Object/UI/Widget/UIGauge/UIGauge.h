@@ -62,61 +62,61 @@ namespace App::Object
 		float followRate = 12.0f;		// 流れる位置が実際の値へ寄る速さ(1/秒)。0 ですぐ合わせる
 	};
 
-	//======================================================================================
-	// ゲージUI : HP / オーバーヒート / ブーストのエナジーなど
-	//
-	// 受け取るのは「現在値」と「最大値」の2つだけ。何の値かは知らない。
-	// 入れるのは持ち主(SetValue / SetLocked / ClearValue)で、UIButton が SetOnClick で外から
-	// ふるまいを差し込むのと同じ作り。ゲージ自身はワールドもゲームの値も見ない。
-	//
-	// ・入れる側
-	//     戦闘 HUD は BattleHUD(GUID でゲージを指し、PlayerHUDResource の値を毎フレーム入れる)。
-	//     ロード画面は LoadingSequence、設定画面の数値の行は NumericMutate。
-	//     熱を「残り」で出す・高度を何 m で満タンにする、といった見せ方も入れる側が決める。
-	//
-	// ・値に応じた処理は PostUpdate
-	//     文字・ピボット・光・点滅・テープは全員の Update の後で進めるので、
-	//     入れる側とゲージのどちらが先に Update されても、同じフレームの値で見せられる。
-	//
-	// ・伸び縮みは飾り1つの横幅で表す
-	//     選んだ飾り(番号で指す)の横幅へ残量を掛けて描く。
-	//     残す側の端をピボットにするので、そこを固定したまま反対側から削れていく。
-	//     Anchor を Bottom / Top にしたときだけ、横幅ではなく高さを縮める(縦のゲージ)。
-	//     縮めるのは大きさだけで、枠の太さや位置のずれには掛からない。
-	//
-	// ・枠・背景・下地は同じUIへ飾りとして並べる
-	//     配列順がそのまま重なり順なので、下地 → 中身 → 枠 の順に置けばよい。
-	//
-	// ・数値は Text の飾りへ流し込む
-	//     置き場所は飾りの OffsetPos なので、ゲージの中でも脇でも好きな位置に置ける。
-	//     文字を出すにはフォントの割り当てが要る。
-	//
-	// ・残量で色が変わる
-	//     「この残量でこの色」を並べておくと、そのときの残量に応じた色が
-	//     中身の飾りへ掛かる。なめらかに混ぜるか、しきい値でパッと切り替えるかを選べる。
-	//
-	// ・満タンになった瞬間に光らせる(IsFlashOnFull)
-	//     中身を FullFlashColor から残量の色へ FullFlashTime かけて戻し、Pulse の演出を流す。
-	//     チャージのように「溜まりきったら使える」ゲージの合図に使う。
-	//     IsFlashOnUse を立てると、満タンから減った瞬間(撃った瞬間など)にも UseFlashColor で同じように光らせる。
-	//
-	// ・値が無いフレームは描かない(IsHideWhenNoValue)
-	//     ClearValue されたフレーム(ロックしていない敵の HP など)は何も出さない。
-	//
-	// ・使えない間の点滅(IsBlinkWhenLocked)
-	//     SetLocked(true) の間(オーバーヒートで撃てない間など)は、
-	//     中身を LockedColor で点滅させ、枠いっぱいにも薄く同じ色を敷く。
-	//
-	// ・テープ表示(Tape の MinorDecoration を選ぶと有効)
-	//     伸び縮みの代わりに、目盛りの飾りを値に合わせて縦に流して描く(高度計・速度計)。
-	//     中身(FillDecoration)は 0 にしておく。数値の飾りはそのまま使える。
-	//     最小値より下の目盛りは描かない。UI の回転は目盛りの流れる向きには掛からない
-	//======================================================================================
+	/// <summary>
+	/// ゲージUI : HP / オーバーヒート / ブーストのエナジーなど
+	///
+	/// 受け取るのは「現在値」と「最大値」の2つだけ。何の値かは知らない。
+	/// 入れるのは持ち主(SetValue / SetLocked / ClearValue)で、UIButton が SetOnClick で外から
+	/// ふるまいを差し込むのと同じ作り。ゲージ自身はワールドもゲームの値も見ない。
+	///
+	/// ・入れる側
+	///     戦闘 HUD は BattleHUD(GUID でゲージを指し、PlayerHUDResource の値を毎フレーム入れる)。
+	///     ロード画面は LoadingSequence、設定画面の数値の行は NumericMutate。
+	///     熱を「残り」で出す・高度を何 m で満タンにする、といった見せ方も入れる側が決める。
+	///
+	/// ・値に応じた処理は PostUpdate
+	///     文字・ピボット・光・点滅・テープは全員の Update の後で進めるので、
+	///     入れる側とゲージのどちらが先に Update されても、同じフレームの値で見せられる。
+	///
+	/// ・伸び縮みは飾り1つの横幅で表す
+	///     選んだ飾り(番号で指す)の横幅へ残量を掛けて描く。
+	///     残す側の端をピボットにするので、そこを固定したまま反対側から削れていく。
+	///     Anchor を Bottom / Top にしたときだけ、横幅ではなく高さを縮める(縦のゲージ)。
+	///     縮めるのは大きさだけで、枠の太さや位置のずれには掛からない。
+	///
+	/// ・枠・背景・下地は同じUIへ飾りとして並べる
+	///     配列順がそのまま重なり順なので、下地 → 中身 → 枠 の順に置けばよい。
+	///
+	/// ・数値は Text の飾りへ流し込む
+	///     置き場所は飾りの OffsetPos なので、ゲージの中でも脇でも好きな位置に置ける。
+	///     文字を出すにはフォントの割り当てが要る。
+	///
+	/// ・残量で色が変わる
+	///     「この残量でこの色」を並べておくと、そのときの残量に応じた色が
+	///     中身の飾りへ掛かる。なめらかに混ぜるか、しきい値でパッと切り替えるかを選べる。
+	///
+	/// ・満タンになった瞬間に光らせる(IsFlashOnFull)
+	///     中身を FullFlashColor から残量の色へ FullFlashTime かけて戻し、Pulse の演出を流す。
+	///     チャージのように「溜まりきったら使える」ゲージの合図に使う。
+	///     IsFlashOnUse を立てると、満タンから減った瞬間(撃った瞬間など)にも UseFlashColor で同じように光らせる。
+	///
+	/// ・値が無いフレームは描かない(IsHideWhenNoValue)
+	///     ClearValue されたフレーム(ロックしていない敵の HP など)は何も出さない。
+	///
+	/// ・使えない間の点滅(IsBlinkWhenLocked)
+	///     SetLocked(true) の間(オーバーヒートで撃てない間など)は、
+	///     中身を LockedColor で点滅させ、枠いっぱいにも薄く同じ色を敷く。
+	///
+	/// ・テープ表示(Tape の MinorDecoration を選ぶと有効)
+	///     伸び縮みの代わりに、目盛りの飾りを値に合わせて縦に流して描く(高度計・速度計)。
+	///     中身(FillDecoration)は 0 にしておく。数値の飾りはそのまま使える。
+	///     最小値より下の目盛りは描かない。UI の回転は目盛りの流れる向きには掛からない
+	/// </summary>
 	class UIGauge final : public UIBase
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない
+		/// <summary>押されることのない HUD なので、カーソルへの反応を持たない</summary>
 		UIGauge() {}
 
 		//=======================================================================
@@ -148,7 +148,7 @@ namespace App::Object
 		/// <param name="a_isLocked">使えない状態か。IsBlinkWhenLocked なら、その間は点滅する</param>
 		void SetLocked(bool a_isLocked);
 
-		// 残量(0〜1) : 最小値から最大値までのどこにいるか
+		/// <summary>残量(0〜1) : 最小値から最大値までのどこにいるか</summary>
 		float GetRatio() const;
 
 		//=======================================================================
@@ -165,20 +165,20 @@ namespace App::Object
 		/// </remarks>
 		void PostUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 中身だけ横に縮めて描く
+		/// <summary>描画処理 : 中身だけ横に縮めて描く</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "UIGauge"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:
@@ -212,20 +212,16 @@ namespace App::Object
 		// テープ表示
 		//-------------------------------------------------------------------
 
-		/// <summary>テープ表示を使うか(細かい目盛りの飾りが選ばれているか)</summary>
+		// テープ表示を使うか(細かい目盛りの飾りが選ばれているか)
 		bool IsTape() const { return m_tape.minorDecorationId != 0; }
 
-		/// <summary>流れる位置を実際の値へ寄せる</summary>
-		/// <param name="a_dt">経過時間(秒)</param>
+		// 流れる位置を実際の値へ寄せる
 		void UpdateTapeValue(float a_dt);
 
-		/// <summary>見えている範囲の目盛りを、値に合わせた位置へ描く</summary>
-		/// <param name="a_context">描画に使うコンテキスト</param>
-		/// <param name="a_minorIndex">細かい目盛りの飾りの添え字</param>
-		/// <param name="a_majorIndex">区切りの目盛りの飾りの添え字(無ければ -1)</param>
+		// 見えている範囲の目盛りを、値に合わせた位置へ描く
 		void DrawTape(Engine::GameObject::ObjectContext& a_context, int a_minorIndex, int a_majorIndex);
 
-		/// <summary>テープ表示のインスペクター</summary>
+		// テープ表示のインスペクター
 		void DrawTapeInspector();
 
 	private:

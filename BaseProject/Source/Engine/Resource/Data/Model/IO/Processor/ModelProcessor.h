@@ -53,16 +53,12 @@ namespace Engine::Resource::Processor
 
 	private:
 
-		/// <summary>
-		/// Z軸ミラーリング
-		/// 右手系と左手系の相互変換。頂点・法線・巻き順・行列・アニメーションキーの全てが対象。
-		/// </summary>
+		// Z軸ミラーリング
+		// 右手系と左手系の相互変換。頂点・法線・巻き順・行列・アニメーションキーの全てが対象。
 		static void MirrorZ(Parse::RawModel& a_model);
 
-		/// <summary>
-		/// 接線の生成 : 接線を持っていない頂点にだけ与える
-		/// 法線を使うため、座標系の変換より後に実行すること
-		/// </summary>
+		// 接線の生成 : 接線を持っていない頂点にだけ与える
+		// 法線を使うため、座標系の変換より後に実行すること
 		static void GenerateTangents(Parse::RawModel& a_model);
 	};
 }

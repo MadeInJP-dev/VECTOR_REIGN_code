@@ -11,7 +11,7 @@ namespace Engine::Graphics::D3D12
 		D3D12_RESOURCE_FLAGS flags = D3D12_RESOURCE_FLAG_NONE;
 	};
 
-	// 高頻度で内容が更新されるようなバッファの親クラス
+	/// <summary>高頻度で内容が更新されるようなバッファの親クラス</summary>
 	class DynamicBuffer : public GPUBuffer
 	{
 	public:
@@ -20,13 +20,13 @@ namespace Engine::Graphics::D3D12
 		virtual ~DynamicBuffer() override = default;
 		NON_COPYABLE_MOVABLE(DynamicBuffer);
 
-		// 作成
+		/// <summary>作成</summary>
 		bool Create(Graphics::D3D12::Device* a_pDevice,DescriptorHeapManager* a_pHeapManager,const DynamicBufferDesc& a_desc);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release() override;
 
-		// 操作
+		/// <summary>操作</summary>
 		virtual void UpdateData(const void* a_data,size_t a_size);
 
 		void UpdateDataOffset(const void* a_pData, size_t a_sizeBytes, size_t a_offsetBytes);

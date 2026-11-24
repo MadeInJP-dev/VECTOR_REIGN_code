@@ -48,7 +48,7 @@ namespace Engine
 	};
 }
 
-// magic_enum の既定の範囲は 127 までなので、FPS_144 / FPS_240 が名前を引けるように広げる
+/// <summary>magic_enum の既定の範囲は 127 までなので、FPS_144 / FPS_240 が名前を引けるように広げる</summary>
 template<>
 struct magic_enum::customize::enum_range<Engine::EFPSRate>
 {

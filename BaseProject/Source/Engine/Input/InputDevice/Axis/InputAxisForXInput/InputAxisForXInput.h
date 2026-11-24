@@ -15,14 +15,14 @@ namespace Engine::Input
 	{
 	public:
 
-		// a_userIndex : 何番のコントローラーか(0〜3) / a_isLeft : 左スティックか
+		/// <summary>a_userIndex : 何番のコントローラーか(0〜3) / a_isLeft : 左スティックか</summary>
 		InputAxisForXInput(UINT a_userIndex,bool a_isLeft) 
 		{
 			m_userIndex = a_userIndex;
 			m_isLeft = a_isLeft;
 		};
 
-		// フレームの移動量を使って、軸の入力状況を更新
+		/// <summary>フレームの移動量を使って、軸の入力状況を更新</summary>
 		void Update(InputContext& a_inputContext) override;
 
 		/// <summary>
@@ -34,7 +34,7 @@ namespace Engine::Input
 		/// </remarks>
 		void SetUseDPad(bool a_isUse) { m_isUseDPad = a_isUse; }
 
-		// 上下を反転するか(視点の上下反転。十字キーには掛けない)
+		/// <summary>上下を反転するか(視点の上下反転。十字キーには掛けない)</summary>
 		void SetInvertY(bool a_isInvert) { m_isInvertY = a_isInvert; }
 
 	private:

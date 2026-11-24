@@ -31,7 +31,7 @@ namespace Engine::Graphics::D3D12
 	{
 	public:
 
-		// コンストラクタでルートシグネチャを生成
+		/// <summary>コンストラクタでルートシグネチャを生成</summary>
 		RootSignature();
 
 		// 作成 : 作る先のデバイスは呼び出し側が渡す

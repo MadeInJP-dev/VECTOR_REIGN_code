@@ -18,7 +18,7 @@ namespace Engine::Graphics::D3D12
 		bool Create(Graphics::D3D12::Device* a_pDevice,DescriptorHeapManager* a_pHeapManager,size_t a_elementNum);
 		bool CreateAndUpload(Graphics::D3D12::Device* a_pDevice,DescriptorHeapManager* a_pHeapManager,size_t a_elementNum, const void* a_pInitData);
 
-		// アクセサ
+		/// <summary>アクセサ</summary>
 		const D3D12_VERTEX_BUFFER_VIEW& GetView() const;
 
 	private:

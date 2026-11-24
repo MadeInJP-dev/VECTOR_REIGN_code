@@ -53,9 +53,9 @@ namespace Engine::Resource
 		);
 
 		// ---- 内部用 ----
-		// 色からGUIDを返す
+		/// <summary>色からGUIDを返す</summary>
 		Core::GUID GetColorGUID(const Math::Color& a_color);
-		// 単色テクスチャ作成
+		/// <summary>単色テクスチャ作成</summary>
 		Texture CreateColorTexture(const Math::Color& a_color, const ResourceBuildContext& a_ctx);
 	}
 }

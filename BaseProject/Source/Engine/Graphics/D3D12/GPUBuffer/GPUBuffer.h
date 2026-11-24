@@ -26,14 +26,14 @@ namespace Engine::Graphics::D3D12
 		virtual ~GPUBuffer() override = default;
 		NON_COPYABLE_MOVABLE(GPUBuffer);
 
-		// バッファ専用の作成
+		/// <summary>バッファ専用の作成</summary>
 		bool Create(Graphics::D3D12::Device* a_pDevice,const GPUBufferDesc& a_desc);
 
 		// データの書き込み(アップロードヒープ用)
 		void Map(void** a_ppData);
 		void Unmap();
 
-		// 一回限りの書きこみ
+		/// <summary>一回限りの書きこみ</summary>
 		void Write(const void* a_pData,size_t a_size);
 
 	protected:

@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 毎フレーム先頭で CollisionEvent をクリア(other=INVALID)するシステム。
-	// 「産む前に前フレーム分を消す」ため PreUpdate に置く。
+	/// <summary>
+	/// 毎フレーム先頭で CollisionEvent をクリア(other=INVALID)するシステム。
+	/// 「産む前に前フレーム分を消す」ため PreUpdate に置く。
+	/// </summary>
 	class CollisionEventClearSystem
 	{
 	public:

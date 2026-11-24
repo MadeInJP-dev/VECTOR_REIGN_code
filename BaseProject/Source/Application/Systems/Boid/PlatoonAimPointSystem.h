@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// ボイドボスの小隊長の狙われる点(AimPointComponent)を、率いる群れの中心に近いボイドへ合わせる
+	/// <summary>ボイドボスの小隊長の狙われる点(AimPointComponent)を、率いる群れの中心に近いボイドへ合わせる</summary>
 	class PlatoonAimPointSystem
 	{
 	public:

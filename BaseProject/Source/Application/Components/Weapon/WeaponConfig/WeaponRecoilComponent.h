@@ -4,17 +4,15 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// WeaponRecoilComponent
-	//
-	// 手持ちの武器を1発撃ったときの、カメラへの反動。
-	//
-	// ・プレイヤーの武器が撃ったときだけ効く(敵の武器に付いていても何もしない)。
-	//   撃ったかどうかは WeaponFireComponent::isFired、揺らすのは CameraShakeResource 経由。
-	//   書くのは WeaponRecoilSystem、カメラを揺らすのは CameraShakeSystem。
-	// ・撃ち方のコンポーネントの必須コンポーネントなので、プレハブに書かなくても既定値で付く。
-	//   連射の速い武器は1発あたりを小さくすること(揺れは撃つたびに足される)。
-	//==========================================================================================
+	/// <summary>
+	/// 手持ちの武器を1発撃ったときの、カメラへの反動。
+	///
+	/// ・プレイヤーの武器が撃ったときだけ効く(敵の武器に付いていても何もしない)。
+	///   撃ったかどうかは WeaponFireComponent::isFired、揺らすのは CameraShakeResource 経由。
+	///   書くのは WeaponRecoilSystem、カメラを揺らすのは CameraShakeSystem。
+	/// ・撃ち方のコンポーネントの必須コンポーネントなので、プレハブに書かなくても既定値で付く。
+	///   連射の速い武器は1発あたりを小さくすること(揺れは撃つたびに足される)。
+	/// </summary>
 	struct WeaponRecoilComponent
 	{
 		float shake = 0.1f;		// 揺れの元(trauma)へ足す量(0〜1)。合計は CameraShakeResource::maxTrauma で頭打ち

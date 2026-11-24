@@ -30,11 +30,11 @@ namespace Editor::Inspector
 {
 	class PassEditorRegistry;
 
-	//======================================================================================
-	// まとまり1つぶん
-	//
-	// 毎フレームその場で組む写し。グラフが正で、こちらは保持しない
-	//======================================================================================
+	/// <summary>
+	/// まとまり1つぶん
+	///
+	/// 毎フレームその場で組む写し。グラフが正で、こちらは保持しない
+	/// </summary>
 	struct CompositeGroup
 	{
 		Core::GUID guid = {};			// まとまりの識別子
@@ -49,11 +49,11 @@ namespace Editor::Inspector
 
 	};
 
-	//======================================================================================
-	// グラフを、まとまりごとに分けた表
-	//
-	// 描くたびに組み直す。グラフが変わっても取り残しが出ない
-	//======================================================================================
+	/// <summary>
+	/// グラフを、まとまりごとに分けた表
+	///
+	/// 描くたびに組み直す。グラフが変わっても取り残しが出ない
+	/// </summary>
 	struct CompositeGroupTable
 	{
 		std::vector<CompositeGroup> groups = {};
@@ -68,13 +68,13 @@ namespace Editor::Inspector
 	/// 札が1つしか無いまとまりも作る(段数を1へ減らしたときも合成ノードのまま扱うため)
 	CompositeGroupTable BuildCompositeGroups(Graphics::Pipeline::RenderGraph& a_graph);
 
-	//======================================================================================
-	// ノードから出た「グラフを触ってほしい」という要求
-	//
-	// ノードを描いている最中にパスを増減させると、
-	// パス配列を回している最中に配列が変わることになって反復が壊れる。
-	// 描くほうは要求を置くだけにして、実際に触るのは描き終わってから
-	//======================================================================================
+	/// <summary>
+	/// ノードから出た「グラフを触ってほしい」という要求
+	///
+	/// ノードを描いている最中にパスを増減させると、
+	/// パス配列を回している最中に配列が変わることになって反復が壊れる。
+	/// 描くほうは要求を置くだけにして、実際に触るのは描き終わってから
+	/// </summary>
 	struct CompositeNodeRequest
 	{
 		static constexpr int NO_RESIZE = -1;
@@ -84,21 +84,21 @@ namespace Editor::Inspector
 		bool IsEmpty() const { return resizeCount == NO_RESIZE; }
 	};
 
-	//======================================================================================
-	// 合成ノード1種類ぶんの受け口
-	//
-	// 実体は種類ごとに1つで、状態を持たない(対象は毎回渡される)
-	//======================================================================================
+	/// <summary>
+	/// 合成ノード1種類ぶんの受け口
+	///
+	/// 実体は種類ごとに1つで、状態を持たない(対象は毎回渡される)
+	/// </summary>
 	class ICompositeNode
 	{
 	public:
 
 		virtual ~ICompositeNode() = default;
 
-		// 追加メニューに出す名前
+		/// <summary>追加メニューに出す名前</summary>
 		virtual const char* GetDisplayName() const = 0;
 
-		// ノードの見出し
+		/// <summary>ノードの見出し</summary>
 		virtual std::string MakeTitle(const CompositeGroup& a_group) const = 0;
 
 		//----------------------------------------------------------------------------------
@@ -114,18 +114,20 @@ namespace Editor::Inspector
 			std::vector<Graphics::Pipeline::Slot*>& a_outInputVec,
 			std::vector<Graphics::Pipeline::Slot*>& a_outOutputVec) const;
 
-		// ノードの中に出す操作(段数など)。
-		// グラフを触りたくなったら a_outRequest へ置くこと
+		/// <summary>
+		/// ノードの中に出す操作(段数など)。
+		/// グラフを触りたくなったら a_outRequest へ置くこと
+		/// </summary>
 		virtual Graphics::Pipeline::EPassEditResult DrawNode(
 			const CompositeGroup& a_group, CompositeNodeRequest& a_outRequest) = 0;
 
-		// 選択したときの詳細
+		/// <summary>選択したときの詳細</summary>
 		virtual Graphics::Pipeline::EPassEditResult DrawDetail(
 			const CompositeGroup& a_group,
 			PassEditorRegistry& a_passEditorRegistry,
 			CompositeNodeRequest& a_outRequest) = 0;
 
-		// 段数を変える。描き終わってから呼ばれる
+		/// <summary>段数を変える。描き終わってから呼ばれる</summary>
 		virtual bool Resize(
 			Graphics::Pipeline::RenderingPipelineAsset& a_asset,
 			const CompositeGroup& a_group,
@@ -140,16 +142,16 @@ namespace Editor::Inspector
 		virtual void SyncInternalLinks(
 			Graphics::Pipeline::RenderGraph& a_graph, const CompositeGroup& a_group) { (void)a_graph; (void)a_group; }
 
-		// 一式を新しく作る。
-		//
-		// 返すのは代表(段0)のパス : 作れなければ nullptr。
-		// 呼んだ側がノード座標を ImNodes へ配るのに要る
+		/// <summary>
+		/// 一式を新しく作る。
+		///
+		/// 返すのは代表(段0)のパス : 作れなければ nullptr。
+		/// 呼んだ側がノード座標を ImNodes へ配るのに要る
+		/// </summary>
 		virtual Graphics::Pipeline::Pass* Build(Graphics::Pipeline::RenderingPipelineAsset& a_asset) = 0;
 	};
 
-	//======================================================================================
-	// まとまりの種類 -> 合成ノード
-	//======================================================================================
+	/// <summary>まとまりの種類 -&gt; 合成ノード</summary>
 	class CompositeNodeRegistry
 	{
 	public:
@@ -170,10 +172,10 @@ namespace Editor::Inspector
 			m_typeNameVec.push_back(a_typeName);
 		}
 
-		// 種類名から引く : 登録が無ければ nullptr
+		/// <summary>種類名から引く : 登録が無ければ nullptr</summary>
 		ICompositeNode* Find(const std::string& a_typeName) const;
 
-		// 追加メニュー用 : 登録順の種類名
+		/// <summary>追加メニュー用 : 登録順の種類名</summary>
 		const std::vector<std::string>& GetTypeNames() const { return m_typeNameVec; }
 
 	private:

@@ -26,8 +26,8 @@ namespace Core::Algorithm::Graph
 		const UINT _nodeNum = static_cast<UINT>(a_nodeVec.size());
 
 		// 辺と頂点を構築
-		std::vector<std::vector<UINT>> _edges(_nodeNum);		// 自身が依存する頂点先を記録　多←１
-		std::vector<UINT> _indegree(_nodeNum, 0);				// 自分に依存する頂点数を記録　１→多
+		std::vector<std::vector<UINT>> _edges(_nodeNum);		// 自身が依存する頂点先を記録　多←1
+		std::vector<UINT> _indegree(_nodeNum, 0);				// 自分に依存する頂点数を記録　1→多
 
 		// グラフを構築
 		for (UINT _i = 0; _i < _nodeNum; ++_i)
@@ -109,8 +109,8 @@ namespace Core::Algorithm::Graph
 		const UINT _nodeNum = static_cast<UINT>(a_nodeVec.size());
 
 		// 辺と頂点を構築
-		std::vector<std::vector<UINT>> _edges(_nodeNum);		// 自身が依存する頂点先を記録　多←１
-		std::vector<UINT> _indegree(_nodeNum, 0);				// 自分に依存する頂点数を記録　１→多
+		std::vector<std::vector<UINT>> _edges(_nodeNum);		// 自身が依存する頂点先を記録　多←1
+		std::vector<UINT> _indegree(_nodeNum, 0);				// 自分に依存する頂点数を記録　1→多
 
 		// グラフを構築
 		for (UINT _i = 0; _i < _nodeNum; ++_i)

@@ -1,17 +1,12 @@
 ﻿#pragma once
 
 #include "MeshMetaData/MeshMetaData.h"
-#include "RasterizationMesh/RasterizationMesh.h"
 #include "RaytracingMesh/RaytracingMesh.h"
 #include "MeshShaderData/MeshShaderData.h"
 
 namespace Engine::Resource
 {
-	//==========================================================
-	// 
-	// メッシュ用クラス
-	// 
-	//==========================================================
+	/// <summary>メッシュ用クラス</summary>
 	class Mesh
 	{
 	public:
@@ -37,32 +32,25 @@ namespace Engine::Resource
 			const std::vector<MeshSubset>& a_subsets,			// サブセット情報配列
 			bool								a_isSkinMesh	// スキンメッシュ持ちかどうか
 		);
-		// メッシュメタデータ作成
+		/// <summary>メッシュメタデータ作成</summary>
 		void CreateMeshMetaData(
 			const std::vector<MeshVertexFloat>& a_vertices,
 			const std::vector<MeshSubset>& a_subsets,
 			bool a_isSkinMesh
 		);
-		// ラスタライザ用データ作成
-		void CreateRasterData(
-			const ResourceBuildContext& a_ctx,
-			const std::vector<MeshVertexFloat>& a_vertices,
-			const std::vector<MeshFace>& a_face,
-			DXGI_FORMAT a_indexFormat
-		);
-		// レイトレーシングデータ作成 : コンテキストのコンピュートリストへBLAS構築を積む
+		/// <summary>レイトレーシングデータ作成 : コンテキストのコンピュートリストへBLAS構築を積む</summary>
 		void CreateRtData(
 			const ResourceBuildContext& a_ctx,
 			const std::vector<MeshSubset>& a_subset								// サブセット配列
 		);
-		// メッシュシェーダー用データの作成 : メッシュレット生成(CPU)と転送コマンドの記録
+		/// <summary>メッシュシェーダー用データの作成 : メッシュレット生成(CPU)と転送コマンドの記録</summary>
 		void CreateMeshShaderData(
 			const ResourceBuildContext& a_ctx,
 			const std::vector<MeshVertexFloat>& a_vertices,
 			const std::vector<MeshFace>& a_face
 		);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		//=================================================
@@ -83,8 +71,6 @@ namespace Engine::Resource
 		//=================================================
 		// メタデータ
 		const MeshMetaData& GetMetaData() const { return m_meshMetaData; }
-		// ラスタライザデータ
-		bool HasRasterData() const { return m_opRasterData.has_value(); }
 		// レイトレデータ
 		bool HasRtData() const { return m_opRtData.has_value(); }
 		const RaytracingMesh& GetRtData() const { return m_opRtData.value(); }
@@ -103,7 +89,6 @@ namespace Engine::Resource
 		MeshMetaData m_meshMetaData;
 
 		// 各ドメインデータ : 必要なもののみ実体化
-		std::optional<RasterizationMesh>		m_opRasterData;		// ラスタライザデータ
 		std::optional<RaytracingMesh>			m_opRtData;			// レイトレデータ
 		std::optional<MeshShaderData>			m_opMeshShaderData;	// メッシュシェーダーデータ
 

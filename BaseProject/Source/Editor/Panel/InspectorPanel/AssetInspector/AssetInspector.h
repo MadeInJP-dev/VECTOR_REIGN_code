@@ -33,7 +33,7 @@ namespace Editor::Inspector
 		AssetInspector();
 		~AssetInspector();
 
-		// ノードエディターの実体を抱えるのでコピー禁止
+		/// <summary>ノードエディターの実体を抱えるのでコピー禁止</summary>
 		AssetInspector(const AssetInspector&) = delete;
 		AssetInspector& operator=(const AssetInspector&) = delete;
 

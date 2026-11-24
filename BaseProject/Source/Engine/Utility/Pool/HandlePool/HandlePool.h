@@ -2,7 +2,7 @@
 
 namespace Engine::Pool
 {
-	// ハンドルを管理するクラス
+	/// <summary>ハンドルを管理するクラス</summary>
 	template<typename T>
 	class HandlePool
 	{
@@ -37,10 +37,10 @@ namespace Engine::Pool
 		// 今配っているハンドルの数
 		uint32_t GetUsedCount() const { return static_cast<uint32_t>(m_genVec.size() - m_indexQueue.size()); }
 
-		// 配れる枠の数(上限なしなら、これまでに作った枠の数)
+		/// <summary>配れる枠の数(上限なしなら、これまでに作った枠の数)</summary>
 		uint32_t GetCapacity() const { return static_cast<uint32_t>(m_genVec.size()); }
 
-		// Create してから一番多く配っていたときの数
+		/// <summary>Create してから一番多く配っていたときの数</summary>
 		uint32_t GetPeakUsedCount() const { return m_peakUsedCount; }
 
 	private:
@@ -63,7 +63,7 @@ namespace Engine::Pool
 		m_maxCount = a_maxCount;
 		m_peakUsedCount = 0;
 
-		// ０で初期化
+		// 0で初期化
 		m_genVec.assign(a_maxCount, 0);
 	}
 

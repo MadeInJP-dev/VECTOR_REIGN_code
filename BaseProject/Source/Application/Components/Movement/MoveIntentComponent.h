@@ -2,7 +2,7 @@
 
 namespace App::Component
 {
-	// 復元時はGUIDからの復元
+	/// <summary>復元時はGUIDからの復元</summary>
 	struct MoveIntentComponent
 	{
 		Math::Vector3 value;

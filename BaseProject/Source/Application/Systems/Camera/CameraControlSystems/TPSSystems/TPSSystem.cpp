@@ -26,9 +26,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// 画角の上乗せぶんを追従させる
-		/// </summary>
+		// 画角の上乗せぶんを追従させる
 		void UpdateFov(const Component::CameraFovResponseComponent& a_fovResponse, Component::TPSCameraStateComponent& a_stat, Component::CameraParamComponent& a_camParam, float a_dt)
 		{
 			// 基準の画角(fovY)は触らず、上乗せ分だけを fovBoost へ書く。

@@ -13,7 +13,7 @@ namespace Engine::Graphics::Pipeline
 		GraphHeap() = default;
 		~GraphHeap() = default;
 
-		// 実体を抱えるのでコピー禁止
+		/// <summary>実体を抱えるのでコピー禁止</summary>
 		GraphHeap(const GraphHeap&) = delete;
 		GraphHeap& operator=(const GraphHeap&) = delete;
 
@@ -31,12 +31,14 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		bool Create(D3D12::Device* a_pDevice,UINT64 a_maxHeapSize);
 
-		// 実体を手放す。
-		// このヒープに置いたリソースは参照を握っているので、
-		// 先にそちらを解放してから呼ぶこと
+		/// <summary>
+		/// 実体を手放す。
+		/// このヒープに置いたリソースは参照を握っているので、
+		/// 先にそちらを解放してから呼ぶこと
+		/// </summary>
 		void Release();
 
-		// 置ける状態か
+		/// <summary>置ける状態か</summary>
 		bool IsValid() const { return m_cpHeap != nullptr; }
 
 		//----------------------------------------------------------------------------------

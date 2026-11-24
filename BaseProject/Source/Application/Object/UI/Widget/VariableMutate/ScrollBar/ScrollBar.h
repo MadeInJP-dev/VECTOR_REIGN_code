@@ -17,20 +17,20 @@ namespace App::Object
 		Vertical,		// 縦 : 上が 0、下が 1(一覧のスクロール)
 	};
 
-	//========================================================================================
-	// スクロールバー
-	//
-	// 0〜1 の割合を、溝とつまみで動かす部品。
-	// 何の割合か(スクロール位置・音量など)は持ち主が決め、ここは割合を動かすだけ。
-	//
-	// ・溝とつまみはシーンに置いた別の UI(UIElement など)で、ここは GUID で指す。
-	//   見た目は各 UI の飾りが持ち、ここは位置・判定の大きさ・切り抜きを毎フレーム入れるだけ。
-	//   つまみは溝より手前(layer が大きい)に置くこと。重なったところは手前の1つだけが反応する
-	// ・つまみを掴んで動かす / 溝を押すとつまみの真ん中がそこへ飛ぶ
-	// ・分割数を入れると、割合が分割ごとに吸い付く(滑らかではなくカクカクと動く)
-	//
-	// 使い手 : 設定画面のパネル(縦のスクロール)・NumericMutate(横の数値)
-	//========================================================================================
+	/// <summary>
+	/// スクロールバー
+	///
+	/// 0〜1 の割合を、溝とつまみで動かす部品。
+	/// 何の割合か(スクロール位置・音量など)は持ち主が決め、ここは割合を動かすだけ。
+	///
+	/// ・溝とつまみはシーンに置いた別の UI(UIElement など)で、ここは GUID で指す。
+	///   見た目は各 UI の飾りが持ち、ここは位置・判定の大きさ・切り抜きを毎フレーム入れるだけ。
+	///   つまみは溝より手前(layer が大きい)に置くこと。重なったところは手前の1つだけが反応する
+	/// ・つまみを掴んで動かす / 溝を押すとつまみの真ん中がそこへ飛ぶ
+	/// ・分割数を入れると、割合が分割ごとに吸い付く(滑らかではなくカクカクと動く)
+	///
+	/// 使い手 : 設定画面のパネル(縦のスクロール)・NumericMutate(横の数値)
+	/// </summary>
 	class ScrollBar final
 	{
 	public:
@@ -49,7 +49,7 @@ namespace App::Object
 			const Math::Vector2& a_trackTopLeft, const Math::Vector2& a_trackSize,
 			float a_rate, const Engine::Graphics::UIClipRect* a_pClip = nullptr);
 
-		// つまみだけを置き直す(Place で入れた溝の矩形のまま)。操作した直後に今の値へ合わせる用
+		/// <summary>つまみだけを置き直す(Place で入れた溝の矩形のまま)。操作した直後に今の値へ合わせる用</summary>
 		void PlaceThumb(Engine::GameObject::ObjectContext& a_context, float a_rate);
 
 		/// <summary>
@@ -59,19 +59,19 @@ namespace App::Object
 		/// <returns>割合を動かしたら true</returns>
 		bool Update(Engine::GameObject::ObjectContext& a_context, float& a_inoutRate);
 
-		// 出し入れ : 溝を切り替える(つまみは溝の子に置くので一緒に出入りする)
+		/// <summary>出し入れ : 溝を切り替える(つまみは溝の子に置くので一緒に出入りする)</summary>
 		void SetVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible);
 
-		// 項目移動(キー・パッド)で溝かつまみが選ばれているか
+		/// <summary>項目移動(キー・パッド)で溝かつまみが選ばれているか</summary>
 		bool IsNavFocused(const Engine::GameObject::ObjectContext& a_context) const;
 
-		// 掴んでいたことを忘れる(隠したとき・出し直したときに掴んだままにならないように)
+		/// <summary>掴んでいたことを忘れる(隠したとき・出し直したときに掴んだままにならないように)</summary>
 		void CancelDrag() { m_isDragging = false; }
 
-		// アーカイブ : a_name を頭に付けたキーで書く(<name>TrackGUID など)
+		/// <summary>アーカイブ : a_name を頭に付けたキーで書く(&lt;name&gt;TrackGUID など)</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, const std::string& a_name);
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context, const char* a_label);
 
 	private:

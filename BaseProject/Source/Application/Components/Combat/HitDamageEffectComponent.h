@@ -4,17 +4,15 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// HitDamageEffectComponent
-	//
-	// プレイヤーに付ける、被弾したときの画面効果(DamageEffectPass)の設定。
-	//
-	// HealthComponent の体力が減ったフレームに効果を立ち上げ、duration 秒かけて消す。
-	// 立ち上がりの強さは受けたダメージの大きさで決まる(fullDamageRatio で最大)。
-	// 各効果の値は「強さが 1 のときの値」で、そこへ今の強さを掛けて送る。
-	//
-	// 書くのは HitDamageEffectSystem。パイプラインに DamageEffectPass のノードが要る
-	//==========================================================================================
+	/// <summary>
+	/// プレイヤーに付ける、被弾したときの画面効果(DamageEffectPass)の設定。
+	///
+	/// HealthComponent の体力が減ったフレームに効果を立ち上げ、duration 秒かけて消す。
+	/// 立ち上がりの強さは受けたダメージの大きさで決まる(fullDamageRatio で最大)。
+	/// 各効果の値は「強さが 1 のときの値」で、そこへ今の強さを掛けて送る。
+	///
+	/// 書くのは HitDamageEffectSystem。パイプラインに DamageEffectPass のノードが要る
+	/// </summary>
 	struct HitDamageEffectComponent
 	{
 		// ---- 立ち上がりと消え方(保存する) ----

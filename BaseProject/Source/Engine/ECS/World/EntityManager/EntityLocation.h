@@ -4,7 +4,7 @@ namespace Engine::ECS
 {
 	struct Chunk;
 
-	// エンティティの住所
+	/// <summary>エンティティの住所</summary>
 	struct EntityLocation
 	{
 		Chunk*		pChunk = nullptr;

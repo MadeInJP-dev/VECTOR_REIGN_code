@@ -12,7 +12,7 @@ namespace Engine::Resource
 	const std::string NORMAL_TEXTURE_GUIDSTR	=	"00000000-0000-0000-0000-000000000003";
 	const std::string ORM_TEXTURE_GUIDSTR		=	"00000000-0000-0000-0000-000000000004";
 
-	// テクスチャ生成設定
+	/// <summary>テクスチャ生成設定</summary>
 	struct TextureCreateDesc
 	{
 		std::string name = "Texture";
@@ -75,7 +75,7 @@ namespace Engine::Resource
 		/// </remarks>
 		void Create(Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,ID3D12Heap* a_pHeap,UINT64 a_heapOffset,const TextureCreateDesc& a_desc);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 		
 		// 名前変更
@@ -86,7 +86,7 @@ namespace Engine::Resource
 		const ETextureUsage& GetUsage() const;		// 使用フラグ
 		const D3D12_RESOURCE_DESC& GetDesc() const;	// テクスチャ設定
 
-		// クリアバリュー
+		/// <summary>クリアバリュー</summary>
 		const Math::Color& GetClearColor() const { return m_clearValue; }
 
 	private:

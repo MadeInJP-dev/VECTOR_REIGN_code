@@ -72,9 +72,7 @@ namespace App::System
 		// すべて保存し直す必要があるため。機体ごとに変えたくなったら保存値へ移す
 		constexpr float ASCEND_SPEED = 20.0f;
 
-		/// <summary>
-		/// 押していない間だけ燃料を回復する
-		/// </summary>
+		// 押していない間だけ燃料を回復する
 		void RegenerateFuel(const Component::BoostIntentComponent& a_intent, const Component::BoostParamsComponent& a_boost, Component::BoostStateComponent& a_state, float a_dt)
 		{
 			//----------------------------------------------------------
@@ -98,14 +96,8 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 進む向きを決める。上下を書くべきフレームなら a_outApplyVertical を立てる。
-		/// 入力がまったく無ければ 0 ベクトルを返す
-		/// </summary>
-		/// <param name="a_look">視点(Yaw を水平の基準にする)</param>
-		/// <param name="a_moveIntent">移動入力(Y は急降下・人型ボスの高度合わせ)</param>
-		/// <param name="a_isAscend">上昇ボタンを押しているか。ほかに入力が無ければ真上を向く</param>
-		/// <param name="a_outApplyVertical">上下の速度を書くべきなら true</param>
+		// 進む向きを決める。上下を書くべきフレームなら a_outApplyVertical を立てる。
+		// 入力がまったく無ければ 0 ベクトルを返す
 		Math::Vector3 CalcBoostDir(
 			const Component::LookAngleComponent& a_look,
 			const Component::MoveIntentComponent& a_moveIntent,
@@ -156,9 +148,7 @@ namespace App::System
 			return _dir;
 		}
 
-		/// <summary>
-		/// 水平に押し出し、継続ぶんの燃料を払う。踏み込みで押したなら true を返す
-		/// </summary>
+		// 水平に押し出し、継続ぶんの燃料を払う。踏み込みで押したなら true を返す
 		bool ApplyHorizontalPush(
 			const Component::BoostParamsComponent& a_boost,
 			Component::BoostStateComponent& a_state,
@@ -210,9 +200,7 @@ namespace App::System
 			return _isTapPush;
 		}
 
-		/// <summary>
-		/// 蹴り出した瞬間だけ実速度へも直接入れる
-		/// </summary>
+		// 蹴り出した瞬間だけ実速度へも直接入れる
 		void ApplyTapToActual(const Engine::ECS::SystemContext& a_ctx, Engine::ECS::Entity a_self, const Component::DesiredVelocityComponent& a_vel)
 		{
 			//----------------------------------------------------------
@@ -233,9 +221,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 上下は該当する場合だけ書く
-		/// </summary>
+		// 上下は該当する場合だけ書く
 		void ApplyVerticalBoost(const Math::Vector3& a_dir, float a_boostPower, Component::DesiredVelocityComponent& a_vel)
 		{
 			// 上下は該当する場合だけ。触らない間は Y が残るので、
@@ -252,15 +238,8 @@ namespace App::System
 			a_vel.value.y = a_dir.y * a_boostPower;
 		}
 
-		/// <summary>
-		/// 上昇ボタンを押している間、燃料を使って真上へ上げる
-		/// </summary>
-		/// <param name="a_intent">上昇の入力</param>
-		/// <param name="a_boost">毎秒の燃料(boostFuelPerSec)</param>
-		/// <param name="a_state">燃料を減らす</param>
-		/// <param name="a_vel">上下の目標速度を書く</param>
-		/// <param name="a_dt">経過秒数</param>
-		/// <returns>このフレームで上昇したなら true</returns>
+		// 上昇ボタンを押している間、燃料を使って真上へ上げる
+		// 戻り値 : このフレームで上昇したなら true
 		bool ApplyAscend(
 			const Component::BoostIntentComponent& a_intent,
 			const Component::BoostParamsComponent& a_boost,

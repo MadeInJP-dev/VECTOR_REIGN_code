@@ -38,7 +38,7 @@ namespace Core::Math
 		explicit constexpr Vector3(float a_value) noexcept : x(a_value), y(a_value), z(a_value) {}
 
 		//-----------------------------------------------------------------------------------------------------
-		// DirectX 相互変換
+		/// <summary>DirectX 相互変換</summary>
 		constexpr Vector3(const DirectX::XMFLOAT3& a_value) noexcept : x(a_value.x), y(a_value.y), z(a_value.z) {}
 		operator DXSM::Vector3() const noexcept { return DXSM::Vector3(x, y, z); }
 
@@ -93,7 +93,7 @@ namespace Core::Math
 		static constexpr float DistanceSquared(const Vector3& a_a, const Vector3& a_b) noexcept { return (a_b - a_a).LengthSquared(); }
 
 		//-----------------------------------------------------------------------------------------------------
-		// Interpolation
+		/// <summary>Interpolation</summary>
 		static constexpr Vector3 Lerp(const Vector3& a_a, const Vector3& a_b, float a_t) noexcept
 		{
 			return {
@@ -157,7 +157,7 @@ namespace Core::Math
 		static constexpr Vector3 Backward() noexcept { return {  0.0f,  0.0f, -1.0f }; }
 	};
 
-	// スカラーが左に来る形
+	/// <summary>スカラーが左に来る形</summary>
 	constexpr Vector3 operator*(float a_scalar, const Vector3& a_value) noexcept { return a_value * a_scalar; }
 }
 

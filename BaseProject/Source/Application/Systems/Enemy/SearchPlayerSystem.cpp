@@ -67,9 +67,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ターゲットとの距離で索敵し、発見・攻撃圏・距離を書く
-		/// </summary>
+		// ターゲットとの距離で索敵し、発見・攻撃圏・距離を書く
 		void RunSearchPlayer(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

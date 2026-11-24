@@ -2,11 +2,7 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// RadialBlurStateComponent
-	//
-	// ラジアルブラーの実行時の値(保存しない)。RadialBlurComponent と必ず一緒に付く。
-	//==========================================================================================
+	/// <summary>ラジアルブラーの実行時の値(保存しない)。RadialBlurComponent と必ず一緒に付く。</summary>
 	struct RadialBlurStateComponent
 	{
 		// 速さから作った今の引きずり量。RadialBlurSpeedSystem が毎フレーム書く
@@ -18,7 +14,7 @@ namespace App::Component
 		Math::Vector2 shakeCenterOffset = { 0.0f, 0.0f };
 		float shakeTime				= 0.0f;	// 揺れの位相を進める時計(秒)
 
-		// 震えているか。震えている間はブラーを切っていても掛ける
+		/// <summary>震えているか。震えている間はブラーを切っていても掛ける</summary>
 		bool IsShaking() const { return shakeStrength > 0.0f; }
 	};
 }

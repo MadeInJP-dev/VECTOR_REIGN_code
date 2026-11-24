@@ -19,14 +19,10 @@ namespace App::System
 {
 	namespace
 	{
-		/// <summary>
-		/// シーンの指定から、映すカメラを決めて SingletonEntityResource へ置く
-		/// </summary>
-		/// <remarks>
-		/// シーンに保存された mainCameraGUID を優先する。GUID を持たない古いシーンでは
-		/// 動き出したカメラのうち、最初に isActive が立っているものを使う。
-		/// 映すカメラが変わるのはシーンの開始と切り替えのときだけなので、毎フレームは探さない
-		/// </remarks>
+		// シーンの指定から、映すカメラを決めて SingletonEntityResource へ置く
+		// シーンに保存された mainCameraGUID を優先する。GUID を持たない古いシーンでは
+		// 動き出したカメラのうち、最初に isActive が立っているものを使う。
+		// 映すカメラが変わるのはシーンの開始と切り替えのときだけなので、毎フレームは探さない
 		void DecideMainCamera(
 			Engine::ECS::World& a_world,
 			Engine::ECS::Chunk* a_pChunk,

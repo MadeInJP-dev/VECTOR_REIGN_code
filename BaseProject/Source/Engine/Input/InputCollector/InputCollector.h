@@ -51,10 +51,10 @@ namespace Engine::Input
 		InputButtonBase::EState GetButtonState(ActionKey a_action) const;
 		Math::Vector2 GetAxisState(ActionKey a_action) const;
 
-		// 入力を集めるデバイス
+		/// <summary>入力を集めるデバイス</summary>
 		EInputDevice GetDevice() const { return m_device; }
 
-		// 入力デバイスの状態の取得と設定
+		/// <summary>入力デバイスの状態の取得と設定</summary>
 		EActiveState GetActiveState() const { return m_state; }
 
 		/// <summary>
@@ -71,10 +71,10 @@ namespace Engine::Input
 		void SetKeepOnReset(bool a_isKeep) { m_isKeepOnReset = a_isKeep; }
 		bool IsKeepOnReset() const { return m_isKeepOnReset; }
 
-		// アプリケーションボタンの追加・上書き(所有権を受け取る)
+		/// <summary>アプリケーションボタンの追加・上書き(所有権を受け取る)</summary>
 		void AddButton(ActionKey a_action, std::unique_ptr<InputButtonBase> a_upButton);
 
-		// 入力軸の追加・上書き(所有権を受け取る)
+		/// <summary>入力軸の追加・上書き(所有権を受け取る)</summary>
 		void AddAxis(ActionKey a_action, std::unique_ptr<InputAxisBase> a_upAxis);
 
 		// 登録されているボタン・軸(無ければ nullptr)

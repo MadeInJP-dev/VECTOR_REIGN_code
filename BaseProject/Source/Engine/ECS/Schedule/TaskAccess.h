@@ -5,27 +5,27 @@
 
 namespace Engine::ECS
 {
-	//==========================================================================================
-	// タスクの依存の追加宣言
-	//
-	// タスクの登録(ActiveTask / CustomTask など)が返す。クエリ(絞り込み)には使わず、
-	// 依存(実行順の辺とジョブの待ち合わせ)にだけ数える読み書きをここで足す。
-	//
-	//   a_world.ActiveTask<const A, B>(...)
-	//       .Reads<C>()                    // RefData で読む(持っていないかもしれない・別エンティティ)
-	//       .Writes<D>()                   // RefData で書く(子エンティティへの配信など)
-	//       .ReadsResource<HitEvents>()    // GetResource で読む
-	//       .WritesResource<DeathEvents>();// GetResource で書く(積む・消す)
-	//
-	// ・クエリの型に足すとアーキタイプが狭まり、持っていないエンティティが対象から外れる。
-	//   「持っていれば使う」「別のエンティティのものを引く」読み書きはこちらで宣言する。
-	// ・宣言は実際の読み書きと一致させること。宣言に無い読み書きは実行順にも待ち合わせにも出ない。
-	// ・クエリの型でも、RefData で別のエンティティの分を読み書きするならここでも宣言する。
-	//   ここで宣言した読み書きが絡む衝突は、アーキタイプが重ならなくても待ち合わせる(対象を絞れないため)。
-	// ・読み書きが往復すると RAW だけでは循環するので、After / Before で向きを決める。
-	//   ECS プロファイラの Systems で、ソートの成否と前後の決まっていない組を確かめること。
-	// ・登録の直後(次の BeginFrame のソートより前)に呼ぶこと。
-	//==========================================================================================
+	/// <summary>
+	/// タスクの依存の追加宣言
+	///
+	/// タスクの登録(ActiveTask / CustomTask など)が返す。クエリ(絞り込み)には使わず、
+	/// 依存(実行順の辺とジョブの待ち合わせ)にだけ数える読み書きをここで足す。
+	///
+	///   a_world.ActiveTask&lt;const A, B&gt;(...)
+	///       .Reads&lt;C&gt;()                    // RefData で読む(持っていないかもしれない・別エンティティ)
+	///       .Writes&lt;D&gt;()                   // RefData で書く(子エンティティへの配信など)
+	///       .ReadsResource&lt;HitEvents&gt;()    // GetResource で読む
+	///       .WritesResource&lt;DeathEvents&gt;();// GetResource で書く(積む・消す)
+	///
+	/// ・クエリの型に足すとアーキタイプが狭まり、持っていないエンティティが対象から外れる。
+	///   「持っていれば使う」「別のエンティティのものを引く」読み書きはこちらで宣言する。
+	/// ・宣言は実際の読み書きと一致させること。宣言に無い読み書きは実行順にも待ち合わせにも出ない。
+	/// ・クエリの型でも、RefData で別のエンティティの分を読み書きするならここでも宣言する。
+	///   ここで宣言した読み書きが絡む衝突は、アーキタイプが重ならなくても待ち合わせる(対象を絞れないため)。
+	/// ・読み書きが往復すると RAW だけでは循環するので、After / Before で向きを決める。
+	///   ECS プロファイラの Systems で、ソートの成否と前後の決まっていない組を確かめること。
+	/// ・登録の直後(次の BeginFrame のソートより前)に呼ぶこと。
+	/// </summary>
 	class TaskAccess
 	{
 	public:
@@ -33,14 +33,14 @@ namespace Engine::ECS
 		TaskAccess() = default;
 		explicit TaskAccess(SystemTask* a_pTask) : m_pTask(a_pTask) {}
 
-		// ワーカースレッドで走らせる。宣言したもの以外には触らないこと(World のタスクの登録を参照)
+		/// <summary>ワーカースレッドで走らせる。宣言したもの以外には触らないこと(World のタスクの登録を参照)</summary>
 		TaskAccess& OnWorker()
 		{
 			if (m_pTask) m_pTask->exec = ETaskExec::Job;
 			return *this;
 		}
 
-		// コンポーネントを読む(絞り込みには使わない)
+		/// <summary>コンポーネントを読む(絞り込みには使わない)</summary>
 		template<typename... Comps>
 		TaskAccess& Reads()
 		{
@@ -48,7 +48,7 @@ namespace Engine::ECS
 			return *this;
 		}
 
-		// コンポーネントを書く(絞り込みには使わない)
+		/// <summary>コンポーネントを書く(絞り込みには使わない)</summary>
 		template<typename... Comps>
 		TaskAccess& Writes()
 		{
@@ -56,7 +56,7 @@ namespace Engine::ECS
 			return *this;
 		}
 
-		// リソースを読む
+		/// <summary>リソースを読む</summary>
 		template<typename... Resources>
 		TaskAccess& ReadsResource()
 		{
@@ -64,7 +64,7 @@ namespace Engine::ECS
 			return *this;
 		}
 
-		// リソースを書く(値の書き換え・積む・消す)
+		/// <summary>リソースを書く(値の書き換え・積む・消す)</summary>
 		template<typename... Resources>
 		TaskAccess& WritesResource()
 		{

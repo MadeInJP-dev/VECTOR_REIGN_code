@@ -3,7 +3,7 @@
 namespace Engine::Graphics
 {
 
-	// 使用中のコマンドリストと完了フェンス値をペアで持つ
+	/// <summary>使用中のコマンドリストと完了フェンス値をペアで持つ</summary>
 	struct InFlightList
 	{
 		ComPtr<D3D12::GraphicsCommandList> cpList;

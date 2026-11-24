@@ -9,20 +9,18 @@ namespace App::Game
 
 namespace App::WorldResource
 {
-	//==========================================================================================
-	//
-	// デバッグキー(Development まで)の命令への入口を置くワールドリソース。
-	//
-	// 命令の実体(DebugCommands)は GameManager の DebugKeys が持つ。ここに置くのは借りたポインタと、
-	// このワールドだけで使う「倒す予約」。デバッグキーを切っているとワールドの作り手がこれを置かない。
-	//
-	// 倒す予約を別に持っているのは、死亡を積む時刻の都合。
-	// ウェーブを飛ばす SceneSequence はオブジェクトなのでシステムの後に更新されるが、
-	// 死亡(DeathEventResource)は次のフレームの PreUpdate で捨てられるので、
-	// その場で積んでもエフェクトもスコアも出ない。ここへ積んでおき、
-	// 次のフレームの PostUpdate で DebugKillSystem が体力切れと同じ形で死亡させる。
-	//
-	//==========================================================================================
+	/// <summary>
+	/// デバッグキー(Development まで)の命令への入口を置くワールドリソース。
+	///
+	/// 命令の実体(DebugCommands)は GameManager の DebugKeys が持つ。ここに置くのは借りたポインタと、
+	/// このワールドだけで使う「倒す予約」。デバッグキーを切っているとワールドの作り手がこれを置かない。
+	///
+	/// 倒す予約を別に持っているのは、死亡を積む時刻の都合。
+	/// ウェーブを飛ばす SceneSequence はオブジェクトなのでシステムの後に更新されるが、
+	/// 死亡(DeathEventResource)は次のフレームの PreUpdate で捨てられるので、
+	/// その場で積んでもエフェクトもスコアも出ない。ここへ積んでおき、
+	/// 次のフレームの PostUpdate で DebugKillSystem が体力切れと同じ形で死亡させる。
+	/// </summary>
 	struct DebugCommandResource
 	{
 		const Game::DebugCommands* pCommands = nullptr;
@@ -42,7 +40,7 @@ namespace App::WorldResource
 			return &a_pWorld->RefResource<DebugCommandResource>();
 		}
 
-		// 命令を引く。入口が無ければ nullptr
+		/// <summary>命令を引く。入口が無ければ nullptr</summary>
 		static const Game::DebugCommands* FindCommands(Engine::ECS::World* a_pWorld)
 		{
 			const DebugCommandResource* _pResource = Find(a_pWorld);

@@ -4,17 +4,15 @@
 
 namespace Editor::Build
 {
-	//==========================================================================================
-	// アセット種別からコンバーターを引く
-	//==========================================================================================
+	/// <summary>アセット種別からコンバーターを引く</summary>
 	class AssetConverterRegistry
 	{
 	public:
 
-		// 種別のコンバーターを返す。無ければ nullptr
+		/// <summary>種別のコンバーターを返す。無ければ nullptr</summary>
 		static const IAssetConverter* Find(Engine::Resource::EAssetType a_type);
 
-		// 登録されているコンバーター全部
+		/// <summary>登録されているコンバーター全部</summary>
 		static const std::vector<std::unique_ptr<IAssetConverter>>& GetAll();
 	};
 
@@ -33,6 +31,6 @@ namespace Editor::Build
 	std::unique_ptr<IAssetConverter> CreateEffectPrefabConverter();
 	std::unique_ptr<IAssetConverter> CreateSceneConverter();
 
-	// 変換の要らない種別(そのまま読む形式) : 種別を渡す
+	/// <summary>変換の要らない種別(そのまま読む形式) : 種別を渡す</summary>
 	std::unique_ptr<IAssetConverter> CreateNoConvertConverter(Engine::Resource::EAssetType a_type);
 }

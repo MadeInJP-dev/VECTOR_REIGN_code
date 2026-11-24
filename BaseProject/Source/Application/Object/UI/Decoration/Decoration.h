@@ -71,8 +71,7 @@ namespace App::Object::Decoration
 	//======================================================================================
 
 	//--------------------------------------------------------------------------------------
-	// 矩形の見た目 : 板ポリと画像で共通(UV と枠)
-	//--------------------------------------------------------------------------------------
+	/// <summary>矩形の見た目 : 板ポリと画像で共通(UV と枠)</summary>
 	struct QuadStyle
 	{
 		Math::Vector2	uvOffset	= {};						// UVスクロール・コマ送り
@@ -85,13 +84,13 @@ namespace App::Object::Decoration
 		EDirection	edgeSide	= EDirection::ALL;		// どの辺に出すか
 	};
 
-	// 板ポリ
+	/// <summary>板ポリ</summary>
 	struct PolygonData
 	{
 		QuadStyle quad = {};
 	};
 
-	// 画像
+	/// <summary>画像</summary>
 	struct ImageData
 	{
 		QuadStyle quad = {};
@@ -100,7 +99,7 @@ namespace App::Object::Decoration
 		Engine::Handle<Engine::Resource::Texture> texRef = {};		// ランタイム用
 	};
 
-	// 文字
+	/// <summary>文字</summary>
 	struct TextData
 	{
 		std::string	text = "Text";
@@ -116,9 +115,7 @@ namespace App::Object::Decoration
 	// 並びは EDecorationType と同じ(index がそのまま種類になる)
 	using DecorationBody = std::variant<PolygonData, ImageData, TextData>;
 
-	//======================================================================================
-	// デコレーション : UIに付属する飾り
-	//======================================================================================
+	/// <summary>デコレーション : UIに付属する飾り</summary>
 	struct Decoration
 	{
 		// 持ち主の UI の中で一意な番号(0 は未採番)。
@@ -164,7 +161,7 @@ namespace App::Object::Decoration
 
 		//==================================================================================
 
-		// 種類
+		/// <summary>種類</summary>
 		EDecorationType GetType() const { return static_cast<EDecorationType>(body.index()); }
 
 		/// <summary>

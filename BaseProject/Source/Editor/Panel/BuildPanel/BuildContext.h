@@ -11,13 +11,13 @@ namespace Editor::Build
 {
 	struct BuildSettings;
 
-	//==========================================================================================
-	// 1回の書き出しで使う情報
-	//
-	// 設定(BuildSettings)の文字列をパスへ直したものと、実行フォルダへ入れるアセット。
-	// 作るのは BuildPanel、各フォルダの書き出し(SourceDirectoryWrite など)は読むだけ。
-	// コピー元の相対パスは作業ディレクトリ(BaseProject/)から。
-	//==========================================================================================
+	/// <summary>
+	/// 1回の書き出しで使う情報
+	///
+	/// 設定(BuildSettings)の文字列をパスへ直したものと、実行フォルダへ入れるアセット。
+	/// 作るのは BuildPanel、各フォルダの書き出し(SourceDirectoryWrite など)は読むだけ。
+	/// コピー元の相対パスは作業ディレクトリ(BaseProject/)から。
+	/// </summary>
 	struct BuildContext
 	{
 		const BuildSettings* pSettings = nullptr;

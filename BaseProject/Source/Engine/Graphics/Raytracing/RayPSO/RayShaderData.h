@@ -19,7 +19,7 @@ namespace Engine::Graphics::Raytracing
 		PBRMaterialHit,		//PBRマテリアルにヒットしたときのローカルルートシグネチャ。
 	};
 
-	// レイ用シェーダーのデータ
+	/// <summary>レイ用シェーダーのデータ</summary>
 	struct RayShaderData
 	{
 		const wchar_t* entryName;		// エントリーポイント名
@@ -27,7 +27,7 @@ namespace Engine::Graphics::Raytracing
 		EShaderCategory category;		// シェーダーのカテゴリ
 	};
 
-	// ヒットグループ
+	/// <summary>ヒットグループ</summary>
 	struct HitGroup
 	{
 		const wchar_t* name;			// ヒットグループの名前

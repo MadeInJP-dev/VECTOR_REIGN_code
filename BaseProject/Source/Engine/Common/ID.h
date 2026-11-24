@@ -2,7 +2,7 @@
 namespace Engine
 {
 	/// <summary>
-	/// デフォルトは uint32_t型 のID StorongTypeクラス
+	/// デフォルトは uint32_t型 のID Strong Typeクラス
 	/// </summary>
 	/// <typeparam name="Tag">型</typeparam>
 	/// <typeparam name="T">内部数値</typeparam>
@@ -12,10 +12,10 @@ namespace Engine
 		// 実数値 : IDとして判別する用
 		T value = std::numeric_limits<T>::max();
 
-		// 空生成用コンストラクタ
+		/// <summary>空生成用コンストラクタ</summary>
 		constexpr ID() = default;
 
-		// 初期値を入れてのコンストラクタ
+		/// <summary>初期値を入れてのコンストラクタ</summary>
 		constexpr explicit ID(T a_value)
 			: value(a_value)
 		{}
@@ -37,7 +37,7 @@ namespace Engine
 
 namespace std
 {
-	// マップのキーに使う用のハッシュ
+	/// <summary>マップのキーに使う用のハッシュ</summary>
 	template<class Tag,class T>
 	struct hash<Engine::ID<Tag, T>>
 	{

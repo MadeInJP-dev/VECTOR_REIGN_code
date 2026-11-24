@@ -8,13 +8,13 @@
 
 namespace App::Component
 {
-	//================================================================================
-	// 連射 : 引き金を引いている間、fireRate の間隔で撃ち続ける
-	//
-	// 撃ち方は Auto / Burst / SemiAuto のどれか1つを持たせる(2つ以上持たせない)。
-	// 判定は AutoFireSystem。熱(WeaponOverHeatComponent)・弾倉(WeaponReloadComponent)を
-	// 持っていれば、撃てない間は引き金に反応しない。
-	//================================================================================
+	/// <summary>
+	/// 連射 : 引き金を引いている間、fireRate の間隔で撃ち続ける
+	///
+	/// 撃ち方は Auto / Burst / SemiAuto のどれか1つを持たせる(2つ以上持たせない)。
+	/// 判定は AutoFireSystem。熱(WeaponOverHeatComponent)・弾倉(WeaponReloadComponent)を
+	/// 持っていれば、撃てない間は引き金に反応しない。
+	/// </summary>
 	struct AutoFireComponent
 	{
 		float fireRate = 10.0f;			// 1秒あたりの発射数

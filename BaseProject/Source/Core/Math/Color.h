@@ -30,7 +30,7 @@ namespace Core::Math
 			: r(a_r), g(a_g), b(a_b), a(1.0f) {}
 
 		//-----------------------------------------------------------------------------------------------------
-		// DirectX 相互変換
+		/// <summary>DirectX 相互変換</summary>
 		constexpr Color(const DirectX::XMFLOAT4& a_value) noexcept
 			: r(a_value.x), g(a_value.y), b(a_value.z), a(a_value.w) {}
 		operator DXSM::Color() const noexcept { return DXSM::Color(r, g, b, a); }
@@ -57,7 +57,7 @@ namespace Core::Math
 		constexpr bool operator!=(const Color& a_other) const noexcept { return !(*this == a_other); }
 
 		//-----------------------------------------------------------------------------------------------------
-		// Interpolation
+		/// <summary>Interpolation</summary>
 		static constexpr Color Lerp(const Color& a_a, const Color& a_b, float a_t) noexcept
 		{
 			return {
@@ -72,14 +72,10 @@ namespace Core::Math
 		// Constants
 		static constexpr Color White()       noexcept { return { 1.0f, 1.0f, 1.0f, 1.0f }; }
 		static constexpr Color Black()       noexcept { return { 0.0f, 0.0f, 0.0f, 1.0f }; }
-		static constexpr Color Red()         noexcept { return { 1.0f, 0.0f, 0.0f, 1.0f }; }
-		static constexpr Color Green()       noexcept { return { 0.0f, 1.0f, 0.0f, 1.0f }; }
-		static constexpr Color Blue()        noexcept { return { 0.0f, 0.0f, 1.0f, 1.0f }; }
-		static constexpr Color Yellow()      noexcept { return { 1.0f, 1.0f, 0.0f, 1.0f }; }
 		static constexpr Color Transparent() noexcept { return { 0.0f, 0.0f, 0.0f, 0.0f }; }
 	};
 
-	// スカラーが左に来る形
+	/// <summary>スカラーが左に来る形</summary>
 	constexpr Color operator*(float a_scalar, const Color& a_value) noexcept { return a_value * a_scalar; }
 }
 

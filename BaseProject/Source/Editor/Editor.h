@@ -23,14 +23,13 @@ namespace Editor
 	class PrefabEditor;
 	class IPreviewEditor;
 
-	//=======================================================================
-	// 
-	// メインエディタクラス
-	// 
-	//=======================================================================
-	// Engine へは開発ツールの窓口(IDevTool)として差し込まれる(main.cpp)。
-	// 実体は main.cpp(WinMain)が unique_ptr で持つ。エディターの中では
-	// EditorContext が配るもの(カメラ・エフェクトエディター・プレハブエディター・サービス)を使い、ここを名指ししないこと
+	/// <summary>
+	/// メインエディタクラス
+	///
+	/// Engine へは開発ツールの窓口(IDevTool)として差し込まれる(main.cpp)。
+	/// 実体は main.cpp(WinMain)が unique_ptr で持つ。エディターの中では
+	/// EditorContext が配るもの(カメラ・エフェクトエディター・プレハブエディター・サービス)を使い、ここを名指ししないこと
+	/// </summary>
 	class MainEditor : public Engine::DevTool::IDevTool
 	{
 	public:
@@ -39,17 +38,19 @@ namespace Editor
 		~MainEditor() override;
 		NON_COPYABLE_NON_MOVABLE(MainEditor);
 
-		// 初期化
-		// a_pServices : アプリ寿命のサービス一式(借り物)。パネルへはここから配る
+		/// <summary>
+		/// 初期化
+		/// a_pServices : アプリ寿命のサービス一式(借り物)。パネルへはここから配る
+		/// </summary>
 		bool Init(HWND a_hwnd, Graphics::D3D12::DescriptorHeapManager* a_pHeapManager, Engine::EngineServices* a_pServices) override;
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release() override;
 
-		// 更新
+		/// <summary>更新</summary>
 		void Update(float a_dt) override;
 
-		// 描画
+		/// <summary>描画</summary>
 		void Draw(Graphics::D3D12::GraphicsCommandList* a_pCmdList) override;
 
 		/// <summary>
@@ -72,7 +73,7 @@ namespace Editor
 		/// </remarks>
 		void OnSceneChanged() override;
 
-		// カメラの割り込み : 確認用の画面(エフェクト / プレハブエディター)のカメラが最優先、次にエディターモードのフリーカメラ
+		/// <summary>カメラの割り込み : 確認用の画面(エフェクト / プレハブエディター)のカメラが最優先、次にエディターモードのフリーカメラ</summary>
 		bool TryGetCameraOverride(EAppMode a_mode, Engine::DevTool::CameraOverride& a_outOverride) const override;
 
 		// 確認用の画面(エフェクト / プレハブエディター)のシーン(開いている間はゲームのシーンの代わりに回す)

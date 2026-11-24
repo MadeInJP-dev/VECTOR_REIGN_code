@@ -10,16 +10,14 @@ namespace Editor
 		Danger,		// 消す・捨てる(赤)
 	};
 
-	//==========================================================================================
-	//
-	// 押し間違いが痛い操作の前に聞くモーダル
-	//
-	// 本文と選択肢を並べ、右端には必ず Cancel が付く。
-	// 選択肢を押すとその処理を呼んで閉じる。
-	//
-	// 別のモーダルの中でも使える(Draw を親の中身から呼ぶ)
-	//
-	//==========================================================================================
+	/// <summary>
+	/// 押し間違いが痛い操作の前に聞くモーダル
+	///
+	/// 本文と選択肢を並べ、右端には必ず Cancel が付く。
+	/// 選択肢を押すとその処理を呼んで閉じる。
+	///
+	/// 別のモーダルの中でも使える(Draw を親の中身から呼ぶ)
+	/// </summary>
 	class ConfirmPopup
 	{
 	public:
@@ -28,16 +26,16 @@ namespace Editor
 		~ConfirmPopup() = default;
 		NON_COPYABLE_NON_MOVABLE(ConfirmPopup);
 
-		// 本文。a_detail は下に薄く添える説明(空なら出さない)
+		/// <summary>本文。a_detail は下に薄く添える説明(空なら出さない)</summary>
 		void SetMessage(const std::string& a_message, const std::string& a_detail = "");
 
-		// 選択肢を足す(足した順に左から並ぶ)
+		/// <summary>選択肢を足す(足した順に左から並ぶ)</summary>
 		void AddChoice(const std::string& a_label, const std::function<void()>& a_func, EConfirmStyle a_style = EConfirmStyle::Normal);
 
-		// 開く要求
+		/// <summary>開く要求</summary>
 		void Open() { m_popup.Open(); }
 
-		// 描画
+		/// <summary>描画</summary>
 		void Draw();
 
 	private:

@@ -30,8 +30,10 @@ namespace Editor
 		NodeGraphEditor() = default;
 		virtual ~NodeGraphEditor();
 
-		// ImNodesEditorContext* を生ポインタで所有するのでコピー・ムーブ禁止。
-		// 持ち主は unique_ptr 側なので、運ぶ必要もない
+		/// <summary>
+		/// ImNodesEditorContext* を生ポインタで所有するのでコピー・ムーブ禁止。
+		/// 持ち主は unique_ptr 側なので、運ぶ必要もない
+		/// </summary>
 		NodeGraphEditor(const NodeGraphEditor&) = delete;
 		NodeGraphEditor& operator=(const NodeGraphEditor&) = delete;
 
@@ -42,13 +44,17 @@ namespace Editor
 		//----------------------------------------------------------------------------------
 		void Draw(EditorContext& a_editContext);
 
-		// ImNodes 上の今の座標をグラフ側へ書き戻す。
-		// 保存の直前に通さないと、動かしたノードの位置が保存されない
+		/// <summary>
+		/// ImNodes 上の今の座標をグラフ側へ書き戻す。
+		/// 保存の直前に通さないと、動かしたノードの位置が保存されない
+		/// </summary>
 		void SyncNodePositions();
 
-		// 次の Draw で、保存されている座標を ImNodes へ流し込ませる。
-		// ImNodes はコンテキストが有効なメインスレッドでしか触れないので、
-		// 読み込んだその場では反映できない
+		/// <summary>
+		/// 次の Draw で、保存されている座標を ImNodes へ流し込ませる。
+		/// ImNodes はコンテキストが有効なメインスレッドでしか触れないので、
+		/// 読み込んだその場では反映できない
+		/// </summary>
 		void ReserveApplyNodePositions() { m_isApplyPositionsPending = true; }
 
 	protected:

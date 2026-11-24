@@ -33,20 +33,20 @@ namespace App::Object
 		// オブジェクト
 		//=======================================================================
 
-		// 更新処理 : 選ばれているかで飾りを出し分ける
+		/// <summary>更新処理 : 選ばれているかで飾りを出し分ける</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ : 出し分ける飾りの番号
+		/// <summary>アーカイブ : 出し分ける飾りの番号</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "UIRadioButton"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

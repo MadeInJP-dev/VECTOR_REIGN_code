@@ -2,7 +2,7 @@
 
 namespace App::Component
 {
-	// 押し出しテスト用の球コライダー
+	/// <summary>押し出しテスト用の球コライダー</summary>
 	struct SphereColliderComponent
 	{
 		float radius = 0.5f;								// 半径

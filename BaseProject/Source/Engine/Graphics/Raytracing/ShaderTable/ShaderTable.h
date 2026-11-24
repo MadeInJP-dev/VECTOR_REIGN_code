@@ -12,12 +12,6 @@ namespace Engine::Graphics::Raytracing
 	class RayWorld;
 	class RayPSO;
 
-	struct ShaderTableRecord
-	{
-		void* shaderID;										// シェーダーID
-		std::vector<D3D12_GPU_DESCRIPTOR_HANDLE> texHandle;	// テクスチャのGPUハンドル
-	};
-
 	struct ShaderTableInit
 	{
 		const RayPSO*				pRayPSO = nullptr;
@@ -35,13 +29,13 @@ namespace Engine::Graphics::Raytracing
 		ShaderTable() = default;
 		~ShaderTable() { Release(); }
 
-		// シェーダーテーブル初期化
+		/// <summary>シェーダーテーブル初期化</summary>
 		void Init(Graphics::D3D12::Device* a_pDevice, const ShaderTableInit& a_shaderInit);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
-		// シェーダーテーブルの構築・更新
+		/// <summary>シェーダーテーブルの構築・更新</summary>
 		void CommitInstanceBindLess(
 			const std::vector<Instance>& a_instanceVec, 
 			Graphics::RenderContext* a_pRCT,
@@ -49,7 +43,7 @@ namespace Engine::Graphics::Raytracing
 			UINT a_height
 		);
 
-		// ディスパッチレイ構造体取得
+		/// <summary>ディスパッチレイ構造体取得</summary>
 		const D3D12_DISPATCH_RAYS_DESC& GetDispatchDesc() const;
 
 	private:

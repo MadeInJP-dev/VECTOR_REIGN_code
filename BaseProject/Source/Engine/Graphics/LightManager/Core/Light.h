@@ -7,7 +7,7 @@
 //    壊れないようにするための保険
 namespace Engine::Graphics
 {
-	// ディレクショナルライト
+	/// <summary>ディレクショナルライト</summary>
 	struct DirectionalLight
 	{
 		Math::Vector3 dir = {};			// 方向(光の進む向き)
@@ -15,7 +15,7 @@ namespace Engine::Graphics
 		Math::Color color = {};			// 色
 	};
 
-	// ポイントライト
+	/// <summary>ポイントライト</summary>
 	struct PointLight
 	{
 		Math::Vector3 pos = {};			// 座標(ワールド空間)

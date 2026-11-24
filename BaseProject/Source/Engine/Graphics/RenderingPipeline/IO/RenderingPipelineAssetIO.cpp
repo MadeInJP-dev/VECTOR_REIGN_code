@@ -8,12 +8,7 @@ namespace Engine::Graphics::Pipeline::RenderingPipelineAssetIO
 {
 	namespace
 	{
-		/// <summary>
-		/// パスのアーカイブを JSON で開いて、パイプラインの Archive を通す
-		/// </summary>
-		/// <param name="a_mode">読むか書くか</param>
-		/// <param name="a_path">ファイルパス(拡張子は無視する)</param>
-		/// <param name="a_asset">読み書きするパイプライン</param>
+		// パスのアーカイブを JSON で開いて、パイプラインの Archive を通す
 		void ArchiveJson(Persistence::Archive::EMode a_mode, const std::string& a_path, RenderingPipelineAsset& a_asset)
 		{
 			Persistence::Archive _arch(

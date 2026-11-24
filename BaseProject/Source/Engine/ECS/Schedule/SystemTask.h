@@ -8,7 +8,7 @@ namespace Engine::ECS
 	// システムの実行方法
 	enum class ETaskExec : uint8_t { MainThread, Job };
 
-	// システムの実行情報（ジョブ）を保持する
+	/// <summary>システムの実行情報（ジョブ）を保持する</summary>
 	struct SystemTask
 	{
 		std::string name = {};
@@ -39,7 +39,7 @@ namespace Engine::ECS
 		std::function<void(SystemTask&, const SystemContext&, uint32_t, uint32_t)>executeRangeFunc;
 	};
 
-	// 待ち合わせの相手1つ
+	/// <summary>待ち合わせの相手1つ</summary>
 	struct TaskWait
 	{
 		uint32_t index = 0;				// 同じフェーズでの並び位置(自分より前)

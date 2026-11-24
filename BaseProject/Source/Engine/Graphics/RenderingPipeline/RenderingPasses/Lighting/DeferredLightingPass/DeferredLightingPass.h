@@ -4,14 +4,12 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// DeferredLightingPass
-	//
-	// GBuffer と影・GI を合わせて、最終的な色(AfterLighting)を作る。
-	//
-	// ライトの配列はグラフのリソースではないので、スロットには乗らない。
-	// GraphicsEngine が毎フレーム詰め直したものをここで直接張る
-	//======================================================================================
+	/// <summary>
+	/// GBuffer と影・GI を合わせて、最終的な色(AfterLighting)を作る。
+	///
+	/// ライトの配列はグラフのリソースではないので、スロットには乗らない。
+	/// GraphicsEngine が毎フレーム詰め直したものをここで直接張る
+	/// </summary>
 	class DeferredLightingPass : public Pass
 	{
 	public:

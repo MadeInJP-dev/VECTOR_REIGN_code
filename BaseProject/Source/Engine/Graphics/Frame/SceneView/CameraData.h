@@ -1,9 +1,11 @@
 ﻿#pragma once
 namespace Engine::Graphics
 {
-	// カメラ
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/CameraData.hlsli)と並びを合わせること。
-	//    定数バッファの256バイト境界は CBAllocator が置き場所を取るときにそろえるので、構造体には付けない
+	/// <summary>
+	/// カメラ
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/CameraData.hlsli)と並びを合わせること。
+	///    定数バッファの256バイト境界は CBAllocator が置き場所を取るときにそろえるので、構造体には付けない
+	/// </summary>
 	struct CameraData
 	{
 		// 現在フレームのデータ
@@ -47,8 +49,10 @@ namespace Engine::Graphics
 			CalcFrustumPlanes(viewProj, frustumPlanes);
 		}
 
-		// カリング用カメラを、このカメラ自身(pos / frustumPlanes)にそろえる。
-		// ExtractFrustumPlanes の後に呼ぶこと
+		/// <summary>
+		/// カリング用カメラを、このカメラ自身(pos / frustumPlanes)にそろえる。
+		/// ExtractFrustumPlanes の後に呼ぶこと
+		/// </summary>
 		void UseSelfAsCullCamera()
 		{
 			cullPos = pos;
@@ -58,15 +62,17 @@ namespace Engine::Graphics
 			}
 		}
 
-		// カリング用カメラを、別のカメラの視点と行列から作る
-		// a_viewProj : 転置前・ジッターなしのビュー×射影
+		/// <summary>
+		/// カリング用カメラを、別のカメラの視点と行列から作る
+		/// a_viewProj : 転置前・ジッターなしのビュー×射影
+		/// </summary>
 		void SetCullCamera(const Math::Vector4& a_pos, const Math::Matrix& a_viewProj)
 		{
 			cullPos = a_pos;
 			CalcFrustumPlanes(a_viewProj, cullFrustumPlanes);
 		}
 
-		// ビュー×射影(転置前)から視錐台の6面を求める
+		/// <summary>ビュー×射影(転置前)から視錐台の6面を求める</summary>
 		static void CalcFrustumPlanes(const Math::Matrix& a_viewProj, Math::Vector4 (&a_outPlanes)[6])
 		{
 			const auto& _m = a_viewProj;

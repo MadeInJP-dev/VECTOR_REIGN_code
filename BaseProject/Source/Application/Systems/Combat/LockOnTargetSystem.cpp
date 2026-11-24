@@ -43,9 +43,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// アクティブカメラから ViewProj を作る。カメラが無ければ false
-		/// </summary>
+		// アクティブカメラから ViewProj を作る。カメラが無ければ false
 		bool FindCameraViewProj(const Engine::ECS::SystemContext& a_ctx, Math::Matrix& a_outViewProjMat)
 		{
 			//==================================================================
@@ -82,9 +80,7 @@ namespace App::System
 			return _hasCamera;
 		}
 
-		/// <summary>
-		/// 画面内の敵を枠の相手に登録し、レティクルの内側でいちばん中心に近いものをロックする
-		/// </summary>
+		// 画面内の敵を枠の相手に登録し、レティクルの内側でいちばん中心に近いものをロックする
 		void CollectEnemyTargets(
 			const Engine::ECS::SystemContext& a_ctx,
 			const Math::Matrix& a_viewProjMat,
@@ -185,9 +181,7 @@ namespace App::System
 			);
 		}
 
-		/// <summary>
-		/// デバッグ表示 : 向きのズレを目で確かめるための2本
-		/// </summary>
+		// デバッグ表示 : 向きのズレを目で確かめるための2本
 		void DrawLockOnDebug(
 			const Engine::ECS::SystemContext& a_ctx,
 			const Component::LockOnTargetComponent& a_lockOn,

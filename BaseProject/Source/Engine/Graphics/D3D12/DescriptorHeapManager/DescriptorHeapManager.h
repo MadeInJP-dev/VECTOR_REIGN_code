@@ -7,12 +7,14 @@ namespace Engine::Graphics::D3D12
 	// 前方宣言
 	class SamplerAllocator;
 
-	// ディスクリプタヒープを管理
-	//
-	// 実体は GraphicsEngine が unique_ptr で1つだけ持つ。
-	// 参照する側はシングルトンを引かず、コンテキスト経由で受け取ったポインタを使うこと
-	// (PassContext / ResourceBuildContext / EditorContext、
-	//  下位のD3D12層は生成時に受け取ったポインタを保持する)
+	/// <summary>
+	/// ディスクリプタヒープを管理
+	///
+	/// 実体は GraphicsEngine が unique_ptr で1つだけ持つ。
+	/// 参照する側はシングルトンを引かず、コンテキスト経由で受け取ったポインタを使うこと
+	/// (PassContext / ResourceBuildContext / EditorContext、
+	///  下位のD3D12層は生成時に受け取ったポインタを保持する)
+	/// </summary>
 	class DescriptorHeapManager
 	{
 	public:
@@ -35,22 +37,26 @@ namespace Engine::Graphics::D3D12
 		);
 		void Release();
 
-		// ビューを作るのに使っているデバイス(借り物)。
-		// ヒープを受け取ってリソースを作る側(テクスチャ・板ポリなど)は、
-		// デバイスを別に引かずここから借りる
+		/// <summary>
+		/// ビューを作るのに使っているデバイス(借り物)。
+		/// ヒープを受け取ってリソースを作る側(テクスチャ・板ポリなど)は、
+		/// デバイスを別に引かずここから借りる
+		/// </summary>
 		Graphics::D3D12::Device* RefDevice() const { return m_pDevice; }
 
-		// リソースのビュー作成
+		/// <summary>リソースのビュー作成</summary>
 		template<IsHeapType T>
 		Handle<T> Allocate(Graphics::D3D12::Device* a_pDevice,ID3D12Resource* a_pResource,const typename T::DescType* a_desc);
 
-		// ビューの解放
-		//
-		// CBV / SRV / UAV の席は、すぐには空きへ戻さない。
-		// シェーダーは可視ヒープの席を番号で直接引くので、まだ走っているフレームが
-		// 読んでいる席を使い回すと、そのフレームの描画が別のビューを読んでしまう。
-		// 「今記録しているフレームが終わる値」を付けて預かり、GPUがそこまで進んだら戻す
-		// (ApplyReservedFrees)。RTV / DSV は記録の時点で読まれるのですぐ戻す
+		/// <summary>
+		/// ビューの解放
+		///
+		/// CBV / SRV / UAV の席は、すぐには空きへ戻さない。
+		/// シェーダーは可視ヒープの席を番号で直接引くので、まだ走っているフレームが
+		/// 読んでいる席を使い回すと、そのフレームの描画が別のビューを読んでしまう。
+		/// 「今記録しているフレームが終わる値」を付けて預かり、GPUがそこまで進んだら戻す
+		/// (ApplyReservedFrees)。RTV / DSV は記録の時点で読まれるのですぐ戻す
+		/// </summary>
 		template<IsHeapType T>
 		void ReserveFree(const Handle<T>& a_handle);
 
@@ -61,8 +67,10 @@ namespace Engine::Graphics::D3D12
 		// 渡されていない間(フレームを回す前・ツールなど)は、解放はその場で行う
 		void SetNextFenceValueProvider(std::function<UINT64()> a_provider);
 
-		// GPUが a_completedFenceValue まで進んだので、それ以前に預かった席を空きへ戻す。
-		// フレームの頭(前のフレームの完了を待った後)に呼ぶ
+		/// <summary>
+		/// GPUが a_completedFenceValue まで進んだので、それ以前に預かった席を空きへ戻す。
+		/// フレームの頭(前のフレームの完了を待った後)に呼ぶ
+		/// </summary>
 		void ApplyReservedFrees(UINT64 a_completedFenceValue);
 
 		//--------------------------------------------------------------------------------------------
@@ -72,24 +80,26 @@ namespace Engine::Graphics::D3D12
 		template<IsHeapType T>
 		DescriptorUsage GetUsage() const;
 
-		// 解放を預かっている(GPUが使い終わるのを待っている)席の数。種類はまとめて数える
+		/// <summary>解放を預かっている(GPUが使い終わるのを待っている)席の数。種類はまとめて数える</summary>
 		size_t GetPendingFreeCount() const;
 
-		// ImGuiバックエンド専用の席(ヒープ先頭の予約領域)の使われ方
+		/// <summary>ImGuiバックエンド専用の席(ヒープ先頭の予約領域)の使われ方</summary>
 		DescriptorUsage GetImGuiBackendUsage() const;
 
-		// ハンドルの取得
+		/// <summary>ハンドルの取得</summary>
 		template<IsHeapType T>
 		D3D12_CPU_DESCRIPTOR_HANDLE GetCPU(Handle<T> a_handle);
 		template<IsHeapType T>
 		D3D12_GPU_DESCRIPTOR_HANDLE GetGPU(Handle<T> a_handle);
 
-		// ヒープ取得
-		//
-		// CBV / SRV / UAV は同じ番号の席を2枚のヒープ(CPU専用とシェーダー可視)に持つ。
-		//   RefShaderVisibleCBVSRVUAVHeap … シェーダー可視。SetDescriptorHeaps で張って、
-		//                                   シェーダーから番号(ResourceDescriptorHeap[i])で引く
-		// GetCPU は CPU専用、GetGPU はシェーダー可視のハンドルを返す
+		/// <summary>
+		/// ヒープ取得
+		///
+		/// CBV / SRV / UAV は同じ番号の席を2枚のヒープ(CPU専用とシェーダー可視)に持つ。
+		///   RefShaderVisibleCBVSRVUAVHeap … シェーダー可視。SetDescriptorHeaps で張って、
+		///                                   シェーダーから番号(ResourceDescriptorHeap[i])で引く
+		/// GetCPU は CPU専用、GetGPU はシェーダー可視のハンドルを返す
+		/// </summary>
 		ID3D12DescriptorHeap* RefShaderVisibleCBVSRVUAVHeap();
 
 		//==========================================================================================
@@ -106,7 +116,7 @@ namespace Engine::Graphics::D3D12
 		// フォントアトラスのディスクリプタが上書きされて文字が化ける。
 		static constexpr UINT IMGUI_BACKEND_DESCRIPTOR_COUNT = 8;
 
-		// ImGui初期設定用
+		/// <summary>ImGui初期設定用</summary>
 		ID3D12DescriptorHeap* GetImGuiHeap() const;
 
 		// ImGuiバックエンドが使うディスクリプタの確保／解放
@@ -117,14 +127,14 @@ namespace Engine::Graphics::D3D12
 		);
 		void FreeImGuiBackendDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE a_cpuHandle);
 
-		// 一括でSRVを確保
+		/// <summary>一括でSRVを確保</summary>
 		Handle<ImGuiSRV> AllocateImGuiSRV(ID3D12Resource* a_pResource, const D3D12_SHADER_RESOURCE_VIEW_DESC* a_desc);
 
 
-		// 解放
+		/// <summary>解放</summary>
 		void FreeImGuiSRV(const Handle<ImGuiSRV>& a_handle);
 
-		// ImGuiのSRVハンドルを取得
+		/// <summary>ImGuiのSRVハンドルを取得</summary>
 		D3D12_GPU_DESCRIPTOR_HANDLE GetImGuiSRVGPUHandle(Engine::Handle<ImGuiSRV> a_range) const;
 
 		//==========================================================================================
@@ -138,7 +148,7 @@ namespace Engine::Graphics::D3D12
 			const D3D12_SAMPLER_DESC& a_desc
 		);
 
-		// ヒープ
+		/// <summary>ヒープ</summary>
 		ID3D12DescriptorHeap* RefSamplerHeap();
 
 

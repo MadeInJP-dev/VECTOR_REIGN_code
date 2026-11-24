@@ -16,22 +16,22 @@ namespace App::Object
 		ScrollBar,	// 横のスクロールバーを掴んで動かす
 	};
 
-	//===============================================================================================
-	// 可変可能な数値をいじるためのUIウィジェット
-	//
-	// エディターからボタン操作、スクロールバー操作が選べる
-	// 受け取った値を任意の操作方法で処理するのみで値を使っての処理はメインのクラスでやるため
-	// 数値の操作以外の処理はしない。
-	//
-	// ・見た目はシーンに置いた別の UI で作り、ここは GUID で指す。
-	//     Gauge     : 今の値を出す UIGauge(値はここが SetValue で入れる)。行の土台で、他の UI はこの子に置く
-	//     Down / Up : ボタン操作のときの下げる・上げるボタン
-	//     Bar       : スクロールバー操作のときの溝とつまみ(溝はゲージの子、つまみは溝の子)
-	//   使わないほうの操作方法の UI は隠す(切り替えても置いた UI は消えない)。
-	// ・範囲と刻みは持ち主が Update に渡す(何の値かはここでは知らない)。
-	//   ボタンは刻みずつ動かす。スクロールバーは範囲の中を滑らかに動かす(分割はバーの設定)
-	// ・置く場所は持ち主が行の左上と大きさで渡す。各 UI の横の位置はそこからのずれ(OffsetX)
-	//===============================================================================================
+	/// <summary>
+	/// 可変可能な数値をいじるためのUIウィジェット
+	///
+	/// エディターからボタン操作、スクロールバー操作が選べる
+	/// 受け取った値を任意の操作方法で処理するのみで値を使っての処理はメインのクラスでやるため
+	/// 数値の操作以外の処理はしない。
+	///
+	/// ・見た目はシーンに置いた別の UI で作り、ここは GUID で指す。
+	///     Gauge     : 今の値を出す UIGauge(値はここが SetValue で入れる)。行の土台で、他の UI はこの子に置く
+	///     Down / Up : ボタン操作のときの下げる・上げるボタン
+	///     Bar       : スクロールバー操作のときの溝とつまみ(溝はゲージの子、つまみは溝の子)
+	///   使わないほうの操作方法の UI は隠す(切り替えても置いた UI は消えない)。
+	/// ・範囲と刻みは持ち主が Update に渡す(何の値かはここでは知らない)。
+	///   ボタンは刻みずつ動かす。スクロールバーは範囲の中を滑らかに動かす(分割はバーの設定)
+	/// ・置く場所は持ち主が行の左上と大きさで渡す。各 UI の横の位置はそこからのずれ(OffsetX)
+	/// </summary>
 	class NumericMutate
 	{
 	public:
@@ -56,16 +56,16 @@ namespace App::Object
 		/// <returns>値を変えたら true</returns>
 		bool Update(Engine::GameObject::ObjectContext& a_context, float& a_inoutValue, float a_min, float a_max, float a_step);
 
-		// 今の操作方法
+		/// <summary>今の操作方法</summary>
 		ENumericMutateMode GetMode() const { return m_mode; }
 
-		// 項目移動(キー・パッド)で行の UI のどれかが選ばれているか(選んだ行へスクロールを追わせる用)
+		/// <summary>項目移動(キー・パッド)で行の UI のどれかが選ばれているか(選んだ行へスクロールを追わせる用)</summary>
 		bool IsNavFocused(const Engine::GameObject::ObjectContext& a_context) const;
 
-		// アーカイブ : a_name を頭に付けたキーで書く(<name>GaugeGUID・<name>BarTrackGUID など)
+		/// <summary>アーカイブ : a_name を頭に付けたキーで書く(&lt;name&gt;GaugeGUID・&lt;name&gt;BarTrackGUID など)</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, const std::string& a_name);
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context, const char* a_label);
 
 	private:
@@ -83,11 +83,9 @@ namespace App::Object
 		// ボタン操作 : このフレームに押されたボタン(下げるなら -1、上げるなら +1)
 		int UpdateButtons(Engine::GameObject::ObjectContext& a_context) const;
 
-		/// <summary>
-		/// スクロールバー操作のキー・パッド : バーが項目移動で選ばれている間、左右で刻みずつ動かす
-		/// </summary>
-		/// <returns>このフレームに動かす向き(下げるなら -1、上げるなら +1)</returns>
-		/// <remarks>選ばれている間は左右での項目移動を止める(上下では行を移れる)。押しっぱなしで繰り返す</remarks>
+		// スクロールバー操作のキー・パッド : バーが項目移動で選ばれている間、左右で刻みずつ動かす
+		// 選ばれている間は左右での項目移動を止める(上下では行を移れる)。押しっぱなしで繰り返す
+		// 戻り値 : このフレームに動かす向き(下げるなら -1、上げるなら +1)
 		int UpdateNavStep(Engine::GameObject::ObjectContext& a_context);
 
 		// 操作方法に合わせて UI を出し入れする

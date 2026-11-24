@@ -24,35 +24,39 @@ namespace Engine::Graphics::Pipeline
 
 namespace Editor::Inspector
 {
-	//======================================================================================
-	// 編集UIの受け口
-	//
-	// 実体は型ごとに1つで、状態を持たない。
-	// 編集対象は毎回引数で渡される
-	//======================================================================================
+	/// <summary>
+	/// 編集UIの受け口
+	///
+	/// 実体は型ごとに1つで、状態を持たない。
+	/// 編集対象は毎回引数で渡される
+	/// </summary>
 	class IPassEditor
 	{
 	public:
 
 		virtual ~IPassEditor() = default;
 
-		// ノードの中に出すもの。
-		// ここに詰めすぎると線が見えなくなるので、小さい表示だけにすること
+		/// <summary>
+		/// ノードの中に出すもの。
+		/// ここに詰めすぎると線が見えなくなるので、小さい表示だけにすること
+		/// </summary>
 		virtual void DrawNode(Graphics::Pipeline::Pass& a_pass) = 0;
 
-		// 選択中パスの詳細。戻り値は「どこまで反映し直す必要があるか」
-		//   Param     : 値を写すだけでよいもの(色・強度など)
-		//   Structure : フォーマットやスケールのようにリソースの要件が変わるもの
-		// 返し忘れると、設計図だけ変わって画面が変わらない状態になる
+		/// <summary>
+		/// 選択中パスの詳細。戻り値は「どこまで反映し直す必要があるか」
+		///   Param     : 値を写すだけでよいもの(色・強度など)
+		///   Structure : フォーマットやスケールのようにリソースの要件が変わるもの
+		/// 返し忘れると、設計図だけ変わって画面が変わらない状態になる
+		/// </summary>
 		virtual Graphics::Pipeline::EPassEditResult DrawDetail(Graphics::Pipeline::Pass& a_pass) = 0;
 	};
 
-	//======================================================================================
-	// 型付きの土台
-	//
-	// 派生は自分のパス型のまま受け取れる。
-	// 引かれた時点で型は一致しているので、ここでのキャストは安全
-	//======================================================================================
+	/// <summary>
+	/// 型付きの土台
+	///
+	/// 派生は自分のパス型のまま受け取れる。
+	/// 引かれた時点で型は一致しているので、ここでのキャストは安全
+	/// </summary>
 	template<class TPass>
 	class PassEditor : public IPassEditor
 	{
@@ -74,9 +78,7 @@ namespace Editor::Inspector
 		virtual Graphics::Pipeline::EPassEditResult OnDrawDetail(TPass& a_pass) = 0;
 	};
 
-	//======================================================================================
-	// パスの型 -> 編集UI
-	//======================================================================================
+	/// <summary>パスの型 -&gt; 編集UI</summary>
 	class PassEditorRegistry
 	{
 	public:
@@ -87,9 +89,11 @@ namespace Editor::Inspector
 		PassEditorRegistry(const PassEditorRegistry&) = delete;
 		PassEditorRegistry& operator=(const PassEditorRegistry&) = delete;
 
-		// パス型と編集UIを結びつける。
-		// 引数はそのまま編集UIのコンストラクタへ渡る
-		// (説明文だけが違うものを1つの実装で使い回すため)
+		/// <summary>
+		/// パス型と編集UIを結びつける。
+		/// 引数はそのまま編集UIのコンストラクタへ渡る
+		/// (説明文だけが違うものを1つの実装で使い回すため)
+		/// </summary>
 		template<class TPass, class TEditor, class... TArgs>
 		void Register(TArgs&&... a_args)
 		{
@@ -101,7 +105,7 @@ namespace Editor::Inspector
 				std::make_unique<TEditor>(std::forward<TArgs>(a_args)...));
 		}
 
-		// 実体の型から引く : 登録が無ければ nullptr
+		/// <summary>実体の型から引く : 登録が無ければ nullptr</summary>
 		IPassEditor* Find(const Graphics::Pipeline::Pass& a_pass) const;
 
 	private:

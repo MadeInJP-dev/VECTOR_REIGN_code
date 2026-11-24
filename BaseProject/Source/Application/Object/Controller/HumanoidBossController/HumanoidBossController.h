@@ -54,7 +54,7 @@ namespace App::Object
 		void HoldAppear() override { m_isHoldAppear = true; }
 		bool Appear(Engine::GameObject::ObjectContext& a_context) override { return Spawn(a_context); }
 
-		// 出ていて、ボスのエンティティがまだ残っている(死亡から消えるまでの間も数える)
+		/// <summary>出ていて、ボスのエンティティがまだ残っている(死亡から消えるまでの間も数える)</summary>
 		bool IsAlive() const override { return m_isSpawned && m_isEntityAlive; }
 
 		Math::Vector3 GetAppearPos() const override { return m_spawnPos; }

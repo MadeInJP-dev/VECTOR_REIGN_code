@@ -2,18 +2,13 @@
 
 namespace Engine::Resource
 {
-	//==========================================================
-	// 
-	// ノード：モデルを形成するメッシュを扱うための最小単位
-	// 
-	//==========================================================
+	/// <summary>ノード：モデルを形成するメッシュを扱うための最小単位</summary>
 	struct Node
 	{
 		Node() = default;
 		~Node() = default;
-		//NON_COPYABLE_MOVABLE(Node);
 
-		// ノードのセーブ
+		/// <summary>ノードのセーブ</summary>
 		void Archive(Persistence::Archive& a_ar,int a_idx);
 
 		std::string				name;						//ノード名

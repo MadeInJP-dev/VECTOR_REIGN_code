@@ -8,23 +8,23 @@ namespace App::Object
 {
 	class UIScreen;
 
-	//===============================================================================================
-	// プルダウンの操作 : 選択欄を押すと候補が開き、候補を押すとそれに決まって閉じる
-	//
-	// 選択肢の値の型を知らない部分だけを持つ(値の表は OptionEnumSelector が持つ)。
-	// 行の UI(OptionDropdownUI)もここが持ち、並べ方・保存・インスペクターは
-	// RefUI / GetUI を ScrollPanelBase の PlaceDropdown / ArchiveDropdown / DrawDropdownInspector へ渡す。
-	//
-	//   開く   … 選択欄を押す
-	//   閉じる … 候補を押す(選んで閉じる) / 選択欄をもう一度押す / 外を押す / 戻るキー
-	//
-	// 開いている間は、戻るキーで設定画面ごと閉じないよう、パネルの IsCapturingInput で知らせること
-	//
-	// 候補の入れ物 : 候補のボタンの親が UIScreen なら、候補はその入れ物ごと開け閉めする(UIManager の積み重ねに載る)。
-	// 入れ物をモーダルにしておけば、開いている間は裏の行へカーソルも項目移動も届かない。
-	// 入れ物が外から閉じられた(UIManager::Back など)ら、こちらも閉じた状態へ合わせる。
-	// 親が UIScreen でなければ、候補を1つずつ出し入れする
-	//===============================================================================================
+	/// <summary>
+	/// プルダウンの操作 : 選択欄を押すと候補が開き、候補を押すとそれに決まって閉じる
+	///
+	/// 選択肢の値の型を知らない部分だけを持つ(値の表は OptionEnumSelector が持つ)。
+	/// 行の UI(OptionDropdownUI)もここが持ち、並べ方・保存・インスペクターは
+	/// RefUI / GetUI を ScrollPanelBase の PlaceDropdown / ArchiveDropdown / DrawDropdownInspector へ渡す。
+	///
+	///   開く   … 選択欄を押す
+	///   閉じる … 候補を押す(選んで閉じる) / 選択欄をもう一度押す / 外を押す / 戻るキー
+	///
+	/// 開いている間は、戻るキーで設定画面ごと閉じないよう、パネルの IsCapturingInput で知らせること
+	///
+	/// 候補の入れ物 : 候補のボタンの親が UIScreen なら、候補はその入れ物ごと開け閉めする(UIManager の積み重ねに載る)。
+	/// 入れ物をモーダルにしておけば、開いている間は裏の行へカーソルも項目移動も届かない。
+	/// 入れ物が外から閉じられた(UIManager::Back など)ら、こちらも閉じた状態へ合わせる。
+	/// 親が UIScreen でなければ、候補を1つずつ出し入れする
+	/// </summary>
 	class OptionDropdown
 	{
 	public:
@@ -36,13 +36,13 @@ namespace App::Object
 		/// <returns>選ばれた候補の添え字。選ばれなければ -1</returns>
 		int Update(Engine::GameObject::ObjectContext& a_context, std::span<const char* const> a_names);
 
-		// 選択欄へ今の選択の名前を書き込む
+		/// <summary>選択欄へ今の選択の名前を書き込む</summary>
 		void SetFieldText(Engine::GameObject::ObjectContext& a_context, const std::string& a_text) const;
 
-		// 開いているか
+		/// <summary>開いているか</summary>
 		bool IsOpen() const { return m_isOpen; }
 
-		// 閉じる(パネルを閉じたときなど)
+		/// <summary>閉じる(パネルを閉じたときなど)</summary>
 		void Close() { m_isOpen = false; }
 
 		// 行の UI(見出し・選択欄・候補)

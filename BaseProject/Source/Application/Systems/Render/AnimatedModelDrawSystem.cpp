@@ -27,9 +27,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// GPU スキニングのモデルをラスタライズへ積む
-		/// </summary>
+		// GPU スキニングのモデルをラスタライズへ積む
 		void RunAnimatedModelDraw(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

@@ -48,9 +48,7 @@ namespace App::System
 			return Math::Random::Float((std::min)(a_min, a_max), (std::max)(a_min, a_max));
 		}
 
-		/// <summary>
-		/// 破片の EffectPrefab を1度だけまとめて撒く
-		/// </summary>
+		// 破片の EffectPrefab を1度だけまとめて撒く
 		void RunDebrisEmitter(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

@@ -5,31 +5,31 @@
 
 namespace App::Component
 {
-	//================================================================================
-	// 肩の武器(ミサイル)の一斉射
-	//
-	// 持ち主から「この相手たちへ撃て」という要求を受け、burstNum 発を撃ち出す。
-	// 実際に撃つのは MissileFireSystem(この武器の側)。
-	//
-	//   要求を出す側 : プレイヤー … MissileSalvoSystem(レティクルで溜めて、離した瞬間)
-	//                  ボス       … HumanoidBossController(間隔で頼む)
-	//   撃つ側       : MissileFireSystem … 要求を受けたら burstTime 間隔で1発ずつ(isBurst が false なら全弾同時)
-	//                                       撃ち切ったら waitTime たつまで次の要求を受けない
-	//
-	// ・何発撃てるか・どこから撃つかは武器の性能なので、持ち主ではなくこちらが持つ。
-	//   持ち主側(MissileLockComponent)は「誰をロックするか」だけを持つ。
-	// ・発射位置 : 銃口(MuzzleComponent)を基準に、firstPos から endPos まで等間隔に並べる(武器ローカル)。
-	//   columnNum で段を付けられる。段数で発射数を割り、1段ぶんを firstPos → endPos の横並び
-	//   (X / Z)に、段を firstPos.y → endPos.y の縦に並べる。1段なら Y も横並びと一緒に動く。
-	//   どちらも 0 なら全弾が銃口から出る。
-	// ・打ち出し(プレイヤーが撃つときだけ) : 最初に飛ぶ向きを、相手への向きから launchDir(武器ローカル。
-	//   ポッドの上など)へ launchBlend だけ寄せる。あとは誘導(HomingComponent)が相手へ曲げるので、
-	//   肩から上へ打ち出されてから食いつく形になる。敵の撃つミサイルは避けやすさの調整を崩さないよう寄せない。
-	// ・撃った手応え(プレイヤーが撃つときだけ) : 1発ごとに launchShake だけカメラを揺らす。
-	//   発射炎は銃口(MuzzleComponent)の muzzleEffect を撃った位置で頭から出し直す(MissileLaunchFeedbackSystem)。
-	// ・固定長配列なのは ECS コンポーネントに std::vector を持たせないため
-	//   (アーキタイプ移動やプレハブ経路で memcpy される)。
-	//================================================================================
+	/// <summary>
+	/// 肩の武器(ミサイル)の一斉射
+	///
+	/// 持ち主から「この相手たちへ撃て」という要求を受け、burstNum 発を撃ち出す。
+	/// 実際に撃つのは MissileFireSystem(この武器の側)。
+	///
+	///   要求を出す側 : プレイヤー … MissileSalvoSystem(レティクルで溜めて、離した瞬間)
+	///                  ボス       … HumanoidBossController(間隔で頼む)
+	///   撃つ側       : MissileFireSystem … 要求を受けたら burstTime 間隔で1発ずつ(isBurst が false なら全弾同時)
+	///                                       撃ち切ったら waitTime たつまで次の要求を受けない
+	///
+	/// ・何発撃てるか・どこから撃つかは武器の性能なので、持ち主ではなくこちらが持つ。
+	///   持ち主側(MissileLockComponent)は「誰をロックするか」だけを持つ。
+	/// ・発射位置 : 銃口(MuzzleComponent)を基準に、firstPos から endPos まで等間隔に並べる(武器ローカル)。
+	///   columnNum で段を付けられる。段数で発射数を割り、1段ぶんを firstPos → endPos の横並び
+	///   (X / Z)に、段を firstPos.y → endPos.y の縦に並べる。1段なら Y も横並びと一緒に動く。
+	///   どちらも 0 なら全弾が銃口から出る。
+	/// ・打ち出し(プレイヤーが撃つときだけ) : 最初に飛ぶ向きを、相手への向きから launchDir(武器ローカル。
+	///   ポッドの上など)へ launchBlend だけ寄せる。あとは誘導(HomingComponent)が相手へ曲げるので、
+	///   肩から上へ打ち出されてから食いつく形になる。敵の撃つミサイルは避けやすさの調整を崩さないよう寄せない。
+	/// ・撃った手応え(プレイヤーが撃つときだけ) : 1発ごとに launchShake だけカメラを揺らす。
+	///   発射炎は銃口(MuzzleComponent)の muzzleEffect を撃った位置で頭から出し直す(MissileLaunchFeedbackSystem)。
+	/// ・固定長配列なのは ECS コンポーネントに std::vector を持たせないため
+	///   (アーキタイプ移動やプレハブ経路で memcpy される)。
+	/// </summary>
 	struct MissileFireComponent
 	{
 		// 一度に扱える発射数の上限。burstNum はこれ以下に丸められる
@@ -53,15 +53,14 @@ namespace App::Component
 		float launchBlend = 0.45f;						// 最初の向きをどれだけ launchDir へ寄せるか(0 で相手へまっすぐ / 1 で launchDir)
 		float launchShake = 0.035f;						// 1発ごとのカメラの揺れ(CameraShakeResource の trauma)
 
-		// 実際に撃つ数(上限で丸めたもの)
+		/// <summary>実際に撃つ数(上限で丸めたもの)</summary>
 		int GetActiveBurstNum() const
 		{
 			return std::clamp(static_cast<int>(burstNum), 0, MISSILE_MAX);
 		}
 
 		//------------------------------------------------------------------------
-		// 要求(ランタイム。持ち主が書き、MissileFireSystem が受け取って下ろす)
-		//------------------------------------------------------------------------
+		/// <summary>要求(ランタイム。持ち主が書き、MissileFireSystem が受け取って下ろす)</summary>
 		struct Request
 		{
 			bool isRequested = false;
@@ -73,8 +72,7 @@ namespace App::Component
 		Request request = {};
 
 		//------------------------------------------------------------------------
-		// 発射中(ランタイム。MissileFireSystem だけが書く)
-		//------------------------------------------------------------------------
+		/// <summary>発射中(ランタイム。MissileFireSystem だけが書く)</summary>
 		struct Runtime
 		{
 			Engine::ECS::Entity fireTargets[MISSILE_MAX] = {};	// 各弾が追う相手
@@ -97,7 +95,7 @@ namespace App::Component
 		bool IsFiring() const { return runtimeData.fireCount < runtimeData.fireTotal; }
 		bool IsWaiting() const { return runtimeData.waitTimer > 0.0f; }
 
-		// 新しい要求を受けられるか(持ち主がロックを溜め始めてよいかの判断にも使う)
+		/// <summary>新しい要求を受けられるか(持ち主がロックを溜め始めてよいかの判断にも使う)</summary>
 		bool IsReady() const { return !IsFiring() && !IsWaiting() && !request.isRequested; }
 	};
 }

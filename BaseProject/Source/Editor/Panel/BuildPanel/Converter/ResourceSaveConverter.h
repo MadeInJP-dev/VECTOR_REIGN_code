@@ -5,18 +5,18 @@
 
 namespace Editor::Build
 {
-	//==========================================================================================
-	// リソースマネージャーで読み込み、そのリソースの保存処理を呼ぶコンバーター
-	//
-	// 保存処理は .oj* と .ob* を一緒に書くので、読み込んで保存し直すだけで製品用の形式が揃う。
-	// 派生は「保存の呼び方」だけを書く
-	//==========================================================================================
+	/// <summary>
+	/// リソースマネージャーで読み込み、そのリソースの保存処理を呼ぶコンバーター
+	///
+	/// 保存処理は .oj* と .ob* を一緒に書くので、読み込んで保存し直すだけで製品用の形式が揃う。
+	/// 派生は「保存の呼び方」だけを書く
+	/// </summary>
 	template<typename T>
 	class ResourceSaveConverter : public IAssetConverter
 	{
 	public:
 
-		// 受け持つ種別は T から引く(AssetTraits<T>::TYPE)
+		/// <summary>受け持つ種別は T から引く(AssetTraits&lt;T&gt;::TYPE)</summary>
 		explicit ResourceSaveConverter(const char* a_outputExtension)
 			: m_outputExtension(a_outputExtension)
 		{}

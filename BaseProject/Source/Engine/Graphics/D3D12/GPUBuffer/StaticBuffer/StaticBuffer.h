@@ -4,7 +4,7 @@
 
 namespace Engine::Graphics::D3D12
 {
-	// クラス作成用データ
+	/// <summary>クラス作成用データ</summary>
 	struct StaticBufferDesc
 	{
 		size_t elementNum = 0;
@@ -12,22 +12,22 @@ namespace Engine::Graphics::D3D12
 		D3D12_RESOURCE_FLAGS flags = D3D12_RESOURCE_FLAG_NONE;
 	};
 
-	//==========================================================================================
-	// 比較的更新頻度が少ないバッファ向け親クラス
-	//
-	// 中身はGPU専用(DEFAULT)のバッファに置き、CPUからはアップロードバッファを経由して送る。
-	// 送り方は使い方で分ける。
-	//
-	//   UpdateData + Update … アップロードバッファは1本だけ。
-	//                          作成時の初期化や、たまにしか書き換えないもの、
-	//                          あるいは持ち主自体がフレームごとに別(RenderContext など)のもの向け
-	//   UploadFrame        … 毎フレーム丸ごと書き換えるもの向け。
-	//                          フレームの数だけ区画を持つアップロードバッファを経由する
-	//
-	// 1本のアップロードバッファを毎フレーム書き換えてはいけない。
-	// CPUはGPUより最大 CPU_FRAME_COUNT-1 フレーム先を走っているので、
-	// 前のフレームのコピーがまだ読んでいる中身を上書きしてしまう
-	//==========================================================================================
+	/// <summary>
+	/// 比較的更新頻度が少ないバッファ向け親クラス
+	///
+	/// 中身はGPU専用(DEFAULT)のバッファに置き、CPUからはアップロードバッファを経由して送る。
+	/// 送り方は使い方で分ける。
+	///
+	///   UpdateData + Update … アップロードバッファは1本だけ。
+	///                          作成時の初期化や、たまにしか書き換えないもの、
+	///                          あるいは持ち主自体がフレームごとに別(RenderContext など)のもの向け
+	///   UploadFrame        … 毎フレーム丸ごと書き換えるもの向け。
+	///                          フレームの数だけ区画を持つアップロードバッファを経由する
+	///
+	/// 1本のアップロードバッファを毎フレーム書き換えてはいけない。
+	/// CPUはGPUより最大 CPU_FRAME_COUNT-1 フレーム先を走っているので、
+	/// 前のフレームのコピーがまだ読んでいる中身を上書きしてしまう
+	/// </summary>
 	class StaticBuffer : public DynamicBuffer
 	{
 	public:
@@ -37,7 +37,7 @@ namespace Engine::Graphics::D3D12
 
 		void Release() override;
 
-		// 作成
+		/// <summary>作成</summary>
 		bool Create(
 			Graphics::D3D12::Device* a_pDevice, 
 			DescriptorHeapManager* a_pHeapManager,
@@ -46,10 +46,10 @@ namespace Engine::Graphics::D3D12
 			const void* a_pInitData
 		);
 
-		// 更新
+		/// <summary>更新</summary>
 		void Update(GraphicsCommandList* a_pCmdList);
 
-		// データ更新
+		/// <summary>データ更新</summary>
 		void UpdateData(const void* a_data, size_t a_size) override;
 
 		/// <summary>
@@ -98,8 +98,10 @@ namespace Engine::Graphics::D3D12
 			const void* a_pData
 		);
 
-		// 派生関数
-		// ステート遷移
+		/// <summary>
+		/// 派生関数
+		/// ステート遷移
+		/// </summary>
 		void Barrier(Graphics::D3D12::GraphicsCommandList* a_pCmdList, D3D12_RESOURCE_STATES a_nextState) override;
 
 		// アクセサ

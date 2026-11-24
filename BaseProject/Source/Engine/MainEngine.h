@@ -128,13 +128,13 @@ namespace Engine
 		/// <summary> リソースマネージャー(アセットデータベースもこの中)参照 </summary>
 		Resource::ResourceManager* RefResourceManager() { return m_upResourceManager.get(); }
 
-		// 入力
+		/// <summary>入力</summary>
 		Input::InputManager* RefInputManager() { return m_upInputManager.get(); }
 
-		// オーディオ
+		/// <summary>オーディオ</summary>
 		Audio::AudioManager* RefAudioManager() { return m_upAudioManager.get(); }
 
-		// シーンの積み替え。解放(Release)はアプリ側が、ゲームより先に呼ぶ
+		/// <summary>シーンの積み替え。解放(Release)はアプリ側が、ゲームより先に呼ぶ</summary>
 		Scene::SceneManager* RefSceneManager() { return m_upSceneManager.get(); }
 
 		//----------------------------------------------------------------------------
@@ -146,7 +146,7 @@ namespace Engine
 		const Engine::EngineServices& GetEngineServices() const { return *m_upEngineServices; }
 		Engine::EngineServices* RefEngineServices() { return m_upEngineServices.get(); }
 
-		// ECS のアプリで1つのもの。シーンごとのワールドはここから作る
+		/// <summary>ECS のアプリで1つのもの。シーンごとのワールドはここから作る</summary>
 		ECS::ECSEngine* RefECSEngine() { return m_upECSEngine.get(); }
 
 		/// <summary>
@@ -159,7 +159,7 @@ namespace Engine
 		const Config::BuildConfig& GetBuildConfig() const { return m_buildConfig; }
 
 		/// <summary>
-		/// 遅延開放
+		/// 遅延解放
 		/// GPUの解放後フレームを跨いで解放したいものをstd::sharedptrに入れて解放する
 		/// GPUの解放後に処理したいものを入れて解放されたら処理を呼ぶ
 		/// </summary>

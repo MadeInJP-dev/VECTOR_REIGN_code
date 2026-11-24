@@ -84,9 +84,7 @@ namespace App::System
 			return _limit;
 		}
 
-		/// <summary>
-		/// バースト : 一度始まったら引き金を離しても撃ち切り、撃ち切ったら waitTime あけて次へ
-		/// </summary>
+		// バースト : 一度始まったら引き金を離しても撃ち切り、撃ち切ったら waitTime あけて次へ
 		void RunBurstFire(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,
@@ -133,9 +131,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 単発 : 引いた瞬間に1発。撃ってから waitTime たつまでは引き直しても撃たない
-		/// </summary>
+		// 単発 : 引いた瞬間に1発。撃ってから waitTime たつまでは引き直しても撃たない
 		void RunSemiAutoFire(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

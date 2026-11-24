@@ -4,9 +4,7 @@
 
 namespace Engine::Window
 {
-	//================================================================================
-	// ウィンドウクラス初期化用構造体
-	//================================================================================
+	/// <summary>ウィンドウクラス初期化用構造体</summary>
 	struct WindowDesc
 	{
 		UINT width = 0;									// ウィンドウの横幅
@@ -16,32 +14,32 @@ namespace Engine::Window
 		EWindowMode windowMode = EWindowMode::Windowed;	// ウィンドウモード
 	};
 
-	//================================================================================
-	// ウィンドウクラス
-	// 
-	// ウィンドウズのゲームウィンドウ設定
-	// アイコンやタイトルバーを管理
-	//================================================================================
+	/// <summary>
+	/// ウィンドウクラス
+	///
+	/// ウィンドウズのゲームウィンドウ設定
+	/// アイコンやタイトルバーを管理
+	/// </summary>
 	class NativeWindow
 	{
 	public:
 
-		// ウィンドウの作成
+		/// <summary>ウィンドウの作成</summary>
 		bool Create(const WindowDesc& a_desc);
 
-		// 解放処理
+		/// <summary>解放処理</summary>
 		void Release();
 
-		// メッセージ処理
+		/// <summary>メッセージ処理</summary>
 		bool ProcessMessage();
 
-		// タイトルの変更
+		/// <summary>タイトルの変更</summary>
 		void ChangeTitle(const std::string& a_title);
 
-		// ウィンドウモードの変更
+		/// <summary>ウィンドウモードの変更</summary>
 		void ChangeWindowMode(EWindowMode a_nextWindowMode);
 
-		// 今のウィンドウモード
+		/// <summary>今のウィンドウモード</summary>
 		EWindowMode GetWindowMode() const { return m_windowMode; }
 
 		/// <summary>
@@ -106,8 +104,10 @@ namespace Engine::Window
 		void SetCursorHidden(bool a_isHidden) { m_isCursorHidden = a_isHidden; }
 		bool IsCursorHidden() const { return m_isCursorHidden; }
 
-		// メモリ使用率取得
-		// バイト単位での取得
+		/// <summary>
+		/// メモリ使用率取得
+		/// バイト単位での取得
+		/// </summary>
 		double GetMemoryUsage() const;
 
 		//----------------------------------------------------------------------------------
@@ -148,16 +148,12 @@ namespace Engine::Window
 
 	private:
 
-		/// <summary>
-		/// クライアント領域が要求サイズになるようウィンドウ全体のサイズを補正する
-		/// 枠の太さはDPIによって変わるため、作成後の実測値から差分を求めて合わせる。
-		/// モニターの作業領域に収まらない場合は収まるところまで縮める
-		/// </summary>
+		// クライアント領域が要求サイズになるようウィンドウ全体のサイズを補正する
+		// 枠の太さはDPIによって変わるため、作成後の実測値から差分を求めて合わせる。
+		// モニターの作業領域に収まらない場合は収まるところまで縮める
 		void FitClientSize(UINT a_width, UINT a_height);
 
-		/// <summary>
-		/// 生のマウス入力(WM_INPUT)を受け取れるように登録する
-		/// </summary>
+		// 生のマウス入力(WM_INPUT)を受け取れるように登録する
 		void RegisterRawMouse();
 
 	private:

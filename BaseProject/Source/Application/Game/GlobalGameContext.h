@@ -27,7 +27,7 @@ namespace App::Game
 		Core::GUID shoulderWeaponPrefabGUID = {};	// 右肩の武器(MissileStateComponent)。E で撃つ
 		Core::GUID leftShoulderWeaponPrefabGUID = {};	// 左肩の武器(MissileStateComponent)。Q で撃つ
 
-		// 構成として使えるか(本体が決まっていれば使う。武器は空でもよい)
+		/// <summary>構成として使えるか(本体が決まっていれば使う。武器は空でもよい)</summary>
 		bool IsValid() const { return bodyPrefabGUID.IsValid(); }
 	};
 

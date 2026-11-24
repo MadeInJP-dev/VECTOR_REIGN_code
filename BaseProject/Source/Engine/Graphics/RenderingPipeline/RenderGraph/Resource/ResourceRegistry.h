@@ -25,17 +25,19 @@ namespace Engine::Graphics::Pipeline
 			EPassSlotType a_type
 		);
 
-		// 差し込んでいた外部リソースの登録を外す
+		/// <summary>差し込んでいた外部リソースの登録を外す</summary>
 		void RemoveImportedResource(const std::string& a_name);
 
-		// 外部リソースの配列を全消去
+		/// <summary>外部リソースの配列を全消去</summary>
 		void ClearImportedResource();
 
-		// 差し込まれている実体を名前で引く : 無ければ nullptr
+		/// <summary>差し込まれている実体を名前で引く : 無ければ nullptr</summary>
 		D3D12::GPUResource* FindImportedResource(const std::string& a_name) const;
 
-		// 控えてある外部リソースを、仮想リソースとして先頭に並べる。
-		// パスが知らないリソース(バックバッファなど)もここで席を持つ
+		/// <summary>
+		/// 控えてある外部リソースを、仮想リソースとして先頭に並べる。
+		/// パスが知らないリソース(バックバッファなど)もここで席を持つ
+		/// </summary>
 		void SetupImportedResources();
 
 		//----------------------------------------------------------------------------------
@@ -47,17 +49,17 @@ namespace Engine::Graphics::Pipeline
 		// 土台が無いと生成した時点で実サイズも占有サイズも出せない
 		VirtualResource& Request(const Slot& a_outputSlot, UINT64 a_baseWidth, UINT a_baseHeight);
 
-		// 識別子から仮想リソースを引く
+		/// <summary>識別子から仮想リソースを引く</summary>
 		Index<VirtualResource> Find(ResourceID a_resourceID) const;
 
 		// 識別子から仮想リソースの実体を引く : 無ければ nullptr
 		const VirtualResource* GetByID(ResourceID a_resourceID) const;
 		VirtualResource* RefByID(ResourceID a_resourceID);
 
-		// 消去
+		/// <summary>消去</summary>
 		void Clear();
 
-		// 仮想リソースだけを消去する : 外部リソースの控えは残す
+		/// <summary>仮想リソースだけを消去する : 外部リソースの控えは残す</summary>
 		void ClearVirtualResources();
 
 		// 参照

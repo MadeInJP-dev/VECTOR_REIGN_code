@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// カメラの速さ(TPSCameraStateComponent::currentSpeed01)から、
-	// カメラに付けたスピードラインのエフェクトへ出す量(params[0])を書くシステム
+	/// <summary>
+	/// カメラの速さ(TPSCameraStateComponent::currentSpeed01)から、
+	/// カメラに付けたスピードラインのエフェクトへ出す量(params[0])を書くシステム
+	/// </summary>
 	class SpeedLineSystem
 	{
 	public:

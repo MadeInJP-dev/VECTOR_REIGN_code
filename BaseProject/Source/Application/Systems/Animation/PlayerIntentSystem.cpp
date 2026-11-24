@@ -26,9 +26,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// プレイヤーの入力から、アニメーターのパラメータを書く
-		/// </summary>
+		// プレイヤーの入力から、アニメーターのパラメータを書く
 		void RunPlayerIntent(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

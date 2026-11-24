@@ -9,9 +9,7 @@ namespace Engine::Resource
 {
 	namespace
 	{
-		/// <summary>
-		/// 番号で配列を引く(無効・範囲外なら nullptr)
-		/// </summary>
+		// 番号で配列を引く(無効・範囲外なら nullptr)
 		template<typename T, typename Index>
 		T* FindByIndex(std::vector<T>& a_vec, Index a_index)
 		{

@@ -4,14 +4,12 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// ShadowTemporalAccumulationPass
-	//
-	// レイトレ影を前フレームの結果と混ぜて、時間方向にノイズをならす。
-	//
-	// History 出力を Temporal にして、偶数・奇数フレームで履歴を入れ替える(パスは1本)。
-	// HistoryOut を History へ繋ぐと、前フレームが書いたほうが入ってくる
-	//======================================================================================
+	/// <summary>
+	/// レイトレ影を前フレームの結果と混ぜて、時間方向にノイズをならす。
+	///
+	/// History 出力を Temporal にして、偶数・奇数フレームで履歴を入れ替える(パスは1本)。
+	/// HistoryOut を History へ繋ぐと、前フレームが書いたほうが入ってくる
+	/// </summary>
 	class ShadowTemporalAccumulationPass : public Pass
 	{
 	public:

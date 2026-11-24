@@ -23,14 +23,14 @@ namespace Engine::Resource
 		Blend = 2			// アルファ値に基づいて背景色と描画する色を混ぜる
 	};
 
-	// 値1つ(型紙の MaterialParamDesc と同じ並び)
+	/// <summary>値1つ(型紙の MaterialParamDesc と同じ並び)</summary>
 	struct MaterialValue
 	{
 		std::string		name;			// 型紙での名前
 		Math::Vector4	value = {};		// 値(使わない成分は 0)
 	};
 
-	// テクスチャ1枠(型紙の MaterialTextureDesc と同じ並び)
+	/// <summary>テクスチャ1枠(型紙の MaterialTextureDesc と同じ並び)</summary>
 	struct MaterialTexture
 	{
 		std::string		name;			// 型紙での名前
@@ -38,12 +38,12 @@ namespace Engine::Resource
 		Handle<Texture>	handle = {};	// 実行時に引いた実体
 	};
 
-	//======================================================================================
-	// 描画用のマテリアル
-	//
-	// 型紙の並びに従って詰めた値。描画のたびに名前で引き直さないよう、マテリアルが持っておく。
-	// テクスチャは SRV の番号ではなくハンドルで持つ(読み直しで番号が変わっても追いかけられる)
-	//======================================================================================
+	/// <summary>
+	/// 描画用のマテリアル
+	///
+	/// 型紙の並びに従って詰めた値。描画のたびに名前で引き直さないよう、マテリアルが持っておく。
+	/// テクスチャは SRV の番号ではなくハンドルで持つ(読み直しで番号が変わっても追いかけられる)
+	/// </summary>
 	struct MaterialRenderData
 	{
 		Math::Color		baseColor = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -101,7 +101,6 @@ namespace Engine::Resource
 
 		// ---- アクセサ ----
 		const MaterialTemplate& GetTemplate() const;
-		const std::vector<MaterialValue>& GetValues() const { return m_values; }
 		std::vector<MaterialValue>& RefValues() { return m_values; }				// エディターでの編集用(変えたら BuildRenderData)
 		const std::vector<MaterialTexture>& GetTextures() const { return m_textures; }
 		std::vector<MaterialTexture>& RefTextures() { return m_textures; }			// エディターでの編集用(変えたら BuildRenderData)

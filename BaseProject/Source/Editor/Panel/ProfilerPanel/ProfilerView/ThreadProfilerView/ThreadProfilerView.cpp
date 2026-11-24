@@ -39,10 +39,8 @@ namespace Editor
 			ImGui::TextUnformatted(a_label);
 		}
 
-		/// <summary>
-		/// 1フレームの内訳を横一本の帯で描く : Busy / JobWait / Idle
-		/// 各スレッドの帯を縦に並べると、どこが空いているかが一目で分かる
-		/// </summary>
+		// 1フレームの内訳を横一本の帯で描く : Busy / JobWait / Idle
+		// 各スレッドの帯を縦に並べると、どこが空いているかが一目で分かる
 		void DrawBreakdownBar(const Thread::ThreadProfileStats& a_stats)
 		{
 			const double _total = a_stats.busyMs + a_stats.jobWaitMs + a_stats.idleMs;

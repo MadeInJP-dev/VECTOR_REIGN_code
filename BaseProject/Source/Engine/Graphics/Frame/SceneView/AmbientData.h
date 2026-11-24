@@ -1,16 +1,18 @@
 ﻿#pragma once
 namespace Engine::Graphics
 {
-	// 環境データ
-	//
-	// シーン(Engine::Scene::SceneAmbient)が持ち、毎フレーム SceneView へ流し込む。
-	// 平行光はここではなく LightManager が持つ。
-	// 影とGIがレイを飛ばす先と、ディファードが足す光を1か所にまとめるため。
-	//
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/AmbientData.hlsli)と
-	//    1バイトもズレないよう、16バイト(float4)境界ごとに区切って並べること。
-	//    HLSL の定数バッファは float3 が16バイト境界をまたぐと次の境界へ押し出される。
-	//    定数バッファの256バイト境界は CBAllocator が置き場所を取るときにそろえるので、構造体には付けない
+	/// <summary>
+	/// 環境データ
+	///
+	/// シーン(Engine::Scene::SceneAmbient)が持ち、毎フレーム SceneView へ流し込む。
+	/// 平行光はここではなく LightManager が持つ。
+	/// 影とGIがレイを飛ばす先と、ディファードが足す光を1か所にまとめるため。
+	///
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/AmbientData.hlsli)と
+	///    1バイトもズレないよう、16バイト(float4)境界ごとに区切って並べること。
+	///    HLSL の定数バッファは float3 が16バイト境界をまたぐと次の境界へ押し出される。
+	///    定数バッファの256バイト境界は CBAllocator が置き場所を取るときにそろえるので、構造体には付けない
+	/// </summary>
 	struct AmbientData
 	{
 		// 環境光

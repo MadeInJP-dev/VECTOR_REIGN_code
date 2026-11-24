@@ -92,19 +92,19 @@ namespace Engine::Graphics::Animation
 		bool isBuildPose = true;
 	};
 
-	//===========================================
-	// アニメーターから生成されるインスタンス
-	//
-	// エンティティが使う際に発行されてエンティティごとの現在のデータを管理する。
-	// コンポーネントには含めずにリソースとしてプールに入れて管理し、
-	// そのハンドルをコンポーネントに持たせる。
-	// レイヤーごとに合成する処理もここで行うためバッファも持つ。
-	//
-	// ・設計図・モデル・出力先は引数で受け取り、ワールドもリソースマネージャーの持ち主も知らない
-	// ・出力は今のプール(ノードポーズ・ボーン行列)の自分の範囲。描画は範囲のハンドルを引いて積む
-	// ・Init / Release はメインスレッド(プールを伸ばす)、Update はワーカーから呼んでよい
-	//   (1体のインスタンスに触るワーカーは1つだけ。ハンドルを2体で共有しないこと)
-	//===========================================
+	/// <summary>
+	/// アニメーターから生成されるインスタンス
+	///
+	/// エンティティが使う際に発行されてエンティティごとの現在のデータを管理する。
+	/// コンポーネントには含めずにリソースとしてプールに入れて管理し、
+	/// そのハンドルをコンポーネントに持たせる。
+	/// レイヤーごとに合成する処理もここで行うためバッファも持つ。
+	///
+	/// ・設計図・モデル・出力先は引数で受け取り、ワールドもリソースマネージャーの持ち主も知らない
+	/// ・出力は今のプール(ノードポーズ・ボーン行列)の自分の範囲。描画は範囲のハンドルを引いて積む
+	/// ・Init / Release はメインスレッド(プールを伸ばす)、Update はワーカーから呼んでよい
+	///   (1体のインスタンスに触るワーカーは1つだけ。ハンドルを2体で共有しないこと)
+	/// </summary>
 	class AnimatorInstance
 	{
 	public:
@@ -170,9 +170,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>パラメーターの値を返す(遷移の前、PreUpdate で書く)</summary>
 		ParamSet& RefParam() { return m_param; }
 
-		/// <summary>パラメーターの値を返す</summary>
-		const ParamSet& GetParam() const { return m_param; }
-
 		//--------------------------------------------------------------------------------------------
 		// 取得
 		//--------------------------------------------------------------------------------------------
@@ -195,13 +192,6 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_layerIndex">レイヤーの番号</param>
 		/// <returns>ノード。無ければ nullptr</returns>
 		const AnimatorNode* GetCurrentNode(const Animator& a_animator, size_t a_layerIndex) const;
-
-		/// <summary>レイヤーが今そのステートにいるか</summary>
-		/// <param name="a_animator">設計図</param>
-		/// <param name="a_layerIndex">レイヤーの番号</param>
-		/// <param name="a_nodeNameHash">ノード名のハッシュ</param>
-		/// <returns>いれば true</returns>
-		bool IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const;
 
 		/// <summary>
 		/// ステートごとの加算の効き(ノードの additiveWeight)を、遷移中は消えていくノードと入り具合で混ぜて返す
@@ -226,45 +216,29 @@ namespace Engine::Graphics::Animation
 		// 更新の段
 		//--------------------------------------------------------------------------------------------
 
-		/// <summary>全レイヤーのステート遷移と、単発レイヤーのきっかけを見る</summary>
-		/// <param name="a_ctx">更新に要るもの</param>
+		// 全レイヤーのステート遷移と、単発レイヤーのきっかけを見る
 		void AdvanceStates(const AnimatorUpdateContext& a_ctx);
 
-		/// <summary>レイヤーを並び順に評価して、ノードポーズの local へ合成する</summary>
-		/// <param name="a_ctx">更新に要るもの</param>
-		/// <param name="a_nodePose">出力先のノードポーズ</param>
+		// レイヤーを並び順に評価して、ノードポーズの local へ合成する
 		void EvaluateLayers(const AnimatorUpdateContext& a_ctx, std::span<Resource::NodePoseMatrix> a_nodePose);
 
-		/// <summary>再生位置・遷移・単発の効きを進める</summary>
-		/// <param name="a_ctx">更新に要るもの</param>
+		// 再生位置・遷移・単発の効きを進める
 		void AdvanceTimes(const AnimatorUpdateContext& a_ctx);
 
-		/// <summary>local を親から順に掛けて world を組む(モデル空間)</summary>
-		/// <param name="a_model">モデル</param>
-		/// <param name="a_nodePose">ノードポーズ</param>
+		// local を親から順に掛けて world を組む(モデル空間)
 		void BuildWorld(const Resource::Model& a_model, std::span<Resource::NodePoseMatrix> a_nodePose) const;
 
-		/// <summary>world とバインドの逆行列からボーン行列を作る</summary>
-		/// <param name="a_model">モデル</param>
-		/// <param name="a_nodePose">ノードポーズ</param>
-		/// <param name="a_bones">出力先のボーン行列</param>
+		// world とバインドの逆行列からボーン行列を作る
 		void BuildBones(const Resource::Model& a_model, std::span<const Resource::NodePoseMatrix> a_nodePose, std::span<Resource::BoneMatrix> a_bones) const;
 
 		//--------------------------------------------------------------------------------------------
 		// 補助
 		//--------------------------------------------------------------------------------------------
 
-		/// <summary>
-		/// 今のノードを消えていく側へ積み、次のノードへ入るブレンドを始める(今のノードを書き換える前に呼ぶ)
-		/// </summary>
-		/// <param name="a_rState">レイヤーの状態</param>
-		/// <param name="a_blendDuration">入りきるまでの時間(秒)。0 以下ならブレンドしない</param>
+		// 今のノードを消えていく側へ積み、次のノードへ入るブレンドを始める(今のノードを書き換える前に呼ぶ)
 		static void BeginTransition(LayerState& a_rState, float a_blendDuration);
 
-		/// <summary>レイヤーの重み(固定値 × 重みのパラメーター)を返す</summary>
-		/// <param name="a_animator">設計図</param>
-		/// <param name="a_layerIndex">レイヤーの番号</param>
-		/// <returns>0〜1</returns>
+		// レイヤーの重み(固定値 × 重みのパラメーター)を返す
 		float CalcLayerWeight(const Animator& a_animator, size_t a_layerIndex) const;
 
 	private:

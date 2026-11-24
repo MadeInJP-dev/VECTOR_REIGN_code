@@ -1,15 +1,17 @@
 ﻿#pragma once
 namespace Engine::Graphics
 {
-	// 境界面1枚ぶんの描画データ(定数バッファ b1)
-	//
-	// BoundaryPass が面ごとに定数バッファへ詰めて、板ポリ1枚(6頂点)を描く。
-	// 面の数は多くても立方体の6枚ほどなので、インスタンシングせず1枚ずつ描いている。
-	//
-	// float4 の行に収まるように並べる。
-	// (row0〜3: worldMat / row4: color / row5: 基準点+見え始め / row6: 並べる数+ずらし
-	//  / row7: 一番濃い距離+テクスチャ+時間+走査線の本数 / row8: 走査線・ノイズ・明滅の濃さ)
-	// ※ HLSL 側(Common/RootParameters/BoundaryData.hlsli)と並びを合わせること
+	/// <summary>
+	/// 境界面1枚ぶんの描画データ(定数バッファ b1)
+	///
+	/// BoundaryPass が面ごとに定数バッファへ詰めて、板ポリ1枚(6頂点)を描く。
+	/// 面の数は多くても立方体の6枚ほどなので、インスタンシングせず1枚ずつ描いている。
+	///
+	/// float4 の行に収まるように並べる。
+	/// (row0〜3: worldMat / row4: color / row5: 基準点+見え始め / row6: 並べる数+ずらし
+	///  / row7: 一番濃い距離+テクスチャ+時間+走査線の本数 / row8: 走査線・ノイズ・明滅の濃さ)
+	/// ※ HLSL 側(Common/RootParameters/BoundaryData.hlsli)と並びを合わせること
+	/// </summary>
 	struct BoundaryDrawData
 	{
 		// 板(1x1, XY 平面)をワールドへ移す行列。

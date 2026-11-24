@@ -36,9 +36,7 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
-		/// <summary>
-		/// 追跡 : プレイヤー方向へ進み、間合いを保つ
-		/// </summary>
+		// 追跡 : プレイヤー方向へ進み、間合いを保つ
 		void ChaseTarget(
 	const Engine::ECS::SystemContext& a_ctx,
 	const Component::TargetEntityComponent& a_target,
@@ -100,9 +98,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 最後に見た地点へ向かう
-		/// </summary>
+		// 最後に見た地点へ向かう
 		void MoveToLastSeen(const Component::LocalTransformComponent& a_trs, Component::PatrolComponent& a_patrol, float a_dt, Math::Vector3& a_outMoveDir, float& a_outThrottle)
 		{
 			a_patrol.lostTimer += a_dt;
@@ -131,9 +127,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// その場で見渡し、時間が来たら徘徊へ戻る
-		/// </summary>
+		// その場で見渡し、時間が来たら徘徊へ戻る
 		void LookAroundInPlace(Component::PatrolComponent& a_patrol, float a_dt)
 		{
 			a_patrol.lostTimer += a_dt;
@@ -151,9 +145,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 徘徊 : 「ランダム方向へ歩く → 立ち止まって首を振る」の繰り返し(旋回は LookAroundSystem)
-		/// </summary>
+		// 徘徊 : 「ランダム方向へ歩く → 立ち止まって首を振る」の繰り返し(旋回は LookAroundSystem)
 		void Wander(const Component::LocalTransformComponent& a_trs, Component::PatrolComponent& a_patrol, float a_dt, Math::Vector3& a_outMoveDir, float& a_outThrottle)
 		{
 			a_patrol.wanderTimer -= a_dt;

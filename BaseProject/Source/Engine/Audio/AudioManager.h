@@ -113,7 +113,7 @@ namespace Engine::Audio
 		// 席の外で発行した音(エディターの試聴など)と、席を返した後に残った音は素通し(1.0)
 		//----------------------------------------------------------------------------------
 
-		// 席を取る。返った番号はシーンが閉じるまで持っておく
+		/// <summary>席を取る。返った番号はシーンが閉じるまで持っておく</summary>
 		VolumeScopeID AddVolumeScope(const SoundVolume& a_volume);
 
 		/// <summary>
@@ -125,7 +125,7 @@ namespace Engine::Audio
 		/// </remarks>
 		void SetVolumeScope(VolumeScopeID a_id, const SoundVolume& a_volume);
 
-		// 席を返す。その席の札が付いた音は以降素通しになる(普通はシーンと一緒に返却済み)
+		/// <summary>席を返す。その席の札が付いた音は以降素通しになる(普通はシーンと一緒に返却済み)</summary>
 		void RemoveVolumeScope(VolumeScopeID a_id);
 
 		// 今の席 : これから発行する音に付く札。張り替えは VolumeScopeGuard で行う
@@ -185,7 +185,7 @@ namespace Engine::Audio
 		/// <returns>鳴らしてよいか</returns>
 		bool CanPlaySound(const Core::GUID& a_guid, float a_minInterval, uint32_t a_maxConcurrent);
 
-		// 鳴らしたことを記録する(最後に鳴らした時刻と、鳴っている声)
+		/// <summary>鳴らしたことを記録する(最後に鳴らした時刻と、鳴っている声)</summary>
 		void NotifySoundPlayed(const Core::GUID& a_guid, const Handle<Resource::SoundInstance>& a_handle);
 
 	private:
@@ -193,10 +193,8 @@ namespace Engine::Audio
 		// 鳴っているものすべてへ音量を送り直す
 		void RefreshAllVolume();
 
-		/// <summary>
-		/// 出力音量(AudioConfig::outputGainDb)をオーディオエンジンへ送る
-		/// </summary>
-		/// <remarks>前に送った値と同じなら何もしない。設定画面で変えた値は次の Update で届く</remarks>
+		// 出力音量(AudioConfig::outputGainDb)をオーディオエンジンへ送る
+		// 前に送った値と同じなら何もしない。設定画面で変えた値は次の Update で届く
 		void ApplyOutputGain();
 
 	private:
@@ -249,14 +247,14 @@ namespace Engine::Audio
 		std::vector<Handle<Resource::SoundInstance>> m_releaseOnFinishHandles;
 	};
 
-	//======================================================================================
-	// 今の席を張り替えて、スコープを抜けるときに戻す
-	//
-	//     Audio::VolumeScopeGuard _guard(pAudioManager, sceneScopeID);
-	//     world.Update();		// ここで発行した音はそのシーンの音量で鳴る
-	//
-	// 入れ子にしてよい(抜けるときは張る前の席へ戻す)。AudioManager が無ければ何もしない
-	//======================================================================================
+	/// <summary>
+	/// 今の席を張り替えて、スコープを抜けるときに戻す
+	///
+	///     Audio::VolumeScopeGuard _guard(pAudioManager, sceneScopeID);
+	///     world.Update();		// ここで発行した音はそのシーンの音量で鳴る
+	///
+	/// 入れ子にしてよい(抜けるときは張る前の席へ戻す)。AudioManager が無ければ何もしない
+	/// </summary>
 	class VolumeScopeGuard
 	{
 	public:

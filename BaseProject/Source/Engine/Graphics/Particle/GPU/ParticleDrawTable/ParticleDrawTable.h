@@ -7,28 +7,28 @@
 
 namespace Engine::Graphics::Particle
 {
-	//======================================================================================
-	// 描画設定の表と、粒をまとめて描く一覧
-	//
-	// 粒は深度を書かないので、奥から順に描かないと正しく重ならない。
-	// アセットごとに描くと、違うアセットの粒どうしの前後は描く順(SortOrder)で決まってしまう。
-	// そこで加算・半透明を問わず全アセットの粒を1本の一覧へ集め、カメラから遠い順に並べて1回で描く
-	// (合成はプリマルチプライド。加算の粒は α = 0 を出すので、下地を隠さず足すだけになる)。
-	// 加算を別に後から足すと、煙の奥にある炎まで煙の上に乗って見えるため、同じ一覧に入れている。
-	//
-	// ・描画設定の表 : アセット1つぶんの設定(粒バッファ・絵・色・重ね方など)を1件にして並べたもの。
-	//   毎フレーム、シミュレーションが更新するプールのぶんを組み直して送る(BeginBuild → AddRecord → Commit)。
-	//   粒は「表の番号 + 粒の番号」を1つの uint に詰めて一覧へ積み、描くときに表を引く。
-	//   並べられなかったフレームはアセットごとに描き、表の番号はルート定数で渡す。
-	// ・並べる一覧 : 集める先(キー付き、2のべき乗)と、並んだ結果(描く一覧)と、間接描画の引数。
-	//   シミュレーションが集めて並べ、ParticlePass が読む。
-	//
-	// 状態の約束 : フレームの頭は COMMON。シミュレーションで UAV にして集めて並べ、
-	// 描く一覧は NON_PIXEL_SHADER_RESOURCE、引数は INDIRECT_ARGUMENT へ。
-	// フレームの終わり(FinishFrame)で COMMON へ戻す。並べ替え用は並べ終わったら COMMON へ戻す
-	//
-	// ※ メインスレッドからだけ呼ぶこと
-	//======================================================================================
+	/// <summary>
+	/// 描画設定の表と、粒をまとめて描く一覧
+	///
+	/// 粒は深度を書かないので、奥から順に描かないと正しく重ならない。
+	/// アセットごとに描くと、違うアセットの粒どうしの前後は描く順(SortOrder)で決まってしまう。
+	/// そこで加算・半透明を問わず全アセットの粒を1本の一覧へ集め、カメラから遠い順に並べて1回で描く
+	/// (合成はプリマルチプライド。加算の粒は α = 0 を出すので、下地を隠さず足すだけになる)。
+	/// 加算を別に後から足すと、煙の奥にある炎まで煙の上に乗って見えるため、同じ一覧に入れている。
+	///
+	/// ・描画設定の表 : アセット1つぶんの設定(粒バッファ・絵・色・重ね方など)を1件にして並べたもの。
+	///   毎フレーム、シミュレーションが更新するプールのぶんを組み直して送る(BeginBuild → AddRecord → Commit)。
+	///   粒は「表の番号 + 粒の番号」を1つの uint に詰めて一覧へ積み、描くときに表を引く。
+	///   並べられなかったフレームはアセットごとに描き、表の番号はルート定数で渡す。
+	/// ・並べる一覧 : 集める先(キー付き、2のべき乗)と、並んだ結果(描く一覧)と、間接描画の引数。
+	///   シミュレーションが集めて並べ、ParticlePass が読む。
+	///
+	/// 状態の約束 : フレームの頭は COMMON。シミュレーションで UAV にして集めて並べ、
+	/// 描く一覧は NON_PIXEL_SHADER_RESOURCE、引数は INDIRECT_ARGUMENT へ。
+	/// フレームの終わり(FinishFrame)で COMMON へ戻す。並べ替え用は並べ終わったら COMMON へ戻す
+	///
+	/// ※ メインスレッドからだけ呼ぶこと
+	/// </summary>
 	class ParticleDrawTable
 	{
 	public:
@@ -37,8 +37,10 @@ namespace Engine::Graphics::Particle
 		~ParticleDrawTable() = default;
 		NON_COPYABLE_NON_MOVABLE(ParticleDrawTable);
 
-		// 並べ替え用の1件 : キー(遠いほど小さい)と描く一覧の1件
-		// ※ シェーダーの uint2(SortParticleShader.hlsl)と並びを合わせること
+		/// <summary>
+		/// 並べ替え用の1件 : キー(遠いほど小さい)と描く一覧の1件
+		/// ※ シェーダーの uint2(SortParticleShader.hlsl)と並びを合わせること
+		/// </summary>
 		struct SortEntry
 		{
 			uint32_t key = 0;
@@ -50,9 +52,11 @@ namespace Engine::Graphics::Particle
 		//------------------------------------------------------------------
 		void BeginBuild();
 
-		// 1アセットぶんを積む。番号は Commit で決まる。
-		// a_capacity : そのプールの容量(集める先の大きさに足す)
-		// a_sortOrder / a_name : 距離が同じ粒の描く順(SortOrder の小さい順、同じなら名前順)
+		/// <summary>
+		/// 1アセットぶんを積む。番号は Commit で決まる。
+		/// a_capacity : そのプールの容量(集める先の大きさに足す)
+		/// a_sortOrder / a_name : 距離が同じ粒の描く順(SortOrder の小さい順、同じなら名前順)
+		/// </summary>
 		void AddRecord(
 			const Handle<Resource::ParticlesAsset>& a_handle,
 			const ParticleDrawRecord& a_record,
@@ -60,7 +64,7 @@ namespace Engine::Graphics::Particle
 			int a_sortOrder,
 			std::string_view a_name);
 
-		// 表を並べて番号を決め、GPU へ送る。粒を集める先も要る大きさにそろえる
+		/// <summary>表を並べて番号を決め、GPU へ送る。粒を集める先も要る大きさにそろえる</summary>
 		void Commit(
 			Graphics::D3D12::Device* a_pDevice,
 			Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,
@@ -71,7 +75,7 @@ namespace Engine::Graphics::Particle
 		bool IsRecordReady() const { return m_isRecordReady; }
 		UINT GetRecordSRVIndex() const;
 
-		// そのアセットの表の番号。このフレームに積んでいなければ空
+		/// <summary>そのアセットの表の番号。このフレームに積んでいなければ空</summary>
 		std::optional<uint32_t> FindRecordIndex(const Handle<Resource::ParticlesAsset>& a_handle) const;
 
 		//------------------------------------------------------------------
@@ -100,7 +104,7 @@ namespace Engine::Graphics::Particle
 		// 描く一覧と引数を COMMON へ戻して、印を下ろす(カメラごとの描画がすべて読み終わった後)
 		void FinishFrame(Graphics::D3D12::GraphicsCommandList* a_pCmdList);
 
-		// GPU のバッファを返す(DescriptorHeapManager より先に呼ぶ)
+		/// <summary>GPU のバッファを返す(DescriptorHeapManager より先に呼ぶ)</summary>
 		void Release();
 
 	private:

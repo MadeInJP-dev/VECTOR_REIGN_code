@@ -28,8 +28,10 @@ namespace Engine::Physics
 {
 	class PhysicsEngine;
 
-	// PhysicsWorld を作るときの大きさ。
-	// PhysicsSystem::Init で先に確保されるので、プレビュー用のワールドは小さくしておく
+	/// <summary>
+	/// PhysicsWorld を作るときの大きさ。
+	/// PhysicsSystem::Init で先に確保されるので、プレビュー用のワールドは小さくしておく
+	/// </summary>
 	struct PhysicsWorldDesc
 	{
 		uint32_t maxBodies				= 65536;	// ボイド4000体 + 地形 + 弾 を余裕で収める
@@ -37,7 +39,7 @@ namespace Engine::Physics
 		uint32_t maxContactConstraints	= 10240;
 		Math::Vector3 gravity			= { 0.0f, -9.81f, 0.0f };	// 作った直後の重力。シーンを開くと ScenePhysics の値で上書きされる
 
-		// エフェクトエディターのプレビュー用
+		/// <summary>エフェクトエディターのプレビュー用</summary>
 		static PhysicsWorldDesc MakePreview() noexcept
 		{
 			PhysicsWorldDesc _desc;
@@ -52,7 +54,7 @@ namespace Engine::Physics
 	// アプリの Layer のビットはこの範囲(7ビット)に収めること
 	inline constexpr uint32_t QUERY_ALL_LAYERS = 0x7Fu;
 
-	// レイが当たったところ
+	/// <summary>レイが当たったところ</summary>
 	struct RayHit
 	{
 		ECS::Entity entity = ECS::Limits::INVALID_ENTITY;	// 当たったボディの持ち主
@@ -61,7 +63,7 @@ namespace Engine::Physics
 		float distance = 0.0f;			// 始点からの距離
 	};
 
-	// 形状(球など)が当たったところ
+	/// <summary>形状(球など)が当たったところ</summary>
 	struct ShapeHit
 	{
 		ECS::Entity entity = ECS::Limits::INVALID_ENTITY;	// 当たったボディの持ち主
@@ -77,7 +79,7 @@ namespace Engine::Physics
 		DrawBounds,		// 描画メッシュ全体のAABBの箱(寸法を持たない Mesh 以外の形状=弾・ミサイル・ボイド)
 	};
 
-	// モデルからボディを作るときに渡すもの
+	/// <summary>モデルからボディを作るときに渡すもの</summary>
 	struct ModelBodyDesc
 	{
 		ECS::Entity owner = ECS::Limits::INVALID_ENTITY;	// 持ち主。削除のときに照合する
@@ -93,14 +95,14 @@ namespace Engine::Physics
 		uint32_t mask = 0;		// 当たりに行く相手(collideLayer のビット)
 	};
 
-	//======================================================================================
-	// シーン(ECSワールド)ごとの物理空間
-	//
-	// World のリソースとして持つ(CreateSceneWorld で足す)。
-	// システムからは a_ctx.pWorld->RefResource<Engine::Physics::PhysicsWorld>() で引く。
-	//
-	// Jolt の型は外へ出さない。ボディの出し入れやクエリはここに口を足していく
-	//======================================================================================
+	/// <summary>
+	/// シーン(ECSワールド)ごとの物理空間
+	///
+	/// World のリソースとして持つ(CreateSceneWorld で足す)。
+	/// システムからは a_ctx.pWorld-&gt;RefResource&lt;Engine::Physics::PhysicsWorld&gt;() で引く。
+	///
+	/// Jolt の型は外へ出さない。ボディの出し入れやクエリはここに口を足していく
+	/// </summary>
 	class PhysicsWorld
 	{
 	public:
@@ -110,33 +112,43 @@ namespace Engine::Physics
 		~PhysicsWorld();
 		NON_COPYABLE_NON_MOVABLE(PhysicsWorld);
 
-		// 1ステップ進める。判定クエリ(Physics フェーズ)の前に呼ぶ。
-		// 作ったボディの空間への追加もここでまとめて行う
+		/// <summary>
+		/// 1ステップ進める。判定クエリ(Physics フェーズ)の前に呼ぶ。
+		/// 作ったボディの空間への追加もここでまとめて行う
+		/// </summary>
 		void Update(float a_dt);
 
-		// 追加待ちのボディを空間へ入れる(進めはしない)。
-		// Update の中でも呼ばれる。シーンの読み込み中は Update を回さないので、
-		// 作ったボディを読み込みのうちに入れておくためにこれだけを呼ぶ
+		/// <summary>
+		/// 追加待ちのボディを空間へ入れる(進めはしない)。
+		/// Update の中でも呼ばれる。シーンの読み込み中は Update を回さないので、
+		/// 作ったボディを読み込みのうちに入れておくためにこれだけを呼ぶ
+		/// </summary>
 		void FlushPendingBodies();
 
 		//----------------------------------------------------------------------------------
 		// ボディ
 		//----------------------------------------------------------------------------------
 
-		// モデルからボディを作る。
-		// 空間へ入るのは次の Update(Start で作れば、そのフレームの判定クエリに間に合う)。
-		// 作れなかったときは無効な札を返す
+		/// <summary>
+		/// モデルからボディを作る。
+		/// 空間へ入るのは次の Update(Start で作れば、そのフレームの判定クエリに間に合う)。
+		/// 作れなかったときは無効な札を返す
+		/// </summary>
 		BodyHandle CreateModelBody(const Resource::ResourceManager& a_resourceManager, const ModelBodyDesc& a_desc);
 
-		// 動くボディの位置・向き・拡大率を合わせる(瞬間移動)。
-		// Update フェーズ(SyncPhysicsBodySystem)で毎フレーム呼ぶ。
-		// a_owner が作ったときの持ち主と違えば何もしない。
-		// ボディごとにロックを取るので、別々のボディなら複数のスレッドから同時に呼んでよい
-		// (クエリや PhysicsSystem::Update とは同時に呼ばないこと。依存の宣言で離してある)
+		/// <summary>
+		/// 動くボディの位置・向き・拡大率を合わせる(瞬間移動)。
+		/// Update フェーズ(SyncPhysicsBodySystem)で毎フレーム呼ぶ。
+		/// a_owner が作ったときの持ち主と違えば何もしない。
+		/// ボディごとにロックを取るので、別々のボディなら複数のスレッドから同時に呼んでよい
+		/// (クエリや PhysicsSystem::Update とは同時に呼ばないこと。依存の宣言で離してある)
+		/// </summary>
 		void SetBodyTransform(BodyHandle a_handle, ECS::Entity a_owner, const Math::Matrix& a_worldMat);
 
-		// ボディを消す。a_owner が作ったときの持ち主と違えば何もしない
-		// (コンポーネントの中身ごと複製されたエンティティが、他人のボディを消さないため)
+		/// <summary>
+		/// ボディを消す。a_owner が作ったときの持ち主と違えば何もしない
+		/// (コンポーネントの中身ごと複製されたエンティティが、他人のボディを消さないため)
+		/// </summary>
 		void DestroyBody(BodyHandle a_handle, ECS::Entity a_owner);
 
 		//----------------------------------------------------------------------------------
@@ -148,7 +160,7 @@ namespace Engine::Physics
 		// 三角形は表裏どちらにも当たる
 		//----------------------------------------------------------------------------------
 
-		// レイ。いちばん手前の1つを返す。方向は正規化しなくてよい
+		/// <summary>レイ。いちばん手前の1つを返す。方向は正規化しなくてよい</summary>
 		bool CastRay(const Math::Ray& a_ray, uint32_t a_queryMask, ECS::Entity a_ignore, RayHit& a_outHit) const;
 
 		// カプセル(線分 A-B + 半径)を押し出す。反復して床と壁などを順に解決する。
@@ -192,9 +204,11 @@ namespace Engine::Physics
 		// 確認用
 		//----------------------------------------------------------------------------------
 
-		// 判定メッシュのボディのワールドAABBを積む(静的=水色、動く=黄色)。
-		// 箱で概算しているもの(弾・ボイド)は数が多く、線の上限を食い潰すので描かない。
-		// 表示の可否は DebugDraw 側のオプションが決める
+		/// <summary>
+		/// 判定メッシュのボディのワールドAABBを積む(静的=水色、動く=黄色)。
+		/// 箱で概算しているもの(弾・ボイド)は数が多く、線の上限を食い潰すので描かない。
+		/// 表示の可否は DebugDraw 側のオプションが決める
+		/// </summary>
 		void DrawDebug(Graphics::DebugDraw* a_pDebugDraw) const;
 
 		bool IsValid() const { return m_upPhysicsSystem != nullptr; }

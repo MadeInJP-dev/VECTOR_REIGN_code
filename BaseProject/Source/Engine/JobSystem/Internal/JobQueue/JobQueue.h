@@ -10,7 +10,7 @@ namespace Engine::Thread
 		bool TryPop(Job*& a_pOutJob);
 		bool TrySteal(Job*& a_pOutJob);
 
-		// 待っているスレッドが代わりに回してよいもの(Job::isHelpable)だけを前から探して取る
+		/// <summary>待っているスレッドが代わりに回してよいもの(Job::isHelpable)だけを前から探して取る</summary>
 		bool TryStealHelpable(Job*& a_pOutJob);
 
 	private:

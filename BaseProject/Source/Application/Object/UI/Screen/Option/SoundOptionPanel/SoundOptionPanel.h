@@ -6,26 +6,26 @@
 
 namespace App::Object
 {
-	//===============================================================================================
-	// 設定画面のサウンド設定
-	//
-	// 配置と記憶のみ
-	// スクロール処理はベースクラスに任せる
-	// 描画範囲は親に任せる
-	//
-	// ・マスター・BGM・SE・UI の音量を、数値の行(NumericMutate。ボタンかスクロールバーかはエディターで選ぶ)で並べる。
-	// ・値の実体は UserData(SoundSettings, 0〜100)。ここが持つのは表示用の写しで、開いたときに読み直す。
-	// ・変えた瞬間に UserData へ書き、鳴らす側(AudioManager)へも流し込むので、その場で音が変わる。
-	//   プレイヤーの音量は作り手の音量(シーンの SceneAudio)へ掛け合わされる。
-	//===============================================================================================
+	/// <summary>
+	/// 設定画面のサウンド設定
+	///
+	/// 配置と記憶のみ
+	/// スクロール処理はベースクラスに任せる
+	/// 描画範囲は親に任せる
+	///
+	/// ・マスター・BGM・SE・UI の音量を、数値の行(NumericMutate。ボタンかスクロールバーかはエディターで選ぶ)で並べる。
+	/// ・値の実体は UserData(SoundSettings, 0〜100)。ここが持つのは表示用の写しで、開いたときに読み直す。
+	/// ・変えた瞬間に UserData へ書き、鳴らす側(AudioManager)へも流し込むので、その場で音が変わる。
+	///   プレイヤーの音量は作り手の音量(シーンの SceneAudio)へ掛け合わされる。
+	/// </summary>
 	class SoundOptionPanel final : public ScrollPanelBase
 	{
 	public:
 
-		// パネルの名前(保存の区切りにも使うので変えないこと)
+		/// <summary>パネルの名前(保存の区切りにも使うので変えないこと)</summary>
 		const char* GetPanelName() const override { return "Sound"; }
 
-		// 開かれたとき : 音量の写しを UserData から読み直す
+		/// <summary>開かれたとき : 音量の写しを UserData から読み直す</summary>
 		void OnOpen(Engine::GameObject::ObjectContext& a_context) override;
 
 	protected:

@@ -15,30 +15,30 @@ namespace App::Object
 	class UIBase;
 	class UIScreen;
 
-	//======================================================================================
-	// 画面全体の UI を見る係(ワールドリソース。ワールド = シーンごとに1つ)
-	//
-	// ・一覧 : 置いてある UI(UIBase の系統)は Awake で名乗り、Release で外れる。
-	//   持つのはハンドルだけで、実体はいつも ObjectManager から引き直す
-	//   (消えた UI を指していても、引けなければ飛ばすだけで済む)。
-	//
-	// ・Z順 : 手前からの並び(CollectFrontToBack)は描画と同じ決まりで作る。
-	//   画面での Z順(親込みの layer)が大きいほど手前、同じ値ならヒエラルキーで後に回る(後に描かれる)ほうが手前。
-	//   当たり判定もエディターでの選択も、この並びを手前から見る。
-	//
-	// ・当たり判定 : カーソルを受け取る UI を、1フレームに1回だけここで決める(ResolveCursor)。
-	//   各 UI に「受け付けるか・内側か・押している最中か」を聞き、
-	//   押している最中のものがあればそれ、無ければ手前から見て最初に内側だったものが受け取る。
-	//   遮るだけの UI(UIElement の BlockCursor)が勝ったときは、誰も反応しない。
-	//   決めるのは UISelectable::Update の頭(全員の PreUpdate が済んだ後)。順番に関係なく同じ答えになる。
-	//
-	// ・パネル : 開いているパネル(UIScreen)を開いた順に積み重ねて持つ。
-	//   一番上のモーダルのパネルが開いている間、その中に無い UI はカーソルを受け取らない
-	//   (項目移動グループも動かない。UINavigationGroup が IsBlockedByModal を見る)。
-	//   戻る(Back)は、戻るで閉じるパネルのうち一番上のものを閉じる。
-	//
-	// ワールドごとに置くので、重ねたシーン(ポーズ・設定画面)の UI とは混ざらない。
-	//======================================================================================
+	/// <summary>
+	/// 画面全体の UI を見る係(ワールドリソース。ワールド = シーンごとに1つ)
+	///
+	/// ・一覧 : 置いてある UI(UIBase の系統)は Awake で名乗り、Release で外れる。
+	///   持つのはハンドルだけで、実体はいつも ObjectManager から引き直す
+	///   (消えた UI を指していても、引けなければ飛ばすだけで済む)。
+	///
+	/// ・Z順 : 手前からの並び(CollectFrontToBack)は描画と同じ決まりで作る。
+	///   画面での Z順(親込みの layer)が大きいほど手前、同じ値ならヒエラルキーで後に回る(後に描かれる)ほうが手前。
+	///   当たり判定もエディターでの選択も、この並びを手前から見る。
+	///
+	/// ・当たり判定 : カーソルを受け取る UI を、1フレームに1回だけここで決める(ResolveCursor)。
+	///   各 UI に「受け付けるか・内側か・押している最中か」を聞き、
+	///   押している最中のものがあればそれ、無ければ手前から見て最初に内側だったものが受け取る。
+	///   遮るだけの UI(UIElement の BlockCursor)が勝ったときは、誰も反応しない。
+	///   決めるのは UISelectable::Update の頭(全員の PreUpdate が済んだ後)。順番に関係なく同じ答えになる。
+	///
+	/// ・パネル : 開いているパネル(UIScreen)を開いた順に積み重ねて持つ。
+	///   一番上のモーダルのパネルが開いている間、その中に無い UI はカーソルを受け取らない
+	///   (項目移動グループも動かない。UINavigationGroup が IsBlockedByModal を見る)。
+	///   戻る(Back)は、戻るで閉じるパネルのうち一番上のものを閉じる。
+	///
+	/// ワールドごとに置くので、重ねたシーン(ポーズ・設定画面)の UI とは混ざらない。
+	/// </summary>
 	class UIManager
 	{
 	public:
@@ -57,7 +57,7 @@ namespace App::Object
 		/// <param name="a_handle">外す UI のハンドル。一覧に無ければ何もしない</param>
 		void Unregister(const Engine::GameObject::ObjectHandle& a_handle);
 
-		// 一覧に載っている UI の数(もう消えたものを指していても数える)
+		/// <summary>一覧に載っている UI の数(もう消えたものを指していても数える)</summary>
 		size_t GetCount() const { return m_handles.size(); }
 
 		/// <summary>
@@ -99,10 +99,10 @@ namespace App::Object
 		// ここは「どれが上か」だけを持つ(パネルが表示の切り替わりを知らせてくる)
 		//-----------------------------------------------------------------------
 
-		// パネルを開く(出して一番上へ積む)
+		/// <summary>パネルを開く(出して一番上へ積む)</summary>
 		void Open(UIScreen& a_screen);
 
-		// パネルを閉じる(隠して積み重ねから外す)
+		/// <summary>パネルを閉じる(隠して積み重ねから外す)</summary>
 		void Close(UIScreen& a_screen);
 
 		/// <summary>
@@ -112,11 +112,8 @@ namespace App::Object
 		/// <remarks>モーダルのパネルより下にあるものは閉じない(見えている窓を飛ばして裏を閉じない)</remarks>
 		bool Back();
 
-		// 戻るで閉じられるパネルがあるか(Back が何かを閉じるか。操作説明の「戻る」の出し入れ用)
+		/// <summary>戻るで閉じられるパネルがあるか(Back が何かを閉じるか。操作説明の「戻る」の出し入れ用)</summary>
 		bool CanBack() const;
-
-		// 一番上に開いているパネル(無ければ nullptr)
-		UIScreen* FindTopScreen() const;
 
 		/// <summary>
 		/// モーダルのパネルに塞がれているか
@@ -134,10 +131,10 @@ namespace App::Object
 		/// <returns>一番上が 0。積まれていなければ -1</returns>
 		int FindScreenDepth(const Engine::GameObject::ObjectHandle& a_handle) const;
 
-		// パネルが開いた(UIScreen が表示の切り替わりで呼ぶ)。もう積まれていれば一番上へ移す
+		/// <summary>パネルが開いた(UIScreen が表示の切り替わりで呼ぶ)。もう積まれていれば一番上へ移す</summary>
 		void OnScreenOpened(const Engine::GameObject::ObjectHandle& a_handle);
 
-		// パネルが閉じた(UIScreen が表示の切り替わりと解放で呼ぶ)
+		/// <summary>パネルが閉じた(UIScreen が表示の切り替わりと解放で呼ぶ)</summary>
 		void OnScreenClosed(const Engine::GameObject::ObjectHandle& a_handle);
 
 		//-----------------------------------------------------------------------
@@ -180,10 +177,10 @@ namespace App::Object
 	};
 }
 
-//==========================================================================================
-// エディター用 : シーン設定パネルの Resources タブに一覧を出す。
-// 毎フレーム作り直す中身なので、保存(Archive)は書かない
-//==========================================================================================
+/// <summary>
+/// エディター用 : シーン設定パネルの Resources タブに一覧を出す。
+/// 毎フレーム作り直す中身なので、保存(Archive)は書かない
+/// </summary>
 template<>
 struct Engine::ECS::ResourceTraits<App::Object::UIManager>
 {

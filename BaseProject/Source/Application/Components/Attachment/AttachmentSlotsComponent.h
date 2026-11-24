@@ -7,10 +7,12 @@
 
 namespace App::Component
 {
-	// アタッチメント1スロット分。
-	// GUID を保存し、Awake で AttachmentSlotLinkSystem が id を解決する。
-	// GUID が空で id だけ入っているものは、プレハブの即時生成が付けたもの
-	// (相手が GUIDComponent を持たない。プレイヤーの武器など)。
+	/// <summary>
+	/// アタッチメント1スロット分。
+	/// GUID を保存し、Awake で AttachmentSlotLinkSystem が id を解決する。
+	/// GUID が空で id だけ入っているものは、プレハブの即時生成が付けたもの
+	/// (相手が GUIDComponent を持たない。プレイヤーの武器など)。
+	/// </summary>
 	struct AttachmentSlot
 	{
 		Core::GUID		 guid = {};												// シリアライズ用

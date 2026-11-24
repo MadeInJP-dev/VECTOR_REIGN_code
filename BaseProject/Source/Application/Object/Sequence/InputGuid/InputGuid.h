@@ -5,21 +5,21 @@
 
 namespace App::Object
 {
-	//==========================================================================================
-	// 戦闘中の操作説明(画面左下の板)
-	//
-	// 見た目(板・キーの札・「ミサイル発射」などの文字)はシーンに置いた UI が持つ。
-	// キーボードとコントローラーの表示の出し分けは、各 UI のコントローラー用の飾り(GamepadDecoration)が行う。
-	// ここが持つのは、板と「TAB 操作説明」の札をいつ出すかだけ。
-	//
-	//   Panel … 操作説明の板(UI)。行は子に置く(親が隠れると子も隠れる)
-	//   Hint  … 板を隠している間に出す札(UI)。「TAB で出せる」ことを知らせる
-	//
-	// ・ユーザー設定の「操作説明」(GameSettings::isControlGuideVisible)が切られている間は、板も札も出さない。
-	// ・入っているときは、最初は VisibleTime 秒だけ板を出し、過ぎたら隠して札を出す。
-	// ・その後は切り替えのアクション(既定 : Tab / Back ボタン)を押すたびに板と札を入れ替える。
-	//   一度切り替えたら時間では消えない(最初の時間内に押しても同じ)。
-	//==========================================================================================
+	/// <summary>
+	/// 戦闘中の操作説明(画面左下の板)
+	///
+	/// 見た目(板・キーの札・「ミサイル発射」などの文字)はシーンに置いた UI が持つ。
+	/// キーボードとコントローラーの表示の出し分けは、各 UI のコントローラー用の飾り(GamepadDecoration)が行う。
+	/// ここが持つのは、板と「TAB 操作説明」の札をいつ出すかだけ。
+	///
+	///   Panel … 操作説明の板(UI)。行は子に置く(親が隠れると子も隠れる)
+	///   Hint  … 板を隠している間に出す札(UI)。「TAB で出せる」ことを知らせる
+	///
+	/// ・ユーザー設定の「操作説明」(GameSettings::isControlGuideVisible)が切られている間は、板も札も出さない。
+	/// ・入っているときは、最初は VisibleTime 秒だけ板を出し、過ぎたら隠して札を出す。
+	/// ・その後は切り替えのアクション(既定 : Tab / Back ボタン)を押すたびに板と札を入れ替える。
+	///   一度切り替えたら時間では消えない(最初の時間内に押しても同じ)。
+	/// </summary>
 	class InputGuid final : public Engine::GameObject::BaseObject
 	{
 	public:
@@ -70,18 +70,11 @@ namespace App::Object
 
 	private:
 
-		/// <summary>
-		/// ユーザー設定で操作説明が入っているか
-		/// </summary>
-		/// <remarks>設定を引けないワールド(エディターの確認用など)では入っている扱い</remarks>
+		// ユーザー設定で操作説明が入っているか
+		// 設定を引けないワールド(エディターの確認用など)では入っている扱い
 		static bool IsEnabledByUserSetting(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 板と札の出し入れを入れる(今と同じなら書かない)
-		/// </summary>
-		/// <param name="a_context">オブジェクトに配られるサービス</param>
-		/// <param name="a_isPanelShown">板を出すか</param>
-		/// <param name="a_isHintShown">札を出すか</param>
+		// 板と札の出し入れを入れる(今と同じなら書かない)
 		void ApplyVisible(Engine::GameObject::ObjectContext& a_context, bool a_isPanelShown, bool a_isHintShown) const;
 
 	private:

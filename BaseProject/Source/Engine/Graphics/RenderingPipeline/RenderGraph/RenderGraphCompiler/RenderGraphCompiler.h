@@ -20,11 +20,11 @@ namespace Engine::Graphics::Pipeline
 	class RenderGraph;
 	class VirtualResource;
 
-	// =====================================================================================
-	// コンパイル結果
-	//
-	// 実行に必要なものはこれで全部。失敗したときは isSuccess が false で中身は空
-	// =====================================================================================
+	/// <summary>
+	/// コンパイル結果
+	///
+	/// 実行に必要なものはこれで全部。失敗したときは isSuccess が false で中身は空
+	/// </summary>
 	struct CompileResult
 	{
 		bool isSuccess = false;								// 実行できる形になったか
@@ -89,7 +89,6 @@ namespace Engine::Graphics::Pipeline
 		// 仮想リソースフェーズ
 		//----------------------------------------------------------------------------------
 		void BuildVirtualResources();	// 出来上がった配線から仮想リソースを組みなおす
-		void ResolveStoreOps();			// 出力したリソースが後続で使われるかどうかを StoreOp に落とす
 
 		// リソースの生存区間を出す : 各仮想リソースが持つ
 		void BuildResourceLifetimes(const std::vector<CompiledPass>& a_compiledPassVec);

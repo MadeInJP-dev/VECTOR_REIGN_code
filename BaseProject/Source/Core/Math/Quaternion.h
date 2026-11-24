@@ -33,7 +33,7 @@ namespace Core::Math
 			: x(a_x), y(a_y), z(a_z), w(a_w) {}
 
 		//-----------------------------------------------------------------------------------------------------
-		// DirectX 相互変換
+		/// <summary>DirectX 相互変換</summary>
 		constexpr Quaternion(const DirectX::XMFLOAT4& a_value) noexcept
 			: x(a_value.x), y(a_value.y), z(a_value.z), w(a_value.w) {}
 		operator DXSM::Quaternion() const noexcept { return DXSM::Quaternion(x, y, z, w); }
@@ -112,7 +112,7 @@ namespace Core::Math
 		static Quaternion Slerp(const Quaternion& a_a, const Quaternion& a_b, float a_t) noexcept;
 
 		//-----------------------------------------------------------------------------------------------------
-		// Constants
+		/// <summary>Constants</summary>
 		static constexpr Quaternion Identity() noexcept { return { 0.0f, 0.0f, 0.0f, 1.0f }; }
 	};
 }

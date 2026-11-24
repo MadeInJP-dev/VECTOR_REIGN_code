@@ -42,9 +42,7 @@ namespace Engine::Thread
 		std::atomic<uint64_t> jobCount = 0;
 		std::atomic<uint64_t> stealCount = 0;
 
-		/// <summary>
-		/// 状態を切り替える (持ち主のスレッドのみ)
-		/// </summary>
+		// 状態を切り替える (持ち主のスレッドのみ)
 		EThreadState Transition(EThreadState a_next, int64_t a_now)
 		{
 			const auto _prev = static_cast<EThreadState>(state.load(std::memory_order_relaxed));
@@ -66,9 +64,7 @@ namespace Engine::Thread
 			return _prev;
 		}
 
-		/// <summary>
-		/// 状態ごとの合計を、今の状態の途中経過まで含めて読む (メインスレッドのみ)
-		/// </summary>
+		// 状態ごとの合計を、今の状態の途中経過まで含めて読む (メインスレッドのみ)
 		void Sample(int64_t a_now, int64_t (&a_outTicks)[STATE_COUNT]) const
 		{
 			int64_t _begin = 0;

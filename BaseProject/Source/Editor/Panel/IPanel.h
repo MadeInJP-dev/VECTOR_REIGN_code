@@ -35,7 +35,7 @@ namespace Editor
 		virtual ImGuiWindowFlags GetFlags() const { return 0; }			// ウィンドウフラグ
 		virtual EPanelDock GetDefaultDock() const { return EPanelDock::Bottom; }	// 既定の置き場所
 
-		// 開いているか(ImGui::Begin の閉じるボタンが書き換えるので参照で渡す)
+		/// <summary>開いているか(ImGui::Begin の閉じるボタンが書き換えるので参照で渡す)</summary>
 		bool& RefIsOpen() { return m_isOpen; }
 
 	private:

@@ -57,7 +57,7 @@ namespace App::WorldResource
 		Count,
 	};
 
-	// 現在値と最大値
+	/// <summary>現在値と最大値</summary>
 	struct HUDGaugeValue
 	{
 		float current = 0.0f;
@@ -66,7 +66,7 @@ namespace App::WorldResource
 		bool isLocked = false;	// 今は使えない状態か(オーバーヒートで撃てない間など)
 	};
 
-	// 判定の円(px, 左上原点)。描く側はこの位置と大きさに絵を合わせる
+	/// <summary>判定の円(px, 左上原点)。描く側はこの位置と大きさに絵を合わせる</summary>
 	struct HUDReticle
 	{
 		Math::Vector2 center = {};
@@ -74,7 +74,7 @@ namespace App::WorldResource
 		bool isValid = false;
 	};
 
-	// 画面に映っている敵1体ぶん
+	/// <summary>画面に映っている敵1体ぶん</summary>
 	struct HUDTargetMark
 	{
 		Math::Vector2 screenPos = {};	// スクリーン座標(px, 左上原点)
@@ -142,7 +142,7 @@ namespace App::WorldResource
 			return gauges[static_cast<size_t>(a_subject)][static_cast<size_t>(a_kind)];
 		}
 
-		// このフレームぶんを作り直す前に空へ戻す(積み上げる hitSerial は残す)
+		/// <summary>このフレームぶんを作り直す前に空へ戻す(積み上げる hitSerial は残す)</summary>
 		void ClearFrame()
 		{
 			const uint32_t _hitSerial = hitSerial;

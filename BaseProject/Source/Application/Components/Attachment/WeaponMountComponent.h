@@ -11,18 +11,16 @@ namespace App::Component
 		LeftShoulder,	// 左肩 : 肩の武器(ミサイル。Q)。※ 保存値なので末尾に足すこと
 	};
 
-	//==========================================================================================
-	// WeaponMountComponent
-	//
-	// 機体(プレイヤーの本体)の子に置く「武器の取り付け口」の印。
-	//
-	// ・取り付け口は手や肩のノードに FollowAnimationNodeComponent で追従するだけの空のエンティティ。
-	//   武器はその子として出す(PlayerSpawner が出撃構成から付ける)。
-	// ・手の位置(どのノードか)は機体ごとに違い、握り方のずれ(武器のローカル位置)は武器ごとに違う。
-	//   取り付け口を挟むと、機体と武器を別々のプレハブにしたまま組み合わせられる。
-	// ・付けた武器は、本体の AttachmentSlotsComponent の対応するスロットへ ID で入る
-	//   (RightHand → rightWeapon / LeftHand → leftWeapon / RightShoulder → missile / LeftShoulder → leftMissile)。
-	//==========================================================================================
+	/// <summary>
+	/// 機体(プレイヤーの本体)の子に置く「武器の取り付け口」の印。
+	///
+	/// ・取り付け口は手や肩のノードに FollowAnimationNodeComponent で追従するだけの空のエンティティ。
+	///   武器はその子として出す(PlayerSpawner が出撃構成から付ける)。
+	/// ・手の位置(どのノードか)は機体ごとに違い、握り方のずれ(武器のローカル位置)は武器ごとに違う。
+	///   取り付け口を挟むと、機体と武器を別々のプレハブにしたまま組み合わせられる。
+	/// ・付けた武器は、本体の AttachmentSlotsComponent の対応するスロットへ ID で入る
+	///   (RightHand → rightWeapon / LeftHand → leftWeapon / RightShoulder → missile / LeftShoulder → leftMissile)。
+	/// </summary>
 	struct WeaponMountComponent
 	{
 		EWeaponMount mount = EWeaponMount::RightHand;

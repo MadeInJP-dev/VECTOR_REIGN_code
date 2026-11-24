@@ -42,13 +42,13 @@ namespace App::Object
 	{
 	public:
 
-		// 初期化処理 : 出し入れに使うマネージャーを覚える
+		/// <summary>初期化処理 : 出し入れに使うマネージャーを覚える</summary>
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : ボタンへの差し込みと、カーソルが乗っているミッションの追跡
+		/// <summary>更新処理 : ボタンへの差し込みと、カーソルが乗っているミッションの追跡</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
@@ -66,20 +66,20 @@ namespace App::Object
 		/// </remarks>
 		void SetVisible(bool a_isVisible) override;
 
-		// 出撃の確認ボックスを出しているか
+		/// <summary>出撃の確認ボックスを出しているか</summary>
 		bool IsConfirmOpen() const { return m_confirmIndex >= 0; }
 
-		// 出撃の確認ボックスを閉じる(戻るを押したとき。CANCEL と同じ)
+		/// <summary>出撃の確認ボックスを閉じる(戻るを押したとき。CANCEL と同じ)</summary>
 		void CancelConfirm() { CloseConfirm(); }
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "MissionSelect"; }
 
-		// インスペクター : ミッション一覧と確認ボックスの設定
+		/// <summary>インスペクター : ミッション一覧と確認ボックスの設定</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

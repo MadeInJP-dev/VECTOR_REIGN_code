@@ -33,7 +33,7 @@ namespace App::System
 		// 親を辿る深さの上限(親子が循環していても止まるように)
 		constexpr int MAX_DEPTH = 8;
 
-		/// <summary>取り付け口ごとのトリガーと強さのパラメーター(EWeaponMount と同じ並び)</summary>
+		// 取り付け口ごとのトリガーと強さのパラメーター(EWeaponMount と同じ並び)
 		struct RecoilParam
 		{
 			UINT triggerHash;
@@ -47,14 +47,7 @@ namespace App::System
 			{ Core::String::ToHash("RecoilShoulderL"),	Core::String::ToHash("RecoilShoulderLWeight") },
 		};
 
-		/// <summary>
-		/// 武器から親を辿り、取り付け口の種類と、アニメーターを持つ機体を引く
-		/// </summary>
-		/// <param name="a_world">ワールド</param>
-		/// <param name="a_weapon">武器のエンティティ</param>
-		/// <param name="a_outMount">取り付け口の種類</param>
-		/// <param name="a_outBody">機体</param>
-		/// <returns>どちらも見つかったら true</returns>
+		// 武器から親を辿り、取り付け口の種類と、アニメーターを持つ機体を引く
 		bool ResolveMountAndBody(Engine::ECS::World& a_world, Engine::ECS::Entity a_weapon, Component::EWeaponMount& a_outMount, Engine::ECS::Entity& a_outBody)
 		{
 			bool _hasMount = false;
@@ -82,12 +75,7 @@ namespace App::System
 			return false;
 		}
 
-		/// <summary>
-		/// 撃った武器の反動のレイヤーを、機体のアニメーターで頭から再生させる
-		/// </summary>
-		/// <param name="a_world">ワールド</param>
-		/// <param name="a_weapon">撃った武器</param>
-		/// <param name="a_strength">強さ(レイヤーの効き)</param>
+		// 撃った武器の反動のレイヤーを、機体のアニメーターで頭から再生させる
 		void PullRecoil(Engine::ECS::World& a_world, Engine::ECS::Entity a_weapon, float a_strength)
 		{
 			if (!(a_strength > 0.0f)) return;

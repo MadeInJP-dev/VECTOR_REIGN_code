@@ -48,10 +48,10 @@ namespace Engine::Graphics::D3D12
 		/// <param name="a_currentFrameFence"></param>
 		void Update(uint64_t a_currentFrameFence);
 
-		// 領域の使われ方(計測用)
+		/// <summary>領域の使われ方(計測用)</summary>
 		RangeAllocatorStats GetRangeStats() const { return m_rangeAllocator.GetStats(); }
 
-		// 使っている範囲の終わり(要素数)。同じオフセットで並走するバッファの実メモリを合わせるのに使う
+		/// <summary>使っている範囲の終わり(要素数)。同じオフセットで並走するバッファの実メモリを合わせるのに使う</summary>
 		uint32_t GetUsedEnd() const { return m_rangeAllocator.GetUsedEnd(); }
 
 	private:

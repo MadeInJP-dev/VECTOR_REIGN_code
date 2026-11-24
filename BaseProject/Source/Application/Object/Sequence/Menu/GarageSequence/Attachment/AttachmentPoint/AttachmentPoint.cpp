@@ -32,12 +32,8 @@ namespace App::Object::Garage
 		constexpr const char* DECO_NAME = "Name";	// 武器の名前
 		constexpr const char* DECO_ICON = "Icon";	// 武器の絵
 
-		/// <summary>
-		/// 出撃構成の取り付け口の武器を指す
-		/// </summary>
-		/// <param name="a_loadout">出撃構成</param>
-		/// <param name="a_mount">取り付け口</param>
-		/// <returns>武器のプレハブの GUID の置き場所。取り付け口が範囲外なら nullptr</returns>
+		// 出撃構成の取り付け口の武器を指す
+		// 戻り値 : 武器のプレハブの GUID の置き場所。取り付け口が範囲外なら nullptr
 		Core::GUID* RefLoadoutWeapon(Game::PlayerLoadout& a_loadout, Component::EWeaponMount a_mount)
 		{
 			switch (a_mount)

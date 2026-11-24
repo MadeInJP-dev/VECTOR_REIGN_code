@@ -34,13 +34,15 @@ namespace Editor
 		EPanelDock GetDefaultDock() const override { return EPanelDock::Bottom; }
 		void OnDrawImGui(EditorContext& a_editContext) override;
 
-		// ログのクリア
+		/// <summary>ログのクリア</summary>
 		void Clear();
 
-		// ログを1行積む。
-		// 書式は解釈しないので、'%' を含む文字列(パスや割合)でも落ちない。
-		// 積む側はログ用マクロ(ENGINE_LOG など)で、ここへは
-		// MainEditor が登録したコールバック越しに届く
+		/// <summary>
+		/// ログを1行積む。
+		/// 書式は解釈しないので、'%' を含む文字列(パスや割合)でも落ちない。
+		/// 積む側はログ用マクロ(ENGINE_LOG など)で、ここへは
+		/// MainEditor が登録したコールバック越しに届く
+		/// </summary>
 		void AddLogRow(const char* a_text);
 
 	private:

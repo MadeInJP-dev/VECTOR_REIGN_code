@@ -34,17 +34,17 @@ namespace Engine::Graphics::Animation
 		LagBody,	// 空中だけ : 速度による体全体の流れ(腰を支点に、進行方向の逆へ脚が流れる)
 	};
 
-	//===========================================
-	// 狙い・遅れ・前のめりの加算
-	//
-	// 5つの系統が地上 ⇔ 空中の切り替え(airBlend)と前のめりの回転を共有しているので、1種類のまま持つ。
-	// 回す向きはバインドポーズ基準(モデル空間の回転をボーン空間へ移して、今の local の前から掛ける)
-	//
-	// 使う入力 : 体の向き・狙う向き(どちらもワールドの回転)・速度・空中か・前のめりの段階
-	//===========================================
+	/// <summary>
+	/// 狙い・遅れ・前のめりの加算
+	///
+	/// 5つの系統が地上 ⇔ 空中の切り替え(airBlend)と前のめりの回転を共有しているので、1種類のまま持つ。
+	/// 回す向きはバインドポーズ基準(モデル空間の回転をボーン空間へ移して、今の local の前から掛ける)
+	///
+	/// 使う入力 : 体の向き・狙う向き(どちらもワールドの回転)・速度・空中か・前のめりの段階
+	/// </summary>
 	struct AdditivePoseSettings
 	{
-		// 加算するボーン1本
+		/// <summary>加算するボーン1本</summary>
 		struct Bone
 		{
 			std::string nodeName;									// 対象ノード名
@@ -89,15 +89,15 @@ namespace Engine::Graphics::Animation
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//===========================================
-	// 腰のひねり
-	//
-	// 体(上半身)の向きと脚の向きの差の分だけ、腰をモデル空間の Y 軸まわりにひねり、
-	// 腰の直下の上半身の根元を同じだけ逆にひねって打ち消す。
-	// 脚は地上では進む向きへ寄せ、空中では体の正面へ戻す
-	//
-	// 使う入力 : 体の向き・脚を向ける速度・空中か
-	//===========================================
+	/// <summary>
+	/// 腰のひねり
+	///
+	/// 体(上半身)の向きと脚の向きの差の分だけ、腰をモデル空間の Y 軸まわりにひねり、
+	/// 腰の直下の上半身の根元を同じだけ逆にひねって打ち消す。
+	/// 脚は地上では進む向きへ寄せ、空中では体の正面へ戻す
+	///
+	/// 使う入力 : 体の向き・脚を向ける速度・空中か
+	/// </summary>
 	struct LowerBodyTurnSettings
 	{
 		// 使う入力
@@ -119,15 +119,15 @@ namespace Engine::Graphics::Animation
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//===========================================
-	// 決まった構え
-	//
-	// ノードごとに、今のポーズの関節の位置を中心に、モデル空間の回転とずらしを効きの分だけ掛ける。
-	// 回す向きは今のポーズ基準(クリップで大きく曲がった骨でも見た目どおりに効く)
-	//===========================================
+	/// <summary>
+	/// 決まった構え
+	///
+	/// ノードごとに、今のポーズの関節の位置を中心に、モデル空間の回転とずらしを効きの分だけ掛ける。
+	/// 回す向きは今のポーズ基準(クリップで大きく曲がった骨でも見た目どおりに効く)
+	/// </summary>
 	struct FixedPoseSettings
 	{
-		// 構えの1本
+		/// <summary>構えの1本</summary>
 		struct Bone
 		{
 			std::string nodeName;			// 回すノード名
@@ -154,9 +154,7 @@ namespace Engine::Graphics::Animation
 	// 設定の種類(並びが保存の番号になるので、足すときは末尾へ)
 	using PoseModifierSettings = std::variant<AdditivePoseSettings, LowerBodyTurnSettings, FixedPoseSettings>;
 
-	//===========================================
-	// ポーズ処理1つ(設計図)
-	//===========================================
+	/// <summary>ポーズ処理1つ(設計図)</summary>
 	struct PoseModifier
 	{
 		std::string name = "";					// エディターの表示用
@@ -168,9 +166,7 @@ namespace Engine::Graphics::Animation
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//===========================================
-	// 実行中の状態(インスタンスがポーズ処理ごとに持つ)
-	//===========================================
+	/// <summary>実行中の状態(インスタンスがポーズ処理ごとに持つ)</summary>
 	struct AdditivePoseState
 	{
 		// 必ず単位クォータニオンで始める(ゼロだとスケール 0 の行列になり、メッシュが原点に潰れる)
@@ -227,9 +223,4 @@ namespace Engine::Graphics::Animation
 	/// <param name="a_paramHash">消したパラメーターのハッシュ</param>
 	void RemovePoseModifierParamReferences(PoseModifier& a_rModifier, UINT a_paramHash);
 
-	/// <summary>パラメーターの名前を変えたとき、それを指す効きのパラメーターを付け替える</summary>
-	/// <param name="a_rModifier">ポーズ処理</param>
-	/// <param name="a_oldHash">前のハッシュ</param>
-	/// <param name="a_newHash">新しいハッシュ</param>
-	void ReplacePoseModifierParamReferences(PoseModifier& a_rModifier, UINT a_oldHash, UINT a_newHash);
 }

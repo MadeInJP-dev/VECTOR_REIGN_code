@@ -8,7 +8,7 @@ namespace Engine::Graphics::Pipeline
 	public:
 		~GroundDepthPass() override = default;
 
-		// シェーディングモデル表はこの名前で引く(表示名とは別)
+		/// <summary>シェーディングモデル表はこの名前で引く(表示名とは別)</summary>
 		const char* GetShadingPassName() const override { return "GroundDepth"; }
 
 		void SetupSlots() override;

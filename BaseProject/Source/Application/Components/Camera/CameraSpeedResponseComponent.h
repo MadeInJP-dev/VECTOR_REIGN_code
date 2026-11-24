@@ -2,18 +2,16 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// CameraSpeedResponseComponent
-	//
-	// 「今どれくらい速いか」を 0..1 に正規化し、なます設定。カメラ本体に付ける。
-	// 結果(TPSCameraStateComponent::currentSpeed01)を引き・画角・ブラーが使う。
-	//
-	//     speed   = |水平速度| + |上下速度| × verticalSpeedWeight を合成した速さ
-	//     speed01 = clamp(speed / speedReference, 0, 1)
-	//
-	// 空中戦では上下の速さも臨場感に効くので混ぜるが、ただ落ちているだけで
-	// カメラが暴れないように重みで加減する(0 にすれば水平のみ)。
-	//==========================================================================================
+	/// <summary>
+	/// 「今どれくらい速いか」を 0..1 に正規化し、なます設定。カメラ本体に付ける。
+	/// 結果(TPSCameraStateComponent::currentSpeed01)を引き・画角・ブラーが使う。
+	///
+	///     speed   = |水平速度| + |上下速度| × verticalSpeedWeight を合成した速さ
+	///     speed01 = clamp(speed / speedReference, 0, 1)
+	///
+	/// 空中戦では上下の速さも臨場感に効くので混ぜるが、ただ落ちているだけで
+	/// カメラが暴れないように重みで加減する(0 にすれば水平のみ)。
+	/// </summary>
 	struct CameraSpeedResponseComponent
 	{
 		float speedReference		= 30.0f;	// 全開とみなす速度(m/s)。ブースト速度あたりが目安

@@ -8,11 +8,13 @@ namespace Engine::Graphics
 	// パスは SceneView から読んで送るだけ。
 	//------------------------------------------------------------------------------------------
 
-	// 被写界深度(DoF)の調整値
-	// アクティブカメラの FocusParamComponent を CameraSubmitSystem が詰め、
-	// CoCパスとDoFパスの両方へ送る。
-	// 後ろのぼかし(backdrop)はカメラではなく SceneView が送る直前に重ねる(SceneView::ApplyBackdropBlur)
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/DoFOptionData.hlsli)と並びを合わせること
+	/// <summary>
+	/// 被写界深度(DoF)の調整値
+	/// アクティブカメラの FocusParamComponent を CameraSubmitSystem が詰め、
+	/// CoCパスとDoFパスの両方へ送る。
+	/// 後ろのぼかし(backdrop)はカメラではなく SceneView が送る直前に重ねる(SceneView::ApplyBackdropBlur)
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/DoFOptionData.hlsli)と並びを合わせること
+	/// </summary>
 	struct DoFOptionCB
 	{
 		float focusDistance;	// ピントが合う距離(カメラからの深度)
@@ -26,10 +28,12 @@ namespace Engine::Graphics
 		float backdropRadius;	// 後ろのぼかしの半径(ピクセル)
 	};
 
-	// ラジアルブラーの調整値
-	// アクティブカメラの RadialBlurComponent を CameraSubmitSystem が詰め、
-	// RadialBlurPass へ送る。
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/RadialBlurOptionData.hlsli)と並びを合わせること
+	/// <summary>
+	/// ラジアルブラーの調整値
+	/// アクティブカメラの RadialBlurComponent を CameraSubmitSystem が詰め、
+	/// RadialBlurPass へ送る。
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/RadialBlurOptionData.hlsli)と並びを合わせること
+	/// </summary>
 	struct RadialBlurOptionCB
 	{
 		Math::Vector2 blurCenter;	// ブラーの中心(UV : 画面左上が0、右下が1)
@@ -42,9 +46,11 @@ namespace Engine::Graphics
 		float pad0;
 	};
 
-	// 魚眼レンズの調整値
-	// アクティブカメラの FishEyeComponent を CameraSubmitSystem が詰めて送る。
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/FishEyeOptionData.hlsli)と並びを合わせること
+	/// <summary>
+	/// 魚眼レンズの調整値
+	/// アクティブカメラの FishEyeComponent を CameraSubmitSystem が詰めて送る。
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/FishEyeOptionData.hlsli)と並びを合わせること
+	/// </summary>
 	struct FishEyeOptionCB
 	{
 		Math::Vector2 center;		// 歪みの中心(UV : 画面左上が0、右下が1)

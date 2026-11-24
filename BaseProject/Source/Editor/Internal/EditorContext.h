@@ -54,7 +54,7 @@ namespace Editor
 		ECS::Signature signature = {};
 		std::unordered_map<ECS::ComponentTypeID, std::vector<uint8_t>> dataMap = {};
 
-		// クリップボードに載っているコンポーネント数
+		/// <summary>クリップボードに載っているコンポーネント数</summary>
 		size_t GetCount() const { return signature.count(); }
 	};
 
@@ -89,7 +89,7 @@ namespace Editor
 		Resource::AssetProperty* pAssetProp = nullptr;	// 引き直された実体
 		Core::GUID selectedAssetGUID = {};			// 選択の本体
 
-		// アセットを選択する
+		/// <summary>アセットを選択する</summary>
 		void SelectAsset(Resource::AssetProperty* a_pAssetProp)
 		{
 			if (!a_pAssetProp)
@@ -103,7 +103,7 @@ namespace Editor
 			eInspectorType = EInspectorType::Asset;
 		}
 
-		// アセットの選択を外す
+		/// <summary>アセットの選択を外す</summary>
 		void ClearAssetSelection()
 		{
 			pAssetProp = nullptr;
@@ -137,29 +137,31 @@ namespace Editor
 		// を不変条件にしている。直接書き換えず必ずこれらを通すこと。
 		//==============================================================================
 
-		// インスペクター表示・ギズモ操作の対象になるプライマリ選択
+		/// <summary>インスペクター表示・ギズモ操作の対象になるプライマリ選択</summary>
 		ECS::Entity GetPrimaryEntity() const
 		{
 			if (selectedEntities.empty()) return ECS::Limits::INVALID_ENTITY;
 			return selectedEntities.front();
 		}
 
-		// そのエンティティが選択されているか(ヒエラルキーのハイライト用)
+		/// <summary>そのエンティティが選択されているか(ヒエラルキーのハイライト用)</summary>
 		bool IsSelectedEntity(const ECS::Entity& a_entity) const
 		{
 			if (a_entity == ECS::Limits::INVALID_ENTITY) return false;
 			return std::find(selectedEntities.begin(), selectedEntities.end(), a_entity) != selectedEntities.end();
 		}
 
-		// 選択解除。空にはせず INVALID を1つだけ残す
+		/// <summary>選択解除。空にはせず INVALID を1つだけ残す</summary>
 		void ClearEntitySelection()
 		{
 			selectedEntities.assign(1, ECS::Limits::INVALID_ENTITY);
 		}
 
-		// エンティティを選択する
-		// a_isAdditive : true(LCtrl押下中)なら追加選択。すでに選択済みなら選択から外す(トグル)
-		//                false なら単体選択で置き換える
+		/// <summary>
+		/// エンティティを選択する
+		/// a_isAdditive : true(LCtrl押下中)なら追加選択。すでに選択済みなら選択から外す(トグル)
+		///                false なら単体選択で置き換える
+		/// </summary>
 		void SelectEntity(const ECS::Entity& a_entity, bool a_isAdditive)
 		{
 			if (a_entity == ECS::Limits::INVALID_ENTITY)
@@ -195,7 +197,7 @@ namespace Editor
 		// 選ぶときは SelectGameObject を通す(インスペクターの種類も切り替わる)
 		GameObject::BaseObject* pGameObject = nullptr;
 
-		// ECS外オブジェクトを選択する。エンティティの選択は外す(インスペクターは1つしか出せないため)
+		/// <summary>ECS外オブジェクトを選択する。エンティティの選択は外す(インスペクターは1つしか出せないため)</summary>
 		void SelectGameObject(GameObject::BaseObject* a_pObject)
 		{
 			pGameObject = a_pObject;
@@ -223,14 +225,14 @@ namespace Editor
 		bool isEntityHierarchyShown = false;	// このフレームに Entities の一覧が描かれたか
 		bool isObjectHierarchyShown = false;	// このフレームに Objects の一覧が描かれたか
 
-		// フレームの頭で、描かれたかどうかを下ろす(PanelManager が呼ぶ)
+		/// <summary>フレームの頭で、描かれたかどうかを下ろす(PanelManager が呼ぶ)</summary>
 		void BeginHierarchyReport()
 		{
 			isEntityHierarchyShown = false;
 			isObjectHierarchyShown = false;
 		}
 
-		// 一覧が描かれたことを知らせる。触っている(フォーカスがある)ならその場で相手を切り替える
+		/// <summary>一覧が描かれたことを知らせる。触っている(フォーカスがある)ならその場で相手を切り替える</summary>
 		void ReportHierarchyShown(ESceneViewTarget a_target, bool a_isFocused)
 		{
 			if (a_target == ESceneViewTarget::Entity) isEntityHierarchyShown = true;
@@ -239,7 +241,7 @@ namespace Editor
 			if (a_isFocused) eSceneViewTarget = a_target;
 		}
 
-		// 片方だけが描かれていればそちらにする
+		/// <summary>片方だけが描かれていればそちらにする</summary>
 		void ResolveSceneViewTarget()
 		{
 			if (isEntityHierarchyShown == isObjectHierarchyShown) return;

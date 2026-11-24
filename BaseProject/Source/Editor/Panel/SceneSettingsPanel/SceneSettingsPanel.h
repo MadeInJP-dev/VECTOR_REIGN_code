@@ -9,21 +9,19 @@ namespace Engine::Scene
 
 namespace Editor
 {
-	//======================================================================================
-	// SceneSettingsPanel
-	//
-	// 今のシーン(一番上)の持ち物をまとめて触るパネル。どれもシーンと一緒に保存する。
-	//
-	//   Ambient : 環境設定(Engine::Scene::SceneAmbient)。環境光・平行光・影・フォグ・
-	//             ボリュメトリックフォグ・空。パスやオブジェクトではなくここから編集する
-	//   Sound   : シーンの音量(Engine::Scene::SceneAudio)
-	//   Physics : 物理の設定(Engine::Scene::ScenePhysics。重力)
-	//   Resources : ワールドのリソースのうち、ResourceTraits::Edit を書いて登録されたもの
-	//   Preload : 設定(Engine::Scene::SceneConfig)。先読み一覧の確認・手直しと、
-	//             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)。
-	//             シーンファイルから辿って集める(Build::AssetCollector)のと、
-	//             動いている間の先読み漏れ(SceneManager の記録)を一覧へ足すのもここ
-	//======================================================================================
+	/// <summary>
+	/// 今のシーン(一番上)の持ち物をまとめて触るパネル。どれもシーンと一緒に保存する。
+	///
+	///   Ambient : 環境設定(Engine::Scene::SceneAmbient)。環境光・平行光・影・フォグ・
+	///             ボリュメトリックフォグ・空。パスやオブジェクトではなくここから編集する
+	///   Sound   : シーンの音量(Engine::Scene::SceneAudio)
+	///   Physics : 物理の設定(Engine::Scene::ScenePhysics。重力)
+	///   Resources : ワールドのリソースのうち、ResourceTraits::Edit を書いて登録されたもの
+	///   Preload : 設定(Engine::Scene::SceneConfig)。先読み一覧の確認・手直しと、
+	///             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)。
+	///             シーンファイルから辿って集める(Build::AssetCollector)のと、
+	///             動いている間の先読み漏れ(SceneManager の記録)を一覧へ足すのもここ
+	/// </summary>
 	class SceneSettingsPanel : public IPanel
 	{
 	public:
@@ -42,24 +40,13 @@ namespace Editor
 		void DrawAmbientTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
 		void DrawPreloadTab(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
 
-		/// <summary>
-		/// 登録されたワールドのリソースの編集欄を並べる
-		/// </summary>
-		/// <param name="a_pScene">今のシーン</param>
+		// 登録されたワールドのリソースの編集欄を並べる
 		void DrawResourcesTab(Engine::Scene::BaseScene* a_pScene);
 
-		/// <summary>
-		/// シーンファイルの中身から参照を辿って先読み一覧へ足すボタン
-		/// </summary>
-		/// <param name="a_editContext">エディターの文脈</param>
-		/// <param name="a_pScene">今のシーン</param>
+		// シーンファイルの中身から参照を辿って先読み一覧へ足すボタン
 		void DrawPreloadCollect(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
 
-		/// <summary>
-		/// 動いている間に読まれた、一覧に無いもの(先読み漏れ)の一覧と、一覧へ足すボタン
-		/// </summary>
-		/// <param name="a_editContext">エディターの文脈</param>
-		/// <param name="a_pScene">今のシーン</param>
+		// 動いている間に読まれた、一覧に無いもの(先読み漏れ)の一覧と、一覧へ足すボタン
 		void DrawPreloadMisses(EditorContext& a_editContext, Engine::Scene::BaseScene* a_pScene);
 
 	private:

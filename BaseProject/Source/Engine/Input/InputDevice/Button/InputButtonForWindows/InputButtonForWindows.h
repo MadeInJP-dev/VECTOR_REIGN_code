@@ -6,8 +6,10 @@
 
 namespace Engine::Input
 {
-	// WinAPIのGetAsyncKeyStateを利用したキー制御
-	// マウスのボタンとキーボードの入力制御
+	/// <summary>
+	/// WinAPIのGetAsyncKeyStateを利用したキー制御
+	/// マウスのボタンとキーボードの入力制御
+	/// </summary>
 	class InputButtonForWindows : public InputButtonBase
 	{
 	public:

@@ -44,9 +44,7 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
-		/// <summary>
-		/// 死んでいるあいだの移動入力を消す
-		/// </summary>
+		// 死んでいるあいだの移動入力を消す
 		void RunDeathMoveIntentGate(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -64,9 +62,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 死んでいるあいだの発射入力を消す
-		/// </summary>
+		// 死んでいるあいだの発射入力を消す
 		void RunDeathActionIntentGate(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -86,9 +82,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 死亡してからの時間を進め、尽きたら解放予約する
-		/// </summary>
+		// 死亡してからの時間を進め、尽きたら解放予約する
 		void RunDeathRelease(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

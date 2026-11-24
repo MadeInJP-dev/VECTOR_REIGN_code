@@ -43,13 +43,7 @@ namespace Engine::Resource::ModelIO
 			std::vector<AnimationData>	ownedAnimations;
 		};
 
-		/// <summary>
-		/// 読むときに、中身の実体を数だけ作ってポインタの並びを張る
-		/// </summary>
-		/// <typeparam name="T">中身の型</typeparam>
-		/// <param name="a_count">数</param>
-		/// <param name="a_owned">実体の置き場</param>
-		/// <param name="a_ptrs">ポインタの並び</param>
+		// 読むときに、中身の実体を数だけ作ってポインタの並びを張る
 		template<typename T>
 		void PrepareOwned(size_t a_count, std::vector<T>& a_owned, std::vector<T*>& a_ptrs)
 		{
@@ -195,21 +189,10 @@ namespace Engine::Resource::ModelIO
 			return true;
 		}
 
-		/// <summary>
-		/// 読み込み・取り込みの最後にやること : ノードの名前のハッシュ、枠のマテリアル、描画コマンド、LOD
-		/// </summary>
-		/// <param name="a_ctx">ビルドコンテキスト</param>
-		/// <param name="a_filePath">モデルのパス(LOD の自分指しの判定に使う)</param>
-		/// <param name="a_asset">資産データ</param>
-		/// <param name="a_runtime">ランタイムデータ</param>
+		// 読み込み・取り込みの最後にやること : ノードの名前のハッシュ、枠のマテリアル、描画コマンド、LOD
 		void FinishModel(const ResourceBuildContext& a_ctx, const std::string& a_filePath, ModelAssetData& a_asset, ModelRuntimeData& a_runtime);
 
-		/// <summary>
-		/// 描画コマンドとモデル全体を囲む球を作る
-		/// </summary>
-		/// <param name="a_ctx">ビルドコンテキスト</param>
-		/// <param name="a_asset">資産データ</param>
-		/// <param name="a_runtime">ランタイムデータ</param>
+		// 描画コマンドとモデル全体を囲む球を作る
 		void CreateDrawCmd(const ResourceBuildContext& /*a_ctx*/, const ModelAssetData& a_asset, ModelRuntimeData& a_runtime)
 		{
 			// 描画時用に事前コマンド構築
@@ -274,13 +257,7 @@ namespace Engine::Resource::ModelIO
 			}
 		}
 
-		/// <summary>
-		/// LOD モデルを読む(LOD として読まれているモデルは読まない)
-		/// </summary>
-		/// <param name="a_ctx">ビルドコンテキスト</param>
-		/// <param name="a_filePath">モデルのパス</param>
-		/// <param name="a_asset">資産データ</param>
-		/// <param name="a_runtime">ランタイムデータ</param>
+		// LOD モデルを読む(LOD として読まれているモデルは読まない)
 		void LoadLodModels(const ResourceBuildContext& a_ctx, const std::string& a_filePath, const ModelAssetData& a_asset, ModelRuntimeData& a_runtime)
 		{
 			a_runtime.lodModels.clear();
@@ -334,12 +311,7 @@ namespace Engine::Resource::ModelIO
 			LoadLodModels(a_ctx, a_filePath, a_asset, a_runtime);
 		}
 
-		/// <summary>
-		/// 名前の並びを作る
-		/// </summary>
-		/// <typeparam name="T">name を持つ型</typeparam>
-		/// <param name="a_items">中身のポインタの並び</param>
-		/// <returns>名前の並び</returns>
+		// 名前の並びを作る
 		template<typename T>
 		std::vector<std::string> CollectNames(const std::vector<const T*>& a_items)
 		{
@@ -349,12 +321,7 @@ namespace Engine::Resource::ModelIO
 			return _names;
 		}
 
-		/// <summary>
-		/// .obmdl を読む
-		/// </summary>
-		/// <param name="a_ctx">ビルドコンテキスト</param>
-		/// <param name="a_filePath">モデルのパス</param>
-		/// <returns>読んだモデル</returns>
+		// .obmdl を読む
 		Model ReadModelFile(const ResourceBuildContext& a_ctx, const std::string& a_filePath)
 		{
 			ModelAssetData _asset = {};
@@ -393,19 +360,14 @@ namespace Engine::Resource::ModelIO
 			return Model(std::move(_asset), std::move(_runtime), std::move(_option));
 		}
 
-		/// <summary>
-		/// .gltf を読む(取り込み)
-		/// </summary>
-		/// <param name="a_ctx">ビルドコンテキスト</param>
-		/// <param name="a_filePath">モデルのパス</param>
-		/// <returns>読んだモデル</returns>
+		// .gltf を読む(取り込み)
 		Model ReadGLTF(const ResourceBuildContext& a_ctx, const std::string& a_filePath)
 		{
 			// パース : 読み込んだままの中間素材を得る
 			auto _rawModel = GLTF::Load(a_filePath);
 
 			// 加工 : 座標系の変換など、エンジンの仕様へ合わせる
-			// TODO: インポート設定はアセットの .meta から読めるようにする
+			// インポート設定はいつも既定値(アセットごとの設定は持たない)
 			Processor::ModelImportSettings _importSettings = {};
 			Processor::ModelProcessor::Process(_rawModel, _importSettings);
 
@@ -439,11 +401,8 @@ namespace Engine::Resource::ModelIO
 			return Model(std::move(_asset), std::move(_runtime));
 		}
 
-		/// <summary>
-		/// 読む拡張子を選ぶ : .obmdl → .gltf の順(.ojmdl は目録なので読まない)
-		/// </summary>
-		/// <param name="a_exts">メタに載っている拡張子</param>
-		/// <returns>読む拡張子(読めるものが無ければ空)</returns>
+		// 読む拡張子を選ぶ : .obmdl → .gltf の順(.ojmdl は目録なので読まない)
+		// 戻り値 : 読む拡張子(読めるものが無ければ空)
 		std::string FindReadExtension(const std::vector<std::string>& a_exts)
 		{
 			if (std::find(a_exts.begin(), a_exts.end(), ".obmdl") != a_exts.end()) return ".obmdl";

@@ -28,7 +28,7 @@ namespace Core::Math
 		explicit constexpr Vector2(float a_value) noexcept : x(a_value), y(a_value) {}
 
 		//-----------------------------------------------------------------------------------------------------
-		// DirectX 相互変換
+		/// <summary>DirectX 相互変換</summary>
 		constexpr Vector2(const DirectX::XMFLOAT2& a_value) noexcept : x(a_value.x), y(a_value.y) {}
 		operator DXSM::Vector2() const noexcept { return DXSM::Vector2(x, y); }
 
@@ -63,9 +63,9 @@ namespace Core::Math
 		[[nodiscard]] Vector2 Normalized() const noexcept;
 
 		//-----------------------------------------------------------------------------------------------------
-		// Vector math
+		/// <summary>Vector math</summary>
 		constexpr float Dot(const Vector2& a_other) const noexcept { return x * a_other.x + y * a_other.y; }
-		// 2Dの外積(スカラー)。左右どちら側にあるかの判定に使う
+		/// <summary>2Dの外積(スカラー)。左右どちら側にあるかの判定に使う</summary>
 		constexpr float Cross(const Vector2& a_other) const noexcept { return x * a_other.y - y * a_other.x; }
 
 		//-----------------------------------------------------------------------------------------------------
@@ -74,7 +74,7 @@ namespace Core::Math
 		static constexpr float DistanceSquared(const Vector2& a_a, const Vector2& a_b) noexcept { return (a_b - a_a).LengthSquared(); }
 
 		//-----------------------------------------------------------------------------------------------------
-		// Interpolation
+		/// <summary>Interpolation</summary>
 		static constexpr Vector2 Lerp(const Vector2& a_a, const Vector2& a_b, float a_t) noexcept
 		{
 			return { a_a.x + (a_b.x - a_a.x) * a_t, a_a.y + (a_b.y - a_a.y) * a_t };
@@ -88,7 +88,7 @@ namespace Core::Math
 		static constexpr Vector2 UnitY() noexcept { return { 0.0f, 1.0f }; }
 	};
 
-	// スカラーが左に来る形
+	/// <summary>スカラーが左に来る形</summary>
 	constexpr Vector2 operator*(float a_scalar, const Vector2& a_value) noexcept { return a_value * a_scalar; }
 }
 

@@ -1,14 +1,14 @@
 ﻿#pragma once
 namespace Engine::Graphics
 {
-	//==========================================================================================
-	// トレイルの頂点(構造体バッファ t0)
-	//
-	// 帯は点ごとに左右2頂点を並べた三角形ストリップ。CPU がカメラへ向けて組んで上げる。
-	// TransparentPass の TrailVS が SV_VertexID で引く(頂点バッファは張らない)。
-	// ※ HLSL 側(Asset/Shader/Source/Geometry/Trail/Trail.hlsli の TrailVertex)と並びを合わせること。
-	//    構造体バッファは詰めて並ぶので、パディングを足さないこと
-	//==========================================================================================
+	/// <summary>
+	/// トレイルの頂点(構造体バッファ t0)
+	///
+	/// 帯は点ごとに左右2頂点を並べた三角形ストリップ。CPU がカメラへ向けて組んで上げる。
+	/// TransparentPass の TrailVS が SV_VertexID で引く(頂点バッファは張らない)。
+	/// ※ HLSL 側(Asset/Shader/Source/Geometry/Trail/Trail.hlsli の TrailVertex)と並びを合わせること。
+	///    構造体バッファは詰めて並ぶので、パディングを足さないこと
+	/// </summary>
 	struct TrailVertex
 	{
 		Math::Vector3 pos;		// ワールド座標
@@ -17,12 +17,12 @@ namespace Engine::Graphics
 	};
 	static_assert(sizeof(TrailVertex) == 36, "TrailVertex は HLSL 側と同じ 36 バイトにすること");
 
-	//==========================================================================================
-	// トレイル1本ぶんの描画
-	//
-	// 頂点は全トレイルで1本の配列(DrawLists::GetTrailVertexVec)に続けて入っていて、
-	// ここはその中の範囲と、描くときに要る値だけを持つ
-	//==========================================================================================
+	/// <summary>
+	/// トレイル1本ぶんの描画
+	///
+	/// 頂点は全トレイルで1本の配列(DrawLists::GetTrailVertexVec)に続けて入っていて、
+	/// ここはその中の範囲と、描くときに要る値だけを持つ
+	/// </summary>
 	struct TrailDrawItem
 	{
 		UINT vertexStart = 0;		// 頂点配列の何番目からか

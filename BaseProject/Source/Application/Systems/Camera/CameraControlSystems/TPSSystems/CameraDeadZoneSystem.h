@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// CameraFramingComponent を持つカメラのピボットを、自機が画面の枠から出たぶんだけ動かすシステム
+	/// <summary>CameraFramingComponent を持つカメラのピボットを、自機が画面の枠から出たぶんだけ動かすシステム</summary>
 	class CameraDeadZoneSystem
 	{
 	public:

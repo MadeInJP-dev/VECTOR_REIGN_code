@@ -1,7 +1,7 @@
 ﻿#pragma once
 namespace Engine::Graphics::D3D12
 {
-	// ディスクリプタの席の使われ方(計測用)。単位は席の数
+	/// <summary>ディスクリプタの席の使われ方(計測用)。単位は席の数</summary>
 	struct DescriptorUsage
 	{
 		uint32_t used = 0;		// 今配っている席
@@ -9,7 +9,7 @@ namespace Engine::Graphics::D3D12
 		uint32_t peak = 0;		// 一番多く配っていたとき
 	};
 
-	// 制約(IsHeapType)を満たす型のTのみを受け付ける
+	/// <summary>制約(IsHeapType)を満たす型のTのみを受け付ける</summary>
 	template<IsHeapType T>
 	class HeapAllocator
 	{
@@ -23,20 +23,20 @@ namespace Engine::Graphics::D3D12
 		bool Create(DescriptorHeap<T::type>* a_pHeap, UINT a_startIdx = 0, UINT a_maxCount = 0,
 			DescriptorHeap<T::type>* a_pShaderVisibleHeap = nullptr);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
-		// ビュー操作
+		/// <summary>ビュー操作</summary>
 		Handle<T> Allocate(Graphics::D3D12::Device* a_pDevice,ID3D12Resource* a_pRes,const typename T::DescType* a_desc);
 
-		// ビュー消去
+		/// <summary>ビュー消去</summary>
 		void Remove(Handle<T> a_handle);
 
 		// ハンドル取得
 		D3D12_CPU_DESCRIPTOR_HANDLE GetCPU(const Handle<T>& a_handle) const;
 		D3D12_GPU_DESCRIPTOR_HANDLE GetGPU(const Handle<T>& a_handle) const;
 
-		// 席の使われ方(ワーカーが席を取っている最中でも読めるようロックを取る)
+		/// <summary>席の使われ方(ワーカーが席を取っている最中でも読めるようロックを取る)</summary>
 		DescriptorUsage GetUsage() const;
 
 	private:

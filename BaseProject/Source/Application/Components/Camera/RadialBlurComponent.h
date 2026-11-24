@@ -4,33 +4,31 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// RadialBlurComponent
-	//
-	// カメラに付ける、放射状ブラー(ラジアルブラー)の設定。
-	//
-	// blurCenter から外へ向かって絵を引きずり、スピード感を出す画面効果。
-	// 引きずる長さは中心からの距離に比例するので、画面中央はほとんど動かず、
-	// 端へ行くほど強く流れる。
-	//
-	//   中心からの距離が radius(UV) を超えたところから効き始め、
-	//   falloff の傾きで 0 → 1 へ立ち上がる。
-	//
-	//------------------------------------------------------------------------------------------
-	// 速度レスポンス
-	//------------------------------------------------------------------------------------------
-	// 強さは手で入れるのではなく、自機の速さから作る。
-	// TPSカメラが既に「今どれくらい速いか」を 0..1 へ正規化した値
-	// (TPSCameraStateComponent::currentSpeed01)を持っているので、それをそのまま使う。
-	// 画角の広がり(fovBoost)と同じ元から効かせることで、両方の演出が足並みを揃える。
-	//
-	//   t        = speedThreshold から 1 の区間を 0..1 へ引き伸ばしたもの
-	//   RadialBlurStateComponent::currentStrength → strengthAtSpeed * t へ responseRate でなまして寄る
-	//
-	// 実行時の値は RadialBlurStateComponent が持ち、書くのは RadialBlurSpeedSystem。
-	// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
-	// RadialBlurPass が定数バッファとして受け取る。
-	//==========================================================================================
+	/// <summary>
+	/// カメラに付ける、放射状ブラー(ラジアルブラー)の設定。
+	///
+	/// blurCenter から外へ向かって絵を引きずり、スピード感を出す画面効果。
+	/// 引きずる長さは中心からの距離に比例するので、画面中央はほとんど動かず、
+	/// 端へ行くほど強く流れる。
+	///
+	///   中心からの距離が radius(UV) を超えたところから効き始め、
+	///   falloff の傾きで 0 → 1 へ立ち上がる。
+	///
+	/// ------------------------------------------------------------------------------------------
+	/// 速度レスポンス
+	/// ------------------------------------------------------------------------------------------
+	/// 強さは手で入れるのではなく、自機の速さから作る。
+	/// TPSカメラが既に「今どれくらい速いか」を 0..1 へ正規化した値
+	/// (TPSCameraStateComponent::currentSpeed01)を持っているので、それをそのまま使う。
+	/// 画角の広がり(fovBoost)と同じ元から効かせることで、両方の演出が足並みを揃える。
+	///
+	///   t        = speedThreshold から 1 の区間を 0..1 へ引き伸ばしたもの
+	///   RadialBlurStateComponent::currentStrength → strengthAtSpeed * t へ responseRate でなまして寄る
+	///
+	/// 実行時の値は RadialBlurStateComponent が持ち、書くのは RadialBlurSpeedSystem。
+	/// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
+	/// RadialBlurPass が定数バッファとして受け取る。
+	/// </summary>
 	struct RadialBlurComponent
 	{
 		// ---- 設定(保存される) ----
@@ -70,13 +68,13 @@ namespace App::Component
 		// false なら流さずそのまま通す
 		bool  enable				= false;
 
-		// シェーダーへ送るか。震えている間は enable が false でも掛ける
+		/// <summary>シェーダーへ送るか。震えている間は enable が false でも掛ける</summary>
 		bool IsActive(const RadialBlurStateComponent& a_state) const { return enable || a_state.IsShaking(); }
 
-		// 実際にシェーダーへ送る引きずり量。切っているカメラは震えのぶんだけ
+		/// <summary>実際にシェーダーへ送る引きずり量。切っているカメラは震えのぶんだけ</summary>
 		float GetStrength(const RadialBlurStateComponent& a_state) const { return (enable ? baseStrength + a_state.currentStrength : 0.0f) + a_state.shakeStrength; }
 
-		// 実際にシェーダーへ送る中心(UV)
+		/// <summary>実際にシェーダーへ送る中心(UV)</summary>
 		Math::Vector2 GetCenter(const RadialBlurStateComponent& a_state) const { return blurCenter + a_state.shakeCenterOffset; }
 	};
 }

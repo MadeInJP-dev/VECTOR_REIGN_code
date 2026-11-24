@@ -10,11 +10,7 @@ namespace Engine::Graphics::Animation
 		// 共通
 		//==================================================================================
 
-		/// <summary>このフレームのローカルを根元まで掛けて、ノードのワールド(モデル空間)を求める</summary>
-		/// <param name="a_nodes">モデルのノード</param>
-		/// <param name="a_pose">ポーズ</param>
-		/// <param name="a_nodeIndex">ノード番号</param>
-		/// <returns>モデル空間の行列</returns>
+		// このフレームのローカルを根元まで掛けて、ノードのワールド(モデル空間)を求める
 		Math::Matrix CalcWorld(const std::vector<Resource::Node>& a_nodes, std::span<const Resource::NodePoseMatrix> a_pose, int a_nodeIndex)
 		{
 			Math::Matrix _world = Math::Matrix::Identity();
@@ -25,9 +21,7 @@ namespace Engine::Graphics::Animation
 			return _world;
 		}
 
-		/// <summary>-π〜π に丸める</summary>
-		/// <param name="a_rad">角度(ラジアン)</param>
-		/// <returns>丸めた角度</returns>
+		// -π〜π に丸める
 		float WrapAngle(float a_rad)
 		{
 			constexpr float PI = DirectX::XM_PI;
@@ -41,10 +35,7 @@ namespace Engine::Graphics::Animation
 		// 加算
 		//==================================================================================
 
-		/// <summary>回転の前方ベクトルから Yaw / Pitch(ラジアン)を取り出す(行ベクトル規約なので第3行)</summary>
-		/// <param name="a_quat">回転</param>
-		/// <param name="a_outYaw">Yaw</param>
-		/// <param name="a_outPitch">Pitch</param>
+		// 回転の前方ベクトルから Yaw / Pitch(ラジアン)を取り出す(行ベクトル規約なので第3行)
 		void ExtractYawPitch(const Math::Quaternion& a_quat, float& a_outYaw, float& a_outPitch)
 		{
 			Math::Matrix _mat = Math::Matrix::CreateFromQuaternion(a_quat);
@@ -55,12 +46,7 @@ namespace Engine::Graphics::Animation
 			a_outPitch = -std::asinf(std::clamp(_forward.y, -1.0f, 1.0f));
 		}
 
-		/// <summary>
-		/// モデル空間の回転を、ボーンのバインドポーズの向きでボーン空間へ移す(qBone = qBind * qModel * conj(qBind))
-		/// </summary>
-		/// <param name="a_modelQuat">モデル空間の回転</param>
-		/// <param name="a_bindWorld">ボーンのバインドポーズのワールド</param>
-		/// <returns>ボーン空間の回転。バインド行列が壊れていればモデル空間のまま</returns>
+		// モデル空間の回転を、ボーンのバインドポーズの向きでボーン空間へ移す(qBone = qBind * qModel * conj(qBind))
 		Math::Quaternion ToBoneSpace(const Math::Quaternion& a_modelQuat, const Math::Matrix& a_bindWorld)
 		{
 			Math::Matrix _bindMat(a_bindWorld);
@@ -74,13 +60,7 @@ namespace Engine::Graphics::Animation
 			return _result;
 		}
 
-		/// <summary>狙う向きと体の向きの差を可動域で切り、追従させた今の狙いの回転を返す</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態(currentAim を進める)</param>
-		/// <param name="a_input">入力</param>
-		/// <param name="a_bodyConj">体の向きの逆</param>
-		/// <param name="a_dt">経過時間</param>
-		/// <returns>今の狙いの回転(モデル空間)</returns>
+		// 狙う向きと体の向きの差を可動域で切り、追従させた今の狙いの回転を返す
 		Math::Quaternion UpdateAim(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, const Math::Quaternion& a_bodyConj, float a_dt)
 		{
 			Math::Quaternion _aimQuat = a_input.GetQuaternion(a_settings.aimRotationInput);
@@ -111,13 +91,7 @@ namespace Engine::Graphics::Animation
 			return _currentAim;
 		}
 
-		/// <summary>進行方向の逆へ手足を流すバネを進め、モデル空間の速度を返す(速度で駆動する)</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態(遅れのバネを進める)</param>
-		/// <param name="a_input">入力(速度)</param>
-		/// <param name="a_bodyConj">体の向きの逆</param>
-		/// <param name="a_dt">経過時間</param>
-		/// <returns>モデル空間の速度(x:右 y:上 z:前)</returns>
+		// 進行方向の逆へ手足を流すバネを進め、モデル空間の速度を返す(速度で駆動する)
 		Math::Vector3 UpdateLagSpring(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, const Math::Quaternion& a_bodyConj, float a_dt)
 		{
 			const Math::Vector3 _velocity = a_input.GetVector3(a_settings.velocityInput);
@@ -142,11 +116,7 @@ namespace Engine::Graphics::Animation
 			return _velModel;
 		}
 
-		/// <summary>地上と空中の混ぜ具合を進める(空中用の系統を持つものだけ)</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態(airBlend を進める)</param>
-		/// <param name="a_input">入力</param>
-		/// <param name="a_dt">経過時間</param>
+		// 地上と空中の混ぜ具合を進める(空中用の系統を持つものだけ)
 		void UpdateAirBlend(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, float a_dt)
 		{
 			const bool _hasAirChannel = std::any_of(a_settings.bones.begin(), a_settings.bones.end(),
@@ -165,12 +135,7 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
-		/// <summary>体全体の前のめりの角度をバネで追わせる(段階の入力で最大角を選ぶ)</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態(前のめりのバネを進める)</param>
-		/// <param name="a_input">入力</param>
-		/// <param name="a_velModel">モデル空間の速度</param>
-		/// <param name="a_dt">経過時間</param>
+		// 体全体の前のめりの角度をバネで追わせる(段階の入力で最大角を選ぶ)
 		void UpdateBodyLean(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const AnimatorInput& a_input, const Math::Vector3& a_velModel, float a_dt)
 		{
 			// 段階は四捨五入して範囲に収める。段階が無ければ倒さない
@@ -200,12 +165,7 @@ namespace Engine::Graphics::Animation
 			a_rState.bodyLeanVelocity = _leanVel;
 		}
 
-		/// <summary>各ボーンへ加算の回転を掛ける</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_state">状態</param>
-		/// <param name="a_nodes">モデルのノード</param>
-		/// <param name="a_weight">地上用の効き(全体の効き × ステートごとの効き)</param>
-		/// <param name="a_rPose">ポーズ</param>
+		// 各ボーンへ加算の回転を掛ける
 		void ApplyAdditiveBones(const AdditivePoseSettings& a_settings, const AdditivePoseState& a_state, const std::vector<Resource::Node>& a_nodes, float a_weight, std::span<Resource::NodePoseMatrix> a_rPose)
 		{
 			const float _airBlend = a_state.airBlend;
@@ -298,11 +258,7 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
-		/// <summary>加算を1つ掛ける(状態を進めてからポーズへ)</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態</param>
-		/// <param name="a_ctx">入力など</param>
-		/// <param name="a_rPose">ポーズ</param>
+		// 加算を1つ掛ける(状態を進めてからポーズへ)
 		void ApplyAdditivePose(const AdditivePoseSettings& a_settings, AdditivePoseState& a_rState, const PoseModifierContext& a_ctx, std::span<Resource::NodePoseMatrix> a_rPose)
 		{
 			if (a_settings.bones.empty()) return;
@@ -328,11 +284,7 @@ namespace Engine::Graphics::Animation
 		// 腰のひねり
 		//==================================================================================
 
-		/// <summary>水平方向のベクトルから Yaw を作る(左手系で +Z が前)</summary>
-		/// <param name="a_dir">向き</param>
-		/// <param name="a_minLength">これより短ければ作らない</param>
-		/// <param name="a_outYaw">Yaw</param>
-		/// <returns>作れたら true</returns>
+		// 水平方向のベクトルから Yaw を作る(左手系で +Z が前)
 		bool CalcYawFromDir(const Math::Vector3& a_dir, float a_minLength, float& a_outYaw)
 		{
 			const float _lenSq = a_dir.x * a_dir.x + a_dir.z * a_dir.z;
@@ -341,11 +293,7 @@ namespace Engine::Graphics::Animation
 			return true;
 		}
 
-		/// <summary>体と脚の向きの差の分だけ腰をひねり、上半身の根元で打ち消す</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態(脚の向きを進める)</param>
-		/// <param name="a_ctx">入力など</param>
-		/// <param name="a_rPose">ポーズ</param>
+		// 体と脚の向きの差の分だけ腰をひねり、上半身の根元で打ち消す
 		void ApplyLowerBodyTurn(const LowerBodyTurnSettings& a_settings, LowerBodyTurnState& a_rState, const PoseModifierContext& a_ctx, std::span<Resource::NodePoseMatrix> a_rPose)
 		{
 			const AnimatorInput& _input = *a_ctx.pInput;
@@ -424,11 +372,7 @@ namespace Engine::Graphics::Animation
 		// 決まった構え
 		//==================================================================================
 
-		/// <summary>構えを掛ける(効きを寄せてから、ボーンごとに関節の位置を中心に回してずらす)</summary>
-		/// <param name="a_settings">設定</param>
-		/// <param name="a_rState">状態(今の効き)</param>
-		/// <param name="a_ctx">入力など</param>
-		/// <param name="a_rPose">ポーズ</param>
+		// 構えを掛ける(効きを寄せてから、ボーンごとに関節の位置を中心に回してずらす)
 		void ApplyFixedPose(const FixedPoseSettings& a_settings, FixedPoseState& a_rState, const PoseModifierContext& a_ctx, std::span<Resource::NodePoseMatrix> a_rPose)
 		{
 			// 目標の効き = 固定の効き × 効きのパラメーター

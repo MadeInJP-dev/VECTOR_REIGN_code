@@ -2,23 +2,14 @@
 
 namespace Engine::Resource
 {
-	// ボーン行列ラップ
+	/// <summary>ボーン行列ラップ</summary>
 	struct BoneMatrix {
 		Math::Matrix mat;
 	};
-	// ノードポーズ行列ラップ
+	/// <summary>ノードポーズ行列ラップ</summary>
 	struct NodePoseMatrix {
 		Math::Matrix local;
 		Math::Matrix world;
-	};
-
-	// スロット管理
-	template<typename Data>
-	struct SharedSlot
-	{
-		Data data;
-		Generation gen = Limits::INVALID_GENERATION;
-		uint32_t sharedCount = 0;
 	};
 
 	// テクスチャの使用方法

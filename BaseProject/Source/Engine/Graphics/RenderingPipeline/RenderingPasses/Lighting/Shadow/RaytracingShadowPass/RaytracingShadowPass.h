@@ -7,22 +7,20 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// RaytracingShadowPass
-	//
-	// カメラから見えるピクセルごとに主光源へレイを1本飛ばし、遮られているかを書く。
-	//
-	// ボリュメトリックフォグ用の影は RaytracingVolumeShadowPass が別に作る
-	// (解像度と歩数をフォグ向けに落とすため、面の影とは Dispatch を分けてある)。
-	//
-	// 影の求め方がシャドウマップのフレーム(LightManager::GetShadowMode)はレイを飛ばさず、
-	// 出力を「影なし」で埋めるだけにする。影は後ろの ShadowMapMaskPass が描き足す
-	//
-	// レイトレはPSOとルートシグネチャを自前で管理するので、
-	// グラフの自動バインド(ヒープ/ルートシグネチャ/PSO/ディスクリプタテーブル)は使わない。
-	// スロットは依存関係とバリアのためだけに宣言し、
-	// バインドはバインドレスの添字で自分で行う
-	//======================================================================================
+	/// <summary>
+	/// カメラから見えるピクセルごとに主光源へレイを1本飛ばし、遮られているかを書く。
+	///
+	/// ボリュメトリックフォグ用の影は RaytracingVolumeShadowPass が別に作る
+	/// (解像度と歩数をフォグ向けに落とすため、面の影とは Dispatch を分けてある)。
+	///
+	/// 影の求め方がシャドウマップのフレーム(LightManager::GetShadowMode)はレイを飛ばさず、
+	/// 出力を「影なし」で埋めるだけにする。影は後ろの ShadowMapMaskPass が描き足す
+	///
+	/// レイトレはPSOとルートシグネチャを自前で管理するので、
+	/// グラフの自動バインド(ヒープ/ルートシグネチャ/PSO/ディスクリプタテーブル)は使わない。
+	/// スロットは依存関係とバリアのためだけに宣言し、
+	/// バインドはバインドレスの添字で自分で行う
+	/// </summary>
 	class RaytracingShadowPass : public Pass
 	{
 	public:
@@ -36,7 +34,7 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// PSO が組めているか : 組めていないとこのパスは何もしない
+		/// <summary>PSO が組めているか : 組めていないとこのパスは何もしない</summary>
 		bool IsReady() const { return m_isReady; }
 
 	private:

@@ -50,15 +50,9 @@ bool Engine::Resource::Mesh::CreateFloat(
 	// メタデータ作成
 	CreateMeshMetaData(m_vertices, m_subsets, m_isSkinMesh);
 
-	// ラスタライザーデータ(IASetVertexBuffers用の個別VB/IB)はここでは作らない。
-	// モデルの描画経路はメッシュシェーダーとレイトレだけで、どちらもメガバッファを
-	// 直接読む。中身はメガバッファへ入れた頂点/インデックスと同一なので、
-	// ここで作るとロードした全ジオメトリの未使用コピーがUPLOADヒープに常駐する。
-	//
-	// 作る経路は CreateRasterData() として残してある。IAを使うパスを足すときは、
-	// そのパスが使うメッシュに対してだけ呼ぶこと。
-	// (パーティクルとUIのポリゴンインスタンシングはこれを使わない。
-	//  共有のクアッドを RenderContext が持っていて、そちらを張る)
+	// IASetVertexBuffers 用の個別の頂点/インデックスバッファは作らない。
+	// モデルの描画経路はメッシュシェーダーとレイトレだけで、どちらもメガバッファを直接読む。
+	// (パーティクルとUIのポリゴンインスタンシングは、RenderContext が持つ共有のクアッドを張る)
 
 	// レイトレデータ : メガバッファへの転送コマンドを積む
 	m_opRtData.emplace();
@@ -92,12 +86,6 @@ void Engine::Resource::Mesh::CreateMeshMetaData(
 )
 {
 	m_meshMetaData.Create(a_vertices,a_subsets,a_isSkinMesh);
-}
-
-void Engine::Resource::Mesh::CreateRasterData(const ResourceBuildContext& a_ctx, const std::vector<MeshVertexFloat>& a_vertices, const std::vector<MeshFace>& a_face, DXGI_FORMAT a_indexFormat)
-{
-	auto& _raster = m_opRasterData.emplace();
-	_raster.Create(a_ctx.pDevice, a_ctx.pHeapManager, a_vertices, a_face, a_indexFormat);
 }
 
 void Engine::Resource::Mesh::CreateRtData(
@@ -293,10 +281,6 @@ void Engine::Resource::Mesh::Release()
 
 	// 各meshデータ解放
 	m_meshMetaData.Release();
-	if (m_opRasterData.has_value())
-	{
-		m_opRasterData->Release();
-	}
 	if (m_opRtData.has_value())
 	{
 		m_opRtData->Release();

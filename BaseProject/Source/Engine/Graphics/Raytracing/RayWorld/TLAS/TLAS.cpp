@@ -239,11 +239,6 @@ void Engine::Graphics::Raytracing::TLAS::Update(D3D12::GraphicsCommandList* a_pC
 }
 
 
-D3D12_GPU_DESCRIPTOR_HANDLE Engine::Graphics::Raytracing::TLAS::GetGPUHandle() const
-{
-	return m_pHeapManager->GetGPU(m_srvHandle);
-}
-
 void Engine::Graphics::Raytracing::TLAS::CreateBuffer(
 	D3D12::Device * a_pDevice, 
 	D3D12::GraphicsCommandList* /*a_pCmdList*/,

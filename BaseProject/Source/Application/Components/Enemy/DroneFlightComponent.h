@@ -4,19 +4,17 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// DroneFlightComponent
-	//
-	// 飛ぶ敵(ドローン)の飛び方を持つ。DroneFlightSystem が進める。
-	//
-	// ・地上を歩く敵と違い、上下も自分で動く。戦闘中は相手の足元からの高さを保つので、
-	//   相手が飛べば追って上がり、降りれば下がる。地面より下へは行かない。
-	// ・止まらない。移動入力が無いときは相手のまわりを回り、間を置いて向きを変える。
-	// ・向きはこの部品を持つものだけ DroneFlightSystem が書く(FaceTargetSystem / LookAroundSystem は除外)。
-	//   機首を相手へ向け、動く向きへ傾き、ふわふわ揺れる。モデルに骨が無いので体ごと動かす。
-	//
-	// 実際の左右の速さは MoveIntent × MovementParamsComponent.moveSpeed(EnemyMovementSystem)。
-	//==========================================================================================
+	/// <summary>
+	/// 飛ぶ敵(ドローン)の飛び方を持つ。DroneFlightSystem が進める。
+	///
+	/// ・地上を歩く敵と違い、上下も自分で動く。戦闘中は相手の足元からの高さを保つので、
+	///   相手が飛べば追って上がり、降りれば下がる。地面より下へは行かない。
+	/// ・止まらない。移動入力が無いときは相手のまわりを回り、間を置いて向きを変える。
+	/// ・向きはこの部品を持つものだけ DroneFlightSystem が書く(FaceTargetSystem / LookAroundSystem は除外)。
+	///   機首を相手へ向け、動く向きへ傾き、ふわふわ揺れる。モデルに骨が無いので体ごと動かす。
+	///
+	/// 実際の左右の速さは MoveIntent × MovementParamsComponent.moveSpeed(EnemyMovementSystem)。
+	/// </summary>
 	struct DroneFlightComponent
 	{
 		// ---- 高さ(保存される) ----

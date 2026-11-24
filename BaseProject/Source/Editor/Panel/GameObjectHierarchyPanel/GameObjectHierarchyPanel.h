@@ -43,13 +43,9 @@ namespace Editor
 			GameObject::BaseObject* a_pObject,
 			bool& a_inoutIsSelectedAlive);
 
-		/// <summary>
-		/// 直前の項目の右クリックメニュー
-		/// </summary>
-		/// <remarks>
-		/// ポップアップは「直前の項目」の状態を消費するので、
-		/// 選択判定とドラッグ&ドロップより後に呼ぶこと
-		/// </remarks>
+		// 直前の項目の右クリックメニュー
+		// ポップアップは「直前の項目」の状態を消費するので、
+		// 選択判定とドラッグ&ドロップより後に呼ぶこと
 		void HandleContextMenu(
 			EditorContext& a_editContext,
 			GameObject::ObjectManager* a_pManager,

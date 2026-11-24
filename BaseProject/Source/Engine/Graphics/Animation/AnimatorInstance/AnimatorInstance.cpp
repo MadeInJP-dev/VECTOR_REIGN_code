@@ -19,14 +19,7 @@ namespace Engine::Graphics::Animation
 			const Resource::AnimationData* pAni = nullptr;
 		};
 
-		/// <summary>
-		/// グラフのノードと、そのクリップを引く
-		/// </summary>
-		/// <param name="a_ctx">更新に要るもの(クリップはリソースの持ち主から引く)</param>
-		/// <param name="a_graph">レイヤーのグラフ</param>
-		/// <param name="a_nodeIndex">ノードの番号</param>
-		/// <param name="a_rOut">引いたノードとクリップ</param>
-		/// <returns>両方引けたら true</returns>
+		// グラフのノードと、そのクリップを引く
 		bool FindNodeClip(const AnimatorUpdateContext& a_ctx, const AnimatorGraph& a_graph, uint32_t a_nodeIndex, NodeClip& a_rOut)
 		{
 			a_rOut.pNode = a_graph.GetNode(a_nodeIndex);
@@ -36,12 +29,7 @@ namespace Engine::Graphics::Animation
 			return a_rOut.pAni != nullptr;
 		}
 
-		/// <summary>
-		/// クリップの再生位置を進める(ループは頭へ戻し、ループしなければ終わりで止める)
-		/// </summary>
-		/// <param name="a_dt">経過時間(秒)</param>
-		/// <param name="a_clip">ノードとクリップ</param>
-		/// <param name="a_rClipTime">進める再生位置</param>
+		// クリップの再生位置を進める(ループは頭へ戻し、ループしなければ終わりで止める)
 		void AdvanceClipTime(float a_dt, const NodeClip& a_clip, float& a_rClipTime)
 		{
 			a_rClipTime += a_dt * a_clip.pNode->speed;
@@ -51,28 +39,16 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
-		/// <summary>遷移の進み具合(0〜1)。遷移時間が 0 なら入りきっている</summary>
-		/// <param name="a_transitionTime">入り始めてからの時間</param>
-		/// <param name="a_maxTransitionTime">入りきるまでの時間</param>
-		/// <returns>0〜1</returns>
+		// 遷移の進み具合(0〜1)。遷移時間が 0 なら入りきっている
 		float CalcTransitionRate(float a_transitionTime, float a_maxTransitionTime)
 		{
 			if (a_maxTransitionTime <= 0.0f) return 1.0f;
 			return std::clamp(a_transitionTime / a_maxTransitionTime, 0.0f, 1.0f);
 		}
 
-		/// <summary>
-		/// 加算 : 基準のポーズからクリップまでの差を、下までの結果に重ねる
-		/// </summary>
-		/// <remarks>
-		/// 行ベクトル規約(SimpleMath の q1 * q2 は「q1 の後に q2」)。
-		/// クリップの回転 = 差 → 基準 の順に掛けたもの、として差を取り出し、下までの結果の前に掛ける
-		/// </remarks>
-		/// <param name="a_base">下までの結果(ローカル)</param>
-		/// <param name="a_reference">基準のポーズ(クリップの最初のフレーム)</param>
-		/// <param name="a_clip">クリップの今のポーズ</param>
-		/// <param name="a_weight">効き(0〜1)</param>
-		/// <returns>重ねた後のローカル行列</returns>
+		// 加算 : 基準のポーズからクリップまでの差を、下までの結果に重ねる
+		// 行ベクトル規約(SimpleMath の q1 * q2 は「q1 の後に q2」)。
+		// クリップの回転 = 差 → 基準 の順に掛けたもの、として差を取り出し、下までの結果の前に掛ける
 		Math::Matrix AddLocalMatrix(const Math::Matrix& a_base, const Math::Matrix& a_reference, const Math::Matrix& a_clip, float a_weight)
 		{
 			Math::Vector3 _baseScale, _baseTrans, _refScale, _refTrans, _clipScale, _clipTrans;
@@ -616,12 +592,6 @@ namespace Engine::Graphics::Animation
 		if (!_pLayer || _pLayer->GetKind() != ELayerKind::StateGraph) return nullptr;
 
 		return _pLayer->GetGraph().GetNode(GetCurrentNodeIndex(a_layerIndex));
-	}
-
-	bool AnimatorInstance::IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const
-	{
-		const AnimatorNode* _pNode = GetCurrentNode(a_animator, a_layerIndex);
-		return _pNode && _pNode->nameHash == a_nodeNameHash;
 	}
 
 	float AnimatorInstance::CalcAdditiveWeight(const Animator& a_animator, size_t a_layerIndex) const

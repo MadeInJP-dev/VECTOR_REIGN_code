@@ -9,23 +9,23 @@ namespace App::WorldResource
 
 namespace App::Object
 {
-	//==========================================================================================
-	// 戦闘 HUD : どのゲージに何の値を入れるかを決める
-	//
-	// 見た目(ゲージの置き場所・大きさ・飾り・色)はシーンに置いた UIGauge が持つ。
-	// ここが持つのは「どのゲージに・どの値を・どう見せるか」だけで、毎フレーム各ゲージへ入れる。
-	//
-	//   値を集める   : HUDGatherSystem(ECS)が PlayerHUDResource へまとめる
-	//   値を入れる   : BattleHUD(ここ)が Update で各ゲージへ SetValue / SetLocked / ClearValue
-	//   見せる       : UIGauge が PostUpdate で文字・光・点滅・テープを進め、Draw で描く
-	//
-	// ・ゲージは GUID で指す(エディターで選ぶ)。子にしなくてよい。
-	//   ゲージは値に応じた処理を PostUpdate で行うので、ここと前後どちらで Update されても同じに見える。
-	// ・相手が居ない・そのコンポーネントを持っていない値(ロックしていない敵の HP など)は ClearValue する。
-	//   ゲージの IsHideWhenNoValue が立っていれば、そのフレームは描かれない。
-	// ・見せ方(熱は残りで出す・高度は何 m で満タンか)はここの定数で決める。
-	//   HUD のゲージは全部「長い = 使える」にそろえる。
-	//==========================================================================================
+	/// <summary>
+	/// 戦闘 HUD : どのゲージに何の値を入れるかを決める
+	///
+	/// 見た目(ゲージの置き場所・大きさ・飾り・色)はシーンに置いた UIGauge が持つ。
+	/// ここが持つのは「どのゲージに・どの値を・どう見せるか」だけで、毎フレーム各ゲージへ入れる。
+	///
+	///   値を集める   : HUDGatherSystem(ECS)が PlayerHUDResource へまとめる
+	///   値を入れる   : BattleHUD(ここ)が Update で各ゲージへ SetValue / SetLocked / ClearValue
+	///   見せる       : UIGauge が PostUpdate で文字・光・点滅・テープを進め、Draw で描く
+	///
+	/// ・ゲージは GUID で指す(エディターで選ぶ)。子にしなくてよい。
+	///   ゲージは値に応じた処理を PostUpdate で行うので、ここと前後どちらで Update されても同じに見える。
+	/// ・相手が居ない・そのコンポーネントを持っていない値(ロックしていない敵の HP など)は ClearValue する。
+	///   ゲージの IsHideWhenNoValue が立っていれば、そのフレームは描かれない。
+	/// ・見せ方(熱は残りで出す・高度は何 m で満タンか)はここの定数で決める。
+	///   HUD のゲージは全部「長い = 使える」にそろえる。
+	/// </summary>
 	class BattleHUD final : public Engine::GameObject::BaseObject
 	{
 	public:
@@ -82,14 +82,7 @@ namespace App::Object
 		// 高度ゲージを満タンにする高さ(m)。超えたぶんは満タンで止まる(数値はそのまま出る)
 		static constexpr float ALTITUDE_DISPLAY_MAX = 60.0f;
 
-		/// <summary>
-		/// ゲージ1本へ値を入れる
-		/// </summary>
-		/// <param name="a_context">オブジェクトに配られるサービス(ゲージを引くのに使う)</param>
-		/// <param name="a_gaugeGUID">入れる先のゲージ。未設定・見つからないなら何もしない</param>
-		/// <param name="a_value">入れる値。isValid が立っていなければ ClearValue する</param>
-		/// <param name="a_direction">値の向き</param>
-		/// <param name="a_displayMax">満タンにする値。0 以下なら a_value の最大をそのまま使う</param>
+		// ゲージ1本へ値を入れる
 		static void ApplyGauge(
 			Engine::GameObject::ObjectContext& a_context,
 			const Core::GUID& a_gaugeGUID,

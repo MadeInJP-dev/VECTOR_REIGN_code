@@ -4,17 +4,15 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	//==========================================================================================
-	// CameraSubmitSystem
-	//
-	// カメラを GraphicsEngine へ送る。
-	//   ・メインカメラ1台 : ビュー/射影行列と画面効果(ピント・ラジアルブラー・魚眼)を SceneView へ
-	//   ・描画構成(RenderingPipelineAsset)を持つカメラ全部 : CameraPipelines へ
-	//                       (画面へ出ないサブカメラ・モニター用カメラも含む)
-	//   ・読み込んだカメラの pipelineGUID から描画構成のハンドルを取り直す(PostDeserialize)
-	//
-	// バックバッファへ出すのはまだ SceneView 側の経路なので、全パスの移植が済むまで2つの送り先が並走する。
-	//==========================================================================================
+	/// <summary>
+	/// カメラを GraphicsEngine へ送る。
+	///   ・メインカメラ1台 : ビュー/射影行列と画面効果(ピント・ラジアルブラー・魚眼)を SceneView へ
+	///   ・描画構成(RenderingPipelineAsset)を持つカメラ全部 : CameraPipelines へ
+	///                       (画面へ出ないサブカメラ・モニター用カメラも含む)
+	///   ・読み込んだカメラの pipelineGUID から描画構成のハンドルを取り直す(PostDeserialize)
+	///
+	/// バックバッファへ出すのはまだ SceneView 側の経路なので、全パスの移植が済むまで2つの送り先が並走する。
+	/// </summary>
 	class CameraSubmitSystem
 	{
 	public:

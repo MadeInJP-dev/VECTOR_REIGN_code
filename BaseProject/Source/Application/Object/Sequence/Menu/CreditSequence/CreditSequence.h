@@ -7,18 +7,18 @@
 
 namespace App::Object
 {
-	//======================================================================================
-	// クレジット画面の進行役 : クレジットのシーンに一つ置く
-	//
-	// クレジットはホームの上へ重ねて出す(ホームの左上のメニューから Push)。閉じるのはここ(Pop)。
-	//
-	// ・中身は、文字を飾りで並べた UI 1枚(Content)。置いた位置が一番上までスクロールしたときの位置。
-	//   スクロールしたぶんを UIBase::SetRuntimeOffset で上へずらし(保存しない)、見える範囲で切り抜く。
-	// ・自分で読み進める : ホイール・右のスクロールバー(掴む / 溝を押す)・BottonMove(矢印キー / 左スティック)。
-	// ・戻る(Back。Esc / 右クリック / B)で閉じる。
-	// ・操作の案内は見出しの UI の飾りが持つ(キーボード・マウス用とコントローラー用の組を UI が出し分ける)。
-	// ・クレジットの間はカーソルの中央固定を切る(スクロールバーを掴めるように)
-	//======================================================================================
+	/// <summary>
+	/// クレジット画面の進行役 : クレジットのシーンに一つ置く
+	///
+	/// クレジットはホームの上へ重ねて出す(ホームの左上のメニューから Push)。閉じるのはここ(Pop)。
+	///
+	/// ・中身は、文字を飾りで並べた UI 1枚(Content)。置いた位置が一番上までスクロールしたときの位置。
+	///   スクロールしたぶんを UIBase::SetRuntimeOffset で上へずらし(保存しない)、見える範囲で切り抜く。
+	/// ・自分で読み進める : ホイール・右のスクロールバー(掴む / 溝を押す)・BottonMove(矢印キー / 左スティック)。
+	/// ・戻る(Back。Esc / 右クリック / B)で閉じる。
+	/// ・操作の案内は見出しの UI の飾りが持つ(キーボード・マウス用とコントローラー用の組を UI が出し分ける)。
+	/// ・クレジットの間はカーソルの中央固定を切る(スクロールバーを掴めるように)
+	/// </summary>
 	class CreditSequence final : public SequenceBase
 	{
 	public:
@@ -68,34 +68,19 @@ namespace App::Object
 
 	private:
 
-		/// <summary>
-		/// スクロールを受け取る(ホイール・スクロールバー・キー / スティック)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// スクロールを受け取る(ホイール・スクロールバー・キー / スティック)
 		void UpdateScroll(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 自分のシーンを外してホームへ戻る(1回だけ)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 自分のシーンを外してホームへ戻る(1回だけ)
 		void ReserveClose(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 中身をスクロールした位置へずらし、見える範囲で切り抜く。スクロールバーも置き直す
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 中身をスクロールした位置へずらし、見える範囲で切り抜く。スクロールバーも置き直す
 		void ApplyScroll(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// スクロールできる一番下(px)。中身が見える範囲に収まれば 0
-		/// </summary>
-		/// <returns>スクロールの上限</returns>
+		// スクロールできる一番下(px)。中身が見える範囲に収まれば 0
 		float GetMaxScroll() const;
 
-		/// <summary>
-		/// スクロールした位置を、範囲に収めて入れる
-		/// </summary>
-		/// <param name="a_scroll">スクロールした長さ(px)</param>
+		// スクロールした位置を、範囲に収めて入れる
 		void SetScroll(float a_scroll);
 
 	private:

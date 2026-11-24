@@ -4,9 +4,7 @@
 
 namespace Editor::Build
 {
-	//==========================================================================================
-	// 書き出しの1件 : ファイルのコピーか、作った中身の書き込み
-	//==========================================================================================
+	/// <summary>書き出しの1件 : ファイルのコピーか、作った中身の書き込み</summary>
 	struct BuildPlanEntry
 	{
 		std::filesystem::path srcPath = "";		// コピー元。空なら text を書く
@@ -15,14 +13,14 @@ namespace Editor::Build
 		uintmax_t byteSize = 0;					// 進み具合の表示用
 	};
 
-	//==========================================================================================
-	// 提出用パッケージの書き出し予定
-	//
-	// 何をどこへ置くかを先に全部決めて(Add〜)、まとめて実行する(Execute)。
-	// 決めるのはメインスレッド(アセットデータベースを引くため)、
-	// 実行はファイルを写すだけなのでワーカースレッドで回す(数GBあるとエディターが止まるため)。
-	// 決める途中で見つけた注意(未変換で入れられないアセットなど)もここへ溜める。
-	//==========================================================================================
+	/// <summary>
+	/// 提出用パッケージの書き出し予定
+	///
+	/// 何をどこへ置くかを先に全部決めて(Add〜)、まとめて実行する(Execute)。
+	/// 決めるのはメインスレッド(アセットデータベースを引くため)、
+	/// 実行はファイルを写すだけなのでワーカースレッドで回す(数GBあるとエディターが止まるため)。
+	/// 決める途中で見つけた注意(未変換で入れられないアセットなど)もここへ溜める。
+	/// </summary>
 	class BuildPlan
 	{
 	public:
@@ -31,12 +29,14 @@ namespace Editor::Build
 		// 予定を積む : 同じ書き出し先は1回だけ(後から積んだものは無視)
 		//-------------------------------------------------------------------------------------------
 
-		// ファイルを1つ写す。コピー元が無ければ積まずに false
+		/// <summary>ファイルを1つ写す。コピー元が無ければ積まずに false</summary>
 		bool AddCopyFile(const std::filesystem::path& a_src, const std::filesystem::path& a_dst);
 
-		// フォルダの中を写す。コピー元が無ければ積まずに false
-		//   a_extensionVec      : 写す拡張子("." 付き・大文字小文字は無視)。空なら全部
-		//   a_excludeDirNameVec : この名前のフォルダは中ごと飛ばす
+		/// <summary>
+		/// フォルダの中を写す。コピー元が無ければ積まずに false
+		///   a_extensionVec      : 写す拡張子("." 付き・大文字小文字は無視)。空なら全部
+		///   a_excludeDirNameVec : この名前のフォルダは中ごと飛ばす
+		/// </summary>
 		bool AddCopyDirectory(
 			const std::filesystem::path& a_src,
 			const std::filesystem::path& a_dst,
@@ -44,13 +44,13 @@ namespace Editor::Build
 			const std::vector<std::string>& a_excludeDirNameVec = {}
 		);
 
-		// 作った中身をファイルとして書く
+		/// <summary>作った中身をファイルとして書く</summary>
 		void AddWriteText(const std::filesystem::path& a_dst, std::string a_text);
 
-		// 注意を残す(UTF-8)
+		/// <summary>注意を残す(UTF-8)</summary>
 		void AddWarning(std::string a_message);
 
-		// 書き出しを止める理由を残す(UTF-8)。1つでもあれば書き出さない(置いても起動しないものなど)
+		/// <summary>書き出しを止める理由を残す(UTF-8)。1つでもあれば書き出さない(置いても起動しないものなど)</summary>
 		void AddError(std::string a_message);
 
 		//-------------------------------------------------------------------------------------------
@@ -60,9 +60,11 @@ namespace Editor::Build
 		// Publish で移す。途中で失敗・中止しても、書き出し先は前回の出力のまま残る
 		//-------------------------------------------------------------------------------------------
 
-		// 積んだものを一時フォルダへ全部書き出す。1件ずつ a_doneCount / a_doneBytes を進め、a_isCancel が立ったら抜ける
-		// 書き出し先は積んだ dstPath の a_packageRoot の部分を a_stagingRoot に置き換えた場所
-		// 失敗はそこで止めずに a_outErrorVec へ溜めて続ける。全部書けたら true
+		/// <summary>
+		/// 積んだものを一時フォルダへ全部書き出す。1件ずつ a_doneCount / a_doneBytes を進め、a_isCancel が立ったら抜ける
+		/// 書き出し先は積んだ dstPath の a_packageRoot の部分を a_stagingRoot に置き換えた場所
+		/// 失敗はそこで止めずに a_outErrorVec へ溜めて続ける。全部書けたら true
+		/// </summary>
 		bool Execute(
 			const std::filesystem::path& a_packageRoot,
 			const std::filesystem::path& a_stagingRoot,
@@ -72,10 +74,12 @@ namespace Editor::Build
 			std::vector<std::string>& a_outErrorVec
 		) const;
 
-		// 一時フォルダに書いたものを書き出し先へ移す
-		//   a_isReplace : true  = 書き出し先を丸ごと入れ替える(前のものは残らない)
-		//                 false = 書いたファイルだけを上書きする(前のものの他のファイルは残る)
-		// 入れ替えに失敗したら書き出し先を元に戻す。移し終えたら一時フォルダは消す
+		/// <summary>
+		/// 一時フォルダに書いたものを書き出し先へ移す
+		///   a_isReplace : true  = 書き出し先を丸ごと入れ替える(前のものは残らない)
+		///                 false = 書いたファイルだけを上書きする(前のものの他のファイルは残る)
+		/// 入れ替えに失敗したら書き出し先を元に戻す。移し終えたら一時フォルダは消す
+		/// </summary>
 		bool Publish(
 			const std::filesystem::path& a_packageRoot,
 			const std::filesystem::path& a_stagingRoot,

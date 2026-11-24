@@ -6,16 +6,16 @@ namespace Engine::Graphics::D3D12
 }
 namespace Engine::Graphics
 {
-	//==========================================================================================
-	// バックバッファ(スワップチェイン・画面へ出すテクスチャ・ビューポート)
-	//
-	// GraphicsEngine が持つ。
-	// RTVをディスクリプタヒープに預けているので、ヒープより先に Release() すること。
-	//
-	// ステートの遷移はここの関数か、RefBackBuffer() の Barrier() を通すこと。
-	// テクスチャは自分のステートを覚えていて、生の ResourceBarrier で遷移させると
-	// 覚えている値だけが取り残され、次の Barrier() が何もしなくなる
-	//==========================================================================================
+	/// <summary>
+	/// バックバッファ(スワップチェイン・画面へ出すテクスチャ・ビューポート)
+	///
+	/// GraphicsEngine が持つ。
+	/// RTVをディスクリプタヒープに預けているので、ヒープより先に Release() すること。
+	///
+	/// ステートの遷移はここの関数か、RefBackBuffer() の Barrier() を通すこと。
+	/// テクスチャは自分のステートを覚えていて、生の ResourceBarrier で遷移させると
+	/// 覚えている値だけが取り残され、次の Barrier() が何もしなくなる
+	/// </summary>
 	class BackBuffer
 	{
 	public:
@@ -23,8 +23,10 @@ namespace Engine::Graphics
 		BackBuffer() = default;
 		~BackBuffer() { Release(); }
 
-		// バックバッファの作成 : スワップチェインやビューポート関連もできる。
-		// スワップチェインは描画キューに紐づくので、キューを作った後に呼ぶ
+		/// <summary>
+		/// バックバッファの作成 : スワップチェインやビューポート関連もできる。
+		/// スワップチェインは描画キューに紐づくので、キューを作った後に呼ぶ
+		/// </summary>
 		void Create(
 			D3D12::DescriptorHeapManager* a_pHeapManager,
 			D3D12::Factory* a_pFactory,
@@ -32,7 +34,7 @@ namespace Engine::Graphics
 			HWND a_hWnd, UINT a_windowWidth, UINT a_windowHeight
 		);
 
-		// 解放 : 二度呼んでも何もしない(デストラクタからも通る)
+		/// <summary>解放 : 二度呼んでも何もしない(デストラクタからも通る)</summary>
 		void Release();
 
 		// ---- 更新 ----
@@ -45,7 +47,7 @@ namespace Engine::Graphics
 		const Resource::Texture& GetBackBuffer()const { return m_backBuffers[m_currentIndex]; }
 		const Resource::Texture& GetBackBuffer(UINT a_index) const { return m_backBuffers[a_index]; }
 
-		// コピー先にするなど、ステートを変えたいときに使う
+		/// <summary>コピー先にするなど、ステートを変えたいときに使う</summary>
 		Resource::Texture& RefBackBuffer() { return m_backBuffers[m_currentIndex]; }
 
 		const D3D12::Viewport& GetViewport() const { return m_viewport; }

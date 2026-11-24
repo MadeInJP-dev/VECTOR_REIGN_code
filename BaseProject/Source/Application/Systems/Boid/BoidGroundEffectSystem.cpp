@@ -45,9 +45,7 @@ namespace App::System
 			return Math::Vector3(std::cos(_angle) * _dist, 0.0f, std::sin(_angle) * _dist);
 		}
 
-		/// <summary>
-		/// ワームの体(小隊長)から上下にレイを打ち、地表へ砂埃を炊く
-		/// </summary>
+		// ワームの体(小隊長)から上下にレイを打ち、地表へ砂埃を炊く
 		void RunBoidGroundEffect(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

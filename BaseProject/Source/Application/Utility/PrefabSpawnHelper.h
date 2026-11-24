@@ -70,16 +70,6 @@ namespace App::Utility
 		Engine::Handle<Engine::Resource::Prefab>& a_refHandle,
 		const SpawnParams& a_params);
 
-	/// <summary>
-	/// プレハブを指定座標に生成する(向きと印は既定のまま)
-	/// </summary>
-	bool SpawnPrefabAt(
-		Engine::ECS::World& a_world,
-		Engine::Resource::ResourceManager& a_resourceManager,
-		const Core::GUID& a_prefabGUID,
-		Engine::Handle<Engine::Resource::Prefab>& a_refHandle,
-		const Math::Vector3& a_pos);
-
 	//======================================================================================
 	// 即時生成
 	//

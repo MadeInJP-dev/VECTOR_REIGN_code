@@ -26,12 +26,7 @@ namespace App::Object::Garage
 		constexpr float STAT_BAR_RATE = 14.0f;		// 棒が目標の長さへ向かう速さ(指数減衰の係数)
 		constexpr float STAT_BAR_EPSILON = 0.002f;	// これより近ければ目標に着いたとみなす
 
-		/// <summary>
-		/// 項目の飾りの名前(後ろに番号を付ける)
-		/// </summary>
-		/// <param name="a_base">飾りの名前の頭</param>
-		/// <param name="a_row">項目の番号</param>
-		/// <returns>飾りの名前</returns>
+		// 項目の飾りの名前(後ろに番号を付ける)
 		std::string StatDecoName(const char* a_base, size_t a_row)
 		{
 			return std::string(a_base) + std::to_string(a_row);

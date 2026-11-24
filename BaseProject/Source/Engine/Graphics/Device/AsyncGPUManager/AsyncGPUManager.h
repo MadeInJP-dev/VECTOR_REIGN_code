@@ -34,7 +34,7 @@ namespace Engine::Graphics
 		bool IsValid() const { return pCopyCmdList != nullptr || pComputeCmdList != nullptr; }
 	};
 
-	// 実行中の非同期タスクを管理する構造体
+	/// <summary>実行中の非同期タスクを管理する構造体</summary>
 	struct AsyncTask
 	{
 		EAsyncCommandType type;

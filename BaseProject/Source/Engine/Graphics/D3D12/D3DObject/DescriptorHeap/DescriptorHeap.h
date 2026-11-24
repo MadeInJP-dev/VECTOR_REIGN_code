@@ -45,13 +45,13 @@ namespace Engine::Graphics::D3D12
 	template<typename T>
 	concept IsHeapType = std::derived_from<T, Heap>;
 
-	// ヒープ
+	/// <summary>ヒープ</summary>
 	template<D3D12_DESCRIPTOR_HEAP_TYPE HeapType>
 	class DescriptorHeap
 	{
 	public:
 
-		// 生成
+		/// <summary>生成</summary>
 		bool Create(
 			Graphics::D3D12::Device* a_pDevice,
 			const std::wstring& a_name,
@@ -60,17 +60,17 @@ namespace Engine::Graphics::D3D12
 			UINT a_mask
 		);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		// ハンドル確保
 		D3D12_CPU_DESCRIPTOR_HANDLE GetCPU(UINT a_index) const;
 		D3D12_GPU_DESCRIPTOR_HANDLE GetGPU(UINT a_index) const;
 
-		// ヒープの生ポインタ取得
+		/// <summary>ヒープの生ポインタ取得</summary>
 		ID3D12DescriptorHeap* GetHeap() const;
 
-		// ヒープサイズ確保
+		/// <summary>ヒープサイズ確保</summary>
 		UINT GetMaxSize() const;
 
 	private:

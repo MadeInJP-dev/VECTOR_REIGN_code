@@ -110,11 +110,6 @@ namespace Engine::Graphics::Animation
 		/// <returns>レイヤー。範囲外なら nullptr</returns>
 		AnimatorLayer* RefLayer(size_t a_index);
 
-		/// <summary>名前からレイヤーの番号を引く</summary>
-		/// <param name="a_name">レイヤーの名前</param>
-		/// <returns>番号。無ければ ANIMATOR_INVALID_INDEX</returns>
-		uint32_t FindLayerIndex(std::string_view a_name) const;
-
 		//--------------------------------------------------------------------------------------------
 		// パラメーター(エディター)
 		//--------------------------------------------------------------------------------------------
@@ -129,16 +124,10 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_hash">パラメーター名のハッシュ</param>
 		void RemoveParam(UINT a_hash);
 
-		/// <summary>パラメーターの名前を変え、これを指す条件・重み・トリガーを付け替える</summary>
-		/// <param name="a_hash">今の名前のハッシュ</param>
-		/// <param name="a_name">新しい名前</param>
-		/// <returns>変えられたら true。無いか、ほかと名前が重なるときは false</returns>
-		bool RenameParam(UINT a_hash, const std::string& a_name);
-
 		/// <summary>
 		/// パラメーターを引く(エディターで型や既定値を変える)
 		/// </summary>
-		/// <remarks>名前はハッシュとずれるので、ここからは変えずに RenameParam で変える</remarks>
+		/// <remarks>名前はハッシュとずれるので、ここからは変えない</remarks>
 		/// <param name="a_hash">パラメーター名のハッシュ</param>
 		/// <returns>パラメーター。無ければ nullptr</returns>
 		AnimatorParam* RefParam(UINT a_hash);
@@ -235,10 +224,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>参照するモデルの GUID を返す</summary>
 		const Core::GUID& GetModelGUID() const { return m_modelGUID; }
 
-		/// <summary>参照するモデルを変える。変えたら ResolveReferences を呼び直す</summary>
-		/// <param name="a_guid">モデルの GUID</param>
-		void SetModelGUID(const Core::GUID& a_guid) { m_modelGUID = a_guid; }
-
 		/// <summary>参照するモデルの GUID を返す(エディターで書き換える。変えたら ResolveReferences を呼び直す)</summary>
 		Core::GUID& RefModelGUID() { return m_modelGUID; }
 
@@ -260,18 +245,12 @@ namespace Engine::Graphics::Animation
 
 	private:
 
-		/// <summary>
-		/// パラメーターの一覧の中で重ならない名前を作る
-		/// </summary>
-		/// <param name="a_name">付けたい名前</param>
-		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		// パラメーターの一覧の中で重ならない名前を作る
+		// 戻り値 : 重ならなければ a_name、重なれば後ろに番号を付けた名前
 		std::string MakeUniqueParamName(const std::string& a_name) const;
 
-		/// <summary>
-		/// 入力の一覧の中で重ならない名前を作る
-		/// </summary>
-		/// <param name="a_name">付けたい名前</param>
-		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		// 入力の一覧の中で重ならない名前を作る
+		// 戻り値 : 重ならなければ a_name、重なれば後ろに番号を付けた名前
 		std::string MakeUniqueInputName(const std::string& a_name) const;
 
 	private:

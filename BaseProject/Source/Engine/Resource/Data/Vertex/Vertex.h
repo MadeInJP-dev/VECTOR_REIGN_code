@@ -3,7 +3,7 @@
 namespace Engine::Resource
 {
 
-	// 頂点
+	/// <summary>頂点</summary>
 	struct Vertex
 	{
 		Math::Vector3 pos = {};
@@ -16,9 +16,7 @@ namespace Engine::Resource
 		Math::Vector2 uv = { 0.0f,0.0f };
 	};
 
-	//==========================================================
-	// メッシュ用 頂点情報
-	//==========================================================
+	/// <summary>メッシュ用 頂点情報</summary>
 	struct MeshVertex8bit
 	{
 		Math::Vector3		pos = { 0.0f,0.0f,0.0f };				// 座標
@@ -52,7 +50,7 @@ namespace Engine::Resource
 	// 復号の誤差は角度で 0.01 度程度で、陰影には出ない
 	//==========================================================
 
-	// 静的な頂点 : 32 バイト。BLAS は先頭の位置をこの間隔で読む
+	/// <summary>静的な頂点 : 32 バイト。BLAS は先頭の位置をこの間隔で読む</summary>
 	struct MeshVertexPacked
 	{
 		Math::Vector3	pos = {};			// 座標(BLAS が読むので先頭に置く)
@@ -64,8 +62,10 @@ namespace Engine::Resource
 		static MeshVertexPacked From(const MeshVertexFloat& a_src);
 	};
 
-	// スキンメッシュだけが持つボーンの割り当て : 16 バイト。
-	// 静的な頂点とは別に確保し、スキニングのときだけ読む
+	/// <summary>
+	/// スキンメッシュだけが持つボーンの割り当て : 16 バイト。
+	/// 静的な頂点とは別に確保し、スキニングのときだけ読む
+	/// </summary>
 	struct MeshSkinVertex
 	{
 		std::array<uint16_t, 4> boneIndex = {};		// ボーン番号
@@ -74,9 +74,11 @@ namespace Engine::Resource
 		static MeshSkinVertex From(const MeshVertexFloat& a_src);
 	};
 
-	// スキニング後の頂点 : 20 バイト。
-	// 変わるのは座標・法線・接線だけなので、uv や色は静的な頂点から読む。
-	// 動的 BLAS は先頭の位置をこの間隔で読む
+	/// <summary>
+	/// スキニング後の頂点 : 20 バイト。
+	/// 変わるのは座標・法線・接線だけなので、uv や色は静的な頂点から読む。
+	/// 動的 BLAS は先頭の位置をこの間隔で読む
+	/// </summary>
 	struct AnimatedVertex
 	{
 		Math::Vector3	pos = {};
@@ -87,27 +89,4 @@ namespace Engine::Resource
 	static_assert(sizeof(MeshVertexPacked) == 32, "Vertex.hlsli の MeshVertex と大きさを合わせること");
 	static_assert(sizeof(MeshSkinVertex) == 16, "Vertex.hlsli の SkinVertex と大きさを合わせること");
 	static_assert(sizeof(AnimatedVertex) == 20, "Vertex.hlsli の AnimatedVertex と大きさを合わせること");
-
-	//==========================================================
-	// レイトレ
-	//==========================================================
-	struct RTVertex
-	{
-		Math::Vector3 pos;
-		Math::Vector3 normal;
-		Math::Vector2 uv;
-		Math::Vector3 tangent;
-		Math::Color color;
-
-		RTVertex& operator=(const MeshVertexFloat& a_vertFloat)
-		{
-			pos = a_vertFloat.pos;
-			normal = a_vertFloat.normal;
-			uv = a_vertFloat.uv;
-			tangent = a_vertFloat.tangent;
-			color = a_vertFloat.color;
-
-			return *this;
-		}
-	};
 }

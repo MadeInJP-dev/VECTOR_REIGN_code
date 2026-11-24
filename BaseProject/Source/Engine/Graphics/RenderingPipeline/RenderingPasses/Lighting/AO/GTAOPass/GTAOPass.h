@@ -4,11 +4,11 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// GTAO の調整値
-	//
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/GTAOOptionData.hlsli)と並びを合わせること
-	//======================================================================================
+	/// <summary>
+	/// GTAO の調整値
+	///
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/GTAOOptionData.hlsli)と並びを合わせること
+	/// </summary>
 	struct GTAOOptionCB
 	{
 		float radius = 1.0f;			// 遮蔽を探す半径(ビュー空間の長さ)
@@ -22,12 +22,10 @@ namespace Engine::Graphics::Pipeline
 		uint32_t frameIndex = 0;		// フレームごとに変える乱数の種(パスが毎フレーム詰める)
 	};
 
-	//======================================================================================
-	// GTAOPass
-	//
-	// 深度と法線から環境光の遮蔽(GTAO)を求める。
-	// 出力は 1 = 遮蔽なし / 0 = 完全に遮蔽 の1成分で、DeferredLightingPass の AO 入力へ繋ぐ
-	//======================================================================================
+	/// <summary>
+	/// 深度と法線から環境光の遮蔽(GTAO)を求める。
+	/// 出力は 1 = 遮蔽なし / 0 = 完全に遮蔽 の1成分で、DeferredLightingPass の AO 入力へ繋ぐ
+	/// </summary>
 	class GTAOPass : public Pass
 	{
 	public:

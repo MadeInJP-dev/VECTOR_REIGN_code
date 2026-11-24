@@ -201,9 +201,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 銃のロックオンの結果を HUD へ渡し、ロック中の敵を返す
-		/// </summary>
+		// 銃のロックオンの結果を HUD へ渡し、ロック中の敵を返す
 		Engine::ECS::Entity GatherGunLock(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud)
 		{
 			Engine::ECS::Entity _lockedEnemy = Engine::ECS::Limits::INVALID_ENTITY;
@@ -244,9 +242,7 @@ namespace App::System
 			return _lockedEnemy;
 		}
 
-		/// <summary>
-		/// ミサイルの溜めの結果を HUD へ渡す
-		/// </summary>
+		// ミサイルの溜めの結果を HUD へ渡す
 		void GatherMissileCharge(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud)
 		{
 			//==================================================================
@@ -276,9 +272,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// プレイヤー・ロック中の敵・武器のゲージを集める
-		/// </summary>
+		// プレイヤー・ロック中の敵・武器のゲージを集める
 		void GatherAllGauges(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud, Engine::ECS::Entity a_lockedEnemy)
 		{
 			//==================================================================
@@ -311,9 +305,7 @@ namespace App::System
 			GatherGauges(a_pWorld, _leftShoulderWeapon, a_hud, WorldResource::EHUDSubject::LeftShoulderWeapon);
 		}
 
-		/// <summary>
-		/// 手応え : プレイヤーの弾が当たったかを数える
-		/// </summary>
+		// 手応え : プレイヤーの弾が当たったかを数える
 		void CountPlayerHit(Engine::ECS::World* a_pWorld, Engine::ECS::Entity a_player, WorldResource::PlayerHUDResource& a_hud)
 		{
 			//==================================================================

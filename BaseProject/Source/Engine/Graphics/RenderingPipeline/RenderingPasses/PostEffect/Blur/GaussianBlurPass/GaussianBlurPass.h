@@ -4,15 +4,13 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// GaussianBlurPass
-	//
-	// 汎用のガウシアンブラー。入力と出力で解像度が違ってよいので、
-	// 縮小(ダウンサンプリング)にも拡大にも使える。
-	//
-	// 反復はノードを並べて表現する方針なので、1ノード＝1段になる。
-	// 4段かけたければこのノードを4つ置いて数珠つなぎにすること
-	//======================================================================================
+	/// <summary>
+	/// 汎用のガウシアンブラー。入力と出力で解像度が違ってよいので、
+	/// 縮小(ダウンサンプリング)にも拡大にも使える。
+	///
+	/// 反復はノードを並べて表現する方針なので、1ノード＝1段になる。
+	/// 4段かけたければこのノードを4つ置いて数珠つなぎにすること
+	/// </summary>
 	class GaussianBlurPass : public Pass
 	{
 	public:
@@ -26,7 +24,7 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// コードから組むとき用 : 段ごとに変える値をまとめて決める
+		/// <summary>コードから組むとき用 : 段ごとに変える値をまとめて決める</summary>
 		void Configure(const std::string& a_resourceName, float a_outputScale, float a_sigma, int a_tapRadius)
 		{
 			m_params.resourceName = a_resourceName;
@@ -37,8 +35,7 @@ namespace Engine::Graphics::Pipeline
 		}
 
 		//----------------------------------------------------------------------------------
-		// 編集対象の値 : エディターはここだけを触る
-		//----------------------------------------------------------------------------------
+		/// <summary>編集対象の値 : エディターはここだけを触る</summary>
 		struct Params
 		{
 			// 出力リソース名 : 同じ名前だと縮小段どうしが同じリソースを取り合うので、
@@ -53,9 +50,11 @@ namespace Engine::Graphics::Pipeline
 		};
 		Params& RefParams() { return m_params; }
 
-		// 出力の解像度スケールをスロットへ反映する。
-		// スロットは SetupSlots で作られ、値の読み込みはその後なので、
-		// 読み込み後と編集後に必ず通す
+		/// <summary>
+		/// 出力の解像度スケールをスロットへ反映する。
+		/// スロットは SetupSlots で作られ、値の読み込みはその後なので、
+		/// 読み込み後と編集後に必ず通す
+		/// </summary>
 		void ApplyOutputScale();
 
 	private:

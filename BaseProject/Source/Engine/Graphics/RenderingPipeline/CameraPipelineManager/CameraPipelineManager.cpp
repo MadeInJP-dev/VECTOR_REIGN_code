@@ -34,8 +34,6 @@ namespace Engine::Graphics
 		m_cameras.clear();
 		m_sortedCameras.clear();
 		m_pMainCamera = nullptr;
-		//m_pipelineOpaquePassVec.clear();
-		//m_pipelineTransparentPassVec.clear();
 		m_pipelinePassMap.clear();
 	}
 
@@ -129,8 +127,6 @@ namespace Engine::Graphics
 		// (毎フレーム呼ばれるので、変わっていなければ覚えた値を使い続けてよい)
 		const auto _prevMap = m_pipelinePassMap;
 
-		//m_pipelineOpaquePassVec.clear();
-		//m_pipelineTransparentPassVec.clear();
 		for (auto& [_e, _vec] : m_pipelinePassMap)
 		{
 			_vec.clear();

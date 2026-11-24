@@ -39,23 +39,23 @@ namespace App::Object
 		/// <remarks>切り替わったときだけ UIManager の積み重ねへ知らせる(開いたら一番上へ、閉じたら外す)</remarks>
 		void SetVisible(bool a_isVisible) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
-		// モーダルか : 一番上に開いている間、中に無い UI へカーソルと項目移動を渡さない
+		/// <summary>モーダルか : 一番上に開いている間、中に無い UI へカーソルと項目移動を渡さない</summary>
 		bool IsModal() const { return m_isModal; }
 
-		// 戻る(UIManager::Back)で閉じるか
+		/// <summary>戻る(UIManager::Back)で閉じるか</summary>
 		bool IsCloseOnBack() const { return m_isCloseOnBack; }
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "UIScreen"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

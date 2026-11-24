@@ -27,13 +27,13 @@ namespace Engine::Graphics::Pipeline
 	// (Include の順番によらず通るように)
 	class VirtualResource;
 
-	//======================================================================================
-	// 割り当てられた場所
-	//
-	// 大きさと詰め方は VirtualResource 自身が GetAllocationSize / GetAllocationAlignment で
-	// 持っているので、ここには置かない(写すと二重管理になる)。
-	// ここが持つのは「どこへ置いたか」と「その席を直前に使っていたのは誰か」だけ
-	//======================================================================================
+	/// <summary>
+	/// 割り当てられた場所
+	///
+	/// 大きさと詰め方は VirtualResource 自身が GetAllocationSize / GetAllocationAlignment で
+	/// 持っているので、ここには置かない(写すと二重管理になる)。
+	/// ここが持つのは「どこへ置いたか」と「その席を直前に使っていたのは誰か」だけ
+	/// </summary>
 	struct AllocationInfo
 	{
 		// 席に着けなかったことを表す。
@@ -54,13 +54,17 @@ namespace Engine::Graphics::Pipeline
 
 		VirtualResource() = default;
 
-		// 実体を抱えるので、捨てるときにディスクリプタまで返す。
-		// ResourceRegistry はコンパイルのたびに配列ごと作り直すので、
-		// ここで返さないとハンドルが漏れ続ける
+		/// <summary>
+		/// 実体を抱えるので、捨てるときにディスクリプタまで返す。
+		/// ResourceRegistry はコンパイルのたびに配列ごと作り直すので、
+		/// ここで返さないとハンドルが漏れ続ける
+		/// </summary>
 		~VirtualResource();
 
-		// 実体を抱えるのでコピー禁止。
-		// 配列が再確保されるときはムーブで運ばれる
+		/// <summary>
+		/// 実体を抱えるのでコピー禁止。
+		/// 配列が再確保されるときはムーブで運ばれる
+		/// </summary>
 		VirtualResource(const VirtualResource&) = delete;
 		VirtualResource& operator=(const VirtualResource&) = delete;
 		VirtualResource(VirtualResource&&) = default;
@@ -76,20 +80,24 @@ namespace Engine::Graphics::Pipeline
 		// 土台が無いと実サイズが出せず、占有サイズも出せないため
 		void SetupFromOutputSlot(const Slot& a_slot, UINT64 a_baseWidth, UINT a_baseHeight);
 
-		// 外部で作られたリソースとして起こす : サイズやフォーマットは向こうの持ち物
+		/// <summary>外部で作られたリソースとして起こす : サイズやフォーマットは向こうの持ち物</summary>
 		void SetupAsImported(const std::string& a_name, EPassSlotType a_type, D3D12_RESOURCE_STATES a_initialState);
 
-		// 同じリソースを触っている別のスロットの要件を足し込む。
-		// 書き込み側(出力スロット)がフォーマット・サイズの主導権を持ち、
-		// 読み込み側(入力スロット)は用途フラグだけを足す
+		/// <summary>
+		/// 同じリソースを触っている別のスロットの要件を足し込む。
+		/// 書き込み側(出力スロット)がフォーマット・サイズの主導権を持ち、
+		/// 読み込み側(入力スロット)は用途フラグだけを足す
+		/// </summary>
 		void MergeSlot(const Slot& a_slot);
 
-		// 描画解像度を受け取り直して、実サイズと占有サイズを出し直す。
-		// 宣言が 0 のところだけ「解像度 × scale」で埋まる(明示サイズはそのまま)。
-		// 何度呼んでも同じ結果になるので、要件が変わるたびに通してよい。
-		//
-		// 占有サイズの見積もりはデバイスへの問い合わせなので a_pDevice が要る(GPUオブジェクトは作らない)。
-		// nullptr なら見積もりは 0 のまま(設計図側のグラフはこれでよい : 実体を持たない)
+		/// <summary>
+		/// 描画解像度を受け取り直して、実サイズと占有サイズを出し直す。
+		/// 宣言が 0 のところだけ「解像度 × scale」で埋まる(明示サイズはそのまま)。
+		/// 何度呼んでも同じ結果になるので、要件が変わるたびに通してよい。
+		///
+		/// 占有サイズの見積もりはデバイスへの問い合わせなので a_pDevice が要る(GPUオブジェクトは作らない)。
+		/// nullptr なら見積もりは 0 のまま(設計図側のグラフはこれでよい : 実体を持たない)
+		/// </summary>
 		void ResolveSize(UINT64 a_baseWidth, UINT a_baseHeight, D3D12::Device* a_pDevice);
 
 		//----------------------------------------------------------------------------------
@@ -113,7 +121,7 @@ namespace Engine::Graphics::Pipeline
 
 		const Math::Color& GetClearColor() const { return m_clearColor; }
 
-		// 外部から差し込まれたものは、実体を作らず参照するだけ
+		/// <summary>外部から差し込まれたものは、実体を作らず参照するだけ</summary>
 		bool IsImported() const { return m_isImported; }
 
 		//----------------------------------------------------------------------------------
@@ -128,15 +136,17 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		bool IsTemporal() const { return m_isTemporal; }
 
-		// 使う実体の枚数
+		/// <summary>使う実体の枚数</summary>
 		uint32_t GetEntityCount() const { return m_isTemporal ? 2u : 1u; }
 
-		// スロットから、どちらのスライスを触るかを決める。
-		//
-		// 書き込みは必ず Current(今フレームぶん)。
-		// 読み取りは、そのピンが「前フレームを読む」と宣言しているときだけ Previous になる。
-		// 履歴を読むのはピンの役割であってリソースの都合ではないので、
-		// 同じ2枚組リソースでも、ただの後段が読めば今フレームの結果が返る
+		/// <summary>
+		/// スロットから、どちらのスライスを触るかを決める。
+		///
+		/// 書き込みは必ず Current(今フレームぶん)。
+		/// 読み取りは、そのピンが「前フレームを読む」と宣言しているときだけ Previous になる。
+		/// 履歴を読むのはピンの役割であってリソースの都合ではないので、
+		/// 同じ2枚組リソースでも、ただの後段が読めば今フレームの結果が返る
+		/// </summary>
 		static uint32_t ToSlice(const Slot& a_slot, bool a_isResourceTemporal)
 		{
 			if (!a_isResourceTemporal) return 0;
@@ -155,7 +165,7 @@ namespace Engine::Graphics::Pipeline
 		D3D12_RESOURCE_STATES GetCurrentState(uint32_t a_slice = 0) const { return m_currentState[a_slice & 1]; }
 		void SetCurrentState(D3D12_RESOURCE_STATES a_state, uint32_t a_slice = 0) { m_currentState[a_slice & 1] = a_state; }
 
-		// カーソルをフレーム入口の状態へ戻す
+		/// <summary>カーソルをフレーム入口の状態へ戻す</summary>
 		void ResetStateToInitial()
 		{
 			m_currentState[0] = m_initialState[0];
@@ -175,18 +185,22 @@ namespace Engine::Graphics::Pipeline
 		// a_pHeap を渡すと、席に着いているものはその上へ置く(placed)
 		bool CreateEntity(D3D12::Device* a_pDevice, D3D12::DescriptorHeapManager* a_pHeapManager, ID3D12Heap* a_pHeap);
 
-		// 外部で作られた実体を参照するだけ(こちらは持たない)
+		/// <summary>外部で作られた実体を参照するだけ(こちらは持たない)</summary>
 		void ImportEntity(D3D12::GPUResource* a_pResource);
 
-		// 実体とディスクリプタを手放す。
-		// DescriptorHeapManager の解放より前に通すこと
+		/// <summary>
+		/// 実体とディスクリプタを手放す。
+		/// DescriptorHeapManager の解放より前に通すこと
+		/// </summary>
 		void ReleaseEntity();
 
-		// 割り当てられた実体 : まだ作っていなければ nullptr。
-		//
-		// 履歴つきでなければ実体は1枚しかないので、どちらのスライスを聞かれても同じものを返す。
-		// ここで素直に [1] を返すと、呼び手が IsTemporal() を見忘れたときだけ
-		// 静かに nullptr になり、バリアが1本抜けるような形で出る
+		/// <summary>
+		/// 割り当てられた実体 : まだ作っていなければ nullptr。
+		///
+		/// 履歴つきでなければ実体は1枚しかないので、どちらのスライスを聞かれても同じものを返す。
+		/// ここで素直に [1] を返すと、呼び手が IsTemporal() を見忘れたときだけ
+		/// 静かに nullptr になり、バリアが1本抜けるような形で出る
+		/// </summary>
 		D3D12::GPUResource* RefEntity(uint32_t a_slice = 0) const
 		{
 			return m_entity[m_isTemporal ? (a_slice & 1) : 0].pResource;
@@ -210,19 +224,21 @@ namespace Engine::Graphics::Pipeline
 		uint32_t GetFirstPassIndex() const { return m_firstPassIndex; }
 		uint32_t GetLastPassIndex() const { return m_lastPassIndex; }
 
-		// どのパスも触っていないか。
-		// 出力しただけで誰も読まないリソースはここが false にならない(書いた本人が触っている)。
-		// true になるのは、宣言だけあって配線から外れたものだけ
+		/// <summary>
+		/// どのパスも触っていないか。
+		/// 出力しただけで誰も読まないリソースはここが false にならない(書いた本人が触っている)。
+		/// true になるのは、宣言だけあって配線から外れたものだけ
+		/// </summary>
 		bool HasLifetime() const { return m_firstPassIndex != INVALID_PASS_INDEX; }
 
-		// 区間を空にする(組み立て直しの前に呼ぶ)
+		/// <summary>区間を空にする(組み立て直しの前に呼ぶ)</summary>
 		void ResetLifetime()
 		{
 			m_firstPassIndex = INVALID_PASS_INDEX;
 			m_lastPassIndex = INVALID_PASS_INDEX;
 		}
 
-		// このパスが触ったことを区間へ足す。実行順に呼ばなくても正しく広がる
+		/// <summary>このパスが触ったことを区間へ足す。実行順に呼ばなくても正しく広がる</summary>
 		void ExtendLifetime(uint32_t a_passIndex)
 		{
 			if (a_passIndex == INVALID_PASS_INDEX) return;
@@ -262,9 +278,11 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		Resource::TextureCreateDesc ToTextureCreateDesc() const;
 
-		// 実体を作ったらヒープをどれだけ食うか。
-		// 実サイズ・フォーマット・用途フラグが揃っていないと出せないので、
-		// 要件が変わったら ResolveSize から呼び直される
+		/// <summary>
+		/// 実体を作ったらヒープをどれだけ食うか。
+		/// 実サイズ・フォーマット・用途フラグが揃っていないと出せないので、
+		/// 要件が変わったら ResolveSize から呼び直される
+		/// </summary>
 		void CalcAllocationSize();
 
 		uint64_t GetAllocationSize() const { return m_allocationSize; }

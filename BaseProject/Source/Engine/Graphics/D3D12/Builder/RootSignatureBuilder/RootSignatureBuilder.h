@@ -3,14 +3,14 @@
 
 namespace Engine::Graphics::D3D12
 {
-	// ルートレンジ用中間構造体
+	/// <summary>ルートレンジ用中間構造体</summary>
 	struct RootRangeInit
 	{
 		ERangeType type;				// レンジタイプ
 		UINT shaderRegisterIndex;	// ルート定数などを使用する際のシェーダーインデックス
 	};
 
-	// ルートパラメター用中間構造体
+	/// <summary>ルートパラメター用中間構造体</summary>
 	struct RootParamInit
 	{
 		ERootParameterType paramType;				// パラメーター
@@ -18,7 +18,7 @@ namespace Engine::Graphics::D3D12
 		UINT shaderRegisterIndex;					// ルート定数などを使用する際のシェーダーインデックス
 	};
 
-	// ルートシグネチャ作成構造体
+	/// <summary>ルートシグネチャ作成構造体</summary>
 	struct RootSignatureDesc
 	{
 		RootSignatureDesc() {};
@@ -54,8 +54,10 @@ namespace Engine::Graphics::D3D12
 		std::string name;
 	};
 
-	// ビルダー
-	// 作る先のデバイスは呼び出し側(PipelineStateManager)が渡す
+	/// <summary>
+	/// ビルダー
+	/// 作る先のデバイスは呼び出し側(PipelineStateManager)が渡す
+	/// </summary>
 	class RootSignatureBuilder
 	{
 	public:

@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// アニメーションしないモデルを描画へ積む(ラスタライズと、RayTag を持つものはレイトレのワールドへ)。
-	// アニメーションするモデルは AnimatedModelDrawSystem
+	/// <summary>
+	/// アニメーションしないモデルを描画へ積む(ラスタライズと、RayTag を持つものはレイトレのワールドへ)。
+	/// アニメーションするモデルは AnimatedModelDrawSystem
+	/// </summary>
 	class ModelDrawSystem
 	{
 	public:

@@ -4,27 +4,27 @@
 
 namespace App::Object
 {
-	//===============================================================================================
-	// enum の値を1つ選ぶ部品 : プルダウン(選択欄を押すと下に候補が出る)
-	//
-	// 選択肢の表(値と表示名)と、プルダウンの操作(OptionDropdown)を持つ。
-	// パネルが持ち、毎フレーム Update に今の値を渡すだけで、開閉・選択・名前の書き込みまで済む。
-	//
-	//     OptionEnumSelector<Engine::EWindowMode> m_windowModeSelector = {
-	//         { Engine::EWindowMode::Windowed, "Windowed" },
-	//         { Engine::EWindowMode::FullScreen, "Fullscreen" } };
-	//
-	//     if (m_windowModeSelector.Update(a_context, _current))
-	//     {
-	//         _settings.windowMode = m_windowModeSelector.GetValue();
-	//     }
-	//
-	// ・候補は表の並びで上から出る。候補のボタンは選択肢の数だけシーンに置いておく。
-	// ・並べ方・保存・インスペクターは、RefUI / GetUI を ScrollPanelBase の
-	//   PlaceDropdown / ArchiveDropdown / DrawDropdownInspector へ渡す
-	//   (行の置き場所はパネルの並べ方で決まるので、部品は持たない)。
-	// ・開いている間はパネルの IsCapturingInput で IsOpen を返すこと(戻るキーで画面ごと閉じないように)
-	//===============================================================================================
+	/// <summary>
+	/// enum の値を1つ選ぶ部品 : プルダウン(選択欄を押すと下に候補が出る)
+	///
+	/// 選択肢の表(値と表示名)と、プルダウンの操作(OptionDropdown)を持つ。
+	/// パネルが持ち、毎フレーム Update に今の値を渡すだけで、開閉・選択・名前の書き込みまで済む。
+	///
+	///     OptionEnumSelector&lt;Engine::EWindowMode&gt; m_windowModeSelector = {
+	///         { Engine::EWindowMode::Windowed, "Windowed" },
+	///         { Engine::EWindowMode::FullScreen, "Fullscreen" } };
+	///
+	///     if (m_windowModeSelector.Update(a_context, _current))
+	///     {
+	///         _settings.windowMode = m_windowModeSelector.GetValue();
+	///     }
+	///
+	/// ・候補は表の並びで上から出る。候補のボタンは選択肢の数だけシーンに置いておく。
+	/// ・並べ方・保存・インスペクターは、RefUI / GetUI を ScrollPanelBase の
+	///   PlaceDropdown / ArchiveDropdown / DrawDropdownInspector へ渡す
+	///   (行の置き場所はパネルの並べ方で決まるので、部品は持たない)。
+	/// ・開いている間はパネルの IsCapturingInput で IsOpen を返すこと(戻るキーで画面ごと閉じないように)
+	/// </summary>
 	template<typename EnumType>
 	class OptionEnumSelector
 	{
@@ -32,14 +32,14 @@ namespace App::Object
 
 	public:
 
-		// 選択肢1つ
+		/// <summary>選択肢1つ</summary>
 		struct Choice
 		{
 			EnumType value;
 			const char* name;	// 表示名(選択欄と候補の文字の飾りへ書き込む)
 		};
 
-		// 選択肢の表を渡して作る。並びが候補の上からの並びになる
+		/// <summary>選択肢の表を渡して作る。並びが候補の上からの並びになる</summary>
 		OptionEnumSelector(std::initializer_list<Choice> a_choices) : m_choiceVec(a_choices)
 		{
 			m_nameVec.reserve(m_choiceVec.size());
@@ -67,10 +67,10 @@ namespace App::Object
 			return _isChanged;
 		}
 
-		// 選んでいる値(最後に Update へ渡した値か、そこから選び直した値)
+		/// <summary>選んでいる値(最後に Update へ渡した値か、そこから選び直した値)</summary>
 		EnumType GetValue() const { return m_value; }
 
-		// 値の表示名 : 表に無ければ enum の名前そのもの
+		/// <summary>値の表示名 : 表に無ければ enum の名前そのもの</summary>
 		std::string GetName(EnumType a_value) const
 		{
 			for (const Choice& _choice : m_choiceVec)

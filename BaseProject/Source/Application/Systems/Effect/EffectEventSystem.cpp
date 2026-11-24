@@ -47,9 +47,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ハンドルの解決と先読みをする
-		/// </summary>
+		// ハンドルの解決と先読みをする
 		void RunEffectEventFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -78,9 +76,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// OnDeath のエフェクトを死んだ位置へ出す
-		/// </summary>
+		// OnDeath のエフェクトを死んだ位置へ出す
 		void RunEffectEventDeath(const Engine::ECS::SystemContext& a_ctx)
 		{
 			if (!a_ctx.pWorld) return;
@@ -99,9 +95,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// OnHit のエフェクトを当たった位置へ出す
-		/// </summary>
+		// OnHit のエフェクトを当たった位置へ出す
 		void RunEffectEventHit(const Engine::ECS::SystemContext& a_ctx)
 		{
 			if (!a_ctx.pWorld) return;

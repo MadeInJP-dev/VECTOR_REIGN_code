@@ -55,7 +55,7 @@ namespace App::Component
 		Engine::Handle<Engine::Resource::Model> handle = {};	// ランタイム用
 		Core::GUID modelGUID = {};									// 記録用
 
-		// シェーダーへ送る実効的な自己発光(被弾の光を含む)
+		/// <summary>シェーダーへ送る実効的な自己発光(被弾の光を含む)</summary>
 		Math::Vector3 GetEmissiveAdd() const
 		{
 			return {

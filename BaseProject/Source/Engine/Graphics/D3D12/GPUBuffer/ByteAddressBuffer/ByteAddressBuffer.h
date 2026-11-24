@@ -21,7 +21,7 @@ namespace Engine::Graphics::D3D12
 		~ByteAddressBuffer() override = default;
 		NON_COPYABLE_MOVABLE(ByteAddressBuffer);
 
-		// 作成
+		/// <summary>作成</summary>
 		bool Create(Graphics::D3D12::Device* a_pDevice, DescriptorHeapManager* a_pHeapManager, const ByteAddressBufferDesc& a_desc);
 	};
 }

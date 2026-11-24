@@ -194,9 +194,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 落ちている間 : 黒くしながら回して落とし、地面についたら止める
-		/// </summary>
+		// 落ちている間 : 黒くしながら回して落とし、地面についたら止める
 		void UpdateFalling(
 			Engine::ECS::World& a_world,
 			const Engine::Physics::PhysicsWorld& a_physicsWorld,
@@ -272,9 +270,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 地面についた後 : 着地した位置と向きに留め、時間で消える
-		/// </summary>
+		// 地面についた後 : 着地した位置と向きに留め、時間で消える
 		void UpdateLanded(
 			Engine::ECS::World& a_world,
 			Engine::ECS::Entity a_self,
@@ -308,9 +304,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// エフェクトのハンドルを取り、段を生きているところへ戻す
-		/// </summary>
+		// エフェクトのハンドルを取り、段を生きているところへ戻す
 		void RunDeathMotionFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -346,9 +340,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 死んだら落とし、地面についたら止めて、時間で消す
-		/// </summary>
+		// 死んだら落とし、地面についたら止めて、時間で消す
 		void RunDeathMotion(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,
@@ -423,9 +415,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 落下中の煙 : 親が落ちているあいだだけ出す
-		/// </summary>
+		// 落下中の煙 : 親が落ちているあいだだけ出す
 		void RunDeathSmoke(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

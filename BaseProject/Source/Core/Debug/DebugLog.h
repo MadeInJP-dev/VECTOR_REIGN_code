@@ -13,7 +13,7 @@ namespace Core::Debug
 	// =========================================================
 	namespace Internal
 	{
-		// UTF-8文字列を正しくVSの出力ウィンドウに送る関数
+		/// <summary>UTF-8文字列を正しくVSの出力ウィンドウに送る関数</summary>
 		inline void OutputDebugStringUTF8(const char* a_utf8Str)
 		{
 			// UTF-8 から UTF-16(ワイド文字) に変換するのに必要なサイズを計算

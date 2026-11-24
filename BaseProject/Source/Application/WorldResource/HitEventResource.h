@@ -27,7 +27,7 @@ namespace App::WorldResource
 		Contact,		// 体がぶつかった(群れのボスのボイドなど)
 	};
 
-	// ヒット1件分の情報
+	/// <summary>ヒット1件分の情報</summary>
 	struct HitEvent
 	{
 		// 当てた側(弾やダメージ判定を出した敵など)
@@ -53,26 +53,28 @@ namespace App::WorldResource
 		Core::GUID effectPrefabGUID = Core::DEFAULT_GUID;
 	};
 
-	// ワールドに1つだけ置くヒットイベントの配列
+	/// <summary>ワールドに1つだけ置くヒットイベントの配列</summary>
 	struct HitEventResource
 	{
 		// そのフレームに発生したヒット群
 		std::vector<HitEvent> events = {};
 
-		// ヒットを追加する
+		/// <summary>ヒットを追加する</summary>
 		void Push(const HitEvent& a_event)
 		{
 			events.push_back(a_event);
 		}
 
-		// フレーム頭のクリア。
-		// capacity は残すので、毎フレームの再確保は起きない。
+		/// <summary>
+		/// フレーム頭のクリア。
+		/// capacity は残すので、毎フレームの再確保は起きない。
+		/// </summary>
 		void Clear()
 		{
 			events.clear();
 		}
 
-		// 事前確保(初期化時に一度だけ呼ぶ想定)
+		/// <summary>事前確保(初期化時に一度だけ呼ぶ想定)</summary>
 		void Reserve(size_t a_capacity)
 		{
 			events.reserve(a_capacity);

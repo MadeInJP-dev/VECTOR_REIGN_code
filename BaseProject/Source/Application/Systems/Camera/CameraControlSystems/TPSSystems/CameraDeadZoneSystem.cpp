@@ -45,9 +45,7 @@ namespace App::System
 		// アスペクト比の下限(0 で割らないため)
 		constexpr float MIN_ASPECT_RATIO = 0.0001f;
 
-		/// <summary>
-		/// ピボットからカメラまでの距離(符号付き)
-		/// </summary>
+		// ピボットからカメラまでの距離(符号付き)
 		float CalcDistanceToCamera(const Component::TPSFollowComponent& a_followParam, const Component::TPSCameraStateComponent& a_stat)
 		{
 			const float _distanceSign = (a_followParam.offset.z < 0.0f) ? -1.0f : 1.0f;
@@ -56,15 +54,7 @@ namespace App::System
 
 
 
-		/// <summary>
-		/// 自機が画面の枠から出たぶんだけ、ピボットを押し戻す
-		/// </summary>
-		/// <param name="a_camParam">画角とアスペクト比</param>
-		/// <param name="a_followParam">カメラの距離の設定</param>
-		/// <param name="a_goalPivot">自機の位置から求めた目標のピボット</param>
-		/// <param name="a_dt">経過時間(秒)</param>
-		/// <param name="a_ioStat">読むのは向き・構図・引き、書くのはピボットと確認用の結果</param>
-		/// <param name="a_framing">枠の設定</param>
+		// 自機が画面の枠から出たぶんだけ、ピボットを押し戻す
 		void PushPivot(
 			const Component::CameraParamComponent& a_camParam,
 			const Component::TPSFollowComponent& a_followParam,
@@ -248,20 +238,10 @@ namespace App::System
 			a_ioStat.isOutside  = _isOutside;
 		}
 
-		/// <summary>
-		/// デッドゾーンの枠を、自機の奥行きの面に四角で描く
-		/// </summary>
-		/// <remarks>
-		/// カメラの正面に垂直な面の上の長方形は、画面ではそのまま長方形に映る。
-		/// 枠の NDC の半径を自機の奥行きで距離に直して置くので、画面では枠そのものに見える。
-		/// 枠の外に出ているときは赤、中に居るときは黄色。自機の位置には十字を出す
-		/// </remarks>
-		/// <param name="a_debugDraw">線を積む先</param>
-		/// <param name="a_camParam">画角とアスペクト比</param>
-		/// <param name="a_framing">枠の設定</param>
-		/// <param name="a_stat">枠の外に出ているか</param>
-		/// <param name="a_camTrs">描画に使うカメラの位置と向き</param>
-		/// <param name="a_goalPivot">自機の位置から求めた目標のピボット</param>
+		// デッドゾーンの枠を、自機の奥行きの面に四角で描く
+		// カメラの正面に垂直な面の上の長方形は、画面ではそのまま長方形に映る。
+		// 枠の NDC の半径を自機の奥行きで距離に直して置くので、画面では枠そのものに見える。
+		// 枠の外に出ているときは赤、中に居るときは黄色。自機の位置には十字を出す
 		void DrawDeadZone(
 			Engine::Graphics::DebugDraw& a_debugDraw,
 			const Component::CameraParamComponent& a_camParam,
