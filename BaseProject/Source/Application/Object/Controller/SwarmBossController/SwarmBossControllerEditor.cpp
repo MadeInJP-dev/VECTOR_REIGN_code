@@ -231,8 +231,21 @@ namespace App::Object
 		if (!a_context.pServices) return;
 		auto& _services = *a_context.pServices;
 
+		DrawSpawnInspector(_services);
+		DrawHealthInspector(a_context, _services);
+		DrawCryInspector(a_context, _services);
+		DrawFlightInspector(a_context, _services);
+		DrawSpinInspector();
+		DrawPhaseInspector();
+		DrawWaveInspector(_services);
+		DrawRuntimeInspector(a_context);
+	}
+
+	// 生成 : リーダー・小隊長・ボイドと速さ
+	void SwarmBossController::DrawSpawnInspector(Engine::EngineServices& a_services)
+	{
 		Engine::EditorField::Header("リーダー");
-		Engine::EditorField::AssetField(_services, "リーダーのプレハブ", Engine::Resource::EAssetType::Prefab, m_leaderPrefabGUID);
+		Engine::EditorField::AssetField(a_services, "リーダーのプレハブ", Engine::Resource::EAssetType::Prefab, m_leaderPrefabGUID);
 		Engine::EditorField::Field("生成位置", m_spawnPos, 0.1f);
 		Engine::EditorField::Field("地面から出す", m_isEmergeOnSpawn);
 		Engine::EditorField::Tooltip("生成位置の真下へ縦一列に埋めて出し、出現の行動(真上へ飛び出してとぐろを巻き、鳴く)から始める");
@@ -243,7 +256,7 @@ namespace App::Object
 		}
 
 		Engine::EditorField::Header("小隊長");
-		Engine::EditorField::AssetField(_services, "小隊長のプレハブ", Engine::Resource::EAssetType::Prefab, m_platoonPrefabGUID);
+		Engine::EditorField::AssetField(a_services, "小隊長のプレハブ", Engine::Resource::EAssetType::Prefab, m_platoonPrefabGUID);
 		Engine::EditorField::Field("小隊長の最大数", m_maxPlatoonLeader);
 		Engine::EditorField::Tooltip("リーダーの後ろ(-Z)へ、PlatoonLeaderComponent.distance の間隔で一列に並ぶ");
 
@@ -269,7 +282,11 @@ namespace App::Object
 		Engine::EditorField::Field("小隊長の倍率", m_platoonSpeedScale, 0.05f, 0.0f);
 		Engine::EditorField::Field("ボイドの倍率", m_boidSpeedScale, 0.05f, 0.0f);
 		Engine::EditorField::Tooltip("小隊長 %.1f / ボイド %.1f (生成時に書き込み、プレハブの値より優先)", m_leaderSpeed * m_platoonSpeedScale, m_leaderSpeed * m_boidSpeedScale);
+	}
 
+	// 体力 : 小隊長の整理と死亡
+	void SwarmBossController::DrawHealthInspector(Engine::GameObject::ObjectContext& a_context, Engine::EngineServices& a_services)
+	{
 		Engine::EditorField::Header("小隊長の整理");
 		Engine::EditorField::Field("整理する体力の間隔", m_reorganizeHpInterval);
 		Engine::EditorField::Tooltip("ボイドがこの数だけ減るたびに球状にまとまり、小隊長を体力の比率まで減らす(0 で整理しない)");
@@ -283,7 +300,7 @@ namespace App::Object
 		Engine::EditorField::Header("死亡");
 		Engine::EditorField::Field("死亡する体力", m_deathHp);
 		Engine::EditorField::Tooltip("体力がこれ以下になったら、地上の高いところで球状にまとまり、ウェーブを速めて爆散する(0 で死亡しない)");
-		if (Engine::EditorField::AssetField(_services, "爆散のエフェクト", Engine::Resource::EAssetType::EffectAsset, m_burstEffectGUID))
+		if (Engine::EditorField::AssetField(a_services, "爆散のエフェクト", Engine::Resource::EAssetType::EffectAsset, m_burstEffectGUID))
 		{
 			// 差し替えたら読み直す
 			m_burstEffectRef = {};
@@ -296,7 +313,7 @@ namespace App::Object
 		else if (m_burstEffectRef.IsValid())
 		{
 			// 出しっぱなしのパーツがあると destroyOnFinish で消えずに残り続ける
-			const auto* _pEffect = _services.pResourceManager->Get(m_burstEffectRef);
+			const auto* _pEffect = a_services.pResourceManager->Get(m_burstEffectRef);
 			if (_pEffect && !IsOneShotEffect(*_pEffect))
 			{
 				Engine::EditorField::ErrorText("長さ0(終わらない)のパーツがあるため、消えずに残り続ける");
@@ -305,21 +322,25 @@ namespace App::Object
 		Engine::EditorField::Field("爆散のエフェクトの大きさ", m_burstEffectScale, 0.1f, 0.0f);
 		Engine::EditorField::Value("死亡中", "%s%s", m_isDying ? "はい" : "いいえ", m_isBurst ? " (爆散済み)" : "");
 		Engine::EditorField::Value("ウェーブの倍率", "x %.2f", m_waveSpeedScale);
+	}
 
+	// 鳴き声と咆哮の画面の震え
+	void SwarmBossController::DrawCryInspector(Engine::GameObject::ObjectContext& a_context, Engine::EngineServices& a_services)
+	{
 		Engine::EditorField::Header("咆哮");
-		if (Engine::EditorField::AssetField(_services, "咆哮(出現)", Engine::Resource::EAssetType::Sound, m_roarSoundGUID))
+		if (Engine::EditorField::AssetField(a_services, "咆哮(出現)", Engine::Resource::EAssetType::Sound, m_roarSoundGUID))
 		{
 			// 差し替えたら次に鳴くときに借り直す
 			ReleaseCrySounds(a_context);
 		}
 		Engine::EditorField::Field("咆哮の音量", m_roarVolume, 0.01f, 0.0f);
-		if (Engine::EditorField::AssetField(_services, "攻撃の鳴き声", Engine::Resource::EAssetType::Sound, m_attackCrySoundGUID))
+		if (Engine::EditorField::AssetField(a_services, "攻撃の鳴き声", Engine::Resource::EAssetType::Sound, m_attackCrySoundGUID))
 		{
 			ReleaseCrySounds(a_context);
 		}
 		Engine::EditorField::Tooltip("突進・アッパー・ダイブ・巻き付きの始まりに鳴く(画面は震わせない)");
 		Engine::EditorField::Field("攻撃の鳴き声の音量", m_attackCryVolume, 0.01f, 0.0f);
-		if (Engine::EditorField::AssetField(_services, "断末魔(死亡)", Engine::Resource::EAssetType::Sound, m_deathCrySoundGUID))
+		if (Engine::EditorField::AssetField(a_services, "断末魔(死亡)", Engine::Resource::EAssetType::Sound, m_deathCrySoundGUID))
 		{
 			ReleaseCrySounds(a_context);
 		}
@@ -339,13 +360,17 @@ namespace App::Object
 		if (Engine::EditorField::Button("攻撃の鳴き声を試す")) PlayCry(a_context, ESwarmBossCry::Attack);
 		Engine::EditorField::SameLine();
 		if (Engine::EditorField::Button("断末魔を試す")) PlayCry(a_context, ESwarmBossCry::Death);
+	}
 
+	// 飛んでいるときのエフェクトと飛行音
+	void SwarmBossController::DrawFlightInspector(Engine::GameObject::ObjectContext& a_context, Engine::EngineServices& a_services)
+	{
 		Engine::EditorField::Header("飛んでいるときのエフェクトと飛行音");
-		Engine::EditorField::AssetField(_services, "エフェクト", Engine::Resource::EAssetType::EffectAsset, m_flightEffectGUID);
+		Engine::EditorField::AssetField(a_services, "エフェクト", Engine::Resource::EAssetType::EffectAsset, m_flightEffectGUID);
 		Engine::EditorField::Tooltip("地上に出ている小隊長から出す、出しっぱなしのエフェクト。生成のときに付けるので、差し替えは次の生成から");
 		Engine::EditorField::Field("エフェクトを付ける間隔", m_flightEffectStride);
 		Engine::EditorField::Tooltip("何体おきの小隊長に付けるか(1 で全員)。多いほど重い");
-		if (Engine::EditorField::AssetField(_services, "飛行音", Engine::Resource::EAssetType::Sound, m_flightSoundGUID))
+		if (Engine::EditorField::AssetField(a_services, "飛行音", Engine::Resource::EAssetType::Sound, m_flightSoundGUID))
 		{
 			ReleaseFlightSounds(a_context);
 			m_isFlightSoundFailed = false;
@@ -358,7 +383,11 @@ namespace App::Object
 		Engine::EditorField::Tooltip("距離による減衰の倍率。大きいほど遠くまで聞こえる(次に借り直したときから)");
 		Engine::EditorField::Field("音量を寄せる速さ", m_flightSoundFadeRate, 0.05f, 0.0f);
 		Engine::EditorField::Value("鳴らしている場所", "%u%s", static_cast<uint32_t>(m_flightSoundHandles.size()), m_isFlightSoundFailed ? " (借りられなかった)" : "");
+	}
 
+	// 胴回りの回転
+	void SwarmBossController::DrawSpinInspector()
+	{
 		Engine::EditorField::Header("胴回りの回転(突進・ダイブ)");
 		Engine::EditorField::Field("回転の最高速", m_spinMaxSpeed, 0.1f, 0.0f);
 		Engine::EditorField::Tooltip("ラジアン/秒(6.28 で 1 秒に 1 周)。速すぎるとボイドが追い付けず、輪が崩れる");
@@ -375,7 +404,11 @@ namespace App::Object
 			Engine::EditorField::HelpText("最高速まで %.1f 秒(1 秒に %.2f 周)", m_spinMaxSpeed / m_spinAcceleration, m_spinMaxSpeed / DirectX::XM_2PI);
 		}
 		Engine::EditorField::Value("回転", "%.2f rad/s (頼まれた強さ %.2f / 輪の広がり %.2f)", m_spinSpeed, m_spinRequestRate, m_spinRadiusRatio);
+	}
 
+	// フェーズとリーダーの行動
+	void SwarmBossController::DrawPhaseInspector()
+	{
 		Engine::EditorField::Header("フェーズ");
 		Engine::EditorField::Value("今のフェーズ", "%s%s", GetPhaseDisplayName(m_phaseIndex),
 			m_isPhaseEntryPending ? " (最初の行動を待っている)" : "");
@@ -399,7 +432,11 @@ namespace App::Object
 
 		Engine::EditorField::Header("リーダーの行動");
 		m_stateMachine.DrawInspector();
+	}
 
+	// 発光のウェーブと砂埃
+	void SwarmBossController::DrawWaveInspector(Engine::EngineServices& a_services)
+	{
 		Engine::EditorField::Header("ウェーブ");
 		Engine::EditorField::Field("ウェーブの速さ", m_waveSpeed, 1.0f, 0.0f);
 		Engine::EditorField::Field("ウェーブの間隔", m_waveInterval, 0.05f, 0.0f);
@@ -420,10 +457,10 @@ namespace App::Object
 
 		Engine::EditorField::Header("砂埃");
 		if (Engine::EditorField::AssetField(
-			_services, "砂埃のエフェクト", Engine::Resource::EAssetType::EffectAsset, m_groundEffectGUID))
+			a_services, "砂埃のエフェクト", Engine::Resource::EAssetType::EffectAsset, m_groundEffectGUID))
 		{
 			m_groundEffectRef = (m_groundEffectGUID != Core::DEFAULT_GUID)
-				? _services.pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_groundEffectGUID)
+				? a_services.pResourceManager->RequestLoad<Engine::Resource::EffectAsset>(m_groundEffectGUID)
 				: Engine::Handle<Engine::Resource::EffectAsset>{};
 		}
 		if (m_groundEffectGUID == Core::DEFAULT_GUID)
@@ -449,7 +486,7 @@ namespace App::Object
 
 		Engine::EditorField::Header("潜る/出るときの砂埃(リーダー)");
 		if (Engine::EditorField::AssetField(
-			_services, "潜る/出るときのエフェクト", Engine::Resource::EAssetType::EffectPrefab, m_burrowEffectGUID))
+			a_services, "潜る/出るときのエフェクト", Engine::Resource::EAssetType::EffectPrefab, m_burrowEffectGUID))
 		{
 			// 差し替えたら次に炊くときに読み直す
 			m_burrowEffectRef = {};
@@ -463,7 +500,11 @@ namespace App::Object
 		{
 			Engine::EditorField::HelpText("レイ : 毎秒およそ %.0f 体(1体につき最大2本)", static_cast<float>(m_maxBoid) / m_groundEffectInterval);
 		}
+	}
 
+	// 実行中の状態(表示のみ)
+	void SwarmBossController::DrawRuntimeInspector(Engine::GameObject::ObjectContext& a_context)
+	{
 		// ここから下は実行中の状態なので表示のみ
 		Engine::EditorField::Header("実行中");
 		Engine::EditorField::Value("生成済み", "%s%s", m_isSpawned ? "はい" : "いいえ",

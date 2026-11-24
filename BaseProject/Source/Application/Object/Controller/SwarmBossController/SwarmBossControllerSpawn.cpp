@@ -384,62 +384,8 @@ namespace App::Object
 					a_comp.isDirty = true;
 				});
 
-			// 必須なコンポーネントを付与 : すでにあればスキップ。
-			// 速さはリーダーより速くしておく(同じだと離された分を詰められない)
-			ApplyMoveSpeed(_world, _instanceVec, m_leaderSpeed * m_platoonSpeedScale);
-			EnsureRootComponent<Component::DesiredVelocityComponent>(_world, _instanceVec);
-
-			// 胴回りの回転の命令の受け皿(書くのは UpdateBodySpin、読むのは FollowLeaderSystem)
-			EnsureRootComponent<Component::PlatoonSpinComponent>(_world, _instanceVec);
-
-			// 円陣の命令の受け皿(書くのは UpdateFormation、読むのは PlatoonFollowSystem / SwarmLookSystem)
-			EnsureRootComponent<Component::PlatoonFormationComponent>(_world, _instanceVec);
-
-			// 狙われる点。プレイヤーのミサイルは小隊長をロックしてここを追う。
-			// 群れの中心に近いボイドへ合わせるのは PlatoonAimPointSystem(小隊長はボイドより先に居るため)
-			EnsureRootComponent<Component::AimPointComponent>(_world, _instanceVec);
-
-			// 地面との関係(飛んでいるかを見る。レイを打つのは SearchGroundSystem)
-			EnsureRootComponent<Component::SearchGroundComponent>(_world, _instanceVec);
-
-			// 地面の近く・地面の中で砂埃を炊く番を待つ時間(BoidGroundEffectSystem)。
-			// ボイド1体ずつではなく小隊長ごとに炊く。
-			// 最初の番をばらしておき、全員が同じフレームにレイを打たないようにする
-			EditRootComponent<Component::WarmGroundEffectComponent>(_world, _instanceVec,
-				[this](Component::WarmGroundEffectComponent& a_comp)
-				{
-					a_comp.timer = Math::Random::Float(0.0f, std::max(m_groundEffectInterval, 0.01f));
-				}
-			);
-
-			// 飛んでいるときのエフェクト。間引いて付け、再生の入り切りは UpdateFlightEffect
-			if (m_flightEffectGUID != Core::DEFAULT_GUID && (_i % std::max(m_flightEffectStride, 1u)) == 0)
-			{
-				EditRootComponent<Component::EffectAssetComponent>(_world, _instanceVec,
-					[this](Component::EffectAssetComponent& a_comp)
-					{
-						a_comp.effectGUID      = m_flightEffectGUID;
-						a_comp.playOnStart     = false;
-						a_comp.destroyOnFinish = false;
-					}
-				);
-			}
-
-			// 前の相手の後ろを狙うのに前方が要る(LookAngle から作る)。
-			// 上下も体ごと向く(列が潜っても機体の向きが進路と揃う)
-			EditRootComponent<Component::LookAngleComponent>(_world, _instanceVec,
-				[this](Component::LookAngleComponent& a_comp)
-				{
-					a_comp.isApplyPitchToBody = true;
-
-					// 地面から出すときはリーダーと同じく上を向いた姿勢から
-					if (m_isEmergeOnSpawn)
-					{
-						a_comp.Yaw   = m_spawnYaw;
-						a_comp.Pitch = a_comp.maxPitch;
-					}
-				}
-			);
+			// 小隊長として要るコンポーネントを足す(速さ・命令の受け皿・砂埃・飛行のエフェクト・向き)
+			SetupPlatoonInstance(_world, _instanceVec, _i);
 
 			const Engine::ECS::Entity _entity = App::Utility::CreateInstanceNow(_world, _instanceVec);
 			if (_entity == Engine::ECS::Limits::INVALID_ENTITY)
@@ -458,26 +404,7 @@ namespace App::Object
 		m_tailAlongWorm = _alongWorm;
 
 		// ボイド生成 : 小隊長が出揃ってから数を振り分ける
-		bool _isSucceeded = true;
-		for (size_t _i = 0; _i < m_platoonLeaderEntities.size(); ++_i)
-		{
-			const Engine::ECS::Entity _platoon = m_platoonLeaderEntities[_i];
-
-			// 位置は生成時に書き込んだ値をそのまま読む(まだ行列は組まれていない)
-			Math::Vector3 _center = m_spawnPos;
-			if (_world.HasComponent<Component::LocalTransformComponent>(_platoon))
-			{
-				_center = _world.RefData<Component::LocalTransformComponent>(_platoon)->pos;
-			}
-
-			const uint32_t _count = GetBoidCountForPlatoon(_i, m_platoonLeaderEntities.size());
-			if (!CreateBoids(a_context, _platoon, static_cast<int>(_i), _count, _center))
-			{
-				_isSucceeded = false;
-			}
-		}
-
-		return _isSucceeded;
+		return CreateAllBoids(a_context);
 	}
 
 	bool SwarmBossController::CreateBoids(
@@ -541,87 +468,8 @@ namespace App::Object
 			std::vector<Engine::Resource::PrefabInstanceData> _instanceVec = {};
 			if (!App::Utility::BuildSpawnInstanceData(_world, *_pBoidPrefab, _params, _instanceVec)) break;
 
-			// 必須なコンポーネントを付与 : すでにあればスキップ。
-			// 速さはリーダー・小隊長より速くしておく(最後尾なので一番速さが要る)。
-			// 舵(maxSteeringForce)も速さに比例させないと、最高速に乗る前に曲がれなくなる
-			const float _boidSpeed = m_leaderSpeed * m_boidSpeedScale;
-			EditRootComponent<Component::BoidSteeringParamsComponent>(_world, _instanceVec,
-				[&](Component::BoidSteeringParamsComponent& a_comp)
-				{
-					a_comp.maxSpeed         = _boidSpeed;
-					a_comp.maxSteeringForce = _boidSpeed * 4.0f;
-				}
-			);
-			EditRootComponent<Component::BoidMembershipComponent>(_world, _instanceVec,
-				[&](Component::BoidMembershipComponent& a_comp)
-				{
-					a_comp.platoonID = a_platoonLeader;
-				}
-			);
-			ApplyMoveSpeed(_world, _instanceVec, _boidSpeed);
-			EnsureRootComponent<Component::DesiredVelocityComponent>(_world, _instanceVec);
-
-			// ボスの体である印。Controller はこれを数えて体力にする
-			EnsureRootComponent<Component::SwarmBossBoidTag>(_world, _instanceVec);
-
-			// 防御比率(HealthSystem が受けたダメージに掛ける)。小隊長の整理中だけ 0 にする
-			EditRootComponent<Component::DefenseRatioComponent>(_world, _instanceVec,
-				[this](Component::DefenseRatioComponent& a_comp)
-				{
-					a_comp.ratio = m_bodyDefenseRatio;
-				}
-			);
-
-			// 体当たりのダメージ(BoidContactDamageSystem)。持つのは待ち時間だけ
-			EnsureRootComponent<Component::BoidContactDamageComponent>(_world, _instanceVec);
-
-			// 体を走る発光のウェーブ(BoidWaveSystem)。
-			// 計算途中の値と発光の差し替えの置き場。発光を ModelComponent へ写すのは
-			// ApplyEmissiveOverrideSystem で、差し替えが立つまではプレハブの発光のまま
-			EnsureRootComponent<Component::BoidWaveStateComponent>(_world, _instanceVec);
-			EnsureRootComponent<Component::EmissiveOverrideComponent>(_world, _instanceVec);
-
-			// 当たり判定
-			EditRootComponent<Component::ColliderComponent>(_world, _instanceVec,
-				[&](Component::ColliderComponent& a_comp)
-				{
-					// プレイヤーの攻撃にだけ当たる(当てに来るのは弾の側)。
-					// 自分からは当たりに行かず、押し出しもしないので地形はすり抜ける
-					a_comp.layer        = Component::ECollisionLayer::Enemy;
-					a_comp.collideLayer = Component::ECollisionLayer::None;
-					a_comp.isPhysical   = 0;
-
-					// Mesh 以外なので、ボディは描画メッシュのAABBの箱になる。
-					// 半径は判定を出す側の SphereColliderComponent が持つ(下)
-					a_comp.shapeType = Engine::Physics::EShapeType::Sphere;
-				}
-			);
-
-			// 判定を出す側(HitDetectSystem)に要る球と、当たった結果の受け皿
-			EditRootComponent<Component::SphereColliderComponent>(_world, _instanceVec,
-				[&](Component::SphereColliderComponent& a_comp)
-				{
-					a_comp.radius = m_boidColliderRadius;
-				}
-			);
-			EnsureRootComponent<Engine::ECS::CollisionEvent>(_world, _instanceVec);
-
-			// 体力 : 落とされた1体ぶんがボスの体力1になる
-			EditRootComponent<Component::HealthComponent>(_world, _instanceVec,
-				[&](Component::HealthComponent& a_comp)
-				{
-					a_comp.maxHealth    = m_boidHealth;
-					a_comp.releaseDelay = m_boidReleaseDelay;
-				}
-			);
-
-			// 向きは所属している小隊長の向きへ寄せる(SwarmLookSystem)。上下も体ごと向く
-			EditRootComponent<Component::LookAngleComponent>(_world, _instanceVec,
-				[](Component::LookAngleComponent& a_comp)
-				{
-					a_comp.isApplyPitchToBody = true;
-				}
-			);
+			// ボイドとして要るコンポーネントを足す(操舵・所属・体力・当たり・発光・向き)
+			SetupBoidInstance(_world, _instanceVec, a_platoonLeader);
 
 			if (App::Utility::CreateInstanceNow(_world, _instanceVec) == Engine::ECS::Limits::INVALID_ENTITY) break;
 			++_created;
@@ -635,6 +483,186 @@ namespace App::Object
 			return false;
 		}
 		return true;
+	}
+
+	// 小隊長それぞれに、振り分けた数のボイドを出す
+	bool SwarmBossController::CreateAllBoids(Engine::GameObject::ObjectContext& a_context)
+	{
+		auto& _world = *a_context.pWorld;
+
+		bool _isSucceeded = true;
+		for (size_t _i = 0; _i < m_platoonLeaderEntities.size(); ++_i)
+		{
+			const Engine::ECS::Entity _platoon = m_platoonLeaderEntities[_i];
+
+			// 位置は生成時に書き込んだ値をそのまま読む(まだ行列は組まれていない)
+			Math::Vector3 _center = m_spawnPos;
+			if (_world.HasComponent<Component::LocalTransformComponent>(_platoon))
+			{
+				_center = _world.RefData<Component::LocalTransformComponent>(_platoon)->pos;
+			}
+
+			const uint32_t _count = GetBoidCountForPlatoon(_i, m_platoonLeaderEntities.size());
+			if (!CreateBoids(a_context, _platoon, static_cast<int>(_i), _count, _center))
+			{
+				_isSucceeded = false;
+			}
+		}
+
+		return _isSucceeded;
+	}
+
+	// 小隊長1体のプレハブへ、群れとして要るコンポーネントを足す
+	void SwarmBossController::SetupPlatoonInstance(
+		Engine::ECS::World& a_world,
+		std::vector<Engine::Resource::PrefabInstanceData>& a_instanceVec,
+		uint32_t a_index)
+	{
+		// 必須なコンポーネントを付与 : すでにあればスキップ。
+		// 速さはリーダーより速くしておく(同じだと離された分を詰められない)
+		ApplyMoveSpeed(a_world, a_instanceVec, m_leaderSpeed * m_platoonSpeedScale);
+		EnsureRootComponent<Component::DesiredVelocityComponent>(a_world, a_instanceVec);
+
+		// 胴回りの回転の命令の受け皿(書くのは UpdateBodySpin、読むのは FollowLeaderSystem)
+		EnsureRootComponent<Component::PlatoonSpinComponent>(a_world, a_instanceVec);
+
+		// 円陣の命令の受け皿(書くのは UpdateFormation、読むのは PlatoonFollowSystem / SwarmLookSystem)
+		EnsureRootComponent<Component::PlatoonFormationComponent>(a_world, a_instanceVec);
+
+		// 狙われる点。プレイヤーのミサイルは小隊長をロックしてここを追う。
+		// 群れの中心に近いボイドへ合わせるのは PlatoonAimPointSystem(小隊長はボイドより先に居るため)
+		EnsureRootComponent<Component::AimPointComponent>(a_world, a_instanceVec);
+
+		// 地面との関係(飛んでいるかを見る。レイを打つのは SearchGroundSystem)
+		EnsureRootComponent<Component::SearchGroundComponent>(a_world, a_instanceVec);
+
+		// 地面の近く・地面の中で砂埃を炊く番を待つ時間(BoidGroundEffectSystem)。
+		// ボイド1体ずつではなく小隊長ごとに炊く。
+		// 最初の番をばらしておき、全員が同じフレームにレイを打たないようにする
+		EditRootComponent<Component::WarmGroundEffectComponent>(a_world, a_instanceVec,
+			[this](Component::WarmGroundEffectComponent& a_comp)
+			{
+				a_comp.timer = Math::Random::Float(0.0f, std::max(m_groundEffectInterval, 0.01f));
+			}
+		);
+
+		// 飛んでいるときのエフェクト。間引いて付け、再生の入り切りは UpdateFlightEffect
+		if (m_flightEffectGUID != Core::DEFAULT_GUID && (a_index % std::max(m_flightEffectStride, 1u)) == 0)
+		{
+			EditRootComponent<Component::EffectAssetComponent>(a_world, a_instanceVec,
+				[this](Component::EffectAssetComponent& a_comp)
+				{
+					a_comp.effectGUID      = m_flightEffectGUID;
+					a_comp.playOnStart     = false;
+					a_comp.destroyOnFinish = false;
+				}
+			);
+		}
+
+		// 前の相手の後ろを狙うのに前方が要る(LookAngle から作る)。
+		// 上下も体ごと向く(列が潜っても機体の向きが進路と揃う)
+		EditRootComponent<Component::LookAngleComponent>(a_world, a_instanceVec,
+			[this](Component::LookAngleComponent& a_comp)
+			{
+				a_comp.isApplyPitchToBody = true;
+
+				// 地面から出すときはリーダーと同じく上を向いた姿勢から
+				if (m_isEmergeOnSpawn)
+				{
+					a_comp.Yaw   = m_spawnYaw;
+					a_comp.Pitch = a_comp.maxPitch;
+				}
+			}
+		);
+	}
+
+	// ボイド1体のプレハブへ、ボスの体として要るコンポーネントを足す
+	void SwarmBossController::SetupBoidInstance(
+		Engine::ECS::World& a_world,
+		std::vector<Engine::Resource::PrefabInstanceData>& a_instanceVec,
+		Engine::ECS::Entity a_platoonLeader)
+	{
+		// 必須なコンポーネントを付与 : すでにあればスキップ。
+		// 速さはリーダー・小隊長より速くしておく(最後尾なので一番速さが要る)。
+		// 舵(maxSteeringForce)も速さに比例させないと、最高速に乗る前に曲がれなくなる
+		const float _boidSpeed = m_leaderSpeed * m_boidSpeedScale;
+		EditRootComponent<Component::BoidSteeringParamsComponent>(a_world, a_instanceVec,
+			[&](Component::BoidSteeringParamsComponent& a_comp)
+			{
+				a_comp.maxSpeed         = _boidSpeed;
+				a_comp.maxSteeringForce = _boidSpeed * 4.0f;
+			}
+		);
+		EditRootComponent<Component::BoidMembershipComponent>(a_world, a_instanceVec,
+			[&](Component::BoidMembershipComponent& a_comp)
+			{
+				a_comp.platoonID = a_platoonLeader;
+			}
+		);
+		ApplyMoveSpeed(a_world, a_instanceVec, _boidSpeed);
+		EnsureRootComponent<Component::DesiredVelocityComponent>(a_world, a_instanceVec);
+
+		// ボスの体である印。Controller はこれを数えて体力にする
+		EnsureRootComponent<Component::SwarmBossBoidTag>(a_world, a_instanceVec);
+
+		// 防御比率(HealthSystem が受けたダメージに掛ける)。小隊長の整理中だけ 0 にする
+		EditRootComponent<Component::DefenseRatioComponent>(a_world, a_instanceVec,
+			[this](Component::DefenseRatioComponent& a_comp)
+			{
+				a_comp.ratio = m_bodyDefenseRatio;
+			}
+		);
+
+		// 体当たりのダメージ(BoidContactDamageSystem)。持つのは待ち時間だけ
+		EnsureRootComponent<Component::BoidContactDamageComponent>(a_world, a_instanceVec);
+
+		// 体を走る発光のウェーブ(BoidWaveSystem)。
+		// 計算途中の値と発光の差し替えの置き場。発光を ModelComponent へ写すのは
+		// ApplyEmissiveOverrideSystem で、差し替えが立つまではプレハブの発光のまま
+		EnsureRootComponent<Component::BoidWaveStateComponent>(a_world, a_instanceVec);
+		EnsureRootComponent<Component::EmissiveOverrideComponent>(a_world, a_instanceVec);
+
+		// 当たり判定
+		EditRootComponent<Component::ColliderComponent>(a_world, a_instanceVec,
+			[&](Component::ColliderComponent& a_comp)
+			{
+				// プレイヤーの攻撃にだけ当たる(当てに来るのは弾の側)。
+				// 自分からは当たりに行かず、押し出しもしないので地形はすり抜ける
+				a_comp.layer        = Component::ECollisionLayer::Enemy;
+				a_comp.collideLayer = Component::ECollisionLayer::None;
+				a_comp.isPhysical   = 0;
+
+				// Mesh 以外なので、ボディは描画メッシュのAABBの箱になる。
+				// 半径は判定を出す側の SphereColliderComponent が持つ(下)
+				a_comp.shapeType = Engine::Physics::EShapeType::Sphere;
+			}
+		);
+
+		// 判定を出す側(HitDetectSystem)に要る球と、当たった結果の受け皿
+		EditRootComponent<Component::SphereColliderComponent>(a_world, a_instanceVec,
+			[&](Component::SphereColliderComponent& a_comp)
+			{
+				a_comp.radius = m_boidColliderRadius;
+			}
+		);
+		EnsureRootComponent<Engine::ECS::CollisionEvent>(a_world, a_instanceVec);
+
+		// 体力 : 落とされた1体ぶんがボスの体力1になる
+		EditRootComponent<Component::HealthComponent>(a_world, a_instanceVec,
+			[&](Component::HealthComponent& a_comp)
+			{
+				a_comp.maxHealth    = m_boidHealth;
+				a_comp.releaseDelay = m_boidReleaseDelay;
+			}
+		);
+
+		// 向きは所属している小隊長の向きへ寄せる(SwarmLookSystem)。上下も体ごと向く
+		EditRootComponent<Component::LookAngleComponent>(a_world, a_instanceVec,
+			[](Component::LookAngleComponent& a_comp)
+			{
+				a_comp.isApplyPitchToBody = true;
+			}
+		);
 	}
 
 	uint32_t SwarmBossController::GetBoidCountForPlatoon(size_t a_platoonIndex, size_t a_platoonCount) const

@@ -12,6 +12,11 @@ namespace Engine::Graphics
 	struct PointLight;
 }
 
+namespace Engine::Resource
+{
+	struct PrefabInstanceData;
+}
+
 namespace App::Object
 {
 	/// <summary>
@@ -164,6 +169,21 @@ namespace App::Object
 
 		// 中心の爆発エフェクトの読み込みを始める(済んでいれば何もしない)
 		void RequestLoadBurstEffect(Engine::GameObject::ObjectContext& a_context);
+
+		// 生成の段 : 小隊長・ボイド1体ぶんの設定と、ボイドの振り分け
+		bool CreateAllBoids(Engine::GameObject::ObjectContext& a_context);
+		void SetupPlatoonInstance(Engine::ECS::World& a_world, std::vector<Engine::Resource::PrefabInstanceData>& a_instanceVec, uint32_t a_index);
+		void SetupBoidInstance(Engine::ECS::World& a_world, std::vector<Engine::Resource::PrefabInstanceData>& a_instanceVec, Engine::ECS::Entity a_platoonLeader);
+
+		// インスペクターの見出しごと
+		void DrawSpawnInspector(Engine::EngineServices& a_services);
+		void DrawHealthInspector(Engine::GameObject::ObjectContext& a_context, Engine::EngineServices& a_services);
+		void DrawCryInspector(Engine::GameObject::ObjectContext& a_context, Engine::EngineServices& a_services);
+		void DrawFlightInspector(Engine::GameObject::ObjectContext& a_context, Engine::EngineServices& a_services);
+		void DrawSpinInspector();
+		void DrawPhaseInspector();
+		void DrawWaveInspector(Engine::EngineServices& a_services);
+		void DrawRuntimeInspector(Engine::GameObject::ObjectContext& a_context);
 
 		// デバッグキー(Development まで)の予約を拾う : 体のボイドを尾から消して、体力を死亡の手前まで減らす
 		void ApplyReservedDebugLowHealth(Engine::GameObject::ObjectContext& a_context);
