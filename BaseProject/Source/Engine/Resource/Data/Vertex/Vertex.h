@@ -87,27 +87,4 @@ namespace Engine::Resource
 	static_assert(sizeof(MeshVertexPacked) == 32, "Vertex.hlsli の MeshVertex と大きさを合わせること");
 	static_assert(sizeof(MeshSkinVertex) == 16, "Vertex.hlsli の SkinVertex と大きさを合わせること");
 	static_assert(sizeof(AnimatedVertex) == 20, "Vertex.hlsli の AnimatedVertex と大きさを合わせること");
-
-	//==========================================================
-	// レイトレ
-	//==========================================================
-	struct RTVertex
-	{
-		Math::Vector3 pos;
-		Math::Vector3 normal;
-		Math::Vector2 uv;
-		Math::Vector3 tangent;
-		Math::Color color;
-
-		RTVertex& operator=(const MeshVertexFloat& a_vertFloat)
-		{
-			pos = a_vertFloat.pos;
-			normal = a_vertFloat.normal;
-			uv = a_vertFloat.uv;
-			tangent = a_vertFloat.tangent;
-			color = a_vertFloat.color;
-
-			return *this;
-		}
-	};
 }

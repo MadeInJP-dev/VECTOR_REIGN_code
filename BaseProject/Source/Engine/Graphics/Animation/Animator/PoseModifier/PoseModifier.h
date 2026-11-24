@@ -227,9 +227,4 @@ namespace Engine::Graphics::Animation
 	/// <param name="a_paramHash">消したパラメーターのハッシュ</param>
 	void RemovePoseModifierParamReferences(PoseModifier& a_rModifier, UINT a_paramHash);
 
-	/// <summary>パラメーターの名前を変えたとき、それを指す効きのパラメーターを付け替える</summary>
-	/// <param name="a_rModifier">ポーズ処理</param>
-	/// <param name="a_oldHash">前のハッシュ</param>
-	/// <param name="a_newHash">新しいハッシュ</param>
-	void ReplacePoseModifierParamReferences(PoseModifier& a_rModifier, UINT a_oldHash, UINT a_newHash);
 }

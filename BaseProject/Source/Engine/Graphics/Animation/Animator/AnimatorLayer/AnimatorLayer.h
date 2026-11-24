@@ -87,9 +87,6 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_boneMaskName">BoneMask の名前。空なら全身に効く</param>
 		void SetBoneMask(const std::string& a_boneMaskName);
 
-		/// <summary>ボーンレイヤーの名前を返す。空なら全身</summary>
-		const std::string& GetBoneMaskName() const { return m_boneMaskName; }
-
 		/// <summary>ボーンレイヤーの名前のハッシュを返す(Model::FindBoneMask で引く)。0 なら全身</summary>
 		UINT GetBoneMaskHash() const { return m_boneMaskHash; }
 
@@ -158,11 +155,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>パラメーターを消したとき、それを指す条件・重み・トリガーを外す</summary>
 		/// <param name="a_paramHash">消したパラメーターのハッシュ</param>
 		void RemoveParamReferences(UINT a_paramHash);
-
-		/// <summary>パラメーターの名前を変えたとき、それを指す条件・重み・トリガーを付け替える</summary>
-		/// <param name="a_oldHash">前のハッシュ</param>
-		/// <param name="a_newHash">新しいハッシュ</param>
-		void ReplaceParamReferences(UINT a_oldHash, UINT a_newHash);
 
 		//--------------------------------------------------------------------------------------------
 		// 保存

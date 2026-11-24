@@ -91,7 +91,6 @@ namespace Engine::Scene
 		// 先読み一覧
 		//------------------------------------------------------------------------------------------
 		const std::vector<Core::GUID>& GetPreLoadAssetGUIDs() const { return m_preLoadAssetGUIDVec; }
-		void SetPreLoadAssetGUIDs(std::vector<Core::GUID> a_guidVec) { m_preLoadAssetGUIDVec = std::move(a_guidVec); }
 
 		/// <summary>
 		/// 先読み一覧へ足す。もう載っているものは足さず、今の並びの後ろへ付ける

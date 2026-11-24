@@ -72,10 +72,6 @@ namespace Core::Math
 		// Constants
 		static constexpr Color White()       noexcept { return { 1.0f, 1.0f, 1.0f, 1.0f }; }
 		static constexpr Color Black()       noexcept { return { 0.0f, 0.0f, 0.0f, 1.0f }; }
-		static constexpr Color Red()         noexcept { return { 1.0f, 0.0f, 0.0f, 1.0f }; }
-		static constexpr Color Green()       noexcept { return { 0.0f, 1.0f, 0.0f, 1.0f }; }
-		static constexpr Color Blue()        noexcept { return { 0.0f, 0.0f, 1.0f, 1.0f }; }
-		static constexpr Color Yellow()      noexcept { return { 1.0f, 1.0f, 0.0f, 1.0f }; }
 		static constexpr Color Transparent() noexcept { return { 0.0f, 0.0f, 0.0f, 0.0f }; }
 	};
 

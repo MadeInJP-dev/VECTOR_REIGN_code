@@ -387,13 +387,6 @@ namespace Engine::Resource
 		bool IsReady(const Handle<T>& a_handle);
 
 		/// <summary>
-		/// リソースの解放
-		/// 実体を破棄するため、他スレッドがポインタを握っていない状態で呼ぶこと
-		/// </summary>
-		template<typename T>
-		void SweepUnused();
-
-		/// <summary>
 		/// 型ごとの管理データを丸ごと破棄する
 		/// プールを空にしただけだとキャッシュとスロットの記録が残り、
 		/// 同じインデックス・世代が再利用されたときに別リソースを掴んでしまうため、
@@ -438,12 +431,6 @@ namespace Engine::Resource
 		Handle<T> GetCache(const Core::GUID& a_guid);
 		template<typename T>
 		Core::GUID GetCache(const Handle<T>& a_handle);
-
-		// キャッシュから削除
-		template<typename T>
-		void RemoveCache(const Handle<T>& a_handle);
-		template<typename T>
-		void RemoveCache(const Core::GUID& a_guid);
 
 		// すでに読み込まれているかのチェック
 		template<typename T>
@@ -897,14 +884,6 @@ namespace Engine::Resource
 	}
 
 	template<typename T>
-	inline void ResourceManager::SweepUnused()
-	{
-		SweepContext _context = {};
-		CollectAliveKeys(_context);
-		SweepUnusedInContext<T>(_context);
-	}
-
-	template<typename T>
 	inline void ResourceManager::SweepUnusedInContext(SweepContext& a_context)
 	{
 		auto& _data = RefData<T>();
@@ -1023,7 +1002,7 @@ namespace Engine::Resource
 		// プールを空にするだけだとデストラクタしか走らない。
 		// メッシュなら BLAS が遅延解放を通らず、GPU が最後のフレームで
 		// 使っている最中に最終解放される(デバッグレイヤーが CORRUPTION で止まる)。
-		// やり方は SweepUnused と同じ(自分で後始末を持つ型だけ)
+		// やり方は SweepUnusedInContext と同じ(自分で後始末を持つ型だけ)
 		//------------------------------------------------------------------
 		if constexpr (requires (T& a_resource) { a_resource.Release(); })
 		{
@@ -1174,32 +1153,6 @@ namespace Engine::Resource
 		}
 		ENGINE_LOG("登録されていないハンドルです");
 		return Core::GUID();
-	}
-	// キャッシュ削除
-	template<typename T>
-	inline void ResourceManager::RemoveCache(const Handle<T>& a_handle)
-	{
-		auto& _data = RefData<T>();
-
-		std::lock_guard _lock(_data.cacheMutex);
-
-		for (auto _it = _data.cache.begin(); _it != _data.cache.end(); ++_it)
-		{
-			if (_it->second == a_handle)
-			{
-				_data.cache.erase(_it); // ハンドルが一致したものを消す
-				break;
-			}
-		}
-	}
-
-	template<typename T>
-	inline void ResourceManager::RemoveCache(const Core::GUID& a_guid)
-	{
-		auto& _data = RefData<T>();
-
-		std::lock_guard _lock(_data.cacheMutex);
-		_data.cache.erase(a_guid); // GUIDから一発で削除
 	}
 
 	template<typename T>

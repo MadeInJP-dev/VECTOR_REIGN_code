@@ -191,20 +191,11 @@ namespace Engine::Resource
 
 //==========================================================================================
 // 
-// レイトレ用構造体
-// 
-//==========================================================================================
-
-#include "Engine/Graphics/Animation/Common/AnimatedMeshVertex.h"
-
-//#include "Engine/Graphics/Frame/MeshBufferAllocator/MeshAllocationHandle.h"
-
-//==========================================================================================
-// 
 // 描画
 // 
 //==========================================================================================
 #include "Engine/Graphics/GraphicsCommon.h"
+#include "Engine/Graphics/Animation/Common/AnimatedMeshVertex.h"	// スキニングの出力先(SkinningMeshData)
 
 
 //==========================================================================================

@@ -71,13 +71,6 @@ namespace Engine::Graphics::Animation
 		if (m_oneShot.triggerParamHash == a_paramHash) m_oneShot.triggerParamHash = 0;
 	}
 
-	void AnimatorLayer::ReplaceParamReferences(UINT a_oldHash, UINT a_newHash)
-	{
-		m_upGraph->ReplaceParamReferences(a_oldHash, a_newHash);
-		if (m_weightParamHash == a_oldHash) m_weightParamHash = a_newHash;
-		if (m_oneShot.triggerParamHash == a_oldHash) m_oneShot.triggerParamHash = a_newHash;
-	}
-
 	//======================================================================================
 	// 保存
 	//======================================================================================

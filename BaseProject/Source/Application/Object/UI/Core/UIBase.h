@@ -268,10 +268,6 @@ namespace App::Object
 		// 子の UI は SpriteObject の行列に追従する
 		//-----------------------------------------------------------------------
 
-		/// <summary>UI 全体の面に掛かるもの(湾曲・スキャンライン)</summary>
-		/// <returns>保存される値そのもの</returns>
-		const UISurface& GetSurface() const { return m_surface; }
-
 		//-----------------------------------------------------------------------
 		// 別の UI を GUID で指す部品用
 		//

@@ -12,12 +12,6 @@ namespace Engine::Graphics::Raytracing
 	class RayWorld;
 	class RayPSO;
 
-	struct ShaderTableRecord
-	{
-		void* shaderID;										// シェーダーID
-		std::vector<D3D12_GPU_DESCRIPTOR_HANDLE> texHandle;	// テクスチャのGPUハンドル
-	};
-
 	struct ShaderTableInit
 	{
 		const RayPSO*				pRayPSO = nullptr;

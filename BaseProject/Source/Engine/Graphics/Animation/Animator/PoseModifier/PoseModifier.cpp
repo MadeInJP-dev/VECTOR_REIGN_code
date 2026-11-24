@@ -269,11 +269,4 @@ namespace Engine::Graphics::Animation
 		}
 	}
 
-	void ReplacePoseModifierParamReferences(PoseModifier& a_rModifier, UINT a_oldHash, UINT a_newHash)
-	{
-		if (auto* _pFixed = std::get_if<FixedPoseSettings>(&a_rModifier.settings))
-		{
-			if (_pFixed->weightParamHash == a_oldHash) _pFixed->weightParamHash = a_newHash;
-		}
-	}
 }

@@ -684,12 +684,6 @@ namespace Engine::EditorField
 		return ImGui::ColorEdit3(_row.ID(), &a_rgb.x);
 	}
 
-	bool ColorPicker(const char* a_label, Math::Color& a_value)
-	{
-		Row _row(a_label);
-		return ImGui::ColorPicker4(_row.ID(), a_value.Data());
-	}
-
 	bool Combo(const char* a_label, int& a_index, const char* const a_items[], int a_count)
 	{
 		Row _row(a_label);

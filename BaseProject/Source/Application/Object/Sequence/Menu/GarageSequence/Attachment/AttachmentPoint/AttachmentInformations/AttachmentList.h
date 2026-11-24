@@ -94,12 +94,6 @@ namespace App::Object::Garage
 		/// <returns>乗っていなければ nullptr</returns>
 		const AttachmentItemBase* GetHoverItem() const { return m_pHoverItem; }
 
-		/// <summary>
-		/// 開いている項目
-		/// </summary>
-		/// <returns>閉じていれば nullptr</returns>
-		const AttachmentPoint* GetOpenPoint() const { return m_pPoint; }
-
 	private:
 
 		/// <summary>

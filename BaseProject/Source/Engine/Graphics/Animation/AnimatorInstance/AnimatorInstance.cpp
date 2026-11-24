@@ -618,12 +618,6 @@ namespace Engine::Graphics::Animation
 		return _pLayer->GetGraph().GetNode(GetCurrentNodeIndex(a_layerIndex));
 	}
 
-	bool AnimatorInstance::IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const
-	{
-		const AnimatorNode* _pNode = GetCurrentNode(a_animator, a_layerIndex);
-		return _pNode && _pNode->nameHash == a_nodeNameHash;
-	}
-
 	float AnimatorInstance::CalcAdditiveWeight(const Animator& a_animator, size_t a_layerIndex) const
 	{
 		const AnimatorLayer* _pLayer = a_animator.GetLayer(a_layerIndex);

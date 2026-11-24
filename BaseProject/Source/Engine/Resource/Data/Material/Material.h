@@ -101,7 +101,6 @@ namespace Engine::Resource
 
 		// ---- アクセサ ----
 		const MaterialTemplate& GetTemplate() const;
-		const std::vector<MaterialValue>& GetValues() const { return m_values; }
 		std::vector<MaterialValue>& RefValues() { return m_values; }				// エディターでの編集用(変えたら BuildRenderData)
 		const std::vector<MaterialTexture>& GetTextures() const { return m_textures; }
 		std::vector<MaterialTexture>& RefTextures() { return m_textures; }			// エディターでの編集用(変えたら BuildRenderData)

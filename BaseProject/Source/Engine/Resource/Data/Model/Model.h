@@ -378,7 +378,6 @@ namespace Engine::Resource
 
 		// モデルの全データ取得
 		const ModelAssetData& GetAssestData() const { return m_AssetData; }
-		const ModelRuntimeData& GetRuntimeData() const { return m_runtimeData; }
 
 	private:
 

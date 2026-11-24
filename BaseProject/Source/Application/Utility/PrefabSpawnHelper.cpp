@@ -148,20 +148,6 @@ namespace App::Utility
 		return true;
 	}
 
-	bool SpawnPrefabAt(
-		Engine::ECS::World& a_world,
-		Engine::Resource::ResourceManager& a_resourceManager,
-		const Core::GUID& a_prefabGUID,
-		Engine::Handle<Engine::Resource::Prefab>& a_refHandle,
-		const Math::Vector3& a_pos)
-	{
-		// 向きも印も付けない(プレハブの保存値のまま出す)
-		SpawnParams _params = {};
-		_params.pos = a_pos;
-
-		return SpawnPrefab(a_world, a_resourceManager, a_prefabGUID, a_refHandle, _params);
-	}
-
 	//======================================================================================
 	// 即時生成
 	//======================================================================================

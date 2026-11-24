@@ -42,29 +42,4 @@ namespace Core::BinaryHelper
 		}
 		return _str;
 	}
-
-	// ---- 配列 ----
-	// セーブ
-	template<typename T>
-	inline void WriteVector(std::ofstream& a_ofs, const std::vector<T>& a_vec)
-	{
-		uint32_t _size = a_vec.size();
-		Write(a_ofs,_size);
-		if (_size > 0)
-		{
-			a_ofs.write(reinterpret_cast<const char*>(a_vec.data()), sizeof(T) * _size);
-		}
-	}
-	/// ロード
-	template<typename T>
-	inline void ReadVector(std::ifstream& a_ifs, std::vector<T>& a_outVec)
-	{
-		uint32_t _size = 0;
-		Read(a_ifs, _size);
-		a_outVec.resize(_size);
-		if (_size > 0)
-		{
-			a_ifs.read(reinterpret_cast<char*>(a_outVec.data()), sizeof(T) * _size);
-		}
-	}
 }

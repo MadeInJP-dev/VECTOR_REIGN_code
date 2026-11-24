@@ -106,10 +106,6 @@ namespace Engine::Graphics::Pipeline
 		Slot* FindOutputSlot(uint32_t a_slotID);
 		const Slot* FindOutputSlot(uint32_t a_slotID) const;
 
-		// 名前から引く(宣言側・エディター表示用の便利版)
-		Slot* FindOutputPin(const std::string& a_pinName);
-		const Slot* FindOutputPin(const std::string& a_pinName) const;
-
 		// スロット名から安定IDを作る
 		static uint32_t MakeSlotID(const std::string& a_pinName);
 

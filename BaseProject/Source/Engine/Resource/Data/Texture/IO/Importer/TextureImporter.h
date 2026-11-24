@@ -1,12 +1,6 @@
 ﻿#pragma once
 namespace Engine::Resource
 {
-	struct TextureDesc
-	{
-		ComPtr<ID3D12Resource> cpResource = nullptr;
-		D3D12_RESOURCE_DESC desc = {};
-	};
-
 	class Texture;
 
 	// 更新用バッファ

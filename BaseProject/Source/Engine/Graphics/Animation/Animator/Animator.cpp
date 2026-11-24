@@ -307,30 +307,6 @@ namespace Engine::Graphics::Animation
 		RebuildReferences();
 	}
 
-	bool Animator::RenameParam(UINT a_hash, const std::string& a_name)
-	{
-		const uint32_t _index = FindParamIndex(m_params, a_hash);
-		if (_index == ANIMATOR_INVALID_INDEX) return false;
-
-		const UINT _newHash = Core::String::ToHash(a_name);
-		if (_newHash == a_hash) return true;
-		if (FindParamIndex(m_params, _newHash) != ANIMATOR_INVALID_INDEX) return false;
-
-		m_params[_index].name = a_name;
-		m_params[_index].hash = _newHash;
-
-		for (auto& _upLayer : m_upLayers)
-		{
-			_upLayer->ReplaceParamReferences(a_hash, _newHash);
-		}
-		for (auto& _modifier : m_poseModifiers)
-		{
-			ReplacePoseModifierParamReferences(_modifier, a_hash, _newHash);
-		}
-		RebuildReferences();
-		return true;
-	}
-
 	AnimatorParam* Animator::RefParam(UINT a_hash)
 	{
 		const uint32_t _index = FindParamIndex(m_params, a_hash);

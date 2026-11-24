@@ -166,18 +166,6 @@ namespace App::Object
 		return false;
 	}
 
-	UIScreen* UIManager::FindTopScreen() const
-	{
-		if (!m_pObjectManager) return nullptr;
-
-		for (auto _it = m_screenStack.rbegin(); _it != m_screenStack.rend(); ++_it)
-		{
-			UIScreen* _pScreen = m_pObjectManager->RefObjectAs<UIScreen>(*_it);
-			if (IsScreenShown(_pScreen)) return _pScreen;
-		}
-		return nullptr;
-	}
-
 	bool UIManager::IsBlockedByModal(const Engine::GameObject::BaseObject* a_pObject) const
 	{
 		if (!a_pObject || !m_pObjectManager) return false;

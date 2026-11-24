@@ -70,14 +70,6 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_guid">消すノード</param>
 		void RemoveNode(const Core::GUID& a_guid);
 
-		/// <summary>
-		/// ノードの名前を変える
-		/// </summary>
-		/// <param name="a_guid">変えるノード</param>
-		/// <param name="a_name">新しい名前</param>
-		/// <returns>変えられたら true。ノードが無いか、ほかのノードと名前が重なるときは false</returns>
-		bool RenameNode(const Core::GUID& a_guid, const std::string& a_name);
-
 		/// <summary>開始ステートを変える</summary>
 		/// <param name="a_guid">開始にするノード。グラフに無ければ何もしない</param>
 		void SetStartNode(const Core::GUID& a_guid);
@@ -113,11 +105,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>このパラメーターを使っている条件を消す</summary>
 		/// <param name="a_paramHash">消したパラメーターのハッシュ</param>
 		void RemoveParamReferences(UINT a_paramHash);
-
-		/// <summary>条件が指すパラメーターを付け替える(パラメーターの名前を変えたとき)</summary>
-		/// <param name="a_oldHash">前のハッシュ</param>
-		/// <param name="a_newHash">新しいハッシュ</param>
-		void ReplaceParamReferences(UINT a_oldHash, UINT a_newHash);
 
 		/// <summary>
 		/// 条件が指すパラメーターの番号を作り直す
@@ -161,7 +148,7 @@ namespace Engine::Graphics::Animation
 		/// 番号からノードを引く(エディターで中身を書き換える)
 		/// </summary>
 		/// <remarks>
-		/// 名前は RenameNode、矢印の追加・削除は AddArrow / RemoveArrow で変える。
+		/// 矢印の追加・削除は AddArrow / RemoveArrow で変える。
 		/// 条件を書き換えたら、アニメーターの RebuildReferences を呼ぶ
 		/// </remarks>
 		/// <param name="a_index">ノードの番号</param>

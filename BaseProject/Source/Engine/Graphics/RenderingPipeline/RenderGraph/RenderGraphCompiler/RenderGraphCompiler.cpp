@@ -383,48 +383,6 @@ namespace Engine::Graphics::Pipeline
 
 		// スロットは識別子をそのまま持っているので、書き戻すものは無い。
 		// この先で GetVirtualResource を引けば、今作った席がそのまま返る
-
-		// 後続に使われているかを出力スロットへ書き戻す
-		ResolveStoreOps();
-	}
-
-	// 出力したリソースが後続で使われるかどうかを StoreOp に落とす。
-	//
-	// 今は「使われ方を把握するための情報」でしかないが、
-	// リソースの生存区間が分かる形にしておくと、
-	// あとでエイリアシング(使い回し)を入れるときの判断材料になる
-	void RenderGraphCompiler::ResolveStoreOps()
-	{
-		// どこかの入力に来ているリソースを集める
-		// 名前でなく識別子で見ること : 表示名が同じでも別リソースがありうる
-		std::unordered_set<ResourceID> _consumedIDSet = {};
-		for (const auto& _upPass : m_pRenderGraph->GetPasses())
-		{
-			if (!_upPass) continue;
-
-			for (const Slot& _in : _upPass->GetInputSlots())
-			{
-				if (!_in.IsConnected()) continue;
-				_consumedIDSet.insert(_in.resourceID);
-			}
-		}
-
-		for (auto& _upPass : m_pRenderGraph->RefPasses())
-		{
-			if (!_upPass) continue;
-
-			for (Slot& _out : _upPass->RefOutputSlots())
-			{
-				// 外部から差し込まれたリソース(このカメラの最終出力など)は
-				// グラフの外で使われるので、誰も読んでいなくても残す
-				const VirtualResource* _pVirtual = m_pRenderGraph->GetVirtualResource(_out.resourceID);
-				const bool _isImported = (_pVirtual && _pVirtual->IsImported());
-
-				const bool _isConsumed = _isImported || (_consumedIDSet.count(_out.resourceID) != 0);
-
-				_out.storeOp = _isConsumed ? EStoreOp::Store : EStoreOp::DontCare;
-			}
-		}
 	}
 
 	//======================================================================================

@@ -35,12 +35,8 @@ namespace Engine::Graphics::Pipeline
 
 			bool _assigned = false;
 
-			// 既存スロットを探す。
-			//
-			// 使い回しを切っているときはここを通らないので、必ず新しい席になる。
-			// 実体は placed のまま重ならないので、
-			// 「置き場所を変えたせい」と「使い回したせい」を切り分けられる
-			for(size_t _i = 0; s_isAliasingEnabled && _i < m_slots.size(); ++_i)
+			// 既存スロットを探す
+			for(size_t _i = 0; _i < m_slots.size(); ++_i)
 			{
 				auto& _slot = m_slots[_i];
 

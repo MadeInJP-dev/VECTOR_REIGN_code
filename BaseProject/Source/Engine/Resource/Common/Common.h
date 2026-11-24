@@ -12,15 +12,6 @@ namespace Engine::Resource
 		Math::Matrix world;
 	};
 
-	// スロット管理
-	template<typename Data>
-	struct SharedSlot
-	{
-		Data data;
-		Generation gen = Limits::INVALID_GENERATION;
-		uint32_t sharedCount = 0;
-	};
-
 	// テクスチャの使用方法
 	enum class ETextureUsage : uint32_t
 	{

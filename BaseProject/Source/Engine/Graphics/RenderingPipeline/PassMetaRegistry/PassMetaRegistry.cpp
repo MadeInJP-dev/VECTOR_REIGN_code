@@ -1,9 +1,7 @@
 ﻿#include "Engine/Graphics/RenderingPipeline/PassMetaRegistry/PassMetaRegistry.h"
 
 // ---- 登録する標準パス ----
-#include "Engine/Graphics/RenderingPipeline/RenderingPasses/Test/TestGBufferPass/TestGBufferPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Present/FinalOutputPass/FinalOutputPass.h"
-#include "Engine/Graphics/RenderingPipeline/RenderingPasses/Test/TestClearPass/TestClearPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Geometry/GBufferPass/GBufferPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Lighting/DeferredLightingPass/DeferredLightingPass.h"
 
@@ -112,8 +110,6 @@ namespace Engine::Graphics::Pipeline
 	// 一度出したら変えないこと。変えると既存のパイプラインからパスが消える
 	void RegisterBuiltinPasses(PassMetaRegistry& a_registry)
 	{
-		a_registry.RegisterType<TestGBufferPass>("TestGBufferPass");
-
 		// 不透明モデルをGBufferへ描く(既存パスの移植)
 		a_registry.RegisterType<GBufferPass>("GBufferPass");
 
@@ -185,9 +181,6 @@ namespace Engine::Graphics::Pipeline
 
 		// ---- 環境光の遮蔽(深度と法線から求める) ----
 		a_registry.RegisterType<GTAOPass>("GTAOPass");
-
-		// 配線が通っているかを画面の色で確かめる用
-		a_registry.RegisterType<TestClearPass>("TestClearPass");
 
 		// グラフの出口。どのパイプラインにも自動で1つ置かれる
 		a_registry.RegisterType<FinalOutputPass>("FinalOutputPass", true);

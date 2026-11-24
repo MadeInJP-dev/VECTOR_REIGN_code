@@ -23,15 +23,6 @@ namespace Engine::Graphics::Pipeline
 		Clear			// クリアする
 	};
 
-	// レンダーターゲットがこのパス以降にしようされるかどうか
-	// これは外部から設定はしない。基本的にDontCareで次に使われるパスがつながった際に動的にStorになる
-	// まだ使用するかは未定だが、エイリアシング用に置いているため未使用
-	enum class EStoreOp : UINT
-	{
-		Store,			// この先で使うことがある
-		DontCare		// これ以上後ろで使われることがない
-	};
-
 	// アクセスタイプ : 同じリソースでも、アクセスタイプが異なる
 	enum class EAccessType
 	{

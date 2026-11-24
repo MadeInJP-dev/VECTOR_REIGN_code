@@ -200,7 +200,6 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DoF\DoFPass\DoFPass.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\AntiAliasing\TAAPass\TAAPass.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\GBufferPass\GBufferPass.cpp" />
-    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestClearPass\TestClearPass.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Present\FinalOutputPass\FinalOutputPass.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\GraphicsPipeline\GraphicsPipeline.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\IO\RenderingPipelineAssetIO.cpp" />
@@ -208,7 +207,6 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\VirtualResource\VirtualResource.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\PassMetaRegistry\PassMetaRegistry.cpp" />
-    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestGBufferPass\TestGBufferPass.cpp" />
     <ClCompile Include="Source\Engine\Graphics\PipelineState\ShadingPipelineBuilder\ShadingPipelineBuilder.cpp" />
     <ClCompile Include="Source\Engine\Input\InputCollector\InputCollector.cpp" />
     <ClCompile Include="Source\Engine\Input\InputDevice\Axis\InputAxisBase.cpp" />
@@ -256,7 +254,6 @@
     <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.cpp" />
-    <ClCompile Include="Source\Engine\Resource\Data\Mesh\RasterizationMesh\RasterizationMesh.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Mesh\RaytracingMesh\RaytracingMesh.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Vertex\Vertex.cpp" />
     <ClCompile Include="Source\Engine\Resource\Data\Model\IO\ModelConverter\ModelConverter.cpp" />
@@ -422,7 +419,6 @@
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\DoF\DoFPass\DoFPass.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\PostEffect\AntiAliasing\TAAPass\TAAPass.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Geometry\GBufferPass\GBufferPass.h" />
-    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestClearPass\TestClearPass.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Present\FinalOutputPass\FinalOutputPass.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\GraphicsPipeline\GraphicsPipeline.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\IO\RenderingPipelineAssetIO.h" />
@@ -430,7 +426,6 @@
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\VirtualResource\VirtualResource.h" />
     <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\PassMetaRegistry\PassMetaRegistry.h" />
-    <ClInclude Include="Source\Engine\Graphics\RenderingPipeline\RenderingPasses\Test\TestGBufferPass\TestGBufferPass.h" />
     <ClInclude Include="Source\Engine\Physics\Core\BodyID.h" />
     <ClInclude Include="Source\Engine\Physics\Core\ColliderShapeType.h" />
     <ClInclude Include="Source\Engine\Physics\Internal\JoltMath.h" />
@@ -597,7 +592,6 @@
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshShaderData\MeshShaderData.h" />
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\RasterizationMesh\RasterizationMesh.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Mesh\RaytracingMesh\RaytracingMesh.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\ModelConverter\ModelConverter.h" />
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\ModelIO.h" />

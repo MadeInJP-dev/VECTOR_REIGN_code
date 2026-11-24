@@ -89,7 +89,6 @@ namespace Engine::Graphics::Pipeline
 		// 仮想リソースフェーズ
 		//----------------------------------------------------------------------------------
 		void BuildVirtualResources();	// 出来上がった配線から仮想リソースを組みなおす
-		void ResolveStoreOps();			// 出力したリソースが後続で使われるかどうかを StoreOp に落とす
 
 		// リソースの生存区間を出す : 各仮想リソースが持つ
 		void BuildResourceLifetimes(const std::vector<CompiledPass>& a_compiledPassVec);

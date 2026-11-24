@@ -170,9 +170,6 @@ namespace Engine::Graphics::Animation
 		/// <summary>パラメーターの値を返す(遷移の前、PreUpdate で書く)</summary>
 		ParamSet& RefParam() { return m_param; }
 
-		/// <summary>パラメーターの値を返す</summary>
-		const ParamSet& GetParam() const { return m_param; }
-
 		//--------------------------------------------------------------------------------------------
 		// 取得
 		//--------------------------------------------------------------------------------------------
@@ -195,13 +192,6 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_layerIndex">レイヤーの番号</param>
 		/// <returns>ノード。無ければ nullptr</returns>
 		const AnimatorNode* GetCurrentNode(const Animator& a_animator, size_t a_layerIndex) const;
-
-		/// <summary>レイヤーが今そのステートにいるか</summary>
-		/// <param name="a_animator">設計図</param>
-		/// <param name="a_layerIndex">レイヤーの番号</param>
-		/// <param name="a_nodeNameHash">ノード名のハッシュ</param>
-		/// <returns>いれば true</returns>
-		bool IsInState(const Animator& a_animator, size_t a_layerIndex, UINT a_nodeNameHash) const;
 
 		/// <summary>
 		/// ステートごとの加算の効き(ノードの additiveWeight)を、遷移中は消えていくノードと入り具合で混ぜて返す

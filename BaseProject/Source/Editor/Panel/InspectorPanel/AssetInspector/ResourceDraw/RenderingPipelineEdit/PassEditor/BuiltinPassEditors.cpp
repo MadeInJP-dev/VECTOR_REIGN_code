@@ -64,13 +64,11 @@
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Present/FinalOutputPass/FinalOutputPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/UI/UIPass/UIPass.h"
 
-// ---- Utility / Test ----
+// ---- Utility ----
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/UpScale/UpScalePass/UpScalePass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Utility/BlendPass/BlendPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Utility/CopyPass/CopyPass.h"
 #include "Engine/Graphics/RenderingPipeline/RenderingPasses/Utility/MonitorPass/MonitorPass.h"
-#include "Engine/Graphics/RenderingPipeline/RenderingPasses/Test/TestClearPass/TestClearPass.h"
-#include "Engine/Graphics/RenderingPipeline/RenderingPasses/Test/TestGBufferPass/TestGBufferPass.h"
 
 // 実行インスタンス側のパスを探すのに要る(モニターの中身の借り先)
 #include "Engine/MainEngine.h"
@@ -821,63 +819,6 @@ namespace Editor::Inspector
 				Engine::EditorField::HelpText("%llu x %u", _desc.Width, _desc.Height);
 			}
 		};
-
-		//==================================================================================
-		//
-		// Test
-		//
-		//==================================================================================
-		class TestClearEditor : public PassEditor<TestClearPass>
-		{
-		protected:
-			EPassEditResult OnDrawDetail(TestClearPass& a_pass) override
-			{
-				Engine::EditorField::HelpText("出力テクスチャを指定色で塗るだけのパスです");
-
-				// 自分で塗るので、色を変えてもリソースの作り直しは要らない。
-				// Param を返すと、カメラが回している実行インスタンスへ値だけが写る
-				if (EditorField::Field("ClearColor", a_pass.RefParams().clearColor)) return EPassEditResult::Param;
-				return EPassEditResult::None;
-			}
-		};
-
-		class TestGBufferEditor : public PassEditor<TestGBufferPass>
-		{
-		protected:
-			EPassEditResult OnDrawDetail(TestGBufferPass& a_pass) override
-			{
-				bool _isEdit = false;
-
-				if (ImGui::TreeNodeEx("Output", ImGuiTreeNodeFlags_DefaultOpen))
-				{
-					for (Slot& _out : a_pass.RefOutputSlots())
-					{
-						ImGui::PushID(_out.pinID);
-						Engine::EditorField::Text("%s : %s", _out.pinName.c_str(), _out.name.c_str());
-						// どれもリソースの要件を変えるので、触られたら組み直しが要る
-						_isEdit |= EditorField::Field("LoadOp", _out.loadOp);
-						_isEdit |= EditorField::Field("Access", _out.accessType);
-						_isEdit |= Engine::EditorField::Field("Scale", _out.scale, 0.01f, 0.01f, 4.0f);
-						Engine::EditorField::Line();
-						ImGui::PopID();
-					}
-					ImGui::TreePop();
-				}
-
-				if (ImGui::TreeNodeEx("Input", ImGuiTreeNodeFlags_DefaultOpen))
-				{
-					for (const Slot& _in : a_pass.GetInputSlots())
-					{
-						if (_in.IsConnected())	Engine::EditorField::Text("%s : %s", _in.pinName.c_str(), _in.name.c_str());
-						else					Engine::EditorField::HelpText("%s : (not connected)", _in.pinName.c_str());
-					}
-					ImGui::TreePop();
-				}
-
-				// どれもリソースの要件が変わるので、組み直しが要る
-				return _isEdit ? EPassEditResult::Structure : EPassEditResult::None;
-			}
-		};
 	}
 
 	//======================================================================================
@@ -933,12 +874,10 @@ namespace Editor::Inspector
 		a_registry.Register<FinalOutputPass, FinalOutputEditor>();
 		a_registry.Register<UIPass, NoteOnlyEditor<UIPass>>(std::initializer_list<const char*>{ "深度を持たないので、積んだ順がそのまま前後になります", "ScanLineMask を ScanLinePass の Mask へ繋ぐと、ScanLine を選んだUIにだけ掛かります" });
 
-		// ---- Utility / Test ----
+		// ---- Utility ----
 		a_registry.Register<UpScalePass, UpScaleEditor>();
 		a_registry.Register<BlendPass, NoteOnlyEditor<BlendPass>>(std::initializer_list<const char*>{});
 		a_registry.Register<CopyPass, CopyEditor>();
 		a_registry.Register<MonitorPass, MonitorEditor>();
-		a_registry.Register<TestClearPass, TestClearEditor>();
-		a_registry.Register<TestGBufferPass, TestGBufferEditor>();
 	}
 }

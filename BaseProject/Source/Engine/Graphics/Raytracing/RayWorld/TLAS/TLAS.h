@@ -34,8 +34,6 @@ namespace Engine::Graphics::Raytracing
 			return m_cpResource->GetGPUVirtualAddress();
 		}
 
-		D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle() const;
-
 	private:
 
 		void CreateBuffer(

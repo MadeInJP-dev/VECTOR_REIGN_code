@@ -28,7 +28,6 @@ namespace Engine::Graphics::Pipeline
 
 		// リソースのパス間の設定
 		ELoadOp loadOp = ELoadOp::Load;				// クリアは明示的に設定する必要がある
-		EStoreOp storeOp = EStoreOp::DontCare;		// 後続が出れば自動で Store に変換
 
 		// クリアする色 : loadOp == Clear のときに使う。
 		// 生成時のクリアバリューにもなるので、出力スロット側で決める

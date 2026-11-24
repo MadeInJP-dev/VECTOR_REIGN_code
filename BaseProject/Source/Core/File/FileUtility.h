@@ -34,22 +34,6 @@ namespace Core::File
 		return a_fileName.substr(_idx + 1);
 	}
 
-	/// <summary>拡張子を置き換える</summary>
-	/// <param name="a_ext">新しい拡張子。**"." は付けても付けなくてもよい**("png" / ".png" のどちらでも可)</param>
-	/// <returns>置き換え後のパス</returns>
-	inline std::string ReplaceFilePathExtension(const std::string& a_fileName, const std::string& a_ext)
-	{
-		std::filesystem::path _p = a_fileName;
-		return _p.replace_extension(a_ext).string();
-	}
-	/// <summary>拡張子を置き換える(ワイド文字列版)</summary>
-	/// <param name="a_ext">新しい拡張子。**"." は付けても付けなくてもよい**</param>
-	inline std::wstring ReplaceFilePathExtension(const std::wstring& a_fileName, const std::wstring& a_ext)
-	{
-		std::filesystem::path _p = a_fileName;
-		return _p.replace_extension(a_ext).wstring();
-	}
-
 	//--------------------------------------------------------------------------------------
 	// ファイル名
 	//--------------------------------------------------------------------------------------
@@ -125,44 +109,6 @@ namespace Core::File
 		return a_path.substr(0, _pos + 1);
 	}
 
-	/// <summary>指定ディレクトリ直下から、指定拡張子のファイルを全て集める</summary>
-	/// <param name="a_dirPath">探すディレクトリ(再帰はしない)</param>
-	/// <param name="a_ext">拡張子。**"." は付けても付けなくてもよい**("png" / ".png" のどちらでも可)</param>
-	/// <returns>見つかったファイルのパス。ディレクトリが無ければ空</returns>
-	inline std::vector<std::filesystem::path> FindExtensionInDirectory(
-		const std::filesystem::path& a_dirPath,
-		const std::string& a_ext
-	)
-	{
-		std::vector<std::filesystem::path> _outPaths;
-
-		if (!std::filesystem::exists(a_dirPath) ||
-			!std::filesystem::is_directory(a_dirPath))
-		{
-			return _outPaths;
-		}
-
-		// path::extension() は "." 付きで返すので、比較する側も "." 付きへ揃える
-		std::string _ext = a_ext;
-		if (!_ext.empty() && _ext[0] != '.')
-		{
-			_ext = "." + _ext;
-		}
-
-		for (const auto& _entry : std::filesystem::directory_iterator(a_dirPath))
-		{
-			// ファイルだけ対象
-			if (!_entry.is_regular_file()) continue;
-
-			if (_entry.path().extension() == _ext)
-			{
-				_outPaths.push_back(_entry.path());
-			}
-		}
-
-		return _outPaths;
-	}
-
 	//--------------------------------------------------------------------------------------
 	// UTF-8 の文字列とパスの変換
 	//
@@ -208,81 +154,8 @@ namespace Core::File
 	// 存在チェック
 	//--------------------------------------------------------------------------------------
 
-	/// <summary>ファイルが存在して開けるか</summary>
-	inline bool IsExistFile(const std::string& a_filePath)
-	{
-		std::ifstream _file(a_filePath);
-		return _file.is_open();
-	}
-	/// <summary>ファイルが存在して開けるか(ワイド文字列版)</summary>
-	inline bool IsExistFile(const std::wstring& a_filePath)
-	{
-		std::ifstream _file(a_filePath);
-		return _file.is_open();
-	}
-
 	//--------------------------------------------------------------------------------------
 	// コピー処理
 	//--------------------------------------------------------------------------------------
 
-	inline bool CopyFile(
-		const std::filesystem::path& a_src,
-		const std::filesystem::path& a_destination
-	)
-	{
-		std::error_code _error;
-
-		if (!std::filesystem::is_regular_file(a_src, _error) || _error)
-		{
-			return false;
-		}
-
-		// ディレクトリ作成
-		std::filesystem::create_directories(a_destination.parent_path(), _error);
-
-		if (_error)
-		{
-			return false;
-		}
-
-		// コピー
-		std::filesystem::copy_file(
-			a_src,
-			a_destination,
-			std::filesystem::copy_options::overwrite_existing,
-			_error
-		);
-
-		return !_error;
-	}
-
-	inline bool CopyDirectory(
-		const std::filesystem::path& a_src,
-		const std::filesystem::path& a_destination
-	)
-	{
-		std::error_code _error;
-
-		if (!std::filesystem::is_directory(a_src, _error) || _error)
-		{
-			return false;
-		}
-
-		std::filesystem::create_directories(a_destination,_error);
-
-		if (_error)
-		{
-			return false;
-		}
-
-		std::filesystem::copy(
-			a_src,
-			a_destination,
-			std::filesystem::copy_options::recursive |
-			std::filesystem::copy_options::overwrite_existing,
-			_error
-		);
-
-		return !_error;
-	}
 }

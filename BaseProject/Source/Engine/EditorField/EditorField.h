@@ -180,9 +180,6 @@ namespace Engine::EditorField
 	bool ColorField(const char* a_label, Math::Color& a_value, bool a_isAlpha = true);
 	bool ColorField(const char* a_label, Math::Vector3& a_rgb);
 
-	/// 常に開いたままのカラーピッカー
-	bool ColorPicker(const char* a_label, Math::Color& a_value);
-
 	/// 文字列の並びから1つ選ぶ
 	bool Combo(const char* a_label, int& a_index, const char* const a_items[], int a_count);
 	template<size_t N>

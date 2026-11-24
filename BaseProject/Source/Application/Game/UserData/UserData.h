@@ -17,14 +17,6 @@ namespace App::Game
 	{
 	public:
 
-		// 各ステージごとの記録
-		struct StageRecord
-		{
-			bool cleard = false;
-			float bestTime = FLT_MAX;
-			uint32_t bestScore = 0;
-		};
-
 		// ---- 音量設定 ----
 		// 0〜SOUND_VOLUME_MAX。作り手の音量(シーンの SceneAudio)へさらに掛かる
 		static constexpr uint32_t SOUND_VOLUME_MAX = 100;

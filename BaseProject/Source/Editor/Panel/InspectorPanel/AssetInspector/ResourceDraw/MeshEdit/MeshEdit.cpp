@@ -17,7 +17,7 @@ namespace Editor::Inspector
 		Engine::EditorField::Value("IsSkinMesh", "%s", _metaData.isSkinMesh ? "true" : "false");
 
 		// 実体化しているドメインデータ
-		Engine::EditorField::Value("Domains", "%s%s%s", a_pMesh->HasRasterData() ? "[Raster]" : "", a_pMesh->HasRtData() ? "[Raytracing]" : "", a_pMesh->HasMeshShaderData() ? "[MeshShader]" : "");
+		Engine::EditorField::Value("Domains", "%s%s", a_pMesh->HasRtData() ? "[Raytracing]" : "", a_pMesh->HasMeshShaderData() ? "[MeshShader]" : "");
 
 		Engine::EditorField::Line();
 

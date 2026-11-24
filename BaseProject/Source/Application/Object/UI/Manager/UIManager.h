@@ -115,9 +115,6 @@ namespace App::Object
 		// 戻るで閉じられるパネルがあるか(Back が何かを閉じるか。操作説明の「戻る」の出し入れ用)
 		bool CanBack() const;
 
-		// 一番上に開いているパネル(無ければ nullptr)
-		UIScreen* FindTopScreen() const;
-
 		/// <summary>
 		/// モーダルのパネルに塞がれているか
 		/// </summary>

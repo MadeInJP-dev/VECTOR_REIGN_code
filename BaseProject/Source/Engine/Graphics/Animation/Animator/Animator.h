@@ -129,16 +129,10 @@ namespace Engine::Graphics::Animation
 		/// <param name="a_hash">パラメーター名のハッシュ</param>
 		void RemoveParam(UINT a_hash);
 
-		/// <summary>パラメーターの名前を変え、これを指す条件・重み・トリガーを付け替える</summary>
-		/// <param name="a_hash">今の名前のハッシュ</param>
-		/// <param name="a_name">新しい名前</param>
-		/// <returns>変えられたら true。無いか、ほかと名前が重なるときは false</returns>
-		bool RenameParam(UINT a_hash, const std::string& a_name);
-
 		/// <summary>
 		/// パラメーターを引く(エディターで型や既定値を変える)
 		/// </summary>
-		/// <remarks>名前はハッシュとずれるので、ここからは変えずに RenameParam で変える</remarks>
+		/// <remarks>名前はハッシュとずれるので、ここからは変えない</remarks>
 		/// <param name="a_hash">パラメーター名のハッシュ</param>
 		/// <returns>パラメーター。無ければ nullptr</returns>
 		AnimatorParam* RefParam(UINT a_hash);
@@ -234,10 +228,6 @@ namespace Engine::Graphics::Animation
 
 		/// <summary>参照するモデルの GUID を返す</summary>
 		const Core::GUID& GetModelGUID() const { return m_modelGUID; }
-
-		/// <summary>参照するモデルを変える。変えたら ResolveReferences を呼び直す</summary>
-		/// <param name="a_guid">モデルの GUID</param>
-		void SetModelGUID(const Core::GUID& a_guid) { m_modelGUID = a_guid; }
 
 		/// <summary>参照するモデルの GUID を返す(エディターで書き換える。変えたら ResolveReferences を呼び直す)</summary>
 		Core::GUID& RefModelGUID() { return m_modelGUID; }
