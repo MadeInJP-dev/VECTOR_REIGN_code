@@ -13,6 +13,115 @@
 
 namespace Engine::Graphics::Pipeline
 {
+	namespace
+	{
+		// 描くときに毎回同じものを張る値
+		struct ParticleDrawSetup
+		{
+			RenderContext* pCtx = nullptr;
+			GraphicsEngine* pGE = nullptr;
+			Handle<ID3D12PipelineState> pso = {};
+			UINT recordSRVIndex = 0;					// 描画設定の表
+			UINT slotSRVIndex = 0;						// 発生源の席
+			ID3D12CommandSignature* pDrawSignature = nullptr;
+		};
+
+		//======================================================================================
+		// 描く一覧を1回描く
+		//
+		// a_listSRVIndex : 描く一覧(全アセットを並べた一覧。並べられなかったフレームはそのプールの生存リスト)
+		// a_recordIndex  : 表の番号(並べた一覧は PARTICLE_DRAW_RECORD_FROM_LIST で、一覧の上位ビットから引く)
+		// 引数(インスタンス数など)はシミュレーションが GPU 上に用意したものを読む
+		// (INDIRECT_ARGUMENT 状態にして印を立ててある)。カメラが何台あっても同じ引数を読んで描くだけでよい
+		//======================================================================================
+		void DrawParticleList(const ParticleDrawSetup& a_setup, UINT a_listSRVIndex, uint32_t a_recordIndex, ID3D12Resource* a_pArgs)
+		{
+			// ヒープとルートシグネチャはグラフが張ってあるので、PSOだけ選び直す
+			a_setup.pGE->BindPSO(a_setup.pCtx, a_setup.pso);
+
+			// カメラバインド
+			CameraData _cbCam = a_setup.pGE->GetSceneView()->GetCameraData();
+			a_setup.pCtx->GraphicsBindRootCBV(0, _cbCam);
+
+			// 並びはシェーダーの PassDescriptorIndex0(表 → 席 → 描く一覧 → 表の番号)と同じ
+			const UINT _vsIndices[] = {
+				a_setup.recordSRVIndex,
+				a_setup.slotSRVIndex,
+				a_listSRVIndex,
+				a_recordIndex,
+			};
+			a_setup.pCtx->GraphicsBindDescriptorIndices(1, _vsIndices);
+
+			a_setup.pCtx->DrawPolygonIndirect(a_setup.pDrawSignature, a_pArgs);
+		}
+
+		//======================================================================================
+		// アセットごとに描く(並べられなかったフレームだけ)
+		//
+		// 同じ重ね方どうしは、アセットの SortOrder が小さい順に描く(後に描いたものが上に乗る)。
+		// プールの一覧は unordered_map なので、並べ替えないとアセットを足しただけで前後が入れ替わる。
+		// SortOrder が同じなら名前順にして、毎回同じ並びになるようにしておく
+		//======================================================================================
+		void DrawEachPool(
+			const ParticleDrawSetup& a_setup,
+			const Particle::ParticleBufferManager& a_manager,
+			const Particle::ParticleDrawTable& a_table,
+			const Resource::ResourceManager& a_resourceManager,
+			Particle::EParticleBlendMode a_mode)
+		{
+			struct DrawEntry
+			{
+				Handle<Resource::ParticlesAsset> handle = {};
+				const Particle::GPUParticlePool* pPool = nullptr;
+				const Resource::ParticlesAsset* pParticle = nullptr;
+				uint32_t recordIndex = 0;
+			};
+			std::vector<DrawEntry> _entries;
+			_entries.reserve(a_manager.GetPoolMap().size());
+
+			for (auto& [_handle, _upPool] : a_manager.GetPoolMap())
+			{
+				if (!_upPool) continue;
+
+				// このフレームの間接描画の引数が用意されているものだけ描く。
+				// 用意していない(シミュレーションが回らなかった)プールの引数は COMMON のままで、
+				// 中身も前のフレームのもの。それを ExecuteIndirect で読むと状態が食い違う。
+				// 準備中・眠っているプールはシミュレーションが回さないので、ここで弾かれる
+				if (!_upPool->IsArgsReady()) continue;
+
+				// 表に載っていない(アセットか絵が引けなかった)ものは描けない
+				const auto _recordIndex = a_table.FindRecordIndex(_handle);
+				if (!_recordIndex) continue;
+
+				auto* _pParticle = a_resourceManager.Get(_handle);
+				if (!_pParticle) continue;
+				if (_pParticle->GetBlendMode() != a_mode) continue;
+
+				_entries.push_back({ _handle, _upPool.get(), _pParticle, *_recordIndex });
+			}
+
+			// SortOrder の小さい順(同じなら名前順、それも同じならハンドル順)
+			std::stable_sort(_entries.begin(), _entries.end(),
+				[](const DrawEntry& a_l, const DrawEntry& a_r)
+				{
+					if (a_l.pParticle->GetSortOrder() != a_r.pParticle->GetSortOrder())
+					{
+						return a_l.pParticle->GetSortOrder() < a_r.pParticle->GetSortOrder();
+					}
+					if (a_l.pParticle->GetName() != a_r.pParticle->GetName())
+					{
+						return a_l.pParticle->GetName() < a_r.pParticle->GetName();
+					}
+					return a_l.handle.id < a_r.handle.id;
+				});
+
+			for (const auto& _entry : _entries)
+			{
+				DrawParticleList(a_setup, _entry.pPool->GetAliveListSRV().GetIndex(), _entry.recordIndex, _entry.pPool->GetDrawArgsResource());
+			}
+		}
+	}
+
 	void ParticlePass::SetupSlots()
 	{
 		// 深度は読むだけ : 半透明なので書かず、手前のものには隠される。
@@ -135,100 +244,15 @@ namespace Engine::Graphics::Pipeline
 		ID3D12CommandSignature* _pDrawSignature = _pGE->GetDrawIndexedSignature();
 		if (!_pDrawSignature) return;
 
-		//----------------------------------------------------------
-		// 描く一覧を1回描く
-		//
-		// a_listSRVIndex : 描く一覧(全アセットを並べた一覧。並べられなかったフレームはそのプールの生存リスト)
-		// a_recordIndex  : 表の番号(並べた一覧は PARTICLE_DRAW_RECORD_FROM_LIST で、一覧の上位ビットから引く)
-		// 引数(インスタンス数など)はシミュレーションが GPU 上に用意したものを読む
-		// (INDIRECT_ARGUMENT 状態にして印を立ててある)。カメラが何台あっても同じ引数を読んで描くだけでよい
-		//----------------------------------------------------------
 		if (!m_particlePSO.IsValid()) return;
 
-		auto _drawList = [&](
-			UINT a_listSRVIndex,
-			uint32_t a_recordIndex,
-			ID3D12Resource* a_pArgs)
-			{
-				// ヒープとルートシグネチャはグラフが張ってあるので、PSOだけ選び直す
-				_pGE->BindPSO(_pCtx, m_particlePSO);
-
-				// カメラバインド
-				CameraData _cbCam = _pGE->GetSceneView()->GetCameraData();
-				_pCtx->GraphicsBindRootCBV(0, _cbCam);
-
-				// 並びはシェーダーの PassDescriptorIndex0(表 → 席 → 描く一覧 → 表の番号)と同じ
-				const UINT _vsIndices[] = {
-					_recordSRVIndex,
-					_slotSRVIndex,
-					a_listSRVIndex,
-					a_recordIndex,
-				};
-				_pCtx->GraphicsBindDescriptorIndices(1, _vsIndices);
-
-				_pCtx->DrawPolygonIndirect(_pDrawSignature, a_pArgs);
-			};
-
-		//----------------------------------------------------------
-		// アセットごとに描く(並べられなかったフレームだけ)
-		//
-		// 同じ重ね方どうしは、アセットの SortOrder が小さい順に描く(後に描いたものが上に乗る)。
-		// プールの一覧は unordered_map なので、並べ替えないとアセットを足しただけで前後が入れ替わる。
-		// SortOrder が同じなら名前順にして、毎回同じ並びになるようにしておく
-		//----------------------------------------------------------
-		auto _drawEachPool = [&](Particle::EParticleBlendMode a_mode)
-			{
-				struct DrawEntry
-				{
-					Handle<Resource::ParticlesAsset> handle = {};
-					const Particle::GPUParticlePool* pPool = nullptr;
-					const Resource::ParticlesAsset* pParticle = nullptr;
-					uint32_t recordIndex = 0;
-				};
-				std::vector<DrawEntry> _entries;
-				_entries.reserve(_particleManager->GetPoolMap().size());
-
-				for (auto& [_handle, _upPool] : _particleManager->GetPoolMap())
-				{
-					if (!_upPool) continue;
-
-					// このフレームの間接描画の引数が用意されているものだけ描く。
-					// 用意していない(シミュレーションが回らなかった)プールの引数は COMMON のままで、
-					// 中身も前のフレームのもの。それを ExecuteIndirect で読むと状態が食い違う。
-					// 準備中・眠っているプールはシミュレーションが回さないので、ここで弾かれる
-					if (!_upPool->IsArgsReady()) continue;
-
-					// 表に載っていない(アセットか絵が引けなかった)ものは描けない
-					const auto _recordIndex = _pDrawTable->FindRecordIndex(_handle);
-					if (!_recordIndex) continue;
-
-					auto* _pParticle = _resManager.Get(_handle);
-					if (!_pParticle) continue;
-					if (_pParticle->GetBlendMode() != a_mode) continue;
-
-					_entries.push_back({ _handle, _upPool.get(), _pParticle, *_recordIndex });
-				}
-
-				// SortOrder の小さい順(同じなら名前順、それも同じならハンドル順)
-				std::stable_sort(_entries.begin(), _entries.end(),
-					[](const DrawEntry& a_l, const DrawEntry& a_r)
-					{
-						if (a_l.pParticle->GetSortOrder() != a_r.pParticle->GetSortOrder())
-						{
-							return a_l.pParticle->GetSortOrder() < a_r.pParticle->GetSortOrder();
-						}
-						if (a_l.pParticle->GetName() != a_r.pParticle->GetName())
-						{
-							return a_l.pParticle->GetName() < a_r.pParticle->GetName();
-						}
-						return a_l.handle.id < a_r.handle.id;
-					});
-
-				for (const auto& _entry : _entries)
-				{
-					_drawList(_entry.pPool->GetAliveListSRV().GetIndex(), _entry.recordIndex, _entry.pPool->GetDrawArgsResource());
-				}
-			};
+		ParticleDrawSetup _setup = {};
+		_setup.pCtx = _pCtx;
+		_setup.pGE = _pGE;
+		_setup.pso = m_particlePSO;
+		_setup.recordSRVIndex = _recordSRVIndex;
+		_setup.slotSRVIndex = _slotSRVIndex;
+		_setup.pDrawSignature = _pDrawSignature;
 
 		//----------------------------------------------------------
 		// 全部の粒を遠い順に1回で描く
@@ -245,12 +269,12 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------
 		if (_pDrawTable->IsArgsReady())
 		{
-			_drawList(_pDrawTable->GetDrawListSRV().GetIndex(), Particle::PARTICLE_DRAW_RECORD_FROM_LIST, _pDrawTable->GetDrawArgsResource());
+			DrawParticleList(_setup, _pDrawTable->GetDrawListSRV().GetIndex(), Particle::PARTICLE_DRAW_RECORD_FROM_LIST, _pDrawTable->GetDrawArgsResource());
 		}
 		else
 		{
-			_drawEachPool(Particle::EParticleBlendMode::AlphaBlend);
-			_drawEachPool(Particle::EParticleBlendMode::Additive);
+			DrawEachPool(_setup, *_particleManager, *_pDrawTable, _resManager, Particle::EParticleBlendMode::AlphaBlend);
+			DrawEachPool(_setup, *_particleManager, *_pDrawTable, _resManager, Particle::EParticleBlendMode::Additive);
 		}
 	}
 

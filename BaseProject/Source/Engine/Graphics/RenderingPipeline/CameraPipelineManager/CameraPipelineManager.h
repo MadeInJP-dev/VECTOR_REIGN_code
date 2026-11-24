@@ -199,6 +199,16 @@ namespace Engine::Graphics
 		// どこか1つでも組み直したら全カメラぶんをまとめて配る
 		void AssignPassIndices();
 
+		// Rebuild の中身 : 1台ぶんを組み直す / 最終出力テクスチャを作り直す
+		struct CameraPipelineData;
+		void RebuildCamera(
+			CameraPipelineData& a_camera,
+			Pipeline::RenderingPipelineAsset& a_asset,
+			uint32_t a_version,
+			D3D12::Device* a_pDevice,
+			bool& a_refIsGPUWaited);
+		void RecreateFinalTexture(CameraPipelineData& a_camera);
+
 		// モデルを受け取るパスの一覧を作り直す
 		void RefreshGeometryPassCache();
 

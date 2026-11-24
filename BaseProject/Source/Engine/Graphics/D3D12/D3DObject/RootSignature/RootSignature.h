@@ -54,7 +54,7 @@ namespace Engine::Graphics::D3D12
 	private:
 
 		bool m_isValid = false;				// ルートシグネチャの生成に成功したか
-		ComPtr<ID3D12RootSignature> m_pRootSignatrue = nullptr;		// ルートシグネチャ
+		ComPtr<ID3D12RootSignature> m_pRootSignature = nullptr;		// ルートシグネチャ
 
 		std::vector<D3D12_ROOT_PARAMETER> m_rootParams;
 

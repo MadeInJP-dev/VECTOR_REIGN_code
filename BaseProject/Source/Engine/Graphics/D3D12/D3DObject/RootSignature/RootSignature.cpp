@@ -6,8 +6,95 @@
 #include "d3dx12.h"
 #pragma warning(pop)
 
+#include "Engine/Graphics/D3D12/Builder/RootSignatureBuilder/RootSignatureBuilder.h"
+
 namespace Engine::Graphics::D3D12
 {
+	namespace
+	{
+		// 種類ごとに次に振るレジスタ番号
+		struct RegisterCounts
+		{
+			UINT cbv = 0;
+			UINT srv = 0;
+			UINT uav = 0;
+			UINT sampler = 0;
+		};
+
+		// レンジ1つ(1個ぶん)。レジスタ番号は種類ごとの続き番号
+		D3D12_DESCRIPTOR_RANGE MakeRange(ERangeType a_type, RegisterCounts& a_counts)
+		{
+			D3D12_DESCRIPTOR_RANGE _range = {};
+			_range.NumDescriptors = 1;
+			_range.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+			_range.RegisterSpace = 0;
+			switch (a_type)
+			{
+			case ERangeType::CBV:		// 定数バッファビュー
+				_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
+				_range.BaseShaderRegister = a_counts.cbv++;
+				break;
+			case ERangeType::SRV:		// シェーダーリソースビュー
+				_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+				_range.BaseShaderRegister = a_counts.srv++;
+				break;
+			case ERangeType::UAV:		// アンオーダーアクセスビュー
+				_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
+				_range.BaseShaderRegister = a_counts.uav++;
+				break;
+			case ERangeType::Sampler:
+				_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER;
+				_range.BaseShaderRegister = a_counts.sampler++;
+				break;
+			default:
+				break;
+			}
+			return _range;
+		}
+
+		// ルートパラメーター1つ。テーブルのレンジは a_outParam.second が持つ
+		void BuildRootParameter(
+			ERootParameterType a_type,
+			const std::vector<ERangeType>& a_rangeTypes,
+			RegisterCounts& a_counts,
+			std::pair<D3D12_ROOT_PARAMETER, std::vector<D3D12_DESCRIPTOR_RANGE>>& a_outParam)
+		{
+			D3D12_ROOT_PARAMETER& _param = a_outParam.first;
+			switch (a_type)
+			{
+			case ERootParameterType::RootCBV:
+				_param = {};
+				_param.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+				_param.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+				_param.Descriptor.ShaderRegister = a_counts.cbv++;
+				_param.Descriptor.RegisterSpace = 0;
+				break;
+			case ERootParameterType::RootSRV:
+				_param = {};
+				_param.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+				_param.ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+				_param.Descriptor.ShaderRegister = a_counts.srv++;
+				_param.Descriptor.RegisterSpace = 0;
+				break;
+			case ERootParameterType::DescriptorTable:
+			{
+				a_outParam.second.clear();
+				for (ERangeType _rangeType : a_rangeTypes)
+				{
+					a_outParam.second.push_back(MakeRange(_rangeType, a_counts));
+				}
+				_param.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+				_param.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+				_param.DescriptorTable.pDescriptorRanges = a_outParam.second.data();
+				_param.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(a_outParam.second.size());
+				break;
+			}
+			default:
+				break;
+			}
+		}
+	}
+
 	RootSignature::RootSignature()
 	{
 
@@ -19,104 +106,19 @@ namespace Engine::Graphics::D3D12
 		const D3D12_ROOT_SIGNATURE_FLAGS* a_pFlags
 	)
 	{
-		// パラメーター数
-		int _paramCount = static_cast<int>(a_rootParamsVec.size());
-
 		// アプリケーションの入力アセンブラ使用
-		D3D12_ROOT_SIGNATURE_FLAGS _flag;
-		if (!a_pFlags)
-		{
-			_flag = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT |
-				D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS |
-				D3D12_ROOT_SIGNATURE_FLAG_DENY_DOMAIN_SHADER_ROOT_ACCESS |
-				D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS;
-		}
-		else
-		{
-			_flag = *a_pFlags;
-		}
+		const D3D12_ROOT_SIGNATURE_FLAGS _flag = a_pFlags ? *a_pFlags :
+			(D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT |
+			 D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS |
+			 D3D12_ROOT_SIGNATURE_FLAG_DENY_DOMAIN_SHADER_ROOT_ACCESS |
+			 D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS);
 
-		m_rootParameters.resize(_paramCount);
-
-		UINT _cbvCount = 0;
-		UINT _srvCount = 0;
-		UINT _uavCount = 0;
-		UINT _samplerCount = 0;
-
-		// ルートパラメーター・レンジ作成
-		for (size_t _i = 0; _i < _paramCount; ++_i)
+		// ルートパラメーター・レンジ作成。レジスタ番号は種類ごとに前から振る
+		m_rootParameters.resize(a_rootParamsVec.size());
+		RegisterCounts _counts = {};
+		for (size_t _i = 0; _i < a_rootParamsVec.size(); ++_i)
 		{
-			switch (a_rootParamsVec[_i].first)
-			{
-			case ERootParameterType::RootCBV:
-				m_rootParameters[_i].first = {};
-				m_rootParameters[_i].first.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-				m_rootParameters[_i].first.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-				m_rootParameters[_i].first.Descriptor.ShaderRegister = _cbvCount;
-				m_rootParameters[_i].first.Descriptor.RegisterSpace = 0;
-				++_cbvCount;
-				break;
-			case ERootParameterType::RootSRV:
-				m_rootParameters[_i].first = {};
-				m_rootParameters[_i].first.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-				m_rootParameters[_i].first.ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
-				m_rootParameters[_i].first.Descriptor.ShaderRegister = _srvCount;
-				m_rootParameters[_i].first.Descriptor.RegisterSpace = 0;
-				++_srvCount;
-				break;
-			case ERootParameterType::DescriptorTable:
-			{
-				std::vector<D3D12_DESCRIPTOR_RANGE> _ranges(a_rootParamsVec[_i].second.size());
-				// レンジ作成
-				for (size_t j = 0; j < a_rootParamsVec[_i].second.size(); ++j)
-				{
-					_ranges[j] = {};
-					_ranges[j].NumDescriptors = 1;
-					_ranges[j].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
-					switch (a_rootParamsVec[_i].second[j])
-					{
-					case ERangeType::CBV:		// 定数バッファビュー
-						_ranges[j].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
-						_ranges[j].BaseShaderRegister = _cbvCount;
-						_ranges[j].RegisterSpace = 0;
-						++_cbvCount;
-						break;
-					case ERangeType::SRV:		// シェーダーリソースビュー
-						_ranges[j].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-						_ranges[j].BaseShaderRegister = _srvCount;
-						_ranges[j].RegisterSpace = 0;
-						++_srvCount;
-						break;
-					case ERangeType::UAV:		// アンオーダーアクセスビュー
-						_ranges[j].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
-						_ranges[j].BaseShaderRegister = _uavCount;
-						_ranges[j].RegisterSpace = 0;
-						++_uavCount;
-						break;
-					case ERangeType::Sampler:
-						_ranges[j].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER;
-						_ranges[j].BaseShaderRegister = _samplerCount;
-						_ranges[j].RegisterSpace = 0;
-						++_samplerCount;
-						break;
-					default:
-						break;
-					}
-				}
-				// ルートパラメーター設定
-				D3D12_ROOT_PARAMETER _param = {};
-				m_rootParameters[_i].second = _ranges;
-				m_rootParameters[_i].first.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-				m_rootParameters[_i].first.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-				m_rootParameters[_i].first.DescriptorTable.pDescriptorRanges =
-					m_rootParameters[_i].second.data();
-				m_rootParameters[_i].first.DescriptorTable.NumDescriptorRanges =
-					static_cast<UINT>(m_rootParameters[_i].second.size());
-			}
-			break;
-			default:
-				break;
-			}
+			BuildRootParameter(a_rootParamsVec[_i].first, a_rootParamsVec[_i].second, _counts, m_rootParameters[_i]);
 		}
 
 		for (auto& param : m_rootParameters)
@@ -130,56 +132,15 @@ namespace Engine::Graphics::D3D12
 
 		// ルートシグネチャの設定（設定したいルートパラメーターとスタティックサンプラーを入れる）
 		D3D12_ROOT_SIGNATURE_DESC _desc = {};
+		_desc.NumParameters = static_cast<UINT>(std::size(m_rootParams));	// ルートパラメーターの個数
+		_desc.pParameters = m_rootParams.data();							// ルートパラメーターのポインタを入れる
+		_desc.NumStaticSamplers = a_isUseStaticSampler ? 1u : 0u;			// サンプラーの個数を入れる
+		_desc.pStaticSamplers = a_isUseStaticSampler ? &_sampler : nullptr;	// サンプラーのポインタを入れる
+		_desc.Flags = _flag;												// フラグを設定
 
-		// スタティックサンプラーを使うかどうか
-		if (a_isUseStaticSampler)
-		{
-			_desc.NumParameters = static_cast<UINT>(std::size(m_rootParams));	// ルートパラメーターの個数
-			_desc.pParameters = m_rootParams.data();							// ルートパラメーターのポインタを入れる
-			_desc.NumStaticSamplers = static_cast<UINT>(1);							// サンプラーの個数を入れる
-			_desc.pStaticSamplers = &_sampler;									// サンプラーのポインタを入れる
-			_desc.Flags = _flag;										// フラグを設定
-		}
-		else
-		{
-			_desc.NumParameters = static_cast<UINT>(std::size(m_rootParams));	// ルートパラメーターの個数
-			_desc.pParameters = m_rootParams.data();							// ルートパラメーターのポインタを入れる
-			_desc.NumStaticSamplers = 0;											// サンプラーの個数を入れる
-			_desc.pStaticSamplers = nullptr;										// サンプラーのポインタを入れる
-			_desc.Flags = _flag;										// フラグを設定
-		}
-
-		// バイナリデータを保持するための汎用バッファ
-		ComPtr<ID3DBlob> _pBlob = nullptr;		// シリアライズ済みルートシグネチャ(GPUに渡す最終バイナリ)を受け取るためのバッファ
-		ComPtr<ID3DBlob> _pErrorBlob = nullptr;	// シリアライズに失敗したときのエラーメッセージが入るバッファ	
-
-		// シリアライズ
-		auto _hr = D3D12SerializeRootSignature(
-			&_desc,
-			D3D_ROOT_SIGNATURE_VERSION_1_0,
-			_pBlob.GetAddressOf(),
-			_pErrorBlob.GetAddressOf()
-		);
-		if (FAILED(_hr))
-		{
-			ENGINE_ERRLOG(false, "ルートシグネチャシリアライズに失敗");
-			return false;
-		}
-
-		// ルートシグネチャ生成
-		_hr = a_pDevice->CreateRootSignature(
-			0,												// GPUが複数ある場合のノード（基本一個想定でいいから0）
-			_pBlob->GetBufferPointer(),						// シリアライズしたデータのポインタ
-			_pBlob->GetBufferSize(),						// シリアライズしたデータのサイズ
-			IID_PPV_ARGS(m_pRootSignatrue.GetAddressOf())	// ルートシグネチャ格納先ポインタ
-		);
-		if (FAILED(_hr))
-		{
-			ENGINE_ERRLOG(false, "ルートシグネチャの生成に失敗");
-			return false;
-		}
-
-		return true;
+		// シリアライズして作る(失敗はあちらがログへ出す)
+		m_pRootSignature = RootSignatureBuilder::CreateRootSignature(a_pDevice, _desc);
+		return m_pRootSignature != nullptr;
 	}
 
 	bool RootSignature::Create(Graphics::D3D12::Device* a_pDevice, const std::vector<std::pair<ERootParameterType, std::vector<ERangeType>>>& a_rootParamsVec, D3D12_ROOT_SIGNATURE_FLAGS a_flags, bool a_isUseStaticSampler)
@@ -202,6 +163,6 @@ namespace Engine::Graphics::D3D12
 
 	ID3D12RootSignature* RootSignature::Get() const
 	{
-		return m_pRootSignatrue.Get();
+		return m_pRootSignature.Get();
 	}
 }
