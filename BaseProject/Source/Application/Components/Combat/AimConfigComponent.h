@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "AimResultComponent.h"
 
@@ -11,7 +11,6 @@ namespace App::Component
 	//
 	// ・カメラがフォーカスしている対象(プレイヤーなど)と、狙点を受け取る銃に付ける。
 	//   結果(AimResultComponent)は必須コンポーネントとして自動で付く。
-	// ・以前の AimTargetPosComponent から結果を分けた残り。
 	//==========================================================================================
 	struct AimConfigComponent
 	{

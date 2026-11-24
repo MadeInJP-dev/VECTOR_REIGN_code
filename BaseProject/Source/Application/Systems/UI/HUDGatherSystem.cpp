@@ -348,8 +348,8 @@ namespace App::System
 	//
 	// HUD が出す値を毎フレーム集めて PlayerHUDResource へ置く。HUD はそこを読むだけにする。
 	//
-	// ・プレイヤーを探すのはここ1か所。以前は HUD ごとに ForEach で探し直していた
-	//   (TargetBoxHUD / MissileLockBoxHUD / HitEffectHUD / UIGauge …)。
+	// ・プレイヤーを探すのはここ1か所。HUD(TargetBoxHUD / MissileLockBoxHUD / HitEffectHUD …)は
+	//   それぞれ探し直さず、ここで集めた値を読む。
 	//
 	// ・PostUpdate に置く理由
 	//     集める元は LockOnTargetSystem / MissileSalvoSystem(PostUpdate)、

@@ -122,7 +122,7 @@ namespace Engine::Resource
 			_data.textures[_i] = m_textures[_i].handle;
 		}
 
-		// PSO に効く印 : 今までどおり、アルファで抜くものだけ
+		// PSO に効く印 : アルファで抜くものだけ
 		_data.alphaMode = alphaMode;
 		if (alphaMode == EAlpha::Mask)
 		{

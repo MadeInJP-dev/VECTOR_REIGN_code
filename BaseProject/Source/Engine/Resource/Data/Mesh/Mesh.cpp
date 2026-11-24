@@ -327,13 +327,13 @@ void Engine::Resource::Mesh::Archive(Persistence::Archive& a_ar)
 		int _i = 0;
 		for (auto& _skIdx : _vert.skinIndexList)
 		{
-			a_ar.Field(_vStr + "SkList" + std::to_string(_i), _skIdx); // std::to_stringに修正
+			a_ar.Field(_vStr + "SkList" + std::to_string(_i), _skIdx);
 			_i++;
 		}
 		_i = 0;
 		for (auto& _skWeit : _vert.skinWeightList)
 		{
-			a_ar.Field(_vStr + "SkWeit" + std::to_string(_i), _skWeit); // std::to_stringに修正
+			a_ar.Field(_vStr + "SkWeit" + std::to_string(_i), _skWeit);
 			_i++;
 		}
 		_v++;
@@ -375,8 +375,7 @@ void Engine::Resource::Mesh::Archive(Persistence::Archive& a_ar)
 
 	a_ar.Field("IsSkinMesh", m_isSkinMesh);
 
-	// 以前はこの後ろに当たり判定用の三角形(と、さらに前は BVH)を書いていた。
-	// 物理空間は上の頂点と面から形状を作るので、今は書かない。
+	// 当たり判定用のデータは書かない(物理空間は上の頂点と面から形状を作る)。
 	// 古いファイルの末尾に残っている分は、読み込みで読まれずに無視される。
 	// ここより後ろにフィールドを足すなら、先にすべての .mesh を再変換すること
 	// (古いファイルの末尾の残骸を読んでしまう)

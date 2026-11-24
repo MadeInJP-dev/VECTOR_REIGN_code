@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace App::Component
 {
@@ -7,10 +7,9 @@ namespace App::Component
 	//
 	// 足元の接地判定の結果。書くのは RayCollisionSystem(Physics 帯)だけ。
 	//
-	// ・以前は StateMachineComponent::isGround に置いていた。
-	//   ステートマシンはアセットの参照と現在ステートを持つもので、物理の結果が同居していると
-	//   「ステートを読みたいだけ」の側まで接地判定の書き手とぶつかり、読みの宣言ができなかった
-	//   (人型ボスの行動決定のシステムが読みを宣言すると依存が循環していた)。
+	// ・物理の結果なので、アニメーションの状態とは別の型にしてある。
+	//   同居させると「状態を読みたいだけ」の側まで接地判定の書き手とぶつかり、
+	//   読みを宣言すると依存が循環する(人型ボスの行動決定のシステムなど)。
 	// ・付けるのは RayCollisionSystem の Start タスク(RayColliderComponent を持つものへ自動で足す)。
 	//   プレハブに入れなくてよい。
 	// ・読むのは PlayerIntentSystem(アニメーターの IsGround)と HumanoidBossController(降下の抑制)。

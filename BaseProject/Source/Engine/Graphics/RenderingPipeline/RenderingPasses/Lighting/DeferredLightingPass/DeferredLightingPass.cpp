@@ -55,9 +55,7 @@ namespace Engine::Graphics::Pipeline
 		// アンビエントカラー
 		_pCtx->BindCB()->BindAndAttachDataComputeRootCBV<AmbientData>(_pCmd, 1, _pGE->GetSceneView()->GetAmbientData());
 
-		// ライティング調整値。
-		// もとは OptionManager から引いていたが、パイプラインごとに変えられるよう
-		// このパスの持ち物にしてある
+		// ライティング調整値。パイプラインごとに変えられるよう、このパスの持ち物にしてある
 		_pCtx->BindCB()->BindAndAttachDataComputeRootCBV(_pCmd, 4, m_cb);
 
 		// ライト

@@ -1,4 +1,4 @@
-#include "ShaderEdit.h"
+﻿#include "ShaderEdit.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 
 namespace Editor::Inspector

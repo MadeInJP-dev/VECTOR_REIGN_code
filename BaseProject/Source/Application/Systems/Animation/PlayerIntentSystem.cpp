@@ -66,7 +66,7 @@ namespace App::System
 				//
 				// 接地判定(GroundStateComponent)は足元のレイを持つものにしか付かないので、
 				// アーキタイプを狭めないようにエンティティ単位で参照する。
-				// 持っていなければ接地していない扱い(以前の StateMachineComponent::isGround の既定値と同じ)
+				// 持っていなければ接地していない扱い
 				//--------------------------------------------------------------------------
 				bool _isGround = false;
 				if (a_ctx.pWorld->HasComponent<Component::GroundStateComponent>(_self))

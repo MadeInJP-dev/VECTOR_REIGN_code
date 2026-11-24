@@ -13,8 +13,8 @@ namespace App::System
 	//==============================================================================
 	// EnemyShootIntentSystem
 	//
-	// 敵の発射入力を作る。プレイヤー側の InputActionSystem(キー入力 → Intent)と
-	// 同じ役割を、索敵結果(SearchPlayerSystem が書く isInAttackRange)で置き換えたもの。
+	// 敵の発射入力を作る。プレイヤー側の InputActionSystem(キー入力 → Intent)と同じ役割を、
+	// 索敵結果(SearchPlayerSystem が書く isInAttackRange)から行う。
 	//
 	// ・撃つのは「攻撃可能距離の内側」だけ。発見しただけ(isFind)ではまだ撃たず、
 	//   EnemyMoveIntentSystem の追従で攻撃圏まで詰めてから撃ち始める。

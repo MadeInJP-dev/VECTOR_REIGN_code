@@ -97,7 +97,7 @@ namespace App::Object
 		/// </summary>
 		/// <param name="a_stepX">正で右、負で左</param>
 		/// <remarks>
-		/// UI の Left / Right を使う。空なら FindSelectable で前・次へ(左右を指さない並びは今までどおり)。
+		/// UI の Left / Right を使う。空なら FindSelectable で前・次へ。
 		/// 指した先が選べないときは nullptr(動かない)
 		/// </remarks>
 		UISelectable* FindSideways(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_stepX) const;

@@ -1,4 +1,4 @@
-#include "PlatoonAxisSystem.h"
+﻿#include "PlatoonAxisSystem.h"
 
 #include "Engine/ECS/World/World.h"
 
@@ -16,8 +16,7 @@ namespace App::System
 	// 小隊長ごとの位置・進んでいる向き・頭からの1次元位置を PlatoonAxisResource へまとめる。
 	// 読むのは BoidWaveSystem(ボイドの1次元位置を出すのに使う)。
 	//
-	// ・以前は BoidWaveSystem がチャンクごとに ForEach で小隊長を集め直していた。
-	//   小隊長は数十なので、1回だけ集めて引けるようにする。
+	// ・小隊長は数十なので、チャンクごとに集め直さず、1回だけ集めて引けるようにする。
 	// ・前方は LookAngleComponent から作る(SwarmLookSystem が進行方向へ寄せている値)。
 	//   速度から直に作らないのは、止まった瞬間に向きが決まらなくなるのを避けるため。
 	// ・Update 帯。小隊長の向きと位置を書くもの(SwarmLookSystem など)の後に並ぶのは、

@@ -4,7 +4,7 @@ namespace Engine::Resource
 {
 	namespace
 	{
-		// StandardPBR の値 : 既定は今までの Material の初期値と同じ
+		// StandardPBR の値 : 既定は Material の初期値と同じ
 		constexpr MaterialParamDesc STANDARD_PBR_PARAMS[] =
 		{
 			{ "BaseColor",	EMaterialParamType::Color,		{ 1.0f, 1.0f, 1.0f, 1.0f }, 0.0f, FLT_MAX },

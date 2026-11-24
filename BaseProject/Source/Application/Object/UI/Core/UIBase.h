@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/GameObject/Objects/SpriteObject/SpriteObject.h"
 #include "Application/Object/UI/Decoration/DecorationDraw.h"
@@ -33,7 +33,7 @@ namespace App::Object
 	//
 	// カーソルへの反応(押下・音・項目移動の前と次。UIInteraction)は、押せる UI の基底 UISelectable が持つ。
 	//
-	// テクスチャを1枚だけ持たせる作りをやめたのは、枠と文字とアイコンのように
+	// テクスチャを1枚だけ持たせる作りにしないのは、枠と文字とアイコンのように
 	// 複数の絵で1つのUIを組みたいときに、UIを人数ぶん並べるしかなくなるため。
 	// 飾りを配列にしておけば、位置・回転・倍率はアンカーに追従したまま重ねられる。
 	//

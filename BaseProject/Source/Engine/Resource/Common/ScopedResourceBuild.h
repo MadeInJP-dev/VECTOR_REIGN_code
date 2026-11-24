@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "ResourceBuildContext.h"
 #include "Engine/Graphics/Device/AsyncGPUManager/AsyncGPUManager.h"

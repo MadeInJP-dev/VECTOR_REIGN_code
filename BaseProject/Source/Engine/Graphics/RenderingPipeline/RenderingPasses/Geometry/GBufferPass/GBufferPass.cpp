@@ -57,8 +57,7 @@ namespace Engine::Graphics::Pipeline
 
 		// ZPre がいるなら、その深度そのものへ描く。
 		//
-		// 以前は互いに "SceneDepth" という同じ名前を宣言しているだけで合流していたが、
-		// 識別子が「作ったパス + 出力ピン」になったので、名前を揃えても別物になる。
+		// 識別子は「作ったパス + 出力ピン」なので、名前を揃えても別物になる。
 		// どのリソースへ描くのかをここで明示する
 		AliasOutputToInput("PreDepth", "Depth");
 	}
@@ -75,7 +74,7 @@ namespace Engine::Graphics::Pipeline
 		auto& _resManager = *a_context.pResourceManager;
 
 		// ---- メッシュシェーダー / 増幅シェーダー ----
-		// スキニングの有無で切り替わるが、今は同じものを両方へ登録している(旧版と同じ)
+		// スキニングの有無で切り替わるが、今は同じものを両方へ登録している
 		const auto _guidMS = _assetDB.GetGUIDFromFilePath("Asset/Shader/Source/Geometry/MeshShader/UberMS.cso");
 		const auto _msHandle = _resManager.LoadImmediate<Resource::Shader>(_guidMS);
 		m_pipelineBuilder.RegisterMeshShader(EShaderPermutationFlags::Static, _msHandle);
@@ -87,7 +86,7 @@ namespace Engine::Graphics::Pipeline
 		m_pipelineBuilder.RegisterAmplificationShader(EShaderPermutationFlags::Skinned, _asHandle);
 
 		// ---- ピクセルシェーダー ----
-		// 旧版はシェーディングモデルが持っていたぶん。PSはパスの都合なのでこちらで持つ
+		// PS はパスの都合で決まるので、シェーディングモデルではなくパスが持つ
 		const auto _guidPS = _assetDB.GetGUIDFromFilePath("Asset/Shader/Source/Geometry/GBuffer/MeshGBufferPS.cso");
 		m_defaultPSHandle = _resManager.LoadImmediate<Resource::Shader>(_guidPS);
 
@@ -98,7 +97,7 @@ namespace Engine::Graphics::Pipeline
 		// 深度テスト
 		//
 		// ZPre が前に居るなら、深度はもう埋まっている。
-		// 書かずに EQUAL で「ZPreと完全に一致するピクセルだけ」描く(旧版と同じ)。
+		// 書かずに EQUAL で「ZPreと完全に一致するピクセルだけ」描く。
 		// 単体で置かれたときだけ自分で書くので LESS_EQUAL にする
 		//----------------------------------------------------------------------------------
 		const Slot* _pPreDepth = FindInputSlot(MakeSlotID("PreDepth"));

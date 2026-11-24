@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Application/Object/UI/Decoration/Decoration.h"
 #include "Application/Object/UI/Decoration/DecorationParent.h"

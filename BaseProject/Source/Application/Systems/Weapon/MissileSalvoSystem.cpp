@@ -528,8 +528,7 @@ namespace App::System
 					const Engine::ECS::Entity _self = a_pChunk->entityData[_i];
 
 					// 収集の円は画面中央。中心は HUD がレティクルを出す位置にもなるので書いておく
-					// (以前は CombatReticleHUD が円を書き込んでいたが、
-					//  それだと HUD を置き忘れたシーンで判定が変わるので、こちらを正解にした)
+					// (HUD からは書かない。HUD を置き忘れたシーンでも判定が変わらないように、こちらを正解にする)
 					_missile.reticleCenter = _defaultCenter;
 
 					//==============================================================

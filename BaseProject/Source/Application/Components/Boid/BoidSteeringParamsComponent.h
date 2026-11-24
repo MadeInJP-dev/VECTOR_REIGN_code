@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "BoidMembershipComponent.h"
 #include "BoidTargetComponent.h"
@@ -11,8 +11,8 @@ namespace App::Component
 	// 群れの操舵(分離・整列・結合・目標への追従)と向きの設定。保存される。
 	// システムは読むだけ(BoidSteeringSystem / SwarmLookSystem)。
 	//
-	// ・以前の BoidComponent から、所属(BoidMembershipComponent)と
-	//   目標地点(BoidTargetComponent)を分けた残り。どちらも必須コンポーネントとして自動で付く。
+	// ・所属(BoidMembershipComponent)と目標地点(BoidTargetComponent)は別の型にしてあり、
+	//   どちらも必須コンポーネントとして自動で付く。
 	// ・maxSpeed / maxSteeringForce は SwarmBossController が生成時にリーダーの速さから上書きする。
 	//==========================================================================================
 	struct BoidSteeringParamsComponent

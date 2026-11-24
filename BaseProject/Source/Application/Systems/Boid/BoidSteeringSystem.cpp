@@ -20,7 +20,7 @@ namespace App::System
 	//
 	// ・書くのは自分の DesiredVelocityComponent だけ。位置を進めるのは積分(Physics)。
 	// ・自分のチャンクだけを書き、写しは読むだけなので、チャンクを分けてワーカーで回す。
-	//   以前の BoidSystem は写しと操舵を1つのジョブで回していて、4000体が1本に載っていた。
+	//   写しと操舵を1つのジョブで回すと、4000体が1本に載ってしまうため。
 	// ・写しは速度を読み、こちらは速度を書くので、読み書きだけでは向きが決まらない
 	//   (写し → 操舵 の順は After で決める)。
 	// ・PreUpdate 帯(HomingSystem と同じ理由)。Update 帯には LockOnRotationSystem など

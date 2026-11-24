@@ -66,8 +66,7 @@ namespace Engine::Resource
 		m_upSoundInstance->Stop();
 
 		// 覚えている音量(× シーン × プレイヤーの音量)で鳴らし直す。
-		// 以前はここで生の 1 を入れていたので、
-		// 鳴らす前に指定した音量もグループ音量も捨てられていた
+		// 生の 1 を入れると、鳴らす前に指定した音量もグループ音量も捨てられてしまう
 		RefreshVolume();
 
 		m_upSoundInstance->Play(a_isLoop);

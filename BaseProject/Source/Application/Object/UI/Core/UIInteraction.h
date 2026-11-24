@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Application/Object/UI/Decoration/DecorationReaction.h"
 
@@ -61,7 +61,7 @@ namespace App::Object
 		Core::GUID navNextGUID = {};
 
 		// 項目移動での左・右の UI(一覧の項目から横の詳細へ移る、など)。
-		// 空なら左は前・右は次へ移る(左右を指さない並びは今までどおり)
+		// 空なら左は前・右は次へ移る
 		Core::GUID navLeftGUID = {};
 		Core::GUID navRightGUID = {};
 

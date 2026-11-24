@@ -10,7 +10,7 @@
 //   +Y : Up
 //   +Z : Forward   ※ SimpleMath の Forward は -Z なので値が違う。
 //                     このエンジンはワールド行列の第3行(_31.._33)を前方として扱うので、
-//                     こちらの +Z 前方が正しい。移行時に DXSM::Vector3::Backward を
+//                     こちらの +Z 前方が正しい。DXSM::Vector3::Backward を
 //                     そのまま Backward() に置き換えないこと(前方は Forward())。
 //
 // ・DirectXMath / SimpleMath とは暗黙に相互変換できる。変換演算子は DXSM 側にだけ用意する

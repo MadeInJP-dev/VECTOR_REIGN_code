@@ -288,13 +288,13 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::DeathMotionComponent>("DeathMotionComponent");
 		// ワームの体(ボイド)の体当たり。持つのは次に判定するまでの待ち時間だけ
 		a_registry.RegisterType<Component::BoidContactDamageComponent>("BoidContactDamageComponent");
-		// 足元の接地判定。書くのは RayCollisionSystem(StateMachineComponent から分けた)
+		// 足元の接地判定。書くのは RayCollisionSystem
 		a_registry.RegisterType<Component::GroundStateComponent>("GroundStateComponent");
-		// ボイドの発光ウェーブの計算途中の値(BoidComponent から分けた)
+		// ボイドの発光ウェーブの計算途中の値
 		a_registry.RegisterType<Component::BoidWaveStateComponent>("BoidWaveStateComponent");
 		// 実行中の発光の差し替え。ModelComponent へ写すのは ApplyEmissiveOverrideSystem
 		a_registry.RegisterType<Component::EmissiveOverrideComponent>("EmissiveOverrideComponent");
-		// アニメーションするモデルのレイトレ用インスタンス(AnimatorComponent から分けた)
+		// アニメーションするモデルのレイトレ用インスタンス
 		a_registry.RegisterType<Component::DynamicRaytracingComponent>("DynamicRaytracingComponent");
 		// ワームの体から切り離された自爆ミサイル。付けるのは SwarmMissileSystem
 		a_registry.RegisterType<Component::SwarmMissileComponent>("SwarmMissileComponent");

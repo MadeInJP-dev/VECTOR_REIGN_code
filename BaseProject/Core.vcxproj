@@ -59,7 +59,7 @@
   </ImportGroup>
   <ImportGroup Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <!-- 全プロジェクト共通の設定(資料/環境/PROJECT_SPLIT_PLAN.md) -->
+    <!-- 全プロジェクト共通の設定 -->
     <Import Project="BaseProject.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />

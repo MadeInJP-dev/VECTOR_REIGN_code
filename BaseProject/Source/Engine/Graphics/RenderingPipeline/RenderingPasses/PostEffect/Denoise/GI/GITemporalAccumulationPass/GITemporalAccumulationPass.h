@@ -9,7 +9,7 @@ namespace Engine::Graphics::Pipeline
 	//
 	// レイトレGIを前フレームの結果と混ぜて、時間方向にノイズをならす。ハーフ解像度。
 	//
-	// 旧版は偶数/奇数フレーム用の2本。こちらは History 出力を Temporal にして1本
+	// History 出力を Temporal にして、偶数・奇数フレームで履歴を入れ替える(パスは1本)
 	//======================================================================================
 	class GITemporalAccumulationPass : public Pass
 	{

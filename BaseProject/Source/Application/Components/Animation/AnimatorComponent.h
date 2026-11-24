@@ -76,7 +76,7 @@ namespace App::Component
 	//==========================================================================================
 	struct AnimatorComponent
 	{
-		// 設計図(保存するのは GUID だけ。保存キーは旧形式から変えていない : baseLayer.animatorGUID)
+		// 設計図(保存するのは GUID だけ。保存キーは baseLayer.animatorGUID で、保存済みのデータと合わせてある)
 		Core::GUID animatorGUID = {};
 		Engine::Handle<Engine::Graphics::Animation::Animator> animatorHandle = {};
 

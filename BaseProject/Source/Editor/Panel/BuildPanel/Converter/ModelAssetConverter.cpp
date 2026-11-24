@@ -1,4 +1,4 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"

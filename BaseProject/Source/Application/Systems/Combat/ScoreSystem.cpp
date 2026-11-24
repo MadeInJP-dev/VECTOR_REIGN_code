@@ -1,4 +1,4 @@
-#include "ScoreSystem.h"
+﻿#include "ScoreSystem.h"
 
 #include "Engine/ECS/World/World.h"
 
@@ -34,8 +34,6 @@ namespace App::System
 	//   後ろへ「書く側 → 読む側」の辺で縛っている。
 	//   宣言が無いと依存の無いタスクとして先に走ってしまい、
 	//   積まれる前に読んで毎フレーム空振りする。
-	//   (以前はリソースの依存を書けなかったので、積む側が書くコンポーネント
-	//    HealthComponent / ExplodeOnHitComponent を読みに挙げて代わりにしていた)
 	//
 	// ・貯め先はワールドのリソースではなく GlobalGameContext(GameManager が持つ)。
 	//   リザルトへ持っていく数字なので、シーンを切り替えると作り直される

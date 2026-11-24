@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "DebugDrawConfig.h"
 
@@ -27,10 +27,8 @@ namespace Engine::Graphics
 	/// <remarks>
 	/// 形状を1つ積むと DebugLineData が1つ増え、DebugLinePass がまとめて描く。
 	///
-	/// ここはエンジン層に置いてある。以前は MainEditor が持っていたが、
-	/// それだとエンジンとアプリからエディターを名指しすることになり、
-	/// 依存が逆流していた。積む先をエンジン側に移したことで、
-	/// エディターは「表示するかどうか」を決めるだけになっている。
+	/// エンジンとアプリからエディターを名指ししないよう、積む先はエンジン層に置く。
+	/// エディターは「表示するかどうか」を決めるだけ。
 	///
 	/// 積む側の経路 :
 	///   ECSのシステム    : SystemContext の pServices->pDebugDraw

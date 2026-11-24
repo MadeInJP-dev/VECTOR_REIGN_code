@@ -18,8 +18,6 @@ namespace App::Object
 	///   画面の土台になるパネル(ホームのトップ・ミッションセレクトなど)はモーダルにしない。
 	/// ・戻る(UIManager::Back)で閉じるか(IsCloseOnBack)は1つずつ決める。
 	///   進行役が自分の状態と合わせて閉じるもの(ガレージの一覧など)は切っておく。
-	///
-	/// 名前を UIPanel にしないのは、古いシーンの UIPanel を UIElement へ読み替えていた名残と紛れるため
 	/// </remarks>
 	class UIScreen final : public UIBase
 	{

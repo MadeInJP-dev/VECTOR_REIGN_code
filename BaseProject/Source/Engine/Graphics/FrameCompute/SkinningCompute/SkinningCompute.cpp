@@ -33,7 +33,6 @@ void Engine::Graphics::SkinningCompute::Setup(PipelineStateManager* a_pPSOManage
 	m_psoHandle = a_pPSOManager->RequestHandle(_desc);
 }
 
-// 中身は旧 SkinningPass の実行関数をそのまま移したもの
 void Engine::Graphics::SkinningCompute::Execute(GraphicsEngine* a_pGE, RenderContext* a_pCtx) const
 {
 	if (!a_pGE || !a_pCtx) return;
@@ -56,8 +55,7 @@ void Engine::Graphics::SkinningCompute::Execute(GraphicsEngine* a_pGE, RenderCon
 			// =====================================================================
 			// モーションベクター用の前フレームの位置は、スキニングのシェーダーが
 			// 上書きする前の位置(=前フレームの結果)を prev へ書き写して残す。
-			// 以前はスキニングの前に頂点まるごとをコピーしていたが、
-			// 読まれるのは位置だけなので、prev は位置だけの小さなバッファにしてある。
+			// 読まれるのは位置だけなので、prev は頂点まるごとではなく位置だけの小さなバッファにしてある。
 			//
 			// 同じ領域を 1 フレームに 2 回スキニングすると、2 回目は 1 回目の結果を
 			// 「前フレーム」として写してしまう。命令はインスタンスのメッシュごとに 1 つで、

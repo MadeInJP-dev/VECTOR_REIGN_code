@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace App::Component
 {
@@ -11,7 +11,6 @@ namespace App::Component
 	//   加減速を掛けて実速度(ActualVelocityComponent)へ寄せ、その実速度で進む。
 	// ・持たないもの(弾・ボイドなど)は加減速が無いので、この値がそのまま実速度として
 	//   積分される(PositionIntegrationSystem)。
-	// ・以前は VelocityComponent という名前で、持ち主によって意味が変わっていた。
 	//==========================================================================================
 	struct DesiredVelocityComponent
 	{

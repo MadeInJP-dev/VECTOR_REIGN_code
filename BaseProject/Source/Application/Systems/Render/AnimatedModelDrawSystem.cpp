@@ -19,9 +19,8 @@ namespace App::System
 	//   ・GPU スキニング + ラスタライズ : DrawSubmitter
 	//   ・レイトレ(RayTag を持つもの)   : RayEngine のワールド
 	//
-	// 以前は SkinningRegisterSystem(スキニング)・AnimationOptionalDrawSystem(描画)・
-	// RegisterAnimatedRayWorldSystem(レイトレ)の3つに分かれていた。前の2つは絞り込みが同じなので
-	// 1体ずつ続けて積む(どちらもワールドごとのボーンの土台を引くだけで、積む順には依存しない)。
+	// スキニングと描画は絞り込みが同じなので、1体ずつ続けて積む
+	// (どちらもワールドごとのボーンの土台を引くだけで、積む順には依存しない)。
 	//
 	// 頂点領域とBLASは描画の前(BaseScene::Draw の ProcessDynamicRaytracingInit)で用意済み。
 	// DrawSubmitter / RayEngine はスレッド安全でないので、どちらもメインスレッドで回す。

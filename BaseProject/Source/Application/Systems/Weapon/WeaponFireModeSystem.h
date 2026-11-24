@@ -8,7 +8,7 @@ namespace App::System
 	// WeaponFireModeSystem
 	//
 	// 引き金(WeaponTriggerComponent)を受けて、このフレームに撃つかを撃ち方ごとに決め、
-	// WeaponFireComponent::isFired へ書く。弾は出さない。(旧 GunTriggerSystem)
+	// WeaponFireComponent::isFired へ書く。弾は出さない。
 	//   AutoFireSystem     : 押している間、間隔ごとに撃つ
 	//   BurstFireSystem    : 引くと決まった数を撃ち切る
 	//   SemiAutoFireSystem : 引いた瞬間に1発

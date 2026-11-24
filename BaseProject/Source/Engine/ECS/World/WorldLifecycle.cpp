@@ -217,7 +217,7 @@ namespace Engine::ECS
 		}
 
 		// 索引に無い・古い : 構造変更を通らずに GUID が書き換わった場合に備えて全件で探し直す。
-		// (無いものを探すたびに全件になるのは以前と同じ)
+		// (無い GUID を探すと、そのたびに全件を見る)
 		const Entity _found = FindEntityByScan(a_guid);
 		if (_found != Limits::INVALID_ENTITY)
 		{
@@ -242,7 +242,7 @@ namespace Engine::ECS
 					const Core::GUID& _guid = a_guidArray[_i].guid;
 					if (_guid == Core::DEFAULT_GUID) continue;
 
-					// 同じ GUID が重なっていたら先に見つかったほう(以前の全件検索と同じ)
+					// 同じ GUID が重なっていたら先に見つかったほう(全件検索と同じ結果にする)
 					m_guidIndexMap.emplace(_guid, a_pChunk->entityData[_i]);
 				}
 			}

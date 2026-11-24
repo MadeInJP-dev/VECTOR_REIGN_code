@@ -117,7 +117,7 @@ namespace App::Object
 		a_ar.Field("Throttle", m_throttle);
 		a_ar.Field("AttackIntervalMin", m_minDurationTime);
 		a_ar.Field("AttackIntervalMax", m_maxDurationTime);
-		// 攻撃の抽選の重みはフェーズ(SwarmBossPhase)へ移した
+		// 攻撃の抽選の重みはフェーズ(SwarmBossPhase)が持つ
 	}
 
 	void SwarmBossRandomWalkState::DrawInspector()

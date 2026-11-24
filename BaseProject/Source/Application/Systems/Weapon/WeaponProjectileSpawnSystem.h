@@ -4,7 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 撃った手持ちの武器から、WeaponStateComponent の弾を出すシステム(旧 GunProjectileSpawnSystem)
+	// 撃った手持ちの武器から、WeaponStateComponent の弾を出すシステム
 	class WeaponProjectileSpawnSystem
 	{
 	public:

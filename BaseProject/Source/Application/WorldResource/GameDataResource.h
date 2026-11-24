@@ -13,8 +13,7 @@ namespace App::WorldResource
 	// ここに置くのは借りたポインタだけで、ワールドを作るとき(GameManager が差し込む
 	// ワールドの作り手)に詰められる。
 	//
-	// 以前は GameManager をシングルトンにして、使う側が名指しで引いていた。
-	// 引く口をワールドに寄せたので、システムは SystemContext、
+	// GameManager をシングルトンにせず、引く口をワールドに寄せている。システムは SystemContext、
 	// オブジェクトは ObjectContext の pWorld から辿れる。
 	//
 	// 書く側 : ScoreSystem(スコア) / SceneSequence(タイム・結末・ウェーブ)

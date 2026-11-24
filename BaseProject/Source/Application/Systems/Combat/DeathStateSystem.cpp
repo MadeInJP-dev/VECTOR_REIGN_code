@@ -183,7 +183,7 @@ namespace App::System
 			Engine::ECS::Exclude<Component::SimpleDeathMotionComponent, Component::DeathMotionComponent>()
 		)
 		// 順序 : 体力(HealthComponent)の書き手同士。死亡状態にする HealthSystem の後で時間を進める
-		// (以前は登録順で後ろに並ぶ想定だったが、実際には段の都合で先に走っていた)
+		// (登録順では決まらないので明示する)
 		.After("HealthSystem");
 	}
 }

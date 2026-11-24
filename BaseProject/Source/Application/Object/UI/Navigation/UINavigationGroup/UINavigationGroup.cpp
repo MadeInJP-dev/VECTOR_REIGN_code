@@ -278,7 +278,7 @@ namespace App::Object
 	{
 		if (!a_pFrom || a_stepX == 0) return nullptr;
 
-		// 左右を指していなければ、今までどおり前・次へ
+		// 左右を指していなければ、前・次へ
 		const Core::GUID& _sideGUID = (a_stepX > 0) ? a_pFrom->GetNavRightGUID() : a_pFrom->GetNavLeftGUID();
 		if (!_sideGUID.IsValid()) return FindSelectable(a_context, a_pFrom, a_stepX);
 

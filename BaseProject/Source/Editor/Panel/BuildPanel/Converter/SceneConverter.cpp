@@ -1,4 +1,4 @@
-#include "AssetConverterRegistry.h"
+﻿#include "AssetConverterRegistry.h"
 
 namespace Editor::Build
 {

@@ -31,8 +31,8 @@ namespace Engine::Resource
 		std::string						sourceExtension = "";				// 元ファイルの拡張子(メタファイルの名前にも入る)
 		std::vector<std::string>		files = {};							// 持っているファイルの拡張子(元ファイルと、変換で出来たもの)
 
-		std::vector<Core::GUID>			dependenceAssetGUIDs = {};			// 自身が依存しているアセットたち(埋めるのは Step 5)
-		std::string						importSettings = "";				// インポート設定(JSON の文字列のまま預かる。使うのは Step 5・6)
+		std::vector<Core::GUID>			dependenceAssetGUIDs = {};			// 自身が依存しているアセットたち(読み書きするだけで、今は埋める所が無い)
+		std::string						importSettings = "";				// インポート設定(JSON の文字列のまま預かる。読み書きするだけで、今は使う所が無い)
 		std::string						sourceHash = "";					// 元ファイルのハッシュ(変換したときに書く。今は空)
 	};
 }

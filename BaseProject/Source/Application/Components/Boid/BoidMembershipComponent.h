@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace App::Component
 {
@@ -9,7 +9,6 @@ namespace App::Component
 	//
 	// ・書くのは SwarmBossController(生成時)だけ。システムは読むだけ
 	//   (BoidSnapshotSystem / BoidSteeringSystem / SwarmLookSystem / BoidWaveSystem)。
-	// ・以前は BoidComponent に操舵の設定と一緒に入っていた。
 	// ・BoidSteeringParamsComponent の必須コンポーネントなので、プレハブに書かなくても付く。
 	//   エンティティ ID は実行中だけ通じる値なので保存しない。
 	//==========================================================================================

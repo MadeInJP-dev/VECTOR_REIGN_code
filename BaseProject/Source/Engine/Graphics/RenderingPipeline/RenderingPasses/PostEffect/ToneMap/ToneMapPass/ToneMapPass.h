@@ -38,7 +38,6 @@ namespace Engine::Graphics::Pipeline
 
 	private:
 
-		// もとは OptionManager の ToneMapOption を毎フレーム引いていた。
 		// パイプラインごとに変えられるよう、このパスの持ち物にしてある。
 		// ※ HLSL 側(Asset/Shader/Common/RootParameters/ToneMapOptionData.hlsli)と並びを合わせること
 		ToneMapCB m_cb = { 0, 1.0f, 4.0f, 0.0f };

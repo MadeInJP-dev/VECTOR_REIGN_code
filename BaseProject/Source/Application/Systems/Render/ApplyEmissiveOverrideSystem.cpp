@@ -1,4 +1,4 @@
-#include "ApplyEmissiveOverrideSystem.h"
+﻿#include "ApplyEmissiveOverrideSystem.h"
 
 #include "Engine/ECS/World/World.h"
 

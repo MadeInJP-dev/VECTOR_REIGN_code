@@ -139,8 +139,7 @@ namespace Engine::Resource::Converter
 			// 当たり判定用ノードがなければ、a_dst.drawMeshNodeと同じ割り当てを行う。
 			//
 			// 判定の形状は、物理空間(Physics::PhysicsWorld)がここで決めた判定ノードの
-			// メッシュの頂点と面から作る。判定専用のデータはメッシュに持たせない
-			// (以前は頂点と面を複製した CollisionMesh を作っていた)
+			// メッシュの頂点と面から作る。判定専用のデータ(頂点と面の複製)はメッシュに持たせない
 			if (a_destModel.collisionMeshNodeIndices.size() == 0)
 			{
 				a_destModel.collisionMeshNodeIndices = a_destModel.drawMeshNodeIndices;

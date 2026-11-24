@@ -50,7 +50,7 @@ namespace Engine::Graphics
 		/// <summary>
 		/// フェード中(DitherFade)の描画で、パスのPSOの代わりに張るピクセルシェーダーを登録する。
 		/// 深度だけを書くパス(ZPre)が、フェード中の物だけディザーで画素を捨てるために使う。
-		/// 登録しないパスは DitherFade でも今までどおりパスのPSで組む
+		/// 登録しないパスは DitherFade でもパスのPSで組む
 		/// </summary>
 		/// <param name="a_psHandle">PSハンドル</param>
 		void RegisterDitherFadePixelShader(Handle<Resource::Shader> a_psHandle);

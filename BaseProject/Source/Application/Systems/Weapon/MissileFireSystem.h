@@ -8,7 +8,6 @@ namespace App::System
 	// MissileFireSystem
 	//
 	// 肩の武器(MissileFireComponent)が受けた一斉射の要求を、武器の側で撃ち出す。
-	// (旧 MissileSalvo。持ち主の側で撃っていたものを武器の側へ移した)
 	//
 	//   要求を出す : MissileSalvoSystem(プレイヤー) / HumanoidBossController(人型ボス。オブジェクトの更新で)
 	//   撃つ       : ここ。MissileStateComponent の弾を、MuzzleComponent を基準に並べた位置から、

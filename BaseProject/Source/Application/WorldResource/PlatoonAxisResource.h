@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace App::WorldResource
 {
@@ -8,8 +8,8 @@ namespace App::WorldResource
 	// 小隊長ごとの「位置・進んでいる向き・頭からの1次元位置」。
 	// 作るのは PlatoonAxisSystem(メインスレッド)、読むのは BoidWaveSystem(Job)。
 	//
-	// ・以前は BoidWaveSystem がチャンクごとに ForEach で小隊長を集め直していた
-	//   (チャンク数 × 小隊長の数)。前段で1回だけ作って、ここから引く。
+	// ・チャンクごとに小隊長を集め直すと(チャンク数 × 小隊長の数)になるので、
+	//   前段で1回だけ作って、ここから引く。
 	// ・Job からは読むだけなので守りは要らない。
 	//==========================================================================================
 	struct PlatoonAxisResource

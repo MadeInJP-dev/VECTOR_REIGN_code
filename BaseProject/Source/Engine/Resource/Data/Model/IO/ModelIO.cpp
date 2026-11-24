@@ -370,7 +370,7 @@ namespace Engine::Resource::ModelIO
 			}
 			if (!_isCurrent)
 			{
-				// 2026-11 より前の形(中身を別のファイルに書いていた)。元の .gltf から書き出し直すこと
+				// 古い形(中身を別のファイルに書いていた)。元の .gltf から書き出し直すこと
 				ENGINE_WARNING("[Model] 古い形のモデルなので読めません(書き出し直してください) : %s", a_filePath.c_str());
 				return Model();
 			}

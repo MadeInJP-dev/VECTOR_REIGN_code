@@ -5,7 +5,7 @@ namespace App::Component
 	//==========================================================================================
 	// WeaponFireComponent
 	//
-	// このフレームに撃ったか、撃ったなら銃口の位置と向き。(旧 GunFireComponent)
+	// このフレームに撃ったか、撃ったなら銃口の位置と向き。
 	//
 	// ・撃つかどうかは撃ち方のシステム(AutoFire / BurstFire / SemiAutoFire)が毎フレーム書き直す。
 	//   位置と向きはその後で WeaponMuzzleSystem が MuzzleComponent から埋める。

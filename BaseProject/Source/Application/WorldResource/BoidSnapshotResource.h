@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 namespace App::WorldResource
 {
@@ -9,9 +9,8 @@ namespace App::WorldResource
 	// 作るのは BoidSnapshotSystem(メインスレッド)、読むのは BoidSteeringSystem(Job)。
 	//
 	// ・操舵は全員の「更新前」の値で計算する。更新順で結果が変わらないようにするため。
-	// ・小隊ごとの配列は使い回す。以前は BoidSystem の中で毎フレーム
-	//   unordered_map<Entity, vector> を作り直していて、体数ぶんの確保が毎フレーム走っていた。
-	//   今は小隊や体数が増えたときだけ確保する。
+	// ・小隊ごとの配列は使い回し、小隊や体数が増えたときだけ確保する
+	//   (毎フレーム作り直すと、体数ぶんの確保が毎フレーム走るため)。
 	// ・Job からは読むだけなので守りは要らない(書くのは前段で、順序は依存で決まっている)。
 	//==========================================================================================
 	struct BoidSnapshotResource

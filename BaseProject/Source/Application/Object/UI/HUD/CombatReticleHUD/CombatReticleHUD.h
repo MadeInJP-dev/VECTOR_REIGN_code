@@ -10,7 +10,7 @@ namespace App::Object
 	/// ミサイルのターゲット収集範囲を表す。収集の円はプレイヤーの MissileLockComponent が持つ
 	/// 唯一の正解(見た目の半径 reticleRadius × 判定の倍率 reticleScale)で、
 	/// この UI は PlayerHUDResource 経由で見た目の円を受け取り、絵を合わせて出すだけ。
-	/// (以前は UI が円をプレイヤーへ書き込んでいたため、置き忘れると判定が変わっていた)
+	/// UI からは円を書き込まない(置き忘れても判定が変わらないように)。
 	///
 	/// 絵の合わせ方 : アンカーの PixelSize に内接する円を「見た目の円」とみなし、
 	/// それが reticleRadius と同じ大きさになるよう倍率を掛けて描く。

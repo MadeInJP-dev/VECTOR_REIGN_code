@@ -126,7 +126,7 @@ namespace App::Utility
 	/// ただし即時生成はチャンクの並びを変えるので、
 	/// **ECS の反復中に呼んではいけない**。
 	/// 呼んでよいのはシステムの外 : GameObject の Update / Draw など。
-	/// システムの中から出すときは今までどおり ReserveSpawnEffectAt(遅延)を使うこと。
+	/// システムの中から出すときは ReserveSpawnEffectAt(遅延)を使うこと。
 	///
 	/// 返ったエンティティは PostDeserialize から始まるので、
 	/// アセットの解決(EffectFixupSystem)が済むのは次の BeginFrame。

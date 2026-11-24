@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/EffectAsset/EffectAsset.h"
@@ -17,11 +17,8 @@
 // ・出すのは EffectAsset だけ。出したエンティティは destroyOnFinish で自分から消える(ReserveSpawnEffectAt)。
 //   音もエフェクトのサウンドパーツで鳴らすので、ここで音を別に持たない。
 // ・1エンティティに同じ型のコンポーネントは1つしか付けられないので、表にして複数持たせる。
-//   (以前、被弾音を SoundComponent と別の HitSoundComponent にしていたのは、この制約のため)
-// ・付いて出し続けるもの(ブースターの噴射など)は、今まで通り EffectAssetComponent を
+// ・付いて出し続けるもの(ブースターの噴射など)は、EffectAssetComponent を
 //   子エンティティに付ける。こちらは一発ものだけを受け持つ。
-// ・以前の DeathEffectComponent(OnDeath) / HitSoundComponent(OnHit) /
-//   SoundComponent の isPlayOnSpawn(OnSpawn)を置き換えたもの(Phase 6 で移行して削除)。
 // ・解決と先読み(Warmup)は EffectEventSystem の Fixup、出すのも EffectEventSystem。
 //==========================================================================================
 
