@@ -23,7 +23,7 @@ namespace App::Object
 		static constexpr std::array<ESwarmBossState, 5> ATTACK_STATES =
 		{
 			ESwarmBossState::Charge,
-			ESwarmBossState::UperAttack,
+			ESwarmBossState::UpperAttack,
 			ESwarmBossState::DiveAttack,
 			ESwarmBossState::CoilAttack,
 			ESwarmBossState::FormationAttack,

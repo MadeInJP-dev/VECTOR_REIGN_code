@@ -101,7 +101,7 @@ namespace App::Object
 	//======================================================================================
 	void BattleHUD::Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& /*a_context*/)
 	{
-		// 後から足す値は区切りの末尾へ足すこと(古い .ob* の読み出しを崩さないため)
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
 		Engine::Persistence::ArchiveSection _section(a_ar, "BattleHUD");
 
 		a_ar.GUIDField("PlayerHealthGauge", m_playerHealthGauge);

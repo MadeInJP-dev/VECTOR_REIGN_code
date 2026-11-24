@@ -101,34 +101,17 @@ namespace Engine::Persistence
 		// 1つ足すと、後ろに続く派生のぶんが全部ずれる。
 		// 区切りの頭に中身の長さを書いておき、
 		//   ・読み手の知らない後ろのフィールドは読み飛ばす(古いコードで新しいデータ)
-		//   ・区切りの終わりまで読んだら、それ以上は読まず既定値のまま残す(新しいコードで古いデータ)
+		//   ・区切りの終わりまで読んだら、それ以上は読まず既定値のまま残す(後から足したフィールド)
 		// ようにしてある。区切りの中で末尾へ足していく限り、他の区切りの読み出しは崩れない。
 		//
 		// ・JSON はキーで引くので何もしない(.oj* の中身は変わらない)
-		// ・区切りを持たない古い .ob* は頭の目印で見分け、従来どおり並び順で読む
+		// ・頭に目印を置き、無ければ壊れたデータとしてその区切りは読まない
 		// ・入れ子にしてよい。内側の区切りは外側の終わりを越えて読まない
 		//
 		// 使うときは ArchiveSection(下)で囲む。Begin/End を自分で対にしなくて済む
 		//----------------------------------------------------------------------------------
 		void BeginSection(std::string_view a_name);
 		void EndSection();
-
-		/// <summary>
-		/// 区切りを持たない古いバイナリを読んでいる最中か
-		/// </summary>
-		/// <remarks>
-		/// 古いデータには区切りの長さが無いので、終わりがどこか分からない。
-		/// 区切りを入れた後に足したフィールドをそこで読むと、後ろのデータを食ってずれる。
-		/// 後から足したフィールドは、これが true の間は読まないこと
-		///
-		///     if (!a_ar.IsLegacyLayout()) a_ar.Field("NewValue", m_newValue);
-		///
-		/// 保存中・JSON・長さを持つ区切りの中では false
-		/// </remarks>
-		bool IsLegacyLayout() const
-		{
-			return IsLoading() && m_ifs.is_open() && !m_sectionVec.empty() && !m_sectionVec.back().hasOwnLength;
-		}
 
 		// GUID用
 		void GUIDField(const std::string& a_name,Core::GUID& a_guid);
@@ -198,7 +181,7 @@ namespace Engine::Persistence
 			std::streamoff lengthPos = 0;	// 保存 : 長さを後から書き戻す位置
 
 			std::streamoff end = 0;			// 読み込み : ここより先は読まない
-			bool hasEnd = false;			// end が効いているか(区切りの無い古いデータで、親も無ければ false)
+			bool hasEnd = false;			// end が効いているか
 			bool hasOwnLength = false;		// 自分の長さを読めたか(閉じるときに end まで飛ばすのはこのときだけ)
 		};
 

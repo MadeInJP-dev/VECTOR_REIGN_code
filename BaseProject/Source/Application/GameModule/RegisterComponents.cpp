@@ -132,7 +132,7 @@ namespace App::GameModule
 		a_registry.RegisterType<Component::RayTag>("RayTag");
 
 		a_registry.RegisterType<Component::CameraTag>("CameraTag");
-		a_registry.RegisterType<Component::PlayerControlTag>("PlayerControllTag");
+		a_registry.RegisterType<Component::PlayerControlTag>("PlayerControlTag");
 
 		a_registry.RegisterType<Component::CameraParamComponent>("CameraParamComponent");
 		a_registry.RegisterType<Component::ProjMatComponent>("ProjMatComponent");
@@ -271,11 +271,11 @@ namespace App::GameModule
 		// 小隊長への「円陣の置き場所へ行け」という命令(書くのは SwarmBossController)
 		a_registry.RegisterType<Component::PlatoonFormationComponent>("PlatoonFormationComponent");
 		// 自分の周りに出すボイドの設定(数は出す側が決める)
-		a_registry.RegisterType<Component::BoidSpawnerComponent>("BoidSpownerComponent");
+		a_registry.RegisterType<Component::BoidSpawnerComponent>("BoidSpawnerComponent");
 		// 群れのボスの体を作っているボイドの印。数がそのままボスの体力
 		a_registry.RegisterType<Component::SwarmBossBoidTag>("SwarmBossBoidTag");
 		// 上下にレイを打って地面との関係を持つ(今はワームボスのリーダーが使う)
-		a_registry.RegisterType<Component::SearchGroundComponent>("SerchGroundComponent");
+		a_registry.RegisterType<Component::SearchGroundComponent>("SearchGroundComponent");
 		// ワームの体(ボイド)が砂埃を炊く番を待つ時間。付けるのは SwarmBossController
 		a_registry.RegisterType<Component::WarmGroundEffectComponent>("WarmGroundEffectComponent");
 		// エフェクトプレハブ : 破片を撒く / 撒かれた破片を放物線で飛ばして着地させる

@@ -64,7 +64,7 @@ namespace Engine::Graphics::Pipeline
 		a_arch.StringField("pipelineName", m_name);
 		m_upRenderGraph->Archive(a_arch, *m_pMetaRegistry);
 
-		// 古いデータには出口が入っていないので、ここで必ず用意する。
+		// 出口(最終出力のパス)が無ければ足す。
 		// 読み込んだ座標を ImNodes へ流し込むのはエディター側の仕事
 		if (a_arch.IsLoading())
 		{

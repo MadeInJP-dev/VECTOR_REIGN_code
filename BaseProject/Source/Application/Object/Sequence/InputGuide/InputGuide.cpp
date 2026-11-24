@@ -113,7 +113,7 @@ namespace App::Object
 		Engine::EditorField::Tooltip("最初に板を出しておく時間(秒)。過ぎたら隠し、以後は時間で消えない");
 
 		Engine::EditorField::Field("ToggleAction", m_toggleAction);
-		Engine::EditorField::Tooltip("押すたびに板と札を入れ替えるアクション(既定 : InputGuid = Tab / Back ボタン)");
+		Engine::EditorField::Tooltip("押すたびに板と札を入れ替えるアクション(既定 : InputGuide = Tab / Back ボタン)");
 
 		Engine::EditorField::Field("Preview", m_isPreview);
 		Engine::EditorField::Tooltip("配置を見るために板と札を両方出しておく(保存はされない)");

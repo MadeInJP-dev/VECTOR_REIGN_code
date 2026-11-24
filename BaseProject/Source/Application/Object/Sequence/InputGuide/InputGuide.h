@@ -85,7 +85,7 @@ namespace App::Object
 		Core::GUID m_inputGuidPanel = {};		// 操作説明の板。行は子に置く
 		Core::GUID m_closePanel = {};			// 板を隠している間に出す札(「TAB 操作説明」)
 		float m_visibleTime = 10.0f;			// 最初に板を出しておく時間(秒)。過ぎたら隠す
-		Game::EGameAction m_toggleAction = Game::EGameAction::InputGuid;	// 押すたびに板と札を入れ替えるアクション
+		Game::EGameAction m_toggleAction = Game::EGameAction::InputGuide;	// 押すたびに板と札を入れ替えるアクション
 
 		//------------------------------------------------------------------------------
 		// 状態(保存しない)

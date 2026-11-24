@@ -368,13 +368,9 @@ namespace App::Object
 		// 出ているかどうかも保存する。ホームから開く作りなら既定は隠しておく
 		a_ar.Field("IsVisible", m_isVisible);
 
-		// ---- ここから下は区切りを入れた後に足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("NameDecorationId", m_nameDecorationId);
-			a_ar.StringField("NameFormat", m_nameFormat);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("NameDecorationId", m_nameDecorationId);
+		a_ar.StringField("NameFormat", m_nameFormat);
 
 		if (a_ar.IsLoading())
 		{

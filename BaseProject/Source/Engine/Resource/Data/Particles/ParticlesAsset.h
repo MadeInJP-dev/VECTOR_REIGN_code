@@ -26,7 +26,7 @@ namespace Engine::Resource
 		/// <summary>解放処理</summary>
 		void Release();
 
-		/// <summary>読み込んだ値を範囲へ収める(古いファイル・手で直したファイルの値を直す)。読むのは ParticlesAssetIO</summary>
+		/// <summary>読み込んだ値を範囲へ収める(手で直したファイルの値も直す)。読むのは ParticlesAssetIO</summary>
 		void Validate();
 
 		/// <summary>保存されているGUIDから、テクスチャを引き直す(実体ができるまで待つ)</summary>

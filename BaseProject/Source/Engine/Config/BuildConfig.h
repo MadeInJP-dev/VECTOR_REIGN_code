@@ -13,7 +13,6 @@ namespace Engine::Config
 	};
 
 	// 項目をまとめて決めるための組み合わせ。正本は各項目で、プリセットは値を入れるだけ
-	// (並びは廃止した buildMode の値 Debug=0 / Development=1 / Shipping=2 と同じにしてある)
 	enum class EBuildPreset
 	{
 		Debug,			// 開発 + D3D のデバッグレイヤー
@@ -66,7 +65,7 @@ namespace Engine::Config
 
 		void DrawEdit(const Engine::EngineServices& a_services);
 
-		/// <summary>古い設定(buildMode だけのもの)は、そのモードのプリセットへ置き換えて読む</summary>
+		/// <summary>項目を読み書きする(キーは GetBuildConfigItems の一覧)</summary>
 		void Archive(Persistence::Archive& a_archive);
 	};
 

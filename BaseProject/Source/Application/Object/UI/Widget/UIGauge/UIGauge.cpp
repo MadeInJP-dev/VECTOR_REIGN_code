@@ -448,29 +448,25 @@ namespace App::Object
 		//----------------------------------------------------------------------
 		a_ar.Field("IsHideWhenNoValue", m_isHideWhenNoValue);
 
-		// ---- ここから下は区切りを入れた後に足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("FillDecorationId", m_fillDecorationId);
-			a_ar.Field("TextDecorationId", m_textDecorationId);
-			a_ar.Field("IsFlashOnFull", m_isFlashOnFull);
-			a_ar.Field("FullFlashTime", m_fullFlashTime);
-			a_ar.Field("FullFlashColor", m_fullFlashColor);
-			a_ar.Field("IsBlinkWhenLocked", m_isBlinkWhenLocked);
-			a_ar.Field("LockedColor", m_lockedColor);
-			a_ar.Field("LockedBlinkInterval", m_lockedBlinkInterval);
-			a_ar.Field("IsFlashOnUse", m_isFlashOnUse);
-			a_ar.Field("UseFlashColor", m_useFlashColor);
-			a_ar.Field("TapeMinorDecorationId", m_tape.minorDecorationId);
-			a_ar.Field("TapeMajorDecorationId", m_tape.majorDecorationId);
-			a_ar.Field("TapeValueStep", m_tape.valueStep);
-			a_ar.Field("TapeMajorEvery", m_tape.majorEvery);
-			a_ar.Field("TapeSpacing", m_tape.spacing);
-			a_ar.Field("TapeLength", m_tape.length);
-			a_ar.Field("TapeFadeLength", m_tape.fadeLength);
-			a_ar.Field("TapeFollowRate", m_tape.followRate);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("FillDecorationId", m_fillDecorationId);
+		a_ar.Field("TextDecorationId", m_textDecorationId);
+		a_ar.Field("IsFlashOnFull", m_isFlashOnFull);
+		a_ar.Field("FullFlashTime", m_fullFlashTime);
+		a_ar.Field("FullFlashColor", m_fullFlashColor);
+		a_ar.Field("IsBlinkWhenLocked", m_isBlinkWhenLocked);
+		a_ar.Field("LockedColor", m_lockedColor);
+		a_ar.Field("LockedBlinkInterval", m_lockedBlinkInterval);
+		a_ar.Field("IsFlashOnUse", m_isFlashOnUse);
+		a_ar.Field("UseFlashColor", m_useFlashColor);
+		a_ar.Field("TapeMinorDecorationId", m_tape.minorDecorationId);
+		a_ar.Field("TapeMajorDecorationId", m_tape.majorDecorationId);
+		a_ar.Field("TapeValueStep", m_tape.valueStep);
+		a_ar.Field("TapeMajorEvery", m_tape.majorEvery);
+		a_ar.Field("TapeSpacing", m_tape.spacing);
+		a_ar.Field("TapeLength", m_tape.length);
+		a_ar.Field("TapeFadeLength", m_tape.fadeLength);
+		a_ar.Field("TapeFollowRate", m_tape.followRate);
 
 		if (a_ar.IsLoading())
 		{

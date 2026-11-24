@@ -145,13 +145,9 @@ struct Engine::ECS::ComponentTraits<App::Component::BoosterEffectComponent>
 		a_ar.Field("sparkEffectGUID", _comp.sparkEffectGUID);
 		a_ar.Field("sparkScale", _comp.sparkScale);
 
-		// 後から足したもの : 古いバイナリには無いので読まない(既定の「未設定」のまま = 炎は出ない)
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("blazeEffectGUID", _comp.blazeEffectGUID);
-			a_ar.Field("blazeScale", _comp.blazeScale);
-			a_ar.Field("chargeStartScale", _comp.chargeStartScale);
-		}
+		a_ar.Field("blazeEffectGUID", _comp.blazeEffectGUID);
+		a_ar.Field("blazeScale", _comp.blazeScale);
+		a_ar.Field("chargeStartScale", _comp.chargeStartScale);
 	}
 
 	static void Edit(CompEditContext& a_context)

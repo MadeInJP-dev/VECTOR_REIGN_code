@@ -22,9 +22,6 @@ namespace Engine::Resource::AssetMetaIO
 		constexpr const char* KEY_IMPORT		= "ImportSettings";
 		constexpr const char* KEY_SOURCE_HASH	= "SourceHash";
 
-		// 欄の書いていない古いメタファイルの形式
-		constexpr int LEGACY_VERSION = 1;
-
 		// 文字列の配列の欄を読む(配列でない・文字列でない要素は飛ばす)
 		std::vector<std::string> ReadStringArray(const nlohmann::json& a_json, const char* a_key)
 		{
@@ -70,7 +67,12 @@ namespace Engine::Resource::AssetMetaIO
 		if (!_json.is_object()) return std::nullopt;
 
 		AssetMeta _meta = {};
-		_meta.version = Core::JSONHelper::GetValue<int>(KEY_VERSION, _json, LEGACY_VERSION);
+		_meta.version = Core::JSONHelper::GetValue<int>(KEY_VERSION, _json, 0);
+		if (_meta.version != ASSET_META_VERSION)
+		{
+			ENGINE_WARNING("[AssetMetaIO] 版の違うメタファイルは読みません(版 %d) : %s", _meta.version, a_metaPath.string().c_str());
+			return std::nullopt;
+		}
 		_meta.guid.FromString(Core::JSONHelper::GetValue<std::string>(KEY_GUID, _json, Core::DEFAULT_GUID.String()));
 		_meta.type = FindAssetTypeByName(Core::JSONHelper::GetValue<std::string>(KEY_TYPE, _json, GetAssetTypeName(EAssetType::Unknown)));
 		_meta.sourceExtension = Core::JSONHelper::GetValue<std::string>(KEY_SOURCE, _json, "");
@@ -152,7 +154,7 @@ namespace Engine::Resource::AssetMetaIO
 		return std::filesystem::path(a_basePath + a_sourceExtension + META_EXTENSION);
 	}
 
-	MetaFileName ParseMetaPath(const std::filesystem::path& a_metaPath, int a_version)
+	MetaFileName ParseMetaPath(const std::filesystem::path& a_metaPath)
 	{
 		std::string _path = a_metaPath.lexically_normal().generic_string();
 
@@ -164,15 +166,7 @@ namespace Engine::Resource::AssetMetaIO
 
 		MetaFileName _result = {};
 
-		// 古い形は名前全体がベースパス(Sand.assetmeta)。
-		// "stone.normal" のように名前の途中にドットがあっても切らない
-		if (a_version <= LEGACY_VERSION)
-		{
-			_result.basePath = _path;
-			return _result;
-		}
-
-		// 今の形は最後の拡張子が元ファイルのもの(stone.normal.png.assetmeta)
+		// 最後の拡張子が元ファイルのもの(stone.normal.png.assetmeta)
 		const std::filesystem::path _sourcePath(_path);
 		_result.sourceExtension = _sourcePath.extension().string();
 		_result.basePath = _result.sourceExtension.empty()

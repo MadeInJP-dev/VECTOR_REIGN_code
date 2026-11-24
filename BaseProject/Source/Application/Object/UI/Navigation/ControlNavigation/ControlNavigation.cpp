@@ -169,7 +169,7 @@ namespace App::Object
 
 				// 1項目ごとに区切る : 項目へフィールドを足しても、後ろの項目の読み出しがずれない
 				{
-					Engine::Persistence::ArchiveSection _section(a_ar, "ControllNavigationItem");
+					Engine::Persistence::ArchiveSection _section(a_ar, "ControlNavigationItem");
 
 					ControlNavigationItem& _item = m_itemVec[_i];
 					Game::ActionField(a_ar, "Action", _item.action);
@@ -184,13 +184,9 @@ namespace App::Object
 			a_ar.EndArray();
 		}
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("IsFollowUserSetting", m_isFollowUserSetting);
-			a_ar.GUIDVectorField("LinkedGUIDs", m_linkedGUIDVec);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("IsFollowUserSetting", m_isFollowUserSetting);
+		a_ar.GUIDVectorField("LinkedGUIDs", m_linkedGUIDVec);
 	}
 
 	//======================================================================================

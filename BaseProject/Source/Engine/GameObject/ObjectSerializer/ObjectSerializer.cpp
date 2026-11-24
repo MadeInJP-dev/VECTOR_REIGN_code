@@ -30,9 +30,6 @@ namespace Engine::GameObject
 		// 全員を並べ終えたので親をつなぐ(親が配列で後ろに居ることがあるため)
 		ConnectLoadedParents(a_objectManager, _loadedLinks, {});
 
-		// 置き場所をワールドの値で持っていた古いシーンを、親から見た値へ直す
-		RebaseLegacyObjects(a_objectManager, _loadedLinks);
-
 		// 全員がそろったので、その場で初期化を通す(Start では FindByGUID で互いを引ける)
 		a_objectManager.RunInitPhases();
 	}
@@ -154,8 +151,7 @@ namespace Engine::GameObject
 
 				// 基底のぶん(名前など)。置き場所はいつも親から見た値で書く
 				std::string _name = _pObject->GetName();
-				bool _isLocalSpace = true;
-				ArchiveBase(a_ar, _name, _isLocalSpace);
+				ArchiveBase(a_ar, _name);
 			}
 
 			a_ar.EndObject();
@@ -186,7 +182,7 @@ namespace Engine::GameObject
 			a_ar.GUIDField("GUID", _guid);
 			a_ar.GUIDField("ParentGUID", _parentGUID);
 
-			// ファクトリで実体を作る(旧名で保存されたものは MigrateName の既定値が入る)
+			// ファクトリで実体を作る
 			std::unique_ptr<BaseObject> _upObject = a_objMetaRegistry.CreateFromSaved(_savedTypeID);
 			BaseObject* _pObject = _upObject.get();
 			if (!_upObject)
@@ -204,10 +200,9 @@ namespace Engine::GameObject
 				a_ar.EndGroup();
 			}
 
-			// 基底のぶん。持たない古いシーンでは空の名前・ワールドの置き場所のまま
+			// 基底のぶん(名前)
 			std::string _name = {};
-			bool _isLocalSpace = false;
-			ArchiveBase(a_ar, _name, _isLocalSpace);
+			ArchiveBase(a_ar, _name);
 
 			if (_upObject)
 			{
@@ -216,7 +211,7 @@ namespace Engine::GameObject
 
 				// いったん根で登録し、親は全員を読み終えてからつなぐ
 				const ObjectHandle _handle = a_objectManager.Register(std::move(_upObject), {});
-				_loadedLinks.push_back({ _handle, _parentGUID, _isLocalSpace });
+				_loadedLinks.push_back({ _handle, _parentGUID });
 			}
 
 			a_ar.EndObject();
@@ -253,64 +248,16 @@ namespace Engine::GameObject
 	}
 
 	//======================================================================================
-	// 古いシーンの置き場所を、親から見た値へ直す
-	//--------------------------------------------------------------------------------------
-	// 親子が座標を伝える前に保存されたもの(IsLocalSpace を持たない)は、置き場所がワールドの値で入っている。
-	// 根から順に下りるので、子を直すときには親がもう直してあり、親の CalcWorldMatrix がこれからの値になる。
-	// 古い値はワールドそのものなので、「これまでの親」は単位行列として渡す。
-	// 直したものは次の保存からローカルで書かれるので、通るのは一度だけ
-	//======================================================================================
-	void ObjectSerializer::RebaseLegacyObjects(ObjectManager& a_objectManager, const std::vector<LoadedLink>& a_loadedLinks)
-	{
-		std::unordered_set<ObjectHandle> _legacySet = {};
-		for (const LoadedLink& _link : a_loadedLinks)
-		{
-			if (!_link.isLocalSpace) _legacySet.insert(_link.handle);
-		}
-		if (_legacySet.empty()) return;
-
-		for (const ObjectHandle& _rootHandle : a_objectManager.GetHierarchy().GetRoots())
-		{
-			RebaseLegacyDescendants(a_objectManager, _rootHandle, _legacySet);
-		}
-	}
-
-	void ObjectSerializer::RebaseLegacyDescendants(ObjectManager& a_objectManager, ObjectHandle a_handle, const std::unordered_set<ObjectHandle>& a_legacySet)
-	{
-		const BaseObject* _pObject = a_objectManager.GetBaseObject(a_handle);
-		if (!_pObject) return;
-
-		const Math::Matrix _parentWorld = _pObject->CalcWorldMatrix();
-
-		for (const ObjectHandle& _childHandle : a_objectManager.GetChildren(a_handle))
-		{
-			BaseObject* _pChild = a_objectManager.RefObject(_childHandle);
-			if (!_pChild) continue;
-
-			if (a_legacySet.contains(_childHandle)) _pChild->RebaseLocal(Math::Matrix::Identity(), _parentWorld);
-
-			RebaseLegacyDescendants(a_objectManager, _childHandle, a_legacySet);
-		}
-	}
-
-	//======================================================================================
 	// 基底の値
 	//--------------------------------------------------------------------------------------
-	// 後から足したので、1体ぶんの個別データ(Data)の後ろへ区切りで囲んで置く。
-	// 区切りを持たない古い .ob* では IsLegacyLayout が立ち、何も読まずに既定値のまま残る
+	// 1体ぶんの個別データ(Data)の後ろへ区切りで囲んで置く。
 	//======================================================================================
-	void ObjectSerializer::ArchiveBase(Persistence::Archive& a_ar, std::string& a_name, bool& a_isLocalSpace)
+	void ObjectSerializer::ArchiveBase(Persistence::Archive& a_ar, std::string& a_name)
 	{
 		if (!a_ar.BeginGroup("Base")) return;
 		{
 			Persistence::ArchiveSection _section(a_ar, "BaseObject");
-			if (!a_ar.IsLegacyLayout())
-			{
-				a_ar.StringField("Name", a_name);
-
-				// 置き場所を親から見た値で書いたか。これを持たないシーンはワールドの値で入っている
-				a_ar.Field("IsLocalSpace", a_isLocalSpace);
-			}
+			a_ar.StringField("Name", a_name);
 		}
 		a_ar.EndGroup();
 	}

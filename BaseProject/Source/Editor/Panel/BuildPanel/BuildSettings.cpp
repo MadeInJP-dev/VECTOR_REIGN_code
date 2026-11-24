@@ -15,8 +15,6 @@ namespace Editor::Build
 
 		// 実行フォルダへ書く起動設定の項目をまとめるキー
 		constexpr const char* BUILD_CONFIG_KEY = "executeBuildConfig";
-		// 廃止したビルドモード(古い設定から読むだけ)
-		constexpr const char* LEGACY_BUILD_MODE_KEY = "executeBuildMode";
 
 		// 書いてあれば読む。無い・型が違う項目は今の値(既定値)のまま
 		template<typename T>
@@ -97,17 +95,7 @@ namespace Editor::Build
 		ForEachBuildSettingsField(a_outSettings,
 			[&_json](const char* a_key, auto& a_value) { ReadValue(_json, a_key, a_value); });
 
-		// 古い設定 : 起動設定をビルドモード(-1=そのまま / 0=Debug / 1=Development / 2=Shipping)で持っていた
 		auto& _config = a_outSettings.executeBuildConfig;
-		if (const auto _it = _json.find(LEGACY_BUILD_MODE_KEY); _it != _json.end() && _it->is_number_integer())
-		{
-			const int _mode = _it->get<int>();
-			a_outSettings.isOverrideBuildConfig = (_mode >= 0);
-			if (_mode >= 0 && _mode < static_cast<int>(Engine::Config::EBuildPreset::Count))
-			{
-				_config.ApplyPreset(static_cast<Engine::Config::EBuildPreset>(_mode));
-			}
-		}
 
 		// 起動設定の各項目(キーは EngineData と同じ)
 		if (const auto _it = _json.find(BUILD_CONFIG_KEY); _it != _json.end() && _it->is_object())

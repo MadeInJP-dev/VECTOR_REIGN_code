@@ -15,7 +15,7 @@ namespace Engine::Scene
 	//======================================================================================
 	// 保存・読み込み
 	//
-	// 区切りで囲んであるので、後から足すものは区切りの末尾へ置けば古いファイルも読める
+	// 区切りで囲んであるので、足すものは区切りの末尾へ置く
 	//======================================================================================
 	void SceneConfig::Archive(Persistence::Archive& a_ar)
 	{
@@ -31,8 +31,7 @@ namespace Engine::Scene
 		ArchiveLoadingScreen(a_ar);
 	}
 
-	// フェードは後から足した項目なので、先読み一覧の区切りとは別の区切りに置く
-	// (古い .ob* / .oj* はこの区切りが無く、既定のフェードのまま読める)
+	// フェード(先読み一覧とは別の区切り)
 	void SceneConfig::ArchiveFade(Persistence::Archive& a_ar)
 	{
 		Persistence::ArchiveSection _section(a_ar, "SceneFade");
@@ -44,8 +43,7 @@ namespace Engine::Scene
 		a_ar.Field("FadeColor", m_fadeColor);
 	}
 
-	// 後ろのぼかしも後から足した項目なので、フェードとは別の区切りに置く
-	// (無いファイルはぼかさないまま読める)
+	// 後ろのぼかし(別の区切り)
 	void SceneConfig::ArchiveBackdrop(Persistence::Archive& a_ar)
 	{
 		Persistence::ArchiveSection _section(a_ar, "SceneBackdrop");
@@ -56,8 +54,7 @@ namespace Engine::Scene
 		a_ar.Field("BackdropBlurDuration", m_backdrop.duration);
 	}
 
-	// ロード画面も後から足した項目なので、ぼかしとは別の区切りに置く
-	// (無いファイルはロード画面を出すまま読める)
+	// ロード画面(別の区切り)
 	void SceneConfig::ArchiveLoadingScreen(Persistence::Archive& a_ar)
 	{
 		Persistence::ArchiveSection _section(a_ar, "SceneLoadingScreen");

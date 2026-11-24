@@ -121,15 +121,11 @@ struct Engine::ECS::ComponentTraits<App::Component::SimpleDeathMotionComponent>
 		a_ar.Field("destroyTime", _comp.destroyTime);
 		a_ar.Field("isDestroyFade", _comp.isDestroyFade);
 
-		// 後から足したもの : 古いバイナリには無いので読まない(既定の「未設定」のまま = 空中の爆発を使う)
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("landExplosionGUID", _comp.landExplosionGUID);
-			a_ar.Field("landExplosionScale", _comp.landExplosionScale);
-			a_ar.Field("blastSpeed", _comp.blastSpeed);
-			a_ar.Field("blastSpeedJitter", _comp.blastSpeedJitter);
-			a_ar.Field("blastUpSpeed", _comp.blastUpSpeed);
-		}
+		a_ar.Field("landExplosionGUID", _comp.landExplosionGUID);
+		a_ar.Field("landExplosionScale", _comp.landExplosionScale);
+		a_ar.Field("blastSpeed", _comp.blastSpeed);
+		a_ar.Field("blastSpeedJitter", _comp.blastSpeedJitter);
+		a_ar.Field("blastUpSpeed", _comp.blastUpSpeed);
 	}
 
 	static void Edit(CompEditContext& a_context)

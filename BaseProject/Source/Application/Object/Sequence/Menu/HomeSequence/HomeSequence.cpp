@@ -310,24 +310,20 @@ namespace App::Object
 
 		m_bgm.Archive(a_ar);
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.GUIDField("OptionButtonGUID", m_optionButtonGUID);
-			a_ar.GUIDField("TitleButtonGUID", m_titleButtonGUID);
-			a_ar.GUIDField("QuitButtonGUID", m_quitButtonGUID);
-			a_ar.GUIDField("OptionSceneGUID", m_optionSceneGUID);
-			a_ar.GUIDField("TitleSceneGUID", m_titleSceneGUID);
-			a_ar.GUIDField("GarageSceneGUID", m_garageSceneGUID);
-			Game::ActionField(a_ar, "BackActionName", m_backAction);
-			a_ar.GUIDField("SideMenuGUID", m_sideMenuGUID);
-			a_ar.GUIDField("ControllNavigationGUID", m_controlNavigationGUID);
-			a_ar.GUIDField("CreditButtonGUID", m_creditButtonGUID);
-			a_ar.GUIDField("CreditSceneGUID", m_creditSceneGUID);
-			a_ar.GUIDField("TopScreenGUID", m_topScreenGUID);
-			a_ar.GUIDField("MissionSelectScreenGUID", m_missionSelectScreenGUID);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.GUIDField("OptionButtonGUID", m_optionButtonGUID);
+		a_ar.GUIDField("TitleButtonGUID", m_titleButtonGUID);
+		a_ar.GUIDField("QuitButtonGUID", m_quitButtonGUID);
+		a_ar.GUIDField("OptionSceneGUID", m_optionSceneGUID);
+		a_ar.GUIDField("TitleSceneGUID", m_titleSceneGUID);
+		a_ar.GUIDField("GarageSceneGUID", m_garageSceneGUID);
+		Game::ActionField(a_ar, "BackActionName", m_backAction);
+		a_ar.GUIDField("SideMenuGUID", m_sideMenuGUID);
+		a_ar.GUIDField("ControlNavigationGUID", m_controlNavigationGUID);
+		a_ar.GUIDField("CreditButtonGUID", m_creditButtonGUID);
+		a_ar.GUIDField("CreditSceneGUID", m_creditSceneGUID);
+		a_ar.GUIDField("TopScreenGUID", m_topScreenGUID);
+		a_ar.GUIDField("MissionSelectScreenGUID", m_missionSelectScreenGUID);
 
 		if (a_ar.IsLoading())
 		{

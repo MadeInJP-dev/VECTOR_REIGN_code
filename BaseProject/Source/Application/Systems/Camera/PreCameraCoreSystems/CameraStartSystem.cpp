@@ -20,7 +20,7 @@ namespace App::System
 	namespace
 	{
 		// シーンの指定から、映すカメラを決めて SingletonEntityResource へ置く
-		// シーンに保存された mainCameraGUID を優先する。GUID を持たない古いシーンでは
+		// シーンに保存された mainCameraGUID を優先する。GUID で引けないとき(スポナーが出したカメラなど)は、
 		// 動き出したカメラのうち、最初に isActive が立っているものを使う。
 		// 映すカメラが変わるのはシーンの開始と切り替えのときだけなので、毎フレームは探さない
 		void DecideMainCamera(

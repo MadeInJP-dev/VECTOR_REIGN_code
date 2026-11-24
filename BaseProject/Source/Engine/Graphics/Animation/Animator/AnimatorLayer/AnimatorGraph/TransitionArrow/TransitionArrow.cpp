@@ -97,7 +97,7 @@ namespace Engine::Graphics::Animation
 		{
 			const bool _value = a_paramSet.GetBool(a_condition.paramHash, _pParam->defaultBool);
 
-			// Equal / NotEqual は旧データとの互換で True / False と同じに扱う
+			// 真偽値では Equal / NotEqual も True / False と同じに扱う
 			switch (a_condition.op)
 			{
 			case ECompareOp::True:

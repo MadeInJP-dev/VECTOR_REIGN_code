@@ -56,7 +56,6 @@ namespace Engine::GameObject
 		{
 			ObjectHandle handle = {};
 			Core::GUID parentGUID = {};
-			bool isLocalSpace = false;	// 置き場所を親から見た値(ローカル)で保存してあるか
 		};
 
 		// a_handles を GameObjects の配列として書く。a_rootWithoutParentHandle の親は書かない
@@ -73,11 +72,7 @@ namespace Engine::GameObject
 		// 読み込んだものの親を GUID からつなぐ。親を持たずに書かれていたものは a_rootParentHandle へ付ける(無効なら根)
 		static void ConnectLoadedParents(ObjectManager& a_objectManager, const std::vector<LoadedLink>& a_loadedLinks, ObjectHandle a_rootParentHandle);
 
-		// 古いシーン(置き場所をワールドの値で持っていたもの)の子を、親から見た値へ直す
-		static void RebaseLegacyObjects(ObjectManager& a_objectManager, const std::vector<LoadedLink>& a_loadedLinks);
-		static void RebaseLegacyDescendants(ObjectManager& a_objectManager, ObjectHandle a_handle, const std::unordered_set<ObjectHandle>& a_legacySet);
-
-		// 1体ぶんの基底の値(名前・置き場所をローカルで持っているか)。持たない古いシーンでは渡した値のまま返る
-		static void ArchiveBase(Persistence::Archive& a_ar, std::string& a_name, bool& a_isLocalSpace);
+		// 1体ぶんの基底の値(名前)
+		static void ArchiveBase(Persistence::Archive& a_ar, std::string& a_name);
 	};
 }

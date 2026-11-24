@@ -131,14 +131,10 @@ namespace App::Object
 
 		m_bgm.Archive(a_ar);
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.GUIDField("OptionButtonGUID", m_optionButtonGUID);
-			a_ar.GUIDField("OptionSceneGUID", m_optionSceneGUID);
-			a_ar.Field("IsHideGameHUD", m_isHideGameHUD);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.GUIDField("OptionButtonGUID", m_optionButtonGUID);
+		a_ar.GUIDField("OptionSceneGUID", m_optionSceneGUID);
+		a_ar.Field("IsHideGameHUD", m_isHideGameHUD);
 	}
 
 	//======================================================================================

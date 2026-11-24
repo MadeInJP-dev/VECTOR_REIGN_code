@@ -58,8 +58,7 @@ namespace Engine::Resource
 		}
 
 		// 拡張子の並びから、実体があってその種別の拡張子のものだけを残す
-		// 種別の違う拡張子は落とす。古い形のメタファイルは別種のファイルを1件にまとめていた
-		// (Type は Model なのに Files が .png)ので、そのまま載せると読めないアセットが出来る
+		// 種別の違う拡張子は落とす(そのまま載せると読めないアセットが出来る)
 		std::vector<std::string> FilterExisting(const std::string& a_basePath, EAssetType a_type, const std::vector<std::string>& a_extensions)
 		{
 			std::vector<std::string> _result = {};
@@ -251,9 +250,6 @@ namespace Engine::Resource
 
 		//----------------------------------------------------------------------
 		// 2) 今あるメタファイルを、指しているアセットのキーで引けるようにする
-		//
-		// 古い形(Version 1 : Sand.assetmeta)は名前に元ファイルの拡張子が無いので、
-		// 中に書いてある種別と合わせてキーを作る。今の形と古い形の両方があれば今の形を使う
 		//----------------------------------------------------------------------
 		struct FoundMeta
 		{
@@ -267,22 +263,16 @@ namespace Engine::Resource
 			const auto _meta = AssetMetaIO::Read(_metaPath);
 			if (!_meta || !_meta->guid.IsValid()) continue;
 
-			const auto _name = AssetMetaIO::ParseMetaPath(_metaPath, _meta->version);
+			const auto _name = AssetMetaIO::ParseMetaPath(_metaPath);
 			const std::string _key = MakeAssetKey(_name.basePath, _meta->type);
-
-			auto _it = _foundMetaMap.find(_key);
-			if (_it == _foundMetaMap.end() ||
-				(_it->second.meta.version < ASSET_META_VERSION && _meta->version >= ASSET_META_VERSION))
-			{
-				_foundMetaMap[_key] = FoundMeta{ _metaPath, *_meta };
-			}
+			_foundMetaMap.emplace(_key, FoundMeta{ _metaPath, *_meta });
 		}
 
 		//----------------------------------------------------------------------
 		// 3) アセットごとに今の形のメタファイルを書く
 		//
 		// 見つかったメタファイルの GUID を引き継ぐので、シーンなどの参照は切れない。
-		// 名前が変わる(古い形からの移し替え・元ファイルが変わった)ときは前のものを消す。
+		// 名前が変わる(元ファイルが変わった)ときは前のものを消す。
 		// どのアセットにも当たらないメタファイル(実体が無い)は触らない
 		//----------------------------------------------------------------------
 		size_t _migratedCount = 0;
@@ -316,7 +306,7 @@ namespace Engine::Resource
 
 		if (_migratedCount > 0)
 		{
-			ENGINE_LOG("[AssetDatabase] メタファイルを今の形(元ファイル1つに1つ)へ移しました : %zu 件", _migratedCount);
+			ENGINE_LOG("[AssetDatabase] メタファイルを元ファイルの名前に合わせて書き直しました : %zu 件", _migratedCount);
 		}
 		if (_createdCount > 0)
 		{
@@ -583,8 +573,6 @@ namespace Engine::Resource
 			{
 				//------------------------------------------------------------------
 				// 横に置いてあるメタファイルを探す(持ち込んだファイルの GUID を残すため)
-				//
-				// 今の形(元ファイルの名前)が無ければ、古い形(拡張子なしの名前)も見る。
 				// 種別が違うものは別のアセットなので使わない
 				//------------------------------------------------------------------
 				std::filesystem::path _foundMetaPath = AssetMetaIO::MakeMetaPath(
@@ -593,13 +581,8 @@ namespace Engine::Resource
 				auto _found = AssetMetaIO::Read(_foundMetaPath);
 				if (!_found || !_found->guid.IsValid() || _found->type != _group.type)
 				{
-					_foundMetaPath = AssetMetaIO::MakeMetaPath(_group.basePath, "");
-					_found = AssetMetaIO::Read(_foundMetaPath);
-					if (!_found || !_found->guid.IsValid() || _found->type != _group.type || _found->version >= ASSET_META_VERSION)
-					{
-						_found = std::nullopt;
-						_foundMetaPath.clear();
-					}
+					_found = std::nullopt;
+					_foundMetaPath.clear();
 				}
 
 				AssetMeta _meta = _found.value_or(AssetMeta{});
@@ -668,8 +651,8 @@ namespace Engine::Resource
 			const auto _meta = AssetMetaIO::Read(_entry.path());
 			if (!_meta) continue;
 
-			// ベースパスと元ファイルの拡張子は名前から読む(古い形なら名前全体がベースパス)
-			const auto _name = AssetMetaIO::ParseMetaPath(_entry.path(), _meta->version);
+			// ベースパスと元ファイルの拡張子は名前から読む
+			const auto _name = AssetMetaIO::ParseMetaPath(_entry.path());
 
 			// アセットプロパティの作成
 			AssetProperty _property = {};

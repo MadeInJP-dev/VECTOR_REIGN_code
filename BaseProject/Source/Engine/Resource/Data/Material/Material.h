@@ -79,7 +79,7 @@ namespace Engine::Resource
 		/// 保存・読み込み(読み書きはモデルの中として ModelIO)
 		/// </summary>
 		/// <param name="a_ar">アーカイブ</param>
-		/// <returns>読み込みで形式の印が合わなかったら false(型紙を持つ前の古い形)</returns>
+		/// <returns>読み込みで形式の印が合わなかったら false</returns>
 		bool Archive(Persistence::Archive& a_ar);
 
 		/// <summary>

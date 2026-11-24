@@ -4,7 +4,6 @@
 // デコレーションの保存
 //
 // 種類ごとの中身は variant で持っているが、保存の並びは全種類のフィールドを
-// 1列に並べていた頃のまま残してある。区切りを持たない古い .ob* は並び順でしか
 // 読めないため。持っていない種類のぶんは既定値を書き、読んだ値は種類に合うものだけ使う。
 //==========================================================================================
 namespace App::Object::Decoration
@@ -210,11 +209,9 @@ namespace App::Object::Decoration
 
 		Internal::ArchiveAnimations(a_ar, a_decoration.opTweenAnim, a_decoration.opReaction, a_decoration.opOscillationAnim);
 
-		// ---- ここから下は区切りを入れた後に足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない(読むと後ろの飾りを食う)
-		if (a_ar.IsLegacyLayout()) return;
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
 
-		// 番号。持っていない古いデータは 0 のまま読まれ、UIBase が振り直す
+		// 番号。0 のときは UIBase が振り直す
 		a_ar.Field("ID", a_decoration.id);
 
 		// プリセット(指していなければ空の GUID)。写すのは読み込み後の SyncPreset

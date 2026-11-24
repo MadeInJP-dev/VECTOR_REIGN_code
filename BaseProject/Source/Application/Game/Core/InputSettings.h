@@ -23,7 +23,7 @@ namespace App::Game
 		RMissileLock,	// 右肩のミサイルの照準開始、離すと発射
 		LMissileLock,	// 左肩のミサイルの照準開始、離すと発射
 		Pose,			// 一時停止
-		InputGuid,		// 操作説明の表示切替(名前はユーザー設定に保存されるので変えない)
+		InputGuide,		// 操作説明の表示切替
 
 		GameActionMax,		// ここまでがゲーム側のアクション
 		//--------------------------------------------------------------------------
@@ -83,8 +83,7 @@ namespace App::Game
 	//
 	// 保存は enum の値ではなく名前。数値のままだと、アクションを足したり
 	// 並べ替えたりしただけで別のアクションを指してしまう。
-	// 読めない名前(消えたアクションや、名前で持っていた頃の古いデータ)は
-	// 呼び出し側の既定を残す。
+	// 読めない名前(消えたアクションなど)は呼び出し側の既定を残す。
 	//------------------------------------------------------------------------------
 	inline void ActionField(
 		Engine::Persistence::Archive& a_ar, const std::string& a_name, EGameAction& a_action)
@@ -126,7 +125,7 @@ namespace App::Game
 		_settings.keyboard[EGameAction::RMissileLock] = ButtonInputData{ 'E' };				// 右肩ミサイル
 
 		_settings.keyboard[EGameAction::Pose] = ButtonInputData{ VK_ESCAPE };				// 一時停止
-		_settings.keyboard[EGameAction::InputGuid] = ButtonInputData{ VK_TAB };			// 操作説明の表示切替(メニューと同じキー。戦闘中はメニューを読む相手が居ない)
+		_settings.keyboard[EGameAction::InputGuide] = ButtonInputData{ VK_TAB };			// 操作説明の表示切替(メニューと同じキー。戦闘中はメニューを読む相手が居ない)
 
 		// ---- UI ----
 		_settings.keyboard[EGameAction::Select]     = ButtonInputData{ VK_LBUTTON };			// 決定
@@ -158,7 +157,7 @@ namespace App::Game
 		_settings.controller[EGameAction::RMissileLock] = ButtonInputData{ Pad::RShoulder };		// 右肩ミサイル
 
 		_settings.controller[EGameAction::Pose] = ButtonInputData{ Pad::Start };					// 一時停止
-		_settings.controller[EGameAction::InputGuid] = ButtonInputData{ Pad::Back };				// 操作説明の表示切替
+		_settings.controller[EGameAction::InputGuide] = ButtonInputData{ Pad::Back };				// 操作説明の表示切替
 
 		// UI
 		_settings.controller[EGameAction::Select]     = ButtonInputData{ Pad::A };				// 決定

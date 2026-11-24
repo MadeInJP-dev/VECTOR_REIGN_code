@@ -118,13 +118,9 @@ struct Engine::ECS::ComponentTraits<App::Component::MissileFireComponent>
 		a_ar.Field("isBurst", _comp.isBurst);
 		a_ar.Field("spreadAngle", _comp.spreadAngle);
 
-		// 後から足したもの : 古いバイナリには無いので読まない(既定値のまま)
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("launchDir", _comp.launchDir);
-			a_ar.Field("launchBlend", _comp.launchBlend);
-			a_ar.Field("launchShake", _comp.launchShake);
-		}
+		a_ar.Field("launchDir", _comp.launchDir);
+		a_ar.Field("launchBlend", _comp.launchBlend);
+		a_ar.Field("launchShake", _comp.launchShake);
 	}
 
 	static void Edit(CompEditContext& a_context)

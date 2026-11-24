@@ -177,19 +177,7 @@ namespace Engine::Config
 
 	void BuildConfig::Archive(Persistence::Archive& a_archive)
 	{
-		// 古い設定 : buildMode(0=Debug / 1=Development / 2=Shipping)しか無いので、
-		// そのモードのプリセットで埋めてから、書いてある項目で上書きする。
-		// エンジン設定は JSON 固定で読む(ConfigRegistry)ので、無いキーは読み飛ばされる
-		if (a_archive.IsLoading())
-		{
-			int _legacyMode = -1;
-			a_archive.Field("buildMode", _legacyMode);
-			if (_legacyMode >= 0 && static_cast<size_t>(_legacyMode) < PRESET_COUNT)
-			{
-				ApplyPreset(static_cast<EBuildPreset>(_legacyMode));
-			}
-		}
-
+		// エンジン設定は JSON 固定で読む(ConfigRegistry)ので、無いキーは読み飛ばされて既定値のまま
 		for (const auto& _item : ITEMS)
 		{
 			a_archive.Field(_item.key, this->*_item.pValue);
