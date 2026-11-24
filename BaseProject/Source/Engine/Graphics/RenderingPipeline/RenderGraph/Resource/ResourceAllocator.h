@@ -43,6 +43,6 @@ namespace Engine::Graphics::Pipeline
 	private:
 
 		std::vector<AllocationSlot> m_slots;
-		uint32_t m_maxUageSlot = 0;
+		uint32_t m_maxUsageSlot = 0;
 		uint64_t m_maxHeapSize = 0;	};
 }

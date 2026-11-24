@@ -35,7 +35,7 @@ namespace Engine::Graphics::Raytracing
 
 	struct DynamicRaytracingInitRequest
 	{
-		Handle<Graphics::Animation::SkinningMeshData> skiningInstanceHandle = {};
+		Handle<Graphics::Animation::SkinningMeshData> skinningInstanceHandle = {};
 
 		// 初期化先のハンドル
 		Handle<DynamicRaytracingData> dynamicInstanceHandle;

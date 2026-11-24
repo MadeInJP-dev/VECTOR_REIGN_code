@@ -1,10 +1,10 @@
-﻿#include "PysicsObjectLayerPairFilter.h"
+﻿#include "PhysicsObjectLayerPairFilter.h"
 
 #include "Engine/Physics/Core/PhysicsLayer.h"
 
 namespace Engine::Physics
 {
-	bool PysicsObjectLayerPairFilter::ShouldCollide(JPH::ObjectLayer a_layer1, JPH::ObjectLayer a_layer2) const
+	bool PhysicsObjectLayerPairFilter::ShouldCollide(JPH::ObjectLayer a_layer1, JPH::ObjectLayer a_layer2) const
 	{
 		// 動かないもの同士は衝突させない
 		if (!Layer::IsMoving(a_layer1) && !Layer::IsMoving(a_layer2))

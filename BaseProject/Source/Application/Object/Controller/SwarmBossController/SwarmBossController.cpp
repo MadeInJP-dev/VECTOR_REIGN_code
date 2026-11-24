@@ -308,7 +308,7 @@ namespace App::Object
 	}
 	void SwarmBossController::Update(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (!m_isSpown || !a_context.pWorld) return;
+		if (!m_isSpawned || !a_context.pWorld) return;
 
 		// 爆散した後はリーダーも小隊長も居ないので、行動は回さない
 		if (!m_isBurst)
@@ -1661,7 +1661,7 @@ namespace App::Object
 	//======================================================================================
 	bool SwarmBossController::Spawn(Engine::GameObject::ObjectContext& a_context)
 	{
-		if (m_isSpown) return true;
+		if (m_isSpawned) return true;
 		if (!a_context.pWorld || !a_context.pServices || !a_context.pServices->pResourceManager) return false;
 
 		// 体を向ける Yaw。地面から出すときはプレイヤーの方へ向ける
@@ -1680,7 +1680,7 @@ namespace App::Object
 
 		// リーダーが出た時点で「出し済み」にする。
 		// 小隊長やボイドで失敗しても、出したリーダーの上に二重に出さないため
-		m_isSpown = true;
+		m_isSpawned = true;
 
 		// 体力の区切りは満タンから数え直す
 		m_reorganizeCount  = 0;
@@ -1970,8 +1970,8 @@ namespace App::Object
 		{
 			// この後エンティティを作るとチャンクが動くことがあるので、
 			// コンポーネントへのポインタはこのブロックの中だけで使う
-			Component::BoidSpawnerComponent* _pSpowner = _world.RefData<Component::BoidSpawnerComponent>(a_platoonLeader);
-			if (!_pSpowner->boidPrefabGUID.IsValid())
+			Component::BoidSpawnerComponent* _pSpawner = _world.RefData<Component::BoidSpawnerComponent>(a_platoonLeader);
+			if (!_pSpawner->boidPrefabGUID.IsValid())
 			{
 				ENGINE_WARNING("SwarmBossController : BoidSpawnerComponent のボイドプレハブが設定されていません");
 				return false;
@@ -1979,10 +1979,10 @@ namespace App::Object
 
 			// 参照は小隊長のコンポーネントが持つ(返すのはその解放フック)。
 			// 生成したばかりで入っている値は持ち主ではない(プレハブの保存値)ので、必ず1つ取る
-			_rm.LoadImmediate(_pSpowner->prefab, _pSpowner->boidPrefabGUID);
+			_rm.LoadImmediate(_pSpawner->prefab, _pSpawner->boidPrefabGUID);
 
-			_pBoidPrefab = _rm.Get(_pSpowner->prefab);
-			_radius = _pSpowner->spawnRadius;
+			_pBoidPrefab = _rm.Get(_pSpawner->prefab);
+			_radius = _pSpawner->spawnRadius;
 		}
 
 		if (!_pBoidPrefab)
@@ -2556,9 +2556,9 @@ namespace App::Object
 
 		// ここから下は実行中の状態なので表示のみ
 		Engine::EditorField::Header("実行中");
-		Engine::EditorField::Value("生成済み", "%s%s", m_isSpown ? "はい" : "いいえ",
-			(!m_isSpown && m_isHoldAppear) ? " (シーケンスのウェーブ待ち)" : "");
-		if (!m_isSpown)
+		Engine::EditorField::Value("生成済み", "%s%s", m_isSpawned ? "はい" : "いいえ",
+			(!m_isSpawned && m_isHoldAppear) ? " (シーケンスのウェーブ待ち)" : "");
+		if (!m_isSpawned)
 		{
 			// 置いた直後はプレハブ未設定のまま Awake を通っているので、設定してから出せるようにする
 			Engine::EditorField::SameLine();

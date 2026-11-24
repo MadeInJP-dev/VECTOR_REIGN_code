@@ -1,7 +1,7 @@
 ﻿#include "Texture.h"
 
 #include "Engine/Resource/Data/Texture/IO/Importer/TextureImporter.h"
-#include "Engine/Resource/Data/Texture/IO/Creater/TextureCreater.h"
+#include "Engine/Resource/Data/Texture/IO/Creator/TextureCreator.h"
 
 #include "Engine/Graphics/D3D12/DescriptorHeapManager/DescriptorHeapManager.h"
 
@@ -51,7 +51,7 @@ namespace Engine::Resource
 		auto* _pDevice = a_pHeapManager ? a_pHeapManager->RefDevice() : nullptr;
 		if (!_pDevice) { ENGINE_ERRLOG(false, "Not fined Device"); return; }
 
-		// 仕様書とクリアバリューを組む : 組むのは Creater の役
+		// 仕様書とクリアバリューを組む : 組むのは Creator の役
 		m_desc = BuildTextureResourceDesc(a_desc);
 		std::optional<D3D12_CLEAR_VALUE> _opClearValue = BuildTextureClearValue(a_desc, m_desc);
 

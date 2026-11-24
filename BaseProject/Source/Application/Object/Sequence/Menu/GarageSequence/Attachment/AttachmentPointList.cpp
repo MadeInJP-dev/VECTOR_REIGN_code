@@ -6,8 +6,8 @@
 #include "Application/Object/ObjectPicker.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/AttachmentList.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformations/PerformanceView.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformation/AttachmentList.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformation/PerformanceView.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Common/GarageDecoration.h"
 
 //==========================================================================================

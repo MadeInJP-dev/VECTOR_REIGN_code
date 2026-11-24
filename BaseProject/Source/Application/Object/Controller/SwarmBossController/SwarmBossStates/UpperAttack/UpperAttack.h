@@ -8,7 +8,7 @@ namespace App::Object
 	/// アッパー : 地面に潜ってプレイヤーの真下へ回り込み、真上へ突き上げる
 	/// </summary>
 	/// <remarks>
-	/// 流れ : 潜る(Burrow) → 地中移動(Approach) → 突き上げ(Uper) → 余韻(Recover) → 徘徊へ
+	/// 流れ : 潜る(Burrow) → 地中移動(Approach) → 突き上げ(Upper) → 余韻(Recover) → 徘徊へ
 	///
 	/// ・地面との関係はリーダーの SearchGroundComponent(SearchGroundSystem が上下にレイを打って書く)を読む。
 	/// ・潜るときは地表から m_burrowDepth だけ下を狙う。体(小隊長・ボイド)はリーダーの軌跡を
@@ -21,7 +21,7 @@ namespace App::Object
 	/// ・速さは移動入力の長さで上げる(SwarmLeaderMoveSystem は 入力 × moveSpeed)。
 	///   小隊長はリーダーの platoonSpeedScale 倍なので、それを超えると列が千切れる。
 	/// </remarks>
-	class SwarmBossUperAttackState : public IState
+	class SwarmBossUpperAttackState : public IState
 	{
 	public:
 		void Enter(SwarmBossStateContext& a_context) override;
@@ -36,7 +36,7 @@ namespace App::Object
 		{
 			Burrow,		// 潜る : 地表から決まった深さまで潜る
 			Approach,	// 地中移動 : 深さを保ったままプレイヤーの真下へ
-			Uper,		// 突き上げ : 真上へ飛び出す
+			Upper,		// 突き上げ : 真上へ飛び出す
 			Recover,	// 余韻 : 惰性で進んでから徘徊へ
 			End,		// 切り替え要求済み(次のフレームで抜ける)
 		};
@@ -64,9 +64,9 @@ namespace App::Object
 		float m_approachMaxTime     = 6.0f;		// 地中移動の最長時間(秒。間に合わなければその場で突き上げる)
 
 		// 突き上げ
-		float m_uperSpeedScale      = 2.0f;		// 突き上げの速さ(リーダーの移動速度に対する倍率)
+		float m_upperSpeedScale      = 2.0f;		// 突き上げの速さ(リーダーの移動速度に対する倍率)
 		float m_overshootHeight     = 60.0f;	// プレイヤーの高さをこれだけ越えたら突き上げをやめる
-		float m_uperMaxTime         = 3.0f;		// 突き上げの最長時間(秒)
+		float m_upperMaxTime         = 3.0f;		// 突き上げの最長時間(秒)
 
 		// 余韻
 		float m_recoverTime         = 1.5f;		// 余韻の長さ(秒)

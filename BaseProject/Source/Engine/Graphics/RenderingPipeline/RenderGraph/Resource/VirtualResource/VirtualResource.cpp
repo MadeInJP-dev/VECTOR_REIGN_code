@@ -8,7 +8,7 @@
 
 
 // 占有サイズの見積もりと実体の生成で、同じ仕様書を通すために要る
-#include "Engine/Resource/Data/Texture/IO/Creater/TextureCreater.h"
+#include "Engine/Resource/Data/Texture/IO/Creator/TextureCreator.h"
 
 namespace Engine::Graphics::Pipeline
 {

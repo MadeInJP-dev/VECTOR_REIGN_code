@@ -111,9 +111,9 @@
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\StateMachine.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmRandomWalk\RandomWalkState.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.cpp" />
-    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.cpp" />
-    <ClCompile Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.cpp" />
-    <ClCompile Include="Source\Application\Object\Sequence\InputGuid\InputGuid.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack\UpperAttack.cpp" />
+    <ClCompile Include="Source\Application\Object\UI\Navigation\ControlNavigation\ControlNavigation.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\InputGuide\InputGuide.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\CombatReticleHUD\CombatReticleHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\TargetBoxHUD\TargetBoxHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\AimReticleHUD\AimReticleHUD.cpp" />
@@ -234,8 +234,8 @@
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\GarageDecoration.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\WeaponSwapMotion.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.cpp" />
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.cpp" />
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\AttachmentList.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\PerformanceView.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp" />
@@ -395,9 +395,9 @@
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\StateMachine.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmRandomWalk\RandomWalkState.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\SwarmCharge\ChargeState.h" />
-    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UperAttack\UperAttack.h" />
-    <ClInclude Include="Source\Application\Object\UI\Navigation\ControllNavigation\ControllNavigation.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\InputGuid\InputGuid.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\UpperAttack\UpperAttack.h" />
+    <ClInclude Include="Source\Application\Object\UI\Navigation\ControlNavigation\ControlNavigation.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\InputGuide\InputGuide.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\Decoration.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationAnimation.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\DecorationReaction.h" />
@@ -579,8 +579,8 @@
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\WeaponSwapMotion.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\AttachmentList.h" />
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformations\PerformanceView.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\AttachmentList.h" />
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\PerformanceView.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h" />
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h" />

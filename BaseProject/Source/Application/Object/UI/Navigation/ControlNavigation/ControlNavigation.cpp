@@ -1,4 +1,4 @@
-﻿#include "ControllNavigation.h"
+﻿#include "ControlNavigation.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/EditorField/EditorField.h"
@@ -18,7 +18,7 @@ namespace App::Object
 	// 並べるのは画面の座標で行う(SetWorldPixelPos)。項目を帯の子に置いても置かなくても同じ形になる。
 	// 横の位置は毎フレーム入れ直すので、エディターで項目を横へ動かしても戻る(縦は UI の置き場所のまま)
 	//======================================================================================
-	void ControllNavigation::Update(Engine::GameObject::ObjectContext& a_context)
+	void ControlNavigation::Update(Engine::GameObject::ObjectContext& a_context)
 	{
 		auto* _pObjectManager = a_context.pObjectManager;
 		if (!_pObjectManager) return;
@@ -81,7 +81,7 @@ namespace App::Object
 		}
 	}
 
-	bool ControllNavigation::IsItemShown(Engine::GameObject::ObjectContext& a_context, const ControllNavigationItem& a_item) const
+	bool ControlNavigation::IsItemShown(Engine::GameObject::ObjectContext& a_context, const ControlNavigationItem& a_item) const
 	{
 		// 進行役の上書きがあればそちら、無ければ保存されている値
 		const auto _it = m_enabledOverrideMap.find(a_item.action);
@@ -101,7 +101,7 @@ namespace App::Object
 		return IsObjectShown(a_context, a_item.conditionGUID) != a_item.isConditionInverted;
 	}
 
-	bool ControllNavigation::IsObjectShown(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid)
+	bool ControlNavigation::IsObjectShown(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid)
 	{
 		const auto* _pObject = Picker::Find<Engine::GameObject::BaseObject>(a_context.pObjectManager, a_guid);
 		if (!_pObject) return false;
@@ -114,7 +114,7 @@ namespace App::Object
 		return _pObject->IsVisible();
 	}
 
-	bool ControllNavigation::IsHiddenByUserSetting(Engine::GameObject::ObjectContext& a_context) const
+	bool ControlNavigation::IsHiddenByUserSetting(Engine::GameObject::ObjectContext& a_context) const
 	{
 		if (!m_isFollowUserSetting) return false;
 
@@ -125,11 +125,11 @@ namespace App::Object
 		return !_pUserDataResource->pUserData->GetGameSettings().isControlGuideVisible;
 	}
 
-	void ControllNavigation::SetAllVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible)
+	void ControlNavigation::SetAllVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible)
 	{
 		auto* _pObjectManager = a_context.pObjectManager;
 		if (auto* _pBand = Picker::Find<Engine::GameObject::BaseObject>(_pObjectManager, m_bandGUID)) _pBand->SetVisible(a_isVisible);
-		for (const ControllNavigationItem& _item : m_itemVec)
+		for (const ControlNavigationItem& _item : m_itemVec)
 		{
 			if (auto* _pUI = Picker::Find<Engine::GameObject::BaseObject>(_pObjectManager, _item.uiGUID)) _pUI->SetVisible(a_isVisible);
 		}
@@ -139,7 +139,7 @@ namespace App::Object
 		}
 	}
 
-	float ControllNavigation::CalcStartX(Engine::GameObject::ObjectContext& a_context) const
+	float ControlNavigation::CalcStartX(Engine::GameObject::ObjectContext& a_context) const
 	{
 		const UIBase* _pBand = Picker::Find<UIBase>(a_context.pObjectManager, m_bandGUID);
 		if (!_pBand) return m_paddingLeft;
@@ -153,7 +153,7 @@ namespace App::Object
 	//======================================================================================
 	// アーカイブ
 	//======================================================================================
-	void ControllNavigation::Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& /*a_context*/)
+	void ControlNavigation::Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& /*a_context*/)
 	{
 		a_ar.GUIDField("BandGUID", m_bandGUID);
 		a_ar.Field("PaddingLeft", m_paddingLeft);
@@ -171,7 +171,7 @@ namespace App::Object
 				{
 					Engine::Persistence::ArchiveSection _section(a_ar, "ControllNavigationItem");
 
-					ControllNavigationItem& _item = m_itemVec[_i];
+					ControlNavigationItem& _item = m_itemVec[_i];
 					Game::ActionField(a_ar, "Action", _item.action);
 					a_ar.GUIDField("UIGUID", _item.uiGUID);
 					a_ar.Field("IsEnabled", _item.isEnabled);
@@ -196,11 +196,11 @@ namespace App::Object
 	//======================================================================================
 	// インスペクター
 	//======================================================================================
-	void ControllNavigation::DrawInspector(Engine::GameObject::ObjectContext& a_context)
+	void ControlNavigation::DrawInspector(Engine::GameObject::ObjectContext& a_context)
 	{
 		auto* _pObjectManager = a_context.pObjectManager;
 
-		Engine::EditorField::Header("ControllNavigation");
+		Engine::EditorField::Header("ControlNavigation");
 		Engine::EditorField::HelpText("今できる操作の項目だけを、帯の左端から左詰めで横に並べる(出せない項目は詰める)");
 
 		Picker::DrawCombo<UIBase>("Band", _pObjectManager, m_bandGUID);
@@ -231,7 +231,7 @@ namespace App::Object
 		for (size_t _i = 0; _i < m_itemVec.size(); ++_i)
 		{
 			Engine::EditorField::IDScope _id(static_cast<int>(_i));
-			ControllNavigationItem& _item = m_itemVec[_i];
+			ControlNavigationItem& _item = m_itemVec[_i];
 
 			const bool _isShown = (_i < m_isShownVec.size()) && m_isShownVec[_i];
 			Engine::EditorField::Text("#%zu %s", _i, _isShown ? "(shown)" : "(hidden)");

@@ -22,10 +22,10 @@ namespace Editor
 		}
 
 		// 平均を取り直す間隔
-		int _avelageRate = _pProfiler->GetAvelageRate();
-		if (Engine::EditorField::Field("Avelage Rate (frame)", _avelageRate, 1.0f, 1, 600))
+		int _averageRate = _pProfiler->GetAverageRate();
+		if (Engine::EditorField::Field("Average Rate (frame)", _averageRate, 1.0f, 1, 600))
 		{
-			_pProfiler->SetAvelageRate(_avelageRate);
+			_pProfiler->SetAverageRate(_averageRate);
 		}
 
 		// 全体でリセット

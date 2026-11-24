@@ -99,7 +99,7 @@ namespace App::Game
 		void ApplyAll(Engine::MainEngine& a_engine) const;
 
 		// アクセサ
-		SoundSettings& RefDoundSettings() { return m_soundSettings; }
+		SoundSettings& RefSoundSettings() { return m_soundSettings; }
 		const SoundSettings& GetSoundSettings() const { return m_soundSettings; }
 		GraphicsSettings& RefGraphicsSettings() { return m_graphicsSettings; }
 		const GraphicsSettings& GetGraphicsSettings() const { return m_graphicsSettings; }

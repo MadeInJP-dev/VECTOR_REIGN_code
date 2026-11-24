@@ -82,7 +82,7 @@ namespace Engine::Graphics::Pipeline
 			}
 		}
 
-		m_maxUageSlot = static_cast<uint32_t>(m_slots.size());
+		m_maxUsageSlot = static_cast<uint32_t>(m_slots.size());
 
 		// 各スロットのメモリ上のオフセットと、全体のヒープサイズを計算
 		m_maxHeapSize = 0;

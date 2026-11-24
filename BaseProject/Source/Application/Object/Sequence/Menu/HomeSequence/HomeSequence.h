@@ -54,7 +54,7 @@ namespace App::Object
 	/// /     土台(SequenceBase)が UIManager::Back で閉じ、残りの「ミッションセレクト → トップ」をここ(OnBack)が行う。
 	/// /     パネルになっていない旧シーンでも同じ順に閉じるよう、OnBack はメニュー・確認も見る。トップでは何もしない。
 	/// /
-	/// / ・操作説明(ControllNavigation)
+	/// / ・操作説明(ControlNavigation)
 	/// /     今できる操作だけを出すよう、決定・戻るの項目を毎フレーム出し入れする。
 	/// /     決定はキーで項目を選べる場所(UINavigationGroup を置いたトップとメニュー)だけ。
 	/// </summary>
@@ -110,7 +110,7 @@ namespace App::Object
 		void SetScreenOpen(UIScreen& a_screen, bool a_isOpen);
 
 		// 操作説明の決定・戻るを、今できるかどうかで出し入れする
-		void UpdateControllNavigation(Engine::GameObject::ObjectContext& a_context);
+		void UpdateControlNavigation(Engine::GameObject::ObjectContext& a_context);
 
 		// ミッションセレクトで出すもの(MissionObjects)の中から MissionSelect を引く(無ければ nullptr)
 		MissionSelect* FindMissionSelect(Engine::GameObject::ObjectManager* a_pObjectManager) const;
@@ -168,7 +168,7 @@ namespace App::Object
 		// 設定(保存される) : 戻るで閉じる相手と、操作説明。どれも任意
 		//-------------------------------------------------------------------
 		Core::GUID m_sideMenuGUID = {};				// 左上のメニュー(開いていれば戻るで閉じる)
-		Core::GUID m_controllNavigationGUID = {};	// 画面下部の操作説明
+		Core::GUID m_controlNavigationGUID = {};	// 画面下部の操作説明
 
 		//-------------------------------------------------------------------
 		// 状態(保存しない)

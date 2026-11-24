@@ -37,8 +37,8 @@ namespace Editor::Inspector
 
 		ImGui::PushID(1);
 		Engine::EditorField::Header("InitialSpeed");
-		Engine::EditorField::Field("Min", a_pParticles->RefInitalSpeedMin(), 0.1f, 0.0f);
-		Engine::EditorField::Field("Max", a_pParticles->RefInitalSpeedMax(), 0.1f, 0.0f);
+		Engine::EditorField::Field("Min", a_pParticles->RefInitialSpeedMin(), 0.1f, 0.0f);
+		Engine::EditorField::Field("Max", a_pParticles->RefInitialSpeedMax(), 0.1f, 0.0f);
 		ImGui::PopID();
 
 		Engine::EditorField::Line();

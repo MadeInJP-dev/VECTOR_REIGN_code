@@ -202,7 +202,7 @@
     <FxCompile Include="Asset\Shader\Source\Particle\Draw\ParticleVS.hlsl">
       <Filter>Asset\Shader\Source\Particle\Draw</Filter>
     </FxCompile>
-    <FxCompile Include="Asset\Shader\Source\Particle\Emit\EmitParticleShaeder.hlsl">
+    <FxCompile Include="Asset\Shader\Source\Particle\Emit\EmitParticleShader.hlsl">
       <Filter>Asset\Shader\Source\Particle\Emit</Filter>
     </FxCompile>
     <FxCompile Include="Asset\Shader\Source\Particle\Update\UpdateParticleShader.hlsl">

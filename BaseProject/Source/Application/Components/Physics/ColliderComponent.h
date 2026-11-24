@@ -26,14 +26,14 @@ namespace App::Component
 	{
 		None			= 0,
 		StaticObject	= 1 << 0,
-		DiynamicObject	= 1 << 1,
+		DynamicObject	= 1 << 1,
 		Trigger			= 1 << 2,
 
 		PlayerProjectile	= 1 << 3,	// プレイヤー側が撃った弾・ミサイル
 		EnemyProjectile		= 1 << 4,	// 敵側が撃った弾・ミサイル
 
 		// 敵の体(今は群れのボスのボイド)。プレイヤー側の攻撃にだけ当たる。
-		// DiynamicObject と分けてあるのは、地形・機体・他の敵・敵の弾には当たらないようにするため。
+		// DynamicObject と分けてあるのは、地形・機体・他の敵・敵の弾には当たらないようにするため。
 		// 自分からは何も当たりに行かず(collideLayer = None)、地形からの押し出しもしない
 		// (isPhysical = 0)ので、地面の中へもそのまま潜れる。
 		// ビットの位置は保存されるので変えないこと
@@ -82,15 +82,15 @@ namespace App::Component
 	//------------------------------------------------------------------------------------------
 	// 毎フレーム位置が変わる側のレイヤーか(=動くボディ(Kinematic)にして毎フレーム位置を合わせる側か)
 	//
-	// 弾を撃った側で分けたことで、動くものが DiynamicObject だけではなくなった。
+	// 弾を撃った側で分けたことで、動くものが DynamicObject だけではなくなった。
 	// 静的か動的かを見るところは必ずここを通すこと。
-	// == Layer::DiynamicObject で見たままにしておくと、弾が静的ボディとして登録され、
+	// == Layer::DynamicObject で見たままにしておくと、弾が静的ボディとして登録され、
 	// 撃った瞬間の場所に当たり判定が置き去りになる(絵だけ飛んでいく)。
 	//------------------------------------------------------------------------------------------
 	inline bool IsDynamicLayer(ECollisionLayer a_layer)
 	{
 		return HasLayer(a_layer,
-			ECollisionLayer::DiynamicObject | ECollisionLayer::PlayerProjectile | ECollisionLayer::EnemyProjectile |
+			ECollisionLayer::DynamicObject | ECollisionLayer::PlayerProjectile | ECollisionLayer::EnemyProjectile |
 			ECollisionLayer::Enemy);
 	}
 }

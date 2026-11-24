@@ -61,7 +61,7 @@ namespace Engine::Physics
 	///
 	/// 「クエリ側のマスク」で相手を選ぶ。
 	/// ボディ側の mask(相手から見て当たりに行きたいか)は見ない。
-	/// シミュレーション同士の組み合わせは PysicsObjectLayerPairFilter が両方向で見る
+	/// シミュレーション同士の組み合わせは PhysicsObjectLayerPairFilter が両方向で見る
 	/// </summary>
 	class LayerMaskQueryFilter final : public JPH::ObjectLayerFilter
 	{

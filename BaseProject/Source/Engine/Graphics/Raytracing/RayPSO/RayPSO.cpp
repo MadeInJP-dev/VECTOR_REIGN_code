@@ -50,7 +50,7 @@ namespace Engine::Graphics::Raytracing
 
 
 		// ルートシグネチャとシェーダーの関連付けを行うサブオブジェクトを作っていく
-		auto BuildAndRegistRootSignatureAndAssSubObjectFunc = [&]
+		auto BuildAndRegisterRootSignatureAndAddSubObjectFunc = [&]
 		(
 			BuildSubObjectHelper::LocalRootSignatureSubObject& a_rsSO,
 			BuildSubObjectHelper::ExportAssociationSubObject& a_eaSO,
@@ -93,19 +93,19 @@ namespace Engine::Graphics::Raytracing
 		// レイジェネレーションシェーダーにルートシグネチャがあれば関連付ける
 		if (_pRayGenRootSig)
 		{
-			BuildAndRegistRootSignatureAndAssSubObjectFunc(
+			BuildAndRegisterRootSignatureAndAddSubObjectFunc(
 				_rayGenSigSO, _rayGenAssSO, ELocalRootSignature::RayGen, _rayGenExportName);
 		}
 		// ヒットシェーダーにルートシグネチャがあれば関連付ける
 		if(_pHitRootSig)
 		{
-			BuildAndRegistRootSignatureAndAssSubObjectFunc(
+			BuildAndRegisterRootSignatureAndAddSubObjectFunc(
 				_modelSigSO, _modelAssSO, ELocalRootSignature::PBRMaterialHit, _modelExportName);
 		}
 		// ミスシェーダーにルートシグネチャがあれば関連付ける
 		if(_pMissRootSig)
 		{
-			BuildAndRegistRootSignatureAndAssSubObjectFunc(
+			BuildAndRegisterRootSignatureAndAddSubObjectFunc(
 				_emptySigSO, _emptyAssSO, ELocalRootSignature::Empty, _emptyExportName);
 		}
 

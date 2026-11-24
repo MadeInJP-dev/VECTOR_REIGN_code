@@ -28,7 +28,7 @@
 #include "Core/PhysicsLayer.h"
 #include "Core/PhysicsBroadPhaseLayer/PhysicsBroadPhaseLayer.h"
 #include "Core/PhysicsObjectVsBroadPhaseLayerFilter/PhysicsObjectVsBroadPhaseLayerFilter.h"
-#include "Core/PysicsObjectLayerPairFilter/PysicsObjectLayerPairFilter.h"
+#include "Core/PhysicsObjectLayerPairFilter/PhysicsObjectLayerPairFilter.h"
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Model/Model.h"
@@ -553,7 +553,7 @@ namespace Engine::Physics
 		// レイヤー定義
 		m_upBroadPhaseLayerInterface = std::make_unique<PhysicsBroadPhaseLayer>();
 		m_upObjectVsBroadPhaseLayerFilter = std::make_unique<PhysicsObjectVsBroadPhaseLayerFilter>();
-		m_upObjectLayerPairFilter = std::make_unique<PysicsObjectLayerPairFilter>();
+		m_upObjectLayerPairFilter = std::make_unique<PhysicsObjectLayerPairFilter>();
 
 		// フィジックスシステム
 		m_upPhysicsSystem = std::make_unique<JPH::PhysicsSystem>();

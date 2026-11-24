@@ -84,7 +84,7 @@ namespace Engine::Resource
 		// Apply3D を呼ぶと DirectXTK が例外を投げるため、ここで弾く
 		if (!m_is3D || !m_pAudioManager) return;
 
-		m_upSoundInstance->Apply3D(m_pAudioManager->RefAudioListner(), m_emitter, false);
+		m_upSoundInstance->Apply3D(m_pAudioManager->RefAudioListener(), m_emitter, false);
 	}
 	void SoundInstance::Stop()
 	{

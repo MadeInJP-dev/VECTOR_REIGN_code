@@ -83,7 +83,7 @@ namespace App::Object
 		bool ReserveQuitGame(Engine::GameObject::ObjectContext& a_context);
 
 		// 戻れるか : 閉じられるパネルがあるか、継承先の戻る先があるか
-		// 操作説明(ControllNavigation)の「戻る」を出すかに使う
+		// 操作説明(ControlNavigation)の「戻る」を出すかに使う
 		bool CanGoBack(const Engine::GameObject::ObjectContext& a_context) const;
 
 		// ボタンへ差し込み済みか

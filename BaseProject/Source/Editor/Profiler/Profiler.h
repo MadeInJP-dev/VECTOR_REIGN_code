@@ -88,8 +88,8 @@ namespace Editor
 		void ResetAll();
 
 		// アクセサ
-		void SetAvelageRate(int a_rate) { m_avelageRate = (a_rate > 0) ? a_rate : 1; }
-		int GetAvelageRate() const { return m_avelageRate; }
+		void SetAverageRate(int a_rate) { m_averageRate = (a_rate > 0) ? a_rate : 1; }
+		int GetAverageRate() const { return m_averageRate; }
 
 		/// <summary>
 		/// 平均時間の降順に並べ替え済みの計測結果を取得する
@@ -110,7 +110,7 @@ namespace Editor
 		std::vector<ScopeTimerResult> m_results = {};
 
 		// 平均を求める際の分割レート
-		int m_avelageRate = 60;
+		int m_averageRate = 60;
 		int m_frameCount = 0;
 	};
 }

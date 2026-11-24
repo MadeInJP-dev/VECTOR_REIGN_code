@@ -85,7 +85,7 @@ namespace App::Object
 		if (!_pUserDataResource || !_pUserDataResource->pUserData) return;
 
 		Game::UserData& _userData = *_pUserDataResource->pUserData;
-		_userData.RefDoundSettings() = m_settings;
+		_userData.RefSoundSettings() = m_settings;
 
 		// その場で音を変える。鳴っている音(後ろのゲームの BGM も)へ送り直される
 		if (a_context.pServices && a_context.pServices->pAudioManager)

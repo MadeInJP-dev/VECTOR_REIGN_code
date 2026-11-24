@@ -2,7 +2,7 @@
 
 #include "SwarmRandomWalk/RandomWalkState.h"
 #include "SwarmCharge/ChargeState.h"
-#include "UperAttack/UperAttack.h"
+#include "UpperAttack/UpperAttack.h"
 #include "DiveAttack/DiveAttack.h"
 #include "CoilAttack/CoilAttack.h"
 #include "Reorganize/Reorganize.h"
@@ -47,7 +47,7 @@ namespace App::Object
 		// 作ったものから足していく
 		m_upStates.emplace(ESwarmBossState::RandomWalk, std::make_unique<SwarmBossRandomWalkState>());
 		m_upStates.emplace(ESwarmBossState::Charge, std::make_unique<SwarmBossChargeState>());
-		m_upStates.emplace(ESwarmBossState::UperAttack, std::make_unique<SwarmBossUperAttackState>());
+		m_upStates.emplace(ESwarmBossState::UperAttack, std::make_unique<SwarmBossUpperAttackState>());
 		m_upStates.emplace(ESwarmBossState::DiveAttack, std::make_unique<SwarmBossDiveAttackState>());
 		m_upStates.emplace(ESwarmBossState::CoilAttack, std::make_unique<SwarmBossCoilAttackState>());
 		m_upStates.emplace(ESwarmBossState::Reorganize, std::make_unique<SwarmBossReorganizeState>());

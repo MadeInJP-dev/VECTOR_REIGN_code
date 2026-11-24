@@ -36,7 +36,7 @@ namespace App::System
 				const Component::LocalTransformComponent*    a_transArray
 			)
 			{
-				ENGINE_PROFILE_SCOPE("Physics_SerchGroundRay");
+				ENGINE_PROFILE_SCOPE("Physics_SearchGroundRay");
 				const auto& _physicsWorld = a_ctx.pWorld->GetResource<Engine::Physics::PhysicsWorld>();
 
 				// 地面として見るのは静的なものだけ

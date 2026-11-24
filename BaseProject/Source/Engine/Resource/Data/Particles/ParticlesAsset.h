@@ -49,8 +49,8 @@ namespace Engine::Resource
 		const Core::GUID& GetGUID() const { return m_guid; }
 		const Core::GUID& GetTexGUID() const { return m_texGUID; }		// テクスチャGUID
 		Handle<Texture> GetTexHandle() const { return m_texHandle; }		// テクスチャハンドル
-		float GetInitalSpeedMin() const { return m_initialSpeedMin; }		// 最小初速
-		float GetInitalSpeedMax() const { return m_initialSpeedMax; }		// 最大初速
+		float GetInitialSpeedMin() const { return m_initialSpeedMin; }		// 最小初速
+		float GetInitialSpeedMax() const { return m_initialSpeedMax; }		// 最大初速
 		float GetGravityPow() const { return m_gravityPow; }				// 重力影響度
 		float GetLifeTimeMin() const { return m_lifeTimeMin; }				// 最小生存時間
 		float GetLifeTimeMax() const { return m_lifeTimeMax; }				// 最大生存時間
@@ -84,8 +84,8 @@ namespace Engine::Resource
 
 		// ---- 編集用アクセサ : エディターから直接書き換えるためのもの ----
 		std::string& RefName() { return m_name; }
-		float& RefInitalSpeedMin() { return m_initialSpeedMin; }
-		float& RefInitalSpeedMax() { return m_initialSpeedMax; }
+		float& RefInitialSpeedMin() { return m_initialSpeedMin; }
+		float& RefInitialSpeedMax() { return m_initialSpeedMax; }
 		float& RefGravityPow() { return m_gravityPow; }
 		float& RefLifeTimeMin() { return m_lifeTimeMin; }
 		float& RefLifeTimeMax() { return m_lifeTimeMax; }

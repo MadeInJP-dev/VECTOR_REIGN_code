@@ -65,7 +65,7 @@ namespace Engine::Audio
 		// アクセサ
 		//----------------------------------------------------------------------------------------------------
 		DirectX::AudioEngine* RefAudioEngine() { return m_upAudioEngine.get(); }
-		DirectX::AudioListener& RefAudioListner() { return m_listener; }
+		DirectX::AudioListener& RefAudioListener() { return m_listener; }
 
 		// 出力の設定(エンジン設定の "AudioConfig")。出力音量は次の Update で反映される
 		const AudioConfig& GetConfig() const { return m_config; }
