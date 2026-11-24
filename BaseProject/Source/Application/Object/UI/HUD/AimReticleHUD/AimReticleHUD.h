@@ -22,30 +22,30 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない
+		/// <summary>押されることのない HUD なので、カーソルへの反応を持たない</summary>
 		AimReticleHUD() { m_isHUD = true; }	// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
 
 		// 初期化処理 : レティクルテクスチャの読み込み
 		void PostDeserialize(Engine::GameObject::ObjectContext& a_context) override;
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 判定の円を受け取る
+		/// <summary>更新処理 : 判定の円を受け取る</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 判定の円に合わせて描く
+		/// <summary>描画処理 : 判定の円に合わせて描く</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "AimReticleHUD"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

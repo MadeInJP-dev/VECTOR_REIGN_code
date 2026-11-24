@@ -39,7 +39,7 @@ namespace Core::Math
 #pragma warning(pop)
 
 		//-----------------------------------------------------------------------------------------------------
-		// コンストラクタ : 既定は単位行列
+		/// <summary>コンストラクタ : 既定は単位行列</summary>
 		constexpr Matrix() noexcept
 			: _11(1.0f), _12(0.0f), _13(0.0f), _14(0.0f)
 			, _21(0.0f), _22(1.0f), _23(0.0f), _24(0.0f)
@@ -57,7 +57,7 @@ namespace Core::Math
 			, _41(a_41), _42(a_42), _43(a_43), _44(a_44) {}
 
 		//-----------------------------------------------------------------------------------------------------
-		// DirectX 相互変換
+		/// <summary>DirectX 相互変換</summary>
 		constexpr Matrix(const DirectX::XMFLOAT4X4& a_value) noexcept
 			: _11(a_value._11), _12(a_value._12), _13(a_value._13), _14(a_value._14)
 			, _21(a_value._21), _22(a_value._22), _23(a_value._23), _24(a_value._24)
@@ -74,7 +74,7 @@ namespace Core::Math
 		}
 
 		//-----------------------------------------------------------------------------------------------------
-		// Operators
+		/// <summary>Operators</summary>
 		Matrix operator*(const Matrix& a_other) const noexcept;
 		Matrix& operator*=(const Matrix& a_other) noexcept;
 

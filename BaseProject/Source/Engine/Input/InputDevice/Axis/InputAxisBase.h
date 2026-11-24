@@ -4,8 +4,10 @@ namespace Engine::Input
 {
 	struct InputContext;
 
-	// 単一の軸入力状態を保持する規定クラス
-	// スティックや十字操作などの、二次元入力を保持する
+	/// <summary>
+	/// 単一の軸入力状態を保持する規定クラス
+	/// スティックや十字操作などの、二次元入力を保持する
+	/// </summary>
 	class InputAxisBase
 	{
 	public:
@@ -15,7 +17,7 @@ namespace Engine::Input
 		virtual void PreUpdate() {};
 		virtual void Update(InputContext& a_inputContext) = 0;
 
-		// 強制的に入力をなくす
+		/// <summary>強制的に入力をなくす</summary>
 		void NoInput() { m_axis = Math::Vector2::Zero(); }
 
 		/// <summary>
@@ -28,7 +30,7 @@ namespace Engine::Input
 		/// </remarks>
 		virtual void ResetInput() { NoInput(); }
 
-		// アクセサ
+		/// <summary>アクセサ</summary>
 		void SetValueRate(float a_rate) { m_valueRate = a_rate; }		// レート設定
 
 		/// <summary>
@@ -43,7 +45,7 @@ namespace Engine::Input
 		/// </remarks>
 		void SetPerSecond(bool a_isPerSecond) { m_isPerSecond = a_isPerSecond; }
 
-		// このフレームの経過時間(秒)。コレクターが更新の前に渡す
+		/// <summary>このフレームの経過時間(秒)。コレクターが更新の前に渡す</summary>
 		void SetDeltaTime(float a_deltaTime) { m_deltaTime = a_deltaTime; }
 
 		Math::Vector2 GetState() const;

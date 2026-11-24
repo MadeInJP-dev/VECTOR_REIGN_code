@@ -2,17 +2,15 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// BoidWaveStateComponent
-	//
-	// ワームの体(ボイド)を走る発光ウェーブの計算途中の値。書くのは BoidWaveSystem だけ。
-	//
-	// ・操舵の設定・所属(BoidSteeringParamsComponent / BoidMembershipComponent)とは分ける。
-	//   読むだけの型へ BoidWaveSystem が書き込むと、読む側まで書き手とぶつかり、
-	//   Update フェーズの依存が循環する(ソートが失敗する)。
-	// ・付けるのは SwarmBossController(ボイドの生成時)。プレハブには入れない。
-	// ・実行中の値だけなので保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// ワームの体(ボイド)を走る発光ウェーブの計算途中の値。書くのは BoidWaveSystem だけ。
+	///
+	/// ・操舵の設定・所属(BoidSteeringParamsComponent / BoidMembershipComponent)とは分ける。
+	///   読むだけの型へ BoidWaveSystem が書き込むと、読む側まで書き手とぶつかり、
+	///   Update フェーズの依存が循環する(ソートが失敗する)。
+	/// ・付けるのは SwarmBossController(ボイドの生成時)。プレハブには入れない。
+	/// ・実行中の値だけなので保存しない。
+	/// </summary>
 	struct BoidWaveStateComponent
 	{
 		// 小隊長からの距離 : 一次元距離

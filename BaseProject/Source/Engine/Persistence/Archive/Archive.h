@@ -10,8 +10,10 @@
 
 namespace Engine::Persistence
 {
-	// テスト時にはjson、本番時にはバイナリでデータを管理できるクラス
-	// アーカイブ方式で作成
+	/// <summary>
+	/// テスト時にはjson、本番時にはバイナリでデータを管理できるクラス
+	/// アーカイブ方式で作成
+	/// </summary>
 	class Archive
 	{
 	public:
@@ -38,7 +40,7 @@ namespace Engine::Persistence
 			Load		// 読み込み
 		};
 
-		// モード、ファイルディレクトリを指定して開く
+		/// <summary>モード、ファイルディレクトリを指定して開く</summary>
 		Archive(
 			EMode a_mode, 
 			const std::string& a_fileDir,
@@ -56,14 +58,14 @@ namespace Engine::Persistence
 		//----------------------------------------------------------------------------------
 		Archive(EMode a_mode, nlohmann::json& a_json);
 
-		// クローズ処理を実行
+		/// <summary>クローズ処理を実行</summary>
 		~Archive();
 
 		// 現在の実行モード
 		bool IsSaving() const { return m_mode == EMode::Save; }
 		bool IsLoading() const { return m_mode == EMode::Load; }
 
-		// 基本型のシリアライズ : 構造体はしないように
+		/// <summary>基本型のシリアライズ : 構造体はしないように</summary>
 		template<typename T>
 		void Field(const std::string& a_name,T& a_data);
 
@@ -73,10 +75,10 @@ namespace Engine::Persistence
 		template<size_t N>
 		void Field(const std::string& a_name, char(&a_value)[N]);
 
-		// 文字列型のシリアライズ
+		/// <summary>文字列型のシリアライズ</summary>
 		void StringField(const std::string& a_name, std::string& a_data);
 
-		// ベクターのシリアライズ
+		/// <summary>ベクターのシリアライズ</summary>
 		template<typename T>
 		void VectorField(const std::string& a_name,std::vector<T>& a_data);
 
@@ -132,7 +134,7 @@ namespace Engine::Persistence
 		void GUIDField(const std::string& a_name,Core::GUID& a_guid);
 		void GUIDVectorField(const std::string& a_name, std::vector<Core::GUID>& a_guid);
 
-		// モード取得
+		/// <summary>モード取得</summary>
 		EMode GetMode() const { return m_mode; }
 
 		//----------------------------------------------------------------------------------
@@ -178,12 +180,10 @@ namespace Engine::Persistence
 		bool JsonReadString(const std::string& a_name, std::string& a_outValue);
 		bool JsonReadFloats(const std::string& a_name, float* a_pOutValues, size_t a_count);
 
-		/// <summary>バイナリをまだ読んでよいか</summary>
-		/// <remarks>
-		/// 開いていて、かつ今の区切りの終わりに達していないときだけ true。
-		/// 読み込み側の各フィールドはストリームを直接見ずにここを通すこと
-		/// (でないと区切りの終わりを越えて、次の区切りの中身を読んでしまう)
-		/// </remarks>
+		// バイナリをまだ読んでよいか
+		// 開いていて、かつ今の区切りの終わりに達していないときだけ true。
+		// 読み込み側の各フィールドはストリームを直接見ずにここを通すこと
+		// (でないと区切りの終わりを越えて、次の区切りの中身を読んでしまう)
 		bool CanReadBinary();
 
 	private:
@@ -232,17 +232,17 @@ namespace Engine::Persistence
 
 	};
 
-	//======================================================================================
-	// 区切りを開いて、スコープを抜けるときに閉じる
-	//
-	//     void Foo::Archive(Archive& a_ar, ...)
-	//     {
-	//         Base::Archive(a_ar, ...);
-	//
-	//         Engine::Persistence::ArchiveSection _section(a_ar, "Foo");
-	//         a_ar.Field("Value", m_value);	// Foo のぶんは必ずこの区切りの末尾へ足す
-	//     }
-	//======================================================================================
+	/// <summary>
+	/// 区切りを開いて、スコープを抜けるときに閉じる
+	///
+	///     void Foo::Archive(Archive&amp; a_ar, ...)
+	///     {
+	///         Base::Archive(a_ar, ...);
+	///
+	///         Engine::Persistence::ArchiveSection _section(a_ar, "Foo");
+	///         a_ar.Field("Value", m_value);	// Foo のぶんは必ずこの区切りの末尾へ足す
+	///     }
+	/// </summary>
 	class ArchiveSection
 	{
 	public:

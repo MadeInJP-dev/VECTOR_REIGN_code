@@ -9,7 +9,7 @@
 namespace Engine::Graphics::Pipeline
 {
 
-	// パスのメタ情報
+	/// <summary>パスのメタ情報</summary>
 	struct PassMeta
 	{
 		std::string name = "none";		// 表示名
@@ -29,20 +29,24 @@ namespace Engine::Graphics::Pipeline
 		std::string shadingPassName = {};
 	};
 
-	// パスに付随する関数
+	/// <summary>パスに付随する関数</summary>
 	struct PassFunc
 	{
 		std::function<std::unique_ptr<Pass>()> factory = nullptr;
 	};
 
-	// レンダリングパイプラインを登録する場所
-	// インスタンスは保持しない。あくまで、クラスの型情報を保持して、作成時に渡す用
+	/// <summary>
+	/// レンダリングパイプラインを登録する場所
+	/// インスタンスは保持しない。あくまで、クラスの型情報を保持して、作成時に渡す用
+	/// </summary>
 	class PassMetaRegistry
 	{
 	public:
 
-		// パスの登録 : メタ情報とファクトリを作成して、タイプIDを返す。
-		// a_isFinalPass を立てると「グラフの出口」として扱われる(常駐・削除不可)
+		/// <summary>
+		/// パスの登録 : メタ情報とファクトリを作成して、タイプIDを返す。
+		/// a_isFinalPass を立てると「グラフの出口」として扱われる(常駐・削除不可)
+		/// </summary>
 		template<typename T>
 		ID<Pass> RegisterType(const std::string& a_name, bool a_isFinalPass = false);
 
@@ -52,19 +56,19 @@ namespace Engine::Graphics::Pipeline
 		ID<Pass> GetTypeID(const std::string& a_name) const;		// 名前から
 		ID<Pass> GetTypeID(TypeInfo::TypeKey a_key) const;			// 型キーから(実体は GetTypeChain()->key)
 
-		// メタ情報取得
+		/// <summary>メタ情報取得</summary>
 		const PassMeta* GetMeta(ID<Pass> a_id) const;
 
-		// 登録したファクトリで実体を生成する(未登録なら nullptr)
+		/// <summary>登録したファクトリで実体を生成する(未登録なら nullptr)</summary>
 		std::unique_ptr<Pass> Create(ID<Pass> a_id) const;
 
-		// 全クラス情報(エディターの AddObject 一覧用)
+		/// <summary>全クラス情報(エディターの AddObject 一覧用)</summary>
 		const std::unordered_map<ID<Pass>, PassMeta>& GetAllMeta() const { return m_metaMap; }
 
-		// グラフの出口として登録されているパスの型ID : 無ければ無効値
+		/// <summary>グラフの出口として登録されているパスの型ID : 無ければ無効値</summary>
 		ID<Pass> GetFinalPassTypeID() const;
 
-		// この型がグラフの出口か
+		/// <summary>この型がグラフの出口か</summary>
 		bool IsFinalPassType(ID<Pass> a_id) const;
 
 	private:

@@ -96,7 +96,7 @@ namespace Editor
 		void OnDrawImGui() override;
 		void Release() override;
 
-		// 背景 : Black なら空・フォグ無しのもの、CurrentScene ならゲームのシーンのもの(nullptr)
+		/// <summary>背景 : Black なら空・フォグ無しのもの、CurrentScene ならゲームのシーンのもの(nullptr)</summary>
 		const Engine::Scene::SceneAmbient* GetPreviewAmbient() const override;
 
 	private:

@@ -85,13 +85,13 @@ namespace Engine::Thread
 		// スレッドの登録 : 呼んだスレッド自身を計測対象にする
 		//------------------------------------------------------------------
 
-		// メインスレッド : 普段は Busy で、待機箇所だけ止まっている扱いにする
+		/// <summary>メインスレッド : 普段は Busy で、待機箇所だけ止まっている扱いにする</summary>
 		void BindMainThread();
 
-		// ワーカースレッド : 普段は Idle で、ジョブを実行している間だけ Busy にする
+		/// <summary>ワーカースレッド : 普段は Idle で、ジョブを実行している間だけ Busy にする</summary>
 		void BindWorkerThread(uint32_t a_workerID);
 
-		// 登録を外す : 記録を破棄する前に、登録したスレッド自身で呼ぶこと
+		/// <summary>登録を外す : 記録を破棄する前に、登録したスレッド自身で呼ぶこと</summary>
 		static void UnbindCurrentThread();
 
 		//------------------------------------------------------------------
@@ -104,10 +104,10 @@ namespace Engine::Thread
 		/// <returns>切り替える前の状態 : 戻すときに渡す</returns>
 		static EThreadState EnterState(EThreadState a_next);
 
-		// ジョブを1件実行したことを数える
+		/// <summary>ジョブを1件実行したことを数える</summary>
 		static void CountJob();
 
-		// ほかのワーカーから盗んだことを数える
+		/// <summary>ほかのワーカーから盗んだことを数える</summary>
 		static void CountSteal();
 
 		//------------------------------------------------------------------
@@ -121,7 +121,7 @@ namespace Engine::Thread
 		/// </summary>
 		void EndFrame();
 
-		// 集計結果を捨てて取り直す
+		/// <summary>集計結果を捨てて取り直す</summary>
 		void Reset();
 
 		// アクセサ
@@ -129,7 +129,7 @@ namespace Engine::Thread
 		int GetAverageRate() const { return m_averageRate; }
 		uint32_t GetWorkerCount() const { return m_threadCount > 0 ? m_threadCount - 1 : 0; }
 
-		// 直近で確定した平均 : EndFrame と同じメインスレッドから読むこと
+		/// <summary>直近で確定した平均 : EndFrame と同じメインスレッドから読むこと</summary>
 		const ThreadProfileSnapshot& GetSnapshot() const { return m_snapshot; }
 
 	private:

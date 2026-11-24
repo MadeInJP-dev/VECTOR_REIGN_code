@@ -10,29 +10,27 @@ namespace Engine::Graphics
 
 namespace Engine::Effect
 {
-	//==========================================================================================
-	// TrailNodePool
-	//
-	// トレイルの点の履歴(TrailNode)の置き場。持ち主は GraphicsEngine(ライトと同じ扱い)。
-	// エフェクトはハンドルだけを持ち、毎フレーム AddPoint で点を渡す。
-	//
-	// 持ち主が手放しても(エフェクトを止めた・エンティティが消えた)すぐには消さない。
-	// 残りの点が寿命で消えきるまで描き続け、空になったら返す。
-	// 時間を進めるのと帯を組むのは GraphicsEngine::Execute が1フレームに1回まとめて行う
-	//==========================================================================================
+	/// <summary>
+	/// トレイルの点の履歴(TrailNode)の置き場。持ち主は GraphicsEngine(ライトと同じ扱い)。
+	/// エフェクトはハンドルだけを持ち、毎フレーム AddPoint で点を渡す。
+	///
+	/// 持ち主が手放しても(エフェクトを止めた・エンティティが消えた)すぐには消さない。
+	/// 残りの点が寿命で消えきるまで描き続け、空になったら返す。
+	/// 時間を進めるのと帯を組むのは GraphicsEngine::Execute が1フレームに1回まとめて行う
+	/// </summary>
 	class TrailNodePool
 	{
 	public:
 
-		// 新しいトレイルを借りる
+		/// <summary>新しいトレイルを借りる</summary>
 		Handle<TrailNode> Acquire();
 
 		TrailNode* Ref(const Handle<TrailNode>& a_handle) { return m_pool.Ref(a_handle); }
 
-		// 手放す : 残りの点が消えきったら Update が返す。ハンドルは空にする
+		/// <summary>手放す : 残りの点が消えきったら Update が返す。ハンドルは空にする</summary>
 		void Detach(Handle<TrailNode>& a_handle);
 
-		// 点を古くして、手放されて空になったものを返す
+		/// <summary>点を古くして、手放されて空になったものを返す</summary>
 		void Update(float a_dt);
 
 		/// <summary>
@@ -42,10 +40,10 @@ namespace Engine::Effect
 		/// <param name="a_submitter">積む先</param>
 		void Submit(const Math::Vector3& a_cameraPos, Graphics::DrawSubmitter& a_submitter);
 
-		// すべて捨てる(終了時)
+		/// <summary>すべて捨てる(終了時)</summary>
 		void Release();
 
-		// 生きているトレイルの数(手放されて消えていく途中のものも含む)
+		/// <summary>生きているトレイルの数(手放されて消えていく途中のものも含む)</summary>
 		size_t GetAliveCount() const;
 
 	private:

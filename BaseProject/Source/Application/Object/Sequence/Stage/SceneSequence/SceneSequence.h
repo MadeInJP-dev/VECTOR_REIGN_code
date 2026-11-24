@@ -94,29 +94,29 @@ namespace App::Object
 	{
 	public:
 
-		// 読み込み直後 : ウェーブに載せたシーンのオブジェクトへ、呼ばれるまで出ないよう伝える(Awake より前)
+		/// <summary>読み込み直後 : ウェーブに載せたシーンのオブジェクトへ、呼ばれるまで出ないよう伝える(Awake より前)</summary>
 		void PostDeserialize(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 経過時間を進め、条件を満たしたウェーブを出す
+		/// <summary>更新処理 : 経過時間を進め、条件を満たしたウェーブを出す</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 解放処理 : 借りているBGMを返す
+		/// <summary>解放処理 : 借りているBGMを返す</summary>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "SceneSequence"; }
 
-		// インスペクター : ウェーブの編集と進行状況の表示
+		/// <summary>インスペクター : ウェーブの編集と進行状況の表示</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-		// シーンビューのギズモ : インスペクタで選んだ位置(ウェーブ or 出現位置)を動かす
+		/// <summary>シーンビューのギズモ : インスペクタで選んだ位置(ウェーブ or 出現位置)を動かす</summary>
 		bool DrawGizmo(
 			const Engine::GameObject::ObjectGizmoContext& a_ctx,
 			Engine::GameObject::ObjectContext& a_context) override;

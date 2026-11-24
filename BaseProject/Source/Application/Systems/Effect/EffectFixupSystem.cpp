@@ -31,9 +31,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// エフェクトのハンドルと進行状態を作り直す
-		/// </summary>
+		// エフェクトのハンドルと進行状態を作り直す
 		void RunEffectFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -95,9 +93,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ブーストのスパークと炎のハンドルを解決する
-		/// </summary>
+		// ブーストのスパークと炎のハンドルを解決する
 		void RunBoosterSparkFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -142,9 +138,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 銃口のマズルフラッシュを再生枠へ入れ、ハンドルを解決する
-		/// </summary>
+		// 銃口のマズルフラッシュを再生枠へ入れ、ハンドルを解決する
 		void RunMuzzleEffectFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -184,9 +178,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// オーバーヒートの演出を読み込んでおく
-		/// </summary>
+		// オーバーヒートの演出を読み込んでおく
 		void RunHeatEffectFixup(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

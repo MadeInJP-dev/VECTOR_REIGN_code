@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// カプセルコライダーのテスト用システム
-	// カプセルをコリジョンワールドに問い合わせ、結果をデバッグワイヤーで表示する
+	/// <summary>
+	/// カプセルコライダーのテスト用システム
+	/// カプセルをコリジョンワールドに問い合わせ、結果をデバッグワイヤーで表示する
+	/// </summary>
 	class CapsuleCollisionSystem
 	{
 	public:

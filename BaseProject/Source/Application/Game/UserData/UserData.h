@@ -74,7 +74,7 @@ namespace App::Game
 		void Load();
 		void Save();
 
-		// ユーザーデータすべてのアーカイブ処理
+		/// <summary>ユーザーデータすべてのアーカイブ処理</summary>
 		void Archive(Engine::Persistence::Archive& a_ar);
 
 		/// <summary>
@@ -86,16 +86,16 @@ namespace App::Game
 		/// </remarks>
 		void ApplySoundSettings(Engine::Audio::AudioManager& a_audioManager) const;
 
-		// 画面設定を流し込む(明るさ・ブルーム・ウィンドウモード)。HUD と揺れは使う側が読む
+		/// <summary>画面設定を流し込む(明るさ・ブルーム・ウィンドウモード)。HUD と揺れは使う側が読む</summary>
 		void ApplyGraphicsSettings(Engine::MainEngine& a_engine) const;
 
-		// ゲーム設定を流し込む(FPS の上限)
+		/// <summary>ゲーム設定を流し込む(FPS の上限)</summary>
 		void ApplyGameSettings(Engine::MainEngine& a_engine) const;
 
-		// 視点の設定を流し込む(感度・上下反転)。キーの割り当ては InputActionManager が流す
+		/// <summary>視点の設定を流し込む(感度・上下反転)。キーの割り当ては InputActionManager が流す</summary>
 		void ApplyLookSettings(Engine::MainEngine& a_engine) const;
 
-		// 全部を流し込む : 起動時に一度
+		/// <summary>全部を流し込む : 起動時に一度</summary>
 		void ApplyAll(Engine::MainEngine& a_engine) const;
 
 		// アクセサ

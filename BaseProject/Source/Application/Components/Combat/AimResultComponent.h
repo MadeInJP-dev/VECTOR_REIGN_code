@@ -2,18 +2,16 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// AimResultComponent
-	//
-	// 狙点の結果(ワールド座標の狙点・狙いの向き・当たった相手)。
-	// AimTargetSystem がカメラ正面へレイを飛ばし、その着弾点を書き込む。
-	// 銃はこの座標へ向けて弾を発射する(WeaponMuzzleSystem)。
-	//
-	// ・銃側(子エンティティ)にも付けておくと、AttachmentDispatchSystem が親から狙点をコピーする。
-	// ・人型ボスは HumanoidBossController が偏差撃ちの狙点を書く。
-	// ・毎フレーム書く結果なので、レイの設定(AimConfigComponent)とは型を分けてある。
-	//   AimConfigComponent の必須コンポーネントなので、設定を持つものには自動で付く。保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// 狙点の結果(ワールド座標の狙点・狙いの向き・当たった相手)。
+	/// AimTargetSystem がカメラ正面へレイを飛ばし、その着弾点を書き込む。
+	/// 銃はこの座標へ向けて弾を発射する(WeaponMuzzleSystem)。
+	///
+	/// ・銃側(子エンティティ)にも付けておくと、AttachmentDispatchSystem が親から狙点をコピーする。
+	/// ・人型ボスは HumanoidBossController が偏差撃ちの狙点を書く。
+	/// ・毎フレーム書く結果なので、レイの設定(AimConfigComponent)とは型を分けてある。
+	///   AimConfigComponent の必須コンポーネントなので、設定を持つものには自動で付く。保存しない。
+	/// </summary>
 	struct AimResultComponent
 	{
 		Math::Vector3 pos = { 0.0f,0.0f,0.0f };								// 狙点(ワールド座標)

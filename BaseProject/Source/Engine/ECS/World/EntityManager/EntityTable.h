@@ -50,7 +50,7 @@ namespace Engine::ECS
 		/// </summary>
 		bool IsAlive(const Entity& a_entity);
 
-		// ロケーション操作
+		/// <summary>ロケーション操作</summary>
 		EntityLocation& RefEntityLocation(const Entity& a_entity);
 
 		// アクセサ

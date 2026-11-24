@@ -19,13 +19,13 @@ namespace Engine::Input
 		InputButtonBase() = default;
 		virtual ~InputButtonBase() = default;
 
-		// 入力受付状態にする
+		/// <summary>入力受付状態にする</summary>
 		void PreUpdate() { m_needUpdate = true; }
 
-		// 入力状態の更新 継承先で必須
+		/// <summary>入力状態の更新 継承先で必須</summary>
 		virtual void Update(InputContext& a_inputContext) = 0;
 
-		// 強制的に入力をなしにする
+		/// <summary>強制的に入力をなしにする</summary>
 		void NoInput() { m_state = EState::Free; }
 
 		// アクセサ

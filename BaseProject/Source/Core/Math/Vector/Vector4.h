@@ -31,7 +31,7 @@ namespace Core::Math
 		explicit constexpr Vector4(float a_value) noexcept : x(a_value), y(a_value), z(a_value), w(a_value) {}
 
 		//-----------------------------------------------------------------------------------------------------
-		// DirectX 相互変換
+		/// <summary>DirectX 相互変換</summary>
 		constexpr Vector4(const DirectX::XMFLOAT4& a_value) noexcept
 			: x(a_value.x), y(a_value.y), z(a_value.z), w(a_value.w) {}
 		operator DXSM::Vector4() const noexcept { return DXSM::Vector4(x, y, z, w); }
@@ -67,14 +67,14 @@ namespace Core::Math
 		[[nodiscard]] Vector4 Normalized() const noexcept;
 
 		//-----------------------------------------------------------------------------------------------------
-		// Vector math
+		/// <summary>Vector math</summary>
 		constexpr float Dot(const Vector4& a_other) const noexcept
 		{
 			return x * a_other.x + y * a_other.y + z * a_other.z + w * a_other.w;
 		}
 
 		//-----------------------------------------------------------------------------------------------------
-		// Interpolation
+		/// <summary>Interpolation</summary>
 		static constexpr Vector4 Lerp(const Vector4& a_a, const Vector4& a_b, float a_t) noexcept
 		{
 			return {
@@ -101,7 +101,7 @@ namespace Core::Math
 		static constexpr Vector4 One()  noexcept { return { 1.0f, 1.0f, 1.0f, 1.0f }; }
 	};
 
-	// スカラーが左に来る形
+	/// <summary>スカラーが左に来る形</summary>
 	constexpr Vector4 operator*(float a_scalar, const Vector4& a_value) noexcept { return a_value * a_scalar; }
 }
 

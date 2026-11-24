@@ -1,9 +1,11 @@
 ﻿#pragma once
 namespace Engine::ECS
 {
-	// 当たり判定の結果を受け取るコンポーネント(①方式)。
-	// 毎フレーム先頭で other=INVALID にクリアし、検出システムが埋める。
-	// 反応システム(OnHit)は other != INVALID を見て処理する。
+	/// <summary>
+	/// 当たり判定の結果を受け取るコンポーネント(①方式)。
+	/// 毎フレーム先頭で other=INVALID にクリアし、検出システムが埋める。
+	/// 反応システム(OnHit)は other != INVALID を見て処理する。
+	/// </summary>
 	struct CollisionEvent
 	{
 		Entity            other  = Limits::INVALID_ENTITY;	// 当たった相手(INVALID=未ヒット)

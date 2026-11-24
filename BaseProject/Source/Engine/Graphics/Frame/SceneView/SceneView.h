@@ -15,29 +15,29 @@ namespace Engine::Resource
 
 namespace Engine::Graphics
 {
-	//==========================================================================================
-	// シーンの見え方
-	//
-	// パスが読む「カメラと、その周りの描画設定」をまとめて持つ。
-	//   ・カメラ(ビュー/射影と、GPUへ送る形 : 転置・TAAのジッター・前フレームの行列)
-	//   ・エディターカメラなどの割り込み
-	//   ・カメラ発の画面効果(被写界深度 / ラジアルブラー / 魚眼レンズ)
-	//   ・シーンの環境設定(環境光 / フォグ / ボリュメトリックフォグ / 空)
-	//
-	// 値を入れるのはカメラのシステム(CameraSubmitSystem)とシーン(SceneManager が
-	// Engine::Scene::SceneAmbient から流し込む)、読むのはレンダーパス。GPUへ送る形を作るのは GraphicsEngine::Execute の中(UpdateGPUCameraData)
-	//==========================================================================================
+	/// <summary>
+	/// シーンの見え方
+	///
+	/// パスが読む「カメラと、その周りの描画設定」をまとめて持つ。
+	///   ・カメラ(ビュー/射影と、GPUへ送る形 : 転置・TAAのジッター・前フレームの行列)
+	///   ・エディターカメラなどの割り込み
+	///   ・カメラ発の画面効果(被写界深度 / ラジアルブラー / 魚眼レンズ)
+	///   ・シーンの環境設定(環境光 / フォグ / ボリュメトリックフォグ / 空)
+	///
+	/// 値を入れるのはカメラのシステム(CameraSubmitSystem)とシーン(SceneManager が
+	/// Engine::Scene::SceneAmbient から流し込む)、読むのはレンダーパス。GPUへ送る形を作るのは GraphicsEngine::Execute の中(UpdateGPUCameraData)
+	/// </summary>
 	class SceneView
 	{
 	public:
 
-		// 描画解像度(ジッターの幅を決める)を受け取る
+		/// <summary>描画解像度(ジッターの幅を決める)を受け取る</summary>
 		void Init(UINT a_renderWidth, UINT a_renderHeight);
 
-		// GPUへ送るカメラを確定する : 割り込みを当ててから、転置・ジッター込みの形を作る
+		/// <summary>GPUへ送るカメラを確定する : 割り込みを当ててから、転置・ジッター込みの形を作る</summary>
 		void UpdateGPUCameraData();
 
-		// フレームの終わり : 今フレームだけの画面効果を落とす
+		/// <summary>フレームの終わり : 今フレームだけの画面効果を落とす</summary>
 		void EndFrame();
 
 		//--------------------------------------------------------------------------------------------
@@ -64,10 +64,10 @@ namespace Engine::Graphics
 		void SetCameraOverride(const Math::Matrix& a_worldMat, const Math::Matrix& a_projMat, bool a_isCullByGameCamera);
 		void ClearCameraOverride();
 
-		// 今フレーム、カリング用カメラが描くカメラと別になっているか(UpdateGPUCameraData で確定)
+		/// <summary>今フレーム、カリング用カメラが描くカメラと別になっているか(UpdateGPUCameraData で確定)</summary>
 		bool IsCullCameraSeparated() const { return m_isCullCameraSeparated; }
 
-		// カリング用カメラのビュー×射影(転置前・ジッターなし)。視錐台をワイヤーで出すとき用
+		/// <summary>カリング用カメラのビュー×射影(転置前・ジッターなし)。視錐台をワイヤーで出すとき用</summary>
 		const Math::Matrix& GetCullViewProjMat() const { return m_cullViewProjMat; }
 
 		// 設定(TAA用のジッター)
@@ -172,8 +172,10 @@ namespace Engine::Graphics
 		void SetFogPointLight(const FogPointLightCB& a_data) { m_cbFogPointLight = a_data; }
 		const FogPointLightCB& GetFogPointLight() const { return m_cbFogPointLight; }
 
-		// 環境設定を「何も無い」状態へ戻す : 環境光なし・フォグなし・空なし。
-		// 環境設定を使うシーンが1つも無いときと、持ち主のシーンが消えたときに通す
+		/// <summary>
+		/// 環境設定を「何も無い」状態へ戻す : 環境光なし・フォグなし・空なし。
+		/// 環境設定を使うシーンが1つも無いときと、持ち主のシーンが消えたときに通す
+		/// </summary>
 		void ClearAmbient();
 
 	private:

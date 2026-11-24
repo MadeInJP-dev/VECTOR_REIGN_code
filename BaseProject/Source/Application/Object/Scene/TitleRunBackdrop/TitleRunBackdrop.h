@@ -40,20 +40,20 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : 機体を走らせ、地面を足元へ寄せ、カメラを置く
+		/// <summary>更新処理 : 機体を走らせ、地面を足元へ寄せ、カメラを置く</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "TitleRunBackdrop"; }
 
-		// インスペクター : 機体・地面・カメラと、走り方・映し方
+		/// <summary>インスペクター : 機体・地面・カメラと、走り方・映し方</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

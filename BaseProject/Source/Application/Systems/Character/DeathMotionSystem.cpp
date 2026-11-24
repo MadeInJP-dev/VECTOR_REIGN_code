@@ -162,9 +162,7 @@ namespace App::System
 			return _center;
 		}
 
-		/// <summary>
-		/// 死んだら吹き飛ばし、残った本体を消して留める
-		/// </summary>
+		// 死んだら吹き飛ばし、残った本体を消して留める
 		void RunDeathMotion(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

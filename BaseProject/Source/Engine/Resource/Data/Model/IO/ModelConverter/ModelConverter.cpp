@@ -146,13 +146,7 @@ namespace Engine::Resource::Converter
 			}
 		}
 
-		/// <summary>
-		/// マテリアルのコンバート
-		/// </summary>
-		/// <param name="a_ctx">ビルドコンテキスト</param>
-		/// <param name="a_dstModel">出力モデル</param>
-		/// <param name="a_srcModel">入力モデル : 加工済みの中間素材</param>
-		/// <param name="a_fileDir">モデルのディレクトリパス</param>
+		// マテリアルのコンバート
 		void ConvertMaterial(
 			const ResourceBuildContext& a_ctx,
 			ModelData& a_dstModel,

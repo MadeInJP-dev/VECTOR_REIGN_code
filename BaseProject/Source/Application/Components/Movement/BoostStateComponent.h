@@ -2,15 +2,13 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// BoostStateComponent
-	//
-	// ブーストの実行中の状態(ブースト中か・燃料・踏み込みの残り)。
-	//
-	// ・書くのは RobotBoostSystem と ChargeDashSystem(ダッシュの燃料)。順序は明示で決めてある。
-	//   読むのは見た目・音・UI(Thruster / BoosterEffect / BoostSound / UIGauge)。
-	// ・BoostParamsComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// ブーストの実行中の状態(ブースト中か・燃料・踏み込みの残り)。
+	///
+	/// ・書くのは RobotBoostSystem と ChargeDashSystem(ダッシュの燃料)。順序は明示で決めてある。
+	///   読むのは見た目・音・UI(Thruster / BoosterEffect / BoostSound / UIGauge)。
+	/// ・BoostParamsComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
+	/// </summary>
 	struct BoostStateComponent
 	{
 		bool isBoosting = false;		// 実際に現在ブースト中か(燃料切れなどで押してても飛べない場合があるため)

@@ -49,10 +49,10 @@ namespace App::Object
 		/// <remarks>プールはアプリ寿命なので、返さないとシーンを跨いで溜まり続ける</remarks>
 		void Release(Engine::GameObject::ObjectContext& a_context);
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar);
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context);
 
 		/// <summary>
@@ -61,7 +61,7 @@ namespace App::Object
 		/// <remarks>ポーズ自身のBGMは false にする。自分で絞ってしまうため</remarks>
 		void SetDuckTarget(bool a_isDuckTarget);
 
-		// 鳴らしているか
+		/// <summary>鳴らしているか</summary>
 		bool IsPlaying() const { return m_isStarted; }
 
 		//----------------------------------------------------------------------------------

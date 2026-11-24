@@ -13,18 +13,18 @@ namespace App::Object::Garage
 	class AttachmentList;
 	class PerformanceView;
 
-	//======================================================================================
-	// 選択できるアタッチメント項目を管理するリストクラス
-	//
-	// 全体(どの項目も選んでいない)と、項目を1つ選んで寄った状態を切り替える。
-	// シーンに置き、GarageSequence の子にする。部品は自分の子から型で集める :
-	//   AttachmentPoint(取り付け口ごとに1つ)/ AttachmentList(一覧。1つ)/ PerformanceView(性能の板。1つ)
-	//
-	// ・全体の画面では、全体の入れ物(箱をまとめた UI)を出し、各項目の箱へ今付いている武器を出す。
-	//   箱を押すとその項目を選ぶ。
-	// ・項目を選ぶと全体の入れ物を隠し、一覧と性能の板にその項目を流し込む。
-	// ・毎フレームの処理は進行役(GarageSequence)が Tick で呼ぶ(スポナーを渡すため)
-	//======================================================================================
+	/// <summary>
+	/// 選択できるアタッチメント項目を管理するリストクラス
+	///
+	/// 全体(どの項目も選んでいない)と、項目を1つ選んで寄った状態を切り替える。
+	/// シーンに置き、GarageSequence の子にする。部品は自分の子から型で集める :
+	///   AttachmentPoint(取り付け口ごとに1つ)/ AttachmentList(一覧。1つ)/ PerformanceView(性能の板。1つ)
+	///
+	/// ・全体の画面では、全体の入れ物(箱をまとめた UI)を出し、各項目の箱へ今付いている武器を出す。
+	///   箱を押すとその項目を選ぶ。
+	/// ・項目を選ぶと全体の入れ物を隠し、一覧と性能の板にその項目を流し込む。
+	/// ・毎フレームの処理は進行役(GarageSequence)が Tick で呼ぶ(スポナーを渡すため)
+	/// </summary>
 	class AttachmentPointList final : public Engine::GameObject::BaseObject
 	{
 	public:
@@ -89,49 +89,26 @@ namespace App::Object::Garage
 
 	private:
 
-		/// <summary>
-		/// 子から部品を型で集め直す。項目が変わったら箱へ差し込み直す
-		/// </summary>
+		// 子から部品を型で集め直す。項目が変わったら箱へ差し込み直す
 		void CollectChildren();
 
-		/// <summary>
-		/// 箱のボタンへ「押されたらその項目を選ぶ」を差し込む
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 箱のボタンへ「押されたらその項目を選ぶ」を差し込む
 		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 選ぶ項目を切り替える : 一覧を開け閉めし、全体の入れ物を出し分ける
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pSpawner">機体を出したスポナー</param>
-		/// <param name="a_pPoint">選ぶ項目。nullptr なら全体</param>
+		// 選ぶ項目を切り替える : 一覧を開け閉めし、全体の入れ物を出し分ける
 		void Select(Engine::GameObject::ObjectContext& a_context, PlayerSpawner* a_pSpawner, AttachmentPoint* a_pPoint);
 
-		/// <summary>
-		/// GUID から集めた項目を探す
-		/// </summary>
-		/// <param name="a_guid">項目の GUID</param>
-		/// <returns>無ければ nullptr</returns>
+		// GUID から集めた項目を探す
+		// 戻り値 : 無ければ nullptr
 		AttachmentPoint* FindPoint(const Core::GUID& a_guid) const;
 
-		/// <summary>
-		/// 全体の入れ物の表示を、今の状態に合わせる
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 全体の入れ物の表示を、今の状態に合わせる
 		void ApplyVisible(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 箱を光らせ始める(装備を確定して全体へ戻ったとき、どの箱が変わったか分かるように)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pPoint">光らせる項目</param>
+		// 箱を光らせ始める(装備を確定して全体へ戻ったとき、どの箱が変わったか分かるように)
 		void StartBoxFlash(Engine::GameObject::ObjectContext& a_context, const AttachmentPoint* a_pPoint);
 
-		/// <summary>
-		/// 箱の光りを進める(下地の濃さを強くしてから元へ戻す)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 箱の光りを進める(下地の濃さを強くしてから元へ戻す)
 		void UpdateBoxFlash(Engine::GameObject::ObjectContext& a_context);
 
 	private:

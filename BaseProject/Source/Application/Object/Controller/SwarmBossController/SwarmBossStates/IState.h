@@ -163,9 +163,11 @@ namespace App::Object
 		virtual void Archive(Engine::Persistence::Archive& /*a_ar*/) {}
 		virtual void DrawInspector() {}
 
-		// 後から足した調整値。バイナリは書いた順に読むので、Archive へ混ぜずにこちらへ書く。
-		// ステートごとに区切り(ステートの名前)で囲んで、持ち主の保存値の末尾で呼ばれる。
-		// 足すときはここの末尾へ
+		/// <summary>
+		/// 後から足した調整値。バイナリは書いた順に読むので、Archive へ混ぜずにこちらへ書く。
+		/// ステートごとに区切り(ステートの名前)で囲んで、持ち主の保存値の末尾で呼ばれる。
+		/// 足すときはここの末尾へ
+		/// </summary>
 		virtual void ArchiveAppended(Engine::Persistence::Archive& /*a_ar*/) {}
 	};
 }

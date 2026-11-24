@@ -33,7 +33,7 @@ namespace Engine::Thread
 	{
 		Job() = default;
 
-		// ミューテックスとアトミックを持つのでコピーもムーブも不可
+		/// <summary>ミューテックスとアトミックを持つのでコピーもムーブも不可</summary>
 		Job(const Job&) = delete;
 		Job& operator=(const Job&) = delete;
 

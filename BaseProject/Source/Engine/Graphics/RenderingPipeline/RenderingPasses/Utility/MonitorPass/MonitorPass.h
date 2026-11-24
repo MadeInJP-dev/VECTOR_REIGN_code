@@ -40,7 +40,7 @@ namespace Engine::Graphics::Pipeline
 
 		void SetupSlots() override;
 
-		// 出力の形を入力に合わせる : CopyResource は形が一致していないと通らない
+		/// <summary>出力の形を入力に合わせる : CopyResource は形が一致していないと通らない</summary>
 		void OnLinksResolved() override;
 
 		void Compile(const PassContext& a_context) override;
@@ -49,20 +49,21 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// コードから組むとき用 : 出力の名前を決める。
-		// フォーマットと大きさは入力からもらうので指定しない
+		/// <summary>
+		/// コードから組むとき用 : 出力の名前を決める。
+		/// フォーマットと大きさは入力からもらうので指定しない
+		/// </summary>
 		void Configure(const std::string& a_resourceName)
 		{
 			m_params.resourceName = a_resourceName;
 			ApplyOutput();
 		}
 
-		// ノードに出しているテクスチャ : 持っていなければ nullptr
+		/// <summary>ノードに出しているテクスチャ : 持っていなければ nullptr</summary>
 		const Resource::Texture* GetPreviewTexture() const { return m_upPreviewTex.get(); }
 
 		//----------------------------------------------------------------------------------
-		// 編集対象の値 : エディターはここだけを触る
-		//----------------------------------------------------------------------------------
+		/// <summary>編集対象の値 : エディターはここだけを触る</summary>
 		struct Params
 		{
 			// 写し先のリソース名 : ノードごとに変える。
@@ -79,7 +80,7 @@ namespace Engine::Graphics::Pipeline
 		};
 		Params& RefParams() { return m_params; }
 
-		// スロットへ出力の設定を反映する
+		/// <summary>スロットへ出力の設定を反映する</summary>
 		void ApplyOutput();
 
 		//----------------------------------------------------------------------------------

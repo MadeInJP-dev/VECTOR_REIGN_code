@@ -2,12 +2,10 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// CameraFovResponseComponent
-	//
-	// 速さに応じて画角を広げる設定。カメラ本体に付ける。
-	// 基準の画角(CameraParamComponent::fovY)は触らず、上乗せ分を fovBoost へ書く。
-	//==========================================================================================
+	/// <summary>
+	/// 速さに応じて画角を広げる設定。カメラ本体に付ける。
+	/// 基準の画角(CameraParamComponent::fovY)は触らず、上乗せ分を fovBoost へ書く。
+	/// </summary>
 	struct CameraFovResponseComponent
 	{
 		float fovAddAtSpeed	= 22.0f;	// 全開(speed01 = 1)のときに足す画角(度)

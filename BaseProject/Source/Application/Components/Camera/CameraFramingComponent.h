@@ -52,7 +52,7 @@ namespace App::Component
 		// 構図(注視点オフセット)の追従レート
 		float lookAtRate = 12.0f;
 
-		// デッドゾーン領域をクランプして返す
+		/// <summary>デッドゾーン領域をクランプして返す</summary>
 		Math::Vector2 GetSafeHalfExtents() const
 		{
 			return {
@@ -61,7 +61,7 @@ namespace App::Component
 			};
 		}
 
-		// スクリーンデッドゾーンの領域をクランプして返す
+		/// <summary>スクリーンデッドゾーンの領域をクランプして返す</summary>
 		Math::Vector2 GetScreenHalfExtents() const
 		{
 			return {

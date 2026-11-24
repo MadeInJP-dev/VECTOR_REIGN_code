@@ -32,7 +32,7 @@ namespace Editor::Build
 	{
 	public:
 
-		// 集める。返すのはパス順に並べた GUID
+		/// <summary>集める。返すのはパス順に並べた GUID</summary>
 		std::vector<Core::GUID> Collect(const BuildContext& a_context, const std::vector<Core::GUID>& a_recordedGUIDVec);
 
 		/// <summary>

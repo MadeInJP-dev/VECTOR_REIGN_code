@@ -10,7 +10,7 @@
 namespace App::System
 {
 	//==============================================================================
-	// DebugKillSystem
+	// DebugKillSystem(開発用。デバッグキーの「倒す」)
 	//
 	// デバッグキーで「倒す」と予約されたもの(DebugCommandResource の killReservedVec)を、
 	// 体力切れと同じ形で死亡状態へ入れる。

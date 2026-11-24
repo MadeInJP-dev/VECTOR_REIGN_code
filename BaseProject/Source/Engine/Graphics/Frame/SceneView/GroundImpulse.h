@@ -11,7 +11,7 @@ namespace Engine::Graphics
 	// グラウンドフィールドに伝える衝撃の最大数
 	inline constexpr uint32_t MAX_GROUND_IMPULSES = 64;
 
-	// グラウンドフィールドに伝える衝撃
+	/// <summary>グラウンドフィールドに伝える衝撃</summary>
 	struct GroundImpulse
 	{
 		Math::Vector3 pos;

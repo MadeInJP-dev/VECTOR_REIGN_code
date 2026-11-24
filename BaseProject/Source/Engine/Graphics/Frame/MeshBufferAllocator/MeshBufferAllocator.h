@@ -79,7 +79,7 @@ namespace Engine::Graphics
 		RangeHandle<DirectX::MeshletTriangle> AllocateTriangles(const Resource::ResourceBuildContext& a_ctx, const std::vector<DirectX::MeshletTriangle>& a_triangles);	// 三角形インデックス
 		RangeHandle<DirectX::CullData> AllocateCullData(const Resource::ResourceBuildContext& a_ctx, const std::vector<DirectX::CullData>& a_cullData);					// カリングデータ
 
-		// 転送を伴わないもの : GPU側で書き込むだけの領域確保
+		/// <summary>転送を伴わないもの : GPU側で書き込むだけの領域確保</summary>
 		RangeHandle<Resource::AnimatedVertex> AllocateAnimatedVertex(UINT a_size);											// 動的頂点
 		//--------------------------------------------------------------------------------------------
 		// ハンドルの返却
@@ -100,7 +100,7 @@ namespace Engine::Graphics
 		const D3D12::MegaStructuredBuffer<Resource::MeshSkinVertex>& GetSkinVertexBuffer() const { return m_skinVertexBuffer; }
 		const D3D12::MegaStructuredBuffer<uint32_t>& GetIndexBuffer() const { return m_indexBuffer; }
 		const D3D12::MegaRWStructuredBuffer<Resource::AnimatedVertex>& GetAnimatedVertexBuffer() const { return m_animatedVertexBuffer; }
-		// モーションベクター用 : 前フレームのスキニング済み頂点(今フレームの値をスキニング前にコピーして保持)
+		/// <summary>モーションベクター用 : 前フレームのスキニング済み頂点(今フレームの値をスキニング前にコピーして保持)</summary>
 		const D3D12::MegaRWStructuredBuffer<Math::Vector3>& GetPrevAnimatedPositionBuffer() const { return m_prevAnimatedPositionBuffer; }
 
 		D3D12::MegaStructuredBuffer<Resource::MeshVertexPacked>& RefStaticVertexBuffer() { return m_staticVerticesBuffer; }

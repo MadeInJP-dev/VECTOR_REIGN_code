@@ -81,7 +81,7 @@ namespace Engine
 // ========================================================================================================
 namespace std
 {
-	// ハンドルのハッシュ登録
+	/// <summary>ハンドルのハッシュ登録</summary>
 	template<typename T>
 	struct hash<Engine::Handle<T>>
 	{

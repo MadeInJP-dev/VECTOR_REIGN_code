@@ -43,19 +43,21 @@ namespace Engine::Graphics::Pipeline
 		}
 		bool operator!=(const ResourceID& a_other) const { return !(*this == a_other); }
 
-		// パスの出力ピンから起こす : 同じクラスを何個置いても別物になる
+		/// <summary>パスの出力ピンから起こす : 同じクラスを何個置いても別物になる</summary>
 		static ResourceID FromOutputSlot(const Core::GUID& a_passGUID, uint32_t a_slotID);
 
-		// グラフの外から差し込まれるリソースから起こす。
-		// 作り手のパスが居ないので GUID は空のまま。
-		// パスの出力は必ず有効なGUIDを持つので、こちらとぶつかることはない
+		/// <summary>
+		/// グラフの外から差し込まれるリソースから起こす。
+		/// 作り手のパスが居ないので GUID は空のまま。
+		/// パスの出力は必ず有効なGUIDを持つので、こちらとぶつかることはない
+		/// </summary>
 		static ResourceID FromImportName(const std::string& a_name);
 	};
 }
 
 namespace std
 {
-	// 仮想リソースの対応表の鍵に使う
+	/// <summary>仮想リソースの対応表の鍵に使う</summary>
 	template<>
 	struct hash<Engine::Graphics::Pipeline::ResourceID>
 	{

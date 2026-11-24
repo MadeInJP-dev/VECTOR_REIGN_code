@@ -2,16 +2,14 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// DesiredVelocityComponent
-	//
-	// 目標速度。移動・AI・重力・ブーストなど、動かしたい側が書く。
-	//
-	// ・MovementParamsComponent を持つものは、積分(MovementIntegrationSystem)が
-	//   加減速を掛けて実速度(ActualVelocityComponent)へ寄せ、その実速度で進む。
-	// ・持たないもの(弾・ボイドなど)は加減速が無いので、この値がそのまま実速度として
-	//   積分される(PositionIntegrationSystem)。
-	//==========================================================================================
+	/// <summary>
+	/// 目標速度。移動・AI・重力・ブーストなど、動かしたい側が書く。
+	///
+	/// ・MovementParamsComponent を持つものは、積分(MovementIntegrationSystem)が
+	///   加減速を掛けて実速度(ActualVelocityComponent)へ寄せ、その実速度で進む。
+	/// ・持たないもの(弾・ボイドなど)は加減速が無いので、この値がそのまま実速度として
+	///   積分される(PositionIntegrationSystem)。
+	/// </summary>
 	struct DesiredVelocityComponent
 	{
 		Math::Vector3 value = { 0.0f, 0.0f, 0.0f };

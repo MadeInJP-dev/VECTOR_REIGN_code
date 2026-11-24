@@ -52,17 +52,19 @@ namespace Engine::Input
 	{
 		ActionID id = 0;
 
-		// 番号でそのまま指定する
+		/// <summary>番号でそのまま指定する</summary>
 		constexpr ActionKey(ActionID a_id) : id(a_id) {}
 
-		// ゲーム側の enum class をそのまま渡す
+		/// <summary>ゲーム側の enum class をそのまま渡す</summary>
 		template<ActionEnum T>
 		constexpr ActionKey(T a_action) : id(ToActionID(a_action)) {}
 
-		// 名前で指定する(ハッシュを通して番号にする)
-		// 文字列リテラル・std::string・std::string_view をまとめてここで受ける。
-		// const char* を個別に受けると、数値の 0 が「番号」と「空ポインタ」の
-		// どちらとも取れてしまい呼び出しが曖昧になるため、条件付きの一本にしてある
+		/// <summary>
+		/// 名前で指定する(ハッシュを通して番号にする)
+		/// 文字列リテラル・std::string・std::string_view をまとめてここで受ける。
+		/// const char* を個別に受けると、数値の 0 が「番号」と「空ポインタ」の
+		/// どちらとも取れてしまい呼び出しが曖昧になるため、条件付きの一本にしてある
+		/// </summary>
 		template<ActionName T>
 		constexpr ActionKey(const T& a_name) : id(ToActionID(std::string_view(a_name))) {}
 

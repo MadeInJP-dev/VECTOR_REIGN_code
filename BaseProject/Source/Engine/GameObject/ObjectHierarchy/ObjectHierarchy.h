@@ -23,7 +23,7 @@ namespace Engine::GameObject
 	{
 	public:
 
-		// 1つのオブジェクトのつながり
+		/// <summary>1つのオブジェクトのつながり</summary>
 		struct Node
 		{
 			ObjectHandle parentHandle = {};					// 親(無効なら根)

@@ -17,7 +17,7 @@ namespace Engine::Resource { class ResourceManager; }
 
 namespace App::Object::Decoration::Internal
 {
-	// 度で回す : SpriteTransform::IsPointInside と同じ向き(時計回り)
+	/// <summary>度で回す : SpriteTransform::IsPointInside と同じ向き(時計回り)</summary>
 	inline Math::Vector2 RotateDeg(const Math::Vector2& a_value, float a_degree)
 	{
 		if (a_degree == 0.0f) return a_value;
@@ -55,8 +55,7 @@ namespace App::Object::Decoration::Internal
 	//======================================================================================
 
 	//--------------------------------------------------------------------------------------
-	// アニメーションを合成した結果
-	//--------------------------------------------------------------------------------------
+	/// <summary>アニメーションを合成した結果</summary>
 	struct AnimResult
 	{
 		Math::Vector2 positionAdd = {};				// 位置へ足す(px, 親の倍率が掛かる前)
@@ -78,7 +77,7 @@ namespace App::Object::Decoration::Internal
 		const std::optional<UIProceduralAnimation>& a_opOscillation,
 		const std::optional<UIReaction>& a_opReaction);
 
-	// 旧 Decoration 用
+	/// <summary>旧 Decoration 用</summary>
 	AnimResult MakeAnimResult(const Decoration& a_decoration);
 
 	/// <summary>
@@ -108,10 +107,10 @@ namespace App::Object::Decoration::Internal
 	// 見出しから中身までを出す。プリセットで触れなくするときは呼び出し側で DisabledScope を張る
 	//======================================================================================
 
-	// カーソルへの反応 : 値が変わったら true
+	/// <summary>カーソルへの反応 : 値が変わったら true</summary>
 	bool DrawReactionInspector(std::optional<UIReaction>& a_opReaction);
 
-	// トゥイーンと揺れ : 値が変わったら true
+	/// <summary>トゥイーンと揺れ : 値が変わったら true</summary>
 	bool DrawAnimationInspector(
 		std::optional<UIAnimation>& a_opTween,
 		std::optional<UIProceduralAnimation>& a_opOscillation);
@@ -121,8 +120,7 @@ namespace App::Object::Decoration::Internal
 	//======================================================================================
 
 	//--------------------------------------------------------------------------------------
-	// 合成の元になる飾り1つぶんの値 : 親からの相対
-	//--------------------------------------------------------------------------------------
+	/// <summary>合成の元になる飾り1つぶんの値 : 親からの相対</summary>
 	struct ResolveSource
 	{
 		Math::Vector2	offsetPos	= {};					// 親のピボット位置からのずれ(px, 親の回転前)
@@ -138,8 +136,7 @@ namespace App::Object::Decoration::Internal
 	};
 
 	//--------------------------------------------------------------------------------------
-	// 親と合成したあとの状態
-	//--------------------------------------------------------------------------------------
+	/// <summary>親と合成したあとの状態</summary>
 	struct Resolved
 	{
 		Math::Vector2 anchorPos = {};	// ピボットが乗るスクリーン座標(px)
@@ -178,7 +175,7 @@ namespace App::Object::Decoration::Internal
 		Engine::Graphics::UIEffectDesc effect = {};
 	};
 
-	// 飾り1つを親と合成する
+	/// <summary>飾り1つを親と合成する</summary>
 	Resolved Resolve(
 		const ResolveSource& a_source,
 		const AnimResult& a_anim,
@@ -186,7 +183,7 @@ namespace App::Object::Decoration::Internal
 		const ParentOption& a_parentOp,
 		const DrawOverride& a_override);
 
-	// 板ポリ用の白テクスチャ
+	/// <summary>板ポリ用の白テクスチャ</summary>
 	Engine::Handle<Engine::Resource::Texture> GetWhiteTexture(Engine::Resource::ResourceManager& a_resourceManager);
 
 	/// <summary>
@@ -215,8 +212,7 @@ namespace App::Object::Decoration::Internal
 		const Math::Color& a_edgeColor);
 
 	//--------------------------------------------------------------------------------------
-	// 文字の組み方 : 倍率を掛ける前の値
-	//--------------------------------------------------------------------------------------
+	/// <summary>文字の組み方 : 倍率を掛ける前の値</summary>
 	struct TextLayout
 	{
 		Engine::Handle<Engine::Resource::Font> fontHandle = {};

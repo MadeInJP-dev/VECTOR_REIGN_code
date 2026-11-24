@@ -32,14 +32,14 @@ namespace App::Object
 
 	public:
 
-		// 選択肢1つ
+		/// <summary>選択肢1つ</summary>
 		struct Choice
 		{
 			EnumType value;
 			const char* name;	// 表示名(選択欄と候補の文字の飾りへ書き込む)
 		};
 
-		// 選択肢の表を渡して作る。並びが候補の上からの並びになる
+		/// <summary>選択肢の表を渡して作る。並びが候補の上からの並びになる</summary>
 		OptionEnumSelector(std::initializer_list<Choice> a_choices) : m_choiceVec(a_choices)
 		{
 			m_nameVec.reserve(m_choiceVec.size());
@@ -67,10 +67,10 @@ namespace App::Object
 			return _isChanged;
 		}
 
-		// 選んでいる値(最後に Update へ渡した値か、そこから選び直した値)
+		/// <summary>選んでいる値(最後に Update へ渡した値か、そこから選び直した値)</summary>
 		EnumType GetValue() const { return m_value; }
 
-		// 値の表示名 : 表に無ければ enum の名前そのもの
+		/// <summary>値の表示名 : 表に無ければ enum の名前そのもの</summary>
 		std::string GetName(EnumType a_value) const
 		{
 			for (const Choice& _choice : m_choiceVec)

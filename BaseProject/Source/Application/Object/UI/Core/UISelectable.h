@@ -5,20 +5,20 @@
 
 namespace App::Object
 {
-	//======================================================================================
-	// 反応する UI の土台 : カーソル・キー・パッドで乗られ、押される UI はこれを継承する
-	//
-	// UIBase に足すのは次のもの(中身は UIInteraction)。
-	//   ・乗った・押した・押し切った(IsHovered / IsPressed / IsClicked)と、触れるか(Interactable)
-	//   ・乗った音・押した音
-	//   ・項目移動(UINavigationGroup)の前・次・左・右の UI と、選ばれているか(IsNavFocused)
-	//
-	// 重なったときは手前の1つだけが反応する。触れる間は名乗り続けるので、裏の UI も塞ぐ。
-	// カーソルを通したい(奥の UI を押させたい)ものは Interactable を切ること。
-	//
-	// 反応せずに遮るだけでよいもの(窓の裏を押させない板など)は UIElement の BlockCursor を使う。
-	// 押されて何をするかは持たない(UIButton の SetOnClick や、進行役が IsClicked を見る)
-	//======================================================================================
+	/// <summary>
+	/// 反応する UI の土台 : カーソル・キー・パッドで乗られ、押される UI はこれを継承する
+	///
+	/// UIBase に足すのは次のもの(中身は UIInteraction)。
+	///   ・乗った・押した・押し切った(IsHovered / IsPressed / IsClicked)と、触れるか(Interactable)
+	///   ・乗った音・押した音
+	///   ・項目移動(UINavigationGroup)の前・次・左・右の UI と、選ばれているか(IsNavFocused)
+	///
+	/// 重なったときは手前の1つだけが反応する。触れる間は名乗り続けるので、裏の UI も塞ぐ。
+	/// カーソルを通したい(奥の UI を押させたい)ものは Interactable を切ること。
+	///
+	/// 反応せずに遮るだけでよいもの(窓の裏を押させない板など)は UIElement の BlockCursor を使う。
+	/// 押されて何をするかは持たない(UIButton の SetOnClick や、進行役が IsClicked を見る)
+	/// </summary>
 	class UISelectable : public UIBase
 	{
 	public:
@@ -44,7 +44,7 @@ namespace App::Object
 		/// <remarks>継承先で持つ場合は、先頭で UISelectable::Archive を呼び、自分のぶんは別の区切りに入れること</remarks>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
-		// 触れる間は、反応しない UI と同じく裏の UI へカーソルを渡さない
+		/// <summary>触れる間は、反応しない UI と同じく裏の UI へカーソルを渡さない</summary>
 		bool IsCursorBlocker() const override { return m_interaction.isInteractable; }
 
 		/// <summary>
@@ -57,13 +57,13 @@ namespace App::Object
 		// カーソルへの反応
 		//-----------------------------------------------------------------------
 
-		// カーソルが乗っているか(項目移動で選ばれている間も立つ)
+		/// <summary>カーソルが乗っているか(項目移動で選ばれている間も立つ)</summary>
 		bool IsHovered() const { return m_interaction.isHovered; }
 
-		// 押されている最中か(押しっぱなし)
+		/// <summary>押されている最中か(押しっぱなし)</summary>
 		bool IsPressed() const { return m_interaction.isPressed; }
 
-		// このフレームに押し切られたか(押して離した瞬間だけ true)
+		/// <summary>このフレームに押し切られたか(押して離した瞬間だけ true)</summary>
 		bool IsClicked() const { return m_interaction.isClicked; }
 
 		// 触れるかどうか。切ると乗っても押しても反応せず(Disabled 扱い)、裏の UI も塞がない
@@ -76,7 +76,7 @@ namespace App::Object
 		// 前・次(上下)と左・右の UI を GUID で持って保存する。実際に選択を動かすのは UINavigationGroup
 		//-----------------------------------------------------------------------
 
-		// 項目移動で選ばれているか(IsHovered も立つ)
+		/// <summary>項目移動で選ばれているか(IsHovered も立つ)</summary>
 		bool IsNavFocused() const { return m_interaction.isNavFocused; }
 
 		// 前・次の UI の GUID(空なら無し)

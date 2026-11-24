@@ -18,9 +18,7 @@ namespace Engine::Graphics::Animation
 		False			// 偽
 	};
 
-	//===========================================
-	// 一つの遷移矢印が持つ比較条件
-	//===========================================
+	/// <summary>一つの遷移矢印が持つ比較条件</summary>
 	struct TransitionCondition
 	{
 		UINT paramHash = 0;						// パラメータ名ハッシュ
@@ -40,12 +38,12 @@ namespace Engine::Graphics::Animation
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//===========================================
-	// ノード間の遷移矢印
-	//
-	// 遷移元ノードの outArrows に値で入る。GUID は持たない。
-	// 外から矢印を指すものが無く、並び順そのものが優先度(先に条件を満たしたものが勝つ)になるため。
-	//===========================================
+	/// <summary>
+	/// ノード間の遷移矢印
+	///
+	/// 遷移元ノードの outArrows に値で入る。GUID は持たない。
+	/// 外から矢印を指すものが無く、並び順そのものが優先度(先に条件を満たしたものが勝つ)になるため。
+	/// </summary>
 	struct TransitionArrow
 	{
 		Core::GUID dstNodeGUID = {};	// 遷移先

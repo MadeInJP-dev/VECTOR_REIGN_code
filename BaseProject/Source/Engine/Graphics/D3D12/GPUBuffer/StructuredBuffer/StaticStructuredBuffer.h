@@ -13,7 +13,7 @@ namespace Engine::Graphics::D3D12
 		~StaticStructuredBuffer() override = default;
 		NON_COPYABLE_MOVABLE(StaticStructuredBuffer);
 
-		// 作成
+		/// <summary>作成</summary>
 		void Create(Graphics::D3D12::Device* a_pDevice, DescriptorHeapManager* a_pHeapManager, Graphics::D3D12::GraphicsCommandList* a_pCmdList,UINT a_elementNum,const T* a_pInitData);
 
 		// アクセサ

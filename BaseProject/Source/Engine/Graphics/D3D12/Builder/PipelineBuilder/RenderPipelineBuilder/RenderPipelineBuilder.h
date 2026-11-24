@@ -9,10 +9,10 @@ namespace Engine::Graphics::D3D12
 		RenderPipelineBuilder();
 		~RenderPipelineBuilder();
 
-		// 識別用
+		/// <summary>識別用</summary>
 		void SetName(const std::string& a_name);
 
-		// ルートシグネチャ
+		/// <summary>ルートシグネチャ</summary>
 		void SetRootSignature(const Handle<ID3D12RootSignature>& a_handle);
 
 		// ==========================================================
@@ -69,7 +69,7 @@ namespace Engine::Graphics::D3D12
 		// ゲッター (ManagerがPSOを構築する際に使用)
 		// ==========================================================
 		const std::string& GetName() const { return m_name; }
-		// 実体はここでは持たない。PSO生成時に PipelineStateManager が引く
+		/// <summary>実体はここでは持たない。PSO生成時に PipelineStateManager が引く</summary>
 		const Handle<ID3D12RootSignature>& GetRootSignatureHandle() const { return m_rootSigHandle; }
 
 		const D3D12_SHADER_BYTECODE& GetVS() const { return m_vs; }

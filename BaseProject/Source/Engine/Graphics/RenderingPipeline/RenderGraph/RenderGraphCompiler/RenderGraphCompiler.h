@@ -20,11 +20,11 @@ namespace Engine::Graphics::Pipeline
 	class RenderGraph;
 	class VirtualResource;
 
-	// =====================================================================================
-	// コンパイル結果
-	//
-	// 実行に必要なものはこれで全部。失敗したときは isSuccess が false で中身は空
-	// =====================================================================================
+	/// <summary>
+	/// コンパイル結果
+	///
+	/// 実行に必要なものはこれで全部。失敗したときは isSuccess が false で中身は空
+	/// </summary>
 	struct CompileResult
 	{
 		bool isSuccess = false;								// 実行できる形になったか

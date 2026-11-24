@@ -57,7 +57,7 @@ namespace App::Object
 		/// <param name="a_handle">外す UI のハンドル。一覧に無ければ何もしない</param>
 		void Unregister(const Engine::GameObject::ObjectHandle& a_handle);
 
-		// 一覧に載っている UI の数(もう消えたものを指していても数える)
+		/// <summary>一覧に載っている UI の数(もう消えたものを指していても数える)</summary>
 		size_t GetCount() const { return m_handles.size(); }
 
 		/// <summary>
@@ -99,10 +99,10 @@ namespace App::Object
 		// ここは「どれが上か」だけを持つ(パネルが表示の切り替わりを知らせてくる)
 		//-----------------------------------------------------------------------
 
-		// パネルを開く(出して一番上へ積む)
+		/// <summary>パネルを開く(出して一番上へ積む)</summary>
 		void Open(UIScreen& a_screen);
 
-		// パネルを閉じる(隠して積み重ねから外す)
+		/// <summary>パネルを閉じる(隠して積み重ねから外す)</summary>
 		void Close(UIScreen& a_screen);
 
 		/// <summary>
@@ -112,7 +112,7 @@ namespace App::Object
 		/// <remarks>モーダルのパネルより下にあるものは閉じない(見えている窓を飛ばして裏を閉じない)</remarks>
 		bool Back();
 
-		// 戻るで閉じられるパネルがあるか(Back が何かを閉じるか。操作説明の「戻る」の出し入れ用)
+		/// <summary>戻るで閉じられるパネルがあるか(Back が何かを閉じるか。操作説明の「戻る」の出し入れ用)</summary>
 		bool CanBack() const;
 
 		/// <summary>
@@ -131,10 +131,10 @@ namespace App::Object
 		/// <returns>一番上が 0。積まれていなければ -1</returns>
 		int FindScreenDepth(const Engine::GameObject::ObjectHandle& a_handle) const;
 
-		// パネルが開いた(UIScreen が表示の切り替わりで呼ぶ)。もう積まれていれば一番上へ移す
+		/// <summary>パネルが開いた(UIScreen が表示の切り替わりで呼ぶ)。もう積まれていれば一番上へ移す</summary>
 		void OnScreenOpened(const Engine::GameObject::ObjectHandle& a_handle);
 
-		// パネルが閉じた(UIScreen が表示の切り替わりと解放で呼ぶ)
+		/// <summary>パネルが閉じた(UIScreen が表示の切り替わりと解放で呼ぶ)</summary>
 		void OnScreenClosed(const Engine::GameObject::ObjectHandle& a_handle);
 
 		//-----------------------------------------------------------------------
@@ -177,10 +177,10 @@ namespace App::Object
 	};
 }
 
-//==========================================================================================
-// エディター用 : シーン設定パネルの Resources タブに一覧を出す。
-// 毎フレーム作り直す中身なので、保存(Archive)は書かない
-//==========================================================================================
+/// <summary>
+/// エディター用 : シーン設定パネルの Resources タブに一覧を出す。
+/// 毎フレーム作り直す中身なので、保存(Archive)は書かない
+/// </summary>
 template<>
 struct Engine::ECS::ResourceTraits<App::Object::UIManager>
 {

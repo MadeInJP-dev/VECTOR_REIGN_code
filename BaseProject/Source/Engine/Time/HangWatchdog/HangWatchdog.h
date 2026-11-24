@@ -58,22 +58,13 @@ namespace Engine::Time
 
 	private:
 
-		/// <summary>
-		/// 見張り役のスレッドの中身
-		/// </summary>
+		// 見張り役のスレッドの中身
 		void ThreadMain();
 
-		/// <summary>
-		/// 止まっている様子を書く
-		/// </summary>
-		/// <param name="a_stallSec">止まっている時間(秒)</param>
-		/// <param name="a_isWriteDump">ミニダンプも書くか</param>
+		// 止まっている様子を書く
 		void WriteReport(double a_stallSec, bool a_isWriteDump);
 
-		/// <summary>
-		/// ログへ書く(ファイルと VS の出力の両方)
-		/// </summary>
-		/// <param name="a_text">書く文字(UTF-8)</param>
+		// ログへ書く(ファイルと VS の出力の両方)
 		void WriteText(const std::string& a_text);
 
 	private:

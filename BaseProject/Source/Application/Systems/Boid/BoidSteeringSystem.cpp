@@ -29,9 +29,7 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
-		/// <summary>
-		/// 群れの操舵(分離・整列・結合・目標への追従)から目標速度を作る
-		/// </summary>
+		// 群れの操舵(分離・整列・結合・目標への追従)から目標速度を作る
 		void RunBoidSteering(
 			Engine::ECS::Chunk*,
 			uint32_t a_count,

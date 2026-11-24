@@ -34,9 +34,7 @@ namespace App::System
 			Math::Matrix ownerRT = {};		// 持ち主から拡縮を落とした行列
 		};
 
-		/// <summary>
-		/// Local のパーツがあれば発生源の席を取り、席の行列を毎フレーム書く
-		/// </summary>
+		// Local のパーツがあれば発生源の席を取り、席の行列を毎フレーム書く
 		void UpdateEmitterSlot(
 			Engine::Resource::ResourceManager* a_pResourceManager,
 			Engine::Graphics::Particle::EmitterSlotPool* a_pSlotPool,
@@ -75,9 +73,7 @@ namespace App::System
 			a_pSlotPool->SetTransform(a_runtime.emitterSlot, a_ownerWorld);
 		}
 
-		/// <summary>
-		/// 止まりきったエフェクトが借りたままのライトとトレイルを返す
-		/// </summary>
+		// 止まりきったエフェクトが借りたままのライトとトレイルを返す
 		void ReleaseStoppedResources(Engine::Graphics::GraphicsEngine* a_pGE, Component::EffectRuntimeComponent& a_runtime)
 		{
 			if (a_pGE && a_pGE->RefLightManager())
@@ -92,9 +88,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 出す側からの上書きを、行列1つにまとめる
-		/// </summary>
+		// 出す側からの上書きを、行列1つにまとめる
 		EffectPlacement BuildPlacement(const Component::EffectOverrideComponent& a_override, const Math::Matrix& a_ownerWorld)
 		{
 			//----------------------------------------------------------
@@ -158,9 +152,7 @@ namespace App::System
 			return { _effectScale, _lengthScale, _placeRot, _effectWorld, _placeMat, _ownerRT };
 		}
 
-		/// <summary>
-		/// 粒の発生位置と噴き出す向きを、パーツの指定(space)から決める
-		/// </summary>
+		// 粒の発生位置と噴き出す向きを、パーツの指定(space)から決める
 		void ResolveEmitSource(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::ECS::Entity a_self,
@@ -224,9 +216,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 動いた距離に合わせて発生数と発生位置を直す。このフレームは出さないなら false
-		/// </summary>
+		// 動いた距離に合わせて発生数と発生位置を直す。このフレームは出さないなら false
 		bool ApplyMoveEmit(
 			Component::EffectRuntimeComponent& a_runtime,
 			const Engine::Resource::EffectParticlePart& a_part,
@@ -274,9 +264,7 @@ namespace App::System
 			return true;
 		}
 
-		/// <summary>
-		/// GPU へ渡す発生データを組む
-		/// </summary>
+		// GPU へ渡す発生データを組む
 		Engine::Graphics::Particle::EmitterData BuildEmitData(
 			const Engine::Resource::EffectAsset* a_pEffect,
 			const Engine::Resource::EffectParticlePart& a_part,
@@ -331,9 +319,7 @@ namespace App::System
 			return _emitData;
 		}
 
-		/// <summary>
-		/// パーティクルのパーツごとに、このフレームのぶんを GPU へ要求する
-		/// </summary>
+		// パーティクルのパーツごとに、このフレームのぶんを GPU へ要求する
 		void EmitParticleParts(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::ECS::Entity a_self,
@@ -423,9 +409,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// メッシュのパーツを描画命令へ積む
-		/// </summary>
+		// メッシュのパーツを描画命令へ積む
 		void SubmitMeshParts(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::Resource::ResourceManager* a_pResourceManager,
@@ -475,9 +459,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 出している間だけポイントライトを借りて、毎フレーム値を書く
-		/// </summary>
+		// 出している間だけポイントライトを借りて、毎フレーム値を書く
 		void UpdateLightParts(
 			Engine::Graphics::LightManager* a_pLightManager,
 			const Engine::Resource::EffectAsset* a_pEffect,
@@ -515,9 +497,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 引いている間だけ点の履歴を借りて、毎フレーム今の位置を渡す
-		/// </summary>
+		// 引いている間だけ点の履歴を借りて、毎フレーム今の位置を渡す
 		void UpdateTrailParts(
 			Engine::Effect::TrailNodePool* a_pTrailPool,
 			const Engine::Resource::EffectAsset* a_pEffect,

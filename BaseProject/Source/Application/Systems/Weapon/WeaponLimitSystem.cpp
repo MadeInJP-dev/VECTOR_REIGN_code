@@ -12,9 +12,7 @@ namespace App::System
 {
 	namespace
 	{
-		/// <summary>
-		/// リロードを進め、済んだら弾倉を満たす。空ならリロードに入る
-		/// </summary>
+		// リロードを進め、済んだら弾倉を満たす。空ならリロードに入る
 		void RunWeaponReload(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

@@ -19,11 +19,11 @@ namespace App::Object
 {
 	class UIBase;
 
-	//===============================================================================================
-	// パネルへ渡す並べ方
-	//
-	// 持つのは OptionHUD。どのパネルも同じ場所・同じ大きさで出すので、パネルごとには持たない
-	//===============================================================================================
+	/// <summary>
+	/// パネルへ渡す並べ方
+	///
+	/// 持つのは OptionHUD。どのパネルも同じ場所・同じ大きさで出すので、パネルごとには持たない
+	/// </summary>
 	struct PanelLayout
 	{
 		Math::Vector2 pos = {};			// 描画範囲の左上(px)
@@ -32,38 +32,38 @@ namespace App::Object
 		float itemSpacing = 0.0f;		// 行と行の間(px)
 	};
 
-	//===============================================================================================
-	// 行の中に置く UI 1つ
-	//
-	// 項目の見た目はシーンに置いた別の UI(UIButton・UIGauge など)で作り、ここでは GUID で指す。
-	// 置き場所はパネルが毎フレーム決める(行の左上 + offsetX)ので、UI 側の PixelPos は上書きされる
-	//===============================================================================================
+	/// <summary>
+	/// 行の中に置く UI 1つ
+	///
+	/// 項目の見た目はシーンに置いた別の UI(UIButton・UIGauge など)で作り、ここでは GUID で指す。
+	/// 置き場所はパネルが毎フレーム決める(行の左上 + offsetX)ので、UI 側の PixelPos は上書きされる
+	/// </summary>
 	struct OptionItemUI
 	{
 		Core::GUID guid = {};
 		float offsetX = 0.0f;		// 行の左端からのずれ(px)
 	};
 
-	//===============================================================================================
-	// オン/オフの行 : 見出しと、オン・オフのラジオボタン
-	//
-	// 選ばれているほうが光る(UIRadioButton の飾りの出し分け)ので、今の値を文字で書き込むことはしない。
-	// ボタンは radio の並びの 0 番がオン、1 番がオフ
-	//===============================================================================================
+	/// <summary>
+	/// オン/オフの行 : 見出しと、オン・オフのラジオボタン
+	///
+	/// 選ばれているほうが光る(UIRadioButton の飾りの出し分け)ので、今の値を文字で書き込むことはしない。
+	/// ボタンは radio の並びの 0 番がオン、1 番がオフ
+	/// </summary>
 	struct OptionToggleUI
 	{
 		OptionItemUI display = {};	// 見出しを出す UI(行の土台。ボタンはこの子に置く)
 		UIRadioGroup radio = {};	// オン(0)・オフ(1)のラジオボタン
 	};
 
-	//===============================================================================================
-	// プルダウンで1つ選ぶ行 : 見出し・選択欄と、開いたときに選択欄の下へ並ぶ候補
-	//
-	// 選択欄(右端に ▼ の飾りを置く)を押すと候補が開き、候補を押すとそれに決まって閉じる。
-	// 候補のボタンは選択肢の数だけ置く(足りなければ、足りないぶんの選択肢は出せない)。
-	// 候補は範囲で切り抜かない(パネルの下端で切れて選べなくならないように)。
-	// 他の項目より手前に出るよう、候補の layer は大きくしておくこと
-	//===============================================================================================
+	/// <summary>
+	/// プルダウンで1つ選ぶ行 : 見出し・選択欄と、開いたときに選択欄の下へ並ぶ候補
+	///
+	/// 選択欄(右端に ▼ の飾りを置く)を押すと候補が開き、候補を押すとそれに決まって閉じる。
+	/// 候補のボタンは選択肢の数だけ置く(足りなければ、足りないぶんの選択肢は出せない)。
+	/// 候補は範囲で切り抜かない(パネルの下端で切れて選べなくならないように)。
+	/// 他の項目より手前に出るよう、候補の layer は大きくしておくこと
+	/// </summary>
 	struct OptionDropdownUI
 	{
 		OptionItemUI label = {};		// 見出し(押せない UI)
@@ -98,10 +98,10 @@ namespace App::Object
 
 		virtual ~ScrollPanelBase() = default;
 
-		// パネルの名前 : 保存の区切り・インスペクターの見出しに使う。保存に使うので変えないこと
+		/// <summary>パネルの名前 : 保存の区切り・インスペクターの見出しに使う。保存に使うので変えないこと</summary>
 		virtual const char* GetPanelName() const = 0;
 
-		// 開かれたとき : 表示用の写しを UserData から読み直す
+		/// <summary>開かれたとき : 表示用の写しを UserData から読み直す</summary>
 		virtual void OnOpen(Engine::GameObject::ObjectContext& /*a_context*/) {}
 
 		/// <summary>
@@ -119,16 +119,16 @@ namespace App::Object
 		/// </remarks>
 		void Layout(Engine::GameObject::ObjectContext& a_context, const PanelLayout& a_layout);
 
-		// 更新 : ホイール・バーの操作と、項目の操作(出ているパネルだけ)
+		/// <summary>更新 : ホイール・バーの操作と、項目の操作(出ているパネルだけ)</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context);
 
-		// 出し入れ : 根の UI を切り替える(下に置いた項目とバーが一緒に出入りする)
+		/// <summary>出し入れ : 根の UI を切り替える(下に置いた項目とバーが一緒に出入りする)</summary>
 		void SetVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible);
 
-		// アーカイブ : 基底のぶんと派生のぶん(ArchiveItems)を区切りを分けて書く
+		/// <summary>アーカイブ : 基底のぶんと派生のぶん(ArchiveItems)を区切りを分けて書く</summary>
 		void Archive(Engine::Persistence::Archive& a_ar);
 
-		// インスペクター : バーの設定と、派生の項目(DrawItemsInspector)
+		/// <summary>インスペクター : バーの設定と、派生の項目(DrawItemsInspector)</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context);
 
 		//-----------------------------------------------------------------------
@@ -139,7 +139,7 @@ namespace App::Object
 		void SetScrollOffset(float a_offset);
 		void AddScrollOffset(float a_add) { SetScrollOffset(m_scrollOffset + a_add); }
 
-		// 動かせる最大(px) : 内容の全長から見えている高さを引いたもの
+		/// <summary>動かせる最大(px) : 内容の全長から見えている高さを引いたもの</summary>
 		float GetMaxScrollOffset() const;
 
 		/// <summary>
@@ -157,7 +157,7 @@ namespace App::Object
 		// 設定画面の中からは呼び慣れたこちらの名前で使う
 		//-----------------------------------------------------------------------
 
-		// GUID からシーンの UI を引く(見つからなければ nullptr)
+		/// <summary>GUID からシーンの UI を引く(見つからなければ nullptr)</summary>
 		static UIBase* FindUI(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
 
 		/// <summary>
@@ -179,7 +179,7 @@ namespace App::Object
 		// 文字の書き込み : 派生と、部品(OptionEnumSelector)から使う
 		//-----------------------------------------------------------------------
 
-		// UI の文字の飾り(番号で指す)へ文字を書き込む。変わらなければ書かない
+		/// <summary>UI の文字の飾り(番号で指す)へ文字を書き込む。変わらなければ書かない</summary>
 		static void SetUIText(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid, uint32_t a_textId, const std::string& a_text);
 
 	protected:
@@ -243,11 +243,7 @@ namespace App::Object
 		// 今の行へ見出しとオン・オフのボタンを置く(行は送らない)
 		void PlaceToggle(Engine::GameObject::ObjectContext& a_context, const OptionToggleUI& a_toggle);
 
-		/// <summary>
-		/// 操作 : 今の値のボタンを選ばれているにし、押されたら値を書き換える
-		/// </summary>
-		/// <param name="a_isOn">今の値</param>
-		/// <returns>変わった後の値(押されなければ a_isOn のまま)</returns>
+		// 操作 : 今の値のボタンを選ばれているにし、押されたら値を書き換える
 		static bool UpdateToggle(Engine::GameObject::ObjectContext& a_context, const OptionToggleUI& a_toggle, bool a_isOn);
 
 		// 保存(a_name を頭に付けたキーで書く : <name>DisplayGUID・<name>RadioButtons)

@@ -76,16 +76,16 @@ namespace Engine::GameObject
 		Active,				// 3つとも通し終えた(以降は Update だけ)
 	};
 
-	//=======================================================================
-	// 全オブジェクトに継承させる基底クラス
-	// 
-	// 以下のものをもっている
-	//	オブジェクトの名前
-	//	存在フラグ : trueにしたら次フレームの初めにオブジェクトが消去される
-	//	インスタンスGUID(シーン保存時に発行し、読み込み時の参照解決に使う)
-	//	親と子(子は親の行列に追従する)。親が居なければ根
-	//	自身の処理ステート
-	//=======================================================================
+	/// <summary>
+	/// 全オブジェクトに継承させる基底クラス
+	///
+	/// 以下のものをもっている
+	/// オブジェクトの名前
+	/// 存在フラグ : trueにしたら次フレームの初めにオブジェクトが消去される
+	/// インスタンスGUID(シーン保存時に発行し、読み込み時の参照解決に使う)
+	/// 親と子(子は親の行列に追従する)。親が居なければ根
+	/// 自身の処理ステート
+	/// </summary>
 	class BaseObject
 	{
 	public:
@@ -171,7 +171,7 @@ namespace Engine::GameObject
 		const std::string& GetName() const { return m_name; }
 		void SetName(const std::string& a_name) { m_name = a_name; }
 
-		// 一覧に出す名前 : 名前を付けていなければクラス名(GetEditorName)
+		/// <summary>一覧に出す名前 : 名前を付けていなければクラス名(GetEditorName)</summary>
 		const char* GetDisplayName() const { return m_name.empty() ? GetEditorName() : m_name.c_str(); }
 
 		//=======================================================================
@@ -188,10 +188,10 @@ namespace Engine::GameObject
 		// 親が消えると子も一緒に消えるので、消えた相手を指すハンドルは世代で弾かれる
 		//=======================================================================
 
-		// 親(居なければ無効なハンドル = 根)
+		/// <summary>親(居なければ無効なハンドル = 根)</summary>
 		Handle<BaseObject> GetParentHandle() const;
 
-		// 子の一覧(付けた順)
+		/// <summary>子の一覧(付けた順)</summary>
 		const std::vector<Handle<BaseObject>>& GetChildHandles() const;
 
 		// 自分を持っているマネージャー(足される前は nullptr)。刻むのは ObjectManager(足したとき)
@@ -242,7 +242,7 @@ namespace Engine::GameObject
 		//=======================================================================
 		const TypeInfo::TypeChain* GetTypeChain() const { return m_pTypeChain; }
 
-		// 実体の型を刻む。呼ぶのは CreateObject だけ
+		/// <summary>実体の型を刻む。呼ぶのは CreateObject だけ</summary>
 		void SetTypeChain(const TypeInfo::TypeChain* a_pTypeChain) { m_pTypeChain = a_pTypeChain; }
 
 	private:

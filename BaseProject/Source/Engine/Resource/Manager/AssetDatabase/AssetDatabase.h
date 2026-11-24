@@ -3,8 +3,10 @@
 #include "AssetTypes.h"
 namespace Engine::Resource
 {
-	// アセットグループ : タイプごとに分けるプロパティを作る中間素材
-	// 初回にできたものを基準として集める
+	/// <summary>
+	/// アセットグループ : タイプごとに分けるプロパティを作る中間素材
+	/// 初回にできたものを基準として集める
+	/// </summary>
 	struct AssetGroup
 	{
 		EAssetType					type = EAssetType::Unknown;	// タイプ : 初回のものを入れる
@@ -13,7 +15,7 @@ namespace Engine::Resource
 		std::vector<std::string>	extensions = {};	// そのベースパスに付いている拡張子
 	};
 
-	// 名前を変えたアセットの移し先 : メタファイルごと動かして GUID を引き継ぐ
+	/// <summary>名前を変えたアセットの移し先 : メタファイルごと動かして GUID を引き継ぐ</summary>
 	struct AssetMove
 	{
 		Core::GUID	guid = {};					// 動かすアセット
@@ -21,7 +23,7 @@ namespace Engine::Resource
 		std::string	newFileName = "";			// 移し先のファイル名
 	};
 
-	// 監視スレッドが積む通知 1 件 : ファイルシステムから届いたものをそのまま運ぶ
+	/// <summary>監視スレッドが積む通知 1 件 : ファイルシステムから届いたものをそのまま運ぶ</summary>
 	struct AssetWatchEvent
 	{
 		enum class EAction : uint8_t
@@ -37,13 +39,13 @@ namespace Engine::Resource
 		std::filesystem::path	oldPath = {};		// 名前変更の前の名前
 	};
 
-	//==========================================================================================
-	// 読み取り用の写し
-	//
-	// 本体(メインスレッドだけが書き換える)を写して作り、作ったあとは書き換えない。
-	// 値で返す関数は、これを shared_ptr で受け取ってから読むので、ロック無しで
-	// どのスレッドから引いてもよい。本体が変わるたびに新しく作って差し替える
-	//==========================================================================================
+	/// <summary>
+	/// 読み取り用の写し
+	///
+	/// 本体(メインスレッドだけが書き換える)を写して作り、作ったあとは書き換えない。
+	/// 値で返す関数は、これを shared_ptr で受け取ってから読むので、ロック無しで
+	/// どのスレッドから引いてもよい。本体が変わるたびに新しく作って差し替える
+	/// </summary>
 	struct AssetSnapshot
 	{
 		std::unordered_map<Core::GUID, AssetProperty>				assetMap = {};		// GUID → アセット

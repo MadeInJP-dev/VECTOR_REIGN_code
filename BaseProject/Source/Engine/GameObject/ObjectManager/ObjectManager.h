@@ -213,22 +213,14 @@ namespace Engine::GameObject
 			Draw
 		};
 
-		/// <summary>
-		/// 作った実体に新しい GUID を発行して足し、その場で初期化を通す(AddObject の中身)
-		/// </summary>
+		// 作った実体に新しい GUID を発行して足し、その場で初期化を通す(AddObject の中身)
 		ObjectHandle AddCreatedObject(std::unique_ptr<BaseObject> a_upObject, ObjectHandle a_parentHandle);
 
-		/// <summary>
-		/// 消える札の立ったものを、子孫ごと消す(子から先に Release して外す)
-		/// </summary>
+		// 消える札の立ったものを、子孫ごと消す(子から先に Release して外す)
 		void DestroyExpiredObjects();
 
-		/// <summary>
-		/// 段を1つ回す : ヒエラルキーの並び(浅い順)で、初期化を通し終えた(Active)ものだけ呼ぶ
-		/// </summary>
-		/// <remarks>
-		/// 並びは段の頭でだけ作り直す。段の途中で足した・付け替えたものは次の段から回る
-		/// </remarks>
+		// 段を1つ回す : ヒエラルキーの並び(浅い順)で、初期化を通し終えた(Active)ものだけ呼ぶ
+		// 並びは段の頭でだけ作り直す。段の途中で足した・付け替えたものは次の段から回る
 		void ExecutePhase(EUpdatePhase a_phase, float a_dt);
 
 		// 1つのオブジェクトの、その段の処理を呼ぶ

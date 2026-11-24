@@ -2,13 +2,13 @@
 
 namespace Engine::Physics
 {
-	//======================================================================================
-	// PhysicsWorld に登録したボディの札
-	//
-	// コンポーネント(trivially copyable)に持たせるので Jolt の型は使わず、
-	// JPH::BodyID の中身(uint32)をそのまま入れる。無効値も Jolt と同じ 0xFFFFFFFF。
-	// 保存はしない(登録は Start で毎回やり直す)。
-	//======================================================================================
+	/// <summary>
+	/// PhysicsWorld に登録したボディの札
+	///
+	/// コンポーネント(trivially copyable)に持たせるので Jolt の型は使わず、
+	/// JPH::BodyID の中身(uint32)をそのまま入れる。無効値も Jolt と同じ 0xFFFFFFFF。
+	/// 保存はしない(登録は Start で毎回やり直す)。
+	/// </summary>
 	struct BodyHandle
 	{
 		static constexpr uint32_t INVALID = 0xFFFFFFFFu;

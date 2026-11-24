@@ -14,18 +14,18 @@ namespace Editor
 		class BuildPlan;
 	}
 
-	//==========================================================================================
-	// リリース用、提出用のビルドを書き出すためのクラス
-	//
-	// <出力先>/<名前>/ に提出用パッケージを作る(既定は見本と同じ形)。
-	//   ソース/  : Source・プロジェクト一式・シェーダーのソース(SourceDirectoryWrite)
-	//   Library/ : ライブラリ
-	//   実行/    : exe・dll・使うアセットのバイナリと .assetmeta(ExecuteDirectoryWrite)
-	// 何をどこへ置くかは BuildSettings で変えられ、Asset/Data/Editor/BuildSettings.ojbuild に残る。
-	//
-	// 流れ : 使うアセットを集める → 未変換をコンバート → 置くものを決める(メインスレッド)
-	//        → ファイルを写す(ワーカースレッド。数GBあるので止めない)
-	//==========================================================================================
+	/// <summary>
+	/// リリース用、提出用のビルドを書き出すためのクラス
+	///
+	/// &lt;出力先&gt;/&lt;名前&gt;/ に提出用パッケージを作る(既定は見本と同じ形)。
+	///   ソース/  : Source・プロジェクト一式・シェーダーのソース(SourceDirectoryWrite)
+	///   Library/ : ライブラリ
+	///   実行/    : exe・dll・使うアセットのバイナリと .assetmeta(ExecuteDirectoryWrite)
+	/// 何をどこへ置くかは BuildSettings で変えられ、Asset/Data/Editor/BuildSettings.ojbuild に残る。
+	///
+	/// 流れ : 使うアセットを集める → 未変換をコンバート → 置くものを決める(メインスレッド)
+	///        → ファイルを写す(ワーカースレッド。数GBあるので止めない)
+	/// </summary>
 	class BuildPanel : public IPanel
 	{
 	public:

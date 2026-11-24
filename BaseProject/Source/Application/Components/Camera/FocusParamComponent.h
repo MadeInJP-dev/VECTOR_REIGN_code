@@ -2,16 +2,18 @@
 
 namespace App::Component
 {
-	// カメラのピント設定。被写界深度(DoF)の調整値をここで持つ。
-	//
-	//   ピントが合う範囲 : focusDistance ± focusRange * 0.5
-	//   そこから手前へ nearRange 進むと最大ボケ(CoC = -1)
-	//   そこから奥へ   farRange  進むと最大ボケ(CoC = +1)
-	//   最大ボケのときの半径が maxBlurRadius(ピクセル)
-	//
-	// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
-	// CoCパス/DoFパスが定数バッファとして受け取る。
-	// ピントはカメラの持ち物なので、全体の設定ではなくカメラに持たせる。
+	/// <summary>
+	/// カメラのピント設定。被写界深度(DoF)の調整値をここで持つ。
+	///
+	///   ピントが合う範囲 : focusDistance ± focusRange * 0.5
+	///   そこから手前へ nearRange 進むと最大ボケ(CoC = -1)
+	///   そこから奥へ   farRange  進むと最大ボケ(CoC = +1)
+	///   最大ボケのときの半径が maxBlurRadius(ピクセル)
+	///
+	/// アクティブカメラの値を CameraSubmitSystem が GraphicsEngine へ送り、
+	/// CoCパス/DoFパスが定数バッファとして受け取る。
+	/// ピントはカメラの持ち物なので、全体の設定ではなくカメラに持たせる。
+	/// </summary>
 	struct FocusParamComponent
 	{
 		float focusDistance		= 1.0f;		// ピントが合う距離(カメラからの深度)

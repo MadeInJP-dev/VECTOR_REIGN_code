@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// ブースターの噴射エフェクトの置き方と、吹かした瞬間の膨らみを
-	// EffectAssetComponent へ書き込むシステム。
+	/// <summary>
+	/// ブースターの噴射エフェクトの置き方と、吹かした瞬間の膨らみを
+	/// EffectAssetComponent へ書き込むシステム。
+	/// </summary>
 	class BoosterEffectSystem
 	{
 	public:

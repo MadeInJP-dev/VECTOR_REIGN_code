@@ -1,7 +1,7 @@
 ﻿#pragma once
 namespace Engine
 {
-	// RangeAllocator の使われ方(計測用)。単位はすべて要素数
+	/// <summary>RangeAllocator の使われ方(計測用)。単位はすべて要素数</summary>
 	struct RangeAllocatorStats
 	{
 		uint32_t capacity = 0;			// 全体
@@ -61,13 +61,11 @@ namespace Engine
 		/// </summary>
 		uint32_t GetUsedEnd() const;
 
-		// 使われ方の計測(ワーカーが確保中でも読めるようロックを取る)
+		/// <summary>使われ方の計測(ワーカーが確保中でも読めるようロックを取る)</summary>
 		RangeAllocatorStats GetStats() const;
 	private:
 
-		/// <summary>
-		/// 空いている領域を集めて塊にする
-		/// </summary>
+		// 空いている領域を集めて塊にする
 		void Merge();
 
 		// GetUsedEnd の中身。m_mutex を取ってから呼ぶ

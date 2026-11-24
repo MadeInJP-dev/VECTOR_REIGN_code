@@ -88,9 +88,7 @@ namespace App::Object
 		// エンティティの上限に対して残しておく数(シーンのカメラなど)
 		constexpr uint32_t ENTITY_MARGIN = 1000;
 
-		/// <summary>
-		/// 乱数(xorshift32)。[0,1) を返す
-		/// </summary>
+		// 乱数(xorshift32)。[0,1) を返す
 		float Random01(uint32_t& a_state)
 		{
 			a_state ^= a_state << 13;
@@ -99,18 +97,14 @@ namespace App::Object
 			return static_cast<float>(a_state & 0x00FFFFFFu) / static_cast<float>(0x01000000u);
 		}
 
-		/// <summary>
-		/// 半径 a_radius の球の中の一様でない乱数の点(見た目用なので偏りは気にしない)
-		/// </summary>
+		// 半径 a_radius の球の中の一様でない乱数の点(見た目用なので偏りは気にしない)
 		Math::Vector3 RandomInSphere(uint32_t& a_state, float a_radius)
 		{
 			const Math::Vector3 _dir(Random01(a_state) * 2.0f - 1.0f, Random01(a_state) * 2.0f - 1.0f, Random01(a_state) * 2.0f - 1.0f);
 			return _dir * a_radius;
 		}
 
-		/// <summary>
-		/// 色相(0〜1)から鮮やかな色を作る
-		/// </summary>
+		// 色相(0〜1)から鮮やかな色を作る
 		Math::Color HueToColor(float a_hue)
 		{
 			const float _h = a_hue * 6.0f;
@@ -120,17 +114,13 @@ namespace App::Object
 			return Math::Color(0.2f + 0.8f * _r, 0.2f + 0.8f * _g, 0.2f + 0.8f * _b, 1.0f);
 		}
 
-		/// <summary>
-		/// 経過時間(ms)
-		/// </summary>
+		// 経過時間(ms)
 		double ElapsedMs(std::chrono::steady_clock::time_point a_begin, std::chrono::steady_clock::time_point a_end)
 		{
 			return std::chrono::duration<double, std::milli>(a_end - a_begin).count();
 		}
 
-		/// <summary>
-		/// シグネチャへ型を立てる
-		/// </summary>
+		// シグネチャへ型を立てる
 		template<typename... Comps>
 		Engine::ECS::Signature MakeSignature(Engine::ECS::World& a_world)
 		{

@@ -35,13 +35,13 @@ namespace App::Object::Decoration
 		Text,		// 文字 : フォントから文字列を組んで出す
 	};
 
-	//======================================================================================
-	// 各エレメントの共通仕様
-	//
-	// 値はすべて親(UIDecoration を持つ UI)からの相対。
-	// 親を動かせば一緒に動き、回せば一緒に回り、倍率を掛ければずれごと伸びる。
-	// 種類ごとの中身(矩形・文字)は派生クラスが持つ
-	//======================================================================================
+	/// <summary>
+	/// 各エレメントの共通仕様
+	///
+	/// 値はすべて親(UIDecoration を持つ UI)からの相対。
+	/// 親を動かせば一緒に動き、回せば一緒に回り、倍率を掛ければずれごと伸びる。
+	/// 種類ごとの中身(矩形・文字)は派生クラスが持つ
+	/// </summary>
 	class UIDecorationElementBase
 	{
 	public:
@@ -55,7 +55,7 @@ namespace App::Object::Decoration
 		virtual EElementType GetType() const = 0;
 		virtual const char* GetTypeName() const = 0;		// 名前の既定値・エディターの見出し用
 
-		// 複製 : テクスチャ・フォントのハンドルも写すので、複製した側もそのまま描ける
+		/// <summary>複製 : テクスチャ・フォントのハンドルも写すので、複製した側もそのまま描ける</summary>
 		virtual std::unique_ptr<UIDecorationElementBase> Clone() const = 0;
 
 		//----------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ namespace App::Object::Decoration
 		/// </summary>
 		virtual void Update(const UpdateContext& a_context);
 
-		// 描画
+		/// <summary>描画</summary>
 		virtual void Draw(const DrawContext& a_context) = 0;
 
 		/// <summary>
@@ -147,7 +147,7 @@ namespace App::Object::Decoration
 		const std::optional<UIProceduralAnimation>& GetOscillationAnim() const { return m_opOscillationAnim; }
 		const std::optional<UIReaction>& GetReaction() const { return m_opReaction; }
 
-		// 当たり判定のボディ : 付けるときは emplace、外すときは reset
+		/// <summary>当たり判定のボディ : 付けるときは emplace、外すときは reset</summary>
 		const std::optional<UIHitBody>& GetHitBody() const { return m_opHitBody; }
 
 	protected:
@@ -164,11 +164,7 @@ namespace App::Object::Decoration
 		// この描画で出すか(表示・群の絞り込み)
 		bool IsDrawn(const DrawContext& a_context) const;
 
-		/// <summary>
-		/// 親と合成する : アニメーション・反応も掛けた、描く直前の状態
-		/// </summary>
-		/// <param name="a_uvOffset">UVオフセット(矩形のときだけ意味がある)</param>
-		/// <param name="a_uvScale">UV倍率(矩形のときだけ意味がある)</param>
+		// 親と合成する : アニメーション・反応も掛けた、描く直前の状態
 		Internal::Resolved Resolve(
 			const DrawContext& a_context,
 			const Math::Vector2& a_uvOffset = {},

@@ -29,7 +29,7 @@ namespace Engine::Graphics::D3D12
 		~MegaBuffer() override = default;
 		NON_COPYABLE_MOVABLE(MegaBuffer);
 
-		// 実メモリのヒープも手放す
+		/// <summary>実メモリのヒープも手放す</summary>
 		void Release() override;
 
 		/// <summary>
@@ -85,11 +85,8 @@ namespace Engine::Graphics::D3D12
 
 	protected:
 
-		/// <summary>
-		/// バッファの実体を作る : 予約リソースにできればそうし、できなければ committed にする。
-		/// ビュー(SRV/UAV)は作らない(派生クラスが作る)
-		/// </summary>
-		/// <param name="a_mappingQueueType">実メモリの割り当てを流すキュー(最初に中身を書くキュー)</param>
+		// バッファの実体を作る : 予約リソースにできればそうし、できなければ committed にする。
+		// ビュー(SRV/UAV)は作らない(派生クラスが作る)
 		bool CreateBufferResource(
 			Graphics::D3D12::Device* a_pDevice,
 			size_t a_elementNum,
@@ -100,12 +97,8 @@ namespace Engine::Graphics::D3D12
 
 		// テンプレート派生クラスから呼ぶための生データ操作関数
 
-		/// <summary>
-		/// 渡されたコマンドリストへ転送コマンドを積むだけ
-		/// 実行は呼び出し元(バッチを開いた側)の責任
-		/// </summary>
-		/// <param name="a_pCmdList">積み先のコピーコマンドリスト</param>
-		/// <param name="a_keepAlive">転送完了まで生かしておく中間バッファの預け先</param>
+		// 渡されたコマンドリストへ転送コマンドを積むだけ
+		// 実行は呼び出し元(バッチを開いた側)の責任
 		void RecordUploadData(
 			GraphicsCommandList* a_pCmdList,
 			std::vector<ComPtr<ID3D12Resource>>& a_keepAlive,

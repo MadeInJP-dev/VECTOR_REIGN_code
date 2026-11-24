@@ -17,14 +17,14 @@ namespace Engine::Config
 		Count
 	};
 
-	// 分類の表示名
+	/// <summary>分類の表示名</summary>
 	const char* GetConfigCategoryName(EConfigCategory a_category);
 
-	//==========================================================================================
-	// 設定1つぶん : 保存ファイルのグループ1つ = 設定画面の欄1つ
-	//
-	// 値の実体は持ち主(NativeWindow / InputManager など)のメンバ。ここは読み書きと表示の入口だけ
-	//==========================================================================================
+	/// <summary>
+	/// 設定1つぶん : 保存ファイルのグループ1つ = 設定画面の欄1つ
+	///
+	/// 値の実体は持ち主(NativeWindow / InputManager など)のメンバ。ここは読み書きと表示の入口だけ
+	/// </summary>
 	struct ConfigSection
 	{
 		std::string name = "";					// 保存のグループ名
@@ -35,17 +35,17 @@ namespace Engine::Config
 		std::function<void(const Engine::EngineServices&)> drawEditFunc = nullptr;
 	};
 
-	//==========================================================================================
-	// エンジン設定(EngineData.ojoptn)の読み書きと、設定画面への一覧
-	//
-	// 設定の値は使うシステムが持ち、ここは持たない。持ち主が自分の設定を Register すると、
-	// その場でファイルの値が流し込まれる(持ち主を作った直後に呼べば、使う前に値が揃う)。
-	// 保存は登録中の設定をすべて書き出す。登録を外した設定(先に壊れた App 側など)は、
-	// 外したときの値を覚えておいて一緒に書く。
-	//
-	// 形式は JSON 固定。JSON を読むかどうか(起動設定の isLoadJsonData)を決めているのが
-	// このファイル自身で、読む時点ではまだ起動設定が分からないため
-	//==========================================================================================
+	/// <summary>
+	/// エンジン設定(EngineData.ojoptn)の読み書きと、設定画面への一覧
+	///
+	/// 設定の値は使うシステムが持ち、ここは持たない。持ち主が自分の設定を Register すると、
+	/// その場でファイルの値が流し込まれる(持ち主を作った直後に呼べば、使う前に値が揃う)。
+	/// 保存は登録中の設定をすべて書き出す。登録を外した設定(先に壊れた App 側など)は、
+	/// 外したときの値を覚えておいて一緒に書く。
+	///
+	/// 形式は JSON 固定。JSON を読むかどうか(起動設定の isLoadJsonData)を決めているのが
+	/// このファイル自身で、読む時点ではまだ起動設定が分からないため
+	/// </summary>
 	class ConfigRegistry
 	{
 	public:
@@ -54,7 +54,7 @@ namespace Engine::Config
 		~ConfigRegistry();
 		NON_COPYABLE_NON_MOVABLE(ConfigRegistry);
 
-		// ファイルを読んでおく : 誰よりも先に1回。以降の Register はここで読んだ値を流し込む
+		/// <summary>ファイルを読んでおく : 誰よりも先に1回。以降の Register はここで読んだ値を流し込む</summary>
 		void Load(const std::string& a_filePath);
 
 		/// 持ち主の設定を登録し、読んである値を流し込む
@@ -75,16 +75,16 @@ namespace Engine::Config
 			RegisterSection(std::move(_section));
 		}
 
-		// 登録を外す。今の値は覚えておき、次の保存で書く
+		/// <summary>登録を外す。今の値は覚えておき、次の保存で書く</summary>
 		void Unregister(const std::string& a_name);
 
-		// 保存 : 登録中の値と、外した設定の覚えている値を書き出す
+		/// <summary>保存 : 登録中の値と、外した設定の覚えている値を書き出す</summary>
 		void Save();
 
-		// ファイルの値で登録中の設定を戻す(設定画面の「元に戻す」)
+		/// <summary>ファイルの値で登録中の設定を戻す(設定画面の「元に戻す」)</summary>
 		void Reload();
 
-		// 保存してから値が変わったか(設定画面の「未保存」の印)
+		/// <summary>保存してから値が変わったか(設定画面の「未保存」の印)</summary>
 		bool IsDirty() const;
 
 		const std::vector<ConfigSection>& GetSections() const { return m_sectionVec; }

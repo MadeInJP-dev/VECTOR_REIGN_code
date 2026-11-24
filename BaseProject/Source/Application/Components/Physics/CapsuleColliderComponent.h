@@ -2,9 +2,11 @@
 
 namespace App::Component
 {
-	// プレイヤー等に持たせるカプセルコライダー（テスト用）
-	// 直立（ワールドY軸方向）のカプセルとして扱う。
-	// 全長 = height + radius * 2 （height は両端の球中心間の距離＝線分の長さ）
+	/// <summary>
+	/// プレイヤー等に持たせるカプセルコライダー（テスト用）
+	/// 直立（ワールドY軸方向）のカプセルとして扱う。
+	/// 全長 = height + radius * 2 （height は両端の球中心間の距離＝線分の長さ）
+	/// </summary>
 	struct CapsuleColliderComponent
 	{
 		float radius = 0.5f;								// 半径

@@ -45,14 +45,16 @@ namespace App::Input
 		static constexpr const char* DEVICE_MOUSE = "Mouse";
 		static constexpr const char* DEVICE_CONTROLLER = "Controller";
 
-		// ユーザーデータから入力設定情報を復元
-		// a_pInputManager : 割り当てを流し込む先(借り物。持ち主は MainEngine)
+		/// <summary>
+		/// ユーザーデータから入力設定情報を復元
+		/// a_pInputManager : 割り当てを流し込む先(借り物。持ち主は MainEngine)
+		/// </summary>
 		void Init(Game::UserData* a_pUserData, Engine::Input::InputManager* a_pInputManager);
 
-		// 今の設定を入力デバイスへ反映する : 割り当てを変えたら必ず通す
+		/// <summary>今の設定を入力デバイスへ反映する : 割り当てを変えたら必ず通す</summary>
 		void Apply();
 
-		// 既定の割り当てへ戻す(反映と保存まで行う)
+		/// <summary>既定の割り当てへ戻す(反映と保存まで行う)</summary>
 		void ResetToDefault();
 
 	private:

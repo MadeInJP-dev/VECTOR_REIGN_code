@@ -38,10 +38,10 @@ namespace App::Object
 		/// <remarks>継承先で持つ場合は、先頭で SequenceBase::Update を呼ぶこと</remarks>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 戻るボタンから : 次の更新で戻るを行う(キーと同じ順に、まずパネルを閉じる)
+		/// <summary>戻るボタンから : 次の更新で戻るを行う(キーと同じ順に、まずパネルを閉じる)</summary>
 		void RequestBack() { m_isBackRequested = true; }
 
-		// 離れる(別のシーンへ移る・終了する)と決めたか
+		/// <summary>離れる(別のシーンへ移る・終了する)と決めたか</summary>
 		bool IsLeaving() const { return m_isLeaving; }
 
 	protected:
@@ -69,38 +69,21 @@ namespace App::Object
 		// 継承先から使うもの
 		//-----------------------------------------------------------------------
 
-		/// <summary>
-		/// ボタンへ押されたときの処理を差し込む(BindButtons の中で使う)
-		/// </summary>
-		/// <param name="a_guid">ボタンの GUID(空なら何もしない)</param>
-		/// <param name="a_label">見つからないときの知らせに出す設定の名前</param>
-		/// <param name="a_onClick">押し切られた瞬間に1回だけ呼ぶ処理</param>
-		/// <returns>差し込んだボタン(見つからなければ nullptr)</returns>
-		/// <remarks>
-		/// 見つからないときは知らせるだけで待たない。シーンのオブジェクトは読み込みの時点で全部できているので、
-		/// ここで引けないものは消したボタンを指したままの設定漏れ(待つと残りのボタンまで押せなくなる)
-		/// </remarks>
+		// ボタンへ押されたときの処理を差し込む(BindButtons の中で使う)
+		// 見つからないときは知らせるだけで待たない。シーンのオブジェクトは読み込みの時点で全部できているので、
+		// ここで引けないものは消したボタンを指したままの設定漏れ(待つと残りのボタンまで押せなくなる)
+		// 戻り値 : 差し込んだボタン(見つからなければ nullptr)
 		UIButton* BindButton(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid, const char* a_label, std::function<void()> a_onClick);
 
-		/// <summary>
-		/// シーンの切り替えを頼む
-		/// </summary>
-		/// <param name="a_sceneGUID">行き先のシーン(Pop なら使わない)</param>
-		/// <param name="a_type">切り替え方。Push(重ねる)以外は、このシーンを離れたものとして以後の遷移・戻るを受けない</param>
-		/// <param name="a_label">行き先が空のときの知らせに出す名前</param>
-		/// <returns>頼めたら true(もう離れると決めている・行き先が空・シーンマネージャーが無いなら false)</returns>
+		// シーンの切り替えを頼む
+		// 戻り値 : 頼めたら true(もう離れると決めている・行き先が空・シーンマネージャーが無いなら false)
 		bool ReserveScene(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_sceneGUID, Engine::Scene::ESceneChangeType a_type, const char* a_label);
 
-		/// <summary>
-		/// アプリを閉じる(起動モードによらない)
-		/// </summary>
-		/// <returns>頼めたら true</returns>
+		// アプリを閉じる(起動モードによらない)
 		bool ReserveQuitGame(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 戻れるか : 閉じられるパネルがあるか、継承先の戻る先があるか
-		/// </summary>
-		/// <remarks>操作説明(ControllNavigation)の「戻る」を出すかに使う</remarks>
+		// 戻れるか : 閉じられるパネルがあるか、継承先の戻る先があるか
+		// 操作説明(ControllNavigation)の「戻る」を出すかに使う
 		bool CanGoBack(const Engine::GameObject::ObjectContext& a_context) const;
 
 		// ボタンへ差し込み済みか
@@ -109,10 +92,8 @@ namespace App::Object
 		// 次の更新でボタンへ差し込み直す(エディターで指すボタンを替えたとき)
 		void RequestRebind() { m_isBound = false; }
 
-		/// <summary>
-		/// 自分を持っているマネージャーの束(ObjectContext)
-		/// </summary>
-		/// <remarks>ボタンへ差し込んだ処理(コールバック)の中から ReserveScene などを呼ぶとき用。シーンに居る間だけ使える</remarks>
+		// 自分を持っているマネージャーの束(ObjectContext)
+		// ボタンへ差し込んだ処理(コールバック)の中から ReserveScene などを呼ぶとき用。シーンに居る間だけ使える
 		Engine::GameObject::ObjectContext& RefContext() const;
 
 	private:

@@ -10,18 +10,16 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// EffectRuntimeComponent
-	//
-	// EffectAssetComponent の実行中の値 : GUID から解決したアセットのハンドルと、
-	// このエンティティ専用の進行状態。
-	//
-	// ・解決は EffectFixupSystem、進行は EffectUpdateSystem、発生・描画は EffectDrawSystem。
-	// ・アセットは全員で共有する設計図なので、進行状態は instance が持つ。
-	// ・EffectAssetComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
-	// ・ローカル空間で回すパーティクルを出すなら、発生源の席(emitterSlot)も持つ。
-	//   取るのと毎フレームの行列の更新は EffectDrawSystem、返す予約は下の Release。
-	//==========================================================================================
+	/// <summary>
+	/// EffectAssetComponent の実行中の値 : GUID から解決したアセットのハンドルと、
+	/// このエンティティ専用の進行状態。
+	///
+	/// ・解決は EffectFixupSystem、進行は EffectUpdateSystem、発生・描画は EffectDrawSystem。
+	/// ・アセットは全員で共有する設計図なので、進行状態は instance が持つ。
+	/// ・EffectAssetComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
+	/// ・ローカル空間で回すパーティクルを出すなら、発生源の席(emitterSlot)も持つ。
+	///   取るのと毎フレームの行列の更新は EffectDrawSystem、返す予約は下の Release。
+	/// </summary>
 	struct EffectRuntimeComponent
 	{
 		// GUID から解決したアセットのハンドル

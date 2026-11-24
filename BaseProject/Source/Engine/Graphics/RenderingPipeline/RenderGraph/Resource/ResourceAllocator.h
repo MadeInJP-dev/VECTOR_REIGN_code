@@ -34,10 +34,10 @@ namespace Engine::Graphics::Pipeline
 		/// <param name="a_virtualResources"></param>
 		void CalcAllocation(std::vector<VirtualResource>& a_virtualResources);
 
-		// ヒープの定義取得
+		/// <summary>ヒープの定義取得</summary>
 		uint64_t GetMaxHeapSize() const { return m_maxHeapSize; }
 
-		// 割り当ての結果。使い回しの様子を外から覗くのに使う
+		/// <summary>割り当ての結果。使い回しの様子を外から覗くのに使う</summary>
 		const std::vector<AllocationSlot>& GetSlots() const { return m_slots; }
 
 	private:

@@ -36,9 +36,7 @@ namespace App::System
 		// これより寝ている面は地面として扱わない(壁に当たったら跳ね返すだけで止めない)
 		constexpr float GROUND_NORMAL_Y = 0.3f;
 
-		/// <summary>
-		/// 重力で進め、地面で跳ねさせて、回す
-		/// </summary>
+		// 重力で進め、地面で跳ねさせて、回す
 		void UpdateFlight(
 	const Engine::Physics::PhysicsWorld& a_physicsWorld,
 	Engine::ECS::Entity a_self,

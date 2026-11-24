@@ -84,7 +84,7 @@ namespace Editor
 		/// </remarks>
 		void EndFrame();
 
-		// 集計結果を全部初期化する
+		/// <summary>集計結果を全部初期化する</summary>
 		void ResetAll();
 
 		// アクセサ

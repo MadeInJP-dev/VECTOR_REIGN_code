@@ -2,16 +2,14 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// ActionIntentComponent
-	//
-	// 「持ち主が何を命じたか」だけを持つ。
-	// 左手の武器・右手の武器へは、押されているかどうかを伝えるだけで、
-	// 実際に撃てるか(連射間隔・バースト・オーバーヒート)は武器側が決める。
-	//
-	// 命令を武器へ渡すのは AttachmentDispatchSystem(武器が子の場合)と
-	// SelfWeaponTriggerSystem(本体が武器を兼ねる場合)。受け口は WeaponTriggerComponent。
-	//==========================================================================================
+	/// <summary>
+	/// 「持ち主が何を命じたか」だけを持つ。
+	/// 左手の武器・右手の武器へは、押されているかどうかを伝えるだけで、
+	/// 実際に撃てるか(連射間隔・バースト・オーバーヒート)は武器側が決める。
+	///
+	/// 命令を武器へ渡すのは AttachmentDispatchSystem(武器が子の場合)と
+	/// SelfWeaponTriggerSystem(本体が武器を兼ねる場合)。受け口は WeaponTriggerComponent。
+	/// </summary>
 	struct ActionIntentComponent
 	{
 		// 左手の武器 : プレイヤーは左クリック
@@ -26,8 +24,10 @@ namespace App::Component
 		bool isMissileHold = false;
 		bool isLeftMissileHold = false;
 
-		// どちらかの武器を撃とうとしているか。
-		// アニメーションの Shoot パラメータのように「撃っているか」だけが要る所で使う
+		/// <summary>
+		/// どちらかの武器を撃とうとしているか。
+		/// アニメーションの Shoot パラメータのように「撃っているか」だけが要る所で使う
+		/// </summary>
 		bool IsAnyWeaponShoot() const { return isLeftWeaponShoot || isRightWeaponShoot; }
 	};
 }

@@ -38,11 +38,11 @@ namespace Engine::Scene
 		bool isEnabled = true;		// このフェードを行うか
 		float duration = 0.5f;		// かける時間(秒)
 
-		// 実際にフェードを行うか(長さが無ければ行わない)
+		/// <summary>実際にフェードを行うか(長さが無ければ行わない)</summary>
 		bool IsActive() const { return isEnabled && duration > 0.0f; }
 	};
 
-	// 重ねたシーンの後ろのぼかし(ポーズ・設定画面・リザルトのように上へ出すシーン用)
+	/// <summary>重ねたシーンの後ろのぼかし(ポーズ・設定画面・リザルトのように上へ出すシーン用)</summary>
 	struct SceneBackdropSetting
 	{
 		bool isEnabled = false;		// このシーンを重ねている間、後ろをぼかすか

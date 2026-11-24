@@ -43,12 +43,12 @@ namespace Engine::Scene
 		ReplaceAll	// 全部外して切り替え(重ねたシーンの下まで消す。リザルトをステージに重ねたときの戻り道)
 	};
 
-	//==================================================================================================
-	// シーンの状態、遷移を管理するクラス
-	//
-	// 実体は MainEngine が持ち、EngineServices::pSceneManager で配る。
-	// 解放(Release)はアプリ側がゲームより先に呼ぶ
-	//==================================================================================================
+	/// <summary>
+	/// シーンの状態、遷移を管理するクラス
+	///
+	/// 実体は MainEngine が持ち、EngineServices::pSceneManager で配る。
+	/// 解放(Release)はアプリ側がゲームより先に呼ぶ
+	/// </summary>
 	class SceneManager
 	{
 	public:
@@ -235,13 +235,13 @@ namespace Engine::Scene
 		/// </remarks>
 		void SetLoadingScreen(Resource::ResourceManager& a_resourceManager, const Core::GUID& a_guid);
 
-		// 読み込み中のシーンがあるか
+		/// <summary>読み込み中のシーンがあるか</summary>
 		bool IsLoading() const;
 
-		// 読み込みの進み具合(0〜1) : 読み込み中のシーンのうち一番上のもの。無ければ 1
+		/// <summary>読み込みの進み具合(0〜1) : 読み込み中のシーンのうち一番上のもの。無ければ 1</summary>
 		float GetLoadProgress() const;
 
-		// ロード画面を出しているか
+		/// <summary>ロード画面を出しているか</summary>
 		bool IsLoadingScreenVisible() const;
 
 	private:

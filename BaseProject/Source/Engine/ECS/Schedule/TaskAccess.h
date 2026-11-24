@@ -33,14 +33,14 @@ namespace Engine::ECS
 		TaskAccess() = default;
 		explicit TaskAccess(SystemTask* a_pTask) : m_pTask(a_pTask) {}
 
-		// ワーカースレッドで走らせる。宣言したもの以外には触らないこと(World のタスクの登録を参照)
+		/// <summary>ワーカースレッドで走らせる。宣言したもの以外には触らないこと(World のタスクの登録を参照)</summary>
 		TaskAccess& OnWorker()
 		{
 			if (m_pTask) m_pTask->exec = ETaskExec::Job;
 			return *this;
 		}
 
-		// コンポーネントを読む(絞り込みには使わない)
+		/// <summary>コンポーネントを読む(絞り込みには使わない)</summary>
 		template<typename... Comps>
 		TaskAccess& Reads()
 		{
@@ -48,7 +48,7 @@ namespace Engine::ECS
 			return *this;
 		}
 
-		// コンポーネントを書く(絞り込みには使わない)
+		/// <summary>コンポーネントを書く(絞り込みには使わない)</summary>
 		template<typename... Comps>
 		TaskAccess& Writes()
 		{
@@ -56,7 +56,7 @@ namespace Engine::ECS
 			return *this;
 		}
 
-		// リソースを読む
+		/// <summary>リソースを読む</summary>
 		template<typename... Resources>
 		TaskAccess& ReadsResource()
 		{
@@ -64,7 +64,7 @@ namespace Engine::ECS
 			return *this;
 		}
 
-		// リソースを書く(値の書き換え・積む・消す)
+		/// <summary>リソースを書く(値の書き換え・積む・消す)</summary>
 		template<typename... Resources>
 		TaskAccess& WritesResource()
 		{

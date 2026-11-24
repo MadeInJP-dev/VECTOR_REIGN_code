@@ -95,7 +95,7 @@ namespace App::Component
 	}
 }
 
-// 形状情報、質量。動く、動かない。衝突時の挙動などは持たせない。
+/// <summary>形状情報、質量。動く、動かない。衝突時の挙動などは持たせない。</summary>
 template<>
 struct Engine::ECS::ComponentTraits<App::Component::ColliderComponent>
 {

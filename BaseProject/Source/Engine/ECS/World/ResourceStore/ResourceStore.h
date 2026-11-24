@@ -6,39 +6,39 @@
 
 namespace Engine::ECS
 {
-	//==========================================================================================
-	// ワールド寿命のリソース置き場
-	//
-	// 型ごとに1つだけ持つ(シングルトンリソース)。登録は初期化時のみで、
-	// 実行中は引くだけ。アプリ寿命のものは EngineServices に置くこと。
-	//==========================================================================================
+	/// <summary>
+	/// ワールド寿命のリソース置き場
+	///
+	/// 型ごとに1つだけ持つ(シングルトンリソース)。登録は初期化時のみで、
+	/// 実行中は引くだけ。アプリ寿命のものは EngineServices に置くこと。
+	/// </summary>
 	class ResourceStore
 	{
 	public:
 
-		// リソースの登録 : すでにあれば何もしない
+		/// <summary>リソースの登録 : すでにあれば何もしない</summary>
 		template<typename ResourceType, typename... Args>
 		void Add(Args&&... a_args);
 
-		// リソースの参照(書き換え可) : 無ければ止める
+		/// <summary>リソースの参照(書き換え可) : 無ければ止める</summary>
 		template<typename ResourceType>
 		ResourceType& Ref();
 
-		// リソースの参照(読み取り専用) : 無ければ止める
+		/// <summary>リソースの参照(読み取り専用) : 無ければ止める</summary>
 		template<typename ResourceType>
 		const ResourceType& Get() const;
 
-		// リソース生存チェック
+		/// <summary>リソース生存チェック</summary>
 		template<typename ResourceType>
 		bool Has() const;
 
-		// 番号からの参照(型を知らない保存・編集の処理用) : 無ければ nullptr
+		/// <summary>番号からの参照(型を知らない保存・編集の処理用) : 無ければ nullptr</summary>
 		void* NRef(ResourceTypeID a_id)
 		{
 			return (a_id < m_resourceArray.size() && m_resourceArray[a_id]) ? m_resourceArray[a_id]->RefData() : nullptr;
 		}
 
-		// 登録されている全リソース : 添え字が ResourceTypeID、未登録は nullptr。参照のみ(プロファイラ用)
+		/// <summary>登録されている全リソース : 添え字が ResourceTypeID、未登録は nullptr。参照のみ(プロファイラ用)</summary>
 		const auto& GetResourceArray() const { return m_resourceArray; }
 
 	private:

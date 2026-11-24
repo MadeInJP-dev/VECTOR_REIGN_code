@@ -23,74 +23,43 @@ namespace Engine::Resource
 			return _result;
 		}
 
-		/// <summary>
-		/// 種別ごとの一覧の添え字
-		/// </summary>
-		/// <param name="a_type">種別</param>
-		/// <returns>m_typeMetaMap の添え字</returns>
+		// 種別ごとの一覧の添え字
 		constexpr size_t TypeIndex(EAssetType a_type)
 		{
 			return static_cast<size_t>(a_type);
 		}
 
-		/// <summary>
-		/// 拡張子を外したベースパスを、区切り "/" の正規化した形で作る
-		/// </summary>
-		/// <param name="a_filePath">ファイルパス</param>
-		/// <returns>拡張子なしのベースパス</returns>
+		// 拡張子を外したベースパスを、区切り "/" の正規化した形で作る
 		std::string MakeBasePath(const std::filesystem::path& a_filePath)
 		{
 			const std::filesystem::path _basePath = a_filePath.parent_path() / a_filePath.stem();
 			return _basePath.lexically_normal().generic_string();
 		}
 
-		/// <summary>
-		/// アセット1件を見分けるキー : 小文字化したベースパスと種別
-		/// </summary>
-		/// <remarks>
-		/// 同じ名前でも種別が違えば別のアセット(Sand.gltf と sand.png)。
-		/// Windows は大文字小文字を区別しないので、ベースパスは小文字にそろえる
-		/// </remarks>
-		/// <param name="a_basePath">拡張子なしのベースパス</param>
-		/// <param name="a_type">種別</param>
-		/// <returns>キー</returns>
+		// アセット1件を見分けるキー : 小文字化したベースパスと種別
+		// 同じ名前でも種別が違えば別のアセット(Sand.gltf と sand.png)。
+		// Windows は大文字小文字を区別しないので、ベースパスは小文字にそろえる
 		std::string MakeAssetKey(const std::string& a_basePath, EAssetType a_type)
 		{
 			return ToLowerPath(a_basePath) + "|" + GetAssetTypeName(a_type);
 		}
 
-		/// <summary>
-		/// アセットのメタファイルのパス
-		/// </summary>
-		/// <param name="a_prop">アセット</param>
-		/// <returns>ベースパス + 元ファイルの拡張子 + .assetmeta</returns>
+		// アセットのメタファイルのパス
 		std::filesystem::path MetaPathOf(const AssetProperty& a_prop)
 		{
 			return AssetMetaIO::MakeMetaPath(a_prop.filePath, a_prop.sourceExtension);
 		}
 
-		/// <summary>
-		/// 同じファイルを指すパスか(大文字小文字は見ない)
-		/// </summary>
-		/// <param name="a_lhs">パス</param>
-		/// <param name="a_rhs">パス</param>
-		/// <returns>同じなら true</returns>
+		// 同じファイルを指すパスか(大文字小文字は見ない)
+		// 戻り値 : 同じなら true
 		bool IsSamePath(const std::filesystem::path& a_lhs, const std::filesystem::path& a_rhs)
 		{
 			return ToLowerPath(a_lhs.lexically_normal().generic_string()) == ToLowerPath(a_rhs.lexically_normal().generic_string());
 		}
 
-		/// <summary>
-		/// 拡張子の並びから、実体があってその種別の拡張子のものだけを残す
-		/// </summary>
-		/// <remarks>
-		/// 種別の違う拡張子は落とす。古い形のメタファイルは別種のファイルを1件にまとめていた
-		/// (Type は Model なのに Files が .png)ので、そのまま載せると読めないアセットが出来る
-		/// </remarks>
-		/// <param name="a_basePath">拡張子なしのベースパス</param>
-		/// <param name="a_type">アセットの種別</param>
-		/// <param name="a_extensions">拡張子の並び</param>
-		/// <returns>残った拡張子(並びは保つ・重なりは除く)</returns>
+		// 拡張子の並びから、実体があってその種別の拡張子のものだけを残す
+		// 種別の違う拡張子は落とす。古い形のメタファイルは別種のファイルを1件にまとめていた
+		// (Type は Model なのに Files が .png)ので、そのまま載せると読めないアセットが出来る
 		std::vector<std::string> FilterExisting(const std::string& a_basePath, EAssetType a_type, const std::vector<std::string>& a_extensions)
 		{
 			std::vector<std::string> _result = {};
@@ -107,12 +76,7 @@ namespace Engine::Resource
 			return _result;
 		}
 
-		/// <summary>
-		/// 前のメタファイルを消す(名前が変わったとき)。今書いたものと同じファイルなら消さない
-		/// </summary>
-		/// <param name="a_oldPath">前のメタファイル</param>
-		/// <param name="a_newPath">今書いたメタファイル</param>
-		/// <returns>消したら true</returns>
+		// 前のメタファイルを消す(名前が変わったとき)。今書いたものと同じファイルなら消さない
 		bool RemoveOldMeta(const std::filesystem::path& a_oldPath, const std::filesystem::path& a_newPath)
 		{
 			if (a_oldPath.empty() || IsSamePath(a_oldPath, a_newPath)) return false;

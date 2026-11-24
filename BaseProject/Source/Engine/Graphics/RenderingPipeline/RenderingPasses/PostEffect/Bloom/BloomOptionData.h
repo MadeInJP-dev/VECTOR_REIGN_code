@@ -1,9 +1,11 @@
 ﻿#pragma once
 namespace Engine::Graphics
 {
-	// 川瀬式ブルームの調整値
-	// 抽出パスと合成パスがそれぞれ自分の値を詰めて送る。
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/BloomOptionData.hlsli)と並びを合わせること
+	/// <summary>
+	/// 川瀬式ブルームの調整値
+	/// 抽出パスと合成パスがそれぞれ自分の値を詰めて送る。
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/BloomOptionData.hlsli)と並びを合わせること
+	/// </summary>
 	struct BloomOptionCB
 	{
 		float threshold;	// 高輝度として抽出し始める輝度

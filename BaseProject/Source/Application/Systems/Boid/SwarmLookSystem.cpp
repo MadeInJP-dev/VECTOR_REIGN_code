@@ -81,9 +81,7 @@ namespace App::System
 			a_look.Pitch = std::clamp(a_look.Pitch, -a_look.maxPitch, a_look.maxPitch);
 		}
 
-		/// <summary>
-		/// 小隊長を進んでいる向きへ向ける(円陣で向けと命じられていればその向きへ)
-		/// </summary>
+		// 小隊長を進んでいる向きへ向ける(円陣で向けと命じられていればその向きへ)
 		void RunSwarmLookPlatoon(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,
@@ -112,9 +110,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ボイドを所属している小隊長の向きへ向ける
-		/// </summary>
+		// ボイドを所属している小隊長の向きへ向ける
 		void RunSwarmLookBoid(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -146,9 +142,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 切り離されたボイドを飛んでいる向きへ向ける
-		/// </summary>
+		// 切り離されたボイドを飛んでいる向きへ向ける
 		void RunSwarmLookMissile(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,
@@ -169,9 +163,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 爆散で飛び散ったボイドを飛んでいる向きへ向ける
-		/// </summary>
+		// 爆散で飛び散ったボイドを飛んでいる向きへ向ける
 		void RunSwarmLookBurst(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

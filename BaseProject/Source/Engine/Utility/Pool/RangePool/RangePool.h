@@ -71,9 +71,7 @@ namespace Engine::Pool
 
 	private:
 
-		/// <summary>
-		/// 結合できる領域を探して結合
-		/// </summary>
+		// 結合できる領域を探して結合
 		void Merge();
 
 	private:

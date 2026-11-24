@@ -4,18 +4,16 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// HitFlashComponent
-	//
-	// 体力が減ったフレームに、モデル(ModelComponent)を一瞬白く光らせる。弾が当たった手応え。
-	//
-	// ・被弾は HealthComponent の体力が前のフレームより減ったことで見る(HitDamageEffect と同じ)。
-	// ・光らせるのは同じエンティティの ModelComponent の flashEmissive(実行中の値)。
-	//   プレハブの発光(emissiveColor / emissiveIntensity)には触らないので、元に戻す手間が無い。
-	// ・体力の必須コンポーネントなので、プレハブに書かなくても付く。
-	//   プレイヤー(PlayerControlTag を持つもの)は光らせない(被弾は画面効果で見せている)。
-	// ・書くのは HitFlashSystem。
-	//==========================================================================================
+	/// <summary>
+	/// 体力が減ったフレームに、モデル(ModelComponent)を一瞬白く光らせる。弾が当たった手応え。
+	///
+	/// ・被弾は HealthComponent の体力が前のフレームより減ったことで見る(HitDamageEffect と同じ)。
+	/// ・光らせるのは同じエンティティの ModelComponent の flashEmissive(実行中の値)。
+	///   プレハブの発光(emissiveColor / emissiveIntensity)には触らないので、元に戻す手間が無い。
+	/// ・体力の必須コンポーネントなので、プレハブに書かなくても付く。
+	///   プレイヤー(PlayerControlTag を持つもの)は光らせない(被弾は画面効果で見せている)。
+	/// ・書くのは HitFlashSystem。
+	/// </summary>
 	struct HitFlashComponent
 	{
 		// ---- 光り方(保存する) ----

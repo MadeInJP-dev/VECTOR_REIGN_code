@@ -38,9 +38,7 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
-		/// <summary>
-		/// 撃つ相と動く相を時間で切り替える
-		/// </summary>
+		// 撃つ相と動く相を時間で切り替える
 		void UpdateCombatPhase(Component::CloseCombatComponent& a_combat, float a_dt)
 		{
 			//--------------------------------------------------------------
@@ -67,9 +65,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 動く相 : 回り込みながら間合いを直す移動入力を書く
-		/// </summary>
+		// 動く相 : 回り込みながら間合いを直す移動入力を書く
 		void UpdateStrafeMove(
 	const Engine::ECS::SystemContext& a_ctx,
 	const Component::TargetEntityComponent& a_target,

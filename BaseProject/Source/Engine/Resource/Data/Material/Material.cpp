@@ -7,21 +7,13 @@ namespace Engine::Resource
 {
 	namespace
 	{
-		/// <summary>
-		/// 4成分の値を色として返す
-		/// </summary>
-		/// <param name="a_value">値</param>
-		/// <returns>色</returns>
+		// 4成分の値を色として返す
 		Math::Color ToColor(const Math::Vector4& a_value)
 		{
 			return { a_value.x, a_value.y, a_value.z, a_value.w };
 		}
 
-		/// <summary>
-		/// 4成分の値の頭3つを返す
-		/// </summary>
-		/// <param name="a_value">値</param>
-		/// <returns>3成分</returns>
+		// 4成分の値の頭3つを返す
 		Math::Vector3 ToVector3(const Math::Vector4& a_value)
 		{
 			return { a_value.x, a_value.y, a_value.z };

@@ -44,7 +44,7 @@ namespace Engine::Pool
 		AtomicItemPool() = default;
 		~AtomicItemPool() = default;
 
-		// ミューテックスを抱えるのでコピーもムーブも不可
+		/// <summary>ミューテックスを抱えるのでコピーもムーブも不可</summary>
 		AtomicItemPool(const AtomicItemPool&) = delete;
 		AtomicItemPool& operator=(const AtomicItemPool&) = delete;
 		AtomicItemPool(AtomicItemPool&&) = delete;
@@ -168,12 +168,10 @@ namespace Engine::Pool
 
 	private:
 
-		/// <summary>
-		/// ロック済み前提の存在チェック
-		/// std::shared_mutex は再帰的に取れないため、
-		/// ロックを持っている側から IsValid() を呼ぶと自分で自分を止めてしまう。
-		/// 内部からはこちらを使うこと
-		/// </summary>
+		// ロック済み前提の存在チェック
+		// std::shared_mutex は再帰的に取れないため、
+		// ロックを持っている側から IsValid() を呼ぶと自分で自分を止めてしまう。
+		// 内部からはこちらを使うこと
 		bool IsValidUnlocked(const Handle<T>& a_handle) const;
 
 	private:

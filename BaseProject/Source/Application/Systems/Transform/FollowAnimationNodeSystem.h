@@ -3,11 +3,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	//==============================================================================
-	// FollowAnimationNodeSystem
-	//  HierarchyComponent で紐づいた親モデルの、指定アニメーションノードの
-	//  ワールド行列に自分のLocalTransformを追従させるシステム。
-	//==============================================================================
+	/// <summary>
+	///  HierarchyComponent で紐づいた親モデルの、指定アニメーションノードの
+	///  ワールド行列に自分のLocalTransformを追従させるシステム。
+	/// </summary>
 	class FollowAnimationNodeSystem
 	{
 	public:

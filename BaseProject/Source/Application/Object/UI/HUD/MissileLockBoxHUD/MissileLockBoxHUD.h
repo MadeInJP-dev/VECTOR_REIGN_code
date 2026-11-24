@@ -23,30 +23,30 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない
+		/// <summary>押されることのない HUD なので、カーソルへの反応を持たない</summary>
 		MissileLockBoxHUD() { m_isHUD = true; }	// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
 
 		// 初期化処理 : 枠テクスチャの読み込み
 		void PostDeserialize(Engine::GameObject::ObjectContext& a_context) override;
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : プレイヤーの溜め結果からスクリーン座標を集める
+		/// <summary>更新処理 : プレイヤーの溜め結果からスクリーン座標を集める</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 集めた座標ぶんだけUIを積む
+		/// <summary>描画処理 : 集めた座標ぶんだけUIを積む</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "MissileLockBoxHUD"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 位置は敵から毎フレーム作るので、座標編集用のギズモは出さない
+		/// <summary>位置は敵から毎フレーム作るので、座標編集用のギズモは出さない</summary>
 		bool DrawGizmo(
 			const Engine::GameObject::ObjectGizmoContext& /*a_ctx*/,
 			Engine::GameObject::ObjectContext& /*a_context*/) override {

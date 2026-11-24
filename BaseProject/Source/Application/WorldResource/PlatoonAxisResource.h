@@ -2,19 +2,17 @@
 
 namespace App::WorldResource
 {
-	//==========================================================================================
-	// PlatoonAxisResource
-	//
-	// 小隊長ごとの「位置・進んでいる向き・頭からの1次元位置」。
-	// 作るのは PlatoonAxisSystem(メインスレッド)、読むのは BoidWaveSystem(Job)。
-	//
-	// ・チャンクごとに小隊長を集め直すと(チャンク数 × 小隊長の数)になるので、
-	//   前段で1回だけ作って、ここから引く。
-	// ・Job からは読むだけなので守りは要らない。
-	//==========================================================================================
+	/// <summary>
+	/// 小隊長ごとの「位置・進んでいる向き・頭からの1次元位置」。
+	/// 作るのは PlatoonAxisSystem(メインスレッド)、読むのは BoidWaveSystem(Job)。
+	///
+	/// ・チャンクごとに小隊長を集め直すと(チャンク数 × 小隊長の数)になるので、
+	///   前段で1回だけ作って、ここから引く。
+	/// ・Job からは読むだけなので守りは要らない。
+	/// </summary>
 	struct PlatoonAxisResource
 	{
-		// 小隊長1体ぶん
+		/// <summary>小隊長1体ぶん</summary>
 		struct Axis
 		{
 			Math::Vector3 pos = {};				// 位置(ワールド)
@@ -26,7 +24,7 @@ namespace App::WorldResource
 
 		void Clear() { axisMap.clear(); }
 
-		// 小隊長の軸 : 居なければ nullptr
+		/// <summary>小隊長の軸 : 居なければ nullptr</summary>
 		const Axis* Find(Engine::ECS::Entity a_platoon) const
 		{
 			auto _it = axisMap.find(a_platoon);

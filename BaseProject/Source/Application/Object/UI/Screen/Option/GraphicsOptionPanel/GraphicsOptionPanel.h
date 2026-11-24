@@ -7,31 +7,31 @@
 
 namespace App::Object
 {
-	//===============================================================================================
-	// 設定画面のグラフィック設定
-	//
-	// 配置と記憶のみ
-	// スクロール処理はベースクラスに任せる
-	// 描画範囲は親に任せる
-	//
-	//   Display  … ウィンドウモード・明るさ・ブルーム
-	//   Gameplay … 画面の揺れ・HUD の表示
-	//
-	// ・値の実体は UserData(GraphicsSettings)。ここが持つのは表示用の写しで、開いたときに読み直す。
-	// ・変えた瞬間に UserData へ書き、エンジンへも流し込む(作り手の値の上へ重ねる。エンジン設定は書き換えない)。
-	// ・画面の揺れは値を持つだけ。揺らす側(カメラ)ができたら UserData から読んで掛けること。
-	//===============================================================================================
+	/// <summary>
+	/// 設定画面のグラフィック設定
+	///
+	/// 配置と記憶のみ
+	/// スクロール処理はベースクラスに任せる
+	/// 描画範囲は親に任せる
+	///
+	///   Display  … ウィンドウモード・明るさ・ブルーム
+	///   Gameplay … 画面の揺れ・HUD の表示
+	///
+	/// ・値の実体は UserData(GraphicsSettings)。ここが持つのは表示用の写しで、開いたときに読み直す。
+	/// ・変えた瞬間に UserData へ書き、エンジンへも流し込む(作り手の値の上へ重ねる。エンジン設定は書き換えない)。
+	/// ・画面の揺れは値を持つだけ。揺らす側(カメラ)ができたら UserData から読んで掛けること。
+	/// </summary>
 	class GraphicsOptionPanel final : public ScrollPanelBase
 	{
 	public:
 
-		// パネルの名前(保存の区切りにも使うので変えないこと)
+		/// <summary>パネルの名前(保存の区切りにも使うので変えないこと)</summary>
 		const char* GetPanelName() const override { return "Graphics"; }
 
-		// 開かれたとき : 写しを UserData から読み直す
+		/// <summary>開かれたとき : 写しを UserData から読み直す</summary>
 		void OnOpen(Engine::GameObject::ObjectContext& a_context) override;
 
-		// プルダウンが開いている間は、戻るキーをプルダウンを閉じるのに使う
+		/// <summary>プルダウンが開いている間は、戻るキーをプルダウンを閉じるのに使う</summary>
 		bool IsCapturingInput() const override { return m_windowModeSelector.IsOpen(); }
 
 	protected:

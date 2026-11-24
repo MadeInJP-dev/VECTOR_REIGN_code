@@ -10,18 +10,18 @@ namespace Engine::GameObject
 
 namespace App::Object
 {
-	//===============================================================================================
-	// ラジオボタンの組 : 並んだ UIRadioButton のうち1つだけを選ばれているにする
-	//
-	// 値で持つ部品(NumericMutate と同じ形)。何の値かは知らず、選択肢の並びの添え字だけを扱う。
-	// 持ち主は毎フレーム今の添え字を Update に渡し、押された添え字を受け取って自分の値を書き換える。
-	//
-	//     const int _chosen = m_radio.Update(a_context, _isOn ? 0 : 1);
-	//     if (_chosen >= 0) _isOn = (_chosen == 0);
-	//
-	// ・見た目はシーンに置いた UIRadioButton で作り、ここは GUID で指す(並び = 選択肢の並び)。
-	// ・置く場所は持ち主が行の左上と大きさで渡す。各ボタンの横の位置はそこからのずれ(OffsetX)
-	//===============================================================================================
+	/// <summary>
+	/// ラジオボタンの組 : 並んだ UIRadioButton のうち1つだけを選ばれているにする
+	///
+	/// 値で持つ部品(NumericMutate と同じ形)。何の値かは知らず、選択肢の並びの添え字だけを扱う。
+	/// 持ち主は毎フレーム今の添え字を Update に渡し、押された添え字を受け取って自分の値を書き換える。
+	///
+	///     const int _chosen = m_radio.Update(a_context, _isOn ? 0 : 1);
+	///     if (_chosen &gt;= 0) _isOn = (_chosen == 0);
+	///
+	/// ・見た目はシーンに置いた UIRadioButton で作り、ここは GUID で指す(並び = 選択肢の並び)。
+	/// ・置く場所は持ち主が行の左上と大きさで渡す。各ボタンの横の位置はそこからのずれ(OffsetX)
+	/// </summary>
 	class UIRadioGroup
 	{
 	public:
@@ -43,16 +43,16 @@ namespace App::Object
 		/// <returns>このフレームに押されたボタンの添え字。押されていなければ -1(選ばれているボタンを押しても返す)</returns>
 		int Update(Engine::GameObject::ObjectContext& a_context, int a_selectedIndex) const;
 
-		// 項目移動(キー・パッド)でボタンのどれかが選ばれているか(選んだ行へスクロールを追わせる用)
+		/// <summary>項目移動(キー・パッド)でボタンのどれかが選ばれているか(選んだ行へスクロールを追わせる用)</summary>
 		bool IsNavFocused(const Engine::GameObject::ObjectContext& a_context) const;
 
-		// 選択肢の数
+		/// <summary>選択肢の数</summary>
 		size_t GetCount() const { return m_itemVec.size(); }
 
-		// アーカイブ : a_name を頭に付けたキーで書く(<name>RadioButtons など)
+		/// <summary>アーカイブ : a_name を頭に付けたキーで書く(&lt;name&gt;RadioButtons など)</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, const std::string& a_name);
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context, const char* a_label);
 
 	private:

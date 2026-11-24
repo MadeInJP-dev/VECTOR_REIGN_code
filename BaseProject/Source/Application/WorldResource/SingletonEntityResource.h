@@ -35,13 +35,13 @@ namespace App::WorldResource
 		Core::GUID mainCameraGUID = {};		// シーン開始時に映すカメラ(シーンと一緒に保存する)
 		Engine::ECS::Entity mainCamera = Engine::ECS::Limits::INVALID_ENTITY;
 
-		// メインカメラが居るかどうか
+		/// <summary>メインカメラが居るかどうか</summary>
 		bool HasMainCamera() const
 		{
 			return mainCamera != Engine::ECS::Limits::INVALID_ENTITY;
 		}
 
-		// 全部を無効に戻す
+		/// <summary>全部を無効に戻す</summary>
 		void Clear()
 		{
 			mainCamera = Engine::ECS::Limits::INVALID_ENTITY;

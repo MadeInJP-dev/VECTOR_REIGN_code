@@ -68,26 +68,26 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない
+		/// <summary>押されることのない HUD なので、カーソルへの反応を持たない</summary>
 		ScoreHUD();
 
-		// 更新処理 : 合計を読み、増えたフレームは合図を流す
+		/// <summary>更新処理 : 合計を読み、増えたフレームは合図を流す</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 桁ぶんの数字を並べる
+		/// <summary>描画処理 : 桁ぶんの数字を並べる</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "ScoreHUD"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

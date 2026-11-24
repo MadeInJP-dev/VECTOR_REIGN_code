@@ -25,12 +25,7 @@ namespace Engine::Resource::AssetMetaIO
 		// 欄の書いていない古いメタファイルの形式
 		constexpr int LEGACY_VERSION = 1;
 
-		/// <summary>
-		/// 文字列の配列の欄を読む(配列でない・文字列でない要素は飛ばす)
-		/// </summary>
-		/// <param name="a_json">メタファイルの中身</param>
-		/// <param name="a_key">欄の名前</param>
-		/// <returns>読めた文字列の並び</returns>
+		// 文字列の配列の欄を読む(配列でない・文字列でない要素は飛ばす)
 		std::vector<std::string> ReadStringArray(const nlohmann::json& a_json, const char* a_key)
 		{
 			std::vector<std::string> _result = {};
@@ -43,12 +38,7 @@ namespace Engine::Resource::AssetMetaIO
 			return _result;
 		}
 
-		/// <summary>
-		/// ファイルを丸ごと文字列で読む(書く前に、中身が同じかを比べるため)
-		/// </summary>
-		/// <param name="a_path">ファイルのパス</param>
-		/// <param name="a_outText">読んだ中身</param>
-		/// <returns>読めたら true</returns>
+		// ファイルを丸ごと文字列で読む(書く前に、中身が同じかを比べるため)
 		bool ReadAllText(const std::filesystem::path& a_path, std::string& a_outText)
 		{
 			std::ifstream _ifs(a_path);

@@ -55,7 +55,7 @@ namespace Editor
 
 			void Push(float a_value);
 
-			// 古い順に並べ直した配列
+			/// <summary>古い順に並べ直した配列</summary>
 			std::vector<float> ToOrdered() const;
 		};
 

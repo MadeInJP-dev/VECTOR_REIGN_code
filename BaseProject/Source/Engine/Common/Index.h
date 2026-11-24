@@ -12,10 +12,10 @@ namespace Engine
 		// 実数値 : Indexとして判別する用
 		T value = std::numeric_limits<T>::max();
 
-		// 空生成用コンストラクタ
+		/// <summary>空生成用コンストラクタ</summary>
 		constexpr Index() = default;
 
-		// 初期値を入れてのコンストラクタ
+		/// <summary>初期値を入れてのコンストラクタ</summary>
 		constexpr explicit Index(T a_value)
 			: value(a_value)
 		{}
@@ -37,7 +37,7 @@ namespace Engine
 
 namespace std
 {
-	// マップのキーに使う用のハッシュ
+	/// <summary>マップのキーに使う用のハッシュ</summary>
 	template<class Tag, class T>
 	struct hash<Engine::Index<Tag, T>>
 	{

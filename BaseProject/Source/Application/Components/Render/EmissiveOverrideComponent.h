@@ -2,20 +2,18 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// EmissiveOverrideComponent
-	//
-	// 実行中に発光(ModelComponent の emissiveColor / emissiveIntensity)を差し替えたいときの受け皿。
-	//
-	// ・書くのは演出側のシステム(今は BoidWaveSystem)。ModelComponent へ写すのは
-	//   ApplyEmissiveOverrideSystem(PreDraw)だけにしてある。
-	//   ModelComponent は描画・物理・銃など多くのシステムが読むので、演出側が直接書くと
-	//   その全員と書き込みがぶつかり、並べ替えも並列化もできなくなるため。
-	// ・isOverride が立つまでは何も写さない。プレハブに設定された発光がそのまま残る。
-	//   一度立てたら、最後に書いた値が残り続ける。
-	// ・付けるのは差し替える側(ボイドなら SwarmBossController の生成時)。プレハブには入れない。
-	// ・実行中の値だけなので保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// 実行中に発光(ModelComponent の emissiveColor / emissiveIntensity)を差し替えたいときの受け皿。
+	///
+	/// ・書くのは演出側のシステム(今は BoidWaveSystem)。ModelComponent へ写すのは
+	///   ApplyEmissiveOverrideSystem(PreDraw)だけにしてある。
+	///   ModelComponent は描画・物理・銃など多くのシステムが読むので、演出側が直接書くと
+	///   その全員と書き込みがぶつかり、並べ替えも並列化もできなくなるため。
+	/// ・isOverride が立つまでは何も写さない。プレハブに設定された発光がそのまま残る。
+	///   一度立てたら、最後に書いた値が残り続ける。
+	/// ・付けるのは差し替える側(ボイドなら SwarmBossController の生成時)。プレハブには入れない。
+	/// ・実行中の値だけなので保存しない。
+	/// </summary>
 	struct EmissiveOverrideComponent
 	{
 		Math::Vector3	emissiveColor		= { 1.0f, 1.0f, 1.0f };	// 発光色(0〜1)

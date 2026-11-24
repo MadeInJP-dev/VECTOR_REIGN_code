@@ -19,20 +19,20 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : 読み込みの進み具合をゲージへ流す
+		/// <summary>更新処理 : 読み込みの進み具合をゲージへ流す</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "LoadingSequence"; }
 
-		// インスペクター : 対象のゲージの設定
+		/// <summary>インスペクター : 対象のゲージの設定</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	protected:

@@ -15,12 +15,14 @@ namespace Engine::Graphics
 	inline constexpr uint32_t MAX_DIRECTIONAL_LIGHTS = 4;
 	inline constexpr uint32_t MAX_POINT_LIGHTS = 128;
 
-	// 主光源をシェーダーへ渡すための定数バッファ。
-	//
-	// レイトレの影とGIは平行光へレイを1本しか飛ばさない(影マスクも1チャンネルしかない)ので、
-	// あちらには配列ではなく「先頭の1つ」だけをこの形で渡す。
-	// ※ HLSL 側 LightData.hlsli の SunLightData と並びを合わせること。
-	//    cbuffer なので16バイト行に揃える
+	/// <summary>
+	/// 主光源をシェーダーへ渡すための定数バッファ。
+	///
+	/// レイトレの影とGIは平行光へレイを1本しか飛ばさない(影マスクも1チャンネルしかない)ので、
+	/// あちらには配列ではなく「先頭の1つ」だけをこの形で渡す。
+	/// ※ HLSL 側 LightData.hlsli の SunLightData と並びを合わせること。
+	///    cbuffer なので16バイト行に揃える
+	/// </summary>
 	struct SunLightCB
 	{
 		Math::Vector3 dir = { 0.0f, -1.0f, 0.0f };	// 方向(光の進む向き)
@@ -30,8 +32,10 @@ namespace Engine::Graphics
 		uint32_t pad[3] = {};
 	};
 
-	// ライト用データ : フレームで使う用
-	// 中身は LightManager::BuildFrameData() が毎フレーム詰め直す
+	/// <summary>
+	/// ライト用データ : フレームで使う用
+	/// 中身は LightManager::BuildFrameData() が毎フレーム詰め直す
+	/// </summary>
 	struct FrameLightData
 	{
 		D3D12::DynamicStructuredBuffer<DirectionalLight> dlBuffer = {};
@@ -62,11 +66,11 @@ namespace Engine::Graphics
 		Handle<DirectionalLight>	AllocateDL();		// ディレクショナルライト割り当て
 		Handle<PointLight>			AllocatePL();		// ポイントライト割り当て
 
-		// ライトの解放
+		/// <summary>ライトの解放</summary>
 		template<typename T>
 		void RemoveLight(const Handle<T>& a_handle);
 
-		// ライト取得
+		/// <summary>ライト取得</summary>
 		template<typename T>
 		T* RefLight(const Handle<T>& a_handle);
 
@@ -102,13 +106,13 @@ namespace Engine::Graphics
 		/// </remarks>
 		void BuildShadowCascades(const CameraData& a_camera);
 
-		// 今フレームのシャドウマップの定数バッファ(読むパス用)
+		/// <summary>今フレームのシャドウマップの定数バッファ(読むパス用)</summary>
 		const SunShadowCB& GetSunShadowCB() const { return m_sunShadowCB; }
 
-		// 今フレームのカスケード数 : 0 ならシャドウマップは描かない
+		/// <summary>今フレームのカスケード数 : 0 ならシャドウマップは描かない</summary>
 		uint32_t GetShadowCascadeCount() const { return m_sunShadowCB.cascadeCount; }
 
-		// カスケードを描くためのカメラ(描くパス用)。GPUへそのまま送れる形(転置済み)
+		/// <summary>カスケードを描くためのカメラ(描くパス用)。GPUへそのまま送れる形(転置済み)</summary>
 		const CameraData& GetShadowCascadeCamera(uint32_t a_index) const { return m_shadowCameraArr[a_index]; }
 
 	private:
@@ -117,13 +121,9 @@ namespace Engine::Graphics
 		template<typename T>
 		Pool::ItemPool<T>* RefPool();
 
-		/// <summary>
-		/// プールの中身を隙間なく作業配列へ集める
-		/// ItemPool は Remove しても添字を詰めない(std::optional の穴が空く)ため、
-		/// GetAll() をそのまま送ると穴の分だけシェーダー側の添字がずれる
-		/// </summary>
-		/// <param name="a_maxCount">GPUバッファの要素数 : ここで打ち切る</param>
-		/// <returns>集めた数</returns>
+		// プールの中身を隙間なく作業配列へ集める
+		// ItemPool は Remove しても添字を詰めない(std::optional の穴が空く)ため、
+		// GetAll() をそのまま送ると穴の分だけシェーダー側の添字がずれる
 		template<typename T>
 		static uint32_t GatherLights(const Pool::ItemPool<T>& a_pool, std::vector<T>& a_outVec, uint32_t a_maxCount);
 

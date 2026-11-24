@@ -197,7 +197,7 @@ namespace Engine::EditorField
 	//--------------------------------------------------------------------------------------
 	namespace Internal
 	{
-		// Enum の選択の本体 : a_index は a_names の番号(範囲外なら未選択)
+		/// <summary>Enum の選択の本体 : a_index は a_names の番号(範囲外なら未選択)</summary>
 		bool EnumCombo(const char* a_label, size_t& a_index, std::span<const std::string_view> a_names);
 
 		// ビットフラグの選択の本体
@@ -520,7 +520,7 @@ namespace Engine::EditorField
 	//   if (Engine::EditorField::TreeScope _tree{ "Detail" }) { ... }
 	//======================================================================================
 
-	// ID をずらす : 同じラベルの項目を並べるときに使う
+	/// <summary>ID をずらす : 同じラベルの項目を並べるときに使う</summary>
 	class IDScope
 	{
 	public:
@@ -531,7 +531,7 @@ namespace Engine::EditorField
 		NON_COPYABLE_NON_MOVABLE(IDScope);
 	};
 
-	// 中の項目を触れなくする(灰色で出す)
+	/// <summary>中の項目を触れなくする(灰色で出す)</summary>
 	class DisabledScope
 	{
 	public:
@@ -540,7 +540,7 @@ namespace Engine::EditorField
 		NON_COPYABLE_NON_MOVABLE(DisabledScope);
 	};
 
-	// 中の項目を一段下げる
+	/// <summary>中の項目を一段下げる</summary>
 	class IndentScope
 	{
 	public:
@@ -549,7 +549,7 @@ namespace Engine::EditorField
 		NON_COPYABLE_NON_MOVABLE(IndentScope);
 	};
 
-	// 中の項目の横幅
+	/// <summary>中の項目の横幅</summary>
 	class ItemWidthScope
 	{
 	public:
@@ -558,7 +558,7 @@ namespace Engine::EditorField
 		NON_COPYABLE_NON_MOVABLE(ItemWidthScope);
 	};
 
-	// 開閉できるツリー : 開いていたら true
+	/// <summary>開閉できるツリー : 開いていたら true</summary>
 	class TreeScope
 	{
 	public:
@@ -572,8 +572,10 @@ namespace Engine::EditorField
 		bool m_isOpen = false;
 	};
 
-	// 自分で中身を並べるコンボ : 開いていたら true
-	// 中身は Selectable と SetItemDefaultFocus で並べる
+	/// <summary>
+	/// 自分で中身を並べるコンボ : 開いていたら true
+	/// 中身は Selectable と SetItemDefaultFocus で並べる
+	/// </summary>
 	class ComboScope
 	{
 	public:
@@ -587,8 +589,10 @@ namespace Engine::EditorField
 		bool m_isOpen = false;
 	};
 
-	// 独立したウィンドウ : 中身を出してよければ true
-	// (閉じている・折りたたまれているときは false。どちらでも抜けるときに閉じる)
+	/// <summary>
+	/// 独立したウィンドウ : 中身を出してよければ true
+	/// (閉じている・折りたたまれているときは false。どちらでも抜けるときに閉じる)
+	/// </summary>
 	class WindowScope
 	{
 	public:

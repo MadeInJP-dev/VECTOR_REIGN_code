@@ -40,34 +40,36 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない入れ物なので、カーソルへの反応を持たない。
-		// パネルと、配置・背景の初期値もここで作る
+		/// <summary>
+		/// 押されることのない入れ物なので、カーソルへの反応を持たない。
+		/// パネルと、配置・背景の初期値もここで作る
+		/// </summary>
 		OptionHUD();
 
-		// 更新前処理 : タブ・戻るボタンと、選んでいるパネルの項目を並べる(項目の当たり判定より先に位置を決める)
+		/// <summary>更新前処理 : タブ・戻るボタンと、選んでいるパネルの項目を並べる(項目の当たり判定より先に位置を決める)</summary>
 		void PreUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 開いた瞬間の読み直し・ボタンと閉じるキー・パネルの出し入れと操作
+		/// <summary>更新処理 : 開いた瞬間の読み直し・ボタンと閉じるキー・パネルの出し入れと操作</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// パネル
 		//=======================================================================
 
-		// パネルを選ぶ(範囲の外なら何もしない)
+		/// <summary>パネルを選ぶ(範囲の外なら何もしない)</summary>
 		void SelectPanel(size_t a_index);
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "OptionHUD"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:
@@ -81,14 +83,10 @@ namespace App::Object
 		// 戻る・タブのボタンと、閉じるキーを見る
 		void UpdateButtons(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 閉じるキーで、パネルの中の選択をタブへ戻す
-		/// </summary>
-		/// <returns>戻したら true(このときは閉じない)</returns>
-		/// <remarks>
-		/// キー・パッドでパネルの中の項目を選んでいる間だけ。タブ・戻るボタンを選んでいるとき、
-		/// カーソルで触っているときは何もしない(そのまま閉じる)
-		/// </remarks>
+		// 閉じるキーで、パネルの中の選択をタブへ戻す
+		// キー・パッドでパネルの中の項目を選んでいる間だけ。タブ・戻るボタンを選んでいるとき、
+		// カーソルで触っているときは何もしない(そのまま閉じる)
+		// 戻り値 : 戻したら true(このときは閉じない)
 		bool TryReturnToTab(Engine::GameObject::ObjectContext& a_context);
 
 		// タブ・戻るボタンを置く

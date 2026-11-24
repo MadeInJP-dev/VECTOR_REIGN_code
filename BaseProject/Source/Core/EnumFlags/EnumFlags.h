@@ -33,8 +33,10 @@ namespace Core
 	template<typename T>
 	concept EnumFlag = std::is_enum_v<T>;
 
-	// 演算子
-	// or
+	/// <summary>
+	/// 演算子
+	/// or
+	/// </summary>
 	template<EnumFlag T>
 	constexpr T operator|(T a_l,T a_r)
 	{
@@ -47,7 +49,7 @@ namespace Core
 		a_l = a_l | a_r;
 		return a_l;
 	}
-	// and
+	/// <summary>and</summary>
 	template<EnumFlag T>
 	constexpr T operator&(T a_l, T a_r)
 	{
@@ -60,7 +62,7 @@ namespace Core
 		a_l = a_l & a_r;
 		return a_l;
 	}
-	// not
+	/// <summary>not</summary>
 	template<EnumFlag T>
 	constexpr T operator~(T a_value)
 	{

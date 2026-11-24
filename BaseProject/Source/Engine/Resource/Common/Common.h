@@ -2,11 +2,11 @@
 
 namespace Engine::Resource
 {
-	// ボーン行列ラップ
+	/// <summary>ボーン行列ラップ</summary>
 	struct BoneMatrix {
 		Math::Matrix mat;
 	};
-	// ノードポーズ行列ラップ
+	/// <summary>ノードポーズ行列ラップ</summary>
 	struct NodePoseMatrix {
 		Math::Matrix local;
 		Math::Matrix world;

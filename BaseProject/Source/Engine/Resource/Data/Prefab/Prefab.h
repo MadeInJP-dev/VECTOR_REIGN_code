@@ -23,14 +23,14 @@ namespace Engine::Resource
 	class AssetDatabase;
 	struct ResourceBuildContext;
 
-	//======================================================================================
-	// プレハブに含める子エンティティ1つぶんのテンプレート
-	//
-	// 親子関係は「保存時のGUID」で持つ。実体化のたびに全ノードへ新しいGUIDを振り直し、
-	// 保存済みのバイト列に残っている旧GUIDを新GUIDへ張り替えることで、
-	// 親子リンク(HierarchyComponent.parentGUID)やアタッチメントの参照が
-	// そのインスタンスの中だけで閉じるようにする。
-	//======================================================================================
+	/// <summary>
+	/// プレハブに含める子エンティティ1つぶんのテンプレート
+	///
+	/// 親子関係は「保存時のGUID」で持つ。実体化のたびに全ノードへ新しいGUIDを振り直し、
+	/// 保存済みのバイト列に残っている旧GUIDを新GUIDへ張り替えることで、
+	/// 親子リンク(HierarchyComponent.parentGUID)やアタッチメントの参照が
+	/// そのインスタンスの中だけで閉じるようにする。
+	/// </summary>
 	struct PrefabChild
 	{
 		ECS::Signature sig;
@@ -43,7 +43,7 @@ namespace Engine::Resource
 		int parentIndex = -1;
 	};
 
-	// 実体化するときの1エンティティぶんの材料(ルートを先頭に、親→子の順)
+	/// <summary>実体化するときの1エンティティぶんの材料(ルートを先頭に、親→子の順)</summary>
 	struct PrefabInstanceData
 	{
 		ECS::Signature sig;
@@ -97,11 +97,13 @@ namespace Engine::Resource
 		/// <returns>取り除いた数(範囲外なら 0)</returns>
 		size_t RemoveChildTree(int a_childIndex);
 
-		// ルートを保存したときのGUID(参照の張り替えに使う)
+		/// <summary>ルートを保存したときのGUID(参照の張り替えに使う)</summary>
 		void SetSavedGUID(const Core::GUID& a_guid) { m_savedGUID = a_guid; }
 
-		// そのノードを指す鍵(保存時GUID)を取得する。無ければ振ってから返す。
-		// 子を足すとき、子から親を指すのに使う(新規作成したプレハブのルートは鍵を持たないため)
+		/// <summary>
+		/// そのノードを指す鍵(保存時GUID)を取得する。無ければ振ってから返す。
+		/// 子を足すとき、子から親を指すのに使う(新規作成したプレハブのルートは鍵を持たないため)
+		/// </summary>
 		const Core::GUID& RequestNodeGUID(int a_nodeIndex);
 
 		//----------------------------------------------------------------------------------
@@ -112,9 +114,9 @@ namespace Engine::Resource
 		//----------------------------------------------------------------------------------
 		// 既定値でコンポーネントを追加する
 		void AddComponentDefault(ECS::World* a_pWorld, ECS::ComponentTypeID a_compTypeID, int a_nodeIndex = ROOT_NODE);
-		// 既存データ(エンティティのコンポーネント等)をコピーして追加する
+		/// <summary>既存データ(エンティティのコンポーネント等)をコピーして追加する</summary>
 		void AddComponentData(ECS::World* a_pWorld, ECS::ComponentTypeID a_compTypeID, const uint8_t* a_pSrc);
-		// コンポーネントを削除する
+		/// <summary>コンポーネントを削除する</summary>
 		void RemoveComponent(ECS::ComponentTypeID a_compTypeID, int a_nodeIndex = ROOT_NODE);
 
 		/// <summary>
@@ -130,18 +132,18 @@ namespace Engine::Resource
 			const ECS::Signature& a_sig,
 			const std::unordered_map<ECS::ComponentTypeID, std::vector<uint8_t>>& a_dataMap);
 
-		// 所持しているか
+		/// <summary>所持しているか</summary>
 		bool Has(ECS::ComponentTypeID a_compTypeID, int a_nodeIndex = ROOT_NODE) const;
-		// コンポーネント先頭バイトへのポインタ(エディタ編集用。無ければ nullptr)
+		/// <summary>コンポーネント先頭バイトへのポインタ(エディタ編集用。無ければ nullptr)</summary>
 		uint8_t* RefData(ECS::ComponentTypeID a_compTypeID, int a_nodeIndex = ROOT_NODE);
-		// シグネチャ参照
+		/// <summary>シグネチャ参照</summary>
 		const ECS::Signature& GetSignature(int a_nodeIndex = ROOT_NODE) const;
-		// コンポーネント初期値バイト列の参照(実体化時の元データ)
+		/// <summary>コンポーネント初期値バイト列の参照(実体化時の元データ)</summary>
 		const std::unordered_map<ECS::ComponentTypeID, std::vector<uint8_t>>& GetDataMap(int a_nodeIndex = ROOT_NODE) const;
 
-		// ノードの数(ルート + 子)
+		/// <summary>ノードの数(ルート + 子)</summary>
 		size_t GetNodeCount() const { return m_children.size() + 1; }
-		// そのノードが在るか
+		/// <summary>そのノードが在るか</summary>
 		bool IsValidNode(int a_nodeIndex) const;
 
 		//----------------------------------------------------------------------------------

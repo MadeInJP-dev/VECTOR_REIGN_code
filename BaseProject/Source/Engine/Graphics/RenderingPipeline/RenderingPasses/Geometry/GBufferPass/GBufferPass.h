@@ -4,23 +4,21 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// GBufferPass
-	//
-	// 不透明モデルをGBufferへ描くパス。
-	//
-	// ZPre の深度(PreDepth)を受けているときは、深度を書かずに EQUAL で描く。
-	// 単体で置かれたときは自分で深度を書く(LESS_EQUAL)。
-	//
-	// どのモデルが流れてくるかはマテリアルの透明モードで決まる。
-	// シェーディングモデルは見ない
-	//======================================================================================
+	/// <summary>
+	/// 不透明モデルをGBufferへ描くパス。
+	///
+	/// ZPre の深度(PreDepth)を受けているときは、深度を書かずに EQUAL で描く。
+	/// 単体で置かれたときは自分で深度を書く(LESS_EQUAL)。
+	///
+	/// どのモデルが流れてくるかはマテリアルの透明モードで決まる。
+	/// シェーディングモデルは見ない
+	/// </summary>
 	class GBufferPass : public Pass
 	{
 	public:
 		~GBufferPass() override = default;
 
-		// シェーディングモデル表はこの名前で引く(表示名とは別)
+		/// <summary>シェーディングモデル表はこの名前で引く(表示名とは別)</summary>
 		const char* GetShadingPassName() const override { return "GBuffer"; }
 
 		void SetupSlots() override;

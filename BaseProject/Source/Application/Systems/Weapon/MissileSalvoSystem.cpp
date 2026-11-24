@@ -76,9 +76,7 @@ namespace App::System
 			int lockMax = 0;
 		};
 
-		/// <summary>
-		/// アクティブカメラの ViewProj と、地形の判定に使う物理ワールドを集める
-		/// </summary>
+		// アクティブカメラの ViewProj と、地形の判定に使う物理ワールドを集める
 		MissileViewContext BuildViewContext(const Engine::ECS::SystemContext& a_ctx, float a_width, float a_height)
 		{
 			//==================================================================
@@ -121,9 +119,7 @@ namespace App::System
 			return { _viewProjMat, _cameraPos, _hasCamera, a_width, a_height, _pPhysicsWorld };
 		}
 
-		/// <summary>
-		/// 消滅した敵と撃破済みの敵をロックから外す(前へ詰める)
-		/// </summary>
+		// 消滅した敵と撃破済みの敵をロックから外す(前へ詰める)
 		void RemoveInvalidLocks(const Engine::ECS::SystemContext& a_ctx, Component::MissileLockComponent::Side& a_side)
 		{
 			int _write = 0;
@@ -141,11 +137,7 @@ namespace App::System
 			a_side.lockCount = _write;
 		}
 
-		/// <summary>
-		/// このフレームで円の内側に見えなかったロックを外す(前へ詰める)
-		/// </summary>
-		/// <param name="a_side">外す側の肩</param>
-		/// <param name="a_seen">ロック済みの相手ごとに、円の内側に見えたか</param>
+		// このフレームで円の内側に見えなかったロックを外す(前へ詰める)
 		void RemoveUnseenLocks(Component::MissileLockComponent::Side& a_side, const LockSeenArray& a_seen)
 		{
 			int _write = 0;
@@ -160,9 +152,7 @@ namespace App::System
 			a_side.lockCount = _write;
 		}
 
-		/// <summary>
-		/// 相手がレティクルの内側なら、候補に積むか、ロック済みの座標を更新して「見えた」印を付ける
-		/// </summary>
+		// 相手がレティクルの内側なら、候補に積むか、ロック済みの座標を更新して「見えた」印を付ける
 		void TryAddLockCandidate(
 			const Engine::ECS::SystemContext& a_ctx,
 			const MissileViewContext& a_view,
@@ -226,9 +216,7 @@ namespace App::System
 			a_ioCandidateVec.push_back({ a_entity, _worldPos, _screenPos, _centerDistSq });
 		}
 
-		/// <summary>
-		/// 敵と小隊長から、ロックできる候補を集める
-		/// </summary>
+		// 敵と小隊長から、ロックできる候補を集める
 		void CollectLockCandidates(
 			const Engine::ECS::SystemContext& a_ctx,
 			const MissileViewContext& a_view,
@@ -283,9 +271,7 @@ namespace App::System
 			);
 		}
 
-		/// <summary>
-		/// 中心に近い候補から、地形に隠れていない相手をロックする
-		/// </summary>
+		// 中心に近い候補から、地形に隠れていない相手をロックする
 		void ConfirmLocks(
 			const MissileViewContext& a_view,
 			Engine::ECS::Entity a_self,
@@ -329,9 +315,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// キーを押している間、円に入った相手を溜める
-		/// </summary>
+		// キーを押している間、円に入った相手を溜める
 		void ChargeLocks(
 			const Engine::ECS::SystemContext& a_ctx,
 			const MissileViewContext& a_view,
@@ -373,9 +357,7 @@ namespace App::System
 			ConfirmLocks(a_view, a_self, _lockMax, a_side, a_ioCandidateVec);
 		}
 
-		/// <summary>
-		/// 溜めた相手を肩の武器への要求として書く
-		/// </summary>
+		// 溜めた相手を肩の武器への要求として書く
 		void RequestFire(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::ECS::Entity a_self,
@@ -411,9 +393,7 @@ namespace App::System
 			_req.isRequested = true;
 		}
 
-		/// <summary>
-		/// 肩1つぶんの溜めと発射の要求
-		/// </summary>
+		// 肩1つぶんの溜めと発射の要求
 		void UpdateShoulder(
 			const Engine::ECS::SystemContext& a_ctx,
 			const MissileViewContext& a_view,

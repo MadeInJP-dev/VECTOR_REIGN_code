@@ -25,27 +25,27 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない
+		/// <summary>押されることのない HUD なので、カーソルへの反応を持たない</summary>
 		CombatReticleHUD() { m_isHUD = true; }	// ゲーム中の HUD : プレイヤーが HUD を消すと一緒に消える
 
 		// 初期化処理 : レティクルテクスチャの読み込み
 		void PostDeserialize(Engine::GameObject::ObjectContext& a_context) override;
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 見た目の円を受け取る
+		/// <summary>更新処理 : 見た目の円を受け取る</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 見た目の円に合わせて描く
+		/// <summary>描画処理 : 見た目の円に合わせて描く</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "CombatReticleHUD"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:
@@ -54,9 +54,7 @@ namespace App::Object
 		// アンカーの PixelSize に内接する円
 		float CalcArtRadius() const;
 
-		/// <summary>溜めている間の回転を進める</summary>
-		/// <param name="a_isCharging">ミサイルを溜めているか</param>
-		/// <param name="a_dt">経過時間(秒)</param>
+		// 溜めている間の回転を進める
 		void UpdateSpin(bool a_isCharging, float a_dt);
 
 	private:

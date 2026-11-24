@@ -4,9 +4,7 @@ namespace Engine
 {
 	namespace Resource
 	{
-		//==========================================================
-		// アニメーションキー（クォータニオン : 回転など）
-		//==========================================================
+		/// <summary>アニメーションキー（クォータニオン : 回転など）</summary>
 		struct AnimationKeyQuaternion
 		{
 			void Archive(Persistence::Archive& a_ar);
@@ -15,9 +13,7 @@ namespace Engine
 			Math::Quaternion	quat = {};			// クォータニオンデータ
 		};
 
-		//==========================================================
-		// アニメーションキー（ベクトル : 座標,拡縮など）
-		//==========================================================
+		/// <summary>アニメーションキー（ベクトル : 座標,拡縮など）</summary>
 		struct AnimationKeyVector3
 		{
 			void Archive(Persistence::Archive& a_ar);
@@ -26,9 +22,7 @@ namespace Engine
 			Math::Vector3	vec = {};			// 3Dベクトルデータ
 		};
 
-		//==========================================================
-		// アニメーションノード
-		//==========================================================
+		/// <summary>アニメーションノード</summary>
 		struct AnimationNode
 		{
 			void Archive(Persistence::Archive& a_ar);
@@ -41,9 +35,7 @@ namespace Engine
 			std::vector<AnimationKeyVector3>	scales = {};		// 拡縮キーリスト
 		};
 
-		//==========================================================
-		// アニメーションデータ
-		//==========================================================
+		/// <summary>アニメーションデータ</summary>
 		struct AnimationData
 		{
 
@@ -51,10 +43,10 @@ namespace Engine
 			~AnimationData() = default;
 			NON_COPYABLE_MOVABLE(AnimationData);
 
-			// 解放
+			/// <summary>解放</summary>
 			void Release();
 
-			// 読み書きはモデルの中として ModelIO
+			/// <summary>読み書きはモデルの中として ModelIO</summary>
 			void Archive(Persistence::Archive& a_ar);
 
 			std::string						name = "none";			// アニメーション名

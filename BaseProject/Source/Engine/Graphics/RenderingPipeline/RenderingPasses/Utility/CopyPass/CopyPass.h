@@ -4,18 +4,16 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// CopyPass
-	//
-	// 入力をそのまま別のリソースへ写すだけのパス。シェーダーもPSOも持たない。
-	//
-	// 前フレームの値を残すためのコピーは、これを必要な数だけ置いて作る。
-	//   深度・法線の履歴 : Depth -> PrevDepth と Normal -> PrevNormal の2本 = ノード2つ
-	//   TAA の履歴       : AfterTAAColor -> HistoryTAAColor = ノード1つ
-	//
-	// 出力の名前とフォーマットはノードごとに変えられる。
-	// コピーなので、入力と出力のフォーマットと大きさは一致している必要がある
-	//======================================================================================
+	/// <summary>
+	/// 入力をそのまま別のリソースへ写すだけのパス。シェーダーもPSOも持たない。
+	///
+	/// 前フレームの値を残すためのコピーは、これを必要な数だけ置いて作る。
+	///   深度・法線の履歴 : Depth -&gt; PrevDepth と Normal -&gt; PrevNormal の2本 = ノード2つ
+	///   TAA の履歴       : AfterTAAColor -&gt; HistoryTAAColor = ノード1つ
+	///
+	/// 出力の名前とフォーマットはノードごとに変えられる。
+	/// コピーなので、入力と出力のフォーマットと大きさは一致している必要がある
+	/// </summary>
 	class CopyPass : public Pass
 	{
 	public:
@@ -29,8 +27,10 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// コードから組むとき用 : 出力の名前とフォーマットを決める。
-		// エディターで打ち替えるのと同じことをする
+		/// <summary>
+		/// コードから組むとき用 : 出力の名前とフォーマットを決める。
+		/// エディターで打ち替えるのと同じことをする
+		/// </summary>
 		void Configure(const std::string& a_resourceName, int a_formatIndex, bool a_isTemporal = false)
 		{
 			m_params.resourceName = a_resourceName;
@@ -40,8 +40,7 @@ namespace Engine::Graphics::Pipeline
 		}
 
 		//----------------------------------------------------------------------------------
-		// 編集対象の値 : エディターはここだけを触る
-		//----------------------------------------------------------------------------------
+		/// <summary>編集対象の値 : エディターはここだけを触る</summary>
 		struct Params
 		{
 			// 写し先のリソース名 : ノードごとに変える
@@ -57,10 +56,10 @@ namespace Engine::Graphics::Pipeline
 		};
 		Params& RefParams() { return m_params; }
 
-		// スロットへ出力の設定を反映する
+		/// <summary>スロットへ出力の設定を反映する</summary>
 		void ApplyOutput();
 
-		// 選べるフォーマット : よく使うものだけ並べてある
+		/// <summary>選べるフォーマット : よく使うものだけ並べてある</summary>
 		static const char* ToFormatName(int a_index);
 		static constexpr int FORMAT_COUNT = 5;
 

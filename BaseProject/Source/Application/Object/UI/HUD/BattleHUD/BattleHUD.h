@@ -82,14 +82,7 @@ namespace App::Object
 		// 高度ゲージを満タンにする高さ(m)。超えたぶんは満タンで止まる(数値はそのまま出る)
 		static constexpr float ALTITUDE_DISPLAY_MAX = 60.0f;
 
-		/// <summary>
-		/// ゲージ1本へ値を入れる
-		/// </summary>
-		/// <param name="a_context">オブジェクトに配られるサービス(ゲージを引くのに使う)</param>
-		/// <param name="a_gaugeGUID">入れる先のゲージ。未設定・見つからないなら何もしない</param>
-		/// <param name="a_value">入れる値。isValid が立っていなければ ClearValue する</param>
-		/// <param name="a_direction">値の向き</param>
-		/// <param name="a_displayMax">満タンにする値。0 以下なら a_value の最大をそのまま使う</param>
+		// ゲージ1本へ値を入れる
 		static void ApplyGauge(
 			Engine::GameObject::ObjectContext& a_context,
 			const Core::GUID& a_gaugeGUID,

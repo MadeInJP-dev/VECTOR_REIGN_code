@@ -10,12 +10,12 @@ namespace App::Object::Decoration
 {
 	class UIDecoration;
 
-	//==========================================================================================
-	// 描画時に渡すもの
-	//
-	// 持ち主(UIBase)が親のトランスフォーム・設定・差し替えを入れて UIDecoration::Draw へ渡す。
-	// UIDecoration が自分の倍率とマテリアルを足し込み、pParent を埋めてからエレメントへ配る
-	//==========================================================================================
+	/// <summary>
+	/// 描画時に渡すもの
+	///
+	/// 持ち主(UIBase)が親のトランスフォーム・設定・差し替えを入れて UIDecoration::Draw へ渡す。
+	/// UIDecoration が自分の倍率とマテリアルを足し込み、pParent を埋めてからエレメントへ配る
+	/// </summary>
 	struct DrawContext
 	{
 		Engine::Graphics::GraphicsEngine* pGraphicsEngine = nullptr;
@@ -29,9 +29,7 @@ namespace App::Object::Decoration
 		const UIDecoration* pParent = nullptr;
 	};
 
-	//==========================================================================================
-	// 更新時に渡すもの
-	//==========================================================================================
+	/// <summary>更新時に渡すもの</summary>
 	struct UpdateContext
 	{
 		float dt = 0.0f;							// デルタタイム

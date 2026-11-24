@@ -53,15 +53,14 @@ namespace App::Component
 		float launchBlend = 0.45f;						// 最初の向きをどれだけ launchDir へ寄せるか(0 で相手へまっすぐ / 1 で launchDir)
 		float launchShake = 0.035f;						// 1発ごとのカメラの揺れ(CameraShakeResource の trauma)
 
-		// 実際に撃つ数(上限で丸めたもの)
+		/// <summary>実際に撃つ数(上限で丸めたもの)</summary>
 		int GetActiveBurstNum() const
 		{
 			return std::clamp(static_cast<int>(burstNum), 0, MISSILE_MAX);
 		}
 
 		//------------------------------------------------------------------------
-		// 要求(ランタイム。持ち主が書き、MissileFireSystem が受け取って下ろす)
-		//------------------------------------------------------------------------
+		/// <summary>要求(ランタイム。持ち主が書き、MissileFireSystem が受け取って下ろす)</summary>
 		struct Request
 		{
 			bool isRequested = false;
@@ -73,8 +72,7 @@ namespace App::Component
 		Request request = {};
 
 		//------------------------------------------------------------------------
-		// 発射中(ランタイム。MissileFireSystem だけが書く)
-		//------------------------------------------------------------------------
+		/// <summary>発射中(ランタイム。MissileFireSystem だけが書く)</summary>
 		struct Runtime
 		{
 			Engine::ECS::Entity fireTargets[MISSILE_MAX] = {};	// 各弾が追う相手
@@ -97,7 +95,7 @@ namespace App::Component
 		bool IsFiring() const { return runtimeData.fireCount < runtimeData.fireTotal; }
 		bool IsWaiting() const { return runtimeData.waitTimer > 0.0f; }
 
-		// 新しい要求を受けられるか(持ち主がロックを溜め始めてよいかの判断にも使う)
+		/// <summary>新しい要求を受けられるか(持ち主がロックを溜め始めてよいかの判断にも使う)</summary>
 		bool IsReady() const { return !IsFiring() && !IsWaiting() && !request.isRequested; }
 	};
 }

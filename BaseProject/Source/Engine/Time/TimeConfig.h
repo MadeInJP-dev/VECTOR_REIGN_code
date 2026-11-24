@@ -4,9 +4,7 @@ namespace Engine { struct EngineServices; }
 
 namespace Engine::Time
 {
-	//==========================================================================================
-	// フレームの刻みの設定(エンジン設定の "TimeConfig")。持ち主は TimeManager
-	//==========================================================================================
+	/// <summary>フレームの刻みの設定(エンジン設定の "TimeConfig")。持ち主は TimeManager</summary>
 	struct TimeConfig
 	{
 		// FPSの上限(制限なし / 垂直同期 / 上限FPS)。プレイヤーが選んだものがあればそちら(MainEngine::GetFPSRate)

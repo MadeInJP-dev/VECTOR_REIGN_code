@@ -11,8 +11,10 @@
 
 namespace Engine::Resource
 {
-	// アセット一つ当たりの情報 : メタ情報データ
-	// (種別ごとの拡張子は種別の表 ASSET_TYPE_INFOS が持つ)
+	/// <summary>
+	/// アセット一つ当たりの情報 : メタ情報データ
+	/// (種別ごとの拡張子は種別の表 ASSET_TYPE_INFOS が持つ)
+	/// </summary>
 	struct AssetProperty
 	{
 		// アセットで変わらない情報
@@ -25,13 +27,13 @@ namespace Engine::Resource
 		std::vector<std::string> extensionsVec = {};		// アセットが持っている拡張子
 	};
 
-	// アセットの階層構造用ノード
+	/// <summary>アセットの階層構造用ノード</summary>
 	struct AssetNode
 	{
 		std::map<std::string, AssetNode> children;
 		std::vector<AssetProperty*> assets;
 
-		// リセット
+		/// <summary>リセット</summary>
 		void Clear()
 		{
 			children.clear();

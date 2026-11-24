@@ -116,7 +116,7 @@ namespace App::Object
 	{
 	public:
 
-		// 押されることのない HUD なので、カーソルへの反応を持たない
+		/// <summary>押されることのない HUD なので、カーソルへの反応を持たない</summary>
 		UIGauge() {}
 
 		//=======================================================================
@@ -148,7 +148,7 @@ namespace App::Object
 		/// <param name="a_isLocked">使えない状態か。IsBlinkWhenLocked なら、その間は点滅する</param>
 		void SetLocked(bool a_isLocked);
 
-		// 残量(0〜1) : 最小値から最大値までのどこにいるか
+		/// <summary>残量(0〜1) : 最小値から最大値までのどこにいるか</summary>
 		float GetRatio() const;
 
 		//=======================================================================
@@ -165,20 +165,20 @@ namespace App::Object
 		/// </remarks>
 		void PostUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 中身だけ横に縮めて描く
+		/// <summary>描画処理 : 中身だけ横に縮めて描く</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "UIGauge"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:
@@ -212,20 +212,16 @@ namespace App::Object
 		// テープ表示
 		//-------------------------------------------------------------------
 
-		/// <summary>テープ表示を使うか(細かい目盛りの飾りが選ばれているか)</summary>
+		// テープ表示を使うか(細かい目盛りの飾りが選ばれているか)
 		bool IsTape() const { return m_tape.minorDecorationId != 0; }
 
-		/// <summary>流れる位置を実際の値へ寄せる</summary>
-		/// <param name="a_dt">経過時間(秒)</param>
+		// 流れる位置を実際の値へ寄せる
 		void UpdateTapeValue(float a_dt);
 
-		/// <summary>見えている範囲の目盛りを、値に合わせた位置へ描く</summary>
-		/// <param name="a_context">描画に使うコンテキスト</param>
-		/// <param name="a_minorIndex">細かい目盛りの飾りの添え字</param>
-		/// <param name="a_majorIndex">区切りの目盛りの飾りの添え字(無ければ -1)</param>
+		// 見えている範囲の目盛りを、値に合わせた位置へ描く
 		void DrawTape(Engine::GameObject::ObjectContext& a_context, int a_minorIndex, int a_majorIndex);
 
-		/// <summary>テープ表示のインスペクター</summary>
+		// テープ表示のインスペクター
 		void DrawTapeInspector();
 
 	private:

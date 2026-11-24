@@ -17,8 +17,10 @@ namespace Engine::Thread
 		void Init(uint32_t a_threadCount);
 		void Release();
 
-		// タスクの追加
-		// すべてのタスクはここで受け付けて、内部で各ワーカーに割り振られる
+		/// <summary>
+		/// タスクの追加
+		/// すべてのタスクはここで受け付けて、内部で各ワーカーに割り振られる
+		/// </summary>
 		Job* PushJob(std::function<void()>&& a_job);
 
 		/// <summary>
@@ -42,11 +44,13 @@ namespace Engine::Thread
 		/// </summary>
 		Job* PushFrameJob(std::function<void()>&& a_job, std::span<Job* const> a_dependencies);
 
-		// 処理の終了待ち : 全処理が終わるまで待機
-		//
-		// 「システムに積まれた全ジョブ」が対象なので、
-		// 非同期ロードなど別系統のジョブが走っている間は返ってこない。
-		// フレーム内の同期には WaitFor() を使うこと
+		/// <summary>
+		/// 処理の終了待ち : 全処理が終わるまで待機
+		///
+		/// 「システムに積まれた全ジョブ」が対象なので、
+		/// 非同期ロードなど別系統のジョブが走っている間は返ってこない。
+		/// フレーム内の同期には WaitFor() を使うこと
+		/// </summary>
 		void WaitForAll();
 
 		/// <summary>
@@ -65,8 +69,10 @@ namespace Engine::Thread
 		uint32_t GetWorkerCount() const { return m_workerCount; }
 		bool IsRunning() const { return m_isRunning.load(std::memory_order_acquire); }
 
-		// スレッドごとの稼働時間の計測 : 起動していないときは nullptr
-		// フレームの区切り(EndFrame)と結果の読み出しはメインスレッドから行うこと
+		/// <summary>
+		/// スレッドごとの稼働時間の計測 : 起動していないときは nullptr
+		/// フレームの区切り(EndFrame)と結果の読み出しはメインスレッドから行うこと
+		/// </summary>
 		ThreadProfiler* RefThreadProfiler() { return m_upThreadProfiler.get(); }
 
 	private:

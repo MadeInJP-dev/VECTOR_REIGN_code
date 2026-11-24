@@ -8,16 +8,16 @@ namespace Engine::Graphics
 	class FrameManager;
 	struct AsyncBuildBatch;
 
-	//==========================================================================================
-	// GPUの土台
-	//
-	// デバイスと、その上に乗るコマンドキュー(描画・コピー・コンピュート)・フレーム同期・
-	// 非同期転送をまとめて持つ。他のD3Dオブジェクトはすべてデバイスの子なので、
-	// 作るのは最初・捨てるのは最後(GraphicsEngine::InitDevice / ReleaseDevice から呼ばれる)。
-	//
-	// 描画の中身(何を描くか)は一切知らない。コマンドリストの貸し出しと、
-	// 「いつGPUが終わったか」を答えるのが仕事
-	//==========================================================================================
+	/// <summary>
+	/// GPUの土台
+	///
+	/// デバイスと、その上に乗るコマンドキュー(描画・コピー・コンピュート)・フレーム同期・
+	/// 非同期転送をまとめて持つ。他のD3Dオブジェクトはすべてデバイスの子なので、
+	/// 作るのは最初・捨てるのは最後(GraphicsEngine::InitDevice / ReleaseDevice から呼ばれる)。
+	///
+	/// 描画の中身(何を描くか)は一切知らない。コマンドリストの貸し出しと、
+	/// 「いつGPUが終わったか」を答えるのが仕事
+	/// </summary>
 	class RenderDevice
 	{
 	public:
@@ -47,20 +47,24 @@ namespace Engine::Graphics
 		// 抜けた後は、このフレームのアロケーターとフレームごとのバッファを書き換えてよい
 		void BeginFrame();
 
-		// 積まれた描画キューのリストを流して、フレーム終了のシグナルを打つ(Present の直前)
+		/// <summary>積まれた描画キューのリストを流して、フレーム終了のシグナルを打つ(Present の直前)</summary>
 		void EndFrame();
 
-		// 今のCPUフレーム番号(0 ～ CPU_FRAME_COUNT-1)
+		/// <summary>今のCPUフレーム番号(0 ～ CPU_FRAME_COUNT-1)</summary>
 		UINT GetCurrentFrameIndex() const;
 
-		// すべてのフレームのGPU作業が終わるのを待つ。
-		// 待つのはフレーム終了のシグナルまでで、その後に積まれる Present は含まない
+		/// <summary>
+		/// すべてのフレームのGPU作業が終わるのを待つ。
+		/// 待つのはフレーム終了のシグナルまでで、その後に積まれる Present は含まない
+		/// </summary>
 		void WaitForFrame();
 
-		// 全キュー(描画・コピー・コンピュート)を空にする : 終了処理用。
-		// 新しくシグナルを打ってから待つので、最後の Present も終わっている。
-		// スワップチェインやバックバッファを捨てる前はこちらを通すこと
-		// (WaitForFrame では Present が走っている最中に捨てることになり、デバッグレイヤーが CORRUPTION で止まる)
+		/// <summary>
+		/// 全キュー(描画・コピー・コンピュート)を空にする : 終了処理用。
+		/// 新しくシグナルを打ってから待つので、最後の Present も終わっている。
+		/// スワップチェインやバックバッファを捨てる前はこちらを通すこと
+		/// (WaitForFrame では Present が走っている最中に捨てることになり、デバッグレイヤーが CORRUPTION で止まる)
+		/// </summary>
 		void WaitForGPUIdle();
 
 		// フレームのフェンス値
@@ -79,7 +83,7 @@ namespace Engine::Graphics
 		/// </remarks>
 		std::string DescribeSyncState();
 
-		// フレームのフェンスの持ち主(領域の遅延解放でフェンス値を引く側へ渡す)
+		/// <summary>フレームのフェンスの持ち主(領域の遅延解放でフェンス値を引く側へ渡す)</summary>
 		const FrameManager* GetFrameManager() const { return m_upFrameManager.get(); }
 
 		//--------------------------------------------------------------------------------------------
@@ -89,10 +93,10 @@ namespace Engine::Graphics
 		D3D12::GraphicsCommandList* AcquireDirectCommandList();
 		void SubmitDirectCommandList(D3D12::GraphicsCommandList* a_pCmdList);
 
-		// 初期化時など、フレームの外でGPU操作が必要なときに使う : 閉じて実行し、完了まで待つ
+		/// <summary>初期化時など、フレームの外でGPU操作が必要なときに使う : 閉じて実行し、完了まで待つ</summary>
 		void ExecuteImmediate(D3D12::GraphicsCommandList* a_pCmdList);
 
-		// 描画キュー(スワップチェインや ImGui のバックエンドなど、外のライブラリへ渡すとき用)
+		/// <summary>描画キュー(スワップチェインや ImGui のバックエンドなど、外のライブラリへ渡すとき用)</summary>
 		D3D12::CommandQueue* RefDirectCommandQueue();
 
 		// どのキューでも、リストを流す直前に呼ぶ処理を登録する(nullptr で外す)。
@@ -101,8 +105,10 @@ namespace Engine::Graphics
 		using BeforeExecuteHook = std::function<bool(D3D12_COMMAND_LIST_TYPE, D3D12::CommandQueue*, D3D12::Fence*, UINT64)>;
 		void SetBeforeExecuteHook(BeforeExecuteHook a_hook);
 
-		// 流すリストが無くても、登録した処理だけを各キューへ流す。
-		// リストを流さないキュー(ロードの無いときのコピーキューなど)に溜まったものを片付けるのに使う
+		/// <summary>
+		/// 流すリストが無くても、登録した処理だけを各キューへ流す。
+		/// リストを流さないキュー(ロードの無いときのコピーキューなど)に溜まったものを片付けるのに使う
+		/// </summary>
 		void FlushBeforeExecuteHooks();
 
 		//--------------------------------------------------------------------------------------------

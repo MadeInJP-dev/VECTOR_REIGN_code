@@ -28,23 +28,23 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : ボタンへの差し込みと、カーソル固定の解除
+		/// <summary>更新処理 : ボタンへの差し込みと、カーソル固定の解除</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 解放処理 : カーソル固定を設定値へ戻す
+		/// <summary>解放処理 : カーソル固定を設定値へ戻す</summary>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "ResultSequence"; }
 
-		// インスペクター : 対象ボタンと遷移先の設定
+		/// <summary>インスペクター : 対象ボタンと遷移先の設定</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	protected:

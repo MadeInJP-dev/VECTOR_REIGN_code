@@ -97,7 +97,7 @@ namespace App::Object
 
 		//=======================================================================
 
-		// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの
+		/// <summary>今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの</summary>
 		Decoration::EUIState GetState() const;
 
 		/// <summary>カーソルを受け取れる状態か</summary>
@@ -117,22 +117,22 @@ namespace App::Object
 		/// </remarks>
 		void Advance(Engine::GameObject::ObjectContext& a_context, const void* a_pOwner, bool a_isReceivable);
 
-		// このフレームのカーソルを自分が取ったか(項目移動の間は誰も取れない)
+		/// <summary>このフレームのカーソルを自分が取ったか(項目移動の間は誰も取れない)</summary>
 		bool IsCursorOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const;
 
-		// このフレームに項目移動で選ばれているか
+		/// <summary>このフレームに項目移動で選ばれているか</summary>
 		bool IsNavFocusedOwner(const Engine::GameObject::ObjectContext& a_context, const void* a_pOwner) const;
 
-		// 借りている音のインスタンスを返す
+		/// <summary>借りている音のインスタンスを返す</summary>
 		void ReleaseSounds(Engine::GameObject::ObjectContext& a_context);
 
-		// 設定の保存(UIBase::Archive から、並びの途中で呼ばれる)
+		/// <summary>設定の保存(UIBase::Archive から、並びの途中で呼ばれる)</summary>
 		void ArchiveSettings(Engine::Persistence::Archive& a_ar);
 
-		// インスペクター : 判定の設定(エディター用)
+		/// <summary>インスペクター : 判定の設定(エディター用)</summary>
 		void DrawSettingsInspector();
 
-		// インスペクター : 音と今の状態(エディター用)
+		/// <summary>インスペクター : 音と今の状態(エディター用)</summary>
 		void DrawSoundInspector(Engine::GameObject::ObjectContext& a_context);
 
 		/// <summary>
@@ -143,18 +143,13 @@ namespace App::Object
 
 	private:
 
-		/// <summary>
-		/// 音を鳴らす
-		/// </summary>
-		/// <remarks>
-		/// インスタンスは初めて鳴らすときに借りる。
-		/// UIは画面ぶん並ぶので、鳴らさないものにまで先に確保させると席が尽きる。
-		///
-		/// 間引きの残り時間が残っているうちは鳴らさない。
-		/// インスタンスは1つで Play は頭出しの鳴らし直しになるため、
-		/// 判定の縁でカーソルが揺れると毎フレーム鳴り直してしまう
-		/// (残響が重なって、だんだん大きくなったように聞こえる)
-		/// </remarks>
+		// 音を鳴らす
+		// インスタンスは初めて鳴らすときに借りる。
+		// UIは画面ぶん並ぶので、鳴らさないものにまで先に確保させると席が尽きる。
+		// 間引きの残り時間が残っているうちは鳴らさない。
+		// インスタンスは1つで Play は頭出しの鳴らし直しになるため、
+		// 判定の縁でカーソルが揺れると毎フレーム鳴り直してしまう
+		// (残響が重なって、だんだん大きくなったように聞こえる)
 		void PlaySound(
 			Engine::GameObject::ObjectContext& a_context,
 			const Core::GUID& a_guid,

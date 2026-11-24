@@ -29,9 +29,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// 足元へレイを撃って地面へスナップさせ、接地を判定する
-		/// </summary>
+		// 足元へレイを撃って地面へスナップさせ、接地を判定する
 		void RunRayCollision(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

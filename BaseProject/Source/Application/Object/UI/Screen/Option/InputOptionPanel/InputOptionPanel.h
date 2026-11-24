@@ -18,9 +18,11 @@ namespace App::Object
 		Left,	// 左(A)
 	};
 
-	// 画面上では縦に配列で並べられる項目の一つ : アクション1つぶんのキー割り当て
-	//
-	// 移動のように軸(4方向のキー)で持つアクションは、向きごとに1行ずつ作る(axisDirection)
+	/// <summary>
+	/// 画面上では縦に配列で並べられる項目の一つ : アクション1つぶんのキー割り当て
+	///
+	/// 移動のように軸(4方向のキー)で持つアクションは、向きごとに1行ずつ作る(axisDirection)
+	/// </summary>
 	struct ButtonElement
 	{
 		Game::EGameAction action = Game::EGameAction::Boost;	// 割り当てを変えるアクション
@@ -58,16 +60,16 @@ namespace App::Object
 	{
 	public:
 
-		// 既定の行 : ゲーム側のアクションのうち、ボタン1つで持つものを全部並べる
+		/// <summary>既定の行 : ゲーム側のアクションのうち、ボタン1つで持つものを全部並べる</summary>
 		InputOptionPanel();
 
-		// パネルの名前(保存の区切りにも使うので変えないこと)
+		/// <summary>パネルの名前(保存の区切りにも使うので変えないこと)</summary>
 		const char* GetPanelName() const override { return "Input"; }
 
-		// 開かれたとき : 感度とキー割り当ての写しを UserData から読み直す
+		/// <summary>開かれたとき : 感度とキー割り当ての写しを UserData から読み直す</summary>
 		void OnOpen(Engine::GameObject::ObjectContext& a_context) override;
 
-		// キーの待ち受け中か : 押したキーで画面が閉じないよう OptionHUD が見る
+		/// <summary>キーの待ち受け中か : 押したキーで画面が閉じないよう OptionHUD が見る</summary>
 		bool IsCapturingInput() const override { return m_waitingIndex >= 0; }
 
 	protected:
@@ -153,10 +155,7 @@ namespace App::Object
 		// 今押されているボタン・倒されているスティックを覚え直す(待ち受けに入った瞬間)
 		void CapturePadState(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 前のフレームから新しく押されたボタンを1つ探す。無ければ -1
-		/// </summary>
-		/// <param name="a_isStickWanted">true ならスティック(倒した側の LThumbUp / RThumbUp)だけ、false ならボタンだけを返す</param>
+		// 前のフレームから新しく押されたボタンを1つ探す。無ければ -1
 		int FindNewlyPressedPadKey(Engine::GameObject::ObjectContext& a_context, bool a_isStickWanted);
 
 		// 待ち受けの間、項目移動を止める

@@ -31,12 +31,12 @@ namespace Engine::Audio
 	// グループの数
 	inline constexpr size_t SOUND_GROUP_COUNT = static_cast<size_t>(ESoundGroup::Count);
 
-	//======================================================================================
-	// 音量のつり合い(マスター + グループごと)
-	//
-	// 作り手が決めるもので、シーンが1つずつ持つ(Scene::SceneAudio)。
-	// プレイヤーの音量(設定画面)はこれへさらに掛かる
-	//======================================================================================
+	/// <summary>
+	/// 音量のつり合い(マスター + グループごと)
+	///
+	/// 作り手が決めるもので、シーンが1つずつ持つ(Scene::SceneAudio)。
+	/// プレイヤーの音量(設定画面)はこれへさらに掛かる
+	/// </summary>
 	struct SoundVolume
 	{
 		// 全体へ掛かる音量
@@ -45,7 +45,7 @@ namespace Engine::Audio
 		// グループごとの音量。並びは ESoundGroup と同じ
 		std::array<float, SOUND_GROUP_COUNT> groupArray = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-		// そのグループへ掛ける倍率(マスター込み)
+		/// <summary>そのグループへ掛ける倍率(マスター込み)</summary>
 		float CalcScale(ESoundGroup a_group) const
 		{
 			const size_t _index = static_cast<size_t>(a_group);

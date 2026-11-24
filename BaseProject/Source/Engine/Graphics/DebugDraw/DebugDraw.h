@@ -13,7 +13,7 @@ namespace Engine::Graphics
 		Sphere
 	};
 
-	// デバッグライン用データ : 形状1つぶん。DebugLinePass がまとめて描く
+	/// <summary>デバッグライン用データ : 形状1つぶん。DebugLinePass がまとめて描く</summary>
 	struct DebugLineData
 	{
 		Math::Color		color;
@@ -85,15 +85,17 @@ namespace Engine::Graphics
 		// 描く側が使う
 		//===================================================================
 
-		// 積んだものを捨てる。フレームの頭で1回だけ呼ぶ
+		/// <summary>積んだものを捨てる。フレームの頭で1回だけ呼ぶ</summary>
 		void Clear();
 
 		// 設定(線を積むかどうか)
 		const DebugDrawConfig& GetConfig() const { return m_config; }
 		DebugDrawConfig& RefConfig() { return m_config; }
 
-		// 今積める状態か(設定が on で、上限に達していない)。
-		// 積む前に大量の走査をする側が、無駄に回さないために見る
+		/// <summary>
+		/// 今積める状態か(設定が on で、上限に達していない)。
+		/// 積む前に大量の走査をする側が、無駄に回さないために見る
+		/// </summary>
 		bool IsEnabled() const;
 
 		const std::vector<DebugLineData>& GetLineDataVec() const { return m_lineDataVec; }

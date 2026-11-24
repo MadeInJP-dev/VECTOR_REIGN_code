@@ -131,7 +131,7 @@ namespace Engine::Thread
 			jobFinishedCondition.notify_all();
 		}
 
-		// 今の進み具合 : 手伝える仕事を探す前に控えておき、WaitForJobProgress へ渡す
+		/// <summary>今の進み具合 : 手伝える仕事を探す前に控えておき、WaitForJobProgress へ渡す</summary>
 		uint64_t LoadJobFinishedEpoch()
 		{
 			std::lock_guard _lock(jobFinishedMutex);

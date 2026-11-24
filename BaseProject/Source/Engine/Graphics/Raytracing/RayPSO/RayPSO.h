@@ -11,7 +11,7 @@ namespace Engine::Graphics
 
 namespace Engine::Graphics::Raytracing
 {
-	// レイ用PSO作成構造体
+	/// <summary>レイ用PSO作成構造体</summary>
 	struct RayPSODesc
 	{
 		RayPSODesc() {};
@@ -46,19 +46,21 @@ namespace Engine::Graphics::Raytracing
 		size_t payloadSize = 0;
 	};
 
-	// レイ用PSOクラス
+	/// <summary>レイ用PSOクラス</summary>
 	class RayPSO
 	{
 	public:
 
 		~RayPSO() { Release(); }
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
-		// パイプラインステート作成
-		// ルートシグネチャの実体はサブオブジェクトの組み立てに要るので、
-		// ここでマネージャーから引く(保持するのはハンドルのまま)
+		/// <summary>
+		/// パイプラインステート作成
+		/// ルートシグネチャの実体はサブオブジェクトの組み立てに要るので、
+		/// ここでマネージャーから引く(保持するのはハンドルのまま)
+		/// </summary>
 		bool Init(Graphics::D3D12::Device* a_pDevice, Graphics::PipelineStateManager* a_pPSOManager, RayPSODesc& a_desc);
 
 		const void* GetShaderID(const std::string& a_shaderEntry) const;
@@ -69,8 +71,10 @@ namespace Engine::Graphics::Raytracing
 			return m_cpPSO.Get();
 		}
 
-		// グローバルルートシグネチャはハンドルで返す。
-		// 張るときは RenderContext::SetComputeRootSignature(ハンドル版)へ渡す
+		/// <summary>
+		/// グローバルルートシグネチャはハンドルで返す。
+		/// 張るときは RenderContext::SetComputeRootSignature(ハンドル版)へ渡す
+		/// </summary>
 		const Handle<ID3D12RootSignature>& GetRootSigHandle() const
 		{
 			return m_globalRootSigHandle;

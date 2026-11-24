@@ -4,18 +4,16 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// PlatoonFormationComponent
-	//
-	// 小隊長への「円陣の置き場所へ行け」という命令(ワームボスの円陣ミサイル)。
-	//
-	// ・書くのは SwarmBossController(行動が頼んだ渦巻きの円陣から、小隊長ごとの置き場所を決めて書く)。
-	// ・読むのは PlatoonFollowSystem と SwarmLookSystem。
-	//     isActive のとき … 前の相手を追わずに slotPos へ寄る(速さは moveSpeed で頭打ち)
-	//     isLookAt のとき … 進む向きではなく lookDir を向く(ボイドは小隊長の向きへ寄せるので一緒に向く)
-	// ・isActive が false なら前の相手の後ろを追う。
-	// ・毎フレーム書き直す実行中の値なので保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// 小隊長への「円陣の置き場所へ行け」という命令(ワームボスの円陣ミサイル)。
+	///
+	/// ・書くのは SwarmBossController(行動が頼んだ渦巻きの円陣から、小隊長ごとの置き場所を決めて書く)。
+	/// ・読むのは PlatoonFollowSystem と SwarmLookSystem。
+	///     isActive のとき … 前の相手を追わずに slotPos へ寄る(速さは moveSpeed で頭打ち)
+	///     isLookAt のとき … 進む向きではなく lookDir を向く(ボイドは小隊長の向きへ寄せるので一緒に向く)
+	/// ・isActive が false なら前の相手の後ろを追う。
+	/// ・毎フレーム書き直す実行中の値なので保存しない。
+	/// </summary>
 	struct PlatoonFormationComponent
 	{
 		bool isActive = false;			// 置き場所へ向かうか

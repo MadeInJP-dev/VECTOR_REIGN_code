@@ -55,11 +55,13 @@ namespace Engine::Scene
 	{
 	public:
 
-		// 置いた直後から絵になるよう、平行光だけ既定値を入れておく
+		/// <summary>置いた直後から絵になるよう、平行光だけ既定値を入れておく</summary>
 		SceneAmbient();
 
-		// 確認用の素の環境(エフェクトエディターの黒背景など)。
-		// 空・フォグ・チリは無し(背景は黒)。物が見えるよう平行光と環境光だけ入れる
+		/// <summary>
+		/// 確認用の素の環境(エフェクトエディターの黒背景など)。
+		/// 空・フォグ・チリは無し(背景は黒)。物が見えるよう平行光と環境光だけ入れる
+		/// </summary>
 		static SceneAmbient CreatePlain();
 
 		//----------------------------------------------------------------------------------
@@ -80,7 +82,7 @@ namespace Engine::Scene
 		void Apply(Graphics::GraphicsEngine& a_ge, Handle<Graphics::DirectionalLight>& a_inoutDLHandle,
 			const SceneAmbientMood& a_mood = {}) const;
 
-		// 環境設定を使うシーンが無いとき : 環境光・フォグ・空を消し、平行光の席を返す
+		/// <summary>環境設定を使うシーンが無いとき : 環境光・フォグ・空を消し、平行光の席を返す</summary>
 		static void ApplyNone(Graphics::GraphicsEngine& a_ge, Handle<Graphics::DirectionalLight>& a_inoutDLHandle);
 
 		//----------------------------------------------------------------------------------
@@ -88,8 +90,10 @@ namespace Engine::Scene
 		//----------------------------------------------------------------------------------
 		void DrawEdit(const Engine::EngineServices& a_services);
 
-		// このシーンの環境設定を使うか。
-		// 切ると、下に重なっているシーンの環境設定がそのまま使われる
+		/// <summary>
+		/// このシーンの環境設定を使うか。
+		/// 切ると、下に重なっているシーンの環境設定がそのまま使われる
+		/// </summary>
 		bool IsEnabled() const { return m_isEnabled; }
 
 	private:

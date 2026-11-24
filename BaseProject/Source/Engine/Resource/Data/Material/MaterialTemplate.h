@@ -23,7 +23,7 @@ namespace Engine::Resource
 		Color,		// 4成分(色として編集する)
 	};
 
-	// 値1つぶんの説明
+	/// <summary>値1つぶんの説明</summary>
 	struct MaterialParamDesc
 	{
 		std::string_view	name;					// ファイルとエディターでの名前
@@ -33,14 +33,14 @@ namespace Engine::Resource
 		float				maxValue = FLT_MAX;		// エディターで動かせる上限
 	};
 
-	// テクスチャ1枠ぶんの説明
+	/// <summary>テクスチャ1枠ぶんの説明</summary>
 	struct MaterialTextureDesc
 	{
 		std::string_view	name;					// ファイルとエディターでの名前
 		Math::Color			defaultColor;			// 指定が無いときに使う単色テクスチャの色(TexColor)
 	};
 
-	// 型紙
+	/// <summary>型紙</summary>
 	struct MaterialTemplate
 	{
 		Core::GUID							guid;		// マテリアルアセットが指す ID

@@ -2,16 +2,14 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// BoidMembershipComponent
-	//
-	// ボイドがどの小隊に属しているか(小隊長のエンティティ)。
-	//
-	// ・書くのは SwarmBossController(生成時)だけ。システムは読むだけ
-	//   (BoidSnapshotSystem / BoidSteeringSystem / SwarmLookSystem / BoidWaveSystem)。
-	// ・BoidSteeringParamsComponent の必須コンポーネントなので、プレハブに書かなくても付く。
-	//   エンティティ ID は実行中だけ通じる値なので保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// ボイドがどの小隊に属しているか(小隊長のエンティティ)。
+	///
+	/// ・書くのは SwarmBossController(生成時)だけ。システムは読むだけ
+	///   (BoidSnapshotSystem / BoidSteeringSystem / SwarmLookSystem / BoidWaveSystem)。
+	/// ・BoidSteeringParamsComponent の必須コンポーネントなので、プレハブに書かなくても付く。
+	///   エンティティ ID は実行中だけ通じる値なので保存しない。
+	/// </summary>
 	struct BoidMembershipComponent
 	{
 		Engine::ECS::Entity platoonID = Engine::ECS::Limits::INVALID_ENTITY;	// 所属している小隊長

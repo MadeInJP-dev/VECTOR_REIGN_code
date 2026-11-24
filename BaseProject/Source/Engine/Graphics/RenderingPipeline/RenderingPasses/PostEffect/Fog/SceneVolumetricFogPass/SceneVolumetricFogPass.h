@@ -58,10 +58,10 @@ namespace Engine::Graphics::Pipeline
 			uint32_t resolutionDivisor = 2;
 		};
 
-		// 編集対象の値 : エディターはここだけを触る
+		/// <summary>編集対象の値 : エディターはここだけを触る</summary>
 		Params& RefParams() { return m_params; }
 
-		// resolutionDivisor を出力スロットの大きさへ写す。変えたらグラフの組み直しが要る
+		/// <summary>resolutionDivisor を出力スロットの大きさへ写す。変えたらグラフの組み直しが要る</summary>
 		void ApplyResolution();
 
 	private:

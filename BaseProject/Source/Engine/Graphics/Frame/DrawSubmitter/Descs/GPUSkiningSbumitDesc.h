@@ -19,16 +19,16 @@ namespace Engine::Graphics::Raytracing
 
 namespace Engine::Graphics
 {
-	//==========================================================================================
-	// スキニングモデルのGPU用描画命令
-	//
-	// 以下の項目は必須なため入力時に入れること
-	// .pWorld
-	// .modelHandle
-	// .boneHandle
-	// .nodeposeHandle
-	// .rtAnimHandle
-	//==========================================================================================
+	/// <summary>
+	/// スキニングモデルのGPU用描画命令
+	///
+	/// 以下の項目は必須なため入力時に入れること
+	/// .pWorld
+	/// .modelHandle
+	/// .boneHandle
+	/// .nodeposeHandle
+	/// .rtAnimHandle
+	/// </summary>
 	struct GPUSkiningSubmitDesc
 	{
 		ECS::World* pWorld = nullptr;								// シーンのワールド

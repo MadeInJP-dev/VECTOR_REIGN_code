@@ -20,9 +20,7 @@ namespace App::System
 		namespace Anim = Engine::Graphics::Animation;
 		using Slot = Component::EAnimatorInputSlot;
 
-		/// <summary>
-		/// 書く入力の名前と型(EAnimatorInputSlot と同じ並び)
-		/// </summary>
+		// 書く入力の名前と型(EAnimatorInputSlot と同じ並び)
 		struct SlotDef
 		{
 			std::string_view name;
@@ -43,11 +41,7 @@ namespace App::System
 		constexpr float LEAN_LEVEL_BOOST = 1.0f;
 		constexpr float LEAN_LEVEL_DASH = 2.0f;
 
-		/// <summary>
-		/// 書き込み先の枠の番号を、アニメーターの入力の定義から引き直す(構成が変わったときだけ)
-		/// </summary>
-		/// <param name="a_animator">アニメーター</param>
-		/// <param name="a_rComp">入力。番号と、引いたときの版数を書く</param>
+		// 書き込み先の枠の番号を、アニメーターの入力の定義から引き直す(構成が変わったときだけ)
 		void MapSlots(const Anim::Animator& a_animator, Component::AnimatorInputComponent& a_rComp)
 		{
 			if (a_rComp.mappedStructureVersion == a_animator.GetStructureVersion()) return;
@@ -66,14 +60,8 @@ namespace App::System
 			a_rComp.mappedStructureVersion = a_animator.GetStructureVersion();
 		}
 
-		/// <summary>
-		/// 狙う向きを作る : 視点角。ロック中は「自分 → ロック相手」の向き
-		/// </summary>
-		/// <remarks>視点角には自分の位置が入っていないので、ロック中は自機が画面の中央から外れるほどずれるため</remarks>
-		/// <param name="a_pLook">視点角(無ければ正面)</param>
-		/// <param name="a_pLockOn">ロック(無ければ視点角)</param>
-		/// <param name="a_bodyPosition">機体のワールドの位置</param>
-		/// <returns>狙う向き(ワールド)</returns>
+		// 狙う向きを作る : 視点角。ロック中は「自分 → ロック相手」の向き
+		// 視点角には自分の位置が入っていないので、ロック中は自機が画面の中央から外れるほどずれるため
 		Math::Quaternion CalcAimRotation(const Component::LookAngleComponent* a_pLook, const Component::LockOnTargetComponent* a_pLockOn, const Math::Vector3& a_bodyPosition)
 		{
 			float _aimYaw = a_pLook ? DirectX::XMConvertToRadians(a_pLook->Yaw) : 0.0f;
@@ -92,13 +80,7 @@ namespace App::System
 			return Math::Quaternion::CreateFromYawPitchRoll(_aimYaw, _aimPitch, 0.0f);
 		}
 
-		/// <summary>
-		/// 1体ぶんの入力を書く(持っているコンポーネントだけ引く)
-		/// </summary>
-		/// <param name="a_ctx">システムの文脈</param>
-		/// <param name="a_entity">エンティティ</param>
-		/// <param name="a_trs">機体の位置と向き</param>
-		/// <param name="a_rComp">書き込み先</param>
+		// 1体ぶんの入力を書く(持っているコンポーネントだけ引く)
 		void WriteInput(const Engine::ECS::SystemContext& a_ctx, const Engine::ECS::Entity& a_entity, const Component::LocalTransformComponent& a_trs, Component::AnimatorInputComponent& a_rComp)
 		{
 			auto& _world = *a_ctx.pWorld;

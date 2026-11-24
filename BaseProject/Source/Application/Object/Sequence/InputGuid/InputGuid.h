@@ -70,18 +70,11 @@ namespace App::Object
 
 	private:
 
-		/// <summary>
-		/// ユーザー設定で操作説明が入っているか
-		/// </summary>
-		/// <remarks>設定を引けないワールド(エディターの確認用など)では入っている扱い</remarks>
+		// ユーザー設定で操作説明が入っているか
+		// 設定を引けないワールド(エディターの確認用など)では入っている扱い
 		static bool IsEnabledByUserSetting(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 板と札の出し入れを入れる(今と同じなら書かない)
-		/// </summary>
-		/// <param name="a_context">オブジェクトに配られるサービス</param>
-		/// <param name="a_isPanelShown">板を出すか</param>
-		/// <param name="a_isHintShown">札を出すか</param>
+		// 板と札の出し入れを入れる(今と同じなら書かない)
 		void ApplyVisible(Engine::GameObject::ObjectContext& a_context, bool a_isPanelShown, bool a_isHintShown) const;
 
 	private:

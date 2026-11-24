@@ -42,7 +42,7 @@ namespace App::Object
 	class SwarmBossController final : public SequenceActor
 	{
 	public:
-		// ステートは調整値を読み込みで受けるので、Archive より前にここで登録しておく
+		/// <summary>ステートは調整値を読み込みで受けるので、Archive より前にここで登録しておく</summary>
 		SwarmBossController() { m_stateMachine.Init(); }
 
 		//------------------------------------------------------------------------------------------
@@ -52,7 +52,7 @@ namespace App::Object
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 		void Start(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 借りた鳴き声を返し、画面の震えを止める
+		/// <summary>借りた鳴き声を返し、画面の震えを止める</summary>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
 		//------------------------------------------------------------------------------------------
@@ -60,8 +60,10 @@ namespace App::Object
 		//------------------------------------------------------------------------------------------
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 死亡の光(点光源・空間の暗さ・体のレイトレ登録)を描画へ積む。
-		// 後ろのシーンになって更新が止まっても描画は回るので、ここで毎フレーム積む
+		/// <summary>
+		/// 死亡の光(点光源・空間の暗さ・体のレイトレ登録)を描画へ積む。
+		/// 後ろのシーンになって更新が止まっても描画は回るので、ここで毎フレーム積む
+		/// </summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
 		//------------------------------------------------------------------------------------------
@@ -84,8 +86,10 @@ namespace App::Object
 		void HoldAppear() override { m_isHoldAppear = true; }
 		bool Appear(Engine::GameObject::ObjectContext& a_context) override { return Spawn(a_context); }
 
-		// 出ていて、爆散しておらず、体(ボイド)が残っている。
-		// 出した直後は体の実体化を待つ間 0 体に見えるので、一度でも数えるまでは生きている扱い
+		/// <summary>
+		/// 出ていて、爆散しておらず、体(ボイド)が残っている。
+		/// 出した直後は体の実体化を待つ間 0 体に見えるので、一度でも数えるまでは生きている扱い
+		/// </summary>
 		bool IsAlive() const override
 		{
 			if (!m_isSpown || m_isBurst) return false;

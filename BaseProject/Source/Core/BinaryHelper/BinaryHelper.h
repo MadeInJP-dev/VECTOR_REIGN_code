@@ -2,7 +2,7 @@
 namespace Core::BinaryHelper
 {
 	// ---- 数値 ----
-	// セーブ
+	/// <summary>セーブ</summary>
 	template<typename T>
 	inline void Write(std::ofstream& a_ofs, const T& a_data)
 	{
@@ -17,7 +17,7 @@ namespace Core::BinaryHelper
 	}
 
 	// ---- 文字 ----
-	// セーブ
+	/// <summary>セーブ</summary>
 	inline void WriteString(std::ofstream& a_ofs, const std::string& a_str)
 	{
 		uint32_t _len = static_cast<uint32_t>(a_str.size());

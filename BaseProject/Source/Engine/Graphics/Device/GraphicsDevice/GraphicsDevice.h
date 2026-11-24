@@ -1,13 +1,13 @@
 ﻿#pragma once
 namespace Engine::Graphics
 {
-	//==========================================================================================
-	// デバイス(ファクトリ・アダプター・デバイス)
-	//
-	// GraphicsEngine が持つ。作るのは何よりも先、捨てるのは何よりも後。
-	// 他のD3Dオブジェクトはすべてこのデバイスの子なので、
-	// 解放は GraphicsEngine::ReleaseDevice() から最後に通すこと
-	//==========================================================================================
+	/// <summary>
+	/// デバイス(ファクトリ・アダプター・デバイス)
+	///
+	/// GraphicsEngine が持つ。作るのは何よりも先、捨てるのは何よりも後。
+	/// 他のD3Dオブジェクトはすべてこのデバイスの子なので、
+	/// 解放は GraphicsEngine::ReleaseDevice() から最後に通すこと
+	/// </summary>
 	class GraphicsDevice
 	{
 	public:
@@ -15,10 +15,10 @@ namespace Engine::Graphics
 		GraphicsDevice() = default;
 		~GraphicsDevice() { Release(); }
 
-		// 作成
+		/// <summary>作成</summary>
 		void Create(bool a_isDebug);
 
-		// 解放 : 二度呼んでも何もしない(デストラクタからも通る)
+		/// <summary>解放 : 二度呼んでも何もしない(デストラクタからも通る)</summary>
 		void Release();
 
 		// ---- アクセサ ----
@@ -26,10 +26,10 @@ namespace Engine::Graphics
 		D3D12::Factory* RefFactory() { return m_cpFactory.Get(); }
 		D3D12::Adapter* RefAdapter() { return m_cpAdapter.Get(); }
 
-		// 計測用 : ビデオメモリの使用量を問い合わせるだけに使う
+		/// <summary>計測用 : ビデオメモリの使用量を問い合わせるだけに使う</summary>
 		D3D12::Adapter* GetAdapter() const { return m_cpAdapter.Get(); }
 
-		// 計測用 : このデバイスで作ったリソースの、用途別のビデオメモリ使用量
+		/// <summary>計測用 : このデバイスで作ったリソースの、用途別のビデオメモリ使用量</summary>
 		D3D12::VideoMemoryBreakdown GetVideoMemoryBreakdown() const { return D3D12::VideoMemoryTracker::Collect(m_cpDevice.Get()); }
 
 	private:

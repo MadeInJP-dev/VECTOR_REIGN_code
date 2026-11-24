@@ -46,9 +46,7 @@ namespace App::System
 			return a_baseYaw + DirectX::XMConvertToRadians(_offsetDeg);
 		}
 
-		/// <summary>
-		/// 戦闘モードに入っていない敵を旋回させる
-		/// </summary>
+		// 戦闘モードに入っていない敵を旋回させる
 		void RunLookAround(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

@@ -88,9 +88,7 @@ namespace App::System
 			return _offset;
 		}
 
-		/// <summary>
-		/// 発射の要求を受ける
-		/// </summary>
+		// 発射の要求を受ける
 		void AcceptFireRequest(Component::MissileFireComponent& a_fire)
 		{
 			auto& _rt = a_fire.runtimeData;
@@ -128,9 +126,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 撃てるぶんのミサイルを出す
-		/// </summary>
+		// 撃てるぶんのミサイルを出す
 		void FireMissiles(
 	const Engine::ECS::SystemContext& a_ctx,
 	Engine::ECS::Entity a_self,

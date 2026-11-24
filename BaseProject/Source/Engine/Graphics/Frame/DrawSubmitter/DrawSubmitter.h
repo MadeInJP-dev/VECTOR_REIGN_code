@@ -39,15 +39,15 @@ namespace Engine::Graphics
 	class CameraPipelineManager;
 	struct UIClipRect;
 
-	//==========================================================================================
-	// 描画要求の受け口
-	//
-	// アプリ側の描画システムから、モデル・UI・スキニングの要求を受け取り、
-	// 描画アイテム(DrawLists)の形にして積む。積むだけで、GPUへ流すのは GraphicsEngine::Execute。
-	//
-	// モデルは「受け取るパス(ZPre・GBuffer など)の数だけ」アイテムになる。
-	// パスの一覧は CameraPipelineManager がフレームの頭で作ったものを引く
-	//==========================================================================================
+	/// <summary>
+	/// 描画要求の受け口
+	///
+	/// アプリ側の描画システムから、モデル・UI・スキニングの要求を受け取り、
+	/// 描画アイテム(DrawLists)の形にして積む。積むだけで、GPUへ流すのは GraphicsEngine::Execute。
+	///
+	/// モデルは「受け取るパス(ZPre・GBuffer など)の数だけ」アイテムになる。
+	/// パスの一覧は CameraPipelineManager がフレームの頭で作ったものを引く
+	/// </summary>
 	class DrawSubmitter
 	{
 	public:
@@ -171,9 +171,7 @@ namespace Engine::Graphics
 
 	private:
 
-		/// <summary>
-		/// 計測中なら、a_refTick からの経過を区間へ足し、a_refTick を今の値へ進める
-		/// </summary>
+		// 計測中なら、a_refTick からの経過を区間へ足し、a_refTick を今の値へ進める
 		void LapTiming(ESubmitSection a_section, uint64_t& a_refTick)
 		{
 			if (!m_isTiming) return;
@@ -182,46 +180,26 @@ namespace Engine::Graphics
 			a_refTick = _now;
 		}
 
-		/// <summary>
-		/// 計測中なら今のカウンター、止めていれば 0
-		/// </summary>
+		// 計測中なら今のカウンター、止めていれば 0
 		uint64_t BeginTiming() const { return m_isTiming ? __rdtsc() : 0; }
 
 		// テクスチャハンドルからSRVのインデックスを取得する(引けなければ -1)
 		int GetSRVIndexFromTextureHandle(const Handle<Resource::Texture>& a_texHandle) const;
 
-		/// <summary>
-		/// モデルの描画コマンドのキャッシュ(メッシュレットの位置・ノードの行列・パスごとの PSO とソートキー)を用意する
-		/// </summary>
-		/// <remarks>
-		/// 覚えた値はモデルが持つ(Model::RefDrawCommandCache)。作り直すのは、モデルの版・マテリアルの版・
-		/// パスの一覧の版のどれかが変わったときと、まだ作れない PSO がある間(フレームごとに1回)だけ
-		/// </remarks>
-		/// <param name="a_model">描くモデル</param>
-		/// <param name="a_modelHandle">そのハンドル(ソートキーへ混ぜる)</param>
-		/// <returns>描画コマンドのキャッシュ(描画コマンドと同じ並び。マテリアルも持つ)</returns>
+		// モデルの描画コマンドのキャッシュ(メッシュレットの位置・ノードの行列・パスごとの PSO とソートキー)を用意する
+		// 覚えた値はモデルが持つ(Model::RefDrawCommandCache)。作り直すのは、モデルの版・マテリアルの版・
+		// パスの一覧の版のどれかが変わったときと、まだ作れない PSO がある間(フレームごとに1回)だけ
 		Resource::DrawCommandCache& PrepareDrawCommandCache(
 			const Resource::Model& a_model,
 			const Handle<Resource::Model>& a_modelHandle);
 
-		/// <summary>
-		/// キャッシュが持つマテリアル(GPU が読む形)を、このフレームの描画リストへモデルごとに1回だけ写す
-		/// </summary>
-		/// <param name="a_cache">PrepareDrawCommandCache で用意したキャッシュ</param>
-		/// <returns>このモデルのマテリアルの表の先頭(描画リストの中の位置)</returns>
+		// キャッシュが持つマテリアル(GPU が読む形)を、このフレームの描画リストへモデルごとに1回だけ写す
 		uint32_t PushModelMaterials(Resource::DrawCommandCache& a_cache);
 
-		/// <summary>
-		/// モデルのマテリアルを GPU が読む形へ詰める(テクスチャの SRV 番号を引く)
-		/// </summary>
-		/// <param name="a_material">モデルの中のマテリアル</param>
-		/// <param name="a_rIsComplete">指しているのにまだ引けないテクスチャがあれば偽にする</param>
-		/// <returns>GPU が読む形のマテリアル(個体ごとの色の倍率は掛けない)</returns>
+		// モデルのマテリアルを GPU が読む形へ詰める(テクスチャの SRV 番号を引く)
 		MeshMaterial BuildMeshMaterial(const Resource::Material& a_material, bool& a_rIsComplete) const;
 
-		/// <summary>
-		/// 描画コマンドからメッシュと描画用のマテリアルを引く。どちらかが引けなければ false(呼び出し側は飛ばす)
-		/// </summary>
+		// 描画コマンドからメッシュと描画用のマテリアルを引く。どちらかが引けなければ false(呼び出し側は飛ばす)
 		bool FetchDrawResources(
 			const Resource::Model& a_model,
 			const Resource::ModelDrawCommand& a_cmd,

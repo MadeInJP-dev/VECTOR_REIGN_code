@@ -51,9 +51,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// 点火とダッシュの踏み込みで膨らみを入れ直す。踏み込んだフレームなら true を返す
-		/// </summary>
+		// 点火とダッシュの踏み込みで膨らみを入れ直す。踏み込んだフレームなら true を返す
 		bool UpdateBurst(Component::BoosterEffectComponent& a_booster, const Component::EffectPlayRequestComponent& a_request, float a_dt)
 		{
 			//--------------------------------------------------------------
@@ -141,9 +139,7 @@ namespace App::System
 			return _justBoosted;
 		}
 
-		/// <summary>
-		/// 噴射の太さを決める
-		/// </summary>
+		// 噴射の太さを決める
 		void UpdateEffectScale(const Component::BoosterEffectComponent& a_booster, Component::EffectOverrideComponent& a_override)
 		{
 			//--------------------------------------------------------------
@@ -177,9 +173,7 @@ namespace App::System
 			a_override.effectScale = _scale;
 		}
 
-		/// <summary>
-		/// チャージダッシュの撃ち出しで、束の長さを伸ばす
-		/// </summary>
+		// チャージダッシュの撃ち出しで、束の長さを伸ばす
 		void UpdateDashLength(Component::BoosterEffectComponent& a_booster, Component::EffectOverrideComponent& a_override, float a_dt)
 		{
 			//--------------------------------------------------------------
@@ -213,9 +207,7 @@ namespace App::System
 				1.0f + (a_booster.dashLengthScale - 1.0f) * a_booster.dashLengthBlend;
 		}
 
-		/// <summary>
-		/// 踏み込んだ瞬間のスパークと炎を出す
-		/// </summary>
+		// 踏み込んだ瞬間のスパークと炎を出す
 		void SpawnBoostEffects(
 			const Engine::ECS::SystemContext& a_ctx,
 			Engine::ECS::Entity a_self,

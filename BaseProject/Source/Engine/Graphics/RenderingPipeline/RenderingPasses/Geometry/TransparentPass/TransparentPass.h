@@ -27,7 +27,7 @@ namespace Engine::Graphics::Pipeline
 	public:
 		~TransparentPass() override = default;
 
-		// PSO の鍵はこの名前で引く(表示名とは別)
+		/// <summary>PSO の鍵はこの名前で引く(表示名とは別)</summary>
 		const char* GetShadingPassName() const override { return "Transparent"; }
 
 		void SetupSlots() override;

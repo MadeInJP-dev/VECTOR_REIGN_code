@@ -96,38 +96,19 @@ namespace App::Object::Garage
 
 	private:
 
-		/// <summary>
-		/// 一覧のボタンへ押下時の処理を差し込む(押された番号を覚えるだけ)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 一覧のボタンへ押下時の処理を差し込む(押された番号を覚えるだけ)
 		void TryBindButtons(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 見出しと一覧のボタンへ中身を流し込む
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 見出しと一覧のボタンへ中身を流し込む
 		void Refresh(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// カーソルが乗っているボタンの番号を探す
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <returns>乗っていなければ SIZE_MAX</returns>
+		// カーソルが乗っているボタンの番号を探す
 		size_t FindHoverIndex(Engine::GameObject::ObjectContext& a_context) const;
 
-		/// <summary>
-		/// 機体の武器を、見せたい武器(ホバー中のもの、無ければ装備中のもの)に合わせる
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_pSpawner">機体を出したスポナー</param>
-		/// <param name="a_weaponGUID">見せたい武器のプレハブ</param>
+		// 機体の武器を、見せたい武器(ホバー中のもの、無ければ装備中のもの)に合わせる
 		void ShowWeapon(Engine::GameObject::ObjectContext& a_context, PlayerSpawner* a_pSpawner, const Core::GUID& a_weaponGUID);
 
-		/// <summary>
-		/// 入れ物の表示を変える
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_isVisible">出すなら true</param>
+		// 入れ物の表示を変える
 		void SetPanelVisible(Engine::GameObject::ObjectContext& a_context, bool a_isVisible);
 
 	private:

@@ -4,9 +4,7 @@ namespace Engine { struct EngineServices; }
 
 namespace Engine::Graphics
 {
-	//==========================================================================================
-	// 視点まわりの描画設定(エンジン設定の "SceneViewConfig")。持ち主は SceneView
-	//==========================================================================================
+	/// <summary>視点まわりの描画設定(エンジン設定の "SceneViewConfig")。持ち主は SceneView</summary>
 	struct SceneViewConfig
 	{
 		// TAA用のカメラジッター(サブピクセル揺らし)を掛けるか。

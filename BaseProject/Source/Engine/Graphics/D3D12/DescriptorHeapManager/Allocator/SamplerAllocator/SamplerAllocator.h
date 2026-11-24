@@ -6,21 +6,21 @@ namespace Engine::Graphics::D3D12
 	{
 	public:
 
-		// 生成
+		/// <summary>生成</summary>
 		bool Create(
 			Engine::Graphics::D3D12::DescriptorHeap<D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER>* a_pHeap
 		);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
-		// ビュー作成割り当て
+		/// <summary>ビュー作成割り当て</summary>
 		Engine::Handle<SamplerTag> Allocate(
 			Graphics::D3D12::Device* a_pDevice,
 			const D3D12_SAMPLER_DESC& a_desc
 		);
 
-		// ビュー消去
+		/// <summary>ビュー消去</summary>
 		void Remove(Engine::Handle<SamplerTag> a_handle);
 
 		// ハンドル取得

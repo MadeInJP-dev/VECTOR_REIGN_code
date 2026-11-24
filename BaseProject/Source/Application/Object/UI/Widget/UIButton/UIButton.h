@@ -45,17 +45,17 @@ namespace App::Object
 		// オブジェクト
 		//=======================================================================
 
-		// 更新処理 : 押し切られていたら差し込まれた処理を呼ぶ
+		/// <summary>更新処理 : 押し切られていたら差し込まれた処理を呼ぶ</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "UIButton"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

@@ -23,34 +23,34 @@ namespace Editor
 		explicit Popup(const std::string& a_name) : m_name(a_name) {}
 		~Popup() = default;
 
-		// 表示する内容
+		/// <summary>表示する内容</summary>
 		void SetContent(const std::function<void()>& a_func) { m_content = a_func; }
 
-		// 見出し。ID は名前のまま変えない(未保存の印などで見出しが変わっても同じ窓として扱う)
+		/// <summary>見出し。ID は名前のまま変えない(未保存の印などで見出しが変わっても同じ窓として扱う)</summary>
 		void SetTitle(const std::string& a_title) { m_title = a_title; }
 
-		// 画面に対する大きさ(0 なら中身に合わせる)。開いた最初の1回だけ効く
+		/// <summary>画面に対する大きさ(0 なら中身に合わせる)。開いた最初の1回だけ効く</summary>
 		void SetScreenRatio(float a_ratio) { m_screenRatio = a_ratio; }
 
-		// 見出しの × を出すか。出さない間は中身のボタンからしか閉じられない
+		/// <summary>見出しの × を出すか。出さない間は中身のボタンからしか閉じられない</summary>
 		void SetClosable(bool a_isClosable) { m_isClosable = a_isClosable; }
 
-		// × で閉じられたときの処理
+		/// <summary>× で閉じられたときの処理</summary>
 		void SetOnClosed(const std::function<void()>& a_func) { m_onClosed = a_func; }
 
-		// 開く要求
+		/// <summary>開く要求</summary>
 		void Open() { m_isOpenRequested = true; }
 
-		// 閉じる要求(中身の中から呼ぶ。描き終わった後に閉じる)
+		/// <summary>閉じる要求(中身の中から呼ぶ。描き終わった後に閉じる)</summary>
 		void Close() { m_isCloseRequested = true; }
 
-		// 開いているか(閉じた次のフレームから false)
+		/// <summary>開いているか(閉じた次のフレームから false)</summary>
 		bool IsOpen() const { return m_isOpen; }
 
-		// 描画
+		/// <summary>描画</summary>
 		void Draw();
 
-		// その場の中身で描画(中身が毎フレームの引数をつかむとき用)
+		/// <summary>その場の中身で描画(中身が毎フレームの引数をつかむとき用)</summary>
 		void Draw(const std::function<void()>& a_content);
 
 	private:

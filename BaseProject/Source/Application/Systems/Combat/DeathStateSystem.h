@@ -4,8 +4,10 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	// 死亡状態(HealthComponent.isDead)の面倒を見るシステム。
-	// 死んでいるあいだ入力/AIを止め、指定秒たったら解放予約する。
+	/// <summary>
+	/// 死亡状態(HealthComponent.isDead)の面倒を見るシステム。
+	/// 死んでいるあいだ入力/AIを止め、指定秒たったら解放予約する。
+	/// </summary>
 	class DeathStateSystem
 	{
 	public:

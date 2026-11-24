@@ -4,19 +4,17 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// ZPrePass
-	//
-	// 不透明モデルの深度だけを先に書く。
-	// あとの GBuffer が深度テスト EQUAL で描けるようになり、
-	// 見えないピクセルのピクセルシェーダーを走らせずに済む
-	//======================================================================================
+	/// <summary>
+	/// 不透明モデルの深度だけを先に書く。
+	/// あとの GBuffer が深度テスト EQUAL で描けるようになり、
+	/// 見えないピクセルのピクセルシェーダーを走らせずに済む
+	/// </summary>
 	class ZPrePass : public Pass
 	{
 	public:
 		~ZPrePass() override = default;
 
-		// シェーディングモデル表はこの名前で引く(表示名とは別)
+		/// <summary>シェーディングモデル表はこの名前で引く(表示名とは別)</summary>
 		const char* GetShadingPassName() const override { return "ZPre"; }
 
 		void SetupSlots() override;

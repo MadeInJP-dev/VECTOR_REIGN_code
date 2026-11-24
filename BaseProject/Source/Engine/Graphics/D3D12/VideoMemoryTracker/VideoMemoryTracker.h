@@ -25,10 +25,10 @@ namespace Engine::Graphics::D3D12
 		Count,
 	};
 
-	// 表示用の名前
+	/// <summary>表示用の名前</summary>
 	const char* ToString(EVideoMemoryCategory a_category);
 
-	// 用途 1 つぶんの使用量。単位はバイト
+	/// <summary>用途 1 つぶんの使用量。単位はバイト</summary>
 	struct VideoMemoryCategoryUsage
 	{
 		uint64_t localBytes = 0;		// VRAM(DEFAULT ヒープなど)
@@ -36,7 +36,7 @@ namespace Engine::Graphics::D3D12
 		uint32_t objectCount = 0;		// 数えているリソース・ヒープの数
 	};
 
-	// 用途ごとの使用量の一覧。並びは EVideoMemoryCategory と同じ
+	/// <summary>用途ごとの使用量の一覧。並びは EVideoMemoryCategory と同じ</summary>
 	struct VideoMemoryBreakdown
 	{
 		bool isValid = false;			// デバイスに集計先が付いていなければ false
@@ -64,18 +64,20 @@ namespace Engine::Graphics::D3D12
 	{
 	public:
 
-		// デバイスに集計表を付ける。デバイスを作った直後に 1 回呼ぶ
+		/// <summary>デバイスに集計表を付ける。デバイスを作った直後に 1 回呼ぶ</summary>
 		static void AttachTo(Device* a_pDevice);
 
-		// committed リソースを数える。
-		// 同じリソースへもう一度呼ぶと、前の用途から引いて新しい用途へ付け替える。
-		// placed リソース・集計表の無いデバイスのリソースは何もしない
+		/// <summary>
+		/// committed リソースを数える。
+		/// 同じリソースへもう一度呼ぶと、前の用途から引いて新しい用途へ付け替える。
+		/// placed リソース・集計表の無いデバイスのリソースは何もしない
+		/// </summary>
 		static void TrackResource(ID3D12Resource* a_pResource, EVideoMemoryCategory a_category);
 
-		// ヒープを数える。ここへ置く placed リソースはこのヒープのぶんに含まれる
+		/// <summary>ヒープを数える。ここへ置く placed リソースはこのヒープのぶんに含まれる</summary>
 		static void TrackHeap(ID3D12Heap* a_pHeap, EVideoMemoryCategory a_category);
 
-		// 今の用途別の使用量
+		/// <summary>今の用途別の使用量</summary>
 		static VideoMemoryBreakdown Collect(Device* a_pDevice);
 	};
 }

@@ -23,25 +23,25 @@ namespace App::Object
 	{
 	public:
 
-		// ステートの登録。調整値を読み込みで受けるので、Archive より前(生成時)に呼ぶ
+		/// <summary>ステートの登録。調整値を読み込みで受けるので、Archive より前(生成時)に呼ぶ</summary>
 		void Init();
 
-		// チェンジ要求があればここで切り替える(要求を出したフレームの次)
+		/// <summary>チェンジ要求があればここで切り替える(要求を出したフレームの次)</summary>
 		void PreUpdate(SwarmBossStateContext& a_context);
 
 		void Update(SwarmBossStateContext& a_context);
 
 		void PostUpdate(SwarmBossStateContext& a_context);
 
-		// 切り替え要求。実際に切り替わるのは次の PreUpdate
+		/// <summary>切り替え要求。実際に切り替わるのは次の PreUpdate</summary>
 		void ReserveChangeState(ESwarmBossState a_state);
 
 		ESwarmBossState GetCurrentState() const { return m_currentState; }
 
-		// 切り替え要求が出ていて、まだ切り替わっていないか
+		/// <summary>切り替え要求が出ていて、まだ切り替わっていないか</summary>
 		bool IsChangeRequested() const { return m_isChangeRequested; }
 
-		// デバッグ : 次の攻撃が固定されていれば a_out に入れて true(徘徊が攻撃へ移るときに見る)
+		/// <summary>デバッグ : 次の攻撃が固定されていれば a_out に入れて true(徘徊が攻撃へ移るときに見る)</summary>
 		bool GetDebugNextAttack(ESwarmBossState& a_out) const
 		{
 			if (!m_isDebugNextAttack) return false;
@@ -55,8 +55,10 @@ namespace App::Object
 		void Archive(Engine::Persistence::Archive& a_ar);
 		void DrawInspector();
 
-		// 後から足した調整値(IState::ArchiveAppended)。バイナリは書いた順に読むので、Archive の並びへ混ぜず、
-		// 持ち主の保存値の末尾(区切りの中)でこちらを呼ぶ。並びは列挙の順で、ステートごとに区切る
+		/// <summary>
+		/// 後から足した調整値(IState::ArchiveAppended)。バイナリは書いた順に読むので、Archive の並びへ混ぜず、
+		/// 持ち主の保存値の末尾(区切りの中)でこちらを呼ぶ。並びは列挙の順で、ステートごとに区切る
+		/// </summary>
 		void ArchiveAppended(Engine::Persistence::Archive& a_ar);
 
 	private:

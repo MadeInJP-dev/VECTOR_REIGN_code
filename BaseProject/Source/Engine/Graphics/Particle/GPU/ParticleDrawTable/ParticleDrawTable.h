@@ -37,8 +37,10 @@ namespace Engine::Graphics::Particle
 		~ParticleDrawTable() = default;
 		NON_COPYABLE_NON_MOVABLE(ParticleDrawTable);
 
-		// 並べ替え用の1件 : キー(遠いほど小さい)と描く一覧の1件
-		// ※ シェーダーの uint2(SortParticleShader.hlsl)と並びを合わせること
+		/// <summary>
+		/// 並べ替え用の1件 : キー(遠いほど小さい)と描く一覧の1件
+		/// ※ シェーダーの uint2(SortParticleShader.hlsl)と並びを合わせること
+		/// </summary>
 		struct SortEntry
 		{
 			uint32_t key = 0;
@@ -50,9 +52,11 @@ namespace Engine::Graphics::Particle
 		//------------------------------------------------------------------
 		void BeginBuild();
 
-		// 1アセットぶんを積む。番号は Commit で決まる。
-		// a_capacity : そのプールの容量(集める先の大きさに足す)
-		// a_sortOrder / a_name : 距離が同じ粒の描く順(SortOrder の小さい順、同じなら名前順)
+		/// <summary>
+		/// 1アセットぶんを積む。番号は Commit で決まる。
+		/// a_capacity : そのプールの容量(集める先の大きさに足す)
+		/// a_sortOrder / a_name : 距離が同じ粒の描く順(SortOrder の小さい順、同じなら名前順)
+		/// </summary>
 		void AddRecord(
 			const Handle<Resource::ParticlesAsset>& a_handle,
 			const ParticleDrawRecord& a_record,
@@ -60,7 +64,7 @@ namespace Engine::Graphics::Particle
 			int a_sortOrder,
 			std::string_view a_name);
 
-		// 表を並べて番号を決め、GPU へ送る。粒を集める先も要る大きさにそろえる
+		/// <summary>表を並べて番号を決め、GPU へ送る。粒を集める先も要る大きさにそろえる</summary>
 		void Commit(
 			Graphics::D3D12::Device* a_pDevice,
 			Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,
@@ -71,7 +75,7 @@ namespace Engine::Graphics::Particle
 		bool IsRecordReady() const { return m_isRecordReady; }
 		UINT GetRecordSRVIndex() const;
 
-		// そのアセットの表の番号。このフレームに積んでいなければ空
+		/// <summary>そのアセットの表の番号。このフレームに積んでいなければ空</summary>
 		std::optional<uint32_t> FindRecordIndex(const Handle<Resource::ParticlesAsset>& a_handle) const;
 
 		//------------------------------------------------------------------
@@ -100,7 +104,7 @@ namespace Engine::Graphics::Particle
 		// 描く一覧と引数を COMMON へ戻して、印を下ろす(カメラごとの描画がすべて読み終わった後)
 		void FinishFrame(Graphics::D3D12::GraphicsCommandList* a_pCmdList);
 
-		// GPU のバッファを返す(DescriptorHeapManager より先に呼ぶ)
+		/// <summary>GPU のバッファを返す(DescriptorHeapManager より先に呼ぶ)</summary>
 		void Release();
 
 	private:

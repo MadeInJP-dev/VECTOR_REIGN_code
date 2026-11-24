@@ -46,7 +46,7 @@ namespace Engine::Graphics::Pipeline
 			bool isShadow = true;
 		};
 
-		// 編集対象の値 : エディターはここだけを触る
+		/// <summary>編集対象の値 : エディターはここだけを触る</summary>
 		Params& RefParams() { return m_params; }
 
 	private:

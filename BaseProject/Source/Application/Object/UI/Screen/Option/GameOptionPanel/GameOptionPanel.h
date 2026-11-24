@@ -7,30 +7,30 @@
 
 namespace App::Object
 {
-	//===============================================================================================
-	// 設定画面のゲーム設定
-	//
-	// 配置と記憶のみ
-	// スクロール処理はベースクラスに任せる
-	// 描画範囲は親に任せる
-	//
-	//   Performance … FPS の上限・FPS の表示(右上)
-	//
-	// ・値の実体は UserData(GameSettings)。ここが持つのは表示用の写しで、開いたときに読み直す。
-	// ・変えた瞬間に UserData へ書き、エンジンへも流し込む(エンジン設定は書き換えない)。
-	//   まだ選ばれていない間は、作り手の値(エンジンの WindowOption)のまま動く。
-	//===============================================================================================
+	/// <summary>
+	/// 設定画面のゲーム設定
+	///
+	/// 配置と記憶のみ
+	/// スクロール処理はベースクラスに任せる
+	/// 描画範囲は親に任せる
+	///
+	///   Performance … FPS の上限・FPS の表示(右上)
+	///
+	/// ・値の実体は UserData(GameSettings)。ここが持つのは表示用の写しで、開いたときに読み直す。
+	/// ・変えた瞬間に UserData へ書き、エンジンへも流し込む(エンジン設定は書き換えない)。
+	///   まだ選ばれていない間は、作り手の値(エンジンの WindowOption)のまま動く。
+	/// </summary>
 	class GameOptionPanel final : public ScrollPanelBase
 	{
 	public:
 
-		// パネルの名前(保存の区切りにも使うので変えないこと)
+		/// <summary>パネルの名前(保存の区切りにも使うので変えないこと)</summary>
 		const char* GetPanelName() const override { return "Game"; }
 
-		// 開かれたとき : 写しを UserData から読み直す
+		/// <summary>開かれたとき : 写しを UserData から読み直す</summary>
 		void OnOpen(Engine::GameObject::ObjectContext& a_context) override;
 
-		// プルダウンが開いている間は、戻るキーをプルダウンを閉じるのに使う
+		/// <summary>プルダウンが開いている間は、戻るキーをプルダウンを閉じるのに使う</summary>
 		bool IsCapturingInput() const override { return m_fpsRateSelector.IsOpen(); }
 
 	protected:

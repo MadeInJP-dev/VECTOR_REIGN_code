@@ -114,11 +114,11 @@ namespace Engine::Resource
 		std::vector<ResourceKey>	dependencies = {};
 	};
 
-	//==========================================================================================
-	// 片付け1回ぶんの手がかり
-	//
-	// 先に全部の型を見て「生きているもの」の集合を作り、それに入っていないものを型ごとに捨てる
-	//==========================================================================================
+	/// <summary>
+	/// 片付け1回ぶんの手がかり
+	///
+	/// 先に全部の型を見て「生きているもの」の集合を作り、それに入っていないものを型ごとに捨てる
+	/// </summary>
 	struct SweepContext
 	{
 		std::unordered_set<uint64_t> aliveKeySet = {};		// 場と依存で生きているとされたもの(ResourceKey::Pack)
@@ -162,12 +162,12 @@ namespace Engine::Resource
 		using Type = std::tuple<ResourceData<Ts>...>;
 	};
 
-	// リソースの管理のみ
+	/// <summary>リソースの管理のみ</summary>
 	class ResourceManager
 	{
 	public:
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		// アセットデータベース : 持ち主はこのクラス。
@@ -314,7 +314,7 @@ namespace Engine::Resource
 		void BeginRecordRequests();							// 記録を始める(前回の残りは捨てる)
 		std::vector<Core::GUID> EndRecordRequests();		// 記録を止めて、溜まったGUIDを受け取る
 
-		// リソースの追加 : 出来上がったものを預かる(今の場の持ち物になる)
+		/// <summary>リソースの追加 : 出来上がったものを預かる(今の場の持ち物になる)</summary>
 		template<typename T>
 		Handle<T> Add(T&& a_resource);
 
@@ -328,7 +328,7 @@ namespace Engine::Resource
 		template<typename T>
 		Handle<T> AddResourceAndGUID(T&& a_resource,const Core::GUID& a_guid);
 
-		// リソースの削除
+		/// <summary>リソースの削除</summary>
 		template<typename T>
 		void Remove(const Handle<T>& a_handle);
 
@@ -341,15 +341,17 @@ namespace Engine::Resource
 		// 持ち主は GUID から引き直せばよい
 		//------------------------------------------------------------------------------------------
 
-		// リソースの取得
-		//
-		// 取得はハンドル経由に限定している。
-		// 添え字だけで引く口を用意すると、スロットが再利用されていたときに
-		// 世代の食い違いを検出できず、別のリソースを黙って掴んでしまう。
-		//
-		// 返るポインタは他スレッドの追加では壊れないが、
-		// 同じリソースの Remove / スイープには勝てない。
-		// 使う瞬間にここで引き直し、ローカルの外へ持ち出さないこと
+		/// <summary>
+		/// リソースの取得
+		///
+		/// 取得はハンドル経由に限定している。
+		/// 添え字だけで引く口を用意すると、スロットが再利用されていたときに
+		/// 世代の食い違いを検出できず、別のリソースを黙って掴んでしまう。
+		///
+		/// 返るポインタは他スレッドの追加では壊れないが、
+		/// 同じリソースの Remove / スイープには勝てない。
+		/// 使う瞬間にここで引き直し、ローカルの外へ持ち出さないこと
+		/// </summary>
 		template<typename T>
 		const T* Get(const Handle<T>& a_handle)const;
 		template<typename T>
@@ -423,55 +425,46 @@ namespace Engine::Resource
 		/// <param name="a_id">CreateLoadScope で受け取った番号(エンジンの場は外せない)</param>
 		void ReleaseLoadScope(LoadScopeID a_id);
 
-		// キャッシュアクセス
-		//
-		// 参照ではなく値で返す :
-		// マップの中身への参照を返すと、他スレッドの登録・削除で足元が崩れる
+		/// <summary>
+		/// キャッシュアクセス
+		///
+		/// 参照ではなく値で返す :
+		/// マップの中身への参照を返すと、他スレッドの登録・削除で足元が崩れる
+		/// </summary>
 		template<typename T>
 		Handle<T> GetCache(const Core::GUID& a_guid);
 		template<typename T>
 		Core::GUID GetCache(const Handle<T>& a_handle);
 
-		// すでに読み込まれているかのチェック
+		/// <summary>すでに読み込まれているかのチェック</summary>
 		template<typename T>
 		bool Has(const Core::GUID& a_guid);
 
-		// ハンドルの有効チェック
+		/// <summary>ハンドルの有効チェック</summary>
 		template<typename T>
 		bool IsValid(const Handle<T>& a_handle);
 
 	private:
 
-		/// <summary>
-		/// このスレッドでいま入っているビルド(BuildIntoSlot)の深さ
-		/// </summary>
-		/// <remarks>
-		/// 0 でなければローダーの中からの要求。読み込み要求の記録で、
-		/// 持ち主に付いて読まれるもの(モデルの中のメッシュなど)を外すのに使う
-		/// </remarks>
+		// このスレッドでいま入っているビルド(BuildIntoSlot)の深さ
+		// 0 でなければローダーの中からの要求。読み込み要求の記録で、
+		// 持ち主に付いて読まれるもの(モデルの中のメッシュなど)を外すのに使う
 		static int& BuildDepth() noexcept
 		{
 			thread_local int _depth = 0;
 			return _depth;
 		}
 
-		/// <summary>
-		/// 遅いフレームの記録に出す名前 : ファイルパス(引けなければ GUID)。
-		/// ローダーの中から読まれたもの(モデルの中のメッシュなど)は深さのぶん字下げする
-		/// </summary>
+		// 遅いフレームの記録に出す名前 : ファイルパス(引けなければ GUID)。
+		// ローダーの中から読まれたもの(モデルの中のメッシュなど)は深さのぶん字下げする
 		std::string MakeHitchLoadLabel(const Core::GUID& a_guid) const;
 
-		/// <summary>
-		/// アセットデータベースの種別から型を引き、a_func(std::type_identity&lt;T&gt;) を呼ぶ
-		/// </summary>
-		/// <returns>このマネージャーが持つ種別だったら true</returns>
-		/// <remarks>.cpp の中でだけ使うので定義も .cpp に置く</remarks>
+		// アセットデータベースの種別から型を引き、a_func(std::type_identity<T>) を呼ぶ
+		// .cpp の中でだけ使うので定義も .cpp に置く
 		template<typename Func>
 		bool VisitAssetType(const Core::GUID& a_guid, Func&& a_func);
 
-		/// <summary>
-		/// 持っている型ごとに a_func(std::type_identity&lt;T&gt;) を呼ぶ(並びは ManagedResourceTypes の順)
-		/// </summary>
+		// 持っている型ごとに a_func(std::type_identity<T>) を呼ぶ(並びは ManagedResourceTypes の順)
 		template<typename Func>
 		static void ForEachResourceType(Func&& a_func) { ForEachType(ManagedResourceTypes{}, std::forward<Func>(a_func)); }
 
@@ -484,93 +477,65 @@ namespace Engine::Resource
 		// まだ読まれていないアセットの要求を、今の場と一緒にシーンマネージャーの「先読み漏れ」へ流す
 		void ReportUncachedRequest(const Core::GUID& a_guid);
 
-		/// <summary>
-		/// 今の場をスロットへ記録する(読み込みを頼まれたとき・出来上がったものを預かったとき)
-		/// </summary>
+		// 今の場をスロットへ記録する(読み込みを頼まれたとき・出来上がったものを預かったとき)
 		template<typename T>
 		void MarkLoadScope(const Handle<T>& a_handle);
 
-		/// <summary>
-		/// このスレッドで組み立て中のリソースがあれば、その依存として記録する
-		/// </summary>
+		// このスレッドで組み立て中のリソースがあれば、その依存として記録する
 		template<typename T>
 		void RecordDependency(const Handle<T>& a_handle);
 
-		/// <summary>
-		/// ハンドルから鍵を作る
-		/// </summary>
+		// ハンドルから鍵を作る
 		template<typename T>
 		static ResourceKey MakeResourceKey(const Handle<T>& a_handle);
 
-		/// <summary>
-		/// このスレッドで組み立て中のリソース(入れ子になるので積む)
-		/// </summary>
+		// このスレッドで組み立て中のリソース(入れ子になるので積む)
 		static std::vector<ResourceKey>& BuildStack() noexcept
 		{
 			thread_local std::vector<ResourceKey> _stack = {};
 			return _stack;
 		}
 
-		/// <summary>
-		/// 生きているものに印を付ける : 生きている場に属すもの・読込中のもの・片付けない種別から、依存をたどる
-		/// </summary>
+		// 生きているものに印を付ける : 生きている場に属すもの・読込中のもの・片付けない種別から、依存をたどる
 		void CollectAliveKeys(SweepContext& a_context);
 
-		/// <summary>
-		/// 1つの型の片付け : a_context の生きているものの集合に入っていないものを捨てる
-		/// </summary>
+		// 1つの型の片付け : a_context の生きているものの集合に入っていないものを捨てる
 		template<typename T>
 		void SweepUnusedInContext(SweepContext& a_context);
 
-		/// <summary>
-		/// スロットを、指定の添え字まで伸ばす
-		///
-		/// 伸ばす必要がないときは共有ロックだけで抜ける。
-		/// 実体は個別確保なので、伸ばしても既に配られたスロットのアドレスは動かない
-		/// </summary>
+		// スロットを、指定の添え字まで伸ばす
+		// 伸ばす必要がないときは共有ロックだけで抜ける。
+		// 実体は個別確保なので、伸ばしても既に配られたスロットのアドレスは動かない
 		template<typename T>
 		void EnsureSlot(uint16_t a_index);
 
-		/// <summary>
-		/// スロットの取り出し
-		/// 返るポインタは ReleaseData / Release まで有効
-		/// </summary>
-		/// <returns>範囲外なら nullptr</returns>
+		// スロットの取り出し
+		// 返るポインタは ReleaseData / Release まで有効
+		// 戻り値 : 範囲外なら nullptr
 		template<typename T>
 		ResourceSlot* RefSlot(uint16_t a_index);
 
-		/// <summary>
-		/// GUIDに対応するスロットを押さえる
-		///
-		/// まだ無ければ空の実体で新規に確保し、Loading にしてからキャッシュへ載せる。
-		/// 状態を先に立ててから公開しないと、中身も状態もできていないハンドルが
-		/// 他スレッドから見えてしまう
-		/// </summary>
-		/// <param name="a_outIsOwner">このスロットを新規に押さえた(=ビルド担当)なら true</param>
+		// GUIDに対応するスロットを押さえる
+		// まだ無ければ空の実体で新規に確保し、Loading にしてからキャッシュへ載せる。
+		// 状態を先に立ててから公開しないと、中身も状態もできていないハンドルが
+		// 他スレッドから見えてしまう
 		template<typename T>
 		Handle<T> RequestSlot(const Core::GUID& a_guid, bool& a_outIsOwner);
 
-		/// <summary>
-		/// 押さえておいたスロットへ実体をビルドして流し込む
-		/// 終わったところで Ready / Failed に切り替え、待っているスレッドを起こす
-		/// </summary>
-		/// <remarks>本体は ResourceManager.cpp(持つ型の分だけ実体化する。種別ごとの読み方をここに見せないため)</remarks>
+		// 押さえておいたスロットへ実体をビルドして流し込む
+		// 終わったところで Ready / Failed に切り替え、待っているスレッドを起こす
+		// 本体は ResourceManager.cpp(持つ型の分だけ実体化する。種別ごとの読み方をここに見せないため)
 		template<typename T>
 		void BuildIntoSlot(const Core::GUID& a_guid, const Handle<T>& a_handle, const ResourceBuildContext* a_pBuildContext);
 
-		/// <summary>
-		/// 押さえたスロットのビルドを引き受ける(先着1本だけが true を受け取る)
-		/// </summary>
-		/// <remarks>true を受け取ったら必ず BuildIntoSlot を呼ぶこと(呼ばないと Loading のまま残り、待つ側が起きない)</remarks>
-		/// <param name="a_handle">RequestSlot で押さえたハンドル</param>
-		/// <returns>自分が組み立てるなら true。ほかの誰かが組み立て中・組み立て済みなら false</returns>
+		// 押さえたスロットのビルドを引き受ける(先着1本だけが true を受け取る)
+		// true を受け取ったら必ず BuildIntoSlot を呼ぶこと(呼ばないと Loading のまま残り、待つ側が起きない)
+		// 戻り値 : 自分が組み立てるなら true。ほかの誰かが組み立て中・組み立て済みなら false
 		template<typename T>
 		bool TryClaimBuild(const Handle<T>& a_handle);
 
-		/// <summary>
-		/// 対象スロットが Loading でなくなるまで待つ
-		/// </summary>
-		/// <remarks>担当を取れなかった(=誰かが実際に組み立てている)ときだけ呼ぶこと</remarks>
+		// 対象スロットが Loading でなくなるまで待つ
+		// 担当を取れなかった(=誰かが実際に組み立てている)ときだけ呼ぶこと
 		template<typename T>
 		void WaitUntilLoaded(const Handle<T>& a_handle);
 
@@ -578,19 +543,11 @@ namespace Engine::Resource
 		template<typename T>
 		void RegisterCache(const Handle<T>& a_handle, const Core::GUID& a_guid);
 
-		/// <summary>
-		/// テンプレート特殊化された内部データを参照するための関数
-		/// </summary>
-		/// <typeparam name="T">型情報</typeparam>
-		/// <returns>型に紐づく情報</returns>
+		// テンプレート特殊化された内部データを参照するための関数
 		template<typename T>
 		const ResourceData<T>& GetData() const;
 
-		/// <summary>
-		/// テンプレート特殊化された内部データを参照するための関数
-		/// </summary>
-		/// <typeparam name="T">型情報</typeparam>
-		/// <returns>型に紐づく情報</returns>
+		// テンプレート特殊化された内部データを参照するための関数
 		template<typename T>
 		ResourceData<T>& RefData();
 

@@ -23,13 +23,13 @@ namespace Engine::Graphics::Animation
 	/// <returns>型の名前</returns>
 	const char* GetAnimatorInputTypeName(EAnimatorInputType a_type);
 
-	//===========================================
-	// 入力の定義(設計図側)
-	//
-	// アニメーターが一覧で持つ。並びの番号がそのまま値の枠の番号になる。
-	// ポーズ処理は使う入力を名前のハッシュで指し、読み込み時に番号へ直す。
-	// 何を書くか(意味づけ)は、入力を書く側(ECS のシステム)が名前で決める。
-	//===========================================
+	/// <summary>
+	/// 入力の定義(設計図側)
+	///
+	/// アニメーターが一覧で持つ。並びの番号がそのまま値の枠の番号になる。
+	/// ポーズ処理は使う入力を名前のハッシュで指し、読み込み時に番号へ直す。
+	/// 何を書くか(意味づけ)は、入力を書く側(ECS のシステム)が名前で決める。
+	/// </summary>
 	struct AnimatorInputDef
 	{
 		std::string name;									// 入力名
@@ -49,12 +49,12 @@ namespace Engine::Graphics::Animation
 	/// <returns>番号。無ければ ANIMATOR_INVALID_INDEX</returns>
 	uint32_t FindInputIndex(const std::vector<AnimatorInputDef>& a_inputs, UINT a_hash);
 
-	//===========================================
-	// 入力を指す参照(ポーズ処理の設定が持つ)
-	//
-	// 保存するのは名前のハッシュだけ。番号は読み込み時(Animator::RebuildReferences)に直す。
-	// 指した入力が無い・型が違うときは番号が無効のままで、読む側は既定値を使う。
-	//===========================================
+	/// <summary>
+	/// 入力を指す参照(ポーズ処理の設定が持つ)
+	///
+	/// 保存するのは名前のハッシュだけ。番号は読み込み時(Animator::RebuildReferences)に直す。
+	/// 指した入力が無い・型が違うときは番号が無効のままで、読む側は既定値を使う。
+	/// </summary>
 	struct AnimatorInputRef
 	{
 		UINT hash = 0;									// 入力名のハッシュ(0 なら何も指さない)
@@ -67,14 +67,12 @@ namespace Engine::Graphics::Animation
 		explicit AnimatorInputRef(std::string_view a_name) : hash(Core::String::ToHash(a_name)) {}
 	};
 
-	//===========================================
-	// AnimatorInput(実行中側)
-	//
-	// ECS から毎フレーム渡す、ポーズの計算に使う連続値。1体ごとに持つ。
-	// ステートの条件に使う ParamSet とは分け、ハッシュを引かない番号付きの枠にしている。
-	// 枠の意味(どの番号に何が入るか)は、設計図の入力の定義が決める。
-	// 書かれていない枠はゼロ(Float 0 / Bool false / Vector3 ゼロ / Quaternion 単位)として読む。
-	//===========================================
+	/// <summary>
+	/// ECS から毎フレーム渡す、ポーズの計算に使う連続値。1体ごとに持つ。
+	/// ステートの条件に使う ParamSet とは分け、ハッシュを引かない番号付きの枠にしている。
+	/// 枠の意味(どの番号に何が入るか)は、設計図の入力の定義が決める。
+	/// 書かれていない枠はゼロ(Float 0 / Bool false / Vector3 ゼロ / Quaternion 単位)として読む。
+	/// </summary>
 	struct AnimatorInput
 	{
 		std::array<Math::Vector4, ANIMATOR_MAX_INPUTS> values = {};

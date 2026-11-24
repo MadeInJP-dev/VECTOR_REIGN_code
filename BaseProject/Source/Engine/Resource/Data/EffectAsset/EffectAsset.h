@@ -89,16 +89,16 @@ namespace Engine::Resource
 
 	const char* ToString(EEffectParamTarget a_target);
 
-	//==========================================================================================
-	// 個体ごとのパラメータの結び付け
-	//
-	// 出す側(EffectOverrideComponent::params)が書いた値(0〜1 を想定)を、
-	// アセットのどこに、どれだけ効かせるかを決める。
-	//   倍率 = lerp(scaleAtZero, scaleAtOne, params[paramIndex])
-	// 例) ブーストの溜まり具合を params[0] に入れ、ParticleSize を 1 → 1.6 倍にする
-	//
-	// パラメータを書かない(0 のまま)なら scaleAtZero が掛かる。既定は 1 → 1 で何も変わらない
-	//==========================================================================================
+	/// <summary>
+	/// 個体ごとのパラメータの結び付け
+	///
+	/// 出す側(EffectOverrideComponent::params)が書いた値(0〜1 を想定)を、
+	/// アセットのどこに、どれだけ効かせるかを決める。
+	///   倍率 = lerp(scaleAtZero, scaleAtOne, params[paramIndex])
+	/// 例) ブーストの溜まり具合を params[0] に入れ、ParticleSize を 1 → 1.6 倍にする
+	///
+	/// パラメータを書かない(0 のまま)なら scaleAtZero が掛かる。既定は 1 → 1 で何も変わらない
+	/// </summary>
 	struct EffectParamBinding
 	{
 		int paramIndex = 0;									// どのパラメータか(0 〜 EFFECT_PARAM_MAX-1)
@@ -107,18 +107,18 @@ namespace Engine::Resource
 		float scaleAtZero = 1.0f;							// パラメータが 0 のときの倍率
 		float scaleAtOne = 1.0f;							// パラメータが 1 のときの倍率
 
-		// 値から倍率を出す(0〜1 の外も、そのまま延長する)
+		/// <summary>値から倍率を出す(0〜1 の外も、そのまま延長する)</summary>
 		float Evaluate(float a_value) const { return scaleAtZero + (scaleAtOne - scaleAtZero) * a_value; }
 
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//==========================================================================================
-	// パーツ共通の時間指定
-	//
-	// 時間を数え始めるのは、trigger が OnPlay なら再生を始めたとき、OnStop なら止めたとき。
-	// 下の関数に渡す経過時間も、それぞれの起点からの秒数
-	//==========================================================================================
+	/// <summary>
+	/// パーツ共通の時間指定
+	///
+	/// 時間を数え始めるのは、trigger が OnPlay なら再生を始めたとき、OnStop なら止めたとき。
+	/// 下の関数に渡す経過時間も、それぞれの起点からの秒数
+	/// </summary>
 	struct EffectTiming
 	{
 		float startDelay = 0.0f;	// 起点からこの秒数だけ待ってから出る
@@ -131,7 +131,7 @@ namespace Engine::Resource
 
 		bool IsStopTrigger() const { return trigger == EEffectTrigger::OnStop; }
 
-		// 経過時間から見て、今出している最中か
+		/// <summary>経過時間から見て、今出している最中か</summary>
 		bool IsActiveAt(float a_elapsed) const
 		{
 			if (a_elapsed < startDelay) return false;
@@ -139,14 +139,14 @@ namespace Engine::Resource
 			return a_elapsed < (startDelay + duration);
 		}
 
-		// 出し終わっているか(0〜1のうち、終わりまで来たか)
+		/// <summary>出し終わっているか(0〜1のうち、終わりまで来たか)</summary>
 		bool IsFinishedAt(float a_elapsed) const
 		{
 			if (duration <= 0.0f) return false;	// 出しっぱなしは終わらない
 			return a_elapsed >= (startDelay + duration);
 		}
 
-		// 出している区間のどこまで進んだか(0〜1)。出しっぱなしのときは常に 0
+		/// <summary>出している区間のどこまで進んだか(0〜1)。出しっぱなしのときは常に 0</summary>
 		float GetProgressAt(float a_elapsed) const
 		{
 			if (duration <= 0.0f) return 0.0f;
@@ -154,9 +154,11 @@ namespace Engine::Resource
 			return std::clamp(_t, 0.0f, 1.0f);
 		}
 
-		// 止めている最中のパーツ(OnStop)が、もう出し終わったか。
-		// duration 0 は一度きりなので、出し始めの時間が来れば終わり扱い
-		// (出す処理はその時間が来たフレームに走るので、取りこぼさない)
+		/// <summary>
+		/// 止めている最中のパーツ(OnStop)が、もう出し終わったか。
+		/// duration 0 は一度きりなので、出し始めの時間が来れば終わり扱い
+		/// (出す処理はその時間が来たフレームに走るので、取りこぼさない)
+		/// </summary>
 		bool IsStopPartDoneAt(float a_stopElapsed) const
 		{
 			if (duration <= 0.0f) return a_stopElapsed >= startDelay;
@@ -166,9 +168,7 @@ namespace Engine::Resource
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//==========================================================================================
-	// パーティクル
-	//==========================================================================================
+	/// <summary>パーティクル</summary>
 	struct EffectParticlePart
 	{
 		// ---- 何を出すか ----
@@ -236,9 +236,7 @@ namespace Engine::Resource
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//==========================================================================================
-	// メッシュ : 芯の表現などはっきりしたもの
-	//==========================================================================================
+	/// <summary>メッシュ : 芯の表現などはっきりしたもの</summary>
 	struct EffectMeshPart
 	{
 		// ---- 何を出すか ----
@@ -269,9 +267,7 @@ namespace Engine::Resource
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//==========================================================================================
-	// サウンド : 座標はエフェクトの中心
-	//==========================================================================================
+	/// <summary>サウンド : 座標はエフェクトの中心</summary>
 	struct EffectSoundPart
 	{
 		// ---- 何を鳴らすか ----
@@ -313,12 +309,12 @@ namespace Engine::Resource
 		void Archive(Persistence::Archive& a_ar);
 	};
 
-	//==========================================================================================
-	// ライト : 爆発の閃光・噴射の照り返しなど、まわりを照らすもの
-	//
-	// 出している間だけ LightManager からポイントライトを借りる(EffectDrawSystem)。
-	// 位置はエフェクトの置き場(上書きの位置・向き・大きさ込み)を基準にする
-	//==========================================================================================
+	/// <summary>
+	/// ライト : 爆発の閃光・噴射の照り返しなど、まわりを照らすもの
+	///
+	/// 出している間だけ LightManager からポイントライトを借りる(EffectDrawSystem)。
+	/// 位置はエフェクトの置き場(上書きの位置・向き・大きさ込み)を基準にする
+	/// </summary>
 	struct EffectLightPart
 	{
 		// ---- どこに出すか : 置き場の行列基準のローカル位置 ----
@@ -351,14 +347,14 @@ namespace Engine::Resource
 
 	const char* ToString(EEffectTrailBlend a_blend);
 
-	//==========================================================================================
-	// トレイル : 動いた跡に残る帯(剣筋・ミサイルの光跡など)
-	//
-	// 出している間、置き場から見た posOffset の位置を毎フレーム点として残し、
-	// 点を順につないだ帯をカメラへ向けて描く(TransparentPass)。
-	// 点の履歴は実行中の値なので、ここではなく Effect::TrailNode が持つ。
-	// 止めても(出す時間帯を外れても)点は消えず、lifeTime をかけて尾から消えていく
-	//==========================================================================================
+	/// <summary>
+	/// トレイル : 動いた跡に残る帯(剣筋・ミサイルの光跡など)
+	///
+	/// 出している間、置き場から見た posOffset の位置を毎フレーム点として残し、
+	/// 点を順につないだ帯をカメラへ向けて描く(TransparentPass)。
+	/// 点の履歴は実行中の値なので、ここではなく Effect::TrailNode が持つ。
+	/// 止めても(出す時間帯を外れても)点は消えず、lifeTime をかけて尾から消えていく
+	/// </summary>
 	struct EffectTrailPart
 	{
 		// ---- どこから引くか : 置き場の行列基準のローカル位置 ----
@@ -448,7 +444,7 @@ namespace Engine::Resource
 		/// <param name="a_pParams">EFFECT_PARAM_MAX 個の値。null なら全部 0 として扱う</param>
 		float EvaluateParamScale(EEffectParamTarget a_target, size_t a_partIndex, const float* a_pParams) const;
 
-		// その効き先への結び付けを1つでも持っているか
+		/// <summary>その効き先への結び付けを1つでも持っているか</summary>
 		bool HasParamBinding(EEffectParamTarget a_target) const;
 
 		// 追加・削除 : 上限を超えないようにここを通す
@@ -477,8 +473,10 @@ namespace Engine::Resource
 		/// </remarks>
 		void ResolveReferences(ResourceManager& a_resourceManager);
 
-		// 止めたあとに動くパーツ(OnStop)を1つでも持っているか。
-		// 持っていれば、止めたあと「止めている最中」を経てから止まりきる
+		/// <summary>
+		/// 止めたあとに動くパーツ(OnStop)を1つでも持っているか。
+		/// 持っていれば、止めたあと「止めている最中」を経てから止まりきる
+		/// </summary>
 		bool HasStopParts() const;
 
 	private:

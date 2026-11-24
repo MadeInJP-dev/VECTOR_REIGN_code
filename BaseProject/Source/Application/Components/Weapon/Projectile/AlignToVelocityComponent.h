@@ -2,15 +2,13 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// AlignToVelocityComponent
-	//
-	// 進む向き(DesiredVelocityComponent)へ見た目の向きを合わせる。
-	// 細長い弾やミサイルのモデルに付ける(球の弾なら要らない)。
-	//
-	// ・向けるのはモデルのローカル +Z。モデルは先端を +Z(glTF では -Z)に作ること。
-	// ・回すのは AlignToVelocitySystem。誘導(HomingSystem)で曲がった向きにも毎フレーム合わせる。
-	//==========================================================================================
+	/// <summary>
+	/// 進む向き(DesiredVelocityComponent)へ見た目の向きを合わせる。
+	/// 細長い弾やミサイルのモデルに付ける(球の弾なら要らない)。
+	///
+	/// ・向けるのはモデルのローカル +Z。モデルは先端を +Z(glTF では -Z)に作ること。
+	/// ・回すのは AlignToVelocitySystem。誘導(HomingSystem)で曲がった向きにも毎フレーム合わせる。
+	/// </summary>
 	struct AlignToVelocityComponent
 	{
 		float minSpeed = 0.1f;		// これより遅いときは向きを変えない(止まりかけで向きが暴れないように)

@@ -33,7 +33,7 @@ namespace App::Object::Decoration
 		UIDecoration() = default;
 		~UIDecoration() = default;
 
-		// 複製はエレメントごと深く写す(コントローラー用の組を既定の組から作るときなど)
+		/// <summary>複製はエレメントごと深く写す(コントローラー用の組を既定の組から作るときなど)</summary>
 		UIDecoration(const UIDecoration& a_other);
 		UIDecoration& operator=(const UIDecoration& a_other);
 		UIDecoration(UIDecoration&&) noexcept = default;
@@ -43,7 +43,7 @@ namespace App::Object::Decoration
 		// メイン処理
 		//-----------------------------------------------------------------------
 
-		// 更新 : アニメーションと反応を進める。出していないフレームも呼ぶこと
+		/// <summary>更新 : アニメーションと反応を進める。出していないフレームも呼ぶこと</summary>
 		void Update(const UpdateContext& a_context);
 
 		/// <summary>
@@ -60,7 +60,7 @@ namespace App::Object::Decoration
 		/// <remarks>エレメントごとに違う差し替えを掛けたいとき用(ゲージの中身だけ横に縮める等)</remarks>
 		void DrawElement(size_t a_index, const DrawContext& a_context);
 
-		// 保存されているGUIDから、マテリアルとエレメントのテクスチャ・フォントの参照を引き直す
+		/// <summary>保存されているGUIDから、マテリアルとエレメントのテクスチャ・フォントの参照を引き直す</summary>
 		void RequestResources(Engine::Resource::ResourceManager* a_pResourceManager);
 
 		/// <summary>
@@ -94,7 +94,7 @@ namespace App::Object::Decoration
 		/// <param name="a_parentOp">親の設定(Draw へ渡すものと同じ)</param>
 		bool IsHit(const Math::Vector2& a_pos, const ParentTransform& a_parentTr, const ParentOption& a_parentOp) const;
 
-		// ボディを持つエレメントがあるか(判定を受ける UI なのに当たる場所が無い、を見つける用)
+		/// <summary>ボディを持つエレメントがあるか(判定を受ける UI なのに当たる場所が無い、を見つける用)</summary>
 		bool HasHitBody() const;
 
 		/// <summary>
@@ -140,7 +140,7 @@ namespace App::Object::Decoration
 			uint32_t& a_inoutId,
 			std::optional<EElementType> a_opFilterType = std::nullopt) const;
 
-		// インスペクターで開いているエレメント(無ければ無効な番号)
+		/// <summary>インスペクターで開いているエレメント(無ければ無効な番号)</summary>
 		void SetEditElementId(ElementID a_id) { m_editElementId = a_id; }
 
 		//-----------------------------------------------------------------------
@@ -153,10 +153,10 @@ namespace App::Object::Decoration
 		template<class T>
 		T& AddElement();
 
-		// 種類を指定して足す(エディター・読み込み用)
+		/// <summary>種類を指定して足す(エディター・読み込み用)</summary>
 		UIDecorationElementBase& AddElement(EElementType a_type);
 
-		// 写しを末尾へ足す : 番号だけはここで振り直す(他の UI から移すとき用)
+		/// <summary>写しを末尾へ足す : 番号だけはここで振り直す(他の UI から移すとき用)</summary>
 		UIDecorationElementBase& AddElementCopy(const UIDecorationElementBase& a_source);
 
 		/// <summary>
@@ -165,7 +165,7 @@ namespace App::Object::Decoration
 		/// <remarks>番号は旧の番号をそのまま使う(他から番号で指されているため)。0 や重なりは振り直す</remarks>
 		void AssignFromDecorations(const std::vector<Decoration>& a_decorationVec);
 
-		// 消す : 見つからなければ false
+		/// <summary>消す : 見つからなければ false</summary>
 		bool RemoveElement(ElementID a_id);
 
 		/// <summary>
@@ -174,7 +174,7 @@ namespace App::Object::Decoration
 		/// <returns>範囲外なら false</returns>
 		bool MoveElement(size_t a_from, size_t a_to);
 
-		// 全部消す
+		/// <summary>全部消す</summary>
 		void ClearElements() { m_upElements.clear(); }
 
 		// 探す : 見つからなければ nullptr
@@ -183,7 +183,7 @@ namespace App::Object::Decoration
 		UIDecorationElementBase* FindElementById(ElementID a_id);
 		const UIDecorationElementBase* FindElementById(ElementID a_id) const;
 
-		// 型を指定して探す : 種類が違えば nullptr(RTTI を切っているので種類の値で見分ける)
+		/// <summary>型を指定して探す : 種類が違えば nullptr(RTTI を切っているので種類の値で見分ける)</summary>
 		template<class T>
 		T* FindElementAs(ElementID a_id)
 		{
@@ -191,7 +191,7 @@ namespace App::Object::Decoration
 			return (_pElement && _pElement->GetType() == T::TYPE) ? static_cast<T*>(_pElement) : nullptr;
 		}
 
-		// 番号で並びを引く : 見つからなければ -1
+		/// <summary>番号で並びを引く : 見つからなければ -1</summary>
 		int FindElementIndex(ElementID a_id) const;
 
 		// 並び順で引く
@@ -212,7 +212,7 @@ namespace App::Object::Decoration
 		const Core::GUID& GetMaterialGUID() const { return m_materialGUID; }
 		void SetMaterialGUID(const Core::GUID& a_guid, Engine::Resource::ResourceManager* a_pResourceManager);
 
-		// 読み終わったマテリアル : 未指定・読み込み中なら nullptr
+		/// <summary>読み終わったマテリアル : 未指定・読み込み中なら nullptr</summary>
 		const Engine::Resource::UIMaterial* FindReadyMaterial(Engine::Resource::ResourceManager* a_pResourceManager) const;
 
 		/// <summary>
@@ -224,7 +224,7 @@ namespace App::Object::Decoration
 		/// </remarks>
 		void SetIdFloor(uint32_t a_floor) { m_idFloor = a_floor; }
 
-		// 今ある番号の最大(無ければ 0)
+		/// <summary>今ある番号の最大(無ければ 0)</summary>
 		uint32_t GetMaxElementId() const;
 
 	private:

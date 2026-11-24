@@ -22,16 +22,16 @@ namespace App::Object::Garage
 		float rate = 5.0f;					// この姿勢に来るまでの強さ(指数減衰の係数。大きいほど速い)
 	};
 
-	//======================================================================================
-	// 選択できるアタッチメント項目(取り付け口1つ)
-	//
-	// 項目に属するアタッチメント一覧と現在ついているものを管理する。
-	// シーンに置き、AttachmentPointList の子にする(リストは子から集める)。
-	//
-	// ・アイテムの種類(手 / 肩)は取り付け口で決まる。取り付け口を変えるとアイテムを作り直す。
-	// ・今付いているものの正本は出撃構成(GlobalGameContext::loadout)。ここはそれを引いて覚えるだけ。
-	// ・全体の画面では箱(UIButton)に今付いている武器を出す。飾り : "Slot"(取り付け口の名前)/ "Name" / "Icon"
-	//======================================================================================
+	/// <summary>
+	/// 選択できるアタッチメント項目(取り付け口1つ)
+	///
+	/// 項目に属するアタッチメント一覧と現在ついているものを管理する。
+	/// シーンに置き、AttachmentPointList の子にする(リストは子から集める)。
+	///
+	/// ・アイテムの種類(手 / 肩)は取り付け口で決まる。取り付け口を変えるとアイテムを作り直す。
+	/// ・今付いているものの正本は出撃構成(GlobalGameContext::loadout)。ここはそれを引いて覚えるだけ。
+	/// ・全体の画面では箱(UIButton)に今付いている武器を出す。飾り : "Slot"(取り付け口の名前)/ "Name" / "Icon"
+	/// </summary>
 	class AttachmentPoint final : public Engine::GameObject::BaseObject
 	{
 	public:
@@ -164,37 +164,23 @@ namespace App::Object::Garage
 		// アイテム
 		//-------------------------------------------------------------------
 
-		/// <summary>
-		/// 取り付け口の種類に合ったアイテムを1つ作る
-		/// </summary>
-		/// <returns>作ったアイテム</returns>
+		// 取り付け口の種類に合ったアイテムを1つ作る
 		std::unique_ptr<AttachmentItemBase> CreateItem() const;
 
-		/// <summary>
-		/// アイテムを今の取り付け口の種類で作り直す(中身は引き継ぐ)
-		/// </summary>
+		// アイテムを今の取り付け口の種類で作り直す(中身は引き継ぐ)
 		void RebuildItemKind();
 
-		/// <summary>
-		/// アイテムのプレハブを読み直し、今付いているものを引き直す
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// アイテムのプレハブを読み直し、今付いているものを引き直す
 		void ReloadItems(Engine::GameObject::ObjectContext& a_context);
 
 		//-------------------------------------------------------------------
 		// エディター用
 		//-------------------------------------------------------------------
 
-		/// <summary>
-		/// カメラの目標値の編集と、寄って確かめる・今のカメラを写すボタン
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// カメラの目標値の編集と、寄って確かめる・今のカメラを写すボタン
 		void DrawCameraInspector(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// アイテムの一覧の編集(足す・消す・中身)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// アイテムの一覧の編集(足す・消す・中身)
 		void DrawItemInspector(Engine::GameObject::ObjectContext& a_context);
 
 	private:

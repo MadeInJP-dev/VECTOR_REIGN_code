@@ -53,9 +53,7 @@ namespace App::System
 		// カメラ正面の長さの二乗がこれ以下なら、向きが決まらないとみなす
 		constexpr float MIN_FORWARD_LENGTH_SQ = 0.00000001f;
 
-		/// <summary>
-		/// レイの始点までの距離を、カメラが見ている点から決める
-		/// </summary>
+		// レイの始点までの距離を、カメラが見ている点から決める
 		float CalcRayStartDistance(
 	const Engine::ECS::SystemContext& a_ctx,
 	Engine::ECS::Entity a_self,
@@ -101,9 +99,7 @@ namespace App::System
 			return _startDist;
 		}
 
-		/// <summary>
-		/// レイを撃って狙点を確定する。当たったら true を返す
-		/// </summary>
+		// レイを撃って狙点を確定する。当たったら true を返す
 		bool CastAimRay(
 	const Engine::Physics::PhysicsWorld& a_physicsWorld,
 	const Math::Ray& a_info,
@@ -147,9 +143,7 @@ namespace App::System
 			return _isHit;
 		}
 
-		/// <summary>
-		/// ロック中はロック相手を狙点にする。ロック相手へ向けたら true を返す
-		/// </summary>
+		// ロック中はロック相手を狙点にする。ロック相手へ向けたら true を返す
 		bool ApplyLockAim(
 	const Engine::ECS::SystemContext& a_ctx,
 	Engine::ECS::Entity a_target,
@@ -197,9 +191,7 @@ namespace App::System
 			return _isLockAim;
 		}
 
-		/// <summary>
-		/// 狙いのレイをデバッグ表示する
-		/// </summary>
+		// 狙いのレイをデバッグ表示する
 		void DrawAimDebug(
 	const Engine::ECS::SystemContext& a_ctx,
 	const Math::Ray& a_info,

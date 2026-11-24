@@ -4,8 +4,10 @@
 
 namespace Engine::ECS
 {
-	// 親子関係。親を消したら子も一緒に後始末を通すので、ワールドが前提にしている
-	// 復元時はGUIDからの復元
+	/// <summary>
+	/// 親子関係。親を消したら子も一緒に後始末を通すので、ワールドが前提にしている
+	/// 復元時はGUIDからの復元
+	/// </summary>
 	struct HierarchyComponent
 	{
 		// シリアライズ用

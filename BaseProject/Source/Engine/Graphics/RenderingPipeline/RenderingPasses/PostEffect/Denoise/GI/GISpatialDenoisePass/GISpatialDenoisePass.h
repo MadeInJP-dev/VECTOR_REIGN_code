@@ -4,15 +4,13 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	//======================================================================================
-	// GISpatialDenoisePass
-	//
-	// レイトレGIのノイズを、エッジを保ちながら空間方向にならす。ハーフ解像度で回る。
-	//
-	// 反復はノードを並べて表現する方針なので 1ノード＝1回になる。
-	// 5回かけたければこのノードを5つ置き、出力を次の入力へ繋いでいくこと。
-	// そのとき StepSize は 1, 2, 4, 8, 16 のように段ごとに変える
-	//======================================================================================
+	/// <summary>
+	/// レイトレGIのノイズを、エッジを保ちながら空間方向にならす。ハーフ解像度で回る。
+	///
+	/// 反復はノードを並べて表現する方針なので 1ノード＝1回になる。
+	/// 5回かけたければこのノードを5つ置き、出力を次の入力へ繋いでいくこと。
+	/// そのとき StepSize は 1, 2, 4, 8, 16 のように段ごとに変える
+	/// </summary>
 	class GISpatialDenoisePass : public Pass
 	{
 	public:
@@ -26,7 +24,7 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// コードから組むとき用 : 段ごとに変える値をまとめて決める
+		/// <summary>コードから組むとき用 : 段ごとに変える値をまとめて決める</summary>
 		void Configure(const std::string& a_resourceName, int a_stepSize)
 		{
 			m_params.resourceName = a_resourceName;
@@ -35,9 +33,10 @@ namespace Engine::Graphics::Pipeline
 		}
 
 		//----------------------------------------------------------------------------------
-		// 編集対象の値 : エディターはここだけを触る
-		//----------------------------------------------------------------------------------
-		// シェーダーへ送る調整値
+		/// <summary>
+		/// 編集対象の値 : エディターはここだけを触る
+		/// シェーダーへ送る調整値
+		/// </summary>
 		struct DenoiseCB
 		{
 			int   stepSize;		// タップの間隔。段ごとに倍にしていく
@@ -55,7 +54,7 @@ namespace Engine::Graphics::Pipeline
 		};
 		Params& RefParams() { return m_params; }
 
-		// スロットへ出力名を反映する
+		/// <summary>スロットへ出力名を反映する</summary>
 		void ApplyResourceName();
 
 	private:

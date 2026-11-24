@@ -93,10 +93,8 @@ namespace Engine::EditorField
 			size_t operator()(std::string_view a_value) const { return std::hash<std::string_view>{}(a_value); }
 		};
 
-		/// <summary>
-		/// 表示用のラベル : "##" 以降(ID用)を落として整形したもの
-		/// 毎フレーム同じラベルが来るので、整形した結果を覚えておく
-		/// </summary>
+		// 表示用のラベル : "##" 以降(ID用)を落として整形したもの
+		// 毎フレーム同じラベルが来るので、整形した結果を覚えておく
 		const std::string& DisplayLabel(const char* a_label)
 		{
 			static std::unordered_map<std::string, std::string, StringHash, std::equal_to<>> s_cache;
@@ -117,10 +115,8 @@ namespace Engine::EditorField
 			return a_label == nullptr || a_label[0] == '\0' || (a_label[0] == '#' && a_label[1] == '#');
 		}
 
-		/// <summary>
-		/// 表示は整形したラベル、ID は元の文字列にした ImGui 用のラベルを作る
-		/// ("Display###Original")。見出し・ボタンなど、ラベルを widget 自身が描くものに使う
-		/// </summary>
+		// 表示は整形したラベル、ID は元の文字列にした ImGui 用のラベルを作る
+		// ("Display###Original")。見出し・ボタンなど、ラベルを widget 自身が描くものに使う
 		class DisplayID
 		{
 		public:
@@ -273,9 +269,7 @@ namespace Engine::EditorField
 			ImVec2      m_labelMax = {};
 		};
 
-		/// <summary>
-		/// ラベルの列を空けて、値の列から続きを描く(1つの欄が2行になるとき)
-		/// </summary>
+		// ラベルの列を空けて、値の列から続きを描く(1つの欄が2行になるとき)
 		float BeginValueColumn()
 		{
 			float _labelWidth = 0.0f;

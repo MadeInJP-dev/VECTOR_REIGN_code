@@ -62,23 +62,23 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : カーソル固定の解除・操作説明・BGM(ボタンへの差し込みと戻るは SequenceBase)
+		/// <summary>更新処理 : カーソル固定の解除・操作説明・BGM(ボタンへの差し込みと戻るは SequenceBase)</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 解放処理 : カーソル固定を設定値へ戻す
+		/// <summary>解放処理 : カーソル固定を設定値へ戻す</summary>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//-----------------------------------------------------------------------
 		// エディター用
 		//-----------------------------------------------------------------------
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "HomeSequence"; }
 
-		// インスペクター : ボタンと出し分けの設定
+		/// <summary>インスペクター : ボタンと出し分けの設定</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	protected:
@@ -103,10 +103,7 @@ namespace App::Object
 		// 今のモードに合わせて表示を切り替える
 		void ApplyVisible(Engine::GameObject::ObjectManager* a_pObjectManager);
 
-		/// <summary>
-		/// 1つ出し入れする。パネルの中にある UI はパネルの開け閉めに任せて飛ばす
-		/// </summary>
-		/// <param name="a_pScreen">このモードのパネル(無ければ nullptr。そのときは必ず出し入れする)</param>
+		// 1つ出し入れする。パネルの中にある UI はパネルの開け閉めに任せて飛ばす
 		void SetVisibleOutsideScreen(Engine::GameObject::BaseObject* a_pObject, bool a_isVisible, const UIScreen* a_pScreen) const;
 
 		// パネルを開く・閉じる(UIManager を通して積み重ねの一番上へ。UIManager が無ければ表示だけ)

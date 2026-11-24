@@ -11,9 +11,7 @@ namespace Engine::Resource
 {
 	class ResourceManager;
 
-	//=============================================================================
-	// モデルの元データ(GTLF,FBXなど)からとれる情報で構成できるモデルデータ
-	//=============================================================================
+	/// <summary>モデルの元データ(GTLF,FBXなど)からとれる情報で構成できるモデルデータ</summary>
 	struct ModelData
 	{
 		// モデル名
@@ -33,9 +31,7 @@ namespace Engine::Resource
 		std::vector<int>							drawMeshNodeIndices;		// 描画するノード
 	};
 
-	//=============================================================================
-	// エディターで設定するモデルにあとから追加できる項目
-	//=============================================================================
+	/// <summary>エディターで設定するモデルにあとから追加できる項目</summary>
 	struct ModelOptionData
 	{
 		std::vector<int>							effectMeshNodeIndices;		// ダメージエフェクトを炊かせるノード
@@ -45,9 +41,7 @@ namespace Engine::Resource
 	/// 読込時は、設定が何も無ければ無効のまま
 	void ArchiveModelOption(Persistence::Archive& a_ar, std::optional<ModelOptionData>& a_option);
 
-	//=============================================================================
-	// モデル描画時用キャッシュデータ
-	//=============================================================================
+	/// <summary>モデル描画時用キャッシュデータ</summary>
 	struct ModelDrawCommand
 	{
 		uint16_t		nodeIndex = 0;			// モデル内のローカルノード番号
@@ -70,7 +64,7 @@ namespace Engine::Resource
 	// パスの一覧の版(CameraPipelineManager::GetGeometryPassVersion)も一緒に覚える
 	//=============================================================================
 
-	// 描画コマンド1つぶん(Model::GetDrawCommandVec と同じ並び)
+	/// <summary>描画コマンド1つぶん(Model::GetDrawCommandVec と同じ並び)</summary>
 	struct DrawCommandRenderCache
 	{
 		Math::Matrix	nodeMat = {};				// ノードの変換(モデルのローカル空間)
@@ -93,7 +87,7 @@ namespace Engine::Resource
 		uint32_t passCount = 0;
 	};
 
-	// 描画コマンド1つ × モデルを受け取るパス1つぶん
+	/// <summary>描画コマンド1つ × モデルを受け取るパス1つぶん</summary>
 	struct DrawPassRenderCache
 	{
 		uint64_t	sortKey = 0;			// ソートキー(半透明は深さ以外の欄だけ。深さは並べる直前に入る)
@@ -132,16 +126,18 @@ namespace Engine::Resource
 	/// <returns>名前と同じ並びの番号</returns>
 	std::vector<uint32_t> MakeSubAssetIDs(std::string_view a_kind, const std::vector<std::string>& a_names);
 
-	// ボーンレイヤー1つ分の、ノード1つへの効き
+	/// <summary>ボーンレイヤー1つ分の、ノード1つへの効き</summary>
 	struct BoneWeight
 	{
 		uint16_t nodeIndex = 0;		// モデル内のノード番号(Node::boneIndex ではない)
 		float weight = 1.0f;		// 0〜1
 	};
 
-	// ボーンレイヤー : アニメーションレイヤリングで、上に重ねるアニメーターを
-	// どのノードへどれだけ効かせるかのマスク(上半身だけ別のアニメーション、など)。
-	// 参照する側は名前のハッシュで引く(並びが変わっても壊れないように)
+	/// <summary>
+	/// ボーンレイヤー : アニメーションレイヤリングで、上に重ねるアニメーターを
+	/// どのノードへどれだけ効かせるかのマスク(上半身だけ別のアニメーション、など)。
+	/// 参照する側は名前のハッシュで引く(並びが変わっても壊れないように)
+	/// </summary>
 	struct BoneMask
 	{
 		std::string name;
@@ -153,18 +149,18 @@ namespace Engine::Resource
 	/// 読込時は名前のハッシュも作り直す
 	void ArchiveBoneMasks(Persistence::Archive& a_ar, std::vector<BoneMask>& a_masks);
 
-	//==========================================================================================
-	// LOD の1段
-	//
-	// LOD0(このモデル自身)より粗いモデルと、そこへ切り替える大きさ。
-	// どの段で描くかは増幅シェーダーがパスごとのカメラで決める(影のカスケードは光源のカメラ)。
-	//
-	// ・LOD モデルの描画コマンド(サブセット)は、LOD0 と同じ並びにそろえること。
-	//   i 番目の描画コマンドは LOD0 の i 番目の代わりに描かれる。LOD 側に無い番号は、その段では描かない
-	// ・ノードの変換は LOD0 のものを使う(LOD モデルは同じノード構成で書き出すこと)
-	// ・LOD を持てるのは LOD0 だけ。LOD モデル自身の LOD は読まない
-	// ・アニメーションするモデルには効かない(スキニングは LOD0 で回すため)
-	//==========================================================================================
+	/// <summary>
+	/// LOD の1段
+	///
+	/// LOD0(このモデル自身)より粗いモデルと、そこへ切り替える大きさ。
+	/// どの段で描くかは増幅シェーダーがパスごとのカメラで決める(影のカスケードは光源のカメラ)。
+	///
+	/// ・LOD モデルの描画コマンド(サブセット)は、LOD0 と同じ並びにそろえること。
+	///   i 番目の描画コマンドは LOD0 の i 番目の代わりに描かれる。LOD 側に無い番号は、その段では描かない
+	/// ・ノードの変換は LOD0 のものを使う(LOD モデルは同じノード構成で書き出すこと)
+	/// ・LOD を持てるのは LOD0 だけ。LOD モデル自身の LOD は読まない
+	/// ・アニメーションするモデルには効かない(スキニングは LOD0 で回すため)
+	/// </summary>
 	struct ModelLodLevel
 	{
 		GUID modelGUID = {};		// この段で描くモデル
@@ -204,13 +200,13 @@ namespace Engine::Resource
 
 	class Model;
 
-	//=============================================================================
-	// モデルの中身
-	//
-	// メッシュ・マテリアル・アニメーションはモデルが値で持つ(リソースマネージャーには預けない)。
-	// 外からは番号(ModelPartIndex.h)で指し、引くときはモデルの Get 系を通す。
-	// テクスチャと LOD は別のデータなので、ハンドルで持つ
-	//=============================================================================
+	/// <summary>
+	/// モデルの中身
+	///
+	/// メッシュ・マテリアル・アニメーションはモデルが値で持つ(リソースマネージャーには預けない)。
+	/// 外からは番号(ModelPartIndex.h)で指し、引くときはモデルの Get 系を通す。
+	/// テクスチャと LOD は別のデータなので、ハンドルで持つ
+	/// </summary>
 	struct ModelRuntimeData
 	{
 		std::vector<Material>		materials;		// 取り込んだマテリアル
@@ -226,7 +222,7 @@ namespace Engine::Resource
 		// LOD を選ぶときに、画面にどれだけの大きさで映るかを測るのに使う
 		DirectX::BoundingSphere localBounds = {};
 	};
-	// モデルデータ
+	/// <summary>モデルデータ</summary>
 	class Model
 	{
 	public:
@@ -326,10 +322,10 @@ namespace Engine::Resource
 		// 版 : 長く番号を持つ側・描画用の値を覚えておく側が、作り直しが要るかを見る
 		//------------------------------------------------------------------------------
 
-		// 中身の数や並びが変わると上がる
+		/// <summary>中身の数や並びが変わると上がる</summary>
 		uint32_t GetRevision() const { return m_revision; }
 
-		// マテリアルの値が変わると上がる(NotifyMaterialChanged)
+		/// <summary>マテリアルの値が変わると上がる(NotifyMaterialChanged)</summary>
 		uint32_t GetMaterialRevision() const { return m_materialRevision; }
 
 		/// <summary>
@@ -357,10 +353,10 @@ namespace Engine::Resource
 		const std::vector<BoneMask>& GetBoneMaskVec() const { return m_AssetData.boneMasks; }
 		std::vector<BoneMask>& RefBoneMaskVec() { return m_AssetData.boneMasks; }		// エディターでの編集用
 
-		// 名前のハッシュからボーンレイヤーを引く。無ければ nullptr
+		/// <summary>名前のハッシュからボーンレイヤーを引く。無ければ nullptr</summary>
 		const BoneMask* FindBoneMask(UINT a_nameHash) const;
 
-		// 描画時用コマンド取得
+		/// <summary>描画時用コマンド取得</summary>
 		const std::vector<ModelDrawCommand>& GetDrawCommandVec() const { return m_runtimeData.drawCommands; }
 
 		// LOD
@@ -369,14 +365,14 @@ namespace Engine::Resource
 		const std::vector<Handle<Model>>& GetLodModels() const { return m_runtimeData.lodModels; }
 		void SetLodModels(std::vector<Handle<Model>>&& a_lodModels) { m_runtimeData.lodModels = std::move(a_lodModels); }		// エディターでの編集用
 
-		// モデル全体を囲む球(ローカル空間)
+		/// <summary>モデル全体を囲む球(ローカル空間)</summary>
 		const DirectX::BoundingSphere& GetLocalBounds() const { return m_runtimeData.localBounds; }
 
 		// 追加設定
 		const std::optional<ModelOptionData>& GetOptionData() const { return m_opData; }
 		std::optional<ModelOptionData>& RefOptionData() { return m_opData; }		// エディターでの編集用
 
-		// モデルの全データ取得
+		/// <summary>モデルの全データ取得</summary>
 		const ModelAssetData& GetAssestData() const { return m_AssetData; }
 
 	private:

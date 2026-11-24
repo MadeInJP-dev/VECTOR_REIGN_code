@@ -36,13 +36,13 @@ namespace App::Object
 		/// <returns>選ばれた候補の添え字。選ばれなければ -1</returns>
 		int Update(Engine::GameObject::ObjectContext& a_context, std::span<const char* const> a_names);
 
-		// 選択欄へ今の選択の名前を書き込む
+		/// <summary>選択欄へ今の選択の名前を書き込む</summary>
 		void SetFieldText(Engine::GameObject::ObjectContext& a_context, const std::string& a_text) const;
 
-		// 開いているか
+		/// <summary>開いているか</summary>
 		bool IsOpen() const { return m_isOpen; }
 
-		// 閉じる(パネルを閉じたときなど)
+		/// <summary>閉じる(パネルを閉じたときなど)</summary>
 		void Close() { m_isOpen = false; }
 
 		// 行の UI(見出し・選択欄・候補)

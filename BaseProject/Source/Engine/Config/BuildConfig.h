@@ -22,16 +22,16 @@ namespace Engine::Config
 		Count
 	};
 
-	//==========================================================================================
-	// 起動設定(エンジン設定の "BuildConfig")。持ち主は MainEngine
-	//
-	// 機能ごとの真偽値で持ち、何をするか・いつ効くか・各プリセットでの値は
-	// GetBuildConfigItems() の一覧に1か所で書く(オプション画面・保存・プリセット・ビルドパネルはそこから引く)。
-	//
-	// ・最適化や _DEBUG のようにコンパイルで決まるものは VS の構成(Debug / Release)で決め、ここには置かない
-	// ・使う側は MainEngine::GetBuildConfig()(今効いている値)を見る。
-	//   MainEngine::GetEditBuildConfig() は設定画面で直した値で、次の起動から効く項目はまだ効いていない
-	//==========================================================================================
+	/// <summary>
+	/// 起動設定(エンジン設定の "BuildConfig")。持ち主は MainEngine
+	///
+	/// 機能ごとの真偽値で持ち、何をするか・いつ効くか・各プリセットでの値は
+	/// GetBuildConfigItems() の一覧に1か所で書く(オプション画面・保存・プリセット・ビルドパネルはそこから引く)。
+	///
+	/// ・最適化や _DEBUG のようにコンパイルで決まるものは VS の構成(Debug / Release)で決め、ここには置かない
+	/// ・使う側は MainEngine::GetBuildConfig()(今効いている値)を見る。
+	///   MainEngine::GetEditBuildConfig() は設定画面で直した値で、次の起動から効く項目はまだ効いていない
+	/// </summary>
 	struct BuildConfig
 	{
 		//-------------------------------------------------------------------------------------------
@@ -51,13 +51,13 @@ namespace Engine::Config
 		// 項目の操作
 		//-------------------------------------------------------------------------------------------
 
-		// プリセットの値を各項目へ入れる
+		/// <summary>プリセットの値を各項目へ入れる</summary>
 		void ApplyPreset(EBuildPreset a_preset);
 
-		// 今の項目の組み合わせと同じプリセット。どれとも違えば無し
+		/// <summary>今の項目の組み合わせと同じプリセット。どれとも違えば無し</summary>
 		std::optional<EBuildPreset> FindMatchingPreset() const;
 
-		// a_edited の項目のうち、起動し直さなくても効くものだけを写す(MainEngine が毎フレーム呼ぶ)
+		/// <summary>a_edited の項目のうち、起動し直さなくても効くものだけを写す(MainEngine が毎フレーム呼ぶ)</summary>
 		void ApplyLiveValues(const BuildConfig& a_edited);
 
 		//-------------------------------------------------------------------------------------------
@@ -66,13 +66,11 @@ namespace Engine::Config
 
 		void DrawEdit(const Engine::EngineServices& a_services);
 
-		// 古い設定(buildMode だけのもの)は、そのモードのプリセットへ置き換えて読む
+		/// <summary>古い設定(buildMode だけのもの)は、そのモードのプリセットへ置き換えて読む</summary>
 		void Archive(Persistence::Archive& a_archive);
 	};
 
-	//==========================================================================================
-	// 起動設定の1項目の説明
-	//==========================================================================================
+	/// <summary>起動設定の1項目の説明</summary>
 	struct BuildConfigItem
 	{
 		const char* key = "";						// 保存キー

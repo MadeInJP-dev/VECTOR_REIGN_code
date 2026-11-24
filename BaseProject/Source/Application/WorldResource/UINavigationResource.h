@@ -123,7 +123,7 @@ namespace App::WorldResource
 		/// </remarks>
 		void LockMove(uint64_t a_frameIndex) { moveLockFrameIndex = a_frameIndex; }
 
-		// 移動を止めているか
+		/// <summary>移動を止めているか</summary>
 		bool IsMoveLocked(uint64_t a_frameIndex) const
 		{
 			return moveLockFrameIndex != UINT64_MAX && a_frameIndex <= moveLockFrameIndex + 1;
@@ -135,7 +135,7 @@ namespace App::WorldResource
 		/// <remarks>LockMove と同じく、頼んだフレームと次のフレームに効く</remarks>
 		void LockHorizontal(uint64_t a_frameIndex) { horizontalLockFrameIndex = a_frameIndex; }
 
-		// 左右での移動を止めているか
+		/// <summary>左右での移動を止めているか</summary>
 		bool IsHorizontalLocked(uint64_t a_frameIndex) const
 		{
 			return horizontalLockFrameIndex != UINT64_MAX && a_frameIndex <= horizontalLockFrameIndex + 1;

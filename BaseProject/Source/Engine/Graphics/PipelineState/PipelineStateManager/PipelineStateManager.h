@@ -31,21 +31,21 @@ namespace Engine::Graphics
 		CD3DX12_PIPELINE_STATE_STREAM_SAMPLE_DESC SampleDesc;
 	};
 
-	//==========================================================================================
-	// ルートシグネチャとパイプラインステートの管理
-	//
-	// GraphicsEngine が持つ。使う側はハンドルだけを持ち、張る直前に実体を引く
-	//==========================================================================================
+	/// <summary>
+	/// ルートシグネチャとパイプラインステートの管理
+	///
+	/// GraphicsEngine が持つ。使う側はハンドルだけを持ち、張る直前に実体を引く
+	/// </summary>
 	class PipelineStateManager
 	{
 	public:
 		PipelineStateManager() = default;
 		~PipelineStateManager() = default;
 
-		// 初期化
+		/// <summary>初期化</summary>
 		void Init(D3D12::Device* a_pDevice);
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 		//----------------------------------------------------------------------------------
@@ -79,8 +79,10 @@ namespace Engine::Graphics
 
 
 		ID3D12PipelineState* GetPSO(Handle<ID3D12PipelineState> a_handle) const;
-		// 描画アイテムのソートキーから来る生添字で引く。
-		// 幅は Handle::GetIndex() と揃えてあるので、途中で切り捨てられることはない
+		/// <summary>
+		/// 描画アイテムのソートキーから来る生添字で引く。
+		/// 幅は Handle::GetIndex() と揃えてあるので、途中で切り捨てられることはない
+		/// </summary>
 		ID3D12PipelineState* GetPSO(uint16_t a_rawIndex) const;
 
 		// 計測用 : 作ったPSO・ルートシグネチャの数

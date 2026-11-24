@@ -2,14 +2,15 @@
 namespace Engine::Graphics
 {
 	//------------------------------------------------------------------------------------------
-	// シーンのボリュメトリックフォグ
-	//
-	// 値はシーン(Engine::Scene::SceneAmbient)の持ち物で、毎フレーム SceneView へ流し込まれる。
-	// パス(SceneVolumetricFogPass / SceneFogCompositePass)は受け取って送るだけ。
-	// シーンのフォグとグラウンドダストで CB を分けてある。
-	//------------------------------------------------------------------------------------------
-	// シーン全体に一様に漂うフォグの調整値
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/SceneFogData.hlsli)と並びを合わせること
+	/// <summary>
+	/// シーンのボリュメトリックフォグ
+	///
+	/// 値はシーン(Engine::Scene::SceneAmbient)の持ち物で、毎フレーム SceneView へ流し込まれる。
+	/// パス(SceneVolumetricFogPass / SceneFogCompositePass)は受け取って送るだけ。
+	/// シーンのフォグとグラウンドダストで CB を分けてある。
+	/// シーン全体に一様に漂うフォグの調整値
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/SceneFogData.hlsli)と並びを合わせること
+	/// </summary>
 	struct SceneFogCB
 	{
 		Math::Vector3 fogColor = { 0.6f, 0.7f, 0.8f };	// フォグの色(届いた光に掛ける)
@@ -21,9 +22,11 @@ namespace Engine::Graphics
 		float pad0 = 0.0f;
 	};
 
-	// 地面から一定の高さまで漂うチリ(グラウンドダスト)の調整値
-	// time はパスが毎フレーム上書きする。
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/GroundDustData.hlsli)と並びを合わせること
+	/// <summary>
+	/// 地面から一定の高さまで漂うチリ(グラウンドダスト)の調整値
+	/// time はパスが毎フレーム上書きする。
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/GroundDustData.hlsli)と並びを合わせること
+	/// </summary>
 	struct GroundDustCB
 	{
 		Math::Vector3 dustColor = { 0.8f, 0.75f, 0.65f };	// チリの色
@@ -35,15 +38,17 @@ namespace Engine::Graphics
 		float stepSize = 0.5f;		// チリの層の中をレイマーチする1歩の長さ(m)
 	};
 
-	// フォグを照らす点光源(1つだけ)。光の筋(ゴッドレイ)を点から全方位へこぼすのに使う。
-	//
-	// シーンの持ち物ではなく、演出(ボスの死亡など)が毎フレーム SceneView へ積む。
-	// SceneView::EndFrame で消えるので、点けている間は毎フレーム積み直すこと。
-	// 面(地面・物体)は照らさない。面も照らしたいときは LightManager のポイントライトを別に置く。
-	//
-	// 遮るものはレイトレのワールド(RayTag を持つもの / 演出側が登録したもの)。
-	// shadowStepCount が 0 なら遮らずに照らす。
-	// ※ HLSL 側(Asset/Shader/Common/RootParameters/SceneFogData.hlsli の FogPointLightData)と並びを合わせること
+	/// <summary>
+	/// フォグを照らす点光源(1つだけ)。光の筋(ゴッドレイ)を点から全方位へこぼすのに使う。
+	///
+	/// シーンの持ち物ではなく、演出(ボスの死亡など)が毎フレーム SceneView へ積む。
+	/// SceneView::EndFrame で消えるので、点けている間は毎フレーム積み直すこと。
+	/// 面(地面・物体)は照らさない。面も照らしたいときは LightManager のポイントライトを別に置く。
+	///
+	/// 遮るものはレイトレのワールド(RayTag を持つもの / 演出側が登録したもの)。
+	/// shadowStepCount が 0 なら遮らずに照らす。
+	/// ※ HLSL 側(Asset/Shader/Common/RootParameters/SceneFogData.hlsli の FogPointLightData)と並びを合わせること
+	/// </summary>
 	struct FogPointLightCB
 	{
 		Math::Vector3 position = {};				// 位置(ワールド)
@@ -58,8 +63,10 @@ namespace Engine::Graphics
 		float pad0 = 0.0f;
 	};
 
-	// フォグをメインカラーへ重ねるときの調整値(SceneFogCompositePass が送る)
-	// ※ HLSL 側(SceneFogCompositeCS の SceneFogCompositeData)と並びを合わせること
+	/// <summary>
+	/// フォグをメインカラーへ重ねるときの調整値(SceneFogCompositePass が送る)
+	/// ※ HLSL 側(SceneFogCompositeCS の SceneFogCompositeData)と並びを合わせること
+	/// </summary>
 	struct SceneFogCompositeCB
 	{
 		float intensity = 1.0f;		// フォグの濃さに掛ける倍率

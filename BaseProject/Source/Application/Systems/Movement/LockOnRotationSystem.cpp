@@ -83,9 +83,7 @@ namespace App::System
 			a_trs.isDirty = true;	// 停止中でも行列を再構築させる
 		}
 
-		/// <summary>
-		/// 攻撃入力を持つプレイヤーの体を、ロック相手や進行方向へ向ける
-		/// </summary>
+		// 攻撃入力を持つプレイヤーの体を、ロック相手や進行方向へ向ける
 		void RunLockOnRotation(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

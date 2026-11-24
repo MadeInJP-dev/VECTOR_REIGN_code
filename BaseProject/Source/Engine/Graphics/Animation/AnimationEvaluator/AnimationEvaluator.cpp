@@ -4,11 +4,7 @@ namespace Engine::Graphics::Animation
 {
 	namespace
 	{
-		/// <summary>
-		/// 二分探索で、指定時間から次の配列要素のkeyIndexを求める
-		/// </summary>
-		/// <param name="a_list">キー配列</param>
-		/// <returns>次の配列要素のインデックス</returns>
+		// 二分探索で、指定時間から次の配列要素のkeyIndexを求める
 		template<class T>
 		int BinarySearchNextAnimKey(const std::vector<T>& a_list, float a_currentTime)
 		{

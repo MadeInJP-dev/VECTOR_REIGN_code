@@ -25,7 +25,7 @@ namespace Engine::ECS
 	// 並びの診断(Sort のたびに作り直す。実行には使わない)
 	//------------------------------------------------------------------------------------------
 
-	// 衝突しているのに、順序(明示・RAW)の経路で前後が保証されていない組
+	/// <summary>衝突しているのに、順序(明示・RAW)の経路で前後が保証されていない組</summary>
 	struct ScheduleAmbiguity
 	{
 		const SystemTask* pEarlier = nullptr;	// 今の並びで先に走る方
@@ -34,7 +34,7 @@ namespace Engine::ECS
 		ResourceSignature resConflictSig;		// ぶつかっているリソース
 	};
 
-	// フェーズ1つぶんの診断
+	/// <summary>フェーズ1つぶんの診断</summary>
 	struct PhaseScheduleReport
 	{
 		bool isSorted = true;								// トポロジカルソートが成功したか

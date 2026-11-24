@@ -6,7 +6,7 @@ namespace Engine::Graphics::D3D12
 	// 前方宣言
 	class DescriptorHeapManager;
 
-	// リソース作成用構造体
+	/// <summary>リソース作成用構造体</summary>
 	struct GPUResourceDesc
 	{
 		D3D12_HEAP_TYPE		heapType	= D3D12_HEAP_TYPE_DEFAULT;
@@ -26,7 +26,7 @@ namespace Engine::Graphics::D3D12
 		EVideoMemoryCategory memoryCategory = EVideoMemoryCategory::Other;
 	};
 
-	// リソース規定クラス
+	/// <summary>リソース規定クラス</summary>
 	class GPUResource
 	{
 	public:
@@ -35,35 +35,41 @@ namespace Engine::Graphics::D3D12
 		virtual ~GPUResource() = default;
 		NON_COPYABLE_MOVABLE(GPUResource);
 
-		// 作成
+		/// <summary>作成</summary>
 		bool Create(Graphics::D3D12::Device* a_pDevice ,const GPUResourceDesc& a_desc);
 
-		// 仮想アドレスだけを取る(予約リソース)。
-		// 実メモリは持たないので、使う範囲はヒープを用意して UpdateTileMappings で割り当てること。
-		// heapType は使わない(割り当てるヒープ側が持つ)
+		/// <summary>
+		/// 仮想アドレスだけを取る(予約リソース)。
+		/// 実メモリは持たないので、使う範囲はヒープを用意して UpdateTileMappings で割り当てること。
+		/// heapType は使わない(割り当てるヒープ側が持つ)
+		/// </summary>
 		bool CreateReservedResource(Graphics::D3D12::Device* a_pDevice, const GPUResourceDesc& a_desc);
 
-		// 指定のヒープ上に作成する(placed)
-		//
-		// a_resDesc は、その席を確保したときに GetResourceAllocationInfo へ渡したものと
-		// 同じでなければならない。食い違うと確保した席に収まらない。
-		//
-		// a_pClearValue は RTV / DSV のときだけ渡す(バッファは必ず nullptr)。
-		// 渡さないとクリアのたびにドライバ側で最適化が効かず警告も出る
+		/// <summary>
+		/// 指定のヒープ上に作成する(placed)
+		///
+		/// a_resDesc は、その席を確保したときに GetResourceAllocationInfo へ渡したものと
+		/// 同じでなければならない。食い違うと確保した席に収まらない。
+		///
+		/// a_pClearValue は RTV / DSV のときだけ渡す(バッファは必ず nullptr)。
+		/// 渡さないとクリアのたびにドライバ側で最適化が効かず警告も出る
+		/// </summary>
 		bool Create(Graphics::D3D12::Device* a_pDevice,ID3D12Heap* a_pHeap, uint64_t a_heapOffset,const D3D12_RESOURCE_DESC& a_resDesc,D3D12_RESOURCE_STATES a_initialState,size_t a_strideSize,size_t a_elementNum,const D3D12_CLEAR_VALUE* a_pClearValue = nullptr);
 
-		// 解放
+		/// <summary>解放</summary>
 		virtual void Release();
 
-		// ステート遷移
+		/// <summary>ステート遷移</summary>
 		virtual void Barrier(Graphics::D3D12::GraphicsCommandList* a_pCmdList,D3D12_RESOURCE_STATES a_nextState);
 
-		// エイリアシングバリア
+		/// <summary>エイリアシングバリア</summary>
 		void AliasingBarrier(Graphics::D3D12::GraphicsCommandList* a_pCmdList, GPUResource* a_pBeforeResource);
 
-		// ビデオメモリの集計で数える用途を付け替える。
-		// 型の決まった派生クラス(構造体バッファなど)を作ったあと、持ち主が呼ぶ。
-		// placed で作ったものは置き先のヒープで数えているので何もしない
+		/// <summary>
+		/// ビデオメモリの集計で数える用途を付け替える。
+		/// 型の決まった派生クラス(構造体バッファなど)を作ったあと、持ち主が呼ぶ。
+		/// placed で作ったものは置き先のヒープで数えているので何もしない
+		/// </summary>
 		void SetMemoryCategory(EVideoMemoryCategory a_category);
 
 		// アクセサ

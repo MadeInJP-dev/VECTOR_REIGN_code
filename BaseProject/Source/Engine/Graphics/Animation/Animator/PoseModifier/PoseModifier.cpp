@@ -6,13 +6,7 @@ namespace Engine::Graphics::Animation
 {
 	namespace
 	{
-		/// <summary>
-		/// 要素が Archive(ar) を持つ配列を保存・読み込みする
-		/// </summary>
-		/// <typeparam name="T">要素の型</typeparam>
-		/// <param name="a_ar">保存先・読み込み元</param>
-		/// <param name="a_name">配列の名前</param>
-		/// <param name="a_rVec">配列</param>
+		// 要素が Archive(ar) を持つ配列を保存・読み込みする
 		template<typename T>
 		void ArchiveVector(Persistence::Archive& a_ar, const char* a_name, std::vector<T>& a_rVec)
 		{
@@ -36,20 +30,15 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
-		/// <summary>入力の参照を保存・読み込みする(名前のハッシュだけ)</summary>
-		/// <param name="a_ar">保存先・読み込み元</param>
-		/// <param name="a_name">項目名</param>
-		/// <param name="a_rRef">参照</param>
+		// 入力の参照を保存・読み込みする(名前のハッシュだけ)
 		void ArchiveInputRef(Persistence::Archive& a_ar, const char* a_name, AnimatorInputRef& a_rRef)
 		{
 			a_ar.Field(a_name, a_rRef.hash);
 			if (a_ar.IsLoading()) a_rRef.index = ANIMATOR_INVALID_INDEX;
 		}
 
-		/// <summary>名前のハッシュからノード番号を引く</summary>
-		/// <param name="a_nodes">モデルのノード</param>
-		/// <param name="a_name">ノード名</param>
-		/// <returns>番号。無ければ -1(空の名前も -1)</returns>
+		// 名前のハッシュからノード番号を引く
+		// 戻り値 : 番号。無ければ -1(空の名前も -1)
 		int FindNodeIndexByName(const std::vector<Resource::Node>& a_nodes, const std::string& a_name)
 		{
 			if (a_name.empty()) return -1;

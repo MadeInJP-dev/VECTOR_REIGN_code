@@ -54,9 +54,7 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
-		/// <summary>
-		/// 目標速度と実速度へ同じ水平速度を入れる
-		/// </summary>
+		// 目標速度と実速度へ同じ水平速度を入れる
 		void ApplyHorizontalVelocity(Component::DesiredVelocityComponent& a_vel, Component::ActualVelocityComponent* a_pActual, const Math::Vector3& a_velocity)
 		{
 			a_vel.value.x = a_velocity.x;
@@ -69,9 +67,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 溜めを最初から積み直す
-		/// </summary>
+		// 溜めを最初から積み直す
 		void ResetCharge(Component::ChargeDashComponent& a_dash)
 		{
 			a_dash.chargeTimer = 0.0f;
@@ -80,9 +76,7 @@ namespace App::System
 			a_dash.isCharged   = false;
 		}
 
-		/// <summary>
-		/// ダッシュのエネルギーを吸う。尽きたら true を返す
-		/// </summary>
+		// ダッシュのエネルギーを吸う。尽きたら true を返す
 		bool ConsumeDashEnergy(const Component::ChargeDashComponent& a_dash, Component::BoostStateComponent* a_pBoost, float a_dt)
 		{
 			//------------------------------------------------------
@@ -106,9 +100,7 @@ namespace App::System
 			return _isEnergyEmpty;
 		}
 
-		/// <summary>
-		/// ダッシュ中の速度(進行軸 + 横 + 上下)を書く
-		/// </summary>
+		// ダッシュ中の速度(進行軸 + 横 + 上下)を書く
 		void ApplyDashVelocity(
 			const Component::ChargeDashComponent& a_dash,
 			Component::DesiredVelocityComponent& a_vel,
@@ -162,9 +154,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// ダッシュ中の1フレーム。逆入力かエネルギー切れで止める
-		/// </summary>
+		// ダッシュ中の1フレーム。逆入力かエネルギー切れで止める
 		void UpdateDashing(
 			Component::ChargeDashComponent& a_dash,
 			Component::DesiredVelocityComponent& a_vel,
@@ -208,9 +198,7 @@ namespace App::System
 			ResetCharge(a_dash);
 		}
 
-		/// <summary>
-		/// 溜めを進め、溜まり具合を書く
-		/// </summary>
+		// 溜めを進め、溜まり具合を書く
 		void UpdateCharge(Component::ChargeDashComponent& a_dash, float a_dt)
 		{
 			//----------------------------------------------------------
@@ -247,9 +235,7 @@ namespace App::System
 			a_dash.isCharged = (a_dash.charge01 >= 1.0f);
 		}
 
-		/// <summary>
-		/// 発動 : 向きを1回だけ決めて焼き付け、最高速で撃ち出す
-		/// </summary>
+		// 発動 : 向きを1回だけ決めて焼き付け、最高速で撃ち出す
 		void FireDash(
 			Component::ChargeDashComponent& a_dash,
 			Component::DesiredVelocityComponent& a_vel,

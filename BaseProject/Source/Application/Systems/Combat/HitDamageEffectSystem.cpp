@@ -29,9 +29,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// 体力の減りから被弾の画面効果の強さを動かす
-		/// </summary>
+		// 体力の減りから被弾の画面効果の強さを動かす
 		void RunHitDamageEffect(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

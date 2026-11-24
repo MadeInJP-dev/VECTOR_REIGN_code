@@ -110,11 +110,6 @@ namespace Engine::Graphics::Animation
 		/// <returns>レイヤー。範囲外なら nullptr</returns>
 		AnimatorLayer* RefLayer(size_t a_index);
 
-		/// <summary>名前からレイヤーの番号を引く</summary>
-		/// <param name="a_name">レイヤーの名前</param>
-		/// <returns>番号。無ければ ANIMATOR_INVALID_INDEX</returns>
-		uint32_t FindLayerIndex(std::string_view a_name) const;
-
 		//--------------------------------------------------------------------------------------------
 		// パラメーター(エディター)
 		//--------------------------------------------------------------------------------------------
@@ -250,18 +245,12 @@ namespace Engine::Graphics::Animation
 
 	private:
 
-		/// <summary>
-		/// パラメーターの一覧の中で重ならない名前を作る
-		/// </summary>
-		/// <param name="a_name">付けたい名前</param>
-		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		// パラメーターの一覧の中で重ならない名前を作る
+		// 戻り値 : 重ならなければ a_name、重なれば後ろに番号を付けた名前
 		std::string MakeUniqueParamName(const std::string& a_name) const;
 
-		/// <summary>
-		/// 入力の一覧の中で重ならない名前を作る
-		/// </summary>
-		/// <param name="a_name">付けたい名前</param>
-		/// <returns>重ならなければ a_name、重なれば後ろに番号を付けた名前</returns>
+		// 入力の一覧の中で重ならない名前を作る
+		// 戻り値 : 重ならなければ a_name、重なれば後ろに番号を付けた名前
 		std::string MakeUniqueInputName(const std::string& a_name) const;
 
 	private:

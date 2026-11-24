@@ -35,14 +35,16 @@ namespace App::Object
 	{
 	public:
 
-		// 更新前処理 : 入力を見て選択を移し、選んでいる UI を名乗る
-		// (UI が Update で「選ばれているか」を見るので、それより前に済ませる)
+		/// <summary>
+		/// 更新前処理 : 入力を見て選択を移し、選んでいる UI を名乗る
+		/// (UI が Update で「選ばれているか」を見るので、それより前に済ませる)
+		/// </summary>
 		void PreUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
-		// 今選んでいる UI(まだ一度も出ていなければ空)
+		/// <summary>今選んでいる UI(まだ一度も出ていなければ空)</summary>
 		const Core::GUID& GetCurrentGUID() const { return m_currentGUID; }
 
 		/// <summary>
@@ -58,48 +60,32 @@ namespace App::Object
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "UINavigationGroup"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:
 
-		/// <summary>
-		/// 今選ぶ UI を決め直す
-		/// </summary>
-		/// <returns>選べる UI が1つも無ければ nullptr</returns>
-		/// <remarks>
-		/// 出てきた直後なら最初の UI(外から決めてあればそれ)から。
-		/// 選んでいた UI が選べなくなっていたら(隠れた・無効にされた)、次へ進めたものにする
-		/// </remarks>
+		// 今選ぶ UI を決め直す
+		// 出てきた直後なら最初の UI(外から決めてあればそれ)から。
+		// 選んでいた UI が選べなくなっていたら(隠れた・無効にされた)、次へ進めたものにする
+		// 戻り値 : 選べる UI が1つも無ければ nullptr
 		UISelectable* ResolveCurrent(const Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// a_pFrom から a_step の向きへたどって、最初に選べる UI
-		/// </summary>
-		/// <param name="a_step">正で次、負で前</param>
-		/// <returns>一周しても無い・端で途切れたら nullptr(a_pFrom 自身は返さない)</returns>
+		// a_pFrom から a_step の向きへたどって、最初に選べる UI
+		// 戻り値 : 一周しても無い・端で途切れたら nullptr(a_pFrom 自身は返さない)
 		UISelectable* FindSelectable(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_step) const;
 
-		/// <summary>
-		/// a_pFrom の前の UI
-		/// </summary>
-		/// <remarks>
-		/// UI の Prev を使う。空なら最初の UI から Next をたどって、Next が a_pFrom のものを前とみなす
-		/// (Next だけつないでも上・左で戻れるように)
-		/// </remarks>
+		// a_pFrom の前の UI
+		// UI の Prev を使う。空なら最初の UI から Next をたどって、Next が a_pFrom のものを前とみなす
+		// (Next だけつないでも上・左で戻れるように)
 		UISelectable* FindPrev(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom) const;
 
-		/// <summary>
-		/// 左右で移る先を探す
-		/// </summary>
-		/// <param name="a_stepX">正で右、負で左</param>
-		/// <remarks>
-		/// UI の Left / Right を使う。空なら FindSelectable で前・次へ。
-		/// 指した先が選べないときは nullptr(動かない)
-		/// </remarks>
+		// 左右で移る先を探す
+		// UI の Left / Right を使う。空なら FindSelectable で前・次へ。
+		// 指した先が選べないときは nullptr(動かない)
 		UISelectable* FindSideways(const Engine::GameObject::ObjectContext& a_context, const UISelectable* a_pFrom, int a_stepX) const;
 
 		// 最初の UI から前・次・左・右をたどれる中で、カーソルが乗っている UI(無ければ nullptr)

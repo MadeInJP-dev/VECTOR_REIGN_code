@@ -4,10 +4,12 @@
 
 namespace App::Component
 {
-	// CollisionEvent がヒットしたときの反応を設定するコンポーネント。
-	//
-	// 出すエフェクトはここでは持たない。死亡時のエフェクトは EffectEventsComponent の OnDeath に
-	// 登録しておけば、着弾で消えるときも体力が尽きて消えるときも同じように出る。
+	/// <summary>
+	/// CollisionEvent がヒットしたときの反応を設定するコンポーネント。
+	///
+	/// 出すエフェクトはここでは持たない。死亡時のエフェクトは EffectEventsComponent の OnDeath に
+	/// 登録しておけば、着弾で消えるときも体力が尽きて消えるときも同じように出る。
+	/// </summary>
 	struct ExplodeOnHitComponent
 	{
 		bool destroySelf = true;		// 当たったら自分を消すか

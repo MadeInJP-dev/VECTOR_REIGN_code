@@ -8,19 +8,19 @@ namespace App::Object::Garage
 {
 	class AttachmentPoint;
 
-	//======================================================================================
-	// 現在のホバーされているアタッチメントのパフォーマンスを出す。
-	//
-	// 肩、手にもつアタッチメントごとにデータは違うので、ここでは表示する場所と配列を用意して、
-	// 詳細な情報は、アイテムごとに流し込まれて決める
-	//
-	// ・シーンに1つ置き、AttachmentPointList の子にする。性能の板(UI 1枚)を GUID で指す。
-	// ・カーソルが乗っているアイテム(無ければ装備中のもの)を出し、装備中のものの棒を重ねて見比べられるようにする。
-	//   棒は開いている項目のアイテムの中で一番よい値を満タンにした長さ。出すものが変わると、今の長さからなめらかに伸び縮みする。
-	// ・飾り : "StatName"(武器名)/ "StatMode"(撃ち方)/ "StatDesc"(説明)/ 項目ごとに
-	//   "StatLabel0〜4"(項目名)/ "StatValue0〜4"(値)/ "StatBarBg0〜4"(棒の枠。この幅が満タン)/
-	//   "StatBar0〜4"(棒)/ "StatEquip0〜4"(装備中の武器の棒)
-	//======================================================================================
+	/// <summary>
+	/// 現在のホバーされているアタッチメントのパフォーマンスを出す。
+	///
+	/// 肩、手にもつアタッチメントごとにデータは違うので、ここでは表示する場所と配列を用意して、
+	/// 詳細な情報は、アイテムごとに流し込まれて決める
+	///
+	/// ・シーンに1つ置き、AttachmentPointList の子にする。性能の板(UI 1枚)を GUID で指す。
+	/// ・カーソルが乗っているアイテム(無ければ装備中のもの)を出し、装備中のものの棒を重ねて見比べられるようにする。
+	///   棒は開いている項目のアイテムの中で一番よい値を満タンにした長さ。出すものが変わると、今の長さからなめらかに伸び縮みする。
+	/// ・飾り : "StatName"(武器名)/ "StatMode"(撃ち方)/ "StatDesc"(説明)/ 項目ごとに
+	///   "StatLabel0〜4"(項目名)/ "StatValue0〜4"(値)/ "StatBarBg0〜4"(棒の枠。この幅が満タン)/
+	///   "StatBar0〜4"(棒)/ "StatEquip0〜4"(装備中の武器の棒)
+	/// </summary>
 	class PerformanceView final : public Engine::GameObject::BaseObject
 	{
 	public:
@@ -62,30 +62,16 @@ namespace App::Object::Garage
 
 	private:
 
-		/// <summary>
-		/// 棒の満タン(開いている項目のアイテムの中で一番よい値)を出し直す
-		/// </summary>
+		// 棒の満タン(開いている項目のアイテムの中で一番よい値)を出し直す
 		void RebuildRange();
 
-		/// <summary>
-		/// 棒の長さ(0〜1)
-		/// </summary>
-		/// <param name="a_kind">項目の決まりを引くアイテム(小さいほどよい項目か)</param>
-		/// <param name="a_row">項目の番号</param>
-		/// <param name="a_value">値</param>
-		/// <returns>長さの割合</returns>
+		// 棒の長さ(0〜1)
 		float CalcRatio(const AttachmentItemBase& a_kind, size_t a_row, float a_value) const;
 
-		/// <summary>
-		/// 板へ書き込む(文字はすぐ、棒は目標の長さだけ決める)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 板へ書き込む(文字はすぐ、棒は目標の長さだけ決める)
 		void Write(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 棒の長さを目標へ近づけて書く(動いている間だけ)
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
+		// 棒の長さを目標へ近づけて書く(動いている間だけ)
 		void UpdateBars(Engine::GameObject::ObjectContext& a_context);
 
 	private:

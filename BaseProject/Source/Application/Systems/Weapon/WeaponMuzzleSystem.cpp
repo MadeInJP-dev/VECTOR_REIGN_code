@@ -135,9 +135,7 @@ namespace App::System
 			return _result;
 		}
 
-		/// <summary>
-		/// このフレームに撃った武器の、弾を出す位置と向きを決める
-		/// </summary>
+		// このフレームに撃った武器の、弾を出す位置と向きを決める
 		void RunWeaponMuzzle(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

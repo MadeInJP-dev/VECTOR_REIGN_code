@@ -2,15 +2,15 @@
 
 namespace App::Component
 {
-	//================================================================================
-	// リロード : 弾倉ぶん撃つとリロードに入り、reloadTime のあいだ撃てなくなる
-	//
-	// オーバーヒート(WeaponOverHeatComponent)と対になる。持たせなければ弾数の制限は無い。
-	//
-	// ・弾倉が空になったら自動でリロードに入る(手動のリロード入力はまだ無い)。
-	// ・リロードの進行は WeaponReloadSystem、弾を減らすのは撃った瞬間の撃ち方のシステム。
-	// ・ランタイムは「撃った数」で持つ。残弾で持つと、生成直後(0)が空と区別できないため。
-	//================================================================================
+	/// <summary>
+	/// リロード : 弾倉ぶん撃つとリロードに入り、reloadTime のあいだ撃てなくなる
+	///
+	/// オーバーヒート(WeaponOverHeatComponent)と対になる。持たせなければ弾数の制限は無い。
+	///
+	/// ・弾倉が空になったら自動でリロードに入る(手動のリロード入力はまだ無い)。
+	/// ・リロードの進行は WeaponReloadSystem、弾を減らすのは撃った瞬間の撃ち方のシステム。
+	/// ・ランタイムは「撃った数」で持つ。残弾で持つと、生成直後(0)が空と区別できないため。
+	/// </summary>
 	struct WeaponReloadComponent
 	{
 		uint32_t magazineMaxCapacity = 30;	// 弾倉の容量
@@ -25,7 +25,7 @@ namespace App::Component
 		};
 		Runtime runtimeData = {};
 
-		// 弾倉に残っている数
+		/// <summary>弾倉に残っている数</summary>
 		uint32_t GetRemaining() const
 		{
 			return (runtimeData.usedCount < magazineMaxCapacity) ? (magazineMaxCapacity - runtimeData.usedCount) : 0;

@@ -17,17 +17,19 @@ namespace Engine::Resource
 		~ParticlesAsset() = default;
 		NON_COPYABLE_MOVABLE(ParticlesAsset);
 
-		// 作成処理 : 名前だけを決める。
-		// GUIDはメタファイルを作る AssetDatabase の持ち物なので、読み込み時に引き直す
+		/// <summary>
+		/// 作成処理 : 名前だけを決める。
+		/// GUIDはメタファイルを作る AssetDatabase の持ち物なので、読み込み時に引き直す
+		/// </summary>
 		void Create(const std::string& a_name);
 
-		// 解放処理
+		/// <summary>解放処理</summary>
 		void Release();
 
-		// 読み込んだ値を範囲へ収める(古いファイル・手で直したファイルの値を直す)。読むのは ParticlesAssetIO
+		/// <summary>読み込んだ値を範囲へ収める(古いファイル・手で直したファイルの値を直す)。読むのは ParticlesAssetIO</summary>
 		void Validate();
 
-		// 保存されているGUIDから、テクスチャを引き直す(実体ができるまで待つ)
+		/// <summary>保存されているGUIDから、テクスチャを引き直す(実体ができるまで待つ)</summary>
 		void ResolveReferences(ResourceManager& a_resourceManager);
 
 		/// <summary>
@@ -116,7 +118,7 @@ namespace Engine::Resource
 		float& RefEmissiveTime() { return m_emissiveTime; }
 		Math::Color& RefEmissiveColor() { return m_emissiveColor; }
 
-		// テクスチャの差し替え : GUIDとハンドルを同時に更新する
+		/// <summary>テクスチャの差し替え : GUIDとハンドルを同時に更新する</summary>
 		void SetTexture(const Core::GUID& a_guid, const Handle<Texture>& a_handle)
 		{
 			m_texGUID = a_guid;

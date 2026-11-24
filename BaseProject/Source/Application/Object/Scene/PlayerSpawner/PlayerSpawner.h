@@ -47,26 +47,26 @@ namespace App::Object
 	{
 	public:
 
-		// 開始処理 : プレイヤーを出してカメラへつなぐ
+		/// <summary>開始処理 : プレイヤーを出してカメラへつなぐ</summary>
 		void Start(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 出し損ねていれば出す / 出現位置の目印を描く
+		/// <summary>更新処理 : 出し損ねていれば出す / 出現位置の目印を描く</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "PlayerSpawner"; }
 
-		// インスペクター : プレハブ・出現位置・向き・カメラ
+		/// <summary>インスペクター : プレハブ・出現位置・向き・カメラ</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-		// ギズモ : 出現位置を動かす
+		/// <summary>ギズモ : 出現位置を動かす</summary>
 		bool DrawGizmo(
 			const Engine::GameObject::ObjectGizmoContext& a_ctx,
 			Engine::GameObject::ObjectContext& a_context) override;
@@ -75,13 +75,13 @@ namespace App::Object
 		// 出した機体(ガレージなど、外から見せたり付け替えたりする用)
 		//=======================================================================
 
-		// 出したプレイヤーのルート。出していなければ INVALID
+		/// <summary>出したプレイヤーのルート。出していなければ INVALID</summary>
 		Engine::ECS::Entity GetPlayerEntity() const { return m_playerEntity; }
 
-		// 取り付け口のエンティティ。その口が無い機体・出していなければ INVALID
+		/// <summary>取り付け口のエンティティ。その口が無い機体・出していなければ INVALID</summary>
 		Engine::ECS::Entity GetMountEntity(Component::EWeaponMount a_mount) const;
 
-		// 取り付け口に付いている武器。付いていなければ INVALID
+		/// <summary>取り付け口に付いている武器。付いていなければ INVALID</summary>
 		Engine::ECS::Entity GetWeaponEntity(Component::EWeaponMount a_mount) const;
 
 		/// <summary>
@@ -121,12 +121,8 @@ namespace App::Object
 			const Game::PlayerLoadout& a_loadout,
 			const std::vector<Engine::ECS::Entity>& a_bodyEntityVec);
 
-		/// <summary>
-		/// 出した本体のモデルを、アプリケーションの寿命(エンジンの場)として記録する
-		/// </summary>
-		/// <param name="a_context">オブジェクトの文脈</param>
-		/// <param name="a_bodyEntityVec">出した本体のエンティティ(先頭がルート)</param>
-		/// <remarks>モデルの中のメッシュ・マテリアル・テクスチャは依存としてたどられるので一緒に残る</remarks>
+		// 出した本体のモデルを、アプリケーションの寿命(エンジンの場)として記録する
+		// モデルの中のメッシュ・マテリアル・テクスチャは依存としてたどられるので一緒に残る
 		void KeepBodyModelsForApplication(
 			Engine::GameObject::ObjectContext& a_context,
 			const std::vector<Engine::ECS::Entity>& a_bodyEntityVec);

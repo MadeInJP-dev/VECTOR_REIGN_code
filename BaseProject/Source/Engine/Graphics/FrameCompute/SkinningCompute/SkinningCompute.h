@@ -13,21 +13,23 @@ namespace Engine::Graphics
 	class RenderContext;
 	class PipelineStateManager;
 
-	//======================================================================================
-	// スキニング
-	//
-	// カメラに依存せず、フレームに1回で足りる計算なのでレンダーグラフには載せない。
-	// GraphicsEngine が持ち、直接呼ぶ
-	//======================================================================================
+	/// <summary>
+	/// スキニング
+	///
+	/// カメラに依存せず、フレームに1回で足りる計算なのでレンダーグラフには載せない。
+	/// GraphicsEngine が持ち、直接呼ぶ
+	/// </summary>
 	class SkinningCompute
 	{
 	public:
 
-		// ルートシグネチャとPSOの用意(初期化時に1回)
-		// a_resourceManager : シェーダーを読み込む先
+		/// <summary>
+		/// ルートシグネチャとPSOの用意(初期化時に1回)
+		/// a_resourceManager : シェーダーを読み込む先
+		/// </summary>
 		void Setup(PipelineStateManager* a_pPSOManager, Resource::ResourceManager& a_resourceManager);
 
-		// 実行(毎フレーム1回)
+		/// <summary>実行(毎フレーム1回)</summary>
 		void Execute(GraphicsEngine* a_pGE, RenderContext* a_pCtx) const;
 
 	private:

@@ -9,9 +9,7 @@ namespace Engine::Graphics::Raytracing
 	//==========================================================================================
 	namespace BuildSubObjectHelper
 	{
-		//==========================================================================================
-		// DXILライブラリのサブオブジェクト作成のヘルパー構造体
-		//==========================================================================================
+		/// <summary>DXILライブラリのサブオブジェクト作成のヘルパー構造体</summary>
 		struct DXILLibrarySubObject
 		{
 			DXILLibrarySubObject() {};
@@ -21,8 +19,10 @@ namespace Engine::Graphics::Raytracing
 				subObject.Type = D3D12_STATE_SUBOBJECT_TYPE_DXIL_LIBRARY;
 				subObject.pDesc = &desc;
 			}
-			// バイトコードの実体さえ取れればよいので、
-			// DXC が返す IDxcBlob でも ID3DBlob でも構わない
+			/// <summary>
+			/// バイトコードの実体さえ取れればよいので、
+			/// DXC が返す IDxcBlob でも ID3DBlob でも構わない
+			/// </summary>
 			void Init(ID3DBlob* a_pBlob,const std::vector<RayShaderData>& a_rayShader)
 			{
 				// エクスポートの説明構造体を作成
@@ -52,9 +52,7 @@ namespace Engine::Graphics::Raytracing
 			D3D12_STATE_SUBOBJECT subObject = {};
 		};
 
-		//==========================================================================================
-		// ローカルルートシグネチャのサブオブジェクト作成のヘルパー構造体
-		//==========================================================================================
+		/// <summary>ローカルルートシグネチャのサブオブジェクト作成のヘルパー構造体</summary>
 		struct LocalRootSignatureSubObject
 		{
 			LocalRootSignatureSubObject() {};
@@ -69,9 +67,7 @@ namespace Engine::Graphics::Raytracing
 			D3D12_STATE_SUBOBJECT subObject = {};
 		};
 
-		//==========================================================================================
-		// グローバルルートシグネチャのサブオブジェクト作成のヘルパー構造体
-		//==========================================================================================
+		/// <summary>グローバルルートシグネチャのサブオブジェクト作成のヘルパー構造体</summary>
 		struct GlobalRootSignatureSubObject
 		{
 			GlobalRootSignatureSubObject() {};
@@ -85,9 +81,7 @@ namespace Engine::Graphics::Raytracing
 			D3D12_STATE_SUBOBJECT subObject = {};
 		};
 
-		//==========================================================================================
-		// ExportAssociationのサブオブジェクト作成のヘルパー構造体
-		//==========================================================================================
+		/// <summary>ExportAssociationのサブオブジェクト作成のヘルパー構造体</summary>
 		struct ExportAssociationSubObject
 		{
 			void Init(
@@ -127,9 +121,7 @@ namespace Engine::Graphics::Raytracing
 			D3D12_SUBOBJECT_TO_EXPORTS_ASSOCIATION association = {};
 		};
 
-		//==========================================================================================
-		// シェーダーコンフィグのサブオブジェクト作成ヘルパー構造体
-		//==========================================================================================
+		/// <summary>シェーダーコンフィグのサブオブジェクト作成ヘルパー構造体</summary>
 		struct ShaderConfigSubObject
 		{
 			void Init(uint32_t a_maxAttributeSizeInBytes, uint32_t a_maxPayloadSizeInBaytes)
@@ -144,9 +136,7 @@ namespace Engine::Graphics::Raytracing
 			D3D12_STATE_SUBOBJECT subObject = {};
 		};
 
-		//==========================================================================================
-		// パイプライン設定のサブオブジェクト作成のヘルパー構造体
-		//==========================================================================================
+		/// <summary>パイプライン設定のサブオブジェクト作成のヘルパー構造体</summary>
 		struct PipelineConfigSubObject
 		{
 			PipelineConfigSubObject(UINT a_max = 1)
@@ -160,9 +150,7 @@ namespace Engine::Graphics::Raytracing
 			D3D12_STATE_SUBOBJECT subObjcet = {};
 		};
 
-		//==========================================================================================
-		// ヒットグループのサブオブジェクト作成のヘルパー構造体
-		//==========================================================================================
+		/// <summary>ヒットグループのサブオブジェクト作成のヘルパー構造体</summary>
 		struct HitGroupSubObject
 		{
 			HitGroupSubObject() {}

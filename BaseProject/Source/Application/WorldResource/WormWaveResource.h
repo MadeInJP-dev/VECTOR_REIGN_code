@@ -47,7 +47,7 @@ namespace App::WorldResource
 			isActive = false;
 		}
 
-		// 事前確保(初期化時に一度だけ呼ぶ想定)
+		/// <summary>事前確保(初期化時に一度だけ呼ぶ想定)</summary>
 		void Reserve(size_t a_capacity)
 		{
 			waves.reserve(a_capacity);

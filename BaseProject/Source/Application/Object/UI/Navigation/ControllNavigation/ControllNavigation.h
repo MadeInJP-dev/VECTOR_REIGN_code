@@ -5,12 +5,12 @@
 
 namespace App::Object
 {
-	//==========================================================================================
-	// 操作説明の項目1つ
-	//
-	// 見た目(キーのアイコンと「決定」などの文字)はシーンに置いた UI が持つ。
-	// ここが持つのは、どの UI を・どのアクションの説明として・いつ出すかだけ
-	//==========================================================================================
+	/// <summary>
+	/// 操作説明の項目1つ
+	///
+	/// 見た目(キーのアイコンと「決定」などの文字)はシーンに置いた UI が持つ。
+	/// ここが持つのは、どの UI を・どのアクションの説明として・いつ出すかだけ
+	/// </summary>
 	struct ControllNavigationItem
 	{
 		Game::EGameAction action = Game::EGameAction::Decide;	// 説明するアクション。進行役が出し入れするときの名指しに使う
@@ -49,10 +49,10 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : 出す項目を決めて、帯の左端から並べ直す
+		/// <summary>更新処理 : 出す項目を決めて、帯の左端から並べ直す</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
@@ -69,10 +69,10 @@ namespace App::Object
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "ControllNavigation"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

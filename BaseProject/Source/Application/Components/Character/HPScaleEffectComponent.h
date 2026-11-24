@@ -20,7 +20,7 @@ namespace App::Component
 	// エフェクトを同時に出す箇所の上限
 	constexpr int MAX_HP_SCALE_EFFECT_POINTS = 8;
 
-	// ダメージレベル1つ分の設定
+	/// <summary>ダメージレベル1つ分の設定</summary>
 	struct HPScaleEffectLevelParam
 	{
 		int pointCount = 0;					// エフェクトを出す箇所の数(モデルのノードからランダムに選ぶ)
@@ -35,7 +35,7 @@ namespace App::Component
 		int smokePointCount = 0;
 	};
 
-	// エフェクトを出している箇所1つ分(実行中の値)
+	/// <summary>エフェクトを出している箇所1つ分(実行中の値)</summary>
 	struct HPScaleEffectPoint
 	{
 		int nodeIdx = 0;						// モデルのノード番号
@@ -49,26 +49,26 @@ namespace App::Component
 		bool hasSmokeTrail = false;				// 煙の軌道をもう出したか
 	};
 
-	//==========================================================================================
-	// 煙の軌道(HPScaleEffectComponent::smokeTrailGUID)のエフェクトに付ける印
-	//
-	// 遅延生成で ID が取れないので、軌道の側が親の死亡を見て自分で消える(HPScaleEffectSystem)。
-	//==========================================================================================
+	/// <summary>
+	/// 煙の軌道(HPScaleEffectComponent::smokeTrailGUID)のエフェクトに付ける印
+	///
+	/// 遅延生成で ID が取れないので、軌道の側が親の死亡を見て自分で消える(HPScaleEffectSystem)。
+	/// </summary>
 	struct HPScaleSmokeTrailTag
 	{
 	};
 
-	//==========================================================================================
-	// キャラクターにつけるHP変化エフェクト
-	//
-	// HPの減り具合を電気や煙などを炊いて表現する
-	//
-	// ・動かすのは HPScaleEffectSystem。
-	// ・出す場所の候補はモデルの追加設定(ModelOptionData::effectMeshNodeIndices)。
-	//   モデルのインスペクターの Damage Effect Nodes で選ぶ。候補が無いモデルでは何も出ない。
-	// ・ダメージレベルが上がるたびに、足りない箇所を候補からランダムに選んで足す。
-	//   選んだ箇所はレベルが変わるまで同じ(同じ場所が壊れ続けて見えるように)。
-	//==========================================================================================
+	/// <summary>
+	/// キャラクターにつけるHP変化エフェクト
+	///
+	/// HPの減り具合を電気や煙などを炊いて表現する
+	///
+	/// ・動かすのは HPScaleEffectSystem。
+	/// ・出す場所の候補はモデルの追加設定(ModelOptionData::effectMeshNodeIndices)。
+	///   モデルのインスペクターの Damage Effect Nodes で選ぶ。候補が無いモデルでは何も出ない。
+	/// ・ダメージレベルが上がるたびに、足りない箇所を候補からランダムに選んで足す。
+	///   選んだ箇所はレベルが変わるまで同じ(同じ場所が壊れ続けて見えるように)。
+	/// </summary>
 	struct HPScaleEffectComponent
 	{
 		//--------------------------------------------------------------------

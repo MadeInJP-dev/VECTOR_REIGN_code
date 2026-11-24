@@ -29,9 +29,7 @@ namespace Engine::Graphics
 	// シャドウマップは 2x2 のタイルに分けた1枚のアトラスなので、4 が上限
 	inline constexpr uint32_t MAX_SHADOW_CASCADES = 4;
 
-	//======================================================================================
-	// 平行光の影の設定 : シーンの持ち物
-	//======================================================================================
+	/// <summary>平行光の影の設定 : シーンの持ち物</summary>
 	struct DirectionalShadowSettings
 	{
 		EDirectionalShadowMode mode = EDirectionalShadowMode::Raytracing;
@@ -68,13 +66,13 @@ namespace Engine::Graphics
 		float casterDistance = 150.0f;
 	};
 
-	//======================================================================================
-	// シャドウマップの定数バッファ
-	//
-	// LightManager::BuildShadowCascades() がカメラから毎フレーム組む。
-	// ※ HLSL 側 Asset/Shader/Common/RootParameters/ShadowMapData.hlsli と並びを合わせること。
-	//    cbuffer なので16バイト行に揃える
-	//======================================================================================
+	/// <summary>
+	/// シャドウマップの定数バッファ
+	///
+	/// LightManager::BuildShadowCascades() がカメラから毎フレーム組む。
+	/// ※ HLSL 側 Asset/Shader/Common/RootParameters/ShadowMapData.hlsli と並びを合わせること。
+	///    cbuffer なので16バイト行に揃える
+	/// </summary>
 	struct SunShadowCB
 	{
 		// カスケードごとのライトのビュー射影(転置済み)

@@ -3,7 +3,7 @@ namespace Engine::Resource
 {
 	class Texture;
 
-	// 更新用バッファ
+	/// <summary>更新用バッファ</summary>
 	struct UploadBuffer
 	{
 		// ComPtr で保持すること。

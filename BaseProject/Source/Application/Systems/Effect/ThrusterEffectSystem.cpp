@@ -45,9 +45,7 @@ namespace App::System
 	//==========================================================================================
 	namespace
 	{
-		/// <summary>
-		/// プレイヤーの移動状態から、スロットが指すブースターの噴射を決める
-		/// </summary>
+		// プレイヤーの移動状態から、スロットが指すブースターの噴射を決める
 		void RunThrusterEffect(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

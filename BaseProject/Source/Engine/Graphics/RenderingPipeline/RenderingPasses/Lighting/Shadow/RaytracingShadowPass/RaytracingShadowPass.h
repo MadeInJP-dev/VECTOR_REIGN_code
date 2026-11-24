@@ -36,7 +36,7 @@ namespace Engine::Graphics::Pipeline
 
 		void Archive(Engine::Persistence::Archive& a_arch) override;
 
-		// PSO が組めているか : 組めていないとこのパスは何もしない
+		/// <summary>PSO が組めているか : 組めていないとこのパスは何もしない</summary>
 		bool IsReady() const { return m_isReady; }
 
 	private:

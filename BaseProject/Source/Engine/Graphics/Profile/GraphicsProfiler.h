@@ -11,7 +11,7 @@ namespace Engine::Graphics
 	// GPUリソースへのポインタは持たないので、取った後にリソースが作り直されても読める
 	//==========================================================================================
 
-	// 容量のあるもの1つぶんの使われ方。席(ディスクリプタ)でも要素(バッファ)でも同じ形で持つ
+	/// <summary>容量のあるもの1つぶんの使われ方。席(ディスクリプタ)でも要素(バッファ)でも同じ形で持つ</summary>
 	struct GraphicsUsageProfile
 	{
 		std::string	name = {};
@@ -21,7 +21,7 @@ namespace Engine::Graphics
 		size_t		strideBytes = 0;	// 1要素のバイト数(ディスクリプタの席なら 0)
 	};
 
-	// ディスクリプタヒープ
+	/// <summary>ディスクリプタヒープ</summary>
 	struct DescriptorHeapProfile
 	{
 		// CBV / SRV / UAV / RTV / DSV / ImGui SRV / ImGui Backend の順。
@@ -32,7 +32,7 @@ namespace Engine::Graphics
 		size_t pendingFreeCount = 0;
 	};
 
-	// メガバッファ1本(メッシュを詰め込む大きなバッファ)。単位は要素数
+	/// <summary>メガバッファ1本(メッシュを詰め込む大きなバッファ)。単位は要素数</summary>
 	struct MegaBufferProfile
 	{
 		std::string	name = {};
@@ -52,7 +52,7 @@ namespace Engine::Graphics
 		uint64_t	mappedBytes = 0;		// 実メモリを割り当てた大きさ
 	};
 
-	// 定数バッファ(フレームごとのアップロード領域)。単位はバイト
+	/// <summary>定数バッファ(フレームごとのアップロード領域)。単位はバイト</summary>
 	struct ConstantBufferProfile
 	{
 		size_t graphicsUsedBytes = 0;
@@ -63,7 +63,7 @@ namespace Engine::Graphics
 		size_t computePeakBytes = 0;		// 計測を始めてからの値
 	};
 
-	// 描画要求の数(このフレームに積まれたもの)
+	/// <summary>描画要求の数(このフレームに積まれたもの)</summary>
 	struct DrawCountProfile
 	{
 		size_t drawItemCount = 0;			// 描画アイテム(サブセット × 受け取るパスの数)
@@ -77,14 +77,14 @@ namespace Engine::Graphics
 		size_t groundImpulseCount = 0;
 	};
 
-	// パイプラインステート
+	/// <summary>パイプラインステート</summary>
 	struct PipelineStateProfile
 	{
 		size_t psoCount = 0;
 		size_t rootSignatureCount = 0;
 	};
 
-	// ビデオメモリ(DXGI の見積もり)。単位はバイト
+	/// <summary>ビデオメモリ(DXGI の見積もり)。単位はバイト</summary>
 	struct VideoMemoryProfile
 	{
 		bool		isValid = false;		// 取れなかったら false
@@ -94,7 +94,7 @@ namespace Engine::Graphics
 		uint64_t	nonLocalBudget = 0;
 	};
 
-	// ビデオメモリの用途 1 つぶん(VideoMemoryTracker の集計)。単位はバイト
+	/// <summary>ビデオメモリの用途 1 つぶん(VideoMemoryTracker の集計)。単位はバイト</summary>
 	struct VideoMemoryCategoryProfile
 	{
 		std::string	name = {};
@@ -103,9 +103,11 @@ namespace Engine::Graphics
 		uint32_t	objectCount = 0;		// 数えているリソース・ヒープの数
 	};
 
-	// ビデオメモリの用途別の内訳。
-	// 数えているのはエンジンが作った committed リソースとヒープだけなので、
-	// DXGI の使用量との差はディスクリプタヒープ・PSO・ドライバ内部などのぶんになる
+	/// <summary>
+	/// ビデオメモリの用途別の内訳。
+	/// 数えているのはエンジンが作った committed リソースとヒープだけなので、
+	/// DXGI の使用量との差はディスクリプタヒープ・PSO・ドライバ内部などのぶんになる
+	/// </summary>
 	struct VideoMemoryBreakdownProfile
 	{
 		bool										isValid = false;			// 集計表が無ければ false
@@ -118,7 +120,7 @@ namespace Engine::Graphics
 		uint64_t									blasCompactionSavedBytes = 0;	// それで減った大きさ
 	};
 
-	// 描画まわり全体
+	/// <summary>描画まわり全体</summary>
 	struct GraphicsSnapshot
 	{
 		uint64_t							captureCount = 0;		// 何回目の Capture か(0 なら未取得)
@@ -134,20 +136,20 @@ namespace Engine::Graphics
 		PipelineStateProfile				pipelineState = {};
 	};
 
-	//==========================================================================================
-	// 描画まわりのプロファイラ
-	//
-	// メガバッファ・ディスクリプタヒープ・定数バッファ・毎フレームの構造体バッファなど、
-	// 「容量が決まっていて、溢れると描画が壊れるもの」の使われ方を取る。
-	// ビデオメモリは DXGI の全体量に加えて、用途別の内訳(VideoMemoryTracker の集計)も写す。
-	// 表示はエディター側(ProfilerPanel の Graphics 表示)に任せる。
-	//
-	// 取るのは GraphicsEngine::Execute の終わり(描画要求が出そろい、EndFrame で消える前)。
-	// 毎フレーム取ると無駄なので、見る側が RequestCapture で頼んだフレームだけ取る。
-	// 誰も見ていなければ計測の負荷はかからない。
-	//
-	// 持ち主の GraphicsEngine は const でしか見ないので、ここから描画の状態は変えられない
-	//==========================================================================================
+	/// <summary>
+	/// 描画まわりのプロファイラ
+	///
+	/// メガバッファ・ディスクリプタヒープ・定数バッファ・毎フレームの構造体バッファなど、
+	/// 「容量が決まっていて、溢れると描画が壊れるもの」の使われ方を取る。
+	/// ビデオメモリは DXGI の全体量に加えて、用途別の内訳(VideoMemoryTracker の集計)も写す。
+	/// 表示はエディター側(ProfilerPanel の Graphics 表示)に任せる。
+	///
+	/// 取るのは GraphicsEngine::Execute の終わり(描画要求が出そろい、EndFrame で消える前)。
+	/// 毎フレーム取ると無駄なので、見る側が RequestCapture で頼んだフレームだけ取る。
+	/// 誰も見ていなければ計測の負荷はかからない。
+	///
+	/// 持ち主の GraphicsEngine は const でしか見ないので、ここから描画の状態は変えられない
+	/// </summary>
 	class GraphicsProfiler
 	{
 	public:
@@ -158,17 +160,19 @@ namespace Engine::Graphics
 		// コピー禁止(持ち主のグラフィックスエンジンに1つ)
 		NON_COPYABLE_NON_MOVABLE(GraphicsProfiler);
 
-		// 次の Execute の終わりに取ってほしいと頼む。見る側が表示しているあいだ毎フレーム呼ぶ
+		/// <summary>次の Execute の終わりに取ってほしいと頼む。見る側が表示しているあいだ毎フレーム呼ぶ</summary>
 		void RequestCapture() { m_isCaptureRequested = true; }
 
-		// 頼まれていれば取り直す。GraphicsEngine::Execute の終わりから呼ぶ
+		/// <summary>頼まれていれば取り直す。GraphicsEngine::Execute の終わりから呼ぶ</summary>
 		void CaptureIfRequested();
 
-		// 直近の Capture の結果
+		/// <summary>直近の Capture の結果</summary>
 		const GraphicsSnapshot& GetSnapshot() const { return m_snapshot; }
 
-		// 計測を始めてからの最大値(定数バッファ・毎フレームの構造体バッファ)を捨てる。
-		// ディスクリプタヒープとメガバッファの最大値は持ち主側が数えているので消えない
+		/// <summary>
+		/// 計測を始めてからの最大値(定数バッファ・毎フレームの構造体バッファ)を捨てる。
+		/// ディスクリプタヒープとメガバッファの最大値は持ち主側が数えているので消えない
+		/// </summary>
 		void ResetPeaks();
 
 	private:

@@ -4,15 +4,15 @@
 
 namespace Engine::GameObject
 {
-	//======================================================================================
-	// 2D の置き場所 : 画面のどこに、どの向き・どの大きさで置くか
-	//
-	// 位置・回転・倍率・Z順は親から見た値(ローカル)。画面での値は SpriteObject::CalcWorldTransform で引く。
-	// 行列は「倍率 → Z軸回り → 平行移動」だけでできているので、掛け合わせても必ずこの4つへ戻せる(倍率は縦横同じ)。
-	// Z順は行列の Z の移動に入れる(倍率は掛からない)ので、親子では足し算になる。
-	//
-	// 回す向きは画面の座標(左上原点・下が +Y)で時計回り。描画(GraphicsEngine::PushUIData)と同じ向き
-	//======================================================================================
+	/// <summary>
+	/// 2D の置き場所 : 画面のどこに、どの向き・どの大きさで置くか
+	///
+	/// 位置・回転・倍率・Z順は親から見た値(ローカル)。画面での値は SpriteObject::CalcWorldTransform で引く。
+	/// 行列は「倍率 → Z軸回り → 平行移動」だけでできているので、掛け合わせても必ずこの4つへ戻せる(倍率は縦横同じ)。
+	/// Z順は行列の Z の移動に入れる(倍率は掛からない)ので、親子では足し算になる。
+	///
+	/// 回す向きは画面の座標(左上原点・下が +Y)で時計回り。描画(GraphicsEngine::PushUIData)と同じ向き
+	/// </summary>
 	struct SpriteTransform
 	{
 		Math::Vector2 pixelPos = {};			// ピボットの座標(px)
@@ -86,18 +86,18 @@ namespace Engine::GameObject
 			const Math::Vector2& a_hitPadding = {});
 	};
 
-	//======================================================================================
-	// 2D 空間に置くオブジェクトの土台
-	//
-	// 置き場所(SpriteTransform)と、全体へ乗算で掛ける色を持つ。2D で描くオブジェクトはこれを継承する。
-	//
-	// ・親子(BaseObject の親)の下に置くと、親の行列(位置・回転・倍率・Z順)に追従する。
-	//   置き場所の値は親から見たもの。画面での値は CalcWorldTransform で引く。
-	//   親が置き場所を持たない(進行役など)なら、ローカルがそのまま画面での値になる。
-	// ・実行中だけのずらし(SetRuntimeOffset)は保存せず、ローカル行列に入る(子も一緒にずれる)。
-	// ・保存の形は派生ごとに決まっているので、自分では保存しない。
-	//   派生が自分の区切りの中で ArchiveSprite を呼ぶ(キーの並びは ArchiveSprite を参照)
-	//======================================================================================
+	/// <summary>
+	/// 2D 空間に置くオブジェクトの土台
+	///
+	/// 置き場所(SpriteTransform)と、全体へ乗算で掛ける色を持つ。2D で描くオブジェクトはこれを継承する。
+	///
+	/// ・親子(BaseObject の親)の下に置くと、親の行列(位置・回転・倍率・Z順)に追従する。
+	///   置き場所の値は親から見たもの。画面での値は CalcWorldTransform で引く。
+	///   親が置き場所を持たない(進行役など)なら、ローカルがそのまま画面での値になる。
+	/// ・実行中だけのずらし(SetRuntimeOffset)は保存せず、ローカル行列に入る(子も一緒にずれる)。
+	/// ・保存の形は派生ごとに決まっているので、自分では保存しない。
+	///   派生が自分の区切りの中で ArchiveSprite を呼ぶ(キーの並びは ArchiveSprite を参照)
+	/// </summary>
 	class SpriteObject : public BaseObject
 	{
 	public:
@@ -194,36 +194,21 @@ namespace Engine::GameObject
 
 	protected:
 
-		/// <summary>
-		/// 色と置き場所を保存・読み込みする
-		/// </summary>
-		/// <param name="a_ar">派生が開いた区切りの中のアーカイブ</param>
-		/// <remarks>
-		/// キーは Color・PosPixel・SizePixel・m_rotation・m_pivot・m_layer・m_scale の順(区切りの中は並び順で読むので変えないこと)。
-		/// 読み込み後は editSize を pixelSize に合わせる
-		/// </remarks>
+		// 色と置き場所を保存・読み込みする
+		// キーは Color・PosPixel・SizePixel・m_rotation・m_pivot・m_layer・m_scale の順(区切りの中は並び順で読むので変えないこと)。
+		// 読み込み後は editSize を pixelSize に合わせる
 		void ArchiveSprite(Persistence::Archive& a_ar);
 
-		/// <summary>
-		/// 色と置き場所の編集欄を出す
-		/// </summary>
-		/// <param name="a_screenW">描画解像度の幅(px)。RefreshTransform で画面中央へ戻すのに使う</param>
-		/// <param name="a_screenH">描画解像度の高さ(px)</param>
+		// 色と置き場所の編集欄を出す
 		void DrawSpriteInspector(float a_screenW, float a_screenH);
 
-		/// <summary>
-		/// 描画解像度を引く
-		/// </summary>
-		/// <param name="a_context">サービス群を運ぶコンテキスト</param>
-		/// <param name="a_outW">幅(px)</param>
-		/// <param name="a_outH">高さ(px)</param>
-		/// <returns>引けないとき・0 のときは false</returns>
+		// 描画解像度を引く
+		// 戻り値 : 引けないとき・0 のときは false
 		static bool TryGetRenderSize(const ObjectContext& a_context, float& a_outW, float& a_outH);
 
 	private:
 
-		/// <summary>親のワールド行列(親が居なければ単位行列)</summary>
-		/// <returns>親のワールド行列</returns>
+		// 親のワールド行列(親が居なければ単位行列)
 		Math::Matrix CalcParentWorldMatrix() const;
 
 	protected:

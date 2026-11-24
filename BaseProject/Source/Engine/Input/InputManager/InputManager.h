@@ -47,15 +47,17 @@ namespace Engine::Input
 		~InputManager();
 		NON_COPYABLE_NON_MOVABLE(InputManager);
 
-		// 初期化 : 設定(RefConfig)は読み終えてから呼ぶ
+		/// <summary>初期化 : 設定(RefConfig)は読み終えてから呼ぶ</summary>
 		void Init();
 
 		// 設定(作り手の感度・カーソル固定)
 		const InputConfig& GetConfig() const { return m_config; }
 		InputConfig& RefConfig() { return m_config; }
 
-		// 更新
-		// 毎フレーム必須
+		/// <summary>
+		/// 更新
+		/// 毎フレーム必須
+		/// </summary>
 		void Update();
 
 		/// <summary>
@@ -82,10 +84,10 @@ namespace Engine::Input
 		void SetUserLookSensitivity(float a_scale) { m_userLookSensitivity = a_scale; }
 		void SetUserInvertLookY(std::optional<bool> a_opIsInvert) { m_opUserInvertLookY = a_opIsInvert; }
 
-		// 実際に使う上下反転 : プレイヤーの値があればそちら
+		/// <summary>実際に使う上下反転 : プレイヤーの値があればそちら</summary>
 		bool IsInvertLookY() const;
 
-		// このフレームでカーソル固定が実際に働いているか
+		/// <summary>このフレームでカーソル固定が実際に働いているか</summary>
 		bool IsCursorLockActive() const { return m_isCursorLockActive; }
 
 		/// <summary>
@@ -110,7 +112,7 @@ namespace Engine::Input
 		/// </remarks>
 		bool GetCursorClientPos(Math::Vector2& a_outPos) const;
 
-		// すべての有効な入力装置からのボタン入力状態を取得
+		/// <summary>すべての有効な入力装置からのボタン入力状態を取得</summary>
 		InputButtonBase::EState GetButtonState(ActionKey a_action) const;
 
 		bool IsPress(ActionKey a_action) const;
@@ -132,7 +134,7 @@ namespace Engine::Input
 		InputButtonBase::EState GetSystemButtonState(ActionKey a_action) const;
 		bool IsSystemPress(ActionKey a_action) const;
 
-		// すべての有効な入力装置からの軸入力状態を取得
+		/// <summary>すべての有効な入力装置からの軸入力状態を取得</summary>
 		Math::Vector2 GetAxisState(ActionKey a_action) const;
 
 		/// <summary>
@@ -154,13 +156,13 @@ namespace Engine::Input
 		const std::unique_ptr<InputCollector>& GetDevice(std::string_view a_name) const;
 		std::unique_ptr<InputCollector>& RefDevice(std::string_view a_name);
 
-		// 接続中のデバイスと、最後に触ったデバイス
+		/// <summary>接続中のデバイスと、最後に触ったデバイス</summary>
 		const InputDeviceManager& GetInputDeviceManager() const { return *m_upInputDeviceManager; }
 
 		bool IsActive() const { return m_isActive; }
 		void SetActive(bool a_active) { m_isActive = a_active; }
 
-		// 解放
+		/// <summary>解放</summary>
 		void Release();
 
 	private:

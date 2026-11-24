@@ -2,7 +2,7 @@
 
 namespace App::Component
 {
-	// TPSカメラの実行時状態(TPSSystems のシステムが毎フレーム更新する)
+	/// <summary>TPSカメラの実行時状態(TPSSystems のシステムが毎フレーム更新する)</summary>
 	struct TPSCameraStateComponent
 	{
 		// 注視点

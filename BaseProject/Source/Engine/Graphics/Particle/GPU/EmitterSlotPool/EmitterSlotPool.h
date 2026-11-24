@@ -1,7 +1,7 @@
 ﻿#pragma once
 namespace Engine::Graphics::Particle
 {
-	// 出現位置のワールド行列 : HLSL側(Common/RootParameters/Particle.hlsli)とそろえる
+	/// <summary>出現位置のワールド行列 : HLSL側(Common/RootParameters/Particle.hlsli)とそろえる</summary>
 	struct EmitterTransform
 	{
 		Math::Matrix worldMat;
@@ -37,18 +37,22 @@ namespace Engine::Graphics::Particle
 		// 座席
 		//-------------------------------------------------------------------
 		Handle<EmitterTransform> Acquire();		// 座席の取得 : 取れなければ無効なハンドル
-		// 自分の席として使えるか。
-		// 席 0 は HandlePool の世代が 0 始まりのため id が 0 になり、ゼロ埋めされたハンドルと見分けがつかない。
-		// 誰の持ち物でもないので、ここでは無効として扱う(持ち主は自分の席を取り直しに行く)
+		/// <summary>
+		/// 自分の席として使えるか。
+		/// 席 0 は HandlePool の世代が 0 始まりのため id が 0 になり、ゼロ埋めされたハンドルと見分けがつかない。
+		/// 誰の持ち物でもないので、ここでは無効として扱う(持ち主は自分の席を取り直しに行く)
+		/// </summary>
 		bool IsValid(const Handle<EmitterTransform>& a_handle) const
 		{
 			return !(a_handle == m_identitySlot) && m_handlePool.IsValid(a_handle);
 		}
 
-		// 座席の操作
-		// 拡縮を落として位置と回転だけを書く。世代が違う(返し終わった)ハンドルは無視
+		/// <summary>
+		/// 座席の操作
+		/// 拡縮を落として位置と回転だけを書く。世代が違う(返し終わった)ハンドルは無視
+		/// </summary>
 		void SetTransform(const Handle<EmitterTransform>& a_handle, const Math::Matrix& a_world);
-		// a_holdSeconds 秒たったら空きへ戻す。それまでは席も行列もそのまま残る
+		/// <summary>a_holdSeconds 秒たったら空きへ戻す。それまでは席も行列もそのまま残る</summary>
 		void ReserveReturn(const Handle<EmitterTransform>& a_handle, float a_holdSeconds);
 
 		//-------------------------------------------------------------------
@@ -56,7 +60,7 @@ namespace Engine::Graphics::Particle
 		//-------------------------------------------------------------------
 		void BeginFrame(float a_dt);		// 返却待ちの残り時間を減らし 0 以下を HandlePool::Remove する
 
-		// バッファの更新 : GPUに上げる。足りなければ作り直す
+		/// <summary>バッファの更新 : GPUに上げる。足りなければ作り直す</summary>
 		void Upload(
 			Graphics::D3D12::Device* a_pDevice,
 			Graphics::D3D12::DescriptorHeapManager* a_pHeapManager,
@@ -70,10 +74,12 @@ namespace Engine::Graphics::Particle
 		UINT GetSRVIndex() const;		// まだ一度も Upload していなければ無効値
 		static uint32_t ToGPUIndex(const Handle<EmitterTransform>& a_handle);		// 無効なら 0
 
-		// 拡縮を落として位置と回転だけを残す。
-		// 取り付け側のスケール(ブースターは 0.1 倍など)を残したまま戻すと、
-		// ローカルで進めた飛距離までそのスケールで縮んでしまう。
-		// 席に書く行列はこれを通す。ワールドで回す粒の発生位置も同じ行列から作る(EffectDrawSystem)
+		/// <summary>
+		/// 拡縮を落として位置と回転だけを残す。
+		/// 取り付け側のスケール(ブースターは 0.1 倍など)を残したまま戻すと、
+		/// ローカルで進めた飛距離までそのスケールで縮んでしまう。
+		/// 席に書く行列はこれを通す。ワールドで回す粒の発生位置も同じ行列から作る(EffectDrawSystem)
+		/// </summary>
 		static Math::Matrix StripScale(const Math::Matrix& a_world);
 
 		// デバッグ表示用

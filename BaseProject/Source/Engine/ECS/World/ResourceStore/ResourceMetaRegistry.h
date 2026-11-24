@@ -5,14 +5,14 @@
 
 namespace Engine::ECS
 {
-	// リソースに付随する処理。空なら nullptr
+	/// <summary>リソースに付随する処理。空なら nullptr</summary>
 	struct ResourceFunc
 	{
 		void(*archive)(Persistence::Archive&, void*) = nullptr;		// シーンと一緒に保存する処理
 		void(*edit)(ResourceEditContext&) = nullptr;				// エディター上から操作する処理
 	};
 
-	// リソースの名前と処理
+	/// <summary>リソースの名前と処理</summary>
 	struct ResourceMeta
 	{
 		std::string		name = "none";							// 保存データのキー
@@ -20,15 +20,15 @@ namespace Engine::ECS
 		ResourceFunc	func = {};
 	};
 
-	//==========================================================================================
-	// 保存と編集の対象にするリソースの一覧
-	//
-	// プロセスに1つだけ置く(持ち主は ECSEngine)。ここへ登録したものだけが
-	// シーンと一緒に保存され、エディターに出る。毎フレーム書き換わるだけのリソースは登録しない。
-	//
-	// シーンを保存する Engine 側が、ゲーム側のリソースの型を知らずに済むようにするためのもの。
-	// ファイルには名前で書くので、登録の順番を変えても保存データは壊れない
-	//==========================================================================================
+	/// <summary>
+	/// 保存と編集の対象にするリソースの一覧
+	///
+	/// プロセスに1つだけ置く(持ち主は ECSEngine)。ここへ登録したものだけが
+	/// シーンと一緒に保存され、エディターに出る。毎フレーム書き換わるだけのリソースは登録しない。
+	///
+	/// シーンを保存する Engine 側が、ゲーム側のリソースの型を知らずに済むようにするためのもの。
+	/// ファイルには名前で書くので、登録の順番を変えても保存データは壊れない
+	/// </summary>
 	class ResourceMetaRegistry
 	{
 	public:
@@ -58,7 +58,7 @@ namespace Engine::ECS
 			return (_it != m_nameIndexMap.end()) ? &m_metaVec[_it->second] : nullptr;
 		}
 
-		// 登録されている全リソース(登録順)
+		/// <summary>登録されている全リソース(登録順)</summary>
 		const std::vector<ResourceMeta>& GetAll() const { return m_metaVec; }
 
 	private:

@@ -28,10 +28,10 @@ namespace Editor
 	{
 	public:
 
-		// a_pGraphicsEngine : 射影とスクリーン座標の変換に使う描画解像度を読む先(借り物)
+		/// <summary>a_pGraphicsEngine : 射影とスクリーン座標の変換に使う描画解像度を読む先(借り物)</summary>
 		void Init(const Engine::Graphics::GraphicsEngine* a_pGraphicsEngine);
 
-		// a_dt : 実フレーム時間
+		/// <summary>a_dt : 実フレーム時間</summary>
 		void Update(float a_dt);
 
 		//-------------------------------------------------------------------
@@ -47,8 +47,10 @@ namespace Editor
 		// 無効にすると ECS 側のカメラがそのまま使われる
 		bool IsEnable() const { return m_isEnable; }
 
-		// メッシュレットのカリングだけはゲームのカメラで行うか(デバッグ用)。
-		// 描くのはこのカメラからなので、ゲームカメラの視錐台の外が間引かれている様子を外から見られる
+		/// <summary>
+		/// メッシュレットのカリングだけはゲームのカメラで行うか(デバッグ用)。
+		/// 描くのはこのカメラからなので、ゲームカメラの視錐台の外が間引かれている様子を外から見られる
+		/// </summary>
 		bool IsCullByGameCamera() const { return m_isCullByGameCamera; }
 
 		/// <summary>
@@ -62,7 +64,7 @@ namespace Editor
 		/// </remarks>
 		void CancelControl() { m_isControlling = false; }
 
-		// シーンビューにカーソルが乗っているか。SceneViewPanel が毎フレーム設定する。
+		/// <summary>シーンビューにカーソルが乗っているか。SceneViewPanel が毎フレーム設定する。</summary>
 		void SetViewportHovered(bool a_isHovered) { m_isViewportHovered = a_isHovered; }
 
 		/// <summary>
@@ -70,10 +72,10 @@ namespace Editor
 		/// </summary>
 		void SetPose(const Math::Vector3& a_pos, float a_yawDeg, float a_pitchDeg);
 
-		// パラメーター調整用UI
+		/// <summary>パラメーター調整用UI</summary>
 		void DrawEditUI();
 
-		// マウス座標からスクリーン上の近平面からレイを飛ばす用の設定を作成
+		/// <summary>マウス座標からスクリーン上の近平面からレイを飛ばす用の設定を作成</summary>
 		Math::Ray ScreenPointToRay(const Math::Vector2& a_mousePos,float a_maxDistance = 1000);
 
 	private:

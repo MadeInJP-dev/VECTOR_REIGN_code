@@ -50,7 +50,7 @@ namespace Engine::ECS
 
 		~World();
 
-		// コピー・ムーブ禁止(システムやシーンがポインタで持つため)
+		/// <summary>コピー・ムーブ禁止(システムやシーンがポインタで持つため)</summary>
 		World(const World&) = delete;
 		World& operator=(const World&) = delete;
 		World(World&&) = delete;
@@ -60,43 +60,49 @@ namespace Engine::ECS
 		// ワールドの寿命
 		//==========================================================================================
 
-		// フレームの先頭処理 : 予約を反映し、初期化フェーズを1フレームで通しきる
+		/// <summary>フレームの先頭処理 : 予約を反映し、初期化フェーズを1フレームで通しきる</summary>
 		void BeginFrame();
 
-		// 解放 : 後始末のフェーズを通してから全部消す(借りているものは解放フックが返す)
+		/// <summary>解放 : 後始末のフェーズを通してから全部消す(借りているものは解放フックが返す)</summary>
 		void Release();
 
-		// まだ動き出していない(初期化のフェーズの途中で止まっている)エンティティの数。
-		// PostDeserializeTag / AwakeTag / StartTag のどれかを持つもの。シーンの読み込みが済んだかの判定に使う
+		/// <summary>
+		/// まだ動き出していない(初期化のフェーズの途中で止まっている)エンティティの数。
+		/// PostDeserializeTag / AwakeTag / StartTag のどれかを持つもの。シーンの読み込みが済んだかの判定に使う
+		/// </summary>
 		uint32_t GetPendingStartCount();
 
 		//==========================================================================================
 		// エンティティ : 参照
 		//==========================================================================================
 
-		// 全エンティティの住所(未使用の枠も含む。pChunk が nullptr なら空き)
+		/// <summary>全エンティティの住所(未使用の枠も含む。pChunk が nullptr なら空き)</summary>
 		const std::vector<EntityLocation>& GetEntityList() const;
 
-		// 生存しているエンティティの数
+		/// <summary>生存しているエンティティの数</summary>
 		UINT GetAliveEntityCount() const;
 
-		// 今このワールドで生きているか。
-		// フレームやシーンをまたいで ID を持ち越す側(エディターなど)は、中身を引く前に必ず確かめること
+		/// <summary>
+		/// 今このワールドで生きているか。
+		/// フレームやシーンをまたいで ID を持ち越す側(エディターなど)は、中身を引く前に必ず確かめること
+		/// </summary>
 		bool IsAliveEntity(const Entity& a_entity);
 
-		// 住所の取得 : 居なければ空の住所
+		/// <summary>住所の取得 : 居なければ空の住所</summary>
 		const EntityLocation& GetLocation(const Entity& a_entity) const;
 
-		// 住所からエンティティを引く : 空の住所なら INVALID_ENTITY
+		/// <summary>住所からエンティティを引く : 空の住所なら INVALID_ENTITY</summary>
 		const Entity& GetEntity(const EntityLocation& a_location) const;
 
-		// GUID からエンティティを探す。
-		// 索引(GUID → Entity)を引く。新しいエンティティが来たフレームは最初の呼び出しで作り直す。
-		// 索引が引けない・古いときは全件を舐めて探す。
-		// 索引を書き換えるので、メインスレッドからだけ呼ぶこと(ジョブタスクの中では呼ばない)
+		/// <summary>
+		/// GUID からエンティティを探す。
+		/// 索引(GUID → Entity)を引く。新しいエンティティが来たフレームは最初の呼び出しで作り直す。
+		/// 索引が引けない・古いときは全件を舐めて探す。
+		/// 索引を書き換えるので、メインスレッドからだけ呼ぶこと(ジョブタスクの中では呼ばない)
+		/// </summary>
 		Entity GetEntity(const Core::GUID& a_guid);
 
-		// シグネチャの取得 : 居なければ空
+		/// <summary>シグネチャの取得 : 居なければ空</summary>
 		Signature GetSignature(const Entity& a_entity) const;
 
 		// コンポーネントを持っているか(未登録の型・居ないエンティティは false)
@@ -108,15 +114,17 @@ namespace Engine::ECS
 		// エンティティ : 生成・削除
 		//==========================================================================================
 
-		// 初期値付き生成の予約(プレハブの実体化など)
+		/// <summary>初期値付き生成の予約(プレハブの実体化など)</summary>
 		void ReserveCreateEntityWithData(const Signature& a_sig, ComponentDataMap a_dataMap);
 
-		// その場で作る : 反復(ForEach / システム)の外でだけ呼ぶこと
+		/// <summary>その場で作る : 反復(ForEach / システム)の外でだけ呼ぶこと</summary>
 		Entity CreateEntity(const Signature& a_sig);
 
-		// 解放の予約 : 削除はすべてここを通す。
-		// 次の BeginFrame で ActiveTag が外れて Release フェーズが走り、そのまま削除される。
-		// 借りているものを返してから消えるので、寿命切れの弾や撃破された敵で各種プールが漏れない
+		/// <summary>
+		/// 解放の予約 : 削除はすべてここを通す。
+		/// 次の BeginFrame で ActiveTag が外れて Release フェーズが走り、そのまま削除される。
+		/// 借りているものを返してから消えるので、寿命切れの弾や撃破された敵で各種プールが漏れない
+		/// </summary>
 		void ReserveReleaseEntity(const Entity& a_entity);
 
 		//==========================================================================================
@@ -128,21 +136,23 @@ namespace Engine::ECS
 		void ReserveAddComponent(ComponentTypeID a_typeID, Entity a_entity, uint8_t* a_pData = nullptr);
 		void ReserveRemoveComponent(ComponentTypeID a_typeID, Entity a_entity);
 
-		// シグネチャ変更の予約(付け外しをまとめて行う)
+		/// <summary>シグネチャ変更の予約(付け外しをまとめて行う)</summary>
 		void ReserveChangeSignature(ChangeEntityCmd a_cmd);
 
-		// 作り直しの予約 : 後始末を通してから初期化をやり直させる(モデルの差し替えなど)
+		/// <summary>作り直しの予約 : 後始末を通してから初期化をやり直させる(モデルの差し替えなど)</summary>
 		void ReserveRefreshEntity(const Entity& a_entity);
 
-		// 積まれたシグネチャ変更を今すぐ反映する。
-		// 反復が終わった直後に呼べば同じフレームのうちに反映できる。反復中は呼ばないこと
+		/// <summary>
+		/// 積まれたシグネチャ変更を今すぐ反映する。
+		/// 反復が終わった直後に呼べば同じフレームのうちに反映できる。反復中は呼ばないこと
+		/// </summary>
 		void ApplyReservedChange();
 
-		// フェーズのタグを Before から After へ張り替える(予約するだけ)
+		/// <summary>フェーズのタグを Before から After へ張り替える(予約するだけ)</summary>
 		template<typename Before, typename After>
 		void AdvanceLifecycle();
 
-		// 条件付きの張り替え : 述語が false のものは Before のまま残り、次のフレームで再判定される
+		/// <summary>条件付きの張り替え : 述語が false のものは Before のまま残り、次のフレームで再判定される</summary>
 		template<typename Before, typename After, typename Pred>
 		void AdvanceLifecycle(Pred a_canTransition);
 
@@ -159,7 +169,7 @@ namespace Engine::ECS
 		const ComponentMeta& GetComponentMetaData(const ComponentTypeID& a_typeID) const;
 		const std::vector<ComponentMeta>& GetAllComponentMetaData() const;	// 添え字がタイプID
 
-		// シグネチャに立っているコンポーネントの名前一覧(保存用。名前が保存データのキー)
+		/// <summary>シグネチャに立っているコンポーネントの名前一覧(保存用。名前が保存データのキー)</summary>
 		std::vector<std::string> GetComponentNames(const Signature& a_sig) const;
 
 		// 付随する処理(構築・保存・編集・解放)
@@ -171,14 +181,14 @@ namespace Engine::ECS
 		// コンポーネント : データ
 		//==========================================================================================
 
-		// 単体の参照 : 持っていなければ nullptr
+		/// <summary>単体の参照 : 持っていなければ nullptr</summary>
 		template<typename Comp>
 		Comp* RefData(const Entity& a_entity);
 
-		// 単体の参照(バイト列) : 持っていなければ nullptr
+		/// <summary>単体の参照(バイト列) : 持っていなければ nullptr</summary>
 		uint8_t* NRefData(const Entity& a_entity, const ComponentTypeID& a_typeID);
 
-		// チャンク内の配列の先頭 : 持っていなければ nullptr
+		/// <summary>チャンク内の配列の先頭 : 持っていなければ nullptr</summary>
 		template<typename Comp>
 		Comp* RefComponentArray(Chunk* a_chunk);
 
@@ -193,7 +203,7 @@ namespace Engine::ECS
 		template<typename... Components, typename Func>
 		void ForEach(Func a_func);
 
-		// 除外指定付き : Excludes を1つでも持つものは飛ばす
+		/// <summary>除外指定付き : Excludes を1つでも持つものは飛ばす</summary>
 		template<typename... Components, typename... Excludes, typename Func>
 		void ForEachEx(Func a_func, Exclude<Excludes...>);
 
@@ -201,7 +211,7 @@ namespace Engine::ECS
 		// システム
 		//==========================================================================================
 
-		// システムを登録する : System::Init(タスクの登録)を呼ぶ
+		/// <summary>システムを登録する : System::Init(タスクの登録)を呼ぶ</summary>
 		template<typename System>
 		void RegisterSystem();
 
@@ -245,16 +255,18 @@ namespace Engine::ECS
 		template<typename... Components, typename... Excludes, typename Func>
 		TaskAccess ActiveEachTask(ESystemPhase a_phase, const std::string& a_taskName, Func a_func, Exclude<Excludes...> a_ex = {});
 
-		// カスタムタスク : 自動ループせず a_func(const SystemContext&) を1回呼ぶ。
-		// 中で ForEach を何度も回すときに使う。依存は ReadList / WriteList で宣言する。
-		// リソースの読み書きは戻り値(TaskAccess)で宣言する
+		/// <summary>
+		/// カスタムタスク : 自動ループせず a_func(const SystemContext&amp;) を1回呼ぶ。
+		/// 中で ForEach を何度も回すときに使う。依存は ReadList / WriteList で宣言する。
+		/// リソースの読み書きは戻り値(TaskAccess)で宣言する
+		/// </summary>
 		template<typename... Read, typename... Write, typename Func>
 		TaskAccess CustomTask(ESystemPhase a_phase, const std::string& a_taskName, ReadList<Read...>, WriteList<Write...>, Func a_func);
 
-		// フェーズのタスクを実行順に回す
+		/// <summary>フェーズのタスクを実行順に回す</summary>
 		void RunSystem(ESystemPhase a_type, float a_dt);
 
-		// フェーズごとの実行順(ソート済みのタスク)
+		/// <summary>フェーズごとの実行順(ソート済みのタスク)</summary>
 		const std::unordered_map<ESystemPhase, std::vector<SystemTask*>>& GetCompileTaskMap() const;
 
 		//==========================================================================================
@@ -266,25 +278,25 @@ namespace Engine::ECS
 
 		EngineServices* RefEngineServices() { return &m_engineServices; }
 
-		// 登録 : すでにあれば何もしない
+		/// <summary>登録 : すでにあれば何もしない</summary>
 		template<typename ResourceType, typename... Args>
 		void AddResource(Args&&... a_args);
 
-		// 参照(書き換え可) : 無ければ止める
+		/// <summary>参照(書き換え可) : 無ければ止める</summary>
 		template<typename ResourceType>
 		ResourceType& RefResource();
 
-		// 参照(読み取り専用) : 無ければ止める
+		/// <summary>参照(読み取り専用) : 無ければ止める</summary>
 		template<typename ResourceType>
 		const ResourceType& GetResource() const;
 
 		template<typename ResourceType>
 		bool HasResource() const;
 
-		// 番号からの参照(型を知らない保存・編集の処理用) : 無ければ nullptr
+		/// <summary>番号からの参照(型を知らない保存・編集の処理用) : 無ければ nullptr</summary>
 		void* NRefResource(ResourceTypeID a_id) { return m_resourceStore.NRef(a_id); }
 
-		// 保存と編集の対象にするリソースの一覧
+		/// <summary>保存と編集の対象にするリソースの一覧</summary>
 		const ResourceMetaRegistry& GetResourceRegistry() const { return *m_pResourceRegistry; }
 
 		//==========================================================================================
@@ -294,12 +306,11 @@ namespace Engine::ECS
 		// 見る側(エディター)が必要になったときに付ける
 		//==========================================================================================
 
-		// 付ける : すでにあれば何もしない
+		/// <summary>付ける : すでにあれば何もしない</summary>
 		void EnableProfiler();
 
-		// 無ければ nullptr
+		/// <summary>無ければ nullptr</summary>
 		ECSWorldProfiler* RefProfiler() { return m_upProfiler.get(); }
-		const ECSWorldProfiler* GetProfiler() const { return m_upProfiler.get(); }
 
 	private:
 

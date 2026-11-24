@@ -130,9 +130,7 @@ namespace App::System
 			a_flight.yaw = std::atan2(_forward.x, _forward.z);
 		}
 
-		/// <summary>
-		/// 相手の位置を取る。相手が居なければ false
-		/// </summary>
+		// 相手の位置を取る。相手が居なければ false
 		bool FindTargetPos(Engine::ECS::World& a_world, const Component::TargetEntityComponent& a_target, Math::Vector3& a_outPos)
 		{
 			bool          _hasTarget = false;
@@ -149,9 +147,7 @@ namespace App::System
 			return _hasTarget;
 		}
 
-		/// <summary>
-		/// 高さと周回の向きを選び直す
-		/// </summary>
+		// 高さと周回の向きを選び直す
 		void UpdateFlightTimers(Component::DroneFlightComponent& a_flight, float a_dt)
 		{
 			a_flight.time += a_dt;
@@ -174,9 +170,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 周回と味方との間隔を移動入力へ足す
-		/// </summary>
+		// 周回と味方との間隔を移動入力へ足す
 		void UpdateMoveIntent(
 			Engine::ECS::World& a_world,
 			Engine::ECS::Entity a_self,
@@ -241,9 +235,7 @@ namespace App::System
 			a_move.value.z = _intent.z;
 		}
 
-		/// <summary>
-		/// 目標の高さへ寄せる。地面より下と範囲の外へは行かない
-		/// </summary>
+		// 目標の高さへ寄せる。地面より下と範囲の外へは行かない
 		void UpdateVertical(
 			const WorldResource::BoundaryResource* a_pBoundary,
 			const Math::Vector3& a_pos,
@@ -289,9 +281,7 @@ namespace App::System
 			}
 		}
 
-		/// <summary>
-		/// 機首を相手へ向け、動く向きへ傾き、揺らす
-		/// </summary>
+		// 機首を相手へ向け、動く向きへ傾き、揺らす
 		void UpdateAttitude(
 			const Component::DesiredVelocityComponent& a_vel,
 			const Math::Vector3& a_pos,

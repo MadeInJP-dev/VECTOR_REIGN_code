@@ -26,7 +26,7 @@ namespace Engine::Graphics
 	class BackBuffer;
 	struct LightWeightDrawItem;
 
-	// レンダーコンテキスト作成時に必要な情報
+	/// <summary>レンダーコンテキスト作成時に必要な情報</summary>
 	struct RenderContextDesc
 	{
 		// D3Dオブジェクトのキャッシュ
@@ -46,7 +46,7 @@ namespace Engine::Graphics
 		UINT boneElementNum = 0;	// ボーンパレットの要素数(重ねたシーンぶんを連結するので、1ワールド分では足りない)
 	};
 
-	// 毎フレーム詰め直す構造体バッファの容量(要素数)。計測用
+	/// <summary>毎フレーム詰め直す構造体バッファの容量(要素数)。計測用</summary>
 	struct FrameBufferCapacity
 	{
 		size_t meshInstance = 0;
@@ -60,7 +60,7 @@ namespace Engine::Graphics
 	
 
 
-	// 現在のフレームの描画管理クラス
+	/// <summary>現在のフレームの描画管理クラス</summary>
 	class RenderContext
 	{
 	public:
@@ -79,10 +79,10 @@ namespace Engine::Graphics
 		);
 		void Release();
 
-		// フレームの初めに呼ぶ
+		/// <summary>フレームの初めに呼ぶ</summary>
 		void Clear();
 
-		// 現在のコマンドリストを取得
+		/// <summary>現在のコマンドリストを取得</summary>
 		D3D12::GraphicsCommandList* RefCurrentCmdList();
 
 		void SetDirectCommandList(D3D12::GraphicsCommandList* a_pCmdList);
@@ -98,20 +98,20 @@ namespace Engine::Graphics
 		FrameBufferCapacity GetFrameBufferCapacity() const;
 
 		// ---- 定数バッファをルートでバインド ----
-		// グラフィック版
+		/// <summary>グラフィック版</summary>
 		template<typename T>
 		void GraphicsBindRootCBV(
 			int a_descIndex,
 			const T& a_data
 		);
-		// コンピュート版
+		/// <summary>コンピュート版</summary>
 		template<typename T>
 		void ComputeBindRootCBV(
 			int a_descIndex,
 			const T& a_data
 		);
 
-		// レンダーターゲットの切り替え
+		/// <summary>レンダーターゲットの切り替え</summary>
 		void SetRenderTargets(
 			const std::vector<D3D12_CPU_DESCRIPTOR_HANDLE>& a_rtvHandleVec,
 			const D3D12_CPU_DESCRIPTOR_HANDLE* a_pDsvHandle
@@ -135,11 +135,13 @@ namespace Engine::Graphics
 		D3D12::DescriptorHeapManager* RefDescriptorHeapManager() const { return m_pHeapManager; }
 		D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandleBindLess(Handle<D3D12::SRV> a_handle) const;
 
-		// レンダーターゲットのクリア
+		/// <summary>レンダーターゲットのクリア</summary>
 		void ClearRenderTarget(const Handle<Resource::Texture>& a_texHandle);
 
-		// 色を渡さないと既定の不透明黒(0,0,0,1)で塗る。
-		// 後段でアルファ合成される中間ターゲットは、必ず透明黒を渡すこと
+		/// <summary>
+		/// 色を渡さないと既定の不透明黒(0,0,0,1)で塗る。
+		/// 後段でアルファ合成される中間ターゲットは、必ず透明黒を渡すこと
+		/// </summary>
 		void ClearRenderTarget(
 			const D3D12_CPU_DESCRIPTOR_HANDLE& a_rtvHandle,
 			const Math::Color& a_clearColor = { 0.f, 0.f, 0.f, 1.f });
@@ -148,11 +150,13 @@ namespace Engine::Graphics
 		void ClearDSV( const Handle<D3D12::DSV>& a_DSVHandle);
 		void ClearDSV( const D3D12_CPU_DESCRIPTOR_HANDLE& a_DSVHandle);
 
-		// UAVのテクスチャを塗りつぶす。
-		//
-		// ClearUnorderedAccessViewFloat は「シェーダー可視ヒープ上のGPUハンドル」と
-		// 「非シェーダー可視のCPUハンドル」の両方を要求する。
-		// どちらも同じ番号で両方のヒープに席があるので、ハンドルから引くだけでよい
+		/// <summary>
+		/// UAVのテクスチャを塗りつぶす。
+		///
+		/// ClearUnorderedAccessViewFloat は「シェーダー可視ヒープ上のGPUハンドル」と
+		/// 「非シェーダー可視のCPUハンドル」の両方を要求する。
+		/// どちらも同じ番号で両方のヒープに席があるので、ハンドルから引くだけでよい
+		/// </summary>
 		void ClearUAV(
 			Handle<D3D12::UAV> a_uavHandle,
 			ID3D12Resource* a_pResource,
@@ -189,11 +193,13 @@ namespace Engine::Graphics
 		);
 		void UpdateUIBuffer(const std::vector<UIData>& a_uiInstanceVec);
 
-		// トレイルの頂点を上げる(DrawLists::GetTrailVertexVec)。上げ切れなければそのフレームは描かない
+		/// <summary>トレイルの頂点を上げる(DrawLists::GetTrailVertexVec)。上げ切れなければそのフレームは描かない</summary>
 		void UpdateTrailBuffer(const std::vector<TrailVertex>& a_vertexVec);
 
-		// 描く順のインスタンス番号の表を上げる(DrawLists::GetDrawInstanceIndexVec)。
-		// 並びはソートで決まるので、DrawLists::SortItems() の後で呼ぶこと
+		/// <summary>
+		/// 描く順のインスタンス番号の表を上げる(DrawLists::GetDrawInstanceIndexVec)。
+		/// 並びはソートで決まるので、DrawLists::SortItems() の後で呼ぶこと
+		/// </summary>
 		void UpdateDrawInstanceIndexBuffer(const std::vector<uint32_t>& a_indexVec);
 
 		// バッファバインド
@@ -213,13 +219,17 @@ namespace Engine::Graphics
 		void BindUIBuffer(UINT a_rootIndex, UINT a_startInstance = 0);
 		void DrawUI(UINT a_rootIndex);
 
-		// 境界面 : 積まれた面を1枚ずつ、a_rootIndex の定数バッファへ詰めて描く。
-		// 板ポリは VS が SV_VertexID で組む(頂点バッファは張らない)。トポロジは呼ぶ側が設定すること
+		/// <summary>
+		/// 境界面 : 積まれた面を1枚ずつ、a_rootIndex の定数バッファへ詰めて描く。
+		/// 板ポリは VS が SV_VertexID で組む(頂点バッファは張らない)。トポロジは呼ぶ側が設定すること
+		/// </summary>
 		void DrawBoundary(UINT a_rootIndex);
 
-		// トレイル : 積まれた帯を遠い順に1本ずつ描く(三角形ストリップ)。
-		// a_vertexRootIndex に頂点の構造体バッファ、a_constRootIndex に1本ぶんのルート定数
-		// (頂点の先頭・絵の番号・加算か)を張る。PSO とルートシグネチャは呼ぶ側が張ること
+		/// <summary>
+		/// トレイル : 積まれた帯を遠い順に1本ずつ描く(三角形ストリップ)。
+		/// a_vertexRootIndex に頂点の構造体バッファ、a_constRootIndex に1本ぶんのルート定数
+		/// (頂点の先頭・絵の番号・加算か)を張る。PSO とルートシグネチャは呼ぶ側が張ること
+		/// </summary>
 		void DrawTrails(UINT a_vertexRootIndex, UINT a_constRootIndex);
 
 		// 自分のパス番号で積まれたモデルを描く。
@@ -251,7 +261,7 @@ namespace Engine::Graphics
 		void SetGraphicPSO(const Handle<ID3D12PipelineState>& a_handle);
 		void SetComputePSO(const Handle<ID3D12PipelineState>& a_handle);
 
-		// プリミティブトポロジーセット
+		/// <summary>プリミティブトポロジーセット</summary>
 		void SetPrimitive(D3D12_PRIMITIVE_TOPOLOGY a_pri);
 
 		// パーティクルやUIなどの描画用
@@ -272,11 +282,11 @@ namespace Engine::Graphics
 		void DrawPolygonIndirect(ID3D12CommandSignature* a_pSignature, ID3D12Resource* a_pArgs, UINT64 a_argsOffset = 0);
 		void DrawPolygonIndirect(Resource::QuadPolygon* a_pPolygon, ID3D12CommandSignature* a_pSignature, ID3D12Resource* a_pArgs, UINT64 a_argsOffset = 0);
 
-		// 形状描画用
+		/// <summary>形状描画用</summary>
 		void DrawShape();
 
 
-		//リソースバリア設定
+		/// <summary>リソースバリア設定</summary>
 		void Transition(
 			ID3D12Resource* a_pResource,
 			D3D12_RESOURCE_STATES a_before,

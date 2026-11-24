@@ -70,9 +70,7 @@ namespace App::System
 			return Math::Vector3::Forward();
 		}
 
-		/// <summary>
-		/// 小隊長を一つ前の相手の後ろへ追従させる(書くのは目標速度だけ)
-		/// </summary>
+		// 小隊長を一つ前の相手の後ろへ追従させる(書くのは目標速度だけ)
 		void RunPlatoonFollow(
 			Engine::ECS::Chunk* a_pChunk,
 			uint32_t a_count,

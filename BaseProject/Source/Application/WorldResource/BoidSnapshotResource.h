@@ -2,20 +2,18 @@
 
 namespace App::WorldResource
 {
-	//==========================================================================================
-	// BoidSnapshotResource
-	//
-	// 群れの操舵に使う、そのフレームのボイドの位置と速度(小隊ごと)。
-	// 作るのは BoidSnapshotSystem(メインスレッド)、読むのは BoidSteeringSystem(Job)。
-	//
-	// ・操舵は全員の「更新前」の値で計算する。更新順で結果が変わらないようにするため。
-	// ・小隊ごとの配列は使い回し、小隊や体数が増えたときだけ確保する
-	//   (毎フレーム作り直すと、体数ぶんの確保が毎フレーム走るため)。
-	// ・Job からは読むだけなので守りは要らない(書くのは前段で、順序は依存で決まっている)。
-	//==========================================================================================
+	/// <summary>
+	/// 群れの操舵に使う、そのフレームのボイドの位置と速度(小隊ごと)。
+	/// 作るのは BoidSnapshotSystem(メインスレッド)、読むのは BoidSteeringSystem(Job)。
+	///
+	/// ・操舵は全員の「更新前」の値で計算する。更新順で結果が変わらないようにするため。
+	/// ・小隊ごとの配列は使い回し、小隊や体数が増えたときだけ確保する
+	///   (毎フレーム作り直すと、体数ぶんの確保が毎フレーム走るため)。
+	/// ・Job からは読むだけなので守りは要らない(書くのは前段で、順序は依存で決まっている)。
+	/// </summary>
 	struct BoidSnapshotResource
 	{
-		// ボイド1体ぶん
+		/// <summary>ボイド1体ぶん</summary>
 		struct Entry
 		{
 			Math::Vector3 position = {};
@@ -29,7 +27,7 @@ namespace App::WorldResource
 		std::vector<std::vector<Entry>> platoonVec = {};
 		uint32_t platoonCount = 0;
 
-		// 中身だけ捨てる(確保した領域は残す)
+		/// <summary>中身だけ捨てる(確保した領域は残す)</summary>
 		void Clear()
 		{
 			for (uint32_t _i = 0; _i < platoonCount; ++_i)
@@ -40,7 +38,7 @@ namespace App::WorldResource
 			platoonCount = 0;
 		}
 
-		// 小隊へ1体足す
+		/// <summary>小隊へ1体足す</summary>
 		void Push(Engine::ECS::Entity a_platoon, const Entry& a_entry)
 		{
 			auto [_it, _isInserted] = platoonIndexMap.try_emplace(a_platoon, platoonCount);
@@ -52,7 +50,7 @@ namespace App::WorldResource
 			platoonVec[_it->second].push_back(a_entry);
 		}
 
-		// 小隊のボイド一覧 : 居なければ空
+		/// <summary>小隊のボイド一覧 : 居なければ空</summary>
 		std::span<const Entry> Find(Engine::ECS::Entity a_platoon) const
 		{
 			auto _it = platoonIndexMap.find(a_platoon);

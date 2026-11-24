@@ -22,8 +22,10 @@
 
 namespace Engine::Graphics::Pipeline
 {
-	// グラフの構成要素 : 一つのシェーダーで一回のみの処理となる最小単位
-	// 継承先で定数バッファのデータや、アーカイブ処理、GPU処理を入れる
+	/// <summary>
+	/// グラフの構成要素 : 一つのシェーダーで一回のみの処理となる最小単位
+	/// 継承先で定数バッファのデータや、アーカイブ処理、GPU処理を入れる
+	/// </summary>
 	class Pass
 	{
 	public:
@@ -34,7 +36,7 @@ namespace Engine::Graphics::Pipeline
 		Pass() = default;
 		virtual ~Pass() = default;
 
-		// 初期化 : GUIDを振って、継承先のスロット宣言を走らせる
+		/// <summary>初期化 : GUIDを振って、継承先のスロット宣言を走らせる</summary>
 		void Init();
 
 		//----------------------------------------------------------------------------------
@@ -48,13 +50,17 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		virtual const char* GetShadingPassName() const { return nullptr; }
 
-		// 継承先で自分の入出力スロットを宣言する
-		// DeclareInput / DeclareOutput をここから呼ぶ
+		/// <summary>
+		/// 継承先で自分の入出力スロットを宣言する
+		/// DeclareInput / DeclareOutput をここから呼ぶ
+		/// </summary>
 		virtual void SetupSlots() {}
 
-		// 配線が確定した直後(コンパイルの頭)に呼ばれる。
-		// 「前段が居るかどうかで振る舞いが変わる」パスがここで自分のスロットを整える。
-		// 例 : ZPre が前に居るなら GBuffer は深度をクリアしない
+		/// <summary>
+		/// 配線が確定した直後(コンパイルの頭)に呼ばれる。
+		/// 「前段が居るかどうかで振る舞いが変わる」パスがここで自分のスロットを整える。
+		/// 例 : ZPre が前に居るなら GBuffer は深度をクリアしない
+		/// </summary>
 		virtual void OnLinksResolved() {}
 
 		// システム上で前のパスができて、パスのアウトプットスロットから接続された際に呼ばれる
@@ -67,23 +73,29 @@ namespace Engine::Graphics::Pipeline
 		void ClearInput(uint32_t a_slotID);
 		void ClearInput(const std::string& a_pinName);
 
-		// コンパイル : パスの設定されている情報からランタイムデータを構築する。
-		// 物理リソースが割り当てられた後に呼ばれるので、ここでディスクリプタまで引ける
+		/// <summary>
+		/// コンパイル : パスの設定されている情報からランタイムデータを構築する。
+		/// 物理リソースが割り当てられた後に呼ばれるので、ここでディスクリプタまで引ける
+		/// </summary>
 		virtual void Compile(const PassContext& a_context) = 0;
 
-		// ランタイム中はこの関数のみで処理する。
-		// バリア・レンダーターゲット切り替え・クリアはグラフ側が済ませてある
+		/// <summary>
+		/// ランタイム中はこの関数のみで処理する。
+		/// バリア・レンダーターゲット切り替え・クリアはグラフ側が済ませてある
+		/// </summary>
 		virtual void Update(const PassContext& a_context) = 0;
 
 		// 編集UIはここには置かない。
 		// パスの種類ごとの ImGui は Editor 側(PassEditorRegistry)の持ち物で、
 		// パスは「何を持っているか」を公開 Params で見せるだけにする
 
-		// シリアライズ
-		//
-		// パス1つぶんの入口。共通部分(名前/GUID/ノード・ピンID/座標)をここで処理して、
-		// 継承先固有のデータは Archive() へ委譲する。
-		// 保存にも、設計図から実行用パスを複製するのにも同じ経路を通る
+		/// <summary>
+		/// シリアライズ
+		///
+		/// パス1つぶんの入口。共通部分(名前/GUID/ノード・ピンID/座標)をここで処理して、
+		/// 継承先固有のデータは Archive() へ委譲する。
+		/// 保存にも、設計図から実行用パスを複製するのにも同じ経路を通る
+		/// </summary>
 		void ArchivePass(Persistence::Archive& a_arch);
 
 		virtual void Archive(Persistence::Archive& a_arch) = 0;		// パス固有データの保存、読込関数
@@ -106,10 +118,10 @@ namespace Engine::Graphics::Pipeline
 		Slot* FindOutputSlot(uint32_t a_slotID);
 		const Slot* FindOutputSlot(uint32_t a_slotID) const;
 
-		// スロット名から安定IDを作る
+		/// <summary>スロット名から安定IDを作る</summary>
 		static uint32_t MakeSlotID(const std::string& a_pinName);
 
-		// ImNodes のピンIDから引く : 入力側なら a_pOutIsInput に true が入る
+		/// <summary>ImNodes のピンIDから引く : 入力側なら a_pOutIsInput に true が入る</summary>
 		Slot* FindSlotByPinID(int a_pinID, bool* a_pOutIsInput = nullptr);
 
 		//----------------------------------------------------------------------------------
@@ -135,10 +147,10 @@ namespace Engine::Graphics::Pipeline
 		// 振り分けはマテリアルの透明モードで決まる(シェーディングモデルは使わない)
 		EGeometryQueue GetGeometryQueue() const { return m_geometryQueue; }
 
-		// このパスで使うピクセルシェーダー : 空なら深度だけ書くパス
+		/// <summary>このパスで使うピクセルシェーダー : 空なら深度だけ書くパス</summary>
 		const Handle<Resource::Shader>& GetDefaultPSHandle() const { return m_defaultPSHandle; }
 
-		// PSOの組み立て。出力フォーマットが確定したところでグラフが Init を呼ぶ
+		/// <summary>PSOの組み立て。出力フォーマットが確定したところでグラフが Init を呼ぶ</summary>
 		ShadingPipelineBuilder& RefPipelineBuilder() { return m_pipelineBuilder; }
 
 		//----------------------------------------------------------------------------------
@@ -151,16 +163,20 @@ namespace Engine::Graphics::Pipeline
 		EPassHeapMode GetHeapMode() const { return m_heapMode; }
 		const Handle<ID3D12RootSignature>& GetRootSignature() const { return m_rootSigHandle; }
 
-		// PSOはハンドルで持つ。
-		//
-		// 8bitの添字へ落として持つと、PSOの通し番号が256を超えたところで
-		// 別のPSOへすり替わる(コンピュートのつもりでグラフィックスのPSOを張る等)。
-		// パイプラインはパスの数だけPSOを作るので、カメラが増えるとすぐ届く
+		/// <summary>
+		/// PSOはハンドルで持つ。
+		///
+		/// 8bitの添字へ落として持つと、PSOの通し番号が256を超えたところで
+		/// 別のPSOへすり替わる(コンピュートのつもりでグラフィックスのPSOを張る等)。
+		/// パイプラインはパスの数だけPSOを作るので、カメラが増えるとすぐ届く
+		/// </summary>
 		const Handle<ID3D12PipelineState>& GetPSOHandle() const { return m_psoHandle; }
 
-		// グラフがこのパスの Update を呼んでよいか。
-		// コンピュートはルートシグネチャとPSOをグラフが張るので、両方揃っていないと走らせられない。
-		// ラスタはパスが自分で張るもの(PSOを描画アイテムごとに選ぶ等)があるので見ない
+		/// <summary>
+		/// グラフがこのパスの Update を呼んでよいか。
+		/// コンピュートはルートシグネチャとPSOをグラフが張るので、両方揃っていないと走らせられない。
+		/// ラスタはパスが自分で張るもの(PSOを描画アイテムごとに選ぶ等)があるので見ない
+		/// </summary>
 		bool CanExecute() const
 		{
 			if (m_pipelineType != EPassPipelineType::Compute) return true;
@@ -193,10 +209,10 @@ namespace Engine::Graphics::Pipeline
 		// どのまとまりに属しているか : 無効なら単体のノード
 		const Core::GUID& GetEditorGroupGUID() const { return m_editorGroupGUID; }
 
-		// まとまりの種類 : どの合成ノードが面倒を見るかの鍵になる
+		/// <summary>まとまりの種類 : どの合成ノードが面倒を見るかの鍵になる</summary>
 		const std::string& GetEditorGroupType() const { return m_editorGroupType; }
 
-		// まとまりの中で何段目か : 0 が代表(ノードとピンを出す側)
+		/// <summary>まとまりの中で何段目か : 0 が代表(ノードとピンを出す側)</summary>
 		int GetEditorGroupIndex() const { return m_editorGroupIndex; }
 
 		bool IsInEditorGroup() const { return m_editorGroupGUID.IsValid(); }

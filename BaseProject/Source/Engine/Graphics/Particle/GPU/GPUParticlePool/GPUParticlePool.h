@@ -66,8 +66,10 @@ namespace Engine::Graphics::Particle
 		const Handle<Graphics::D3D12::UAV>& GetCounterUAV() const { return m_counterBuffer.GetUAV(); }
 		UINT GetMaxCapacity() const { return m_maxCapacity; }			// いまの容量(伸びる)
 
-		// アセットの Capacity(最初に用意しておく数の目安)から、最初の容量を決める。
-		// ブロック単位に切り上げる。0 でも 1 ブロックは用意する
+		/// <summary>
+		/// アセットの Capacity(最初に用意しておく数の目安)から、最初の容量を決める。
+		/// ブロック単位に切り上げる。0 でも 1 ブロックは用意する
+		/// </summary>
 		static UINT ToInitialCapacity(int a_assetCapacity)
 		{
 			return RoundUpToPoolBlock(static_cast<uint64_t>((std::max)(a_assetCapacity, 0)));

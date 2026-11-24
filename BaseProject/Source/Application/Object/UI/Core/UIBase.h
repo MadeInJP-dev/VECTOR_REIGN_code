@@ -10,9 +10,7 @@
 
 namespace App::Object
 {
-	//======================================================================================
-	// カーソルの問い合わせの答え(UIManager が当たり判定を解くときに UI へ聞く)
-	//======================================================================================
+	/// <summary>カーソルの問い合わせの答え(UIManager が当たり判定を解くときに UI へ聞く)</summary>
 	struct UICursorQuery
 	{
 		bool isReceivable = false;	// カーソルを受け付けるか(遮る・反応する UI で、出ていて、ゲームの入力を受けている)
@@ -91,7 +89,7 @@ namespace App::Object
 		/// </remarks>
 		void PreUpdate(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 更新処理 : 飾りのアニメーションと演出を進める
+		/// <summary>更新処理 : 飾りのアニメーションと演出を進める</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
 		/// <summary>
@@ -104,20 +102,20 @@ namespace App::Object
 		/// </remarks>
 		static void SetHUDSuppressed(bool a_isSuppressed) { s_isHUDSuppressed = a_isSuppressed; }
 
-		// 描画処理
+		/// <summary>描画処理</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//-----------------------------------------------------------------------
 		// エディター用(UIBaseInspector.cpp)
 		//-----------------------------------------------------------------------
 
-		// UIでの基本的なステータスをいじる : 継承先で作るのなら、初めに呼ぶ
+		/// <summary>UIでの基本的なステータスをいじる : 継承先で作るのなら、初めに呼ぶ</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-		// シーンビュー上のスクリーンハンドルで位置を編集する
+		/// <summary>シーンビュー上のスクリーンハンドルで位置を編集する</summary>
 		bool DrawGizmo(const Engine::GameObject::ObjectGizmoContext& a_ctx, Engine::GameObject::ObjectContext& a_context) override;
 
 		//-----------------------------------------------------------------------
@@ -225,8 +223,10 @@ namespace App::Object
 		/// </remarks>
 		virtual UICursorQuery QueryCursor(Engine::GameObject::ObjectContext& a_context, const Math::Vector2* a_pCursorPos);
 
-		// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの。
-		// ReactToChildren を立てていれば、自分が何もされていない間は子の乗った・押したも拾う
+		/// <summary>
+		/// 今の状態 : 飾りの反応(Decoration::UIReaction)へ渡すもの。
+		/// ReactToChildren を立てていれば、自分が何もされていない間は子の乗った・押したも拾う
+		/// </summary>
 		Decoration::EUIState GetUIState() const;
 
 		// 当たり判定を受けるか : 立てている UI だけが、飾り(UIDecoration)のボディへカーソルの位置を問い合わせる。
@@ -234,31 +234,33 @@ namespace App::Object
 		bool IsHitTarget() const { return m_isHitTarget; }
 		void SetHitTarget(bool a_isHitTarget) { m_isHitTarget = a_isHitTarget; }
 
-		// 当たり判定のボディを持つか(判定を受けて、飾りにボディがある)
+		/// <summary>当たり判定のボディを持つか(判定を受けて、飾りにボディがある)</summary>
 		bool HasHitBody() const;
 
-		// UIのピクセル座標が自分の当たり判定(飾りのボディ)の内側にあるか。
-		// 判定を受けない UI(IsHitTarget が切れている)・切り抜きの外では false
+		/// <summary>
+		/// UIのピクセル座標が自分の当たり判定(飾りのボディ)の内側にあるか。
+		/// 判定を受けない UI(IsHitTarget が切れている)・切り抜きの外では false
+		/// </summary>
 		bool IsPointInsideSelf(const Math::Vector2& a_uiPos) const;
 
 		//-----------------------------------------------------------------------
 		// 演出(出し入れと合図)
 		//-----------------------------------------------------------------------
 
-		// 合図の演出を頭から流す(当たった・増えた、など)
+		/// <summary>合図の演出を頭から流す(当たった・増えた、など)</summary>
 		void PlayPulse() { m_transition.PlayPulse(); }
 
-		// 合図の演出を流している最中か
+		/// <summary>合図の演出を流している最中か</summary>
 		bool IsPulsePlaying() const { return m_transition.IsPulsePlaying(); }
 
 		//-----------------------------------------------------------------------
 		// マテリアル(飾り全部に掛ける効果)
 		//-----------------------------------------------------------------------
 
-		// 指しているUIマテリアル(空なら効果なし)。持ち主は既定の組の UIDecoration
+		/// <summary>指しているUIマテリアル(空なら効果なし)。持ち主は既定の組の UIDecoration</summary>
 		const Core::GUID& GetMaterialGUID() const { return m_decoration.GetMaterialGUID(); }
 
-		// UIマテリアルを差し替えて、読み込みを頼む(空の GUID で外す)。コントローラー用の組にも入れる
+		/// <summary>UIマテリアルを差し替えて、読み込みを頼む(空の GUID で外す)。コントローラー用の組にも入れる</summary>
 		void SetMaterialGUID(Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
 
 		//-----------------------------------------------------------------------
@@ -275,8 +277,10 @@ namespace App::Object
 		// GUID で指して動かす部品(UIBase ではないもの)が使う
 		//-----------------------------------------------------------------------
 
-		// GUID からシーンの UI を引く(見つからなければ nullptr)。
-		// エディターで選ぶコンボは Picker::DrawCombo<UIBase>(Application/Object/ObjectPicker.h)
+		/// <summary>
+		/// GUID からシーンの UI を引く(見つからなければ nullptr)。
+		/// エディターで選ぶコンボは Picker::DrawCombo&lt;UIBase&gt;(Application/Object/ObjectPicker.h)
+		/// </summary>
 		static UIBase* FindUI(const Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
 
 		//-----------------------------------------------------------------------
@@ -312,14 +316,14 @@ namespace App::Object
 			return m_decoration.AddElement<T>();
 		}
 
-		// 名前で探す : 見つからなければ nullptr
+		/// <summary>名前で探す : 見つからなければ nullptr</summary>
 		Decoration::UIDecorationElementBase* FindDecoration(const std::string& a_name) { return RefDecoration().FindElement(a_name); }
 
 		// 番号で探す : 見つからなければ nullptr(0 は常に nullptr)
 		Decoration::UIDecorationElementBase* FindDecorationById(uint32_t a_id);
 		const Decoration::UIDecorationElementBase* FindDecorationById(uint32_t a_id) const;
 
-		// 型を指定して探す : 見つからない・種類が違うなら nullptr
+		/// <summary>型を指定して探す : 見つからない・種類が違うなら nullptr</summary>
 		template<class T>
 		T* FindDecorationAs(uint32_t a_id)
 		{
@@ -365,10 +369,10 @@ namespace App::Object
 		// 一度だけ書き込む値(ウェーブの見出しなど)は、ForEachDecorationSet で両方の組へ入れること
 		//-----------------------------------------------------------------------
 
-		// コントローラー用の組を持つか
+		/// <summary>コントローラー用の組を持つか</summary>
 		bool HasGamepadDecorations() const { return m_opGamepadDecoration.has_value(); }
 
-		// いまコントローラー用の組を出しているか(持たなければ常に false)
+		/// <summary>いまコントローラー用の組を出しているか(持たなければ常に false)</summary>
 		bool IsShowingGamepadDecorations() const { return m_isShowGamepad && m_opGamepadDecoration.has_value(); }
 
 		/// <summary>
@@ -398,26 +402,15 @@ namespace App::Object
 		// 継承先から使う描画
 		//-----------------------------------------------------------------------
 
-		/// <summary>
-		/// 飾りを全部描く
-		/// </summary>
-		/// <param name="a_override">
-		/// その場かぎりの差し替え。
-		/// 位置を敵ごとに変える・桁ごとにUVをずらす・状態で色を掛ける、といった
-		/// 保存しない上書きはここへ渡す(飾り側の値を書き換えると次のフレームまで残るため)
-		/// </param>
-		/// <remarks>出ていない(パネルごと隠れている場合も含む)ときは何も描かない</remarks>
+		// 飾りを全部描く
+		// 出ていない(パネルごと隠れている場合も含む)ときは何も描かない
 		void DrawDecorations(
 			Engine::GameObject::ObjectContext& a_context,
 			const Decoration::DrawOverride& a_override = {});
 
-		/// <summary>
-		/// 飾りを1つだけ描く
-		/// </summary>
-		/// <remarks>
-		/// 飾りごとに違う差し替えを掛けたいとき用(ゲージの中身だけ横に縮める等)。
-		/// 自分で順に回して呼べば、配列順の重なりはそのまま保たれる
-		/// </remarks>
+		// 飾りを1つだけ描く
+		// 飾りごとに違う差し替えを掛けたいとき用(ゲージの中身だけ横に縮める等)。
+		// 自分で順に回して呼べば、配列順の重なりはそのまま保たれる
 		void DrawDecorationAt(
 			Engine::GameObject::ObjectContext& a_context,
 			size_t a_index,
@@ -435,11 +428,8 @@ namespace App::Object
 		// 飾りの一覧をインスペクターへ出す(組の切り替え・追加・削除・並べ替え)
 		void DrawDecorationListInspector(Engine::GameObject::ObjectContext& a_context);
 
-		/// <summary>
-		/// 矩形の飾りが占めている範囲(アンカーからの相対, px)を求める
-		/// </summary>
-		/// <param name="a_isIncludeAnim">アニメーション・反応で変わった今の大きさも含めるか(素の大きさとの合併)</param>
-		/// <returns>大きさを持つ飾りが1つも無ければ false</returns>
+		// 矩形の飾りが占めている範囲(アンカーからの相対, px)を求める
+		// 戻り値 : 大きさを持つ飾りが1つも無ければ false
 		bool CalcDecorationBounds(
 			Math::Vector2& a_outCenter,
 			Math::Vector2& a_outSize,

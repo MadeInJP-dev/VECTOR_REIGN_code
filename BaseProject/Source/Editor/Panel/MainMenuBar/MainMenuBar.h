@@ -6,18 +6,16 @@ namespace Editor
 {
 	class IPanel;
 
-	//======================================================================================
-	//
-	// 画面のいちばん上のメニューバー
-	//
-	//   File       : シーンの新規・開く・保存(中身は SceneFileMenu)
-	//   Window     : パネルの開閉と、配置を初めの形へ戻す Reset Layout
-	//   Debug Play : エディターを出したままゲームを動かすモードの入り切り
-	//   右端       : いま開いているシーンの名前
-	//
-	// どのパネルにも属さない操作(閉じたパネルを開き直すなど)はここへ集める
-	//
-	//======================================================================================
+	/// <summary>
+	/// 画面のいちばん上のメニューバー
+	///
+	///   File       : シーンの新規・開く・保存(中身は SceneFileMenu)
+	///   Window     : パネルの開閉と、配置を初めの形へ戻す Reset Layout
+	///   Debug Play : エディターを出したままゲームを動かすモードの入り切り
+	///   右端       : いま開いているシーンの名前
+	///
+	/// どのパネルにも属さない操作(閉じたパネルを開き直すなど)はここへ集める
+	/// </summary>
 	class MainMenuBar
 	{
 	public:
@@ -26,7 +24,7 @@ namespace Editor
 		~MainMenuBar() = default;
 		NON_COPYABLE_NON_MOVABLE(MainMenuBar);
 
-		// a_pServices : アプリ寿命のサービス一式(借り物)
+		/// <summary>a_pServices : アプリ寿命のサービス一式(借り物)</summary>
 		void Init(Engine::EngineServices* a_pServices);
 
 		/// <summary>
@@ -36,7 +34,7 @@ namespace Editor
 		/// <returns>Reset Layout が押されたら true</returns>
 		bool Draw(std::vector<std::unique_ptr<IPanel>>& a_panelVec);
 
-		// メニューから開くポップアップ(窓の外で、毎フレーム呼ぶ)
+		/// <summary>メニューから開くポップアップ(窓の外で、毎フレーム呼ぶ)</summary>
 		void DrawPopups();
 
 	private:

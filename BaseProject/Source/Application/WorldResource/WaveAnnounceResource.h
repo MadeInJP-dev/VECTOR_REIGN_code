@@ -31,7 +31,7 @@ namespace App::WorldResource
 		// 出るたびに増える通し番号。読む側はこの値の変化だけを見る
 		uint32_t serial = 0;
 
-		// ウェーブが出たことを知らせる
+		/// <summary>ウェーブが出たことを知らせる</summary>
 		void Push(int a_waveIndex, int a_waveCount)
 		{
 			waveIndex = a_waveIndex;

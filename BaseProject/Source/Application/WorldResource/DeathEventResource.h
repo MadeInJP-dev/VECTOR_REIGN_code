@@ -22,7 +22,7 @@
 
 namespace App::WorldResource
 {
-	// 死亡1件分の情報
+	/// <summary>死亡1件分の情報</summary>
 	struct DeathEvent
 	{
 		// 死んだエンティティ
@@ -32,24 +32,24 @@ namespace App::WorldResource
 		Math::Vector3 pos = { 0.0f, 0.0f, 0.0f };
 	};
 
-	// ワールドに1つだけ置く死亡イベントの配列
+	/// <summary>ワールドに1つだけ置く死亡イベントの配列</summary>
 	struct DeathEventResource
 	{
 		std::vector<DeathEvent> events = {};
 
-		// 死亡を追加する
+		/// <summary>死亡を追加する</summary>
 		void Push(const DeathEvent& a_event)
 		{
 			events.push_back(a_event);
 		}
 
-		// capacity は残すので、毎フレームの再確保は起きない
+		/// <summary>capacity は残すので、毎フレームの再確保は起きない</summary>
 		void Clear()
 		{
 			events.clear();
 		}
 
-		// 事前確保(初期化時に一度だけ呼ぶ想定)
+		/// <summary>事前確保(初期化時に一度だけ呼ぶ想定)</summary>
 		void Reserve(size_t a_capacity)
 		{
 			events.reserve(a_capacity);

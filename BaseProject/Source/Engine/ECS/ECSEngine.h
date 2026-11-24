@@ -8,9 +8,7 @@ namespace Engine::ECS
 	class ComponentMetaRegistry;
 	class ResourceMetaRegistry;
 
-	//==========================================================================================
-	// ゲーム側が ECS へ渡すもの
-	//==========================================================================================
+	/// <summary>ゲーム側が ECS へ渡すもの</summary>
 	struct GameModule
 	{
 		void (*registerComponents)(ComponentMetaRegistry&) = nullptr;	// コンポーネントの登録(プロセスで1回)
@@ -19,15 +17,15 @@ namespace Engine::ECS
 		std::function<void(World&)> setupWorld = nullptr;				// ゲーム用のリソースを置く(ワールドごと)
 	};
 
-	//==========================================================================================
-	// ECS の「アプリで1つ」のもの
-	//
-	// 持ち主は MainEngine。シーンごとのワールドはここから作る
-	// (Jolt の PhysicsEngine と PhysicsWorld の関係と同じ)。
-	//
-	// 型情報をプロセスに1つだけ持つので、同じ型はどのワールドでも同じタイプIDになる。
-	// すべてのワールドが消えてから壊すこと
-	//==========================================================================================
+	/// <summary>
+	/// ECS の「アプリで1つ」のもの
+	///
+	/// 持ち主は MainEngine。シーンごとのワールドはここから作る
+	/// (Jolt の PhysicsEngine と PhysicsWorld の関係と同じ)。
+	///
+	/// 型情報をプロセスに1つだけ持つので、同じ型はどのワールドでも同じタイプIDになる。
+	/// すべてのワールドが消えてから壊すこと
+	/// </summary>
 	class ECSEngine
 	{
 	public:
@@ -53,7 +51,7 @@ namespace Engine::ECS
 		/// </summary>
 		void InstallGameModule(World& a_world);
 
-		// 型情報 : 基盤の確認など、ワールドを通さずに型を登録するときに使う
+		/// <summary>型情報 : 基盤の確認など、ワールドを通さずに型を登録するときに使う</summary>
 		ComponentMetaRegistry& RefComponentRegistry() { return *m_upRegistry; }
 
 	private:

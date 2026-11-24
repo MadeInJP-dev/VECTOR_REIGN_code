@@ -5,16 +5,14 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// BoidSteeringParamsComponent
-	//
-	// 群れの操舵(分離・整列・結合・目標への追従)と向きの設定。保存される。
-	// システムは読むだけ(BoidSteeringSystem / SwarmLookSystem)。
-	//
-	// ・所属(BoidMembershipComponent)と目標地点(BoidTargetComponent)は別の型にしてあり、
-	//   どちらも必須コンポーネントとして自動で付く。
-	// ・maxSpeed / maxSteeringForce は SwarmBossController が生成時にリーダーの速さから上書きする。
-	//==========================================================================================
+	/// <summary>
+	/// 群れの操舵(分離・整列・結合・目標への追従)と向きの設定。保存される。
+	/// システムは読むだけ(BoidSteeringSystem / SwarmLookSystem)。
+	///
+	/// ・所属(BoidMembershipComponent)と目標地点(BoidTargetComponent)は別の型にしてあり、
+	///   どちらも必須コンポーネントとして自動で付く。
+	/// ・maxSpeed / maxSteeringForce は SwarmBossController が生成時にリーダーの速さから上書きする。
+	/// </summary>
 	struct BoidSteeringParamsComponent
 	{
 		float slowRadius = 0.0f;				// 目標地点にどの程度近づいたら減速を入れるか

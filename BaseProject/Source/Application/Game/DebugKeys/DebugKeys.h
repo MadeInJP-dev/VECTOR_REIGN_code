@@ -18,7 +18,7 @@ namespace App::Game
 	class UserData;
 
 	/// <summary>
-	/// 発表・確認用のデバッグキー(F1〜F7)
+	/// 開発用 : 発表・確認用のデバッグキー(F1〜F7)
 	/// </summary>
 	/// <remarks>
 	/// 起動設定の isDebugKeys が ON のときだけ GameManager が作る。
@@ -60,10 +60,10 @@ namespace App::Game
 		/// <remarks>デバッグキーを切っているときは何も使っていないので常に false</remarks>
 		static bool IsReservedKey(int a_keyCode);
 
-		// 初期化 : キーをデバイスへ積み、エディターの窓を登録する
+		/// <summary>初期化 : キーをデバイスへ積み、エディターの窓を登録する</summary>
 		void Init(Engine::MainEngine& a_engine);
 
-		// フォントの参照を返す。リソースの解放より前に呼ぶこと
+		/// <summary>フォントの参照を返す。リソースの解放より前に呼ぶこと</summary>
 		void Release();
 
 		/// <summary>
@@ -77,7 +77,7 @@ namespace App::Game
 		/// </summary>
 		void EndUpdate();
 
-		// 情報の表示と無敵の札を積む : シーンの UI を積み終えた後に呼ぶ
+		/// <summary>情報の表示と無敵の札を積む : シーンの UI を積み終えた後に呼ぶ</summary>
 		void SubmitUI(Engine::Graphics::GraphicsEngine* a_pGraphicsEngine) const;
 
 		// ---- アクセサ ----

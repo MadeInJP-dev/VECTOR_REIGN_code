@@ -4,11 +4,7 @@ namespace Engine::ECS { class World; }
 
 namespace App::System
 {
-	//==========================================================================================
-	// AnimatorFixupSystem
-	//
-	// 読み込んだ AnimatorComponent の GUID から、アニメーターの設計図(.ojanim)のハンドルを引く
-	//==========================================================================================
+	/// <summary>読み込んだ AnimatorComponent の GUID から、アニメーターの設計図(.ojanim)のハンドルを引く</summary>
 	class AnimatorFixupSystem
 	{
 	public:

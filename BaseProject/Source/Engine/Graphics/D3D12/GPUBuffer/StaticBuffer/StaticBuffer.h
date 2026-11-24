@@ -4,7 +4,7 @@
 
 namespace Engine::Graphics::D3D12
 {
-	// クラス作成用データ
+	/// <summary>クラス作成用データ</summary>
 	struct StaticBufferDesc
 	{
 		size_t elementNum = 0;
@@ -37,7 +37,7 @@ namespace Engine::Graphics::D3D12
 
 		void Release() override;
 
-		// 作成
+		/// <summary>作成</summary>
 		bool Create(
 			Graphics::D3D12::Device* a_pDevice, 
 			DescriptorHeapManager* a_pHeapManager,
@@ -46,10 +46,10 @@ namespace Engine::Graphics::D3D12
 			const void* a_pInitData
 		);
 
-		// 更新
+		/// <summary>更新</summary>
 		void Update(GraphicsCommandList* a_pCmdList);
 
-		// データ更新
+		/// <summary>データ更新</summary>
 		void UpdateData(const void* a_data, size_t a_size) override;
 
 		/// <summary>
@@ -98,8 +98,10 @@ namespace Engine::Graphics::D3D12
 			const void* a_pData
 		);
 
-		// 派生関数
-		// ステート遷移
+		/// <summary>
+		/// 派生関数
+		/// ステート遷移
+		/// </summary>
 		void Barrier(Graphics::D3D12::GraphicsCommandList* a_pCmdList, D3D12_RESOURCE_STATES a_nextState) override;
 
 		// アクセサ

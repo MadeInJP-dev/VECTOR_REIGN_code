@@ -11,9 +11,7 @@ namespace App::System
 {
 	namespace
 	{
-		/// <summary>
-		/// ヒエラルキーがついていない単体オブジェクトの最終行列を作る
-		/// </summary>
+		// ヒエラルキーがついていない単体オブジェクトの最終行列を作る
 		void RunCommitHierarchyWorldMatrix(const Engine::ECS::SystemContext& a_ctx)
 		{
 			// 更新前にワールド行列のフラグを消しておく。

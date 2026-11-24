@@ -39,7 +39,7 @@ namespace App::Component
 		// 判定に使った中心(px, 左上原点)。今は画面中央。HUD はここへレティクルを出す
 		Math::Vector2 reticleCenter = { 0.0f, 0.0f };
 
-		// 実際に使う判定の半径
+		/// <summary>実際に使う判定の半径</summary>
 		float GetActiveReticleRadius() const
 		{
 			return reticleRadius * reticleScale;
@@ -66,7 +66,7 @@ namespace App::Component
 		};
 		Side sides[SIDE_COUNT] = {};
 
-		// どちらかの肩で溜めているか
+		/// <summary>どちらかの肩で溜めているか</summary>
 		bool IsAnyCharging() const { return sides[RightShoulder].isCharging || sides[LeftShoulder].isCharging; }
 	};
 }

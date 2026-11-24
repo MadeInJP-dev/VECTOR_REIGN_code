@@ -57,7 +57,7 @@ namespace Engine::Graphics
 		class PassMetaRegistry;
 	}
 
-	// グラフィックスエンジンの初期化に必要な情報
+	/// <summary>グラフィックスエンジンの初期化に必要な情報</summary>
 	struct GraphicsEngineDesc
 	{
 		UINT width = 0;						// ウィンドウの横幅
@@ -142,14 +142,16 @@ namespace Engine::Graphics
 		// (= 同じ番号を前回使ったフレームのGPU作業が終わるまで)待ってから始める
 		void BeginFrame();
 
-		// 積まれた描画要求を流す : カメラの確定・バッファ更新・ソート・計算・各カメラの描画・画面への写し
+		/// <summary>積まれた描画要求を流す : カメラの確定・バッファ更新・ソート・計算・各カメラの描画・画面への写し</summary>
 		void Execute();
 
-		// フレームの終わり : 積まれなかったカメラと、今フレームだけの値を捨てる
+		/// <summary>フレームの終わり : 積まれなかったカメラと、今フレームだけの値を捨てる</summary>
 		void EndFrame();
 
-		// 画面へ出す : バックバッファを表示できる状態へ落として、フレームを閉じて切り替える。
-		// エディターの描画もバックバッファへ載せるので、それが済んだ後に呼ぶ
+		/// <summary>
+		/// 画面へ出す : バックバッファを表示できる状態へ落として、フレームを閉じて切り替える。
+		/// エディターの描画もバックバッファへ載せるので、それが済んだ後に呼ぶ
+		/// </summary>
 		void Present(bool a_isVsync);
 
 		/// <summary>
@@ -174,7 +176,7 @@ namespace Engine::Graphics
 		SceneView* RefSceneView() { return m_upSceneView.get(); }
 		const SceneView* GetSceneView() const { return m_upSceneView.get(); }
 
-		// 描画要求(モデル・UI・スキニング)の受け口
+		/// <summary>描画要求(モデル・UI・スキニング)の受け口</summary>
 		DrawSubmitter* RefDrawSubmitter() { return m_upDrawSubmitter.get(); }
 
 		// カメラごとの描画構成
@@ -225,7 +227,7 @@ namespace Engine::Graphics
 		//--------------------------------------------------------------------------------------------
 		Pipeline::PassMetaRegistry* RefPassMetaRegistry();
 
-		// リソースの持ち主(借り物) : 持ち主は MainEngine
+		/// <summary>リソースの持ち主(借り物) : 持ち主は MainEngine</summary>
 		Resource::ResourceManager* RefResourceManager() const { return m_pResourceManager; }
 
 		// 描画解像度(バックバッファと同じ大きさ)。
@@ -241,10 +243,12 @@ namespace Engine::Graphics
 		LightManager* RefLightManager();
 		const FrameLightData& GetFrameLightData() const;
 
-		// トレイルの点の履歴
-		//
-		// ライトと同じく実体はここのプールに置き、エフェクトはハンドルだけ持つ。
-		// 時間を進めて帯を組むのは Execute() の中(命令を集めきった後、パスを回す前)
+		/// <summary>
+		/// トレイルの点の履歴
+		///
+		/// ライトと同じく実体はここのプールに置き、エフェクトはハンドルだけ持つ。
+		/// 時間を進めて帯を組むのは Execute() の中(命令を集めきった後、パスを回す前)
+		/// </summary>
 		Effect::TrailNodePool* RefTrailNodePool() { return m_upTrailNodePool.get(); }
 
 		// グラウンドフィールドの衝撃
@@ -299,10 +303,10 @@ namespace Engine::Graphics
 		DebugDraw* RefDebugDraw() { return m_upDebugDraw.get(); }
 		const DebugDraw* GetDebugDraw() const { return m_upDebugDraw.get(); }
 
-		// パーティクル
+		/// <summary>パーティクル</summary>
 		Particle::ParticleBufferManager* RefParticleManager() { return m_upParticleManager.get(); }
 
-		// レイトレワールド
+		/// <summary>レイトレワールド</summary>
 		Raytracing::RayEngine* RefRayEngine() { return m_upRayEngine.get(); }
 
 		// 静的 BLAS の圧縮 : メッシュの読み込みで BLAS を作るときに頼む先
@@ -316,7 +320,6 @@ namespace Engine::Graphics
 		// 見る側(エディター)が RequestCapture で頼んだフレームだけ、Execute の終わりで取る
 		//--------------------------------------------------------------------------------------------
 		GraphicsProfiler* RefProfiler() { return m_upProfiler.get(); }
-		const GraphicsProfiler* GetProfiler() const { return m_upProfiler.get(); }
 
 	private:
 		//--------------------------------------------------------------------------------------------

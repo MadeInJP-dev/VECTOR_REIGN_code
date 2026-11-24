@@ -18,9 +18,7 @@ namespace App::Object
 		Count,
 	};
 
-	//======================================================================================
-	// 境界面の見え方
-	//======================================================================================
+	/// <summary>境界面の見え方</summary>
 	struct BoundaryLook
 	{
 		// 面に貼る画像。未設定なら何も描かない
@@ -65,29 +63,29 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : 範囲を書き写し、画像のずらしと走査線などの時間を進める
+		/// <summary>更新処理 : 範囲を書き写し、画像のずらしと走査線などの時間を進める</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 描画処理 : 描く面を1枚ずつサブミッターへ積む
+		/// <summary>描画処理 : 描く面を1枚ずつサブミッターへ積む</summary>
 		void Draw(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 初期化 : 画像の読み込みを始める
+		/// <summary>初期化 : 画像の読み込みを始める</summary>
 		void Awake(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 初期化 : 最初のフレームの押し戻しに間に合うよう、範囲を書き写しておく
+		/// <summary>初期化 : 最初のフレームの押し戻しに間に合うよう、範囲を書き写しておく</summary>
 		void Start(Engine::GameObject::ObjectContext& a_context) override;
 
-		// 解放処理 : 範囲を外す(押し戻しを止める)
+		/// <summary>解放処理 : 範囲を外す(押し戻しを止める)</summary>
 		void Release(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
 		//=======================================================================
 		// 範囲
 		//=======================================================================
 
-		// 範囲(ワールド・軸に沿った箱)
+		/// <summary>範囲(ワールド・軸に沿った箱)</summary>
 		DirectX::BoundingBox GetBounds() const;
 
 		const Math::Vector3& GetCenter() const { return m_center; }
@@ -97,13 +95,13 @@ namespace App::Object
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "Boundary"; }
 
-		// インスペクター : 範囲と見え方
+		/// <summary>インスペクター : 範囲と見え方</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
-		// ギズモ : 中心を動かす
+		/// <summary>ギズモ : 中心を動かす</summary>
 		bool DrawGizmo(const Engine::GameObject::ObjectGizmoContext& a_ctx, Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

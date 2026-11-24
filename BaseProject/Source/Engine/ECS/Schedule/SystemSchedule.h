@@ -34,10 +34,10 @@ namespace Engine::ECS
 	{
 	public:
 
-		// 登録されたタスクをフェーズごとにソートする
+		/// <summary>登録されたタスクをフェーズごとにソートする</summary>
 		void Sort();
 
-		// タスクの登録 : 登録したタスクの実体を返す(依存の追加宣言に使う。アドレスは動かない)
+		/// <summary>タスクの登録 : 登録したタスクの実体を返す(依存の追加宣言に使う。アドレスは動かない)</summary>
 		SystemTask* AddSystemTask(
 			ESystemPhase a_systemType,const SystemTask& a_systemTask,const std::string& a_taskName
 		);
@@ -49,7 +49,7 @@ namespace Engine::ECS
 		const std::unordered_map<ESystemPhase, std::vector<CompileTask>>& GetCompiledTaskMap() const { return m_compiledTaskMap; }
 		std::unordered_map<ESystemPhase, std::vector<CompileTask>>& RefCompiledTaskMap() { return m_compiledTaskMap; }
 
-		// 並びの診断
+		/// <summary>並びの診断</summary>
 		const std::unordered_map<ESystemPhase, PhaseScheduleReport>& GetScheduleReportMap() const { return m_scheduleReportMap; }
 
 	private:

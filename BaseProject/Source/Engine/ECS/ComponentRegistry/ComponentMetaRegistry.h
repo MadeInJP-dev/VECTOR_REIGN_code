@@ -10,7 +10,7 @@ namespace Engine::ECS
 	class World;
 	class ComponentMetaRegistry;
 
-	// コンポーネントの名前やサイズの情報
+	/// <summary>コンポーネントの名前やサイズの情報</summary>
 	struct ComponentMeta
 	{
 		std::string name = "none";
@@ -20,8 +20,10 @@ namespace Engine::ECS
 		size_t compAlignSize = 0;	// アライメントサイズ
 	};
 
-	// コンポーネントに付随する特殊処理。どれも状態を持たないので関数ポインタで持つ
-	// (生成のたびにコンポーネントの数だけ呼ばれる)。空なら nullptr
+	/// <summary>
+	/// コンポーネントに付随する特殊処理。どれも状態を持たないので関数ポインタで持つ
+	/// (生成のたびにコンポーネントの数だけ呼ばれる)。空なら nullptr
+	/// </summary>
 	struct ComponentFunc
 	{
 		void(*construct)(void*) = nullptr;							// コンストラクタ
@@ -31,14 +33,14 @@ namespace Engine::ECS
 		void(*addRequired)(Signature&) = nullptr;					// 必ず一緒に持たせるものをシグネチャへ足す処理
 	};
 
-	//==========================================================================================
-	// 型ごとのタイプIDの置き場所
-	//
-	// GetTypeID<T>() はここを1回読むだけなので、typeid やハッシュの検索が要らない。
-	// 値を書くのは ComponentMetaRegistry::RegisterType だけ(番号の出所を1つにする)。
-	// 自分でカウンタを回すと、最初に呼ばれた順とレジストリの登録順の2つの番号ができて
-	// シグネチャのビットとメタ情報(名前)がずれる
-	//==========================================================================================
+	/// <summary>
+	/// 型ごとのタイプIDの置き場所
+	///
+	/// GetTypeID&lt;T&gt;() はここを1回読むだけなので、typeid やハッシュの検索が要らない。
+	/// 値を書くのは ComponentMetaRegistry::RegisterType だけ(番号の出所を1つにする)。
+	/// 自分でカウンタを回すと、最初に呼ばれた順とレジストリの登録順の2つの番号ができて
+	/// シグネチャのビットとメタ情報(名前)がずれる
+	/// </summary>
 	template<typename T>
 	struct ComponentTypeSlot
 	{
@@ -73,13 +75,15 @@ namespace Engine::ECS
 		ComponentMetaRegistry() = default;
 		~ComponentMetaRegistry();
 
-		// 型ごとの置き場所に番号を書くので、複製すると持ち主が2人になる
+		/// <summary>型ごとの置き場所に番号を書くので、複製すると持ち主が2人になる</summary>
 		ComponentMetaRegistry(const ComponentMetaRegistry&) = delete;
 		ComponentMetaRegistry& operator=(const ComponentMetaRegistry&) = delete;
 
-		// コンポーネントの登録
-		// メタ情報と関数も同時に登録する。
-		// 登録済みの型なら何もせず今の番号を返す(ワールドを作るたびに呼ばれるため)
+		/// <summary>
+		/// コンポーネントの登録
+		/// メタ情報と関数も同時に登録する。
+		/// 登録済みの型なら何もせず今の番号を返す(ワールドを作るたびに呼ばれるため)
+		/// </summary>
 		template<typename Comp>
 		ComponentTypeID RegisterType(const std::string& a_name);
 
@@ -88,20 +92,22 @@ namespace Engine::ECS
 		static ComponentTypeID GetTypeID();							// 型から(置き場所を読むだけ)
 		ComponentTypeID GetTypeID(const std::string& a_name) const;	// コンポーネント名から
 
-		// 登録済みの数(= 有効なタイプIDは 0 〜 GetCount()-1)
+		/// <summary>登録済みの数(= 有効なタイプIDは 0 〜 GetCount()-1)</summary>
 		ComponentTypeID GetCount() const { return static_cast<ComponentTypeID>(m_metaVec.size()); }
 
-		// メタ情報取得
+		/// <summary>メタ情報取得</summary>
 		const ComponentMeta& GetMetaData(const ComponentTypeID& a_id) const;
 
-		// 関数情報取得
+		/// <summary>関数情報取得</summary>
 		const ComponentFunc& GetFunc(const ComponentTypeID& a_id) const;
 
-		// 全コンポーネントの情報 : 添え字がそのままタイプID
+		/// <summary>全コンポーネントの情報 : 添え字がそのままタイプID</summary>
 		const std::vector<ComponentMeta>& GetAllMetaData() const { return m_metaVec; }
 
-		// 必ず一緒に持たせるもの(ComponentTraits<T>::Requires)をシグネチャへ足す。
-		// 足したものがさらに要求するものも、増えなくなるまで辿る
+		/// <summary>
+		/// 必ず一緒に持たせるもの(ComponentTraits&lt;T&gt;::Requires)をシグネチャへ足す。
+		/// 足したものがさらに要求するものも、増えなくなるまで辿る
+		/// </summary>
 		void ExpandRequired(Signature& a_sig) const;
 
 	private:

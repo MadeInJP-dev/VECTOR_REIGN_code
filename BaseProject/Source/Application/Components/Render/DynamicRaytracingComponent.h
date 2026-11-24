@@ -3,17 +3,15 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// DynamicRaytracingComponent
-	//
-	// アニメーションするモデルのレイトレーシング用インスタンス
-	// (スキニング後の頂点と、毎フレーム作り直す BLAS)。
-	//
-	// ・確保は AnimationModelStartSystem、解放は AnimationMatrixFreeSystem。
-	// ・読むのは描画側(AnimatedModelDrawSystem)。
-	// ・アニメーターの状態とは関係のない描画用の資源なので、AnimatorComponent とは分けてある。
-	// ・AnimatorComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
-	//==========================================================================================
+	/// <summary>
+	/// アニメーションするモデルのレイトレーシング用インスタンス
+	/// (スキニング後の頂点と、毎フレーム作り直す BLAS)。
+	///
+	/// ・確保は AnimationModelStartSystem、解放は AnimationMatrixFreeSystem。
+	/// ・読むのは描画側(AnimatedModelDrawSystem)。
+	/// ・アニメーターの状態とは関係のない描画用の資源なので、AnimatorComponent とは分けてある。
+	/// ・AnimatorComponent の必須コンポーネントなので、プレハブに書かなくても付く。保存しない。
+	/// </summary>
 	struct DynamicRaytracingComponent
 	{
 		Engine::Handle<Engine::Graphics::Raytracing::DynamicRaytracingData> dynamicInstanceHandle = {};

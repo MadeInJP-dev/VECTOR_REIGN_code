@@ -46,13 +46,13 @@ namespace Engine::GameObject
 		return static_cast<ObjectTypeID>(Core::String::ToHash(a_name));
 	}
 
-	// クラスのメタ情報
+	/// <summary>クラスのメタ情報</summary>
 	struct ObjectMeta
 	{
 		std::string name = "none";	// 表示名 / タイプIDの元になる文字列
 	};
 
-	// クラスに付随する処理
+	/// <summary>クラスに付随する処理</summary>
 	struct ObjectFunc
 	{
 		// 既定コンストラクタでインスタンスを1つ生成するファクトリ
@@ -67,7 +67,7 @@ namespace Engine::GameObject
 		~ObjectMetaRegistry() = default;
 		NON_COPYABLE_NON_MOVABLE(ObjectMetaRegistry);
 
-		// クラスの登録 : メタ情報とファクトリを同時に登録し、タイプIDを返す
+		/// <summary>クラスの登録 : メタ情報とファクトリを同時に登録し、タイプIDを返す</summary>
 		template<typename T>
 		ObjectTypeID RegisterType(const std::string& a_name);
 
@@ -99,10 +99,10 @@ namespace Engine::GameObject
 		//----------------------------------------------------------------------------------
 		ObjectTypeID ResolveTypeID(uint32_t a_savedValue) const;
 
-		// メタ情報取得
+		/// <summary>メタ情報取得</summary>
 		const ObjectMeta& GetMeta(ObjectTypeID a_id) const;
 
-		// 登録したファクトリで実体を生成する(未登録なら nullptr)
+		/// <summary>登録したファクトリで実体を生成する(未登録なら nullptr)</summary>
 		std::unique_ptr<BaseObject> Create(ObjectTypeID a_id) const;
 
 		/// <summary>
@@ -111,10 +111,10 @@ namespace Engine::GameObject
 		/// <remarks>旧名の値なら、MigrateName で渡した a_onCreate も通す</remarks>
 		std::unique_ptr<BaseObject> CreateFromSaved(uint32_t a_savedValue) const;
 
-		// 全クラス情報(エディターの AddObject 一覧用)
+		/// <summary>全クラス情報(エディターの AddObject 一覧用)</summary>
 		const std::unordered_map<ObjectTypeID, ObjectMeta>& GetAllMeta() const { return m_metaMap; }
 
-		// 登録済みか
+		/// <summary>登録済みか</summary>
 		bool IsValid(ObjectTypeID a_id) const { return m_metaMap.find(a_id) != m_metaMap.end(); }
 
 	private:

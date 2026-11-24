@@ -33,10 +33,10 @@ namespace App::Game
 		~FPSDisplay();
 		NON_COPYABLE_NON_MOVABLE(FPSDisplay);
 
-		// 初期化 : 板と文字を作り、フォントを借りる
+		/// <summary>初期化 : 板と文字を作り、フォントを借りる</summary>
 		void Init(Engine::MainEngine& a_engine);
 
-		// フォントの参照を返す。リソースの解放より前に呼ぶこと
+		/// <summary>フォントの参照を返す。リソースの解放より前に呼ぶこと</summary>
 		void Release();
 
 		/// <summary>
@@ -45,7 +45,7 @@ namespace App::Game
 		/// <param name="a_pUserData">出すかどうかの設定(無ければ出さない)</param>
 		void Update(const UserData* a_pUserData);
 
-		// 板と文字を積む : シーンの UI を積み終えた後に呼ぶ
+		/// <summary>板と文字を積む : シーンの UI を積み終えた後に呼ぶ</summary>
 		void SubmitUI(Engine::Graphics::GraphicsEngine* a_pGraphicsEngine) const;
 
 	private:

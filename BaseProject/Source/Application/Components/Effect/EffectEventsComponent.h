@@ -35,7 +35,7 @@ namespace App::Component
 	// 表の大きさ。増やすときはここだけ変えればよい(保存は件数ぶんのキーで書く)
 	inline constexpr size_t EFFECT_EVENT_MAX = 4;
 
-	// 表の1行
+	/// <summary>表の1行</summary>
 	struct EffectEventEntry
 	{
 		EEffectEvent event = EEffectEvent::OnSpawn;

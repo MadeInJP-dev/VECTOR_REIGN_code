@@ -6,17 +6,17 @@ namespace Engine::Persistence { class Archive; }
 
 namespace App::Object
 {
-	//======================================================================================
-	// 演出1回ぶん : 始まりの値から終わりの値へ duration 秒で動かす
-	//
-	// 値は UI 全体(全部の飾り)へ掛ける。既定のままなら何も変えない。
-	//   alpha    … 色の a へ掛ける倍率(1 で変化なし)
-	//   scale    … 大きさへ掛ける倍率(飾りの位置のずれにも掛かるので、並びごと伸び縮みする)
-	//   dissolve … ディゾルブの進み具合(0 で変化なし・1 で全部消える)。
-	//              UI にディゾルブの UIマテリアルを付けたときだけ効く
-	//
-	// ※ 動かす値を足すときは、UITransitionValue・Lerp・保存(末尾)の3か所へ
-	//======================================================================================
+	/// <summary>
+	/// 演出1回ぶん : 始まりの値から終わりの値へ duration 秒で動かす
+	///
+	/// 値は UI 全体(全部の飾り)へ掛ける。既定のままなら何も変えない。
+	///   alpha    … 色の a へ掛ける倍率(1 で変化なし)
+	///   scale    … 大きさへ掛ける倍率(飾りの位置のずれにも掛かるので、並びごと伸び縮みする)
+	///   dissolve … ディゾルブの進み具合(0 で変化なし・1 で全部消える)。
+	///              UI にディゾルブの UIマテリアルを付けたときだけ効く
+	///
+	/// ※ 動かす値を足すときは、UITransitionValue・Lerp・保存(末尾)の3か所へ
+	/// </summary>
 	struct UITransitionClip
 	{
 		float duration = 0.2f;										// かかる時間(秒)。0 以下なら流さない
@@ -33,8 +33,7 @@ namespace App::Object
 	};
 
 	//--------------------------------------------------------------------------------------
-	// いま掛かっている値
-	//--------------------------------------------------------------------------------------
+	/// <summary>いま掛かっている値</summary>
 	struct UITransitionValue
 	{
 		float alpha = 1.0f;
@@ -95,26 +94,26 @@ namespace App::Object
 		// 操作
 		//-----------------------------------------------------------------------
 
-		// 表示が切り替わった : 使うと決めていれば show / hide を頭から流す
+		/// <summary>表示が切り替わった : 使うと決めていれば show / hide を頭から流す</summary>
 		void OnVisibleChanged(bool a_isVisible);
 
 		// show / hide を頭から流す(使うかどうかに関わらず。エディターの確認用)
 		void PlayShow();
 		void PlayHide();
 
-		// 合図を頭から流す(流している最中なら出し直す)
+		/// <summary>合図を頭から流す(流している最中なら出し直す)</summary>
 		void PlayPulse();
 
-		// 時間を進める(UIBase::Update から)
+		/// <summary>時間を進める(UIBase::Update から)</summary>
 		void Advance(float a_deltaTime);
 
-		// hide を流している最中か : Visible が切れていても描き続ける
+		/// <summary>hide を流している最中か : Visible が切れていても描き続ける</summary>
 		bool IsHiding() const { return visiblePhase == EVisiblePhase::Hiding; }
 
-		// 合図を流している最中か
+		/// <summary>合図を流している最中か</summary>
 		bool IsPulsePlaying() const { return isPulsePlaying; }
 
-		// いま掛かっている値(出し入れ × 合図)
+		/// <summary>いま掛かっている値(出し入れ × 合図)</summary>
 		UITransitionValue CalcValue() const;
 
 		//-----------------------------------------------------------------------
@@ -132,7 +131,7 @@ namespace App::Object
 		/// <remarks>フィールドを足すときは必ず末尾へ(区切りの中は並び順で読むため)</remarks>
 		bool Archive(Engine::Persistence::Archive& a_ar);
 
-		// 設定の編集欄(確認用のボタンは持ち主が出す)
+		/// <summary>設定の編集欄(確認用のボタンは持ち主が出す)</summary>
 		void DrawSettingsInspector();
 	};
 }

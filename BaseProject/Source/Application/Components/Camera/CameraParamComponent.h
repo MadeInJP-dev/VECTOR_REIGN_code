@@ -64,7 +64,7 @@ namespace App::Component
 		// 画角などが変わったので射影行列を作り直す必要がある
 		bool isDirty = false;
 
-		// 実効画角(度)。0 や 180 以上は射影行列が破綻するので必ず内側へ丸める
+		/// <summary>実効画角(度)。0 や 180 以上は射影行列が破綻するので必ず内側へ丸める</summary>
 		float GetFovY() const { return std::clamp(fovY + fovBoost, 1.0f, 179.0f); }
 	};
 }

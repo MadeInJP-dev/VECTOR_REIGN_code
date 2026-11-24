@@ -42,36 +42,22 @@ namespace App::Object
 {
 	namespace
 	{
-		/// <summary>
-		/// 指数減衰の補間係数
-		/// </summary>
-		/// <param name="a_rate">係数(0 以下ならすぐに移る)</param>
-		/// <param name="a_dt">経過時間(秒)</param>
-		/// <returns>このフレームで寄せる割合(0〜1)</returns>
+		// 指数減衰の補間係数
 		float DampFactor(float a_rate, float a_dt)
 		{
 			if (!(a_rate > 0.0f) || !(a_dt > 0.0f)) return 1.0f;
 			return 1.0f - std::exp(-a_rate * a_dt);
 		}
 
-		/// <summary>
-		/// 板ポリ用の白テクスチャ(引き出し線)
-		/// </summary>
-		/// <param name="a_resourceManager">リソースマネージャー</param>
-		/// <returns>白テクスチャ</returns>
+		// 板ポリ用の白テクスチャ(引き出し線)
 		Engine::Handle<Engine::Resource::Texture> GetWhiteTexture(Engine::Resource::ResourceManager& a_resourceManager)
 		{
 			const auto _context = Engine::Resource::MakeManagerOnlyContext(&a_resourceManager, &a_resourceManager.RefAssetDatabase());
 			return Engine::Resource::TextureIO::LoadTexture(Core::GUID(), Engine::TexColor::WHITE, &_context);
 		}
 
-		/// <summary>
-		/// 矩形の中心から a_target へ向かう線が、矩形の縁と交わる点
-		/// </summary>
-		/// <param name="a_center">矩形の中心</param>
-		/// <param name="a_halfSize">矩形の大きさの半分</param>
-		/// <param name="a_target">線の先</param>
-		/// <returns>縁と交わる点(矩形の中なら a_target)</returns>
+		// 矩形の中心から a_target へ向かう線が、矩形の縁と交わる点
+		// 戻り値 : 縁と交わる点(矩形の中なら a_target)
 		Math::Vector2 ClipToRectEdge(const Math::Vector2& a_center, const Math::Vector2& a_halfSize, const Math::Vector2& a_target)
 		{
 			const Math::Vector2 _d = a_target - a_center;

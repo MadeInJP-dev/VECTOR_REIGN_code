@@ -33,26 +33,26 @@ namespace App::Object
 	{
 	public:
 
-		// 更新処理 : カーソルの位置を見て開閉する
+		/// <summary>更新処理 : カーソルの位置を見て開閉する</summary>
 		void Update(Engine::GameObject::ObjectContext& a_context) override;
 
-		// アーカイブ
+		/// <summary>アーカイブ</summary>
 		void Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context) override;
 
-		// 開いているか(滑り出ている途中も、閉じると決まっていれば false)
+		/// <summary>開いているか(滑り出ている途中も、閉じると決まっていれば false)</summary>
 		bool IsOpen() const { return m_isOpen; }
 
-		// 閉じる(メニューのボタンで別の画面へ移るとき・戻るを押したときなど)。滑り出てから隠れる
+		/// <summary>閉じる(メニューのボタンで別の画面へ移るとき・戻るを押したときなど)。滑り出てから隠れる</summary>
 		void Close() { m_isOpen = false; m_isOpenedByKey = false; }
 
 		//=======================================================================
 		// エディター用
 		//=======================================================================
 
-		// ヒエラルキー/インスペクター表示名
+		/// <summary>ヒエラルキー/インスペクター表示名</summary>
 		const char* GetEditorName() const override { return "SideMenu"; }
 
-		// インスペクター
+		/// <summary>インスペクター</summary>
 		void DrawInspector(Engine::GameObject::ObjectContext& a_context) override;
 
 	private:

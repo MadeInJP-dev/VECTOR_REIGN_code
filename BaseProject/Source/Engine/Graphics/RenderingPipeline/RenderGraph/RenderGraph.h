@@ -31,12 +31,12 @@ namespace Engine::Graphics::Pipeline
 	class ResourceAllocator;
 	class GraphHeap;
 
-	// =====================================================================================
-	// グラフの検証結果
-	//
-	// コンパイルの前に、繋ぎ方だけで分かる不備をまとめて拾う。
-	// エラーが1つでもあるとコンパイルは通さない(中途半端な状態で走らせない)
-	// =====================================================================================
+	/// <summary>
+	/// グラフの検証結果
+	///
+	/// コンパイルの前に、繋ぎ方だけで分かる不備をまとめて拾う。
+	/// エラーが1つでもあるとコンパイルは通さない(中途半端な状態で走らせない)
+	/// </summary>
 	struct ValidationIssue
 	{
 		enum class ELevel
@@ -59,11 +59,11 @@ namespace Engine::Graphics::Pipeline
 		RenderGraph();
 		~RenderGraph();
 
-		// パスの実体を抱えるのでコピー禁止
+		/// <summary>パスの実体を抱えるのでコピー禁止</summary>
 		RenderGraph(const RenderGraph&) = delete;
 		RenderGraph& operator=(const RenderGraph&) = delete;
 
-		// パス・つなぎ・コンパイル結果をすべて捨てる
+		/// <summary>パス・つなぎ・コンパイル結果をすべて捨てる</summary>
 		void Clear();
 
 		//----------------------------------------------------------------------------------
@@ -80,12 +80,16 @@ namespace Engine::Graphics::Pipeline
 		// パスは型IDから作り直して Archive 経由で中身を写すので、実体は別物になる
 		bool BuildFrom(const RenderGraph& a_source, const PassMetaRegistry& a_registry);
 
-		// 設計図側のパスのパラメータだけを写す。
-		// グラフの形は変わらないので、組み直さずに済ませたいときに使う
+		/// <summary>
+		/// 設計図側のパスのパラメータだけを写す。
+		/// グラフの形は変わらないので、組み直さずに済ませたいときに使う
+		/// </summary>
 		void SyncParamsFrom(const RenderGraph& a_source);
 
-		// パス構成と配線の保存・読込。
-		// 読込側はレジストリから型IDでパスを作り直す
+		/// <summary>
+		/// パス構成と配線の保存・読込。
+		/// 読込側はレジストリから型IDでパスを作り直す
+		/// </summary>
 		void Archive(Persistence::Archive& a_arch, const PassMetaRegistry& a_registry);
 
 		//----------------------------------------------------------------------------------
@@ -95,13 +99,13 @@ namespace Engine::Graphics::Pipeline
 		// GUID発行・スロット宣言・ノード/ピンIDの確保までここで済ませる
 		Pass* AddPass(const PassMetaRegistry& a_registry, ID<Pass> a_typeID);
 
-		// 出入りするつなぎごと消す
+		/// <summary>出入りするつなぎごと消す</summary>
 		void RemovePass(const Core::GUID& a_passGUID);
 
 		Pass* FindPass(const Core::GUID& a_passGUID);
 		Pass* FindPassByNodeID(int a_nodeID);
 
-		// ピンIDからパスを引く : 見つけたスロットと、それが入力側かどうかも返す
+		/// <summary>ピンIDからパスを引く : 見つけたスロットと、それが入力側かどうかも返す</summary>
 		Pass* FindPassByPinID(int a_pinID, Slot** a_ppOutSlot, bool* a_pOutIsInput);
 
 		const std::vector<std::unique_ptr<Pass>>& GetPasses() const { return m_passes; }
@@ -117,17 +121,19 @@ namespace Engine::Graphics::Pipeline
 			const Core::GUID& a_srcPassGUID, uint32_t a_srcSlotID,
 			const Core::GUID& a_dstPassGUID, uint32_t a_dstSlotID);
 
-		// 線1本を消す
+		/// <summary>線1本を消す</summary>
 		void RemoveLink(int a_linkID);
 
-		// 指定した入力スロットに入っている線を外す
+		/// <summary>指定した入力スロットに入っている線を外す</summary>
 		void DisconnectInputSlot(const Core::GUID& a_dstPassGUID, uint32_t a_dstSlotID);
 
-		// キーは接続元(出力側)パスのGUID
+		/// <summary>キーは接続元(出力側)パスのGUID</summary>
 		const std::unordered_map<Core::GUID, std::vector<Connection>>& GetConnections() const { return m_connectionMap; }
 
-		// つなぎの情報から各パスの入力スロットを張り直す。
-		// 「今つながっている線」だけが正なので、一度全部外してから引き直す
+		/// <summary>
+		/// つなぎの情報から各パスの入力スロットを張り直す。
+		/// 「今つながっている線」だけが正なので、一度全部外してから引き直す
+		/// </summary>
 		void ApplyLinks();
 
 		//----------------------------------------------------------------------------------
@@ -139,24 +145,30 @@ namespace Engine::Graphics::Pipeline
 		UINT GetViewportWidth() const { return m_viewportWidth; }
 		UINT GetViewportHeight() const { return m_viewportHeight; }
 
-		// グラフの外で作られたリソースを名前で差し込む(バックバッファ・フレームリソースなど)。
-		// 同じ名前で呼び直すと差し替えになる。Compile を通しても登録は残る
+		/// <summary>
+		/// グラフの外で作られたリソースを名前で差し込む(バックバッファ・フレームリソースなど)。
+		/// 同じ名前で呼び直すと差し替えになる。Compile を通しても登録は残る
+		/// </summary>
 		void ImportResource(
 			const std::string& a_name,
 			D3D12::GPUResource* a_pResource,
 			D3D12_RESOURCE_STATES a_initialState = D3D12_RESOURCE_STATE_COMMON,
 			EPassSlotType a_type = EPassSlotType::Texture);
 
-		// 差し込んでいた外部リソースの登録を外す
+		/// <summary>差し込んでいた外部リソースの登録を外す</summary>
 		void RemoveImportedResource(const std::string& a_name);
 
-		// 仮想リソースの要件どおりに実体を作る。
-		// Compile() の後に呼ぶこと
+		/// <summary>
+		/// 仮想リソースの要件どおりに実体を作る。
+		/// Compile() の後に呼ぶこと
+		/// </summary>
 		bool AllocateResources(GraphicsEngine* a_pGraphicsEngine, D3D12::Device* a_pDevice);
 
-		// リソースの実体を破棄する。
-		// ディスクリプタヒープにビューを持つので、
-		// DescriptorHeapManager の解放より前に呼ぶこと
+		/// <summary>
+		/// リソースの実体を破棄する。
+		/// ディスクリプタヒープにビューを持つので、
+		/// DescriptorHeapManager の解放より前に呼ぶこと
+		/// </summary>
 		void ReleaseResources();
 
 		// 識別子から仮想リソースを引く : 無ければ nullptr。
@@ -164,12 +176,16 @@ namespace Engine::Graphics::Pipeline
 		const VirtualResource* GetVirtualResource(ResourceID a_resourceID) const;
 		VirtualResource* RefVirtualResource(ResourceID a_resourceID);
 
-		// 割り当てられた実体 : まだ AllocateResources を通していなければ nullptr。
-		// a_slice は [0]=Current(書く側) / [1]=Previous(読む側)
+		/// <summary>
+		/// 割り当てられた実体 : まだ AllocateResources を通していなければ nullptr。
+		/// a_slice は [0]=Current(書く側) / [1]=Previous(読む側)
+		/// </summary>
 		D3D12::GPUResource* RefGPUResource(ResourceID a_resourceID, uint32_t a_slice = 0) const;
 
-		// スロットから、今のフレームで触るべき実体を引く。
-		// Temporal なら出力は Current、入力は Previous を返す
+		/// <summary>
+		/// スロットから、今のフレームで触るべき実体を引く。
+		/// Temporal なら出力は Current、入力は Previous を返す
+		/// </summary>
 		D3D12::GPUResource* RefGPUResource(const Slot& a_slot) const;
 
 		//----------------------------------------------------------------------------------
@@ -187,11 +203,13 @@ namespace Engine::Graphics::Pipeline
 		// Compile() の頭で必ず通るが、エディターから単体で呼んで結果を出してもよい
 		bool Validate(std::vector<ValidationIssue>* a_pOutIssueVec = nullptr) const;
 
-		// 直近の Validate / Compile が拾った不備
+		/// <summary>直近の Validate / Compile が拾った不備</summary>
 		const std::vector<ValidationIssue>& GetValidationIssues() const { return m_validationIssueVec; }
 
-		// この出力スロットとこの入力スロットを繋いでよいか。
-		// Link() が繋ぐ前に、エディターが繋ぎながら弾くのにも使う
+		/// <summary>
+		/// この出力スロットとこの入力スロットを繋いでよいか。
+		/// Link() が繋ぐ前に、エディターが繋ぎながら弾くのにも使う
+		/// </summary>
 		static bool IsConnectable(const Slot& a_srcSlot, const Slot& a_dstSlot, std::string* a_pOutReason = nullptr);
 
 		// アクセスタイプが書き込み側か / 読み取り側か
@@ -209,14 +227,16 @@ namespace Engine::Graphics::Pipeline
 		// 実体を持たない設計図側のグラフは nullptr でよい
 		bool Compile(D3D12::Device* a_pDevice = nullptr);
 
-		// Compile 中に占有サイズの見積もりへ使うデバイス(コンパイラが引く)
+		/// <summary>Compile 中に占有サイズの見積もりへ使うデバイス(コンパイラが引く)</summary>
 		D3D12::Device* GetCompileDevice() const { return m_pCompileDevice; }
 
-		// コンパイル済みの順にパスを回す。
-		// バリアの発行・レンダーターゲット切り替え・クリアまでここが面倒を見る
+		/// <summary>
+		/// コンパイル済みの順にパスを回す。
+		/// バリアの発行・レンダーターゲット切り替え・クリアまでここが面倒を見る
+		/// </summary>
 		void Execute(GraphicsEngine* a_pGraphicsEngine, RenderContext* a_pRenderContext);
 
-		// 実行順に並んだパス
+		/// <summary>実行順に並んだパス</summary>
 		const std::vector<CompiledPass>& GetCompiledPasses() const { return m_compilePasses; }
 
 		//----------------------------------------------------------------------------------
@@ -225,7 +245,7 @@ namespace Engine::Graphics::Pipeline
 		//----------------------------------------------------------------------------------
 		int GenerateID() { return ++m_idCounter; }
 
-		// コンパイル済みのパスと、バリアをクリア
+		/// <summary>コンパイル済みのパスと、バリアをクリア</summary>
 		void ClearCompiledData();
 
 		//----------------------------------------------------------------------------------
@@ -239,8 +259,10 @@ namespace Engine::Graphics::Pipeline
 
 		ResourceRegistry* RefResourceRegistry() { return m_upResourceRegistry.get(); }
 
-		// 割り当ての結果 : まだコンパイルを通していなければ空。
-		// 実行には要らないが、使い回しの様子を覗くのに要る
+		/// <summary>
+		/// 割り当ての結果 : まだコンパイルを通していなければ空。
+		/// 実行には要らないが、使い回しの様子を覗くのに要る
+		/// </summary>
 		const ResourceAllocator* GetResourceAllocator() const { return m_upResourceAllocator.get(); }
 
 	private:

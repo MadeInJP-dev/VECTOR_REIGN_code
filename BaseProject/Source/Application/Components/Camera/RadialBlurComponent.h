@@ -70,13 +70,13 @@ namespace App::Component
 		// false なら流さずそのまま通す
 		bool  enable				= false;
 
-		// シェーダーへ送るか。震えている間は enable が false でも掛ける
+		/// <summary>シェーダーへ送るか。震えている間は enable が false でも掛ける</summary>
 		bool IsActive(const RadialBlurStateComponent& a_state) const { return enable || a_state.IsShaking(); }
 
-		// 実際にシェーダーへ送る引きずり量。切っているカメラは震えのぶんだけ
+		/// <summary>実際にシェーダーへ送る引きずり量。切っているカメラは震えのぶんだけ</summary>
 		float GetStrength(const RadialBlurStateComponent& a_state) const { return (enable ? baseStrength + a_state.currentStrength : 0.0f) + a_state.shakeStrength; }
 
-		// 実際にシェーダーへ送る中心(UV)
+		/// <summary>実際にシェーダーへ送る中心(UV)</summary>
 		Math::Vector2 GetCenter(const RadialBlurStateComponent& a_state) const { return blurCenter + a_state.shakeCenterOffset; }
 	};
 }

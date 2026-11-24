@@ -4,7 +4,7 @@ namespace Engine::Input
 {
 	class InputDeviceManager;
 
-	// 入力デバイス間でやり取りされるデータ
+	/// <summary>入力デバイス間でやり取りされるデータ</summary>
 	struct InputContext
 	{
 		// マウス制御

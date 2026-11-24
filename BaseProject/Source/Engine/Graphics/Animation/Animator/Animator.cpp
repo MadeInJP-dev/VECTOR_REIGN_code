@@ -8,13 +8,8 @@ namespace Engine::Graphics::Animation
 {
 	namespace
 	{
-		/// <summary>
-		/// 構成の版数を振る。アニメーターをまたいで重ならない値にする
-		/// </summary>
-		/// <remarks>
-		/// アセットが読み直されて同じ場所に別の中身が入っても、インスタンスが前の版数と取り違えないように
-		/// </remarks>
-		/// <returns>新しい版数(0 は使わない)</returns>
+		// 構成の版数を振る。アニメーターをまたいで重ならない値にする
+		// アセットが読み直されて同じ場所に別の中身が入っても、インスタンスが前の版数と取り違えないように
 		uint32_t IssueStructureVersion()
 		{
 			static std::atomic<uint32_t> s_counter = 0;
@@ -264,15 +259,6 @@ namespace Engine::Graphics::Animation
 	AnimatorLayer* Animator::RefLayer(size_t a_index)
 	{
 		return (a_index < m_upLayers.size()) ? m_upLayers[a_index].get() : nullptr;
-	}
-
-	uint32_t Animator::FindLayerIndex(std::string_view a_name) const
-	{
-		for (size_t _i = 0; _i < m_upLayers.size(); ++_i)
-		{
-			if (m_upLayers[_i]->GetName() == a_name) return static_cast<uint32_t>(_i);
-		}
-		return ANIMATOR_INVALID_INDEX;
 	}
 
 	//======================================================================================

@@ -47,9 +47,7 @@ namespace App::System
 	//==============================================================================
 	namespace
 	{
-		/// <summary>
-		/// 弾を相手へ誘導する。外へ外れたら相手を捨てて直進する
-		/// </summary>
+		// 弾を相手へ誘導する。外へ外れたら相手を捨てて直進する
 		void RunHoming(
 			Engine::ECS::Chunk* /*a_pChunk*/,
 			uint32_t a_count,

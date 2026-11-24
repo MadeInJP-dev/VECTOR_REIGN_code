@@ -123,7 +123,7 @@ namespace Engine::Resource
 		~Sound() = default;
 		NON_COPYABLE_MOVABLE(Sound);
 
-		// DirectXサウンドエフェクトのポインタ取得
+		/// <summary>DirectXサウンドエフェクトのポインタ取得</summary>
 		DirectX::SoundEffect* RefSoundEffect() { return m_upSoundEffect.get(); }
 
 	private:
