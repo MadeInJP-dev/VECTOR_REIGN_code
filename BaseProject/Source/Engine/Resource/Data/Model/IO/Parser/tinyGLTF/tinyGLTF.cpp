@@ -408,6 +408,283 @@ namespace Engine::Resource::GLTF
 			}
 		}
 
+		// プリミティブ1つぶんの作業データ
+		struct GLTFPrimitive
+		{
+			std::vector<Engine::Resource::MeshVertex8bit> vertices = {};
+			std::vector<Engine::Resource::MeshFace>       faces = {};
+
+			UINT                        materialNumber = 0;
+
+			std::map<std::string, int>  attributes = {};
+		};
+
+		void ReadPositions(tinygltf::Model& a_model, tinygltf::Primitive& a_src, GLTFPrimitive& a_dest)
+		{
+			// 座標ゲッター生成
+			GLTFBufferGetter _posGetter(&a_model, a_src.attributes["POSITION"]);
+
+			a_dest.vertices.resize(_posGetter.GetAccsessor()->count);      // 配列確保
+			for (UINT _vertexIdx = 0; _vertexIdx < _posGetter.GetAccsessor()->count; ++_vertexIdx)
+			{
+				// コピー先
+				auto& _ver = a_dest.vertices[_vertexIdx];
+
+				// ガード
+				if (_posGetter.GetAccsessor()->type != TINYGLTF_TYPE_VEC3)
+				{
+					ENGINE_ERRLOG(false, "この頂点形式には対応していません");
+				}
+
+				// コピー
+				_ver.pos.x = _posGetter.GetValue_Float(_vertexIdx * 3 + 0);
+				_ver.pos.y = _posGetter.GetValue_Float(_vertexIdx * 3 + 1);
+				_ver.pos.z = _posGetter.GetValue_Float(_vertexIdx * 3 + 2);
+			}
+		}
+
+		void ReadNormals(tinygltf::Model& a_model, tinygltf::Primitive& a_src, GLTFPrimitive& a_dest)
+		{
+			// 法線
+			if (a_src.attributes.count("NORMAL") > 0)
+			{
+				// 法線ゲッター生成
+				GLTFBufferGetter _normalGetter(&a_model, a_src.attributes["NORMAL"]);
+				for (UINT _vertexIdx = 0; _vertexIdx < a_dest.vertices.size(); ++_vertexIdx)
+				{
+					// コピー先設定
+					auto& _nor = a_dest.vertices[_vertexIdx].normal;
+					// コピー
+					_nor.x = _normalGetter.GetValue_Float(_vertexIdx * 3 + 0);
+					_nor.y = _normalGetter.GetValue_Float(_vertexIdx * 3 + 1);
+					_nor.z = _normalGetter.GetValue_Float(_vertexIdx * 3 + 2);
+				}
+			}
+		}
+
+		void ReadUVs(tinygltf::Model& a_model, tinygltf::Primitive& a_src, GLTFPrimitive& a_dest)
+		{
+			// UV
+			if (a_src.attributes.count("TEXCOORD_0") > 0)
+			{
+				// UVゲッター生成
+				GLTFBufferGetter _uvGetter(&a_model, a_src.attributes["TEXCOORD_0"]);
+				for (UINT _vertexIdx = 0; _vertexIdx < a_dest.vertices.size(); ++_vertexIdx)
+				{
+					// コピー先設定
+					auto& _uv = a_dest.vertices[_vertexIdx].uv;
+					// コピー
+					_uv.x = _uvGetter.GetValue_UNORM(_vertexIdx * 2 + 0);
+					_uv.y = _uvGetter.GetValue_UNORM(_vertexIdx * 2 + 1);
+				}
+			}
+		}
+
+		void ReadColors(tinygltf::Model& a_model, tinygltf::Primitive& a_src, GLTFPrimitive& a_dest)
+		{
+			// 頂点カラー
+			if (a_src.attributes.count("COLOR_0") > 0)
+			{
+				// 色ゲッター生成
+				GLTFBufferGetter _colorGetter(&a_model, a_src.attributes["COLOR_0"]);
+
+				for (UINT _vertexIdx = 0; _vertexIdx < a_dest.vertices.size(); ++_vertexIdx)
+				{
+					Math::Vector4 _color(1, 1, 1, 1);
+
+					// RGB
+					if (_colorGetter.GetAccsessor()->type == TINYGLTF_TYPE_VEC3)
+					{
+						_color.x = _colorGetter.GetValue_Float(_vertexIdx * 3 + 0);
+						_color.y = _colorGetter.GetValue_Float(_vertexIdx * 3 + 1);
+						_color.z = _colorGetter.GetValue_Float(_vertexIdx * 3 + 2);
+					}
+					// RGBA
+					else if (_colorGetter.GetAccsessor()->type == TINYGLTF_TYPE_VEC4)
+					{
+						_color.x = _colorGetter.GetValue_Float(_vertexIdx * 4 + 0);
+						_color.y = _colorGetter.GetValue_Float(_vertexIdx * 4 + 1);
+						_color.z = _colorGetter.GetValue_Float(_vertexIdx * 4 + 2);
+						_color.w = _colorGetter.GetValue_Float(_vertexIdx * 4 + 3);
+					}
+
+					// float(0.0～1.0) -> byte(0～255)に変換
+					unsigned char _r = static_cast<unsigned char>(std::clamp(_color.x, 0.0f, 1.0f) * 255.0f);
+					unsigned char _g = static_cast<unsigned char>(std::clamp(_color.y, 0.0f, 1.0f) * 255.0f);
+					unsigned char _b = static_cast<unsigned char>(std::clamp(_color.z, 0.0f, 1.0f) * 255.0f);
+					unsigned char _a = static_cast<unsigned char>(std::clamp(_color.w, 0.0f, 1.0f) * 255.0f);
+
+					// RGBA -> 32Bit UINTにパック
+					unsigned int _packedColor = (_r) | (_g << 8) | (_b << 16) | (_a << 24);
+					a_dest.vertices[_vertexIdx].color = _packedColor;
+				}
+
+			}
+		}
+
+		// スキンの番号とウェイト。どちらかがあればスキンメッシュとして印を立てる
+		void ReadSkin(tinygltf::Model& a_model, tinygltf::Primitive& a_src, GLTFPrimitive& a_dest, bool& a_refIsSkinMesh)
+		{
+			// スキンメッシュ情報が無ければ無視
+			if (a_model.skins.size() > 0)
+			{
+				// スキンIndex
+				if (a_src.attributes.count("JOINTS_0") > 0)
+				{
+					a_refIsSkinMesh = true;      // スキンメッシュ持ち
+					GLTFBufferGetter _jointGetter(&a_model, a_src.attributes["JOINTS_0"]);
+					for (UINT _vertexIdx = 0; _vertexIdx < a_dest.vertices.size(); ++_vertexIdx)
+					{
+						auto& _skinIdx = a_dest.vertices[_vertexIdx].skinIndexList;
+
+						_skinIdx[0] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 0));
+						_skinIdx[1] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 1));
+						_skinIdx[2] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 2));
+						_skinIdx[3] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 3));
+					}
+				}
+
+				// スキンウェイト
+				if (a_src.attributes.count("WEIGHTS_0") > 0)
+				{
+					a_refIsSkinMesh = true;      // スキンメッシュ持ち
+					GLTFBufferGetter _weightGetter(&a_model, a_src.attributes["WEIGHTS_0"]);
+					for (UINT _vertexIdx = 0; _vertexIdx < a_dest.vertices.size(); ++_vertexIdx)
+					{
+						auto& _skinWeights = a_dest.vertices[_vertexIdx].skinWeightList;
+
+						_skinWeights[0] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 0);
+						_skinWeights[1] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 1);
+						_skinWeights[2] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 2);
+						_skinWeights[3] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 3);
+
+						if (_skinWeights[0] == 0) _skinWeights[0] = 1.0f;
+
+						// ウェイト補正
+						int _cnt = 0;
+						for (UINT _x = 0; _x < 4; ++_x)
+						{
+							if (_skinWeights[_x] == 0.0f)break;
+							_cnt++;
+						}
+						float _totalWeight = 0;
+						for (int _x = 0; _x < _cnt - 1; ++_x)
+						{
+							_totalWeight += _skinWeights[_x];
+						}
+						_skinWeights[_cnt - 1] = 1.0f - _totalWeight;
+					}
+
+				}
+			}
+		}
+
+		void ReadIndices(tinygltf::Model& a_model, tinygltf::Primitive& a_src, GLTFPrimitive& a_dest)
+		{
+			GLTFBufferGetter _indexGetter(&a_model, a_src.indices);      // ゲッター生成
+			a_dest.faces.resize(_indexGetter.GetAccsessor()->count / 3);   // 面の数分配列を確保
+			for (UINT _faceIdx = 0; _faceIdx < a_dest.faces.size(); ++_faceIdx)
+			{
+				// 巻き順は読み込んだまま。反転は ModelProcessor が行う
+				a_dest.faces[_faceIdx].idx[0] =
+					static_cast<UINT>(_indexGetter.GetValue_Int(_faceIdx * 3 + 0));
+				a_dest.faces[_faceIdx].idx[1] =
+					static_cast<UINT>(_indexGetter.GetValue_Int(_faceIdx * 3 + 1));
+				a_dest.faces[_faceIdx].idx[2] =
+					static_cast<UINT>(_indexGetter.GetValue_Int(_faceIdx * 3 + 2));
+			}
+		}
+
+		// プリミティブ1つを頂点と面へ読む
+		std::unique_ptr<GLTFPrimitive> ReadPrimitive(tinygltf::Model& a_model, tinygltf::Primitive& a_src, bool& a_refIsSkinMesh)
+		{
+			std::unique_ptr<GLTFPrimitive> _upPrimitive = std::make_unique<GLTFPrimitive>();
+			_upPrimitive->attributes = a_src.attributes;
+
+			// マテリアルナンバー
+			_upPrimitive->materialNumber = std::max(0, a_src.material);
+
+			ReadPositions(a_model, a_src, *_upPrimitive);
+			ReadNormals(a_model, a_src, *_upPrimitive);
+			ReadUVs(a_model, a_src, *_upPrimitive);
+			ReadColors(a_model, a_src, *_upPrimitive);
+			ReadSkin(a_model, a_src, *_upPrimitive, a_refIsSkinMesh);
+			ReadIndices(a_model, a_src, *_upPrimitive);
+			return _upPrimitive;
+		}
+
+		// プリミティブをマテリアル順に並べ、サブセットごとに1つのメッシュへ合成する
+		void MergePrimitives(std::vector<std::unique_ptr<GLTFPrimitive>>& a_primitives, Engine::Resource::Parse::RawMesh& a_outMesh)
+		{
+			//-----------------------
+			// マテリアル
+			//-----------------------
+			// ソート
+			std::sort(
+				a_primitives.begin(),
+				a_primitives.end(),
+				[](const std::unique_ptr<GLTFPrimitive>& a_v1, const std::unique_ptr<GLTFPrimitive>& a_v2)
+				{
+					return a_v1->materialNumber < a_v2->materialNumber;
+				}
+			);
+
+			// マテリアルの最大数分サブセット作成
+			a_outMesh.subsets.resize(a_primitives.size());
+			for (UINT _priIdx = 0; _priIdx < a_primitives.size(); ++_priIdx)
+			{
+				// マテリアル番号
+				a_outMesh.subsets[_priIdx].materialNumber = a_primitives[_priIdx]->materialNumber;
+			}
+
+			// 全プリミティブを合成し、１つのメッシュにする
+			UINT _currentVertexIdx = 0;
+			UINT _currentFaceIdx = 0;
+			for (UINT _priIdx = 0; _priIdx < a_primitives.size(); ++_priIdx)
+			{
+				// 参照先確保
+				const auto& _primitive = a_primitives[_priIdx];
+
+				// 頂点バッファの合成
+				if (_primitive->vertices.size() >= 1)
+				{
+					UINT _st = static_cast<UINT>(a_outMesh.vertices.size());
+					a_outMesh.vertices.resize(a_outMesh.vertices.size() + _primitive->vertices.size());
+					memcpy(&a_outMesh.vertices[_st],
+						&_primitive->vertices[0], _primitive->vertices.size() * sizeof(Engine::Resource::MeshVertex8bit)
+					);
+				}
+
+				// インデックス合成
+				if (_primitive->faces.size() >= 1)
+				{
+					UINT _st = static_cast<UINT>(a_outMesh.faces.size());
+					a_outMesh.faces.resize(a_outMesh.faces.size() + _primitive->faces.size());
+					for (UINT _faceIdx = 0; _faceIdx < _primitive->faces.size(); ++_faceIdx)
+					{
+						a_outMesh.faces[_st + _faceIdx].idx[0] = _primitive->faces[_faceIdx].idx[0] + _currentVertexIdx;
+						a_outMesh.faces[_st + _faceIdx].idx[1] = _primitive->faces[_faceIdx].idx[1] + _currentVertexIdx;
+						a_outMesh.faces[_st + _faceIdx].idx[2] = _primitive->faces[_faceIdx].idx[2] + _currentVertexIdx;
+					}
+				}
+
+				// サブセット
+				a_outMesh.subsets[_priIdx].faceCount += static_cast<UINT>(_primitive->faces.size());		// 面数を加算
+
+				// 頂点数・面数を次の開始位置に設定
+				_currentVertexIdx += static_cast<UINT>(_primitive->vertices.size());
+				_currentFaceIdx += static_cast<UINT>(_primitive->faces.size());
+			}
+
+			// サブセットのオフセットをもとめる
+			UINT _offset = 0;
+			for (UINT _priIdx = 0; _priIdx < a_outMesh.subsets.size(); ++_priIdx)
+			{
+				a_outMesh.subsets[_priIdx].faceStart = _offset;		// 面描画の開始Index
+				_offset += a_outMesh.subsets[_priIdx].faceCount;		// 次のプリミティブの開始位置設定
+			}
+		}
+
 		void ParseMesh(tinygltf::Model& a_model, Engine::Resource::Parse::RawModel& a_dest)
 		{
 			//----------------------------------------------------
@@ -417,291 +694,112 @@ namespace Engine::Resource::GLTF
 			{
 				auto* _destNode = &a_dest.nodes[_nodeIdx]; // コピー先確保
 
-				//-----------------------
-				// メッシュの場合
-				//-----------------------
 				int _meshIdx = a_model.nodes[_nodeIdx].mesh;     // メッシュIndex取得
 				if (_meshIdx < 0)continue;                          // メッシュなし
 
 				// このノードのメッシュ
 				Engine::Resource::Parse::RawMesh _destMesh = {};
 
-				// 作業データ
-				struct GLTFPrimitive
-				{
-					std::vector<Engine::Resource::MeshVertex8bit> vertices = {};
-					std::vector<Engine::Resource::MeshFace>       faces = {};
-
-					UINT                        materialNumber = 0;
-
-					std::map<std::string, int>  attributes = {};
-				};
+				// 全プリミティブを読む(TRIANGLES以外は無視 : メッシュの基本図形はこれだけで十分だから)
 				std::vector<std::unique_ptr<GLTFPrimitive>> _tmpPrimitives;
 				_tmpPrimitives.reserve(a_model.meshes[_meshIdx].primitives.size());
-
-				//-----------------------
-				// 全プリミティブ
-				//-----------------------
-				for (size_t _primitiveIdx = 0; _primitiveIdx < a_model.meshes[_meshIdx].primitives.size(); ++_primitiveIdx)
+				for (auto& _srcPrimitive : a_model.meshes[_meshIdx].primitives)
 				{
-					// コピー元準備
-					auto& _srcPrimitive = a_model.meshes[_meshIdx].primitives[_primitiveIdx];
-
-					// TRIANGLES以外は無視（メッシュの基本図形はこれだけで十分だから）
 					if (_srcPrimitive.mode != TINYGLTF_MODE_TRIANGLES)continue;
-
-					// 作成
-					std::unique_ptr<GLTFPrimitive> _upPrimitive = std::make_unique<GLTFPrimitive>();
-					GLTFPrimitive* _pDestPrimitive = _upPrimitive.get();
-					_tmpPrimitives.push_back(std::move(_upPrimitive));
-					_pDestPrimitive->attributes = _srcPrimitive.attributes;
-
-					// マテリアルナンバー
-					_pDestPrimitive->materialNumber = std::max(0, _srcPrimitive.material);
-
-
-					//-----------------------
-					// 頂点バッファ
-					//-----------------------
-
-					// 座標
-					{
-						// 座標ゲッター生成
-						GLTFBufferGetter _posGetter(&a_model, _srcPrimitive.attributes["POSITION"]);
-
-						_pDestPrimitive->vertices.resize(_posGetter.GetAccsessor()->count);      // 配列確保
-						for (UINT _vertexIdx = 0; _vertexIdx < _posGetter.GetAccsessor()->count; ++_vertexIdx)
-						{
-							// コピー先
-							auto& _ver = _pDestPrimitive->vertices[_vertexIdx];
-
-							// ガード
-							if (_posGetter.GetAccsessor()->type != TINYGLTF_TYPE_VEC3)
-							{
-								ENGINE_ERRLOG(false, "この頂点形式には対応していません");
-							}
-
-							// コピー
-							_ver.pos.x = _posGetter.GetValue_Float(_vertexIdx * 3 + 0);
-							_ver.pos.y = _posGetter.GetValue_Float(_vertexIdx * 3 + 1);
-							_ver.pos.z = _posGetter.GetValue_Float(_vertexIdx * 3 + 2);
-						}
-					}
-
-					// 法線
-					if (_srcPrimitive.attributes.count("NORMAL") > 0)
-					{
-						// 法線ゲッター生成
-						GLTFBufferGetter _normalGetter(&a_model, _srcPrimitive.attributes["NORMAL"]);
-						for (UINT _vertexIdx = 0; _vertexIdx < _pDestPrimitive->vertices.size(); ++_vertexIdx)
-						{
-							// コピー先設定
-							auto& _nor = _pDestPrimitive->vertices[_vertexIdx].normal;
-							// コピー
-							_nor.x = _normalGetter.GetValue_Float(_vertexIdx * 3 + 0);
-							_nor.y = _normalGetter.GetValue_Float(_vertexIdx * 3 + 1);
-							_nor.z = _normalGetter.GetValue_Float(_vertexIdx * 3 + 2);
-						}
-					}
-
-					// UV
-					if (_srcPrimitive.attributes.count("TEXCOORD_0") > 0)
-					{
-						// UVゲッター生成
-						GLTFBufferGetter _uvGetter(&a_model, _srcPrimitive.attributes["TEXCOORD_0"]);
-						for (UINT _vertexIdx = 0; _vertexIdx < _pDestPrimitive->vertices.size(); ++_vertexIdx)
-						{
-							// コピー先設定
-							auto& _uv = _pDestPrimitive->vertices[_vertexIdx].uv;
-							// コピー
-							_uv.x = _uvGetter.GetValue_UNORM(_vertexIdx * 2 + 0);
-							_uv.y = _uvGetter.GetValue_UNORM(_vertexIdx * 2 + 1);
-						}
-					}
-
-					// 頂点カラー
-					if (_srcPrimitive.attributes.count("COLOR_0") > 0)
-					{
-						// 色ゲッター生成
-						GLTFBufferGetter _colorGetter(&a_model, _srcPrimitive.attributes["COLOR_0"]);
-
-						for (UINT _vertexIdx = 0; _vertexIdx < _pDestPrimitive->vertices.size(); ++_vertexIdx)
-						{
-							Math::Vector4 _color(1, 1, 1, 1);
-
-							// RGB
-							if (_colorGetter.GetAccsessor()->type == TINYGLTF_TYPE_VEC3)
-							{
-								_color.x = _colorGetter.GetValue_Float(_vertexIdx * 3 + 0);
-								_color.y = _colorGetter.GetValue_Float(_vertexIdx * 3 + 1);
-								_color.z = _colorGetter.GetValue_Float(_vertexIdx * 3 + 2);
-							}
-							// RGBA
-							else if (_colorGetter.GetAccsessor()->type == TINYGLTF_TYPE_VEC4)
-							{
-								_color.x = _colorGetter.GetValue_Float(_vertexIdx * 4 + 0);
-								_color.y = _colorGetter.GetValue_Float(_vertexIdx * 4 + 1);
-								_color.z = _colorGetter.GetValue_Float(_vertexIdx * 4 + 2);
-								_color.w = _colorGetter.GetValue_Float(_vertexIdx * 4 + 3);
-							}
-
-							// float(0.0～1.0) -> byte(0～255)に変換
-							unsigned char _r = static_cast<unsigned char>(std::clamp(_color.x, 0.0f, 1.0f) * 255.0f);
-							unsigned char _g = static_cast<unsigned char>(std::clamp(_color.y, 0.0f, 1.0f) * 255.0f);
-							unsigned char _b = static_cast<unsigned char>(std::clamp(_color.z, 0.0f, 1.0f) * 255.0f);
-							unsigned char _a = static_cast<unsigned char>(std::clamp(_color.w, 0.0f, 1.0f) * 255.0f);
-
-							// RGBA -> 32Bit UINTにパック
-							unsigned int _packedColor = (_r) | (_g << 8) | (_b << 16) | (_a << 24);
-							_pDestPrimitive->vertices[_vertexIdx].color = _packedColor;
-						}
-
-					}
-
-					// スキンメッシュ情報が無ければ無視
-					if (a_model.skins.size() > 0)
-					{
-						// スキンIndex
-						if (_srcPrimitive.attributes.count("JOINTS_0") > 0)
-						{
-							_destMesh.isSkinMesh = true;      // スキンメッシュ持ち
-							GLTFBufferGetter _jointGetter(&a_model, _srcPrimitive.attributes["JOINTS_0"]);
-							for (UINT _vertexIdx = 0; _vertexIdx < _pDestPrimitive->vertices.size(); ++_vertexIdx)
-							{
-								auto& _skinIdx = _pDestPrimitive->vertices[_vertexIdx].skinIndexList;
-
-								_skinIdx[0] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 0));
-								_skinIdx[1] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 1));
-								_skinIdx[2] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 2));
-								_skinIdx[3] = static_cast<short>(_jointGetter.GetValue_Int(_vertexIdx * 4 + 3));
-							}
-						}
-
-						// スキンウェイト
-						if (_srcPrimitive.attributes.count("WEIGHTS_0") > 0)
-						{
-							_destMesh.isSkinMesh = true;      // スキンメッシュ持ち
-							GLTFBufferGetter _weightGetter(&a_model, _srcPrimitive.attributes["WEIGHTS_0"]);
-							for (UINT _vertexIdx = 0; _vertexIdx < _pDestPrimitive->vertices.size(); ++_vertexIdx)
-							{
-								auto& _skinWeights = _pDestPrimitive->vertices[_vertexIdx].skinWeightList;
-
-								_skinWeights[0] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 0);
-								_skinWeights[1] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 1);
-								_skinWeights[2] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 2);
-								_skinWeights[3] = _weightGetter.GetValue_UNORM(_vertexIdx * 4 + 3);
-
-								if (_skinWeights[0] == 0) _skinWeights[0] = 1.0f;
-
-								// ウェイト補正
-								int _cnt = 0;
-								for (UINT _x = 0; _x < 4; ++_x)
-								{
-									if (_skinWeights[_x] == 0.0f)break;
-									_cnt++;
-								}
-								float _totalWeight = 0;
-								for (int _x = 0; _x < _cnt - 1; ++_x)
-								{
-									_totalWeight += _skinWeights[_x];
-								}
-								_skinWeights[_cnt - 1] = 1.0f - _totalWeight;
-							}
-
-						}
-					}
-
-					//-----------------------
-					// インデックスバッファ
-					//-----------------------
-					GLTFBufferGetter _indexGetter(&a_model, _srcPrimitive.indices);      // ゲッター生成
-					_pDestPrimitive->faces.resize(_indexGetter.GetAccsessor()->count / 3);   // 面の数分配列を確保
-					for (UINT _faceIdx = 0; _faceIdx < _pDestPrimitive->faces.size(); ++_faceIdx)
-					{
-						// 巻き順は読み込んだまま。反転は ModelProcessor が行う
-						_pDestPrimitive->faces[_faceIdx].idx[0] =
-							static_cast<UINT>(_indexGetter.GetValue_Int(_faceIdx * 3 + 0));
-						_pDestPrimitive->faces[_faceIdx].idx[1] =
-							static_cast<UINT>(_indexGetter.GetValue_Int(_faceIdx * 3 + 1));
-						_pDestPrimitive->faces[_faceIdx].idx[2] =
-							static_cast<UINT>(_indexGetter.GetValue_Int(_faceIdx * 3 + 2));
-					}
+					_tmpPrimitives.push_back(ReadPrimitive(a_model, _srcPrimitive, _destMesh.isSkinMesh));
 				}
 
-				//-----------------------
-				// マテリアル
-				//-----------------------
-				// ソート
-				std::sort(
-					_tmpPrimitives.begin(),
-					_tmpPrimitives.end(),
-					[](const std::unique_ptr<GLTFPrimitive>& a_v1, const std::unique_ptr<GLTFPrimitive>& a_v2)
-					{
-						return a_v1->materialNumber < a_v2->materialNumber;
-					}
-				);
-
-				// マテリアルの最大数分サブセット作成
-				_destMesh.subsets.resize(_tmpPrimitives.size());
-				for (UINT _priIdx = 0; _priIdx < _tmpPrimitives.size(); ++_priIdx)
-				{
-					// マテリアル番号
-					_destMesh.subsets[_priIdx].materialNumber = _tmpPrimitives[_priIdx]->materialNumber;
-				}
-
-				// 全プリミティブを合成し、１つのメッシュにする
-				UINT _currentVertexIdx = 0;
-				UINT _currentFaceIdx = 0;
-				for (UINT _priIdx = 0; _priIdx < _tmpPrimitives.size(); ++_priIdx)
-				{
-					// 参照先確保
-					const auto& _primitive = _tmpPrimitives[_priIdx];
-
-					// 頂点バッファの合成
-					if (_primitive->vertices.size() >= 1)
-					{
-						UINT _st = static_cast<UINT>(_destMesh.vertices.size());
-						_destMesh.vertices.resize(_destMesh.vertices.size() + _primitive->vertices.size());
-						memcpy(&_destMesh.vertices[_st],
-							&_primitive->vertices[0], _primitive->vertices.size() * sizeof(Engine::Resource::MeshVertex8bit)
-						);
-					}
-
-					// インデックス合成
-					if (_primitive->faces.size() >= 1)
-					{
-						UINT _st = static_cast<UINT>(_destMesh.faces.size());
-						_destMesh.faces.resize(_destMesh.faces.size() + _primitive->faces.size());
-						for (UINT _faceIdx = 0; _faceIdx < _primitive->faces.size(); ++_faceIdx)
-						{
-							_destMesh.faces[_st + _faceIdx].idx[0] = _primitive->faces[_faceIdx].idx[0] + _currentVertexIdx;
-							_destMesh.faces[_st + _faceIdx].idx[1] = _primitive->faces[_faceIdx].idx[1] + _currentVertexIdx;
-							_destMesh.faces[_st + _faceIdx].idx[2] = _primitive->faces[_faceIdx].idx[2] + _currentVertexIdx;
-						}
-					}
-
-					// サブセット
-					_destMesh.subsets[_priIdx].faceCount += static_cast<UINT>(_primitive->faces.size());		// 面数を加算
-
-					// 頂点数・面数を次の開始位置に設定
-					_currentVertexIdx += static_cast<UINT>(_primitive->vertices.size());
-					_currentFaceIdx += static_cast<UINT>(_primitive->faces.size());
-				}
-
-				// このプリミティブの作業を終了
-				_tmpPrimitives.clear();
-
-				// サブセットのオフセットをもとめる
-				UINT _offset = 0;
-				for (UINT _priIdx = 0; _priIdx < _destMesh.subsets.size(); ++_priIdx)
-				{
-					_destMesh.subsets[_priIdx].faceStart = _offset;		// 面描画の開始Index
-					_offset += _destMesh.subsets[_priIdx].faceCount;		// 次のプリミティブの開始位置設定
-				}
+				// マテリアルごとのサブセットにまとめて、1つのメッシュにする
+				MergePrimitives(_tmpPrimitives, _destMesh);
 
 				// メッシュ配列へ登録し、ノードから参照させる
 				_destNode->meshIndex = static_cast<int>(a_dest.meshes.size());
 				a_dest.meshes.push_back(std::move(_destMesh));
+			}
+		}
+
+		//======================================================================================
+		// アニメーションのキー
+		//
+		// 時間は元が60fpsとして変換する。値の並びは補間で違う :
+		//   STEP / LINEAR : 値だけが並ぶ
+		//   CUBICSPLINE   : (入りの接線, 値, 出の接線) が並ぶので、値は2つ目
+		// 知らない補間のキーは読まない(時間の長さには数える)
+		//======================================================================================
+		float ReadKeyTime(GLTFBufferGetter& a_timeGetter, UINT a_keyIdx, float& a_refMaxLength)
+		{
+			const float _time = a_timeGetter.GetValue_Float(a_keyIdx) * 60.0f;
+			if (_time > a_refMaxLength)
+			{
+				a_refMaxLength = _time;
+			}
+			return _time;
+		}
+
+		// 値1つぶんの要素数から、キー1つぶんの間隔と値の位置を決める
+		bool GetKeyValueLayout(const std::string& a_interpolation, UINT a_components, UINT& a_outStride, UINT& a_outOffset)
+		{
+			if (a_interpolation == "STEP" || a_interpolation == "LINEAR")
+			{
+				a_outStride = a_components;
+				a_outOffset = 0;
+				return true;
+			}
+			if (a_interpolation == "CUBICSPLINE")
+			{
+				a_outStride = a_components * 3;
+				a_outOffset = a_components;
+				return true;
+			}
+			return false;
+		}
+
+		void ReadVector3Keys(
+			GLTFBufferGetter& a_timeGetter,
+			GLTFBufferGetter& a_valueGetter,
+			const std::string& a_interpolation,
+			std::vector<Engine::Resource::AnimationKeyVector3>& a_outKeys,
+			float& a_refMaxLength)
+		{
+			UINT _stride = 0;
+			UINT _offset = 0;
+			const bool _isKnown = GetKeyValueLayout(a_interpolation, 3, _stride, _offset);
+
+			for (UINT _kIdx = 0; _kIdx < a_timeGetter.GetAccsessor()->count; ++_kIdx)
+			{
+				Engine::Resource::AnimationKeyVector3 _vec;
+				_vec.time = ReadKeyTime(a_timeGetter, _kIdx, a_refMaxLength);
+				if (!_isKnown) continue;
+
+				_vec.vec.x = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 0);
+				_vec.vec.y = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 1);
+				_vec.vec.z = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 2);
+				a_outKeys.push_back(_vec);
+			}
+		}
+
+		void ReadQuaternionKeys(
+			GLTFBufferGetter& a_timeGetter,
+			GLTFBufferGetter& a_valueGetter,
+			const std::string& a_interpolation,
+			std::vector<Engine::Resource::AnimationKeyQuaternion>& a_outKeys,
+			float& a_refMaxLength)
+		{
+			UINT _stride = 0;
+			UINT _offset = 0;
+			const bool _isKnown = GetKeyValueLayout(a_interpolation, 4, _stride, _offset);
+
+			for (UINT _kIdx = 0; _kIdx < a_timeGetter.GetAccsessor()->count; ++_kIdx)
+			{
+				Engine::Resource::AnimationKeyQuaternion _quat;
+				_quat.time = ReadKeyTime(a_timeGetter, _kIdx, a_refMaxLength);
+				if (!_isKnown) continue;
+
+				_quat.quat.x = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 0);
+				_quat.quat.y = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 1);
+				_quat.quat.z = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 2);
+				_quat.quat.w = a_valueGetter.GetValue_Float(_kIdx * _stride + _offset + 3);
+				a_outKeys.push_back(_quat);
 			}
 		}
 
@@ -740,120 +838,18 @@ namespace Engine::Resource::GLTF
 					GLTFBufferGetter _timeGetter(&a_model, _sampler.input);		// 時間アクセサ
 					GLTFBufferGetter _valueGetter(&a_model, _sampler.output);	// データアクセサ
 
-					// 座標のアニメーションノード設定
+					// 座標・拡縮・回転のキー
 					if (_channel.target_path == "translation")
 					{
-						for (UINT _kIdx = 0; _kIdx < _timeGetter.GetAccsessor()->count; ++_kIdx)
-						{
-							Engine::Resource::AnimationKeyVector3 _vec;
-
-							// 時間
-							_vec.time = _timeGetter.GetValue_Float(_kIdx) * 60.0f;		// 元が60fpsとして変換
-							if (_vec.time > _dstAnimation.maxLength)
-							{
-								_dstAnimation.maxLength = _vec.time;
-							}
-
-							// 値
-							if (_sampler.interpolation == "STEP")
-							{
-								_vec.vec.x = _valueGetter.GetValue_Float(_kIdx * 3 + 0);
-								_vec.vec.y = _valueGetter.GetValue_Float(_kIdx * 3 + 1);
-								_vec.vec.z = _valueGetter.GetValue_Float(_kIdx * 3 + 2);
-								_destAnimaNode.translations.push_back(_vec);						// 保存
-							}
-							else if (_sampler.interpolation == "LINEAR")
-							{
-								_vec.vec.x = _valueGetter.GetValue_Float(_kIdx * 3 + 0);
-								_vec.vec.y = _valueGetter.GetValue_Float(_kIdx * 3 + 1);
-								_vec.vec.z = _valueGetter.GetValue_Float(_kIdx * 3 + 2);
-								_destAnimaNode.translations.push_back(_vec);						// 保存
-							}
-							else if (_sampler.interpolation == "CUBICSPLINE")
-							{
-								_vec.vec.x = _valueGetter.GetValue_Float(_kIdx * 9 + 3);
-								_vec.vec.y = _valueGetter.GetValue_Float(_kIdx * 9 + 4);
-								_vec.vec.z = _valueGetter.GetValue_Float(_kIdx * 9 + 5);
-								_destAnimaNode.translations.push_back(_vec);						// 保存
-							}
-						}
+						ReadVector3Keys(_timeGetter, _valueGetter, _sampler.interpolation, _destAnimaNode.translations, _dstAnimation.maxLength);
 					}
 					else if (_channel.target_path == "scale")
 					{
-						for (UINT _kIdx = 0; _kIdx < _timeGetter.GetAccsessor()->count; ++_kIdx)
-						{
-							Engine::Resource::AnimationKeyVector3 _vec;
-
-							// 時間
-							_vec.time = _timeGetter.GetValue_Float(_kIdx) * 60.0f;		// 元が60fpsとして変換
-							if (_vec.time > _dstAnimation.maxLength)
-							{
-								_dstAnimation.maxLength = _vec.time;
-							}
-
-							// 値
-							if (_sampler.interpolation == "STEP")
-							{
-								_vec.vec.x = _valueGetter.GetValue_Float(_kIdx * 3 + 0);
-								_vec.vec.y = _valueGetter.GetValue_Float(_kIdx * 3 + 1);
-								_vec.vec.z = _valueGetter.GetValue_Float(_kIdx * 3 + 2);
-								_destAnimaNode.scales.push_back(_vec);						// 保存
-							}
-							else if (_sampler.interpolation == "LINEAR")
-							{
-								_vec.vec.x = _valueGetter.GetValue_Float(_kIdx * 3 + 0);
-								_vec.vec.y = _valueGetter.GetValue_Float(_kIdx * 3 + 1);
-								_vec.vec.z = _valueGetter.GetValue_Float(_kIdx * 3 + 2);
-								_destAnimaNode.scales.push_back(_vec);						// 保存
-							}
-							else if (_sampler.interpolation == "CUBICSPLINE")
-							{
-								_vec.vec.x = _valueGetter.GetValue_Float(_kIdx * 9 + 3);
-								_vec.vec.y = _valueGetter.GetValue_Float(_kIdx * 9 + 4);
-								_vec.vec.z = _valueGetter.GetValue_Float(_kIdx * 9 + 5);
-								_destAnimaNode.scales.push_back(_vec);						// 保存
-							}
-						}
+						ReadVector3Keys(_timeGetter, _valueGetter, _sampler.interpolation, _destAnimaNode.scales, _dstAnimation.maxLength);
 					}
 					else if (_channel.target_path == "rotation")
 					{
-						for (UINT _kIdx = 0; _kIdx < _timeGetter.GetAccsessor()->count; ++_kIdx)
-						{
-							Engine::Resource::AnimationKeyQuaternion _quat;
-
-							// 時間
-							_quat.time = _timeGetter.GetValue_Float(_kIdx) * 60.0f;		// 元が60fpsとして変換
-							if (_quat.time > _dstAnimation.maxLength)
-							{
-								_dstAnimation.maxLength = _quat.time;
-							}
-
-							// 値
-							if (_sampler.interpolation == "STEP")
-							{
-								_quat.quat.x = _valueGetter.GetValue_Float(_kIdx * 4 + 0);
-								_quat.quat.y = _valueGetter.GetValue_Float(_kIdx * 4 + 1);
-								_quat.quat.z = _valueGetter.GetValue_Float(_kIdx * 4 + 2);
-								_quat.quat.w = _valueGetter.GetValue_Float(_kIdx * 4 + 3);
-								_destAnimaNode.rotations.push_back(_quat);						// 保存
-							}
-							else if (_sampler.interpolation == "LINEAR")
-							{
-								_quat.quat.x = _valueGetter.GetValue_Float(_kIdx * 4 + 0);
-								_quat.quat.y = _valueGetter.GetValue_Float(_kIdx * 4 + 1);
-								_quat.quat.z = _valueGetter.GetValue_Float(_kIdx * 4 + 2);
-								_quat.quat.w = _valueGetter.GetValue_Float(_kIdx * 4 + 3);
-								_destAnimaNode.rotations.push_back(_quat);						// 保存
-							}
-							else if (_sampler.interpolation == "CUBICSPLINE")
-							{
-								_quat.quat.x = _valueGetter.GetValue_Float(_kIdx * 12 + 4);
-								_quat.quat.y = _valueGetter.GetValue_Float(_kIdx * 12 + 5);
-								_quat.quat.z = _valueGetter.GetValue_Float(_kIdx * 12 + 6);
-								_quat.quat.w = _valueGetter.GetValue_Float(_kIdx * 12 + 7);
-								_destAnimaNode.rotations.push_back(_quat);						// 保存
-							}
-						}
+						ReadQuaternionKeys(_timeGetter, _valueGetter, _sampler.interpolation, _destAnimaNode.rotations, _dstAnimation.maxLength);
 					}
 				}
 
