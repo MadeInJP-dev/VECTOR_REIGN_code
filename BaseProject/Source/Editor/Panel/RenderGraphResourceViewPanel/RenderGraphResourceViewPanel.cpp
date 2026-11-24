@@ -90,6 +90,258 @@ namespace Editor
 
 			return ImGui::ColorConvertFloat4ToU32(ImVec4(_r, _g, _b, 1.0f));
 		}
+
+		//==================================================================================
+		// 使い回しの表(DrawAliasingTimeline)の盤面
+		//
+		// 横がパスの実行順、縦が席。等間隔の表示と、バイト実寸の表示がある
+		//==================================================================================
+		constexpr float TIMELINE_GUTTER_W = 104.f;		// 左端の席ラベル
+		constexpr float TIMELINE_HEADER_H = 20.f;		// 上端のパス番号
+		constexpr float TIMELINE_BYTE_VIEW_H = 340.f;	// バイト実寸のときの高さ
+
+		struct TimelineCanvas
+		{
+			const Graphics::Pipeline::AliasingReport* pReport = nullptr;
+			ImDrawList* pDraw = nullptr;
+			ImVec2 origin = {};
+			float trackX = 0.f;			// 帯の左端
+			float trackY = 0.f;			// 帯の上端
+			float trackW = 0.f;
+			float tracksH = 0.f;
+			float passWidth = 0.f;
+			float slotHeight = 0.f;
+			bool isByteScale = false;
+			bool isCanvasHovered = false;
+			ImVec2 mousePos = {};
+			uint32_t hoveredSlot = static_cast<uint32_t>(-1);
+
+			// バイト数を高さへ。実寸表示のときだけ使う
+			float BytesToY(uint64_t a_bytes) const
+			{
+				if (pReport->heapSize == 0) return trackY;
+				return trackY + (static_cast<float>(a_bytes) / static_cast<float>(pReport->heapSize)) * tracksH;
+			}
+
+			// 席が押さえている範囲
+			void SlotBand(uint32_t a_slotIndex, float& a_outY0, float& a_outY1) const
+			{
+				if (isByteScale)
+				{
+					const auto& _slot = pReport->slots[a_slotIndex];
+					a_outY0 = BytesToY(_slot.offset);
+					a_outY1 = BytesToY(_slot.offset + _slot.reservedSize);
+					return;
+				}
+
+				a_outY0 = trackY + a_slotIndex * slotHeight;
+				a_outY1 = a_outY0 + slotHeight;
+			}
+
+			// リソースが実際に使う範囲
+			void EntryBand(const Graphics::Pipeline::AliasingReportEntry& a_entry, float& a_outY0, float& a_outY1) const
+			{
+				if (isByteScale)
+				{
+					a_outY0 = BytesToY(a_entry.offset);
+					a_outY1 = BytesToY(a_entry.offset + a_entry.size);
+					return;
+				}
+
+				SlotBand(a_entry.slotIndex, a_outY0, a_outY1);
+				a_outY0 += 2.f;
+				a_outY1 -= 2.f;
+			}
+		};
+
+		// カーソルが乗っている席(乗っていなければ -1)
+		uint32_t FindHoveredSlot(const TimelineCanvas& a_canvas)
+		{
+			if (!a_canvas.isCanvasHovered || a_canvas.mousePos.x < a_canvas.trackX) return static_cast<uint32_t>(-1);
+
+			const uint32_t _slotCount = static_cast<uint32_t>(a_canvas.pReport->slots.size());
+			for (uint32_t _slot = 0; _slot < _slotCount; ++_slot)
+			{
+				float _y0 = 0.f, _y1 = 0.f;
+				a_canvas.SlotBand(_slot, _y0, _y1);
+
+				if (a_canvas.mousePos.y >= _y0 && a_canvas.mousePos.y < _y1) return _slot;
+			}
+			return static_cast<uint32_t>(-1);
+		}
+
+		// 席の帯 : 押さえているぶん
+		void DrawSlotBands(const TimelineCanvas& a_canvas)
+		{
+			const uint32_t _slotCount = static_cast<uint32_t>(a_canvas.pReport->slots.size());
+			for (uint32_t _slot = 0; _slot < _slotCount; ++_slot)
+			{
+				float _y0 = 0.f, _y1 = 0.f;
+				a_canvas.SlotBand(_slot, _y0, _y1);
+
+				const bool _isHovered = (_slot == a_canvas.hoveredSlot);
+
+				a_canvas.pDraw->AddRectFilled(
+					ImVec2(a_canvas.trackX, _y0), ImVec2(a_canvas.trackX + a_canvas.trackW, _y1),
+					_isHovered ? IM_COL32(70, 74, 86, 255) : IM_COL32(46, 48, 56, 255));
+
+				// 席のラベル : 押さえたぶんと、実際に使われた最大
+				const auto& _slotInfo = a_canvas.pReport->slots[_slot];
+
+				char _label[96] = {};
+				snprintf(_label, sizeof(_label), "Slot %u", _slot);
+				a_canvas.pDraw->AddText(ImVec2(a_canvas.origin.x + 4.f, _y0 + 2.f), IM_COL32(220, 220, 225, 255), _label);
+
+				// 実寸のときは、押さえたぶんと使ったぶんの差が高さに出る
+				if (a_canvas.isByteScale && (_y1 - _y0) > 26.f)
+				{
+					snprintf(_label, sizeof(_label), "%s", ToByteText(_slotInfo.reservedSize).c_str());
+					a_canvas.pDraw->AddText(ImVec2(a_canvas.origin.x + 4.f, _y0 + 16.f), IM_COL32(150, 150, 158, 255), _label);
+				}
+			}
+		}
+
+		// パスの区切りと番号。番号は詰まると読めないので、幅に応じて間引く
+		void DrawPassLines(const TimelineCanvas& a_canvas, uint32_t a_passCount)
+		{
+			const int _labelStep = (a_canvas.passWidth < 26.f) ? 5 : 1;
+
+			for (uint32_t _pass = 0; _pass <= a_passCount; ++_pass)
+			{
+				const float _x = a_canvas.trackX + _pass * a_canvas.passWidth;
+
+				a_canvas.pDraw->AddLine(
+					ImVec2(_x, a_canvas.trackY), ImVec2(_x, a_canvas.trackY + a_canvas.tracksH),
+					IM_COL32(255, 255, 255, 18));
+
+				if (_pass >= a_passCount) continue;
+				if ((_pass % _labelStep) != 0) continue;
+
+				char _num[16] = {};
+				snprintf(_num, sizeof(_num), "%u", _pass);
+				a_canvas.pDraw->AddText(ImVec2(_x + 3.f, a_canvas.origin.y + 3.f), IM_COL32(160, 160, 170, 255), _num);
+			}
+		}
+
+		// リソースの矩形。カーソルが乗っているものを返す
+		const Graphics::Pipeline::AliasingReportEntry* DrawEntries(const TimelineCanvas& a_canvas)
+		{
+			const Graphics::Pipeline::AliasingReportEntry* _pHoveredEntry = nullptr;
+
+			uint32_t _prevSlot = static_cast<uint32_t>(-1);
+			uint32_t _orderInSlot = 0;
+
+			for (const auto& _entry : a_canvas.pReport->entries)
+			{
+				// 席ごとに何番目かを数える(entries は席順・実行順に並んでいる)
+				if (_entry.slotIndex != _prevSlot) { _prevSlot = _entry.slotIndex; _orderInSlot = 0; }
+				else ++_orderInSlot;
+
+				// 生存区間は閉区間なので、最後のパスのマスの右端まで塗る
+				const float _x0 = a_canvas.trackX + _entry.firstPassIndex * a_canvas.passWidth;
+				const float _x1 = a_canvas.trackX + (_entry.lastPassIndex + 1) * a_canvas.passWidth;
+
+				float _y0 = 0.f, _y1 = 0.f;
+				a_canvas.EntryBand(_entry, _y0, _y1);
+
+				// 実寸だと1pxを割ることがあるので、見える高さは残す
+				if ((_y1 - _y0) < 3.f) _y1 = _y0 + 3.f;
+
+				const bool _isDimmed = (a_canvas.hoveredSlot != static_cast<uint32_t>(-1)) && (_entry.slotIndex != a_canvas.hoveredSlot);
+				const ImU32 _color = ToSlotColor(_entry.slotIndex, _orderInSlot, _isDimmed);
+
+				a_canvas.pDraw->AddRectFilled(ImVec2(_x0, _y0), ImVec2(_x1, _y1), _color, 3.f);
+				a_canvas.pDraw->AddRect(ImVec2(_x0, _y0), ImVec2(_x1, _y1), IM_COL32(0, 0, 0, 90), 3.f);
+
+				// 名前 : 枠からはみ出さないように切る
+				if ((_x1 - _x0) > 26.f && (_y1 - _y0) > 12.f)
+				{
+					a_canvas.pDraw->PushClipRect(ImVec2(_x0 + 2.f, _y0), ImVec2(_x1 - 2.f, _y1), true);
+					a_canvas.pDraw->AddText(ImVec2(_x0 + 4.f, _y0 + 1.f), IM_COL32(16, 16, 20, 255), _entry.name.c_str());
+					a_canvas.pDraw->PopClipRect();
+				}
+
+				// カーソルが乗っているものを覚えておく
+				if (a_canvas.isCanvasHovered &&
+					a_canvas.mousePos.x >= _x0 && a_canvas.mousePos.x < _x1 &&
+					a_canvas.mousePos.y >= _y0 && a_canvas.mousePos.y < _y1)
+				{
+					_pHoveredEntry = &_entry;
+				}
+			}
+			return _pHoveredEntry;
+		}
+
+		//==================================================================================
+		// エイリアシングバリアの印
+		//
+		// 席の使い手が入れ替わるところに実際に積まれたバリア。
+		// 継ぎ目に印が無ければ張り忘れ
+		//==================================================================================
+		void DrawBarrierMarks(const TimelineCanvas& a_canvas)
+		{
+			for (const auto& _barrier : a_canvas.pReport->barriers)
+			{
+				// バリアが指している後続リソースの席を探す
+				const Graphics::Pipeline::AliasingReportEntry* _pAfter = nullptr;
+				for (const auto& _entry : a_canvas.pReport->entries)
+				{
+					if (_entry.resourceID != _barrier.after) continue;
+					_pAfter = &_entry;
+					break;
+				}
+				if (!_pAfter) continue;
+
+				float _y0 = 0.f, _y1 = 0.f;
+				a_canvas.SlotBand(_pAfter->slotIndex, _y0, _y1);
+
+				const float _x = a_canvas.trackX + _barrier.passIndex * a_canvas.passWidth;
+
+				// 下向きの三角を継ぎ目へ置く
+				a_canvas.pDraw->AddTriangleFilled(
+					ImVec2(_x - 5.f, _y0 - 6.f),
+					ImVec2(_x + 5.f, _y0 - 6.f),
+					ImVec2(_x, _y0 + 1.f),
+					IM_COL32(255, 214, 100, 255));
+			}
+		}
+
+		// カーソルが乗っているリソースの説明
+		void DrawEntryTooltip(const Graphics::Pipeline::AliasingReportEntry& a_entry, const Graphics::Pipeline::AliasingReport& a_report)
+		{
+			ImGui::BeginTooltip();
+
+			ImGui::Text("%s", a_entry.name.c_str());
+			ImGui::Separator();
+
+			ImGui::Text("Slot %u", a_entry.slotIndex);
+			Engine::EditorField::Value("区間", "#%u -> #%u (%u パス)", a_entry.firstPassIndex, a_entry.lastPassIndex, a_entry.lastPassIndex - a_entry.firstPassIndex + 1);
+
+			if (a_entry.firstPassIndex < a_report.passNames.size())
+			{
+				ImGui::TextDisabled("  始 : %s", a_report.passNames[a_entry.firstPassIndex].c_str());
+			}
+			if (a_entry.lastPassIndex < a_report.passNames.size())
+			{
+				ImGui::TextDisabled("  終 : %s", a_report.passNames[a_entry.lastPassIndex].c_str());
+			}
+
+			Engine::EditorField::Value("大きさ", "%s", ToByteText(a_entry.size).c_str());
+			Engine::EditorField::Value("位置", "%s", ToByteText(a_entry.offset).c_str());
+
+			// 同じ席を直前に使っていた相手 : バリアの before になっているもの
+			ImGui::Separator();
+			if (!a_entry.prevName.empty())
+			{
+				ImGui::Text("この席を直前に使っていたのは %s", a_entry.prevName.c_str());
+			}
+			else
+			{
+				ImGui::TextDisabled("この席の一人目(バリア不要)");
+			}
+
+			ImGui::EndTooltip();
+		}
 	}
 
 	//======================================================================================
@@ -374,251 +626,44 @@ namespace Editor
 			return;
 		}
 
-		constexpr float GUTTER_W = 104.f;		// 左端の席ラベル
-		constexpr float HEADER_H = 20.f;		// 上端のパス番号
-		constexpr float BYTE_VIEW_H = 340.f;	// バイト実寸のときの高さ
-
 		const float _trackW = _passCount * m_passWidth;
-		const float _tracksH = m_isByteScale ? BYTE_VIEW_H : (_slotCount * m_slotHeight);
+		const float _tracksH = m_isByteScale ? TIMELINE_BYTE_VIEW_H : (_slotCount * m_slotHeight);
 
-		const ImVec2 _canvasSize(GUTTER_W + _trackW, HEADER_H + _tracksH);
+		const ImVec2 _canvasSize(TIMELINE_GUTTER_W + _trackW, TIMELINE_HEADER_H + _tracksH);
 
 		// 縦横どちらもはみ出るので、専用の枠に入れてスクロールさせる
 		const float _viewH = std::min(_canvasSize.y + 20.f, 460.f);
 
 		if (ImGui::BeginChild("AliasingTimeline", ImVec2(0.f, _viewH), true, ImGuiWindowFlags_HorizontalScrollbar))
 		{
-			ImDrawList* _pDraw = ImGui::GetWindowDrawList();
-			const ImVec2 _origin = ImGui::GetCursorScreenPos();
+			TimelineCanvas _canvas = {};
+			_canvas.pReport = &a_report;
+			_canvas.pDraw = ImGui::GetWindowDrawList();
+			_canvas.origin = ImGui::GetCursorScreenPos();
 
 			// 当たり判定は矩形ごとに置かず、盤面ごと1つで取って座標から逆算する
 			ImGui::InvisibleButton("AliasingCanvas", _canvasSize);
-			const bool _isCanvasHovered = ImGui::IsItemHovered();
-			const ImVec2 _mousePos = ImGui::GetIO().MousePos;
+			_canvas.isCanvasHovered = ImGui::IsItemHovered();
+			_canvas.mousePos = ImGui::GetIO().MousePos;
 
-			const float _trackX = _origin.x + GUTTER_W;
-			const float _trackY = _origin.y + HEADER_H;
+			_canvas.trackX = _canvas.origin.x + TIMELINE_GUTTER_W;
+			_canvas.trackY = _canvas.origin.y + TIMELINE_HEADER_H;
+			_canvas.trackW = _trackW;
+			_canvas.tracksH = _tracksH;
+			_canvas.passWidth = m_passWidth;
+			_canvas.slotHeight = m_slotHeight;
+			_canvas.isByteScale = m_isByteScale;
 
-			// バイト数を高さへ。実寸表示のときだけ使う
-			auto _bytesToY = [&](uint64_t a_bytes) -> float
-				{
-					if (a_report.heapSize == 0) return _trackY;
-					return _trackY + (static_cast<float>(a_bytes) / static_cast<float>(a_report.heapSize)) * _tracksH;
-				};
-
-			// 席が押さえている範囲
-			auto _slotBand = [&](uint32_t a_slotIndex, float& a_outY0, float& a_outY1)
-				{
-					if (m_isByteScale)
-					{
-						const auto& _slot = a_report.slots[a_slotIndex];
-						a_outY0 = _bytesToY(_slot.offset);
-						a_outY1 = _bytesToY(_slot.offset + _slot.reservedSize);
-						return;
-					}
-
-					a_outY0 = _trackY + a_slotIndex * m_slotHeight;
-					a_outY1 = a_outY0 + m_slotHeight;
-				};
-
-			// リソースが実際に使う範囲
-			auto _entryBand = [&](const Graphics::Pipeline::AliasingReportEntry& a_entry, float& a_outY0, float& a_outY1)
-				{
-					if (m_isByteScale)
-					{
-						a_outY0 = _bytesToY(a_entry.offset);
-						a_outY1 = _bytesToY(a_entry.offset + a_entry.size);
-						return;
-					}
-
-					_slotBand(a_entry.slotIndex, a_outY0, a_outY1);
-					a_outY0 += 2.f;
-					a_outY1 -= 2.f;
-				};
-
-			//------------------------------------------------------------------------------
 			// カーソルが乗っている席を先に決める : 同じ席のものをまとめて強調する
-			//------------------------------------------------------------------------------
-			m_hoveredSlot = static_cast<uint32_t>(-1);
-			if (_isCanvasHovered && _mousePos.x >= _trackX)
-			{
-				for (uint32_t _slot = 0; _slot < _slotCount; ++_slot)
-				{
-					float _y0 = 0.f, _y1 = 0.f;
-					_slotBand(_slot, _y0, _y1);
+			m_hoveredSlot = FindHoveredSlot(_canvas);
+			_canvas.hoveredSlot = m_hoveredSlot;
 
-					if (_mousePos.y >= _y0 && _mousePos.y < _y1) { m_hoveredSlot = _slot; break; }
-				}
-			}
+			DrawSlotBands(_canvas);
+			DrawPassLines(_canvas, _passCount);
+			const Graphics::Pipeline::AliasingReportEntry* _pHoveredEntry = DrawEntries(_canvas);
+			DrawBarrierMarks(_canvas);
 
-			//------------------------------------------------------------------------------
-			// 席の帯 : 押さえているぶん
-			//------------------------------------------------------------------------------
-			for (uint32_t _slot = 0; _slot < _slotCount; ++_slot)
-			{
-				float _y0 = 0.f, _y1 = 0.f;
-				_slotBand(_slot, _y0, _y1);
-
-				const bool _isHovered = (_slot == m_hoveredSlot);
-
-				_pDraw->AddRectFilled(
-					ImVec2(_trackX, _y0), ImVec2(_trackX + _trackW, _y1),
-					_isHovered ? IM_COL32(70, 74, 86, 255) : IM_COL32(46, 48, 56, 255));
-
-				// 席のラベル : 押さえたぶんと、実際に使われた最大
-				const auto& _slotInfo = a_report.slots[_slot];
-
-				char _label[96] = {};
-				snprintf(_label, sizeof(_label), "Slot %u", _slot);
-				_pDraw->AddText(ImVec2(_origin.x + 4.f, _y0 + 2.f), IM_COL32(220, 220, 225, 255), _label);
-
-				// 実寸のときは、押さえたぶんと使ったぶんの差が高さに出る
-				if (m_isByteScale && (_y1 - _y0) > 26.f)
-				{
-					snprintf(_label, sizeof(_label), "%s", ToByteText(_slotInfo.reservedSize).c_str());
-					_pDraw->AddText(ImVec2(_origin.x + 4.f, _y0 + 16.f), IM_COL32(150, 150, 158, 255), _label);
-				}
-			}
-
-			//------------------------------------------------------------------------------
-			// パスの区切りと番号
-			//------------------------------------------------------------------------------
-			// 番号は詰まると読めないので、幅に応じて間引く
-			const int _labelStep = (m_passWidth < 26.f) ? 5 : 1;
-
-			for (uint32_t _pass = 0; _pass <= _passCount; ++_pass)
-			{
-				const float _x = _trackX + _pass * m_passWidth;
-
-				_pDraw->AddLine(
-					ImVec2(_x, _trackY), ImVec2(_x, _trackY + _tracksH),
-					IM_COL32(255, 255, 255, 18));
-
-				if (_pass >= _passCount) continue;
-				if ((_pass % _labelStep) != 0) continue;
-
-				char _num[16] = {};
-				snprintf(_num, sizeof(_num), "%u", _pass);
-				_pDraw->AddText(ImVec2(_x + 3.f, _origin.y + 3.f), IM_COL32(160, 160, 170, 255), _num);
-			}
-
-			//------------------------------------------------------------------------------
-			// リソースの矩形
-			//------------------------------------------------------------------------------
-			const Graphics::Pipeline::AliasingReportEntry* _pHoveredEntry = nullptr;
-
-			uint32_t _prevSlot = static_cast<uint32_t>(-1);
-			uint32_t _orderInSlot = 0;
-
-			for (const auto& _entry : a_report.entries)
-			{
-				// 席ごとに何番目かを数える(entries は席順・実行順に並んでいる)
-				if (_entry.slotIndex != _prevSlot) { _prevSlot = _entry.slotIndex; _orderInSlot = 0; }
-				else ++_orderInSlot;
-
-				// 生存区間は閉区間なので、最後のパスのマスの右端まで塗る
-				const float _x0 = _trackX + _entry.firstPassIndex * m_passWidth;
-				const float _x1 = _trackX + (_entry.lastPassIndex + 1) * m_passWidth;
-
-				float _y0 = 0.f, _y1 = 0.f;
-				_entryBand(_entry, _y0, _y1);
-
-				// 実寸だと1pxを割ることがあるので、見える高さは残す
-				if ((_y1 - _y0) < 3.f) _y1 = _y0 + 3.f;
-
-				const bool _isDimmed = (m_hoveredSlot != static_cast<uint32_t>(-1)) && (_entry.slotIndex != m_hoveredSlot);
-				const ImU32 _color = ToSlotColor(_entry.slotIndex, _orderInSlot, _isDimmed);
-
-				_pDraw->AddRectFilled(ImVec2(_x0, _y0), ImVec2(_x1, _y1), _color, 3.f);
-				_pDraw->AddRect(ImVec2(_x0, _y0), ImVec2(_x1, _y1), IM_COL32(0, 0, 0, 90), 3.f);
-
-				// 名前 : 枠からはみ出さないように切る
-				if ((_x1 - _x0) > 26.f && (_y1 - _y0) > 12.f)
-				{
-					_pDraw->PushClipRect(ImVec2(_x0 + 2.f, _y0), ImVec2(_x1 - 2.f, _y1), true);
-					_pDraw->AddText(ImVec2(_x0 + 4.f, _y0 + 1.f), IM_COL32(16, 16, 20, 255), _entry.name.c_str());
-					_pDraw->PopClipRect();
-				}
-
-				// カーソルが乗っているものを覚えておく
-				if (_isCanvasHovered &&
-					_mousePos.x >= _x0 && _mousePos.x < _x1 &&
-					_mousePos.y >= _y0 && _mousePos.y < _y1)
-				{
-					_pHoveredEntry = &_entry;
-				}
-			}
-
-			//------------------------------------------------------------------------------
-			// エイリアシングバリアの印
-			//
-			// 席の使い手が入れ替わるところに実際に積まれたバリア。
-			// 継ぎ目に印が無ければ張り忘れ
-			//------------------------------------------------------------------------------
-			for (const auto& _barrier : a_report.barriers)
-			{
-				// バリアが指している後続リソースの席を探す
-				const Graphics::Pipeline::AliasingReportEntry* _pAfter = nullptr;
-				for (const auto& _entry : a_report.entries)
-				{
-					if (_entry.resourceID != _barrier.after) continue;
-					_pAfter = &_entry;
-					break;
-				}
-				if (!_pAfter) continue;
-
-				float _y0 = 0.f, _y1 = 0.f;
-				_slotBand(_pAfter->slotIndex, _y0, _y1);
-
-				const float _x = _trackX + _barrier.passIndex * m_passWidth;
-
-				// 下向きの三角を継ぎ目へ置く
-				_pDraw->AddTriangleFilled(
-					ImVec2(_x - 5.f, _y0 - 6.f),
-					ImVec2(_x + 5.f, _y0 - 6.f),
-					ImVec2(_x, _y0 + 1.f),
-					IM_COL32(255, 214, 100, 255));
-			}
-
-			//------------------------------------------------------------------------------
-			// ツールチップ
-			//------------------------------------------------------------------------------
-			if (_pHoveredEntry)
-			{
-				ImGui::BeginTooltip();
-
-				ImGui::Text("%s", _pHoveredEntry->name.c_str());
-				ImGui::Separator();
-
-				ImGui::Text("Slot %u", _pHoveredEntry->slotIndex);
-				Engine::EditorField::Value("区間", "#%u -> #%u (%u パス)", _pHoveredEntry->firstPassIndex, _pHoveredEntry->lastPassIndex, _pHoveredEntry->lastPassIndex - _pHoveredEntry->firstPassIndex + 1);
-
-				if (_pHoveredEntry->firstPassIndex < a_report.passNames.size())
-				{
-					ImGui::TextDisabled("  始 : %s", a_report.passNames[_pHoveredEntry->firstPassIndex].c_str());
-				}
-				if (_pHoveredEntry->lastPassIndex < a_report.passNames.size())
-				{
-					ImGui::TextDisabled("  終 : %s", a_report.passNames[_pHoveredEntry->lastPassIndex].c_str());
-				}
-
-				Engine::EditorField::Value("大きさ", "%s", ToByteText(_pHoveredEntry->size).c_str());
-				Engine::EditorField::Value("位置", "%s", ToByteText(_pHoveredEntry->offset).c_str());
-
-				// 同じ席を直前に使っていた相手 : バリアの before になっているもの
-				if (!_pHoveredEntry->prevName.empty())
-				{
-					ImGui::Separator();
-					ImGui::Text("この席を直前に使っていたのは %s", _pHoveredEntry->prevName.c_str());
-				}
-				else
-				{
-					ImGui::Separator();
-					ImGui::TextDisabled("この席の一人目(バリア不要)");
-				}
-
-				ImGui::EndTooltip();
-			}
+			if (_pHoveredEntry) DrawEntryTooltip(*_pHoveredEntry, a_report);
 		}
 		ImGui::EndChild();
 	}
