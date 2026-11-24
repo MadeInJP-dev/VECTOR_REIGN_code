@@ -72,7 +72,7 @@
                 "Type": "Button"
             },
             {
-                "Action": "InputGuid",
+                "Action": "InputGuide",
                 "Key": 22549,
                 "Type": "Button"
             },
@@ -176,7 +176,7 @@
                 "Type": "Button"
             },
             {
-                "Action": "InputGuid",
+                "Action": "InputGuide",
                 "Key": 9,
                 "Type": "Button"
             },

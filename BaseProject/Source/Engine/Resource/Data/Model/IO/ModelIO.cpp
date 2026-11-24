@@ -67,7 +67,7 @@ namespace Engine::Resource::ModelIO
 		/// <param name="a_option">追加設定</param>
 		/// <param name="a_sub">中身</param>
 		/// <param name="a_isFull">全部入りで書くか(偽なら目録)</param>
-		/// <returns>読み込みで形式の印が合わなかったら false(古い形)</returns>
+		/// <returns>読み込みで形式の印が合わなかったら false</returns>
 		bool ArchiveModelFile(
 			Persistence::Archive& a_ar,
 			ModelAssetData& a_asset,
@@ -337,8 +337,8 @@ namespace Engine::Resource::ModelIO
 			}
 			if (!_isCurrent)
 			{
-				// 古い形(中身を別のファイルに書いていた)。元の .gltf から書き出し直すこと
-				ENGINE_WARNING("[Model] 古い形のモデルなので読めません(書き出し直してください) : %s", a_filePath.c_str());
+				// 形式の印が合わない(壊れているか、別の形式)。元の .gltf から書き出し直すこと
+				ENGINE_WARNING("[Model] 形式の合わないモデルなので読めません(書き出し直してください) : %s", a_filePath.c_str());
 				return Model();
 			}
 

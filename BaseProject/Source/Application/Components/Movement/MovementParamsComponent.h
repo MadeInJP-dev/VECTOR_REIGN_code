@@ -46,11 +46,7 @@ struct Engine::ECS::ComponentTraits<App::Component::MovementParamsComponent>
 		a_ar.Field("acceleration", _comp.acceleration);
 		a_ar.Field("deceleration", _comp.deceleration);
 
-		// 後から足したもの : 古いバイナリには無いので読まない(既定の 0 = moveSpeed のまま)
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("groundSpeed", _comp.groundSpeed);
-		}
+		a_ar.Field("groundSpeed", _comp.groundSpeed);
 	}
 
 	static void Edit(CompEditContext& a_context)

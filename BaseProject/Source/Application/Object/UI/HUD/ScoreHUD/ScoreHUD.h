@@ -130,7 +130,7 @@ namespace App::Object
 		int   m_atlasCount   = 10;		// テクスチャに並んでいるコマ数(0〜9 なら 10)
 		float m_digitSpacing = 0.0f;	// 桁と桁の間隔(px)。0 で隙間なく並ぶ
 
-		// ---- 文字で出すとき(保存される。区切りを入れた後に足したもの) ----
+		// ---- 文字で出すとき(保存される) ----
 		EScoreDrawMode   m_drawMode   = EScoreDrawMode::Atlas;		// 出し方
 		uint32_t         m_textDecorationId = 0;					// 数字を流し込む Text の飾り(0 で未選択)
 		EScoreTimeFormat m_timeFormat = EScoreTimeFormat::Clock;	// タイムの書式

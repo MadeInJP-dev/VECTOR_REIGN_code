@@ -229,7 +229,7 @@ namespace Engine::GameObject
 		/// <param name="a_oldParentWorld">これまでの親のワールド行列(親が居なければ単位行列)</param>
 		/// <param name="a_newParentWorld">これからの親のワールド行列(親が居なければ単位行列)</param>
 		/// <remarks>
-		/// 付け替え(ObjectManager::SetParent)と、ローカルで持つ前の古いシーンの読み込み(ObjectSerializer)から呼ばれる。
+		/// 付け替え(ObjectManager::SetParent)から呼ばれる。
 		/// 置き場所を持たないものは何もしなくてよい
 		/// </remarks>
 		virtual void RebaseLocal(const Math::Matrix& /*a_oldParentWorld*/, const Math::Matrix& /*a_newParentWorld*/) {}

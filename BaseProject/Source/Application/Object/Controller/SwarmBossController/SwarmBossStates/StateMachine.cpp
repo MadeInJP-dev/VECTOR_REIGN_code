@@ -25,7 +25,7 @@ namespace App::Object
 			{
 			case ESwarmBossState::Idle:       _name = "待機";                 break;
 			case ESwarmBossState::RandomWalk: _name = "徘徊";                 break;
-			case ESwarmBossState::UperAttack: _name = "アッパー";             break;
+			case ESwarmBossState::UpperAttack: _name = "アッパー";             break;
 			case ESwarmBossState::DiveAttack: _name = "ダイブ";               break;
 			case ESwarmBossState::Charge:     _name = "突進";                 break;
 			case ESwarmBossState::CoilAttack: _name = "巻き付き";             break;
@@ -47,7 +47,7 @@ namespace App::Object
 		// 作ったものから足していく
 		m_upStates.emplace(ESwarmBossState::RandomWalk, std::make_unique<SwarmBossRandomWalkState>());
 		m_upStates.emplace(ESwarmBossState::Charge, std::make_unique<SwarmBossChargeState>());
-		m_upStates.emplace(ESwarmBossState::UperAttack, std::make_unique<SwarmBossUpperAttackState>());
+		m_upStates.emplace(ESwarmBossState::UpperAttack, std::make_unique<SwarmBossUpperAttackState>());
 		m_upStates.emplace(ESwarmBossState::DiveAttack, std::make_unique<SwarmBossDiveAttackState>());
 		m_upStates.emplace(ESwarmBossState::CoilAttack, std::make_unique<SwarmBossCoilAttackState>());
 		m_upStates.emplace(ESwarmBossState::Reorganize, std::make_unique<SwarmBossReorganizeState>());

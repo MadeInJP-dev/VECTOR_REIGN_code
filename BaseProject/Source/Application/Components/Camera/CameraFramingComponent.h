@@ -84,11 +84,7 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraFramingComponent>
 		a_ar.Field("snapDistance",    _comp.snapDistance);
 		a_ar.Field("lookAtRate",      _comp.lookAtRate);
 
-		// 後から足したもの : 古いバイナリには無いので読まない(既定値のまま)
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("minCameraDistance", _comp.minCameraDistance);
-		}
+		a_ar.Field("minCameraDistance", _comp.minCameraDistance);
 	}
 
 	static void Edit(CompEditContext& a_context)

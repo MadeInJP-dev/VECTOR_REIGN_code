@@ -248,20 +248,20 @@ namespace App::Object
 
 	void SwarmBossUpperAttackState::Archive(Engine::Persistence::Archive& a_ar)
 	{
-		// ステートの調整値は同じ階層に並ぶので、名前の頭に UperAttack を付けて区別する
-		a_ar.Field("UperAttackBurrowDepth", m_burrowDepth);
-		a_ar.Field("UperAttackDepthTolerance", m_depthTolerance);
-		a_ar.Field("UperAttackBurrowForward", m_burrowForward);
-		a_ar.Field("UperAttackBurrowThrottle", m_burrowThrottle);
-		a_ar.Field("UperAttackBurrowMaxTime", m_burrowMaxTime);
-		a_ar.Field("UperAttackApproachSpeedScale", m_approachSpeedScale);
-		a_ar.Field("UperAttackUnderDistance", m_underDistance);
-		a_ar.Field("UperAttackApproachMaxTime", m_approachMaxTime);
-		a_ar.Field("UperAttackSpeedScale", m_upperSpeedScale);
-		a_ar.Field("UperAttackOvershootHeight", m_overshootHeight);
-		a_ar.Field("UperAttackMaxTime", m_upperMaxTime);
-		a_ar.Field("UperAttackRecoverTime", m_recoverTime);
-		a_ar.Field("UperAttackRecoverThrottle", m_recoverThrottle);
+		// ステートの調整値は同じ階層に並ぶので、名前の頭に UpperAttack を付けて区別する
+		a_ar.Field("UpperAttackBurrowDepth", m_burrowDepth);
+		a_ar.Field("UpperAttackDepthTolerance", m_depthTolerance);
+		a_ar.Field("UpperAttackBurrowForward", m_burrowForward);
+		a_ar.Field("UpperAttackBurrowThrottle", m_burrowThrottle);
+		a_ar.Field("UpperAttackBurrowMaxTime", m_burrowMaxTime);
+		a_ar.Field("UpperAttackApproachSpeedScale", m_approachSpeedScale);
+		a_ar.Field("UpperAttackUnderDistance", m_underDistance);
+		a_ar.Field("UpperAttackApproachMaxTime", m_approachMaxTime);
+		a_ar.Field("UpperAttackSpeedScale", m_upperSpeedScale);
+		a_ar.Field("UpperAttackOvershootHeight", m_overshootHeight);
+		a_ar.Field("UpperAttackMaxTime", m_upperMaxTime);
+		a_ar.Field("UpperAttackRecoverTime", m_recoverTime);
+		a_ar.Field("UpperAttackRecoverThrottle", m_recoverThrottle);
 	}
 
 	void SwarmBossUpperAttackState::DrawInspector()

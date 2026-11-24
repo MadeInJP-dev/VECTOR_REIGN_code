@@ -450,9 +450,7 @@ namespace Engine::Persistence
 	// =========================================================================
 	namespace
 	{
-		// 区切りの頭に置く目印("SECT")。区切りを持たない古い .ob* と見分けるのに使う。
-		// 古いデータの先頭がたまたまこの4バイトと一致すると取り違えるが、
-		// 32bit の一致なので起きないものとして扱う
+		// 区切りの頭に置く目印("SECT")。読むときに並びが崩れていないかを確かめるのに使う
 		constexpr uint32_t SECTION_MAGIC = 0x54434553u;
 	}
 
@@ -500,16 +498,13 @@ namespace Engine::Persistence
 				}
 				else
 				{
-					// 区切りを持たない古いデータ : 読んだ目印のぶんを戻して並び順で読む。
-					// 終わりは外側の区切りのものを引き継ぐ(外側を越えて読まないように)
+					// 目印が無い : 並びが保存時と食い違っているか、壊れたファイル。
+					// この区切りは何も読まず、中のフィールドは既定値のまま残す
+					ENGINE_ERROR("[Archive] 区切り「%s」の目印がありません。保存し直してください", _section.name.c_str());
 					m_ifs.clear();
 					m_ifs.seekg(_start);
-
-					if (!m_sectionVec.empty())
-					{
-						_section.hasEnd = m_sectionVec.back().hasEnd;
-						_section.end = m_sectionVec.back().end;
-					}
+					_section.hasEnd = true;
+					_section.end = static_cast<std::streamoff>(_start);
 				}
 			}
 		}

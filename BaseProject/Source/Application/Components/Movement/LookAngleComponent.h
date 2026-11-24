@@ -76,7 +76,7 @@ struct Engine::ECS::ComponentTraits<App::Component::LookAngleComponent>
 	{
 		App::Component::LookAngleComponent& _comp = Engine::EditorField::RefValue<App::Component::LookAngleComponent>(a_pData);
 		a_ar.Field("Yaw", _comp.Yaw);
-		a_ar.Field("Pith", _comp.Pitch);		// 既存データとの互換のためキー名はそのまま
+		a_ar.Field("Pitch", _comp.Pitch);
 		a_ar.Field("maxPitch", _comp.maxPitch);
 		a_ar.Field("isApplyPitchToBody", _comp.isApplyPitchToBody);
 	}
@@ -85,7 +85,7 @@ struct Engine::ECS::ComponentTraits<App::Component::LookAngleComponent>
 	{
 		App::Component::LookAngleComponent& _comp = Engine::EditorField::RefValue<App::Component::LookAngleComponent>(a_context.pData);
 		Engine::EditorField::Field("Yaw", _comp.Yaw, 0.1f);
-		Engine::EditorField::Field("Pith", _comp.Pitch, 0.1f);
+		Engine::EditorField::Field("Pitch", _comp.Pitch, 0.1f);
 		Engine::EditorField::Line();
 		Engine::EditorField::Field("MaxPitch", _comp.maxPitch, 0.1f);
 		Engine::EditorField::Field("ApplyPitchToBody", _comp.isApplyPitchToBody);

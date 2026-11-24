@@ -25,7 +25,7 @@
 // 名前(RegisterType の第1引数)から作るので、
 //   ・登録順を入れ替えても、間に挿しても、既存シーンに影響しない
 //   ・逆に「登録名」を変えるとIDが変わるので、名前はシーンの一部だと思って扱うこと
-// という性質になる。名前を変えたいときは MigrateName で旧名を引き継がせる。
+// という性質になる。
 //
 //==========================================================================================
 
@@ -71,32 +71,13 @@ namespace Engine::GameObject
 		template<typename T>
 		ObjectTypeID RegisterType(const std::string& a_name);
 
-		//----------------------------------------------------------------------------------
-		// 旧名の引き継ぎ
-		//
-		// 登録名を変えるとタイプIDも変わるので、そのままでは旧名で保存された
-		// シーンのオブジェクトが復元できなくなる。RegisterType の直後にこれを呼ぶと、
-		// 旧名のIDも同じクラスへ流れるようになる。
-		//
-		// a_onCreate を渡すと、旧名から作ったときだけ、読み込みの前に呼ばれる。
-		// 複数のクラスを1つへまとめたときに、元のクラスごとの既定値を入れるのに使う
-		// (保存値を持たない古いデータは、ここで入れた値のまま残る)
-		//----------------------------------------------------------------------------------
-		using MigrateFunc = std::function<void(BaseObject&)>;
-		void MigrateName(const std::string& a_oldName, const std::string& a_currentName, MigrateFunc a_onCreate = nullptr);
-
 		// タイプIDの取得
 		template<typename T>
 		ObjectTypeID GetTypeID() const;								// C++型から
 		ObjectTypeID GetTypeID(const std::string& a_name) const;	// クラス名から
 		ObjectTypeID GetTypeID(TypeInfo::TypeKey a_key) const;		// 型キーから(実体は GetTypeChain()->key)
 
-		//----------------------------------------------------------------------------------
-		// シーンから読んだ値をタイプIDへ解決する
-		//
-		//   1. そのまま登録済みIDとして引く
-		//   2. 駄目なら旧名のIDとして引き直す(MigrateName で張った別名)
-		//----------------------------------------------------------------------------------
+		/// <summary>シーンから読んだ値をタイプIDへ解決する(登録されていなければ無効値)</summary>
 		ObjectTypeID ResolveTypeID(uint32_t a_savedValue) const;
 
 		/// <summary>メタ情報取得</summary>
@@ -105,10 +86,7 @@ namespace Engine::GameObject
 		/// <summary>登録したファクトリで実体を生成する(未登録なら nullptr)</summary>
 		std::unique_ptr<BaseObject> Create(ObjectTypeID a_id) const;
 
-		/// <summary>
-		/// シーンから読んだ値で実体を生成する(解決できなければ nullptr)
-		/// </summary>
-		/// <remarks>旧名の値なら、MigrateName で渡した a_onCreate も通す</remarks>
+		/// <summary>シーンから読んだ値で実体を生成する(解決できなければ nullptr)</summary>
 		std::unique_ptr<BaseObject> CreateFromSaved(uint32_t a_savedValue) const;
 
 		/// <summary>全クラス情報(エディターの AddObject 一覧用)</summary>
@@ -123,16 +101,9 @@ namespace Engine::GameObject
 		std::unordered_map<TypeInfo::TypeKey, ObjectTypeID>	m_typeKeyMap;
 		std::unordered_map<std::string, ObjectTypeID>		m_nameMap;
 
-		// タイプID → 情報
-		// AddObject の一覧はこの表をそのまま舐めるので、別名(MigrateName)は入れないこと
+		// タイプID → 情報(AddObject の一覧はこの表をそのまま舐める)
 		std::unordered_map<ObjectTypeID, ObjectMeta> m_metaMap;
 		std::unordered_map<ObjectTypeID, ObjectFunc> m_funcMap;
-
-		// 旧名のタイプID → 現行のタイプID(MigrateName で張る)
-		std::unordered_map<ObjectTypeID, ObjectTypeID> m_aliasMap;
-
-		// 旧名のタイプID → 旧名から作ったときに通す処理(渡されたものだけ)
-		std::unordered_map<ObjectTypeID, MigrateFunc> m_aliasCreateMap;
 	};
 
 	template<typename T>

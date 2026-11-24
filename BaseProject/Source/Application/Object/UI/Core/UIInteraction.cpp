@@ -260,8 +260,7 @@ namespace App::Object
 	//======================================================================================
 	void UIInteraction::ArchiveSettings(Engine::Persistence::Archive& a_ar)
 	{
-		// 名前で書き出す。アクション名で持っていた頃の古いシーンは
-		// 読めない名前になるので、そのときは既定(Select)のまま残る
+		// 名前で書き出す。読めない名前のときは既定(Select)のまま残る
 		Game::ActionField(a_ar, "ClickActionName", clickAction);
 		a_ar.Field("IsInteractable", isInteractable);
 		a_ar.GUIDField("HoverSoundGUID", hoverSoundGUID);

@@ -262,7 +262,7 @@ namespace Engine::Graphics::Animation
 			}
 		}
 
-		// 開始ステートが見つからなければ先頭へ(古いデータや手で消したとき)
+		// 開始ステートが見つからなければ先頭へ(手で消したときなど)
 		m_startNodeIndex = FindNodeIndex(m_startNodeGUID);
 		if (m_startNodeIndex == ANIMATOR_INVALID_INDEX && !m_nodes.empty())
 		{

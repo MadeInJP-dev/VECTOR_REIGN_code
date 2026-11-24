@@ -329,8 +329,8 @@ namespace App::Object
 			a_ar.EndGroup();
 		}
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		if (!a_ar.IsLegacyLayout()) a_ar.GUIDField("NavigationGroupGUID", m_navigationGroupGUID);
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.GUIDField("NavigationGroupGUID", m_navigationGroupGUID);
 	}
 
 	//======================================================================================

@@ -872,32 +872,6 @@ namespace App::Object
 		}
 
 		//----------------------------------------------------------------------
-		// 以前のボスへの戦闘開始命令(BossOrder)の置き場
-		//----------------------------------------------------------------------
-		// 命令は人型ボスの持ち主(HumanoidBossController)へ移したので使わない。
-		// バイナリ(.obscene)は並び順で読むので、古いデータの命令は読み捨て、
-		// 書くときは空の配列を残して後ろのフィールドの位置をそろえる。
-		//----------------------------------------------------------------------
-		size_t _legacyOrderCount = 0;
-		if (a_ar.BeginArray("BossOrders", _legacyOrderCount))
-		{
-			for (size_t _i = 0; _i < _legacyOrderCount; ++_i)
-			{
-				if (!a_ar.BeginObject(_i)) continue;
-
-				float _timing = 0.0f;
-				int   _afterWaveIndex = -1;
-				int   _targetWaveIndex = -1;
-				a_ar.Field("timing", _timing);
-				a_ar.Field("afterWaveIndex", _afterWaveIndex);
-				a_ar.Field("targetWaveIndex", _targetWaveIndex);
-
-				a_ar.EndObject();
-			}
-			a_ar.EndArray();
-		}
-
-		//----------------------------------------------------------------------
 		// 決着(リザルトへの遷移)
 		//
 		// ※ 追加は末尾に(バイナリは並び順で読むため)
@@ -942,14 +916,10 @@ namespace App::Object
 			a_ar.EndArray();
 		}
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("IsResultOverlay", m_isResultOverlay);
-			a_ar.Field("ClearSlowScale", m_clearSlowScale);
-			a_ar.Field("ClearSlowInTime", m_clearSlowInTime);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("IsResultOverlay", m_isResultOverlay);
+		a_ar.Field("ClearSlowScale", m_clearSlowScale);
+		a_ar.Field("ClearSlowInTime", m_clearSlowInTime);
 	}
 
 	//======================================================================================

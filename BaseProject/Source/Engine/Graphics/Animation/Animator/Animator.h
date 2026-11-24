@@ -29,8 +29,7 @@ namespace Engine::Graphics::Animation
 	{
 	public:
 
-		// 保存の形の版。中身の並びを変えたら上げる(旧 StateGraph 形式は版を持たないので 0 として扱う)
-		// 2 : 入力の定義を足し、ポーズ処理が入力を名前で指すようにした
+		// 保存の形の版。中身の並びを変えたら上げる(違う版のファイルは読まない)
 		static constexpr uint32_t FORMAT_VERSION = 2;
 
 		Animator() = default;

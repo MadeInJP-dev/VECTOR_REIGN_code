@@ -464,12 +464,8 @@ namespace App::Object
 		a_ar.Field("Yaw", m_yaw);
 		a_ar.GUIDField("CameraGUID", m_cameraGUID);
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("IsControllable", m_isControllable);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("IsControllable", m_isControllable);
 	}
 
 	//======================================================================================

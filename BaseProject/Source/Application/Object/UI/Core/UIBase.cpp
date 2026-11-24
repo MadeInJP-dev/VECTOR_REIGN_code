@@ -588,7 +588,6 @@ namespace App::Object
 	// シリアライズ
 	//--------------------------------------------------------------------------------------
 	// 区切りの中は並び順で読むので、追加は必ず末尾へ。
-	// 区切りを入れる前に足したものは、区切りを持たない古い .ob* にも並びが残っている
 	//======================================================================================
 	void UIBase::Archive(Engine::Persistence::Archive& a_ar, Engine::GameObject::ObjectContext& a_context)
 	{
@@ -609,57 +608,53 @@ namespace App::Object
 
 		// カーソルへの反応と項目移動の前・次・左・右は UISelectable の区切りにある
 
-		// ---- ここから下は区切りを入れた後に足したもの ----
-		// 区切りを持たない古い .ob* には無いので読まない(読まなければクラスの既定値のまま)
-		if (!a_ar.IsLegacyLayout())
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("IsHUD", m_isHUD);
+		a_ar.Field("IsScanLine", m_surface.isScanLine);
+
+		// 出し入れと合図の演出。自分の区切りを持つので、この後ろへ足しても読み出しはずれない
+		m_transition.Archive(a_ar);
+
+		// 子の状態にも反応するか
+		a_ar.Field("ReactToChildren", m_isReactToChildren);
+
+		// 当たり判定を受けるか
+		a_ar.Field("IsHitTarget", m_isHitTarget);
+
+		//------------------------------------------------------------------------------
+		// 飾り(UIDecoration)
+		//
+		// JSON では区切りが入れ子にならない(UIBase と同じ階層へ平らに書かれる)。
+		// 飾りの項目名(IsVisible・MaterialGUID・Elements)が UIBase や2つ目の組とぶつからないよう、
+		// 組ごとに入れ子(グループ)へ入れる。バイナリではグループは何もしないので区切りで囲む
+		//------------------------------------------------------------------------------
+		if (a_ar.BeginGroup("Decoration"))
 		{
-			a_ar.Field("IsHUD", m_isHUD);
-			a_ar.Field("IsScanLine", m_surface.isScanLine);
+			{
+				Engine::Persistence::ArchiveSection _decorationSection(a_ar, "Decoration");
+				m_decoration.Archive(a_ar);
+			}
+			a_ar.EndGroup();
+		}
 
-			// 出し入れと合図の演出。自分の区切りを持つので、この後ろへ足しても読み出しはずれない
-			m_transition.Archive(a_ar);
+		bool _hasGamepadDecoration = m_opGamepadDecoration.has_value();
+		a_ar.Field("HasGamepadDecoration", _hasGamepadDecoration);
+		if (_hasGamepadDecoration)
+		{
+			if (!m_opGamepadDecoration) m_opGamepadDecoration.emplace();
 
-			// 子の状態にも反応するか
-			a_ar.Field("ReactToChildren", m_isReactToChildren);
-
-			// 当たり判定を受けるか
-			a_ar.Field("IsHitTarget", m_isHitTarget);
-
-			//------------------------------------------------------------------------------
-			// 飾り(UIDecoration)
-			//
-			// JSON では区切りが入れ子にならない(UIBase と同じ階層へ平らに書かれる)。
-			// 飾りの項目名(IsVisible・MaterialGUID・Elements)が UIBase や2つ目の組とぶつからないよう、
-			// 組ごとに入れ子(グループ)へ入れる。バイナリではグループは何もしないので区切りで囲む
-			//------------------------------------------------------------------------------
-			if (a_ar.BeginGroup("Decoration"))
+			if (a_ar.BeginGroup("GamepadDecoration"))
 			{
 				{
-					Engine::Persistence::ArchiveSection _decorationSection(a_ar, "Decoration");
-					m_decoration.Archive(a_ar);
+					Engine::Persistence::ArchiveSection _gamepadSection(a_ar, "GamepadDecoration");
+					m_opGamepadDecoration->Archive(a_ar);
 				}
 				a_ar.EndGroup();
 			}
-
-			bool _hasGamepadDecoration = m_opGamepadDecoration.has_value();
-			a_ar.Field("HasGamepadDecoration", _hasGamepadDecoration);
-			if (_hasGamepadDecoration)
-			{
-				if (!m_opGamepadDecoration) m_opGamepadDecoration.emplace();
-
-				if (a_ar.BeginGroup("GamepadDecoration"))
-				{
-					{
-						Engine::Persistence::ArchiveSection _gamepadSection(a_ar, "GamepadDecoration");
-						m_opGamepadDecoration->Archive(a_ar);
-					}
-					a_ar.EndGroup();
-				}
-			}
-			else
-			{
-				m_opGamepadDecoration = std::nullopt;
-			}
+		}
+		else
+		{
+			m_opGamepadDecoration = std::nullopt;
 		}
 
 		if (!a_ar.IsLoading()) return;

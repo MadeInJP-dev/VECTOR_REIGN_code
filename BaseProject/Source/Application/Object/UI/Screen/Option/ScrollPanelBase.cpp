@@ -274,9 +274,7 @@ namespace App::Object
 		}
 	}
 
-	// 前へ・次へのボタンで切り替えていた頃(OptionSelectorUI)と、見出しのキーは同じ。
-	// 名前の文字の番号と前へ・次へのボタンは書かなくなった(JSON はキーで読むので古いものも読める。
-	// バイナリは並びが変わったので、エディターで保存し直すこと)
+	// 切り替えの項目 : 見出しと、選択肢のラジオボタン
 	void ScrollPanelBase::ArchiveToggle(Engine::Persistence::Archive& a_ar, const std::string& a_name, OptionToggleUI& a_toggle)
 	{
 		ArchiveItemUI(a_ar, a_name + "Display", a_toggle.display);

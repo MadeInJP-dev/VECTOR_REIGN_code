@@ -32,7 +32,7 @@ namespace App::Component
 		// ため。
 		//
 		// 今どのカメラで映すかは SingletonEntityResource.mainCameraGUID(シーンと一緒に保存)が決める。
-		// これは GUID を持たない古いシーンだけ CameraStartSystem が見る(.ob* の並びがあるので残している)。
+		// これは mainCameraGUID で引けないときだけ CameraStartSystem が見る。
 		//======================================================================================
 		bool isActive = true;
 
@@ -84,8 +84,7 @@ struct Engine::ECS::ComponentTraits<App::Component::CameraParamComponent>
 		// その場合は既定値(true)のまま残るので、映るカメラとして動く
 		a_ar.Field("isActive",_comp.isActive);
 
-		// 以下は後から足したもの。古いシーン/プレハブには入っていないので、
-		// 見つからなければ既定値のまま(パイプライン無し = 従来経路)になる
+		// パイプラインを指していなければ既定値のまま(パイプライン無し)
 		a_ar.Field("pipelineGUID",_comp.pipelineGUID);
 		a_ar.Field("viewportWidth",_comp.viewportWidth);
 		a_ar.Field("viewportHeight",_comp.viewportHeight);

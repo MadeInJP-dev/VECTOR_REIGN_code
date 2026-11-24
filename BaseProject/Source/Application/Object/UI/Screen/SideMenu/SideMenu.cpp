@@ -158,14 +158,10 @@ namespace App::Object
 		a_ar.GUIDField("PanelGUID", m_panelGUID);
 		a_ar.GUIDField("AreaGUID", m_areaGUID);
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		// 区切りを持たない古い .ob* には無いので読まない
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("SlideTime", m_slideTime);
-			a_ar.Field("SlideDistance", m_slideDistance);
-			Game::ActionField(a_ar, "ToggleActionName", m_toggleAction);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("SlideTime", m_slideTime);
+		a_ar.Field("SlideDistance", m_slideDistance);
+		Game::ActionField(a_ar, "ToggleActionName", m_toggleAction);
 	}
 
 	//======================================================================================

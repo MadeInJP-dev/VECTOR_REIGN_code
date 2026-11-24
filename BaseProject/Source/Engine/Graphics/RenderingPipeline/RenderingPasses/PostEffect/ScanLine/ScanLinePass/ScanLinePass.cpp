@@ -77,7 +77,7 @@ namespace Engine::Graphics::Pipeline
 		a_arch.Field("flickeringStrength", m_params.flickeringStrength);
 		a_arch.Field("enable", m_params.enable);
 
-		// 後から足した値。古いパイプラインには無いので、読めなければ既定値(有効)のまま
+		// 項目ごとの有効・無効(読めなければ既定値の有効のまま)
 		a_arch.Field("enableScanLine", m_params.enableScanLine);
 		a_arch.Field("enableNoise", m_params.enableNoise);
 		a_arch.Field("enableFlickering", m_params.enableFlickering);

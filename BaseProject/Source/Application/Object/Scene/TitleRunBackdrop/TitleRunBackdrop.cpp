@@ -511,11 +511,8 @@ namespace App::Object
 		a_ar.Field("FlybyLookHeight", m_flybyLookHeight);
 		a_ar.Field("FlybyTrackRate", m_flybyTrackRate);
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
-		if (!a_ar.IsLegacyLayout())
-		{
-			a_ar.Field("SideFrameShift", m_sideFrameShift);
-		}
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
+		a_ar.Field("SideFrameShift", m_sideFrameShift);
 	}
 
 	//======================================================================================

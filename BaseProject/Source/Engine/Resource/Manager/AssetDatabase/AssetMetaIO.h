@@ -7,7 +7,6 @@
 // メタファイル(.assetmeta)の読み書き
 //
 // メタファイルの名前は「元ファイルの名前 + .assetmeta」(Sand.gltf.assetmeta)。
-// 古い形(Version 1 : Sand.assetmeta)も読めるが、書くのは今の形だけ。
 // 中身の型 AssetMeta はデータだけを持ち、ファイルの扱いはすべてここに置く
 //
 //==========================================================================================
@@ -22,14 +21,14 @@ namespace Engine::Resource::AssetMetaIO
 	struct MetaFileName
 	{
 		std::string	basePath = "";			// 拡張子なしのベースパス(区切り "/")
-		std::string	sourceExtension = "";	// 元ファイルの拡張子(Version 1 の名前なら空)
+		std::string	sourceExtension = "";	// 元ファイルの拡張子
 	};
 
 	/// <summary>
 	/// メタファイルを読む
 	/// </summary>
 	/// <param name="a_metaPath">メタファイルのパス</param>
-	/// <returns>読めなければ空(無い・壊れている)。Version 1 なら version が 1 で sourceExtension は空</returns>
+	/// <returns>読めなければ空(無い・壊れている・版が違う)</returns>
 	std::optional<AssetMeta> Read(const std::filesystem::path& a_metaPath);
 
 	/// <summary>
@@ -59,9 +58,8 @@ namespace Engine::Resource::AssetMetaIO
 	/// メタファイルの名前から、ベースパスと元ファイルの拡張子を読み取る
 	/// </summary>
 	/// <param name="a_metaPath">メタファイルのパス</param>
-	/// <param name="a_version">中身に書いてあった形式のバージョン(1 なら名前に元ファイルの拡張子が無い)</param>
 	/// <returns>読み取った名前</returns>
-	MetaFileName ParseMetaPath(const std::filesystem::path& a_metaPath, int a_version);
+	MetaFileName ParseMetaPath(const std::filesystem::path& a_metaPath);
 
 	/// <summary>
 	/// 持っているファイルから元ファイルの拡張子を選ぶ

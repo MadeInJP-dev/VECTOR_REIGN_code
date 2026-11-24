@@ -159,7 +159,7 @@ namespace App::Game
 		SoundArchive(a_ar);
 		InputArchive(a_ar);
 
-		// ---- ここから下は後から足したもの : 追加は必ず末尾へ ----
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
 		GraphicsArchive(a_ar);
 		GameSettingsArchive(a_ar);
 	}
@@ -229,8 +229,8 @@ namespace App::Game
 		if (!a_ar.BeginGroup("Game")) return;
 
 		OptionalField(a_ar, "FPSRate", m_gameSettings.opFPSRate, Engine::EFPSRate::FPS_60);
-		a_ar.Field("IsFPSVisible", m_gameSettings.isFPSVisible);	// 後から足したもの(バイナリは末尾なので、古いファイルでは既定値のまま)
-		a_ar.Field("IsControlGuideVisible", m_gameSettings.isControlGuideVisible);	// 同上
+		a_ar.Field("IsFPSVisible", m_gameSettings.isFPSVisible);
+		a_ar.Field("IsControlGuideVisible", m_gameSettings.isControlGuideVisible);
 
 		a_ar.EndGroup();
 	}
@@ -305,9 +305,9 @@ namespace App::Game
 		ActionMapArchive(a_ar, "Keyboard", m_inputSettings.keyboard);
 		ActionMapArchive(a_ar, "Mouse", m_inputSettings.mouse);
 
-		// 後から足したもの : 追加は必ず末尾へ
+		// 追加は必ず末尾へ(バイナリは書いた順に読む)
 		OptionalField(a_ar, "IsInvertLookY", m_inputSettings.opIsInvertLookY, false);
-		ActionMapArchive(a_ar, "Controller", m_inputSettings.controller);	// 古いファイルに無ければ空のまま(既定は InputActionManager が補う)
+		ActionMapArchive(a_ar, "Controller", m_inputSettings.controller);	// 空のときの既定は InputActionManager が補う
 		a_ar.Field("StickSensitivity", m_inputSettings.stickSensitivity);
 		a_ar.Field("IsInvertStickY", m_inputSettings.isInvertStickY);
 

@@ -2228,79 +2228,74 @@ namespace App::Object
 		}
 
 		//----------------------------------------------------------------------
-		// ここから下は後から足したもの。
-		// バイナリは書いた順に読むので、区切りを付けて末尾に置く(足すときは末尾へ新しい区切りで)。
-		// 区切りを持たない古い .obscene では読まず、既定値のまま残す
+		// ここから下は項目ごとに区切りで囲む。足すときは末尾へ新しい区切りで(バイナリは書いた順に読む)
 		//----------------------------------------------------------------------
-		if (!a_ar.IsLegacyLayout())
+		// ---- 出現と咆哮 ----
 		{
-			// ---- 出現と咆哮 ----
-			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossEmerge");
-				a_ar.Field("IsEmergeOnSpawn", m_isEmergeOnSpawn);
-				a_ar.Field("EmergeDepth", m_emergeDepth);
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossEmerge");
+			a_ar.Field("IsEmergeOnSpawn", m_isEmergeOnSpawn);
+			a_ar.Field("EmergeDepth", m_emergeDepth);
 
-				a_ar.GUIDField("RoarSoundGUID", m_roarSoundGUID);
-				a_ar.Field("RoarVolume", m_roarVolume);
-				a_ar.Field("RoarBlurStrength", m_roarBlurStrength);
-				a_ar.Field("RoarBlurStrengthJitter", m_roarBlurStrengthJitter);
-				a_ar.Field("RoarBlurCenterJitter", m_roarBlurCenterJitter);
-				a_ar.Field("RoarBlurFrequency", m_roarBlurFrequency);
-			}
+			a_ar.GUIDField("RoarSoundGUID", m_roarSoundGUID);
+			a_ar.Field("RoarVolume", m_roarVolume);
+			a_ar.Field("RoarBlurStrength", m_roarBlurStrength);
+			a_ar.Field("RoarBlurStrengthJitter", m_roarBlurStrengthJitter);
+			a_ar.Field("RoarBlurCenterJitter", m_roarBlurCenterJitter);
+			a_ar.Field("RoarBlurFrequency", m_roarBlurFrequency);
+		}
 
-			// ---- 胴回りの回転 ----
-			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossSpin");
-				a_ar.Field("SpinMaxSpeed", m_spinMaxSpeed);
-				a_ar.Field("SpinAcceleration", m_spinAcceleration);
-				a_ar.Field("SpinDeceleration", m_spinDeceleration);
-				a_ar.Field("SpinRadius", m_spinRadius);
-				a_ar.Field("SpinRadiusRate", m_spinRadiusRate);
-				a_ar.Field("SpinTwist", m_spinTwist);
-			}
+		// ---- 胴回りの回転 ----
+		{
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossSpin");
+			a_ar.Field("SpinMaxSpeed", m_spinMaxSpeed);
+			a_ar.Field("SpinAcceleration", m_spinAcceleration);
+			a_ar.Field("SpinDeceleration", m_spinDeceleration);
+			a_ar.Field("SpinRadius", m_spinRadius);
+			a_ar.Field("SpinRadiusRate", m_spinRadiusRate);
+			a_ar.Field("SpinTwist", m_spinTwist);
+		}
 
-			// ---- 攻撃の鳴き声と断末魔 ----
-			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossCry");
-				a_ar.GUIDField("AttackCrySoundGUID", m_attackCrySoundGUID);
-				a_ar.Field("AttackCryVolume", m_attackCryVolume);
-				a_ar.GUIDField("DeathCrySoundGUID", m_deathCrySoundGUID);
-				a_ar.Field("DeathCryVolume", m_deathCryVolume);
-			}
+		// ---- 攻撃の鳴き声と断末魔 ----
+		{
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossCry");
+			a_ar.GUIDField("AttackCrySoundGUID", m_attackCrySoundGUID);
+			a_ar.Field("AttackCryVolume", m_attackCryVolume);
+			a_ar.GUIDField("DeathCrySoundGUID", m_deathCrySoundGUID);
+			a_ar.Field("DeathCryVolume", m_deathCryVolume);
+		}
 
-			// ---- 飛んでいるときのエフェクトと飛行音 ----
-			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossFlight");
-				a_ar.GUIDField("FlightEffectGUID", m_flightEffectGUID);
-				a_ar.Field("FlightEffectStride", m_flightEffectStride);
-				a_ar.GUIDField("FlightSoundGUID", m_flightSoundGUID);
-				a_ar.Field("FlightSoundEmitterCount", m_flightSoundEmitterCount);
-				a_ar.Field("FlightSoundVolume", m_flightSoundVolume);
-				a_ar.Field("FlightSoundUnderRatio", m_flightSoundUnderRatio);
-				a_ar.Field("FlightSoundDistanceScaler", m_flightSoundDistanceScaler);
-				a_ar.Field("FlightSoundFadeRate", m_flightSoundFadeRate);
-			}
+		// ---- 飛んでいるときのエフェクトと飛行音 ----
+		{
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossFlight");
+			a_ar.GUIDField("FlightEffectGUID", m_flightEffectGUID);
+			a_ar.Field("FlightEffectStride", m_flightEffectStride);
+			a_ar.GUIDField("FlightSoundGUID", m_flightSoundGUID);
+			a_ar.Field("FlightSoundEmitterCount", m_flightSoundEmitterCount);
+			a_ar.Field("FlightSoundVolume", m_flightSoundVolume);
+			a_ar.Field("FlightSoundUnderRatio", m_flightSoundUnderRatio);
+			a_ar.Field("FlightSoundDistanceScaler", m_flightSoundDistanceScaler);
+			a_ar.Field("FlightSoundFadeRate", m_flightSoundFadeRate);
+		}
 
-			// ---- 砂埃のばらし方(小隊長ごとに炊くようにしたときに足した) ----
-			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossGroundEffect");
-				a_ar.Field("GroundEffectScatterRadius", m_groundEffectScatterRadius);
-				a_ar.Field("GroundEffectScaleJitter", m_groundEffectScaleJitter);
-			}
+		// ---- 砂埃のばらし方 ----
+		{
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossGroundEffect");
+			a_ar.Field("GroundEffectScatterRadius", m_groundEffectScatterRadius);
+			a_ar.Field("GroundEffectScaleJitter", m_groundEffectScaleJitter);
+		}
 
-			// ---- 行動(後から足した調整値。中はステートごとに区切る) ----
-			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossStates");
-				m_stateMachine.ArchiveAppended(a_ar);
-			}
+		// ---- 行動の調整値(ステートごとに区切る) ----
+		{
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossStates");
+			m_stateMachine.ArchiveAppended(a_ar);
+		}
 
-			// ---- フェーズ ----
+		// ---- フェーズ ----
+		{
+			Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossPhases");
+			for (size_t _i = 0; _i < m_phases.size(); ++_i)
 			{
-				Engine::Persistence::ArchiveSection _section(a_ar, "SwarmBossPhases");
-				for (size_t _i = 0; _i < m_phases.size(); ++_i)
-				{
-					m_phases[_i].Archive(a_ar, "Phase" + std::to_string(_i + 1));
-				}
+				m_phases[_i].Archive(a_ar, "Phase" + std::to_string(_i + 1));
 			}
 		}
 

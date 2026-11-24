@@ -359,10 +359,7 @@ void Engine::Resource::Mesh::Archive(Persistence::Archive& a_ar)
 
 	a_ar.Field("IsSkinMesh", m_isSkinMesh);
 
-	// 当たり判定用のデータは書かない(物理空間は上の頂点と面から形状を作る)。
-	// 古いファイルの末尾に残っている分は、読み込みで読まれずに無視される。
-	// ここより後ろにフィールドを足すなら、先にすべての .mesh を再変換すること
-	// (古いファイルの末尾の残骸を読んでしまう)
+	// 当たり判定用のデータは書かない(物理空間は上の頂点と面から形状を作る)
 }
 
 void Engine::Resource::Mesh::Upload(const ResourceBuildContext& a_ctx)

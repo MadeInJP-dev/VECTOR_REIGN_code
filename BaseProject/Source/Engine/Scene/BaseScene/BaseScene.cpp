@@ -696,36 +696,32 @@ namespace Engine::Scene
 		}
 
 		// ---------------------------------------------------------
-		// シーンの音量
-		// 後から足したので区切りで囲む : 古いバイナリ(.obscene)には無く、
-		// そのときは読まずに既定値(素通し)のまま残す
+		// シーンの音量(区切りで囲む。無ければ既定値の素通しのまま)
 		// ---------------------------------------------------------
 		if (a_ar.BeginGroup("Audio"))
 		{
 			Persistence::ArchiveSection _section(a_ar, "SceneAudio");
-			if (!a_ar.IsLegacyLayout()) m_audio.Archive(a_ar);
+			m_audio.Archive(a_ar);
 			a_ar.EndGroup();
 		}
 
 		// ---------------------------------------------------------
-		// シーンの物理の設定(重力)
-		// 音量と同じく後から足したので区切りで囲む : 無いファイルは既定値のまま
+		// シーンの物理の設定(重力。区切りで囲む)
 		// ---------------------------------------------------------
 		if (a_ar.BeginGroup("Physics"))
 		{
 			Persistence::ArchiveSection _section(a_ar, "ScenePhysics");
-			if (!a_ar.IsLegacyLayout()) m_physics.Archive(a_ar);
+			m_physics.Archive(a_ar);
 			a_ar.EndGroup();
 		}
 
 		// ---------------------------------------------------------
-		// ワールドのリソース(登録されたものだけ)
-		// 音量と同じく後から足したので区切りで囲む : 無いファイルは既定値のまま
+		// ワールドのリソース(登録されたものだけ。区切りで囲む)
 		// ---------------------------------------------------------
 		if (a_ar.BeginGroup("Resources"))
 		{
 			Persistence::ArchiveSection _section(a_ar, "SceneResources");
-			if (!a_ar.IsLegacyLayout()) ArchiveWorldResources(a_ar);
+			ArchiveWorldResources(a_ar);
 			a_ar.EndGroup();
 		}
 

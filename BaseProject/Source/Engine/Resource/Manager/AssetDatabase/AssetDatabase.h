@@ -100,7 +100,7 @@ namespace Engine::Resource
 		/// </summary>
 		/// <remarks>
 		/// メタファイルは元ファイル1つに1つ(Sand.gltf.assetmeta。名前と中身は AssetMetaIO)。
-		/// 古い形(Sand.assetmeta)は GUID を保ったまま今の形へ書き直し、古いものは消す
+		/// 元ファイルが変わってメタファイルの名前が変わるときは、GUID を保ったまま書き直して前のものを消す
 		/// </remarks>
 		void CreateMetaFileForAllAssets();
 
