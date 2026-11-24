@@ -245,6 +245,7 @@
     <ClCompile Include="Source\Engine\Physics\Core\PhysicsObjectLayerPairFilter\PhysicsObjectLayerPairFilter.cpp" />
     <ClCompile Include="Source\Engine\Physics\PhysicsEngine.cpp" />
     <ClCompile Include="Source\Engine\Physics\PhysicsWorld.cpp" />
+    <ClCompile Include="Source\Engine\Physics\PhysicsWorldQuery.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Raytracing\BLAS\BLAS.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Raytracing\BLASCompactor\BLASCompactor.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Raytracing\RayPSO\RayPSO.cpp" />
@@ -296,6 +297,7 @@
     <ClCompile Include="Source\Engine\Scene\SceneAmbient\SceneAmbient.cpp" />
     <ClCompile Include="Source\Engine\Scene\SceneConfig\SceneConfig.cpp" />
     <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManager.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManagerPreLoad.cpp" />
     <ClCompile Include="Source\Engine\Time\DeltaTime\DeltaTime.cpp" />
     <ClCompile Include="Source\Engine\Time\FPSController\FPSController.cpp" />
     <ClCompile Include="Source\Engine\Time\HitchMonitor\HitchMonitor.cpp" />
@@ -432,6 +434,7 @@
     <ClInclude Include="Source\Engine\Physics\Core\BodyID.h" />
     <ClInclude Include="Source\Engine\Physics\Core\ColliderShapeType.h" />
     <ClInclude Include="Source\Engine\Physics\Internal\JoltMath.h" />
+    <ClInclude Include="Source\Engine\Physics\Internal\JoltShapeUtil.h" />
     <ClInclude Include="Source\Engine\Physics\Core\PhysicsBroadPhaseLayer\PhysicsBroadPhaseLayer.h" />
     <ClInclude Include="Source\Engine\Physics\Core\PhysicsLayer.h" />
     <ClInclude Include="Source\Engine\Physics\Core\PhysicsObjectVsBroadPhaseLayerFilter\PhysicsObjectVsBroadPhaseLayerFilter.h" />

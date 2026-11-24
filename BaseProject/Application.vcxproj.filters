@@ -533,6 +533,9 @@
     <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.cpp">
       <Filter>Object\Sequence\Stage\SceneSequence</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequenceEditor.cpp">
+      <Filter>Object\Sequence\Stage\SceneSequence</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\Menu\TitleSequence\TitleSequence.cpp">
       <Filter>Object\Sequence\Menu\TitleSequence</Filter>
     </ClCompile>

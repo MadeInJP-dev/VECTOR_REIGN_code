@@ -1265,6 +1265,9 @@
     <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManager.cpp">
       <Filter>Scene\SceneManager</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManagerPreLoad.cpp">
+      <Filter>Scene\SceneManager</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Time\TimeManager.cpp">
       <Filter>Time</Filter>
     </ClCompile>
@@ -1485,6 +1488,9 @@
       <Filter>Graphics\RenderingPipeline\RenderGraph\RenderGraphCompiler</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Physics\PhysicsWorld.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Physics\PhysicsWorldQuery.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Physics\PhysicsEngine.cpp">
@@ -2457,6 +2463,9 @@
       <Filter>Physics\Core\PhysicsObjectLayerPairFilter</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Physics\Internal\JoltMath.h">
+      <Filter>Physics\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Physics\Internal\JoltShapeUtil.h">
       <Filter>Physics\Internal</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Physics\Core\ColliderShapeType.h">

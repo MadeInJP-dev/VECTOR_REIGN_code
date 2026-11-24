@@ -126,6 +126,7 @@
     <ClCompile Include="Source\Application\Object\UI\HUD\HitEffectHUD\HitEffectHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\BattleHUD\BattleHUD.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequenceEditor.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBase.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseInspector.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseMerge.cpp" />

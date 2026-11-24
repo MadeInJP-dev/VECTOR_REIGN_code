@@ -138,6 +138,7 @@
     <ClCompile Include="Source\Editor\Widget\ScenePreview\ScenePreview.cpp" />
     <ClCompile Include="Source\Editor\Panel\RenderGraphResourceViewPanel\RenderGraphResourceViewPanel.cpp" />
     <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanelHUD.cpp" />
     <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerPanel.cpp" />
     <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\OverviewProfilerView\OverviewProfilerView.cpp" />
     <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView\ScopeTimerProfilerView.cpp" />

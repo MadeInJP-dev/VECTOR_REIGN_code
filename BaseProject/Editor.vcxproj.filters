@@ -338,6 +338,9 @@
     <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.cpp">
       <Filter>Panel\SceneViewPanel</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanelHUD.cpp">
+      <Filter>Panel\SceneViewPanel</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Editor\Profiler\Profiler.cpp">
       <Filter>Profiler</Filter>
     </ClCompile>
