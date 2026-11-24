@@ -221,6 +221,184 @@ namespace Editor
 		constexpr ImU32 HUD_COL_OFFSET		= IM_COL32(255, 200, 90, 255);	// 各種オフセット
 		constexpr ImU32 HUD_COL_PARTICLE	= IM_COL32(120, 255, 160, 255);	// パーティクル発生源
 		constexpr ImU32 HUD_COL_CAMERA		= IM_COL32(255, 130, 200, 255);	// カメラ関連
+
+		//==================================================================================
+		// 基準になるワールド行列
+		// ワールド行列を持たないエンティティでもオフセットは見せたいので、
+		// その場合は LocalTransform から組む(親を持たないものと同じ扱いになる)。
+		//==================================================================================
+		Math::Matrix GetHudBaseMatrix(Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity)
+		{
+			Math::Matrix _world = Math::Matrix::Identity();
+			if (a_pWorld->HasComponent<App::Component::WorldMatrixComponent>(a_entity))
+			{
+				if (auto* _pWorldComp = a_pWorld->RefData<App::Component::WorldMatrixComponent>(a_entity))
+				{
+					_world = Math::Matrix(_pWorldComp->worldMat);
+				}
+			}
+			else if (a_pWorld->HasComponent<App::Component::LocalTransformComponent>(a_entity))
+			{
+				if (auto* _pTrsComp = a_pWorld->RefData<App::Component::LocalTransformComponent>(a_entity))
+				{
+					_world = Math::Matrix::CreateTRS(_pTrsComp->pos, _pTrsComp->quat, _pTrsComp->scale);
+				}
+			}
+
+			return _world;
+		}
+
+		//==================================================================================
+		// アニメーションノード追従のオフセット
+		// FollowAnimationNodeSystem は local = offsetMat * nodeMat を書き込むので、
+		// 逆に world へ offsetMat の逆行列を掛ければ追従元のノード位置が求まる。
+		// (ノードポーズ配列を引かなくてよいので、エディター側だけで完結する)
+		//==================================================================================
+		void DrawHudNodeOffset(HudPainter& a_hud, Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity, const Math::Matrix& a_world, const Math::Vector3& a_originPos)
+		{
+			if (a_pWorld->HasComponent<App::Component::FollowAnimationNodeComponent>(a_entity))
+			{
+				if (auto* _pFollowNode = a_pWorld->RefData<App::Component::FollowAnimationNodeComponent>(a_entity))
+				{
+					// FollowAnimationNodeSystem と同じ並び(回転→拡縮→平行移動)で組む
+					const Math::Matrix _offsetMat =
+						Math::Matrix::CreateFromQuaternion(_pFollowNode->offsetRotation) *
+						Math::Matrix::CreateScale(_pFollowNode->offsetScale) *
+						Math::Matrix::CreateTranslation(_pFollowNode->offsetPosition);
+
+					// offsetScale が 0 だと逆行列を作れないので、その時はノード位置を出さない
+					float _det = 0.0f;
+					const Math::Matrix _invOffset = _offsetMat.Invert(_det);
+					if (_det != 0.0f)
+					{
+						const Math::Vector3 _nodePos = (_invOffset * a_world).Translation();
+						a_hud.Marker(_nodePos, HUD_COL_OFFSET, "Node", 4.0f);
+						a_hud.Line(_nodePos, a_originPos, HUD_COL_OFFSET, 1.5f);
+						a_hud.Marker(a_originPos, HUD_COL_OFFSET, "NodeOffset", 5.0f);
+					}
+				}
+			}
+		}
+
+		//==================================================================================
+		// ブースターの噴射口と噴射の向き
+		// BoosterEffectSystem はエフェクトの置き場を posOffset / emitDir へ置く
+		// (パーツの位置・向きはその置き場から見た相対)。
+		// ここで見えている矢印が、パーツの +Z が向く先になる。
+		//==================================================================================
+		void DrawHudBooster(HudPainter& a_hud, Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity, const Math::Matrix& a_world, const Math::Vector3& a_originPos)
+		{
+			if (a_pWorld->HasComponent<App::Component::BoosterEffectComponent>(a_entity))
+			{
+				if (auto* _pBooster = a_pWorld->RefData<App::Component::BoosterEffectComponent>(a_entity))
+				{
+					const Math::Vector3 _emitPos = Math::Vector3::Transform(Math::Vector3(_pBooster->posOffset), a_world);
+					Math::Vector3 _emitDir = Math::Vector3::TransformNormal(Math::Vector3(_pBooster->emitDir), a_world);
+
+					// 0 ベクトルなら置き場の向きは変えない(持ち主の +Z のまま出る)
+					if (_emitDir.LengthSquared() <= 1e-8f) _emitDir = Math::Vector3(a_world._31, a_world._32, a_world._33);
+					if (_emitDir.LengthSquared() > 1e-8f) _emitDir.Normalize();
+					else                                  _emitDir = Math::Vector3(0.0f, 0.0f, 1.0f);
+
+					// 矢印の長さは見やすさ優先の固定値
+					constexpr float ARROW_LENGTH = 1.5f;
+
+					// オブジェクト本体からどれだけずれた位置で出るのかを線で見せる
+					a_hud.Line(a_originPos, _emitPos, HUD_COL_OFFSET, 1.0f);
+					a_hud.Marker(_emitPos, HUD_COL_PARTICLE, "Emit", 5.0f);
+					a_hud.Arrow(_emitPos, _emitDir, ARROW_LENGTH, HUD_COL_PARTICLE, "EmitDir");
+				}
+			}
+		}
+
+		//==================================================================================
+		// カメラの注視点オフセット
+		// TPSCameraFollowSystem は offsetPos をカメラ空間(オービット基準)として扱い、
+		// 注視点 = ターゲット座標 + オービットで回したオフセット で求める。
+		// (左手系なので +X が画面右、+Y が画面上、+Z が視線の奥)
+		//
+		// オービットは LookAngleComponent の Yaw/Pitch へ追従するので、
+		// ここでも同じ角度から回転を組む。機体の姿勢(quat)で回すと、
+		// 胴体が視線と別方向を向いている間だけ表示がずれる。
+		// LookAngle を持たないエンティティはワールド軸で出す(回転なし)。
+		//==================================================================================
+		void DrawHudFocusOffset(HudPainter& a_hud, Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity, const Math::Vector3& a_originPos)
+		{
+			if (a_pWorld->HasComponent<App::Component::CameraFocusTargetComponent>(a_entity))
+			{
+				if (auto* _pFocus = a_pWorld->RefData<App::Component::CameraFocusTargetComponent>(a_entity))
+				{
+					Math::Quaternion _orbit = Math::Quaternion::Identity();
+					if (a_pWorld->HasComponent<App::Component::LookAngleComponent>(a_entity))
+					{
+						if (auto* _pLookAng = a_pWorld->RefData<App::Component::LookAngleComponent>(a_entity))
+						{
+							// 角度は度で保持されている。Vector3 オーバーロードは軸が
+							// 入れ替わるのでスカラー版を明示的に使う(TPSCameraFollowSystem と同じ式)。
+							_orbit = Math::Quaternion::CreateFromYawPitchRoll(
+								DirectX::XMConvertToRadians(_pLookAng->Yaw),
+								DirectX::XMConvertToRadians(-_pLookAng->Pitch),
+								0.0f);
+							_orbit.Normalize();
+						}
+					}
+
+					const Math::Vector3 _focusPos =
+						a_originPos + Math::Vector3::Transform(Math::Vector3(_pFocus->offsetPos), _orbit);
+					a_hud.Line(a_originPos, _focusPos, HUD_COL_CAMERA, 1.0f);
+					a_hud.Marker(_focusPos, HUD_COL_CAMERA, "FocusOffset", 5.0f);
+				}
+			}
+		}
+
+		//==================================================================================
+		// TPSカメラのオフセット
+		// y はピボットの高さ、z は引きの距離として使われる(TPSCameraFollowSystem)。
+		// 追従ターゲットが引ければピボット位置を、引けなければ自分基準のオフセットを出す。
+		//==================================================================================
+		void DrawHudTPSOffset(HudPainter& a_hud, Engine::ECS::World* a_pWorld, const ECS::Entity& a_entity, const Math::Vector3& a_originPos)
+		{
+			if (a_pWorld->HasComponent<App::Component::TPSFollowComponent>(a_entity))
+			{
+				if (auto* _pFollowComp = a_pWorld->RefData<App::Component::TPSFollowComponent>(a_entity))
+				{
+					const Math::Vector3 _offset = _pFollowComp->offset;
+					ECS::Entity _target = ECS::Limits::INVALID_ENTITY;
+					if (a_pWorld->HasComponent<App::Component::FollowTargetComponent>(a_entity))
+					{
+						if (auto* _pFollow = a_pWorld->RefData<App::Component::FollowTargetComponent>(a_entity))
+						{
+							_target = _pFollow->target;
+						}
+					}
+
+					const App::Component::LocalTransformComponent* _pTargetTrs = nullptr;
+					if (_target != ECS::Limits::INVALID_ENTITY &&
+						a_pWorld->HasComponent<App::Component::LocalTransformComponent>(_target))
+					{
+						_pTargetTrs = a_pWorld->RefData<App::Component::LocalTransformComponent>(_target);
+					}
+
+					if (_pTargetTrs)
+					{
+						// ピボット = ターゲット座標 + 上方向 * y
+						const Math::Vector3 _pivot =
+							Math::Vector3(_pTargetTrs->pos) + Math::Vector3::Up() * _offset.y;
+
+						a_hud.Marker(_pivot, HUD_COL_CAMERA, "TPS Pivot", 5.0f);
+						// ピボットから現在のカメラ位置まで。ここの長さが実際の引き量になる。
+						a_hud.Line(_pivot, a_originPos, HUD_COL_CAMERA, 1.0f);
+					}
+					else
+					{
+						const Math::Vector3 _offsetPos =
+							a_originPos + _offset;
+						a_hud.Line(a_originPos, _offsetPos, HUD_COL_CAMERA, 1.0f);
+						a_hud.Marker(_offsetPos, HUD_COL_CAMERA, "TPS Offset", 5.0f);
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -677,26 +855,8 @@ namespace Editor
 		_hud.pDrawList = ImGui::GetWindowDrawList();
 		if (!_hud.pDrawList) return;
 
-		//==================================================================================
 		// 基準になるワールド行列
-		// ワールド行列を持たないエンティティでもオフセットは見せたいので、
-		// その場合は LocalTransform から組む(親を持たないものと同じ扱いになる)。
-		//==================================================================================
-		Math::Matrix _world = Math::Matrix::Identity();
-		if (a_pWorld->HasComponent<App::Component::WorldMatrixComponent>(a_entity))
-		{
-			if (auto* _pWorldComp = a_pWorld->RefData<App::Component::WorldMatrixComponent>(a_entity))
-			{
-				_world = Math::Matrix(_pWorldComp->worldMat);
-			}
-		}
-		else if (a_pWorld->HasComponent<App::Component::LocalTransformComponent>(a_entity))
-		{
-			if (auto* _pTrsComp = a_pWorld->RefData<App::Component::LocalTransformComponent>(a_entity))
-			{
-				_world = Math::Matrix::CreateTRS(_pTrsComp->pos, _pTrsComp->quat, _pTrsComp->scale);
-			}
-		}
+		const Math::Matrix _world = GetHudBaseMatrix(a_pWorld, a_entity);
 		const Math::Vector3 _originPos = _world.Translation();
 
 		//==================================================================================
@@ -712,145 +872,10 @@ namespace Editor
 			_hud.Marker(_parentPos, HUD_COL_PARENT, "Parent", 4.0f);
 		}
 
-		//==================================================================================
-		// アニメーションノード追従のオフセット
-		// FollowAnimationNodeSystem は local = offsetMat * nodeMat を書き込むので、
-		// 逆に world へ offsetMat の逆行列を掛ければ追従元のノード位置が求まる。
-		// (ノードポーズ配列を引かなくてよいので、エディター側だけで完結する)
-		//==================================================================================
-		if (a_pWorld->HasComponent<App::Component::FollowAnimationNodeComponent>(a_entity))
-		{
-			if (auto* _pFollowNode = a_pWorld->RefData<App::Component::FollowAnimationNodeComponent>(a_entity))
-			{
-				// FollowAnimationNodeSystem と同じ並び(回転→拡縮→平行移動)で組む
-				const Math::Matrix _offsetMat =
-					Math::Matrix::CreateFromQuaternion(_pFollowNode->offsetRotation) *
-					Math::Matrix::CreateScale(_pFollowNode->offsetScale) *
-					Math::Matrix::CreateTranslation(_pFollowNode->offsetPosition);
-
-				// offsetScale が 0 だと逆行列を作れないので、その時はノード位置を出さない
-				float _det = 0.0f;
-				const Math::Matrix _invOffset = _offsetMat.Invert(_det);
-				if (_det != 0.0f)
-				{
-					const Math::Vector3 _nodePos = (_invOffset * _world).Translation();
-					_hud.Marker(_nodePos, HUD_COL_OFFSET, "Node", 4.0f);
-					_hud.Line(_nodePos, _originPos, HUD_COL_OFFSET, 1.5f);
-					_hud.Marker(_originPos, HUD_COL_OFFSET, "NodeOffset", 5.0f);
-				}
-			}
-		}
-
-		//==================================================================================
-		// ブースターの噴射口と噴射の向き
-		// BoosterEffectSystem はエフェクトの置き場を posOffset / emitDir へ置く
-		// (パーツの位置・向きはその置き場から見た相対)。
-		// ここで見えている矢印が、パーツの +Z が向く先になる。
-		//==================================================================================
-		if (a_pWorld->HasComponent<App::Component::BoosterEffectComponent>(a_entity))
-		{
-			if (auto* _pBooster = a_pWorld->RefData<App::Component::BoosterEffectComponent>(a_entity))
-			{
-				const Math::Vector3 _emitPos = Math::Vector3::Transform(Math::Vector3(_pBooster->posOffset), _world);
-				Math::Vector3 _emitDir = Math::Vector3::TransformNormal(Math::Vector3(_pBooster->emitDir), _world);
-
-				// 0 ベクトルなら置き場の向きは変えない(持ち主の +Z のまま出る)
-				if (_emitDir.LengthSquared() <= 1e-8f) _emitDir = Math::Vector3(_world._31, _world._32, _world._33);
-				if (_emitDir.LengthSquared() > 1e-8f) _emitDir.Normalize();
-				else                                  _emitDir = Math::Vector3(0.0f, 0.0f, 1.0f);
-
-				// 矢印の長さは見やすさ優先の固定値
-				constexpr float ARROW_LENGTH = 1.5f;
-
-				// オブジェクト本体からどれだけずれた位置で出るのかを線で見せる
-				_hud.Line(_originPos, _emitPos, HUD_COL_OFFSET, 1.0f);
-				_hud.Marker(_emitPos, HUD_COL_PARTICLE, "Emit", 5.0f);
-				_hud.Arrow(_emitPos, _emitDir, ARROW_LENGTH, HUD_COL_PARTICLE, "EmitDir");
-			}
-		}
-
-		//==================================================================================
-		// カメラの注視点オフセット
-		// TPSCameraFollowSystem は offsetPos をカメラ空間(オービット基準)として扱い、
-		// 注視点 = ターゲット座標 + オービットで回したオフセット で求める。
-		// (左手系なので +X が画面右、+Y が画面上、+Z が視線の奥)
-		//
-		// オービットは LookAngleComponent の Yaw/Pitch へ追従するので、
-		// ここでも同じ角度から回転を組む。機体の姿勢(quat)で回すと、
-		// 胴体が視線と別方向を向いている間だけ表示がずれる。
-		// LookAngle を持たないエンティティはワールド軸で出す(回転なし)。
-		//==================================================================================
-		if (a_pWorld->HasComponent<App::Component::CameraFocusTargetComponent>(a_entity))
-		{
-			if (auto* _pFocus = a_pWorld->RefData<App::Component::CameraFocusTargetComponent>(a_entity))
-			{
-				Math::Quaternion _orbit = Math::Quaternion::Identity();
-				if (a_pWorld->HasComponent<App::Component::LookAngleComponent>(a_entity))
-				{
-					if (auto* _pLookAng = a_pWorld->RefData<App::Component::LookAngleComponent>(a_entity))
-					{
-						// 角度は度で保持されている。Vector3 オーバーロードは軸が
-						// 入れ替わるのでスカラー版を明示的に使う(TPSCameraFollowSystem と同じ式)。
-						_orbit = Math::Quaternion::CreateFromYawPitchRoll(
-							DirectX::XMConvertToRadians(_pLookAng->Yaw),
-							DirectX::XMConvertToRadians(-_pLookAng->Pitch),
-							0.0f);
-						_orbit.Normalize();
-					}
-				}
-
-				const Math::Vector3 _focusPos =
-					_originPos + Math::Vector3::Transform(Math::Vector3(_pFocus->offsetPos), _orbit);
-				_hud.Line(_originPos, _focusPos, HUD_COL_CAMERA, 1.0f);
-				_hud.Marker(_focusPos, HUD_COL_CAMERA, "FocusOffset", 5.0f);
-			}
-		}
-
-		//==================================================================================
-		// TPSカメラのオフセット
-		// y はピボットの高さ、z は引きの距離として使われる(TPSCameraFollowSystem)。
-		// 追従ターゲットが引ければピボット位置を、引けなければ自分基準のオフセットを出す。
-		//==================================================================================
-		if (a_pWorld->HasComponent<App::Component::TPSFollowComponent>(a_entity))
-		{
-			if (auto* _pFollowComp = a_pWorld->RefData<App::Component::TPSFollowComponent>(a_entity))
-			{
-				const Math::Vector3 _offset = _pFollowComp->offset;
-				ECS::Entity _target = ECS::Limits::INVALID_ENTITY;
-				if (a_pWorld->HasComponent<App::Component::FollowTargetComponent>(a_entity))
-				{
-					if (auto* _pFollow = a_pWorld->RefData<App::Component::FollowTargetComponent>(a_entity))
-					{
-						_target = _pFollow->target;
-					}
-				}
-
-				const App::Component::LocalTransformComponent* _pTargetTrs = nullptr;
-				if (_target != ECS::Limits::INVALID_ENTITY &&
-					a_pWorld->HasComponent<App::Component::LocalTransformComponent>(_target))
-				{
-					_pTargetTrs = a_pWorld->RefData<App::Component::LocalTransformComponent>(_target);
-				}
-
-				if (_pTargetTrs)
-				{
-					// ピボット = ターゲット座標 + 上方向 * y
-					const Math::Vector3 _pivot =
-						Math::Vector3(_pTargetTrs->pos) + Math::Vector3::Up() * _offset.y;
-
-					_hud.Marker(_pivot, HUD_COL_CAMERA, "TPS Pivot", 5.0f);
-					// ピボットから現在のカメラ位置まで。ここの長さが実際の引き量になる。
-					_hud.Line(_pivot, _originPos, HUD_COL_CAMERA, 1.0f);
-				}
-				else
-				{
-					const Math::Vector3 _offsetPos =
-						_originPos + _offset;
-					_hud.Line(_originPos, _offsetPos, HUD_COL_CAMERA, 1.0f);
-					_hud.Marker(_offsetPos, HUD_COL_CAMERA, "TPS Offset", 5.0f);
-				}
-			}
-		}
+		DrawHudNodeOffset(_hud, a_pWorld, a_entity, _world, _originPos);
+		DrawHudBooster(_hud, a_pWorld, a_entity, _world, _originPos);
+		DrawHudFocusOffset(_hud, a_pWorld, a_entity, _originPos);
+		DrawHudTPSOffset(_hud, a_pWorld, a_entity, _originPos);
 	}
 	void SceneViewPanel::GameObjectGizmoDraw(const ImVec2& a_pos, const ImVec2& a_rect, EditorContext& a_editContext)
 	{

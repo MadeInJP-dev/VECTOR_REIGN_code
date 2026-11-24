@@ -604,6 +604,119 @@ namespace Editor::Inspector
 		}
 	}
 
+	namespace
+	{
+		// アニメーションの一覧 : 長さと、動かすノードごとのキーの数
+		void DrawAnimations(const Resource::Model& a_model)
+		{
+			const auto& _assetData = a_model.GetAssestData();
+			const auto& _nodeVec = a_model.GetOriginalNodeVec();
+
+			const size_t _animCount = a_model.GetAnimationCount();
+			if (_animCount == 0)
+			{
+				Engine::EditorField::HelpText("No animation");
+			}
+
+			for (size_t _i = 0; _i < _animCount; ++_i)
+			{
+				ImGui::PushID(static_cast<int>(_i));
+
+				const auto* _pAnim = a_model.GetAnimation(Resource::AnimationIndex(static_cast<uint16_t>(_i)));
+
+				if (!_pAnim)
+				{
+					Engine::EditorField::Text("[%zu] (not loaded)", _i);
+					ImGui::PopID();
+					continue;
+				}
+
+				if (ImGui::TreeNode("AnimNode", "[%zu] %s", _i, _pAnim->name.c_str()))
+				{
+					// アニメーターのノードはこの番号で指す
+					if (_i < _assetData.animationIDs.size())
+					{
+						Engine::EditorField::Value("ID", "%u", _assetData.animationIDs[_i]);
+					}
+					Engine::EditorField::Value("MaxLength", "%.3f frame", _pAnim->maxLength);
+					Engine::EditorField::Value("AnimNodes", "%zu", _pAnim->nodes.size());
+
+					// アニメーションが動かすノードとキー数
+					if (ImGui::TreeNode("Channels"))
+					{
+						for (const auto& _animNode : _pAnim->nodes)
+						{
+							// 対象ノード名を引けるなら名前で表示
+							std::string _targetName = "unknown";
+							if (_animNode.nodeOffset >= 0 &&
+								_animNode.nodeOffset < static_cast<int>(_nodeVec.size()))
+							{
+								_targetName = _nodeVec[_animNode.nodeOffset].name;
+							}
+
+							Engine::EditorField::Text("%s (node %d) : T=%zu R=%zu S=%zu", _targetName.c_str(), _animNode.nodeOffset, _animNode.translations.size(), _animNode.rotations.size(), _animNode.scales.size());
+						}
+						ImGui::TreePop();
+					}
+					ImGui::TreePop();
+				}
+				ImGui::PopID();
+			}
+		}
+
+		// メッシュの一覧(概要だけ)
+		void DrawMeshes(const Resource::Model& a_model)
+		{
+			const size_t _meshCount = a_model.GetMeshCount();
+			for (size_t _i = 0; _i < _meshCount; ++_i)
+			{
+				ImGui::PushID(static_cast<int>(_i));
+
+				// メッシュはモデルの中だけで使うので、外へのリンクは無い
+				Engine::EditorField::Text("[%zu]", _i);
+
+				const auto* _pMesh = a_model.GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_i)));
+				if (!_pMesh)
+				{
+					Engine::EditorField::SameLine();
+					Engine::EditorField::HelpText("(not loaded)");
+					ImGui::PopID();
+					continue;
+				}
+
+				// ここで出すのは概要だけ
+				const auto& _metaData = _pMesh->GetMetaData();
+				Engine::EditorField::SameLine();
+				Engine::EditorField::HelpText("verts=%zu subsets=%zu%s", _pMesh->GetVertexVec().size(), _metaData.subsets.size(), _metaData.isSkinMesh ? " [Skin]" : "");
+
+				ImGui::PopID();
+			}
+		}
+
+		// 描画コマンドの一覧 : ノード・サブセット・メッシュ・マテリアルの番号
+		void DrawDrawCommands(const Resource::Model& a_model)
+		{
+			const auto& _nodeVec = a_model.GetOriginalNodeVec();
+
+			const auto& _drawCommandVec = a_model.GetDrawCommandVec();
+			Engine::EditorField::Value("Count", "%zu", _drawCommandVec.size());
+
+			for (size_t _i = 0; _i < _drawCommandVec.size(); ++_i)
+			{
+				const auto& _cmd = _drawCommandVec[_i];
+
+				// ノード名が引けるなら名前で表示
+				std::string _nodeName = "unknown";
+				if (_cmd.nodeIndex < _nodeVec.size())
+				{
+					_nodeName = _nodeVec[_cmd.nodeIndex].name;
+				}
+
+				Engine::EditorField::Text("[%zu] node=%s sub=%u mesh=%u material=%u", _i, _nodeName.c_str(), static_cast<UINT>(_cmd.subIdx), static_cast<UINT>(_cmd.meshIndex.value), static_cast<UINT>(_cmd.materialIndex.value));
+			}
+		}
+	}
+
 	//-----------------------------------------------------------------------------------------
 	// モデルの詳細表示
 	//-----------------------------------------------------------------------------------------
@@ -611,7 +724,6 @@ namespace Editor::Inspector
 	{
 		if (!a_pModel) { return; }
 
-		const auto& _assetData = a_pModel->GetAssestData();
 		const auto& _nodeVec = a_pModel->GetOriginalNodeVec();
 
 		// ---- 概要 ----
@@ -662,85 +774,13 @@ namespace Editor::Inspector
 		// ---- アニメーション ----
 		if (ImGui::CollapsingHeader("Animations"))
 		{
-			const size_t _animCount = a_pModel->GetAnimationCount();
-			if (_animCount == 0)
-			{
-				Engine::EditorField::HelpText("No animation");
-			}
-
-			for (size_t _i = 0; _i < _animCount; ++_i)
-			{
-				ImGui::PushID(static_cast<int>(_i));
-
-				const auto* _pAnim = a_pModel->GetAnimation(Resource::AnimationIndex(static_cast<uint16_t>(_i)));
-
-				if (!_pAnim)
-				{
-					Engine::EditorField::Text("[%zu] (not loaded)", _i);
-					ImGui::PopID();
-					continue;
-				}
-
-				if (ImGui::TreeNode("AnimNode", "[%zu] %s", _i, _pAnim->name.c_str()))
-				{
-					// アニメーターのノードはこの番号で指す
-					if (_i < _assetData.animationIDs.size())
-					{
-						Engine::EditorField::Value("ID", "%u", _assetData.animationIDs[_i]);
-					}
-					Engine::EditorField::Value("MaxLength", "%.3f frame", _pAnim->maxLength);
-					Engine::EditorField::Value("AnimNodes", "%zu", _pAnim->nodes.size());
-
-					// アニメーションが動かすノードとキー数
-					if (ImGui::TreeNode("Channels"))
-					{
-						for (const auto& _animNode : _pAnim->nodes)
-						{
-							// 対象ノード名を引けるなら名前で表示
-							std::string _targetName = "unknown";
-							if (_animNode.nodeOffset >= 0 &&
-								_animNode.nodeOffset < static_cast<int>(_nodeVec.size()))
-							{
-								_targetName = _nodeVec[_animNode.nodeOffset].name;
-							}
-
-							Engine::EditorField::Text("%s (node %d) : T=%zu R=%zu S=%zu", _targetName.c_str(), _animNode.nodeOffset, _animNode.translations.size(), _animNode.rotations.size(), _animNode.scales.size());
-						}
-						ImGui::TreePop();
-					}
-					ImGui::TreePop();
-				}
-				ImGui::PopID();
-			}
+			DrawAnimations(*a_pModel);
 		}
 
 		// ---- メッシュ ----
 		if (ImGui::CollapsingHeader("Meshes"))
 		{
-			const size_t _meshCount = a_pModel->GetMeshCount();
-			for (size_t _i = 0; _i < _meshCount; ++_i)
-			{
-				ImGui::PushID(static_cast<int>(_i));
-
-				// メッシュはモデルの中だけで使うので、外へのリンクは無い
-				Engine::EditorField::Text("[%zu]", _i);
-
-				const auto* _pMesh = a_pModel->GetMesh(Resource::MeshIndex(static_cast<uint16_t>(_i)));
-				if (!_pMesh)
-				{
-					Engine::EditorField::SameLine();
-					Engine::EditorField::HelpText("(not loaded)");
-					ImGui::PopID();
-					continue;
-				}
-
-				// ここで出すのは概要だけ
-				const auto& _metaData = _pMesh->GetMetaData();
-				Engine::EditorField::SameLine();
-				Engine::EditorField::HelpText("verts=%zu subsets=%zu%s", _pMesh->GetVertexVec().size(), _metaData.subsets.size(), _metaData.isSkinMesh ? " [Skin]" : "");
-
-				ImGui::PopID();
-			}
+			DrawMeshes(*a_pModel);
 		}
 
 		// ---- マテリアル ----
@@ -753,22 +793,7 @@ namespace Editor::Inspector
 		// ---- 描画コマンド ----
 		if (ImGui::CollapsingHeader("Draw Commands"))
 		{
-			const auto& _drawCommandVec = a_pModel->GetDrawCommandVec();
-			Engine::EditorField::Value("Count", "%zu", _drawCommandVec.size());
-
-			for (size_t _i = 0; _i < _drawCommandVec.size(); ++_i)
-			{
-				const auto& _cmd = _drawCommandVec[_i];
-
-				// ノード名が引けるなら名前で表示
-				std::string _nodeName = "unknown";
-				if (_cmd.nodeIndex < _nodeVec.size())
-				{
-					_nodeName = _nodeVec[_cmd.nodeIndex].name;
-				}
-
-				Engine::EditorField::Text("[%zu] node=%s sub=%u mesh=%u material=%u", _i, _nodeName.c_str(), static_cast<UINT>(_cmd.subIdx), static_cast<UINT>(_cmd.meshIndex.value), static_cast<UINT>(_cmd.materialIndex.value));
-			}
+			DrawDrawCommands(*a_pModel);
 		}
 	}
 }

@@ -30,6 +30,16 @@ namespace Editor
 
 	private:
 
+		// OnDrawImGui の部品 : 追加のポップアップ / 検索中の一覧 / 根へ戻す落とし先
+		void DrawAddObjectPopup(EditorContext& a_editContext, GameObject::ObjectManager* a_pManager);
+		void DrawSearchResult(
+			EditorContext& a_editContext,
+			GameObject::ObjectManager* a_pManager,
+			const std::vector<GameObject::BaseObject*>& a_objects,
+			const std::string& a_search,
+			bool& a_inoutIsSelectedAlive);
+		void DrawRootDropTarget(GameObject::ObjectManager* a_pManager);
+
 		// 1件ぶんのノードを出す(子があれば折りたたみにする)
 		void DrawObjectNode(
 			EditorContext& a_editContext,
