@@ -9,21 +9,19 @@ namespace Engine::Scene
 
 namespace Editor
 {
-	//======================================================================================
-	// SceneSettingsPanel
-	//
-	// 今のシーン(一番上)の持ち物をまとめて触るパネル。どれもシーンと一緒に保存する。
-	//
-	//   Ambient : 環境設定(Engine::Scene::SceneAmbient)。環境光・平行光・影・フォグ・
-	//             ボリュメトリックフォグ・空。パスやオブジェクトではなくここから編集する
-	//   Sound   : シーンの音量(Engine::Scene::SceneAudio)
-	//   Physics : 物理の設定(Engine::Scene::ScenePhysics。重力)
-	//   Resources : ワールドのリソースのうち、ResourceTraits::Edit を書いて登録されたもの
-	//   Preload : 設定(Engine::Scene::SceneConfig)。先読み一覧の確認・手直しと、
-	//             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)。
-	//             シーンファイルから辿って集める(Build::AssetCollector)のと、
-	//             動いている間の先読み漏れ(SceneManager の記録)を一覧へ足すのもここ
-	//======================================================================================
+	/// <summary>
+	/// 今のシーン(一番上)の持ち物をまとめて触るパネル。どれもシーンと一緒に保存する。
+	///
+	///   Ambient : 環境設定(Engine::Scene::SceneAmbient)。環境光・平行光・影・フォグ・
+	///             ボリュメトリックフォグ・空。パスやオブジェクトではなくここから編集する
+	///   Sound   : シーンの音量(Engine::Scene::SceneAudio)
+	///   Physics : 物理の設定(Engine::Scene::ScenePhysics。重力)
+	///   Resources : ワールドのリソースのうち、ResourceTraits::Edit を書いて登録されたもの
+	///   Preload : 設定(Engine::Scene::SceneConfig)。先読み一覧の確認・手直しと、
+	///             次に開いたときに一覧を計測し直すフラグ(ファイルはシーンと別)。
+	///             シーンファイルから辿って集める(Build::AssetCollector)のと、
+	///             動いている間の先読み漏れ(SceneManager の記録)を一覧へ足すのもここ
+	/// </summary>
 	class SceneSettingsPanel : public IPanel
 	{
 	public:

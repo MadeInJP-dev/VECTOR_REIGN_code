@@ -16,28 +16,28 @@ namespace App::Component
 		Landed,		// 地面について、消えるのを待っている
 	};
 
-	//==========================================================================================
-	// キャラクターにつける死亡時モーションのコンポーネント
-	//
-	// これがついたキャラクターは死亡時
-	// 爆発(爆風でランダムな水平の向きへ押し出される)
-	// ↓
-	// モデルが黒くなって煙と破片を出しながら、回転しつつ自由落下
-	// ↓
-	// 地面についたらまた爆発
-	// ↓
-	// 時間で消えるといった形
-	//
-	// ・動かすのは SimpleDeathMotionSystem。死亡(HealthComponent.isDead)を見て落ち始める。
-	// ・爆発は単発なので、OneShotEffectEventResource へ積むだけ(出すのは OneShotEffectSystem)。
-	// ・煙は落ちているあいだ出し続けるので、自分の子のエフェクトとして出して付いて来させる
-	//   (印は DeathSmokeTag)。地面についたら止め、本体と一緒に消える。
-	// ・これを持つものは、HealthComponent の releaseDelay では消えない
-	//   (DeathReleaseSystem の対象外)。消すのはここの destroyTime。
-	// ・重力はシーンの設定(ScenePhysics → PhysicsWorld)。接地はここで解く
-	//   (BallisticComponent と同じく StaticObject へレイを打つ)。
-	//   地面が見つからないまま maxFallTime を過ぎたら、その場で地面についた扱いにする。
-	//==========================================================================================
+	/// <summary>
+	/// キャラクターにつける死亡時モーションのコンポーネント
+	///
+	/// これがついたキャラクターは死亡時
+	/// 爆発(爆風でランダムな水平の向きへ押し出される)
+	/// ↓
+	/// モデルが黒くなって煙と破片を出しながら、回転しつつ自由落下
+	/// ↓
+	/// 地面についたらまた爆発
+	/// ↓
+	/// 時間で消えるといった形
+	///
+	/// ・動かすのは SimpleDeathMotionSystem。死亡(HealthComponent.isDead)を見て落ち始める。
+	/// ・爆発は単発なので、OneShotEffectEventResource へ積むだけ(出すのは OneShotEffectSystem)。
+	/// ・煙は落ちているあいだ出し続けるので、自分の子のエフェクトとして出して付いて来させる
+	///   (印は DeathSmokeTag)。地面についたら止め、本体と一緒に消える。
+	/// ・これを持つものは、HealthComponent の releaseDelay では消えない
+	///   (DeathReleaseSystem の対象外)。消すのはここの destroyTime。
+	/// ・重力はシーンの設定(ScenePhysics → PhysicsWorld)。接地はここで解く
+	///   (BallisticComponent と同じく StaticObject へレイを打つ)。
+	///   地面が見つからないまま maxFallTime を過ぎたら、その場で地面についた扱いにする。
+	/// </summary>
 	struct SimpleDeathMotionComponent
 	{
 		// ---- 爆発(保存) ----

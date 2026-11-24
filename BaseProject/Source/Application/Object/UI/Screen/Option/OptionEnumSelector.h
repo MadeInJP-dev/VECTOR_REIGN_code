@@ -4,27 +4,27 @@
 
 namespace App::Object
 {
-	//===============================================================================================
-	// enum の値を1つ選ぶ部品 : プルダウン(選択欄を押すと下に候補が出る)
-	//
-	// 選択肢の表(値と表示名)と、プルダウンの操作(OptionDropdown)を持つ。
-	// パネルが持ち、毎フレーム Update に今の値を渡すだけで、開閉・選択・名前の書き込みまで済む。
-	//
-	//     OptionEnumSelector<Engine::EWindowMode> m_windowModeSelector = {
-	//         { Engine::EWindowMode::Windowed, "Windowed" },
-	//         { Engine::EWindowMode::FullScreen, "Fullscreen" } };
-	//
-	//     if (m_windowModeSelector.Update(a_context, _current))
-	//     {
-	//         _settings.windowMode = m_windowModeSelector.GetValue();
-	//     }
-	//
-	// ・候補は表の並びで上から出る。候補のボタンは選択肢の数だけシーンに置いておく。
-	// ・並べ方・保存・インスペクターは、RefUI / GetUI を ScrollPanelBase の
-	//   PlaceDropdown / ArchiveDropdown / DrawDropdownInspector へ渡す
-	//   (行の置き場所はパネルの並べ方で決まるので、部品は持たない)。
-	// ・開いている間はパネルの IsCapturingInput で IsOpen を返すこと(戻るキーで画面ごと閉じないように)
-	//===============================================================================================
+	/// <summary>
+	/// enum の値を1つ選ぶ部品 : プルダウン(選択欄を押すと下に候補が出る)
+	///
+	/// 選択肢の表(値と表示名)と、プルダウンの操作(OptionDropdown)を持つ。
+	/// パネルが持ち、毎フレーム Update に今の値を渡すだけで、開閉・選択・名前の書き込みまで済む。
+	///
+	///     OptionEnumSelector&lt;Engine::EWindowMode&gt; m_windowModeSelector = {
+	///         { Engine::EWindowMode::Windowed, "Windowed" },
+	///         { Engine::EWindowMode::FullScreen, "Fullscreen" } };
+	///
+	///     if (m_windowModeSelector.Update(a_context, _current))
+	///     {
+	///         _settings.windowMode = m_windowModeSelector.GetValue();
+	///     }
+	///
+	/// ・候補は表の並びで上から出る。候補のボタンは選択肢の数だけシーンに置いておく。
+	/// ・並べ方・保存・インスペクターは、RefUI / GetUI を ScrollPanelBase の
+	///   PlaceDropdown / ArchiveDropdown / DrawDropdownInspector へ渡す
+	///   (行の置き場所はパネルの並べ方で決まるので、部品は持たない)。
+	/// ・開いている間はパネルの IsCapturingInput で IsOpen を返すこと(戻るキーで画面ごと閉じないように)
+	/// </summary>
 	template<typename EnumType>
 	class OptionEnumSelector
 	{

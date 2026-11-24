@@ -4,21 +4,19 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// PlatoonLeaderComponent
-	//
-	// リーダーに連なって追従する小隊長。自分の周りのボイド(BoidSpawnerComponent で出す)を率いる。
-	//
-	// ・一つ前の相手(preLeader)は生成する側(SwarmBossController)が書き込むランタイム値。
-	//   先頭の小隊長はリーダーを、それ以降は一つ前の小隊長を指す。
-	//   エンティティIDはシーンを読み直すと変わるので保存しない。
-	// ・distance は前の相手との間隔。生成時の並べ方にも使う(リーダーの後ろへこの間隔で一列)。
-	// ・追従は PlatoonFollowSystem(Update)。目標地点は「前の相手の前方の逆側へ distance だけ
-	//   下がった点」なので、前の相手が曲がれば、その軌跡をなぞるように後ろへ付いていく。
-	//   座標を動かすのは MovementIntegrationSystem のまま。
-	// ・自分の向き(LookAngleComponent)は SwarmLookSystem が進んでいる向きへ turnSpeedDeg で寄せる。
-	//   体の向きにするのは既存の RotationSystem(Yaw のみ)。
-	//==========================================================================================
+	/// <summary>
+	/// リーダーに連なって追従する小隊長。自分の周りのボイド(BoidSpawnerComponent で出す)を率いる。
+	///
+	/// ・一つ前の相手(preLeader)は生成する側(SwarmBossController)が書き込むランタイム値。
+	///   先頭の小隊長はリーダーを、それ以降は一つ前の小隊長を指す。
+	///   エンティティIDはシーンを読み直すと変わるので保存しない。
+	/// ・distance は前の相手との間隔。生成時の並べ方にも使う(リーダーの後ろへこの間隔で一列)。
+	/// ・追従は PlatoonFollowSystem(Update)。目標地点は「前の相手の前方の逆側へ distance だけ
+	///   下がった点」なので、前の相手が曲がれば、その軌跡をなぞるように後ろへ付いていく。
+	///   座標を動かすのは MovementIntegrationSystem のまま。
+	/// ・自分の向き(LookAngleComponent)は SwarmLookSystem が進んでいる向きへ turnSpeedDeg で寄せる。
+	///   体の向きにするのは既存の RotationSystem(Yaw のみ)。
+	/// </summary>
 	struct PlatoonLeaderComponent
 	{
 		Engine::ECS::Entity preLeader = Engine::ECS::Limits::INVALID_ENTITY;	// 一つ前の小隊長(先頭はリーダー)

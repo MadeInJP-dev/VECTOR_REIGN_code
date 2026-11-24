@@ -28,22 +28,22 @@ namespace Engine::ECS
 	template<typename... Comps> struct ReadList {};
 	template<typename... Comps> struct WriteList {};
 
-	//==========================================================================================
-	// ワールド
-	//
-	// ECS の窓口。エンティティ・コンポーネント・システム・リソースへの操作はすべてここを通す。
-	// 実処理は各部品(EntityManager / CommandBuffer / SystemSchedule / ResourceStore)が持ち、
-	// ワールドは「いつ・どの順で動かすか」を決める。
-	//
-	// 構造の変更(生成・削除・コンポーネントの付け外し)は反復中にできないので、
-	// Reserve* で予約し、BeginFrame(または ApplyReservedChange)でまとめて反映する。
-	//
-	// ライフサイクルもここが持つ(実装は WorldLifecycle.cpp)。
-	//   ・フェーズ : PostDeserialize -> Awake -> Start -> Active / Release の進行
-	//   ・親子関係 : 親を消したら子も一緒に後始末を通してから消す
-	//   ・GUID     : 保存をまたいで残る識別子からエンティティを引く
-	//   ・リソース待ち : 実体が届くまで Start へ進めない
-	//==========================================================================================
+	/// <summary>
+	/// ワールド
+	///
+	/// ECS の窓口。エンティティ・コンポーネント・システム・リソースへの操作はすべてここを通す。
+	/// 実処理は各部品(EntityManager / CommandBuffer / SystemSchedule / ResourceStore)が持ち、
+	/// ワールドは「いつ・どの順で動かすか」を決める。
+	///
+	/// 構造の変更(生成・削除・コンポーネントの付け外し)は反復中にできないので、
+	/// Reserve* で予約し、BeginFrame(または ApplyReservedChange)でまとめて反映する。
+	///
+	/// ライフサイクルもここが持つ(実装は WorldLifecycle.cpp)。
+	///   ・フェーズ : PostDeserialize -&gt; Awake -&gt; Start -&gt; Active / Release の進行
+	///   ・親子関係 : 親を消したら子も一緒に後始末を通してから消す
+	///   ・GUID     : 保存をまたいで残る識別子からエンティティを引く
+	///   ・リソース待ち : 実体が届くまで Start へ進めない
+	/// </summary>
 	class World final
 	{
 	public:

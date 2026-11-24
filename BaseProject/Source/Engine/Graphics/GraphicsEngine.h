@@ -69,30 +69,30 @@ namespace Engine::Graphics
 		Resource::ResourceManager* pResourceManager = nullptr;
 	};
 
-	//==========================================================================================
-	// グラフィックスエンジン
-	//
-	// 描画まわりの持ち主。自分で持つ仕事は「何をどの順で作り・回し・捨てるか」だけで、
-	// 中身は仕事ごとのクラスに任せる。
-	//
-	//   RenderDevice          … デバイス・コマンドキュー・フレーム同期・非同期転送
-	//   SceneView             … カメラ定数・TAAのジッター・カメラ発の画面効果・空・環境光
-	//   DrawSubmitter         … モデル・UI・スキニングの描画要求を受け取って積む
-	//   CameraPipelineManager … カメラごとの描画構成(組み直し・実行・画面への出力)
-	//
-	// 初期化と解放は段に分かれていて、順番は次のとおり。
-	//
-	//   InitDevice → InitDescriptorHeap → CreateBackBuffer → Init
-	//   Release → (GPU待ち・遅延解放) → ReleaseBackBuffer → ReleaseDescriptorHeap → ReleaseDevice
-	//
-	// デバイス(とコマンドキュー・フレーム同期)は何よりも先に作って最後に捨てる。
-	// ディスクリプタヒープはその内側で、ビューを預けているもの
-	// (パーティクル・レイトレ・バックバッファ・遅延解放キュー)が片付くまで生かしておく。
-	//
-	// 1フレームの流れ
-	//
-	//   BeginFrame → (アプリが描画要求を積む) → Execute → EndFrame → (エディターの描画) → Present
-	//==========================================================================================
+	/// <summary>
+	/// グラフィックスエンジン
+	///
+	/// 描画まわりの持ち主。自分で持つ仕事は「何をどの順で作り・回し・捨てるか」だけで、
+	/// 中身は仕事ごとのクラスに任せる。
+	///
+	///   RenderDevice          … デバイス・コマンドキュー・フレーム同期・非同期転送
+	///   SceneView             … カメラ定数・TAAのジッター・カメラ発の画面効果・空・環境光
+	///   DrawSubmitter         … モデル・UI・スキニングの描画要求を受け取って積む
+	///   CameraPipelineManager … カメラごとの描画構成(組み直し・実行・画面への出力)
+	///
+	/// 初期化と解放は段に分かれていて、順番は次のとおり。
+	///
+	///   InitDevice → InitDescriptorHeap → CreateBackBuffer → Init
+	///   Release → (GPU待ち・遅延解放) → ReleaseBackBuffer → ReleaseDescriptorHeap → ReleaseDevice
+	///
+	/// デバイス(とコマンドキュー・フレーム同期)は何よりも先に作って最後に捨てる。
+	/// ディスクリプタヒープはその内側で、ビューを預けているもの
+	/// (パーティクル・レイトレ・バックバッファ・遅延解放キュー)が片付くまで生かしておく。
+	///
+	/// 1フレームの流れ
+	///
+	///   BeginFrame → (アプリが描画要求を積む) → Execute → EndFrame → (エディターの描画) → Present
+	/// </summary>
 	class GraphicsEngine
 	{
 	public:

@@ -5,21 +5,19 @@
 
 namespace App::WorldResource
 {
-	//==========================================================================================
-	//
-	// シーンをまたぐ記録(GlobalGameContext)への入口を置くワールドリソース。
-	//
-	// 実体は GameManager が1つだけ持っている(シーンを切り替えても消えない)。
-	// ここに置くのは借りたポインタだけで、ワールドを作るとき(GameManager が差し込む
-	// ワールドの作り手)に詰められる。
-	//
-	// GameManager をシングルトンにせず、引く口をワールドに寄せている。システムは SystemContext、
-	// オブジェクトは ObjectContext の pWorld から辿れる。
-	//
-	// 書く側 : ScoreSystem(スコア) / SceneSequence(タイム・結末・ウェーブ)
-	// 読む側 : ScoreHUD、ResultSequence
-	//
-	//==========================================================================================
+	/// <summary>
+	/// シーンをまたぐ記録(GlobalGameContext)への入口を置くワールドリソース。
+	///
+	/// 実体は GameManager が1つだけ持っている(シーンを切り替えても消えない)。
+	/// ここに置くのは借りたポインタだけで、ワールドを作るとき(GameManager が差し込む
+	/// ワールドの作り手)に詰められる。
+	///
+	/// GameManager をシングルトンにせず、引く口をワールドに寄せている。システムは SystemContext、
+	/// オブジェクトは ObjectContext の pWorld から辿れる。
+	///
+	/// 書く側 : ScoreSystem(スコア) / SceneSequence(タイム・結末・ウェーブ)
+	/// 読む側 : ScoreHUD、ResultSequence
+	/// </summary>
 	struct GameDataResource
 	{
 		Game::GlobalGameContext* pGameData = nullptr;

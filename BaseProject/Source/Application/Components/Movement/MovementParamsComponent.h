@@ -5,27 +5,25 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// MovementParamsComponent
-	//
-	// 「移動そのもの」の設定。保存される。システムは読むだけ。
-	//
-	//   moveSpeed    … 移動入力(MoveIntent)を速度へ変換するときの最大速度
-	//   groundSpeed  … 接地して歩いているときの最大速度。0 以下なら moveSpeed のまま
-	//                  (使うのは CharacterMovementSystem だけ。接地判定を持たないものは moveSpeed)
-	//   acceleration … 目標速度へ近づくときの加速度
-	//   deceleration … 目標速度が今より遅いとき(離したとき/止まるとき)の減速度
-	//
-	// DesiredVelocityComponent は「目標速度」で、入力やブーストで 0 → 30 のように 1 フレームで
-	// 飛ぶ。そこへ加速度/減速度で追従した結果が ActualVelocityComponent で、実際に座標を
-	// 進めるのはこちら(MovementIntegrationSystem)。
-	//
-	// ・加減速がかかるのは水平(XZ)だけ。上下は重力/ジャンプ/ブーストの担当なので、
-	//   目標速度をそのまま通す(加減速を挟むと落下や着地が鈍る)。
-	// ・acceleration / deceleration が 0 以下なら「加減速なし」= 目標速度が即座に乗る。
-	// ・目標速度(DesiredVelocityComponent)と実速度(ActualVelocityComponent)は
-	//   必須コンポーネントとして自動で付く。
-	//==========================================================================================
+	/// <summary>
+	/// 「移動そのもの」の設定。保存される。システムは読むだけ。
+	///
+	///   moveSpeed    … 移動入力(MoveIntent)を速度へ変換するときの最大速度
+	///   groundSpeed  … 接地して歩いているときの最大速度。0 以下なら moveSpeed のまま
+	///                  (使うのは CharacterMovementSystem だけ。接地判定を持たないものは moveSpeed)
+	///   acceleration … 目標速度へ近づくときの加速度
+	///   deceleration … 目標速度が今より遅いとき(離したとき/止まるとき)の減速度
+	///
+	/// DesiredVelocityComponent は「目標速度」で、入力やブーストで 0 → 30 のように 1 フレームで
+	/// 飛ぶ。そこへ加速度/減速度で追従した結果が ActualVelocityComponent で、実際に座標を
+	/// 進めるのはこちら(MovementIntegrationSystem)。
+	///
+	/// ・加減速がかかるのは水平(XZ)だけ。上下は重力/ジャンプ/ブーストの担当なので、
+	///   目標速度をそのまま通す(加減速を挟むと落下や着地が鈍る)。
+	/// ・acceleration / deceleration が 0 以下なら「加減速なし」= 目標速度が即座に乗る。
+	/// ・目標速度(DesiredVelocityComponent)と実速度(ActualVelocityComponent)は
+	///   必須コンポーネントとして自動で付く。
+	/// </summary>
 	struct MovementParamsComponent
 	{
 		float moveSpeed    = 5.0f;		// 最大移動速度(units/sec)

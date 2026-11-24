@@ -6,21 +6,21 @@
 
 namespace Editor
 {
-	//==========================================================================================
-	// エンジンの計測結果を表示するパネル
-	//
-	// 見た目はコンフィグパネルと同じ。上の段に FPS とフレーム時間、
-	// 左で表示(ProfilerViewBase の派生)を選び、右にその中身を出す。
-	//
-	// このパネルが持つのは「どの表示があって、どれを出すか」だけ。
-	// 何を計って何を並べるかは各表示のクラス(ProfilerView/ の下)が持つ。
-	//   Overview   : FPS・フレーム時間・RAM・VRAM
-	//   CPU Timers : ENGINE_PROFILE_SCOPE のスコープごとの時間(Profiler の結果)
-	//   ECS        : 今のシーンのワールドの中身(ECSWorldProfiler の結果)
-	//   Thread     : メイン・ワーカースレッドの稼働時間(ThreadProfiler の結果)
-	//   Graphics   : メガバッファ・ディスクリプタヒープなどの使われ方(GraphicsProfiler の結果)
-	//   Particles  : GPUパーティクルの席とプール
-	//==========================================================================================
+	/// <summary>
+	/// エンジンの計測結果を表示するパネル
+	///
+	/// 見た目はコンフィグパネルと同じ。上の段に FPS とフレーム時間、
+	/// 左で表示(ProfilerViewBase の派生)を選び、右にその中身を出す。
+	///
+	/// このパネルが持つのは「どの表示があって、どれを出すか」だけ。
+	/// 何を計って何を並べるかは各表示のクラス(ProfilerView/ の下)が持つ。
+	///   Overview   : FPS・フレーム時間・RAM・VRAM
+	///   CPU Timers : ENGINE_PROFILE_SCOPE のスコープごとの時間(Profiler の結果)
+	///   ECS        : 今のシーンのワールドの中身(ECSWorldProfiler の結果)
+	///   Thread     : メイン・ワーカースレッドの稼働時間(ThreadProfiler の結果)
+	///   Graphics   : メガバッファ・ディスクリプタヒープなどの使われ方(GraphicsProfiler の結果)
+	///   Particles  : GPUパーティクルの席とプール
+	/// </summary>
 	class ProfilerPanel : public IPanel
 	{
 	public:

@@ -52,21 +52,21 @@ namespace Engine::Resource
 		std::unordered_map<std::string, std::vector<Core::GUID>>	pathIndex = {};		// 小文字のベースパス → GUID(種別違いで複数ありうる)
 	};
 
-	//==========================================================================================
-	// ゲームに使用する外部アセットを管理する
-	//
-	// ---- スレッドについて ----
-	// ・ディレクトリの監視は別スレッドで回り、届いた通知をキュー(m_eventQueue)へ積むだけ。
-	//   通知を読み解いてデータベースへ反映するのは Update()(メインスレッド)だけ。
-	// ・本体(m_assetMap / m_typeMetaMap / m_assetRootNode)と保留を書き換えるのはメインスレッドだけ。
-	//   Init / CreateMetaFileForAllAssets / CreateRuntimeData / AddMetaData / Update がそれに当たる。
-	// ・文字列・GUID・写しを返す関数は、読み取り用の写し(AssetSnapshot)から引くので、
-	//   ロック無しでどのスレッドから呼んでもよい(ロード中のワーカーはこちらを使う)。
-	//   反映が終わるまでは、前の写しの内容が返る。
-	// ・ポインタや参照を返す関数(GetAssetProperty / FindAssetProperty / GetTypeMetaVec /
-	//   GetAssetRootNode)はメインスレッド専用。返った先は次の Update で書き換わりうるので、
-	//   フレームをまたいで持たないこと。ほかのスレッドから呼ぶと一度だけ警告を出す
-	//==========================================================================================
+	/// <summary>
+	/// ゲームに使用する外部アセットを管理する
+	///
+	/// ---- スレッドについて ----
+	/// ・ディレクトリの監視は別スレッドで回り、届いた通知をキュー(m_eventQueue)へ積むだけ。
+	///   通知を読み解いてデータベースへ反映するのは Update()(メインスレッド)だけ。
+	/// ・本体(m_assetMap / m_typeMetaMap / m_assetRootNode)と保留を書き換えるのはメインスレッドだけ。
+	///   Init / CreateMetaFileForAllAssets / CreateRuntimeData / AddMetaData / Update がそれに当たる。
+	/// ・文字列・GUID・写しを返す関数は、読み取り用の写し(AssetSnapshot)から引くので、
+	///   ロック無しでどのスレッドから呼んでもよい(ロード中のワーカーはこちらを使う)。
+	///   反映が終わるまでは、前の写しの内容が返る。
+	/// ・ポインタや参照を返す関数(GetAssetProperty / FindAssetProperty / GetTypeMetaVec /
+	///   GetAssetRootNode)はメインスレッド専用。返った先は次の Update で書き換わりうるので、
+	///   フレームをまたいで持たないこと。ほかのスレッドから呼ぶと一度だけ警告を出す
+	/// </summary>
 	class AssetDatabase
 	{
 	public:

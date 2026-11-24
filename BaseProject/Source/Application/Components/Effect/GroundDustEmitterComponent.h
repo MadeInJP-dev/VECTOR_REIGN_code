@@ -5,24 +5,22 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// GroundDustEmitterComponent
-	//
-	// 機体が地面の近くを速く動いているときに、真下の地表へ砂埃を炊くための設定と状態。
-	// ワームの体(ボイド)が炊く砂埃(WarmGroundEffectComponent / BoidGroundEffectSystem)と同じ作り。
-	//
-	//   真下へ maxHeight だけレイを打ち、地面に当たれば当たった所へ単発のエフェクトを出す。
-	//   ・高さ : 地表すれすれで nearScale、maxHeight ぎりぎりで farScale
-	//   ・速さ : minSpeed で炊き始め、fullSpeed で一番濃くなる。
-	//            速いほど間隔を詰め(slowInterval → fastInterval)、大きく(slowScale → 1)する
-	//   ・向き : 地面の法線を、進む向きの逆へ kickBack だけ倒す(後ろへ巻き上げる)
-	//
-	// ・速さは実速度(ActualVelocityComponent)の水平成分。落ちているだけでは炊かない。
-	// ・レイを打つのは残り時間(timer)が切れたときだけ。
-	// ・地面として見るのは StaticObject だけ(BoidGroundEffectSystem と同じ)。
-	// ・エフェクトは遅延生成で、出し切ったら自分から消える単発のもの。
-	// ・レイを打ってエフェクトを出すのは GroundDustEmitterSystem。
-	//==========================================================================================
+	/// <summary>
+	/// 機体が地面の近くを速く動いているときに、真下の地表へ砂埃を炊くための設定と状態。
+	/// ワームの体(ボイド)が炊く砂埃(WarmGroundEffectComponent / BoidGroundEffectSystem)と同じ作り。
+	///
+	///   真下へ maxHeight だけレイを打ち、地面に当たれば当たった所へ単発のエフェクトを出す。
+	///   ・高さ : 地表すれすれで nearScale、maxHeight ぎりぎりで farScale
+	///   ・速さ : minSpeed で炊き始め、fullSpeed で一番濃くなる。
+	///            速いほど間隔を詰め(slowInterval → fastInterval)、大きく(slowScale → 1)する
+	///   ・向き : 地面の法線を、進む向きの逆へ kickBack だけ倒す(後ろへ巻き上げる)
+	///
+	/// ・速さは実速度(ActualVelocityComponent)の水平成分。落ちているだけでは炊かない。
+	/// ・レイを打つのは残り時間(timer)が切れたときだけ。
+	/// ・地面として見るのは StaticObject だけ(BoidGroundEffectSystem と同じ)。
+	/// ・エフェクトは遅延生成で、出し切ったら自分から消える単発のもの。
+	/// ・レイを打ってエフェクトを出すのは GroundDustEmitterSystem。
+	/// </summary>
 	struct GroundDustEmitterComponent
 	{
 		//------------------------------------------------------------------

@@ -6,31 +6,31 @@ namespace Engine::Graphics { class DrawSubmitter; }
 
 namespace App::Object
 {
-	//======================================================================================
-	// ECS の負荷テスト(魚群)。開発用の道具で、ゲームの流れには入らない
-	//
-	// 四角いモデルの魚を群れ(ボイド)で泳がせ、匹数を段階的に増やしながら
-	// 「何匹まで 60FPS を保てるか」と、そのときのシステムごとの時間を測る。
-	// ECS の性能を数字で示すためのもの(TestECS シーンに置く)。
-	//
-	// ・魚の動きはゲーム本編と同じシステムがそのまま動かす(今の構成のままの数字にするため)。
-	//     BoidSnapshotSystem   : 群れごとに全員の位置と速度を写す(メインスレッド)
-	//     BoidSteeringSystem   : 分離・整列・結合・目標への追従から速度を作る(Job。群れの中は総当たり)
-	//     FollowLeaderSystem   : 群れの目標地点をリーダーの位置へ(Job)
-	//     PositionIntegrationSystem / AlignToVelocitySystem / CalcMatrixSystem / ModelDrawSystem
-	//   ここが書くのは、群れのリーダー(目標地点になる空のエンティティ)の位置だけ。
-	// ・魚は1体ずつ World::CreateEntity で作る(システムの反復の外 = GameObject の更新なので即時でよい)。
-	//   ボイドは群れ(小隊)の中を総当たりで探すので、1群の匹数(m_fishPerSchool)を固定し、群れの数で増やす。
-	// ・1段ごとに : 足す → 動き出すまで待つ → 慣らし → 計測(プロファイラの記録を捨ててから)。
-	//   平均のフレーム時間が m_stopFrameMs を超えた段で打ち切る。
-	// ・計測の後に、時間の内訳を別に測る(内訳の計測そのものが重さを足すので、上の数字とは分ける)。
-	//     描画の積み込み(DrawSubmitter::SubmitModel)の区間ごとの時間 : SubmitTiming(__rdtsc の積算)
-	//     1フレームに1回の処理(並べ替え・アップロード・コマンドの記録・GPU 待ち) : ENGINE_PROFILE_SCOPE の受け口
-	// ・結果は作業ディレクトリの ECSBenchmarkReport.txt へ書く(起動のたびに作り直す)。
-	//   フレーム時間は FPS の上限(EngineData の fpsRate)で頭打ちになるので、
-	//   余力は ECS の合計時間の列で見る。
-	// ・出した魚とリーダーには TransientTag を付ける(シーンの保存に入れない)。
-	//======================================================================================
+	/// <summary>
+	/// ECS の負荷テスト(魚群)。開発用の道具で、ゲームの流れには入らない
+	///
+	/// 四角いモデルの魚を群れ(ボイド)で泳がせ、匹数を段階的に増やしながら
+	/// 「何匹まで 60FPS を保てるか」と、そのときのシステムごとの時間を測る。
+	/// ECS の性能を数字で示すためのもの(TestECS シーンに置く)。
+	///
+	/// ・魚の動きはゲーム本編と同じシステムがそのまま動かす(今の構成のままの数字にするため)。
+	///     BoidSnapshotSystem   : 群れごとに全員の位置と速度を写す(メインスレッド)
+	///     BoidSteeringSystem   : 分離・整列・結合・目標への追従から速度を作る(Job。群れの中は総当たり)
+	///     FollowLeaderSystem   : 群れの目標地点をリーダーの位置へ(Job)
+	///     PositionIntegrationSystem / AlignToVelocitySystem / CalcMatrixSystem / ModelDrawSystem
+	///   ここが書くのは、群れのリーダー(目標地点になる空のエンティティ)の位置だけ。
+	/// ・魚は1体ずつ World::CreateEntity で作る(システムの反復の外 = GameObject の更新なので即時でよい)。
+	///   ボイドは群れ(小隊)の中を総当たりで探すので、1群の匹数(m_fishPerSchool)を固定し、群れの数で増やす。
+	/// ・1段ごとに : 足す → 動き出すまで待つ → 慣らし → 計測(プロファイラの記録を捨ててから)。
+	///   平均のフレーム時間が m_stopFrameMs を超えた段で打ち切る。
+	/// ・計測の後に、時間の内訳を別に測る(内訳の計測そのものが重さを足すので、上の数字とは分ける)。
+	///     描画の積み込み(DrawSubmitter::SubmitModel)の区間ごとの時間 : SubmitTiming(__rdtsc の積算)
+	///     1フレームに1回の処理(並べ替え・アップロード・コマンドの記録・GPU 待ち) : ENGINE_PROFILE_SCOPE の受け口
+	/// ・結果は作業ディレクトリの ECSBenchmarkReport.txt へ書く(起動のたびに作り直す)。
+	///   フレーム時間は FPS の上限(EngineData の fpsRate)で頭打ちになるので、
+	///   余力は ECS の合計時間の列で見る。
+	/// ・出した魚とリーダーには TransientTag を付ける(シーンの保存に入れない)。
+	/// </summary>
 	class ECSBenchmark final : public Engine::GameObject::BaseObject
 	{
 	public:

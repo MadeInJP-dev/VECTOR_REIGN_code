@@ -2,25 +2,23 @@
 
 namespace App::Component
 {
-	//==========================================================================================
-	// LookAngleComponent
-	//
-	// 「どの方向を見ているか」を Yaw / Pitch(度)で保持する汎用コンポーネント。
-	// プレイヤー専用ではないので、敵など視線を持つキャラクターにも同じ意味で付けられる。
-	//
-	// ・プレイヤーは InputMoveSystem がマウス/スティック入力で更新する。
-	// ・TPSCameraFollowSystem(カメラ姿勢)、AdditivePoseSystem(上体の狙い)、
-	//   CharacterMovementSystem(移動の基準軸)がこの角度を読む。
-	//
-	// 体(LocalTransform)の向きをこの角度へ合わせるのは RotationSystem。
-	// プレイヤーだけは「撃っているか」を見て「進行方向 / 狙い方向」を切り替える
-	// LockOnRotationSystem が担当するため、RotationSystem からは除外される。
-	//
-	// ・体の向きに使うのは既定では Yaw だけ。人型は上体だけで狙う(上下は
-	//   AdditivePoseSystem が上体のボーンへ足す)ので、Pitch で機体ごと傾けない。
-	//   空を泳ぐもの(群れのボスなど)は体ごと上下を向かせたいので、
-	//   isApplyPitchToBody を立てると RotationSystem が Pitch も入れて回す。
-	//==========================================================================================
+	/// <summary>
+	/// 「どの方向を見ているか」を Yaw / Pitch(度)で保持する汎用コンポーネント。
+	/// プレイヤー専用ではないので、敵など視線を持つキャラクターにも同じ意味で付けられる。
+	///
+	/// ・プレイヤーは InputMoveSystem がマウス/スティック入力で更新する。
+	/// ・TPSCameraFollowSystem(カメラ姿勢)、AdditivePoseSystem(上体の狙い)、
+	///   CharacterMovementSystem(移動の基準軸)がこの角度を読む。
+	///
+	/// 体(LocalTransform)の向きをこの角度へ合わせるのは RotationSystem。
+	/// プレイヤーだけは「撃っているか」を見て「進行方向 / 狙い方向」を切り替える
+	/// LockOnRotationSystem が担当するため、RotationSystem からは除外される。
+	///
+	/// ・体の向きに使うのは既定では Yaw だけ。人型は上体だけで狙う(上下は
+	///   AdditivePoseSystem が上体のボーンへ足す)ので、Pitch で機体ごと傾けない。
+	///   空を泳ぐもの(群れのボスなど)は体ごと上下を向かせたいので、
+	///   isApplyPitchToBody を立てると RotationSystem が Pitch も入れて回す。
+	/// </summary>
 	struct LookAngleComponent
 	{
 		float Yaw = 0.0f;		// 水平角(度)
