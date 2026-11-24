@@ -2,7 +2,6 @@
 <!--
   全部のプロジェクト(Core / Engine / Application / Editor / BaseProject)で共通のビルド設定。
   各 vcxproj は Microsoft.Cpp.props の後(PropertySheets)でこれを読み、自分の PCH と参照だけを書く。
-  計画は 資料/環境/PROJECT_SPLIT_PLAN.md
 -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
