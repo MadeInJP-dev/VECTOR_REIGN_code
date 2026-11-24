@@ -6,7 +6,7 @@
     "BuildConfig": {
         "isD3DDebugLayer": false,
         "isDebugKeys": true,
-        "isECSProfileLog": true,
+        "isECSProfileLog": false,
         "isEditorEnabled": true,
         "isHitchLog": false,
         "isLoadJsonData": true,
@@ -33,7 +33,7 @@
         "textureGUID": "eaa92474-cfe9-4399-bc6e-9078675e454b"
     },
     "DebugDrawConfig": {
-        "drawWire": true
+        "drawWire": false
     },
     "InputConfig": {
         "isCursorLockedToCenter": true,

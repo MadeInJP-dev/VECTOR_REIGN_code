@@ -186,7 +186,10 @@ namespace Engine::GameObject
 
 		// ファクトリ
 		ObjectFunc _func = {};
-		_func.create = []() -> std::unique_ptr<BaseObject> { return CreateObject<T>(); };
+		_func.create = []() -> std::unique_ptr<BaseObject> 
+			{
+				return CreateObject<T>(); 
+			};
 
 		// 各対応表へ登録
 		m_typeKeyMap.emplace(_typeKey, _typeID);

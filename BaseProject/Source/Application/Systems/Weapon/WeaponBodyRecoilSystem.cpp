@@ -177,6 +177,11 @@ namespace App::System
 		)
 		// 順序 : 撃った数が進んだ後に読む
 		.After("MissileFireSystem")
+		// 順序 : ノードに付いて行くもの(FollowAnimationNodeSystem)の後。
+		//   あちらはインスタンスのポーズを読み、こちらは同じプールの値の箱(次のフレームのトリガー)を書くので
+		//   読み書きだけだと「反動 → 付いて行く → 行列 → 一斉射 → 発射 → 反動」と循環する。
+		//   中身は重ならないので、付いて行く方を先に決める
+		.After("FollowAnimationNodeSystem")
 		// 絞り込みに使わない読み : 親を辿った取り付け口と機体のアニメーター
 		.Reads<Engine::ECS::HierarchyComponent, Component::WeaponMountComponent, Component::AnimatorComponent>()
 		.WritesResource<InstancePool>();

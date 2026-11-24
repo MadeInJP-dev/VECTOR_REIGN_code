@@ -1,7 +1,8 @@
 {
     "Game": {
-        "FPSRate": 120,
+        "FPSRate": 60,
         "HasFPSRate": true,
+        "IsControlGuideVisible": true,
         "IsFPSVisible": false
     },
     "Graphics": {
@@ -68,6 +69,11 @@
             {
                 "Action": "Pose",
                 "Key": 22548,
+                "Type": "Button"
+            },
+            {
+                "Action": "InputGuid",
+                "Key": 22549,
                 "Type": "Button"
             },
             {
@@ -170,6 +176,11 @@
                 "Type": "Button"
             },
             {
+                "Action": "InputGuid",
+                "Key": 9,
+                "Type": "Button"
+            },
+            {
                 "Action": "Select",
                 "Key": 1,
                 "Type": "Button"
@@ -210,7 +221,7 @@
     },
     "Sound": {
         "BgmVol": 100,
-        "MainVol": 80,
+        "MainVol": 71,
         "SeVol": 100,
         "UiVol": 100
     }

@@ -19,6 +19,7 @@
     "executeBuildConfig": {
         "isD3DDebugLayer": false,
         "isDebugKeys": false,
+        "isECSProfileLog": false,
         "isEditorEnabled": false,
         "isHitchLog": false,
         "isLoadJsonData": false,
@@ -32,6 +33,7 @@
     ],
     "isConvertBeforeBuild": true,
     "isCopyDll": true,
+    "isCopyRuntimeDll": true,
     "isIncludeAllScenes": false,
     "isIncludeRecordedAssets": true,
     "isOverrideBuildConfig": true,
@@ -49,7 +51,7 @@
         "_Backup"
     ],
     "outputDirectory": "C:\\_Development\\Project\\提出パッケージ",
-    "packageName": "名前",
+    "packageName": "1401004乾斗弥",
     "projectFiles": [
         "BaseProject.sln",
         "BaseProject.props",

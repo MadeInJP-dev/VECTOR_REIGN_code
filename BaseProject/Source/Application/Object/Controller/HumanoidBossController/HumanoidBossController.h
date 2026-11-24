@@ -12,7 +12,7 @@ namespace Engine::Resource
 namespace App::Object
 {
 	/// <summary>
-	/// 人型ボス(アーマードコア / オメガフェニックス型)の管理用クラス
+	/// 人型ボスの管理用クラス
 	///
 	/// ボスのプレハブを出し、人の代わりにスティックとボタンを操作する
 	/// </summary>
