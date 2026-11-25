@@ -7,7 +7,7 @@
 
 #include "Engine/Resource/Data/Model/Model.h"
 #include "Engine/Resource/Data/Texture/Texture.h"
-#include "Engine/Resource/Data/Animation/Animation.h"
+#include "Engine/Resource/Data/Model/Animation/Animation.h"
 
 namespace Engine::EditorField
 {

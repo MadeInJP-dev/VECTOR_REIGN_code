@@ -170,10 +170,10 @@ namespace Engine::Resource
 // データ
 #include "Resource/Data/Shader/Shader.h"
 #include "Engine/Resource/Data/Texture/Texture.h"							// テクスチャ
-#include "Engine/Resource/Data/Mesh/Mesh.h"									// メッシュ
-#include "Engine/Resource/Data/Animation/Animation.h"						// アニメーションデータ
-#include "Engine/Resource/Data/Material/Material.h"							// マテリアル
-#include "Engine/Resource/Data/Node/Node.h"									// ノード
+#include "Engine/Resource/Data/Model/Mesh/Mesh.h"									// メッシュ
+#include "Engine/Resource/Data/Model/Animation/Animation.h"						// アニメーションデータ
+#include "Engine/Resource/Data/Model/Material/Material.h"							// マテリアル
+#include "Engine/Resource/Data/Model/Node/Node.h"									// ノード
 #include "Engine/Resource/Data/Model/Model.h"								// モデル
 #include "Engine/Resource/Data/QuadPolygon/QuadPolygon.h"					// クアッドポリゴン
 #include "Resource/Data/Prefab/Prefab.h"									// プレハブ

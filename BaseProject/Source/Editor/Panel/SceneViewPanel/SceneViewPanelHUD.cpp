@@ -30,7 +30,7 @@
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Data/Model/Model.h"
-#include "Engine/Resource/Data/Mesh/Mesh.h"
+#include "Engine/Resource/Data/Model/Mesh/Mesh.h"
 #include "Application/Components/Render/ModelComponent.h"
 
 

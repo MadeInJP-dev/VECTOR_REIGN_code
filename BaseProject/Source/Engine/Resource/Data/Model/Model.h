@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "Engine/Resource/Data/Material/Material.h"
-#include "Engine/Resource/Data/Animation/Animation.h"
-#include "Engine/Resource/Data/Mesh/Mesh.h"
-#include "Engine/Resource/Data/Node/Node.h"
+#include "Engine/Resource/Data/Model/Material/Material.h"
+#include "Engine/Resource/Data/Model/Animation/Animation.h"
+#include "Engine/Resource/Data/Model/Mesh/Mesh.h"
+#include "Engine/Resource/Data/Model/Node/Node.h"
 #include "Engine/Resource/Data/Model/ModelPartIndex.h"
 #include "Engine/Graphics/Frame/DrawList/MeshDrawData.h"
 
