@@ -25,8 +25,8 @@
 
 // ---- デバッグ ----
 #include "Core/Debug/DebugLog.h"						// ログ出力
-#include "Core/Debug/Profile/Hitch/HitchReport.h"		// 遅いフレームの記録へ送る(ENGINE_HITCH_SCOPE)
-#include "Core/Debug/Profile/Time/TimeProfileScope.h"	// スコープ計測(ENGINE_PROFILE_SCOPE)
+#include "Core/Debug/Profiler/Hitch/HitchReport.h"		// 遅いフレームの記録へ送る(ENGINE_HITCH_SCOPE)
+#include "Core/Debug/Profiler/Time/TimeProfileScope.h"	// スコープ計測(ENGINE_PROFILE_SCOPE)
 
 // ---- 数学 ----
 // 自作の数学型。ECSのコンポーネントはこちらで持つ(XMFLOAT系は使わない)。

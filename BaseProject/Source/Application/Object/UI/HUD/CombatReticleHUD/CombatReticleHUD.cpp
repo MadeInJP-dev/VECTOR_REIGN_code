@@ -5,7 +5,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "Engine/Common/Color.h"
+#include "Engine/Common/ColorConstants.h"
 
 #include "Engine/ECS/World/World.h"
 
@@ -16,7 +16,7 @@ namespace App::Object
 	namespace
 	{
 		// テスト用レティクルテクスチャのパス
-		constexpr const char* RETICLE_TEXTURE_PATH = "Asset/Texture/Test/uiTest.png";
+		constexpr const char* RETICLE_TEXTURE_PATH = "Asset/Texture/Reticle/CombatReticle.png";
 
 		// 溜めている間の回る速さ(度/秒。時計回り)
 		constexpr float CHARGE_SPIN_SPEED = 72.0f;

@@ -13,7 +13,7 @@
 // ImGui 系の Include パスも Editor.vcxproj にだけあるので、エディターの外で include するとコンパイルで止まる。
 // エディターの外から読まれるヘッダー(Editor.h / Editor/EditorCommon.h)は、ここに頼らずに書くこと。
 // (EffectEditor.h / PrefabEditor.h はエディターの中だけで読む。ScenePreview と Popup を値で持つ)
-// 編集UIの窓口 EditorField は Engine/EditorField に宣言があり、実装だけが Helper/EditorField.cpp にある。
+// 編集UIの窓口 EditorField は Engine/EditorField に宣言があり、実装だけが EditorField/EditorField.cpp にある。
 //
 //==========================================================================================
 #include "Pch.h"

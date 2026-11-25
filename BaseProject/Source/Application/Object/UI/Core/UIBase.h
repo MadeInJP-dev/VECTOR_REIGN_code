@@ -279,7 +279,7 @@ namespace App::Object
 
 		/// <summary>
 		/// GUID からシーンの UI を引く(見つからなければ nullptr)。
-		/// エディターで選ぶコンボは Picker::DrawCombo&lt;UIBase&gt;(Application/Object/ObjectPicker.h)
+		/// エディターで選ぶコンボは Picker::DrawCombo&lt;UIBase&gt;(Application/Object/Core/ObjectPicker.h)
 		/// </summary>
 		static UIBase* FindUI(const Engine::GameObject::ObjectContext& a_context, const Core::GUID& a_guid);
 

@@ -184,8 +184,8 @@
     <Filter Include="Widget\ScenePreview">
       <UniqueIdentifier>{4b7e9c02-6f1d-4a83-8c5e-d2a0f7b3e916}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Widget\StateGraphEditor">
-      <UniqueIdentifier>{fda3fae2-6d5c-41a3-91e2-32e6f17759e1}</UniqueIdentifier>
+    <Filter Include="EditorField">
+      <UniqueIdentifier>{168599cb-aab5-441d-b7b3-993f9e80705f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -218,11 +218,11 @@
       <Filter>Helper</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\EditorPCH.cpp" />
-    <ClCompile Include="Source\Editor\Helper\EditorField.cpp">
-      <Filter>Helper</Filter>
+    <ClCompile Include="Source\Editor\EditorField\EditorField.cpp">
+      <Filter>EditorField</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Helper\EditorFieldAsset.cpp">
-      <Filter>Helper</Filter>
+    <ClCompile Include="Source\Editor\EditorField\EditorFieldAsset.cpp">
+      <Filter>EditorField</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\ImGui\ImGuiContext.cpp">
       <Filter>ImGui</Filter>
@@ -344,7 +344,7 @@
     <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanelHUD.cpp">
       <Filter>Panel\SceneViewPanel</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Editor\Profiler\Profiler.cpp">
+    <ClCompile Include="Source\Editor\Profiler\ScopeTimerProfiler.cpp">
       <Filter>Profiler</Filter>
     </ClCompile>
     <ClCompile Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.cpp">
@@ -436,8 +436,8 @@
     <ClInclude Include="Source\Editor\Helper\EditorHelper.h">
       <Filter>Helper</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Editor\Helper\EditorFieldInternal.h">
-      <Filter>Helper</Filter>
+    <ClInclude Include="Source\Editor\EditorField\EditorFieldInternal.h">
+      <Filter>EditorField</Filter>
     </ClInclude>
     <ClInclude Include="Source\Editor\ImGui\ImGuiContext.h">
       <Filter>ImGui</Filter>
@@ -568,7 +568,7 @@
     <ClInclude Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.h">
       <Filter>Panel\SceneViewPanel</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Editor\Profiler\Profiler.h">
+    <ClInclude Include="Source\Editor\Profiler\ScopeTimerProfiler.h">
       <Filter>Profiler</Filter>
     </ClInclude>
     <ClInclude Include="Source\Editor\ImGui\ImNode\Core\NodeGraphEditor.h">

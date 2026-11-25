@@ -5,7 +5,7 @@
 #include "Engine/Input/InputManager/InputManager.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/EditorField/EditorField.h"
-#include "Engine/Common/Color.h"
+#include "Engine/Common/ColorConstants.h"
 
 #include "Application/Components/Entity/SpawnerComponent.h"
 #include "Application/Components/Combat/HealthComponent.h"
@@ -15,7 +15,7 @@
 #include "Application/WorldResource/GameDataResource.h"
 #include "Application/WorldResource/DebugCommandResource.h"
 #include "Application/Game/DebugKeys/DebugCommands.h"
-#include "Application/Object/ObjectPicker.h"
+#include "Application/Object/Core/ObjectPicker.h"
 #include "SequenceActor.h"
 
 #include "Engine/Scene/SceneManager/SceneManager.h"

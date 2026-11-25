@@ -1,4 +1,4 @@
-﻿#include "Profiler.h"
+﻿#include "ScopeTimerProfiler.h"
 
 namespace Editor
 {
@@ -8,7 +8,7 @@ namespace Editor
 	// ここはワーカースレッドから呼ばれることがあるので、積むだけにして何も触らない
 	// (ログパネルと同じ考え方。集計はメインスレッドのEndFrameでやる)
 	//======================================================================================
-	void Profiler::PushResult(const Debug::ProfileResult& a_result)
+	void ScopeTimerProfiler::PushResult(const Debug::ProfileResult& a_result)
 	{
 		std::lock_guard<std::mutex> _lock(m_pendingMutex);
 		m_pendingResults.push_back(a_result);
@@ -24,7 +24,7 @@ namespace Editor
 	//
 	// パネルが読むのは常に「前フレームまでに確定した結果」になる
 	//======================================================================================
-	void Profiler::EndFrame()
+	void ScopeTimerProfiler::EndFrame()
 	{
 		//-----------------------------------------------------------------
 		// 1. 受け取り待ちを掃き出す
@@ -131,7 +131,7 @@ namespace Editor
 	// 名前ごと消してしまう
 	// 計測箇所は毎フレーム名乗ってくるので、生きているものは次のフレームで戻ってくる
 	//======================================================================================
-	void Profiler::ResetAll()
+	void ScopeTimerProfiler::ResetAll()
 	{
 		{
 			std::lock_guard<std::mutex> _lock(m_pendingMutex);

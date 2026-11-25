@@ -93,8 +93,8 @@
     <ClInclude Include="Source\Core\TypeInfo\TypeInfo.h" />
     <ClInclude Include="Source\Core\BinaryHelper\BinaryHelper.h" />
     <ClInclude Include="Source\Core\Debug\DebugLog.h" />
-    <ClInclude Include="Source\Core\Debug\Profile\Time\TimeProfileScope.h" />
-    <ClInclude Include="Source\Core\Debug\Profile\Hitch\HitchReport.h" />
+    <ClInclude Include="Source\Core\Debug\Profiler\Time\TimeProfileScope.h" />
+    <ClInclude Include="Source\Core\Debug\Profiler\Hitch\HitchReport.h" />
     <ClInclude Include="Source\Core\GUID\GUID.h" />
     <ClInclude Include="Source\Core\JSONHelper\JSONForward.h" />
     <ClInclude Include="Source\Core\JSONHelper\JSONHelper.h" />

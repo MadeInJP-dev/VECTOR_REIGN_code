@@ -15,7 +15,7 @@
 #include "Engine/Graphics/Particle/ParticleBufferManager.h"
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 
-#include "Engine/DevTool/IDevTool.h"
+#include "Engine/Common/IDevTool.h"
 #include "Engine/Time/HangWatchdog/HangWatchdog.h"
 
 namespace Engine::Scene

@@ -5,7 +5,7 @@
 #include "../AnimationEvaluator/AnimationEvaluator.h"
 #include "../Animator/PoseModifier/PoseModifierApply.h"
 #include "Engine/Resource/Data/Model/Model.h"
-#include "Engine/Resource/Data/Animation/Animation.h"
+#include "Engine/Resource/Data/Model/Animation/Animation.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 
 namespace Engine::Graphics::Animation

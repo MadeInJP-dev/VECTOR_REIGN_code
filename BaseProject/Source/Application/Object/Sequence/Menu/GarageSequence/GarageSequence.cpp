@@ -12,11 +12,11 @@
 #include "Engine/Resource/Data/Texture/IO/TextureIO.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/Object/ObjectPicker.h"
+#include "Application/Object/Core/ObjectPicker.h"
 #include "Application/Object/UI/Core/UIBase.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPointList.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPointList/AttachmentPointList.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"

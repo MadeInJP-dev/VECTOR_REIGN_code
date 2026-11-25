@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/Resource/Data/Model/IO/Parser/ParserStruct.h"
 
@@ -8,6 +8,9 @@ namespace Engine::Resource
 	{
 		//=========================================================
 		// GLTF/GLBのパース
+		//
+		// 外部ライブラリ tinygltf(Library/Include/tinygltf)で読み、自前の中間素材へ移す薄い包み。
+		// このフォルダの中身は自前のコードで、ライブラリ本体は含まない。
 		//
 		// ここでは「ファイルに書かれている情報をそのまま」中間素材へ移すだけ。
 		// 座標系の変換(Zミラーなど)やスケール調整は ModelProcessor の担当なので

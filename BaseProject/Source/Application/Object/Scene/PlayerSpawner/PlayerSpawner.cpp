@@ -9,7 +9,7 @@
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
 #include "Engine/EditorField/EditorField.h"
-#include "Engine/Common/Color.h"
+#include "Engine/Common/ColorConstants.h"
 
 #include "Engine/Resource/Data/Prefab/Prefab.h"
 #include "Engine/Resource/Data/Model/Model.h"

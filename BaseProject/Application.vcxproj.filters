@@ -67,12 +67,6 @@
     <Filter Include="Components\Weapon\WeaponConfig">
       <UniqueIdentifier>{e5fd6df2-9791-4eb3-a379-1b835c5984ee}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Editor">
-      <UniqueIdentifier>{8ec41a0e-27a6-4a7b-95cf-00406d76aae9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Editor\CompEditHelper">
-      <UniqueIdentifier>{2fa737ca-2387-4deb-8323-102fc7ebd99a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Game">
       <UniqueIdentifier>{d122faeb-7505-4a06-b1dd-b8706c471fd7}</UniqueIdentifier>
     </Filter>
@@ -93,9 +87,6 @@
     </Filter>
     <Filter Include="Game\InputActions">
       <UniqueIdentifier>{817d1ea4-ab7c-40a5-a33a-10ac6536e33d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\InputActions\InputManager">
-      <UniqueIdentifier>{cd2a8b37-fc10-494e-a304-a675badd8309}</UniqueIdentifier>
     </Filter>
     <Filter Include="Game\MouseCursor">
       <UniqueIdentifier>{c0de0f01-1111-4222-8333-0000c0de0f01}</UniqueIdentifier>
@@ -163,9 +154,6 @@
     <Filter Include="Object\Scene\Boundary">
       <UniqueIdentifier>{b3827752-6b41-4bbf-adf5-6c1f81eb6064}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Object\Sequence\InputGuide">
-      <UniqueIdentifier>{6d1f4b8e-3c2a-4e57-9b0d-8a7c5e21f3b4}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Object\UI\Navigation\ControlNavigation">
       <UniqueIdentifier>{23b991b8-b4bb-489f-9669-92ac88fe10f9}</UniqueIdentifier>
     </Filter>
@@ -192,18 +180,6 @@
     </Filter>
     <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint">
       <UniqueIdentifier>{58fcd77f-e4af-4cd6-baad-82421cb23550}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation">
-      <UniqueIdentifier>{fa5ea4a3-81a1-4789-b3f5-37ca4f729ef9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem">
-      <UniqueIdentifier>{b64e8698-86ac-492b-94cc-582daa787454}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon">
-      <UniqueIdentifier>{d49e6de6-f0ab-4953-8781-3716a19b2c26}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon">
-      <UniqueIdentifier>{9ee1be36-d637-4d39-81b2-11c40bfd7d45}</UniqueIdentifier>
     </Filter>
     <Filter Include="Object\Sequence\Menu\GarageSequence\Common">
       <UniqueIdentifier>{a5c37d91-d396-4f36-a6f0-55dd1861e75c}</UniqueIdentifier>
@@ -340,24 +316,6 @@
     <Filter Include="Systems\Camera">
       <UniqueIdentifier>{06dc85fe-398d-4093-aa1f-4aedbd4a4f7d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Systems\Camera\CameraControlSystems">
-      <UniqueIdentifier>{221d4487-dc29-4824-bf38-0faca983cd96}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Systems\Camera\CameraControlSystems\CameraDirectionSystems">
-      <UniqueIdentifier>{3056d988-5cea-44a8-a500-2c65fb051630}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Systems\Camera\CameraControlSystems\FPSSystems">
-      <UniqueIdentifier>{dc256c2f-e869-4a1f-8680-b22d2f2de918}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Systems\Camera\CameraControlSystems\TPSSystems">
-      <UniqueIdentifier>{7c3e1a54-9b2f-4d6e-8a17-3f5c0d92b6e1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Systems\Camera\PostCameraCoreSystems">
-      <UniqueIdentifier>{55a4c18a-ab86-4cbd-8cb5-84d921333cfc}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Systems\Camera\PreCameraCoreSystems">
-      <UniqueIdentifier>{2e9b4f70-6d13-4c8a-b5e2-91a7c3d40f68}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Systems\Character">
       <UniqueIdentifier>{0508b379-5732-4c0d-84b7-b69f02ad0981}</UniqueIdentifier>
     </Filter>
@@ -424,6 +382,36 @@
     <Filter Include="Object\Core\EmptyObject">
       <UniqueIdentifier>{7842ce4f-87aa-4fe3-b966-0c079c0b50c6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\InputActions\InputActionManager">
+      <UniqueIdentifier>{811ebc84-90e5-4160-9a38-5015e59f76ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\UI\HUD\InputGuide">
+      <UniqueIdentifier>{1ab600fd-9503-4051-8152-98a91b8d0cd5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem">
+      <UniqueIdentifier>{26731aac-b625-48b2-89b1-d3e3017b732d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentList">
+      <UniqueIdentifier>{6bda7b3f-12f6-428d-a333-519614797797}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList">
+      <UniqueIdentifier>{39311133-1a9d-4980-b0af-80f933f5dbb5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object\Sequence\Menu\GarageSequence\Attachment\PerformanceView">
+      <UniqueIdentifier>{28533de1-f57f-49e2-a052-98c5d845bbc8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems\Camera\Direction">
+      <UniqueIdentifier>{155434df-3cc4-418e-8028-12ef3e0c0fc6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems\Camera\PostCore">
+      <UniqueIdentifier>{663c29e6-ba6d-43e8-b536-414738d5fd36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems\Camera\PreCore">
+      <UniqueIdentifier>{0b26e578-e253-40ec-80f0-753e27b82f94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems\Camera\TPS">
+      <UniqueIdentifier>{ffca7971-c4a4-4d46-bf5f-4ffde1105f92}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Application\AppPCH.cpp" />
@@ -458,8 +446,8 @@
     <ClCompile Include="Source\Application\GameModule\RegisterComponents.cpp">
       <Filter>GameModule</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Editor\CompEditHelper\CompEditHelper.cpp">
-      <Filter>Editor\CompEditHelper</Filter>
+    <ClCompile Include="Source\Application\Utility\CompEditHelper.cpp">
+      <Filter>Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Game\GameManager\GameManager.cpp">
       <Filter>Game\GameManager</Filter>
@@ -491,23 +479,23 @@
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\WeaponSwapMotion.cpp">
       <Filter>Object\Sequence\Menu\GarageSequence\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList\AttachmentPointList.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\AttachmentList.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentList\AttachmentList.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentList</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\PerformanceView.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\PerformanceView\PerformanceView.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\PerformanceView</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\AttachmentItemBase.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\HandWeaponItem.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.cpp">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
+    <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\ShoulderWeaponItem.cpp">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.cpp">
       <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint</Filter>
@@ -713,8 +701,8 @@
     <ClCompile Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.cpp">
       <Filter>Systems\Attachment</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.cpp">
-      <Filter>Systems\Camera\PreCameraCoreSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PreCore\CameraStartSystem.cpp">
+      <Filter>Systems\Camera\PreCore</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\MuzzleStartSystem.cpp">
       <Filter>Systems\Weapon</Filter>
@@ -743,38 +731,38 @@
     <ClCompile Include="Source\Application\Utility\ProjectileSpawn.cpp">
       <Filter>Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.cpp">
-      <Filter>Systems\Camera\PostCameraCoreSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCore\AimTargetSystem.cpp">
+      <Filter>Systems\Camera\PostCore</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.cpp">
-      <Filter>Systems\Camera\PostCameraCoreSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCore\CameraProjUpdateSystem.cpp">
+      <Filter>Systems\Camera\PostCore</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\Direction\SpeedLineSystem.cpp">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\Direction\RadialBlurSpeedSystem.cpp">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\Direction\RadialBlurShakeSystem.cpp">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.cpp">
-      <Filter>Systems\Camera\PreCameraCoreSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PreCore\PreCameraCoreSystem.cpp">
+      <Filter>Systems\Camera\PreCore</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.cpp">
-      <Filter>Systems\Camera\PostCameraCoreSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\PostCore\PostCameraCoreSystem.cpp">
+      <Filter>Systems\Camera\PostCore</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\TPS\TPSCameraFollowSystem.cpp">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\TPS\TPSCameraCollisionSystem.cpp">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\TPS\CameraDeadZoneSystem.cpp">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\TPS\TPSSystem.cpp">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Input\InputActionSystem.cpp">
       <Filter>Systems\Input</Filter>
@@ -842,8 +830,8 @@
     <ClCompile Include="Source\Application\Systems\Combat\HitDamageEffectSystem.cpp">
       <Filter>Systems\Combat</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.cpp">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClCompile Include="Source\Application\Systems\Camera\Direction\CameraShakeSystem.cpp">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.cpp">
       <Filter>Systems\Weapon</Filter>
@@ -995,11 +983,11 @@
     <ClCompile Include="Source\Application\Object\UI\Navigation\ControlNavigation\ControlNavigation.cpp">
       <Filter>Object\UI\Navigation\ControlNavigation</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Object\Sequence\InputGuide\InputGuide.cpp">
-      <Filter>Object\Sequence\InputGuide</Filter>
+    <ClCompile Include="Source\Application\Object\UI\HUD\InputGuide\InputGuide.cpp">
+      <Filter>Object\UI\HUD\InputGuide</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Application\Game\InputActions\InputManager\InputActionManager.cpp">
-      <Filter>Game\InputActions\InputManager</Filter>
+    <ClCompile Include="Source\Application\Game\InputActions\InputActionManager\InputActionManager.cpp">
+      <Filter>Game\InputActions\InputActionManager</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Boid\FollowLeaderSystem.cpp">
       <Filter>Systems\Boid</Filter>
@@ -1411,8 +1399,8 @@
     <ClInclude Include="Source\Application\GameModule\GameModule.h">
       <Filter>GameModule</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Editor\CompEditHelper\CompEditHelper.h">
-      <Filter>Editor\CompEditHelper</Filter>
+    <ClInclude Include="Source\Application\Utility\CompEditHelper.h">
+      <Filter>Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Game\GlobalGameContext.h">
       <Filter>Game</Filter>
@@ -1456,8 +1444,8 @@
     <ClInclude Include="Source\Application\WorldResource\WaveAnnounceResource.h">
       <Filter>WorldResource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\ObjectPicker.h">
-      <Filter>Object</Filter>
+    <ClInclude Include="Source\Application\Object\Core\ObjectPicker.h">
+      <Filter>Object\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\Core\SequenceBgm.h">
       <Filter>Object\Sequence\Core</Filter>
@@ -1486,26 +1474,26 @@
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Common\WeaponSwapMotion.h">
       <Filter>Object\Sequence\Menu\GarageSequence\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\PrefabData.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\PrefabData.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList\AttachmentPointList.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPointList</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\AttachmentList.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentList\AttachmentList.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentList</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation\PerformanceView.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentInformation</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\PerformanceView\PerformanceView.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\PerformanceView</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\AttachmentItemBase.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\AttachmentItemBase.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon\HandWeaponItem.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\HandWeapon</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\HandWeaponItem.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon\ShoulderWeaponItem.h">
-      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentItem\ShoulderWeapon</Filter>
+    <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem\ShoulderWeaponItem.h">
+      <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentItem</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint\AttachmentPoint.h">
       <Filter>Object\Sequence\Menu\GarageSequence\Attachment\AttachmentPoint</Filter>
@@ -1720,8 +1708,8 @@
     <ClInclude Include="Source\Application\Systems\Attachment\AttachmentNodeLinkSystem.h">
       <Filter>Systems\Attachment</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\CameraStartSystem.h">
-      <Filter>Systems\Camera\PreCameraCoreSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\PreCore\CameraStartSystem.h">
+      <Filter>Systems\Camera\PreCore</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\MuzzleStartSystem.h">
       <Filter>Systems\Weapon</Filter>
@@ -1750,41 +1738,41 @@
     <ClInclude Include="Source\Application\Utility\ProjectileSpawn.h">
       <Filter>Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\AimTargetSystem.h">
-      <Filter>Systems\Camera\PostCameraCoreSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\PostCore\AimTargetSystem.h">
+      <Filter>Systems\Camera\PostCore</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\CameraProjUpdateSystem.h">
-      <Filter>Systems\Camera\PostCameraCoreSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\PostCore\CameraProjUpdateSystem.h">
+      <Filter>Systems\Camera\PostCore</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\SpeedLineSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\Direction\SpeedLineSystem.h">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurSpeedSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\Direction\RadialBlurSpeedSystem.h">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\RadialBlurShakeSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\Direction\RadialBlurShakeSystem.h">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\PreCameraCoreSystems\PreCameraCoreSystem.h">
-      <Filter>Systems\Camera\PreCameraCoreSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\PreCore\PreCameraCoreSystem.h">
+      <Filter>Systems\Camera\PreCore</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\PostCameraCoreSystems\PostCameraCoreSystem.h">
-      <Filter>Systems\Camera\PostCameraCoreSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\PostCore\PostCameraCoreSystem.h">
+      <Filter>Systems\Camera\PostCore</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Camera\CameraDamp.h">
       <Filter>Systems\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraFollowSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\TPS\TPSCameraFollowSystem.h">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSCameraCollisionSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\TPS\TPSCameraCollisionSystem.h">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\CameraDeadZoneSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\TPS\CameraDeadZoneSystem.h">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\TPSSystems\TPSSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\TPSSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\TPS\TPSSystem.h">
+      <Filter>Systems\Camera\TPS</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Input\InputActionSystem.h">
       <Filter>Systems\Input</Filter>
@@ -1855,8 +1843,8 @@
     <ClInclude Include="Source\Application\Systems\Combat\HitDamageEffectSystem.h">
       <Filter>Systems\Combat</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Systems\Camera\CameraControlSystems\CameraDirectionSystems\CameraShakeSystem.h">
-      <Filter>Systems\Camera\CameraControlSystems\CameraDirectionSystems</Filter>
+    <ClInclude Include="Source\Application\Systems\Camera\Direction\CameraShakeSystem.h">
+      <Filter>Systems\Camera\Direction</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Weapon\WeaponRecoilSystem.h">
       <Filter>Systems\Weapon</Filter>
@@ -2020,11 +2008,11 @@
     <ClInclude Include="Source\Application\Object\UI\Navigation\ControlNavigation\ControlNavigation.h">
       <Filter>Object\UI\Navigation\ControlNavigation</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Object\Sequence\InputGuide\InputGuide.h">
-      <Filter>Object\Sequence\InputGuide</Filter>
+    <ClInclude Include="Source\Application\Object\UI\HUD\InputGuide\InputGuide.h">
+      <Filter>Object\UI\HUD\InputGuide</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h">
-      <Filter>Game\InputActions\InputManager</Filter>
+    <ClInclude Include="Source\Application\Game\InputActions\InputActionManager\InputActionManager.h">
+      <Filter>Game\InputActions\InputActionManager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Boid\FollowLeaderSystem.h">
       <Filter>Systems\Boid</Filter>

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentItem/AttachmentItemBase.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentItem/AttachmentItemBase.h"
 
 namespace App::Object::Garage
 {

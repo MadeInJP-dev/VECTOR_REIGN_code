@@ -38,7 +38,7 @@ namespace Engine
 }
 
 // ---- 共通変数・固定値 ----
-#include "Engine/Common/Color.h"						// 色
+#include "Engine/Common/ColorConstants.h"						// 色
 #include "Engine/Common/ID.h"							// ID
 #include "Engine/Common/Index.h"						// インデックス
 #include "Engine/Common/Handle.h"						// ハンドル
@@ -54,11 +54,11 @@ namespace Engine
 #include "Engine/Graphics/D3D12/D3D12Helper.h"							// D3D12関連のヘルパー関数
 
 // ---- プール ----
-#include "Utility/Pool/HandlePool/HandlePool.h"			// ハンドル管理ストレージ
-#include "Utility/Pool/ItemPool/ItemPool.h"				// 実体管理ストレージ
-#include "Utility/Pool/ItemPool/AtomicItemPool.h"		// 実体管理ストレージ(スレッドセーフ版)
-#include "Utility/Pool/RangePool/RangePool.h"			// レンジ管理ストレージ
-#include "Utility/Pool/RangeAllocator/RangeAllocator.h"	// レンジ管理
+#include "Pool/HandlePool/HandlePool.h"			// ハンドル管理ストレージ
+#include "Pool/ItemPool/ItemPool.h"				// 実体管理ストレージ
+#include "Pool/ItemPool/AtomicItemPool.h"		// 実体管理ストレージ(スレッドセーフ版)
+#include "Pool/RangePool/RangePool.h"			// レンジ管理ストレージ
+#include "Pool/RangeAllocator/RangeAllocator.h"	// レンジ管理
 
 // ジョブシステム
 #include "JobSystem/Core/Job/Job.h"
@@ -170,10 +170,10 @@ namespace Engine::Resource
 // データ
 #include "Resource/Data/Shader/Shader.h"
 #include "Engine/Resource/Data/Texture/Texture.h"							// テクスチャ
-#include "Engine/Resource/Data/Mesh/Mesh.h"									// メッシュ
-#include "Engine/Resource/Data/Animation/Animation.h"						// アニメーションデータ
-#include "Engine/Resource/Data/Material/Material.h"							// マテリアル
-#include "Engine/Resource/Data/Node/Node.h"									// ノード
+#include "Engine/Resource/Data/Model/Mesh/Mesh.h"									// メッシュ
+#include "Engine/Resource/Data/Model/Animation/Animation.h"						// アニメーションデータ
+#include "Engine/Resource/Data/Model/Material/Material.h"							// マテリアル
+#include "Engine/Resource/Data/Model/Node/Node.h"									// ノード
 #include "Engine/Resource/Data/Model/Model.h"								// モデル
 #include "Engine/Resource/Data/QuadPolygon/QuadPolygon.h"					// クアッドポリゴン
 #include "Resource/Data/Prefab/Prefab.h"									// プレハブ

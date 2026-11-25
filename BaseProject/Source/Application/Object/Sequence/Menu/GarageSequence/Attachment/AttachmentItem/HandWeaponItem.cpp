@@ -1,6 +1,6 @@
 ﻿#include "HandWeaponItem.h"
 
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentItem/PrefabData.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentItem/PrefabData.h"
 
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"

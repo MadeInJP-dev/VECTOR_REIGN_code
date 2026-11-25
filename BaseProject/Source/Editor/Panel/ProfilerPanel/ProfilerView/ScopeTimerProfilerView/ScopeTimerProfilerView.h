@@ -8,7 +8,7 @@ namespace Editor
 	/// <summary>
 	/// ENGINE_PROFILE_SCOPE で計ったスコープごとの時間を表示する(ProfilerPanel の CPU Timers 表示)
 	///
-	/// 平均・最小最大の組み立てと並べ替えは Profiler が済ませているので、ここは表に並べるだけ
+	/// 平均・最小最大の組み立てと並べ替えは ScopeTimerProfiler が済ませているので、ここは表に並べるだけ
 	/// </summary>
 	class ScopeTimerProfilerView : public IProfilerView
 	{

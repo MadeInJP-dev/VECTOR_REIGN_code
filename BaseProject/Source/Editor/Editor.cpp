@@ -3,7 +3,7 @@
 #include "ImGui/ImGuiContext.h"
 #include "Panel/LogPanel/LogPanel.h"
 
-#include "Profiler/Profiler.h"
+#include "Profiler/ScopeTimerProfiler.h"
 
 #include "Engine/Graphics/D3D12/DescriptorHeapManager/DescriptorHeapManager.h"
 
@@ -65,7 +65,7 @@ namespace Editor
 		// パネルより先に作る : パネルへは参照だけを渡す
 		if (!m_upProfiler)
 		{
-			m_upProfiler = std::make_unique<Profiler>();
+			m_upProfiler = std::make_unique<ScopeTimerProfiler>();
 		}
 
 		// パネルの登録
@@ -95,7 +95,7 @@ namespace Editor
 		// 計測側(Core::Debug::TimeProfileScope)はスコープを抜けた時間を
 		// コールバックへ投げるだけで、平均も並べ替えも知らない。
 		// それらが欲しいのは表示するエディターなので、
-		// 受け取った結果から組み立てるのはこちら(Profiler)の仕事にする。
+		// 受け取った結果から組み立てるのはこちら(ScopeTimerProfiler)の仕事にする。
 		//
 		// ログと同じで、エディターが無ければコールバックが刺さらないだけで
 		// 計測箇所はそのまま素通りする。

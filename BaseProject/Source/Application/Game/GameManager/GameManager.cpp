@@ -1,6 +1,6 @@
 ﻿#include "GameManager.h"
 
-#include "Engine/DevTool/IDevTool.h"
+#include "Engine/Common/IDevTool.h"
 
 // エンジン
 #include "Engine/MainEngine.h"
@@ -41,10 +41,10 @@
 #include "Application/Object/Sequence/Menu/LoadingSequence/LoadingSequence.h"
 #include "Application/Object/Sequence/Menu/HomeSequence/HomeSequence.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/GarageSequence.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPointList.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPointList/AttachmentPointList.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformation/AttachmentList.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformation/PerformanceView.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentList/AttachmentList.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/PerformanceView/PerformanceView.h"
 #include "Application/Object/Sequence/Menu/PauseSequence/PauseSequence.h"
 #include "Application/Object/Sequence/Menu/CreditSequence/CreditSequence.h"
 #include "Application/Object/Sequence/Menu/MissionSelect/MissionSelect.h"
@@ -53,7 +53,7 @@
 #include "Application/Object/Scene/TitleRunBackdrop/TitleRunBackdrop.h"
 #include "Application/Object/Scene/ECSBenchmark/ECSBenchmark.h"
 #include "Application/Object/UI/Navigation/ControlNavigation/ControlNavigation.h"
-#include "Application/Object/Sequence/InputGuide/InputGuide.h"
+#include "Application/Object/UI/HUD/InputGuide/InputGuide.h"
 #include "Application/Object/Scene/Boundary/Boundary.h"
 #include "Application/Object/Sequence/Stage/SceneSequence/SceneSequence.h"
 #include "Application/Object/Controller/SwarmBossController/SwarmBossController.h"
@@ -62,7 +62,7 @@
 
 // App
 #include "Application/Game/UserData/UserData.h"
-#include "Application/Game/InputActions/InputManager/InputActionManager.h"
+#include "Application/Game/InputActions/InputActionManager/InputActionManager.h"
 #include "Application/Game/MouseCursor/MouseCursor.h"
 #include "Application/Game/DebugKeys/DebugKeys.h"
 #include "Application/Game/FPSDisplay/FPSDisplay.h"

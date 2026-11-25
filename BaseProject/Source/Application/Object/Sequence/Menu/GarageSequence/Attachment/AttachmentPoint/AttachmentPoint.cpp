@@ -5,12 +5,12 @@
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/Object/ObjectPicker.h"
+#include "Application/Object/Core/ObjectPicker.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/GarageSequence.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPointList.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentItem/HandWeapon/HandWeaponItem.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentItem/ShoulderWeapon/ShoulderWeaponItem.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPointList/AttachmentPointList.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentItem/HandWeaponItem.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentItem/ShoulderWeaponItem.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Common/GarageDecoration.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"

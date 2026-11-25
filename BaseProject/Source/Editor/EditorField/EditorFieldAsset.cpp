@@ -1,5 +1,5 @@
 ﻿#include "Engine/EditorField/EditorField.h"
-#include "EditorHelper.h"
+#include "Editor/Helper/EditorHelper.h"
 #include "EditorFieldInternal.h"
 
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
@@ -7,7 +7,7 @@
 
 #include "Engine/Resource/Data/Model/Model.h"
 #include "Engine/Resource/Data/Texture/Texture.h"
-#include "Engine/Resource/Data/Animation/Animation.h"
+#include "Engine/Resource/Data/Model/Animation/Animation.h"
 
 //==========================================================================================
 // EditorField のアセットを選ぶ欄 : アセット・モデルのノード・ボーンレイヤー・アニメーション

@@ -20,10 +20,10 @@
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
 #include "Engine/Resource/Data/QuadPolygon/QuadPolygon.h"
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
-#include "Engine/Graphics/Profile/GraphicsProfiler.h"
+#include "Engine/Graphics/Profiler/GraphicsProfiler.h"
 
 // スレッドの稼働時間の計測(Present の待ちを外す)
-#include "Engine/JobSystem/Profile/ThreadProfiler.h"
+#include "Engine/JobSystem/Profiler/ThreadProfiler.h"
 
 // レンダリングパイプライン(パスの型情報)
 #include "Engine/Graphics/RenderingPipeline/PassMetaRegistry/PassMetaRegistry.h"

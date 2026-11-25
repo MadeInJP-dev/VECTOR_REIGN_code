@@ -9,7 +9,7 @@
 #include "Application/WorldResource/UserDataResource.h"
 #include "Application/WorldResource/UINavigationResource.h"	// 待ち受けの間は項目移動を止める
 #include "Application/Game/UserData/UserData.h"
-#include "Application/Game/InputActions/InputManager/InputActionManager.h"
+#include "Application/Game/InputActions/InputActionManager/InputActionManager.h"
 #include "Application/Game/DebugKeys/DebugKeys.h"
 
 #include "Application/Object/UI/Core/UIBase.h"

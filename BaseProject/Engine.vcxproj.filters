@@ -13,9 +13,6 @@
     <Filter Include="Config">
       <UniqueIdentifier>{60ad8d7f-b991-43de-afa2-4db8ec3429b5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DevTool">
-      <UniqueIdentifier>{b2813b74-4575-435e-a7ab-c43bfabe561d}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ECS">
       <UniqueIdentifier>{12c35b8e-1beb-4790-a19a-e2272c7f4387}</UniqueIdentifier>
     </Filter>
@@ -276,9 +273,6 @@
     </Filter>
     <Filter Include="Graphics\PipelineState\ShadingPipelineBuilder">
       <UniqueIdentifier>{09c3d7e5-90dc-4cb9-82b2-cf3c8a704160}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Graphics\Profile">
-      <UniqueIdentifier>{16ab0fe7-bfbd-4222-a073-d9293d6ef3a6}</UniqueIdentifier>
     </Filter>
     <Filter Include="Graphics\Raytracing">
       <UniqueIdentifier>{5cf1431f-421d-402b-994e-1a5fb6bf445a}</UniqueIdentifier>
@@ -610,9 +604,6 @@
     <Filter Include="JobSystem\Internal\JobWorker">
       <UniqueIdentifier>{2ba258d8-193e-4d09-84e4-e258e97fd74e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="JobSystem\Profile">
-      <UniqueIdentifier>{686bb404-88ad-474d-bf51-b8d4bba2d2b8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Persistence">
       <UniqueIdentifier>{61c624a0-fa3b-460f-b306-fffd8f83055e}</UniqueIdentifier>
     </Filter>
@@ -646,21 +637,6 @@
     <Filter Include="Resource\Data">
       <UniqueIdentifier>{6062637c-08e6-4c7e-bf79-22e848b47b22}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource\Data\Animation">
-      <UniqueIdentifier>{8d90e9d0-bb1c-43bb-9a42-a6315e9364d2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Animation\IO">
-      <UniqueIdentifier>{c0de0008-1111-4222-8333-0000c0de0008}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\AnimatorAsset">
-      <UniqueIdentifier>{b26cd422-2854-4874-b89e-a3b0983a789a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\AnimatorAsset\AnimatorNode">
-      <UniqueIdentifier>{316cbaf0-9411-4613-9914-5372ad97addd}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\AnimatorAsset\IO">
-      <UniqueIdentifier>{c628b291-b7fd-4b84-a7e0-cb533977b2a8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Resource\Data\EffectAsset">
       <UniqueIdentifier>{c0de0014-1111-4222-8333-0000c0de0014}</UniqueIdentifier>
     </Filter>
@@ -679,27 +655,6 @@
     <Filter Include="Resource\Data\Font\IO">
       <UniqueIdentifier>{0045187e-62c2-403c-b56b-980e8d1bff3f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource\Data\Material">
-      <UniqueIdentifier>{541e9b80-d0e6-4532-9b11-ccc3633b4087}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Material\IO">
-      <UniqueIdentifier>{c0de0009-1111-4222-8333-0000c0de0009}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Mesh">
-      <UniqueIdentifier>{904e2046-b2ec-438d-8105-63721717d9ff}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Mesh\IO">
-      <UniqueIdentifier>{c0de000a-1111-4222-8333-0000c0de000a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Mesh\MeshMetaData">
-      <UniqueIdentifier>{d31723c8-1e5e-4316-998b-dccb2b81a6c1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Mesh\MeshShaderData">
-      <UniqueIdentifier>{9bb02f1b-b986-4e06-9ce2-5dbbd6d07032}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Mesh\RaytracingMesh">
-      <UniqueIdentifier>{90fb0c64-8f80-493a-8e18-f5c849be5bef}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Resource\Data\Model">
       <UniqueIdentifier>{5ca1df84-3886-47f6-ab35-e5ef1b7cfea6}</UniqueIdentifier>
     </Filter>
@@ -717,9 +672,6 @@
     </Filter>
     <Filter Include="Resource\Data\Model\IO\Processor">
       <UniqueIdentifier>{3f2a6c14-58d1-4a97-9c05-7e2b41d9a6c3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource\Data\Node">
-      <UniqueIdentifier>{456c1406-29aa-4ece-be7c-a02ed1e52053}</UniqueIdentifier>
     </Filter>
     <Filter Include="Resource\Data\Particles">
       <UniqueIdentifier>{f8864611-a013-44f6-9b25-a58898b3c640}</UniqueIdentifier>
@@ -796,9 +748,6 @@
     <Filter Include="Resource\Manager\ResourceManager\Internal">
       <UniqueIdentifier>{119a11fc-3fe1-4252-aab5-af670debc2ab}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource\StateGraph">
-      <UniqueIdentifier>{7f3a1c68-9d24-4e5b-8a17-2c6b0f9e4d31}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Scene">
       <UniqueIdentifier>{755dabe4-a9c8-4a68-b4d2-e97215ee814d}</UniqueIdentifier>
     </Filter>
@@ -835,24 +784,6 @@
     <Filter Include="Time\HangWatchdog">
       <UniqueIdentifier>{f279405a-b3c1-4890-8f71-0de378653931}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utility">
-      <UniqueIdentifier>{9508a125-c3b0-4adc-a45d-516c8aed527c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Utility\Pool">
-      <UniqueIdentifier>{9bc13487-f5a9-4b72-81af-5fe0029cccee}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Utility\Pool\HandlePool">
-      <UniqueIdentifier>{d161f653-9cf4-4502-9bb2-bd0560dee57d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Utility\Pool\ItemPool">
-      <UniqueIdentifier>{0b3bba8c-f3f8-4454-b7a8-9f3358a22e45}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Utility\Pool\RangeAllocator">
-      <UniqueIdentifier>{f0385c58-84ce-58ac-9e8c-af67dcf71ebe}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Utility\Pool\RangePool">
-      <UniqueIdentifier>{7628df47-cca6-4a67-b773-bf97b752bb8e}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Window">
       <UniqueIdentifier>{4903a1c3-ef1a-452c-aa19-3c12f2daf394}</UniqueIdentifier>
     </Filter>
@@ -864,6 +795,48 @@
     </Filter>
     <Filter Include="GameObject\ObjectSerializer">
       <UniqueIdentifier>{aaecf599-f7d7-4884-9ffd-26aa255bf9ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Graphics\Profiler">
+      <UniqueIdentifier>{e45f7977-49a9-4f73-a288-309697c39a9f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="JobSystem\Profiler">
+      <UniqueIdentifier>{cd15de48-72fe-4a4e-bed2-46321b7e0a20}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pool">
+      <UniqueIdentifier>{bd984e9a-d27d-4a1b-bbe6-8ff9537287da}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pool\HandlePool">
+      <UniqueIdentifier>{f5ff6ff1-7cc2-493d-8366-1b769ea8785c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pool\ItemPool">
+      <UniqueIdentifier>{63efcb75-5219-4274-8c6d-1ac9e00f47d5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pool\RangeAllocator">
+      <UniqueIdentifier>{20e65122-ced8-460a-ae2d-ef76e2abd690}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pool\RangePool">
+      <UniqueIdentifier>{1aaefc45-0597-4104-80a3-49618b514bc8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Animation">
+      <UniqueIdentifier>{7059aa7c-f5a0-4efb-8752-a523f35135ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Material">
+      <UniqueIdentifier>{f62eca61-46ce-4e73-aa3a-902b68b9ceee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Mesh">
+      <UniqueIdentifier>{a8c9100c-8338-4799-b2f2-27f01812357a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Mesh\MeshMetaData">
+      <UniqueIdentifier>{c538b485-6c60-4253-ae7f-cf8cbf0de732}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Mesh\MeshShaderData">
+      <UniqueIdentifier>{c24ab7c3-9415-4f44-b469-6d4fe9dfc6e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Mesh\RaytracingMesh">
+      <UniqueIdentifier>{c82004f8-7d19-4fa3-98a6-a428ad3a8d23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource\Data\Model\Node">
+      <UniqueIdentifier>{e8622e70-6483-464d-abc4-6ec433812070}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -1028,8 +1001,8 @@
     <ClCompile Include="Source\Engine\Graphics\DebugDraw\DebugDraw.cpp">
       <Filter>Graphics\DebugDraw</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Graphics\Profile\GraphicsProfiler.cpp">
-      <Filter>Graphics\Profile</Filter>
+    <ClCompile Include="Source\Engine\Graphics\Profiler\GraphicsProfiler.cpp">
+      <Filter>Graphics\Profiler</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Frame\RenderContext\RenderContext.cpp">
       <Filter>Graphics\Frame\RenderContext</Filter>
@@ -1088,8 +1061,8 @@
     <ClCompile Include="Source\Engine\JobSystem\Internal\JobWorker\JobWorker.cpp">
       <Filter>JobSystem\Internal\JobWorker</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\JobSystem\Profile\ThreadProfiler.cpp">
-      <Filter>JobSystem\Profile</Filter>
+    <ClCompile Include="Source\Engine\JobSystem\Profiler\ThreadProfiler.cpp">
+      <Filter>JobSystem\Profiler</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Scene\SceneAudio\SceneAudio.cpp">
       <Filter>Scene\SceneAudio</Filter>
@@ -1136,8 +1109,8 @@
     <ClCompile Include="Source\Engine\Resource\Common\ScopedResourceBuild.cpp">
       <Filter>Resource\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Animation\Animation.cpp">
-      <Filter>Resource\Data\Animation</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Animation\Animation.cpp">
+      <Filter>Resource\Data\Model\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.cpp">
       <Filter>Resource\Data\UIMaterial</Filter>
@@ -1163,20 +1136,20 @@
     <ClCompile Include="Source\Engine\Resource\Data\Font\IO\FontIO.cpp">
       <Filter>Resource\Data\Font\IO</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Material\Material.cpp">
-      <Filter>Resource\Data\Material</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Material\Material.cpp">
+      <Filter>Resource\Data\Model\Material</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Material\MaterialTemplate.cpp">
-      <Filter>Resource\Data\Material</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Material\MaterialTemplate.cpp">
+      <Filter>Resource\Data\Model\Material</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Mesh\Mesh.cpp">
-      <Filter>Resource\Data\Mesh</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Mesh\Mesh.cpp">
+      <Filter>Resource\Data\Model\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.cpp">
-      <Filter>Resource\Data\Mesh\MeshMetaData</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Mesh\MeshMetaData\MeshMetaData.cpp">
+      <Filter>Resource\Data\Model\Mesh\MeshMetaData</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Mesh\RaytracingMesh\RaytracingMesh.cpp">
-      <Filter>Resource\Data\Mesh\RaytracingMesh</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Mesh\RaytracingMesh\RaytracingMesh.cpp">
+      <Filter>Resource\Data\Model\Mesh\RaytracingMesh</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Vertex\Vertex.cpp">
       <Filter>Resource\Data\Vertex</Filter>
@@ -1196,8 +1169,8 @@
     <ClCompile Include="Source\Engine\Resource\Data\Model\IO\Processor\ModelProcessor.cpp">
       <Filter>Resource\Data\Model\IO\Processor</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Resource\Data\Node\Node.cpp">
-      <Filter>Resource\Data\Node</Filter>
+    <ClCompile Include="Source\Engine\Resource\Data\Model\Node\Node.cpp">
+      <Filter>Resource\Data\Model\Node</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.cpp">
       <Filter>Resource\Data\Particles</Filter>
@@ -1567,8 +1540,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\Engine\DevTool\IDevTool.h">
-      <Filter>DevTool</Filter>
+    <ClInclude Include="Source\Engine\Common\IDevTool.h">
+      <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\EnginePCH.h" />
     <ClInclude Include="Source\Engine\Effect\EffectInstance.h">
@@ -1675,7 +1648,7 @@
     <ClInclude Include="Source\Engine\Audio\SoundGroup.h">
       <Filter>Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Common\Color.h">
+    <ClInclude Include="Source\Engine\Common\ColorConstants.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Common\EngineConfigTypes.h">
@@ -1889,8 +1862,8 @@
     <ClInclude Include="Source\Engine\Graphics\DebugDraw\DebugDraw.h">
       <Filter>Graphics\DebugDraw</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Graphics\Profile\GraphicsProfiler.h">
-      <Filter>Graphics\Profile</Filter>
+    <ClInclude Include="Source\Engine\Graphics\Profiler\GraphicsProfiler.h">
+      <Filter>Graphics\Profiler</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\Frame\RenderContext\RenderContext.h">
       <Filter>Graphics\Frame\RenderContext</Filter>
@@ -1964,8 +1937,8 @@
     <ClInclude Include="Source\Engine\JobSystem\Internal\JobWorker\JobWorker.h">
       <Filter>JobSystem\Internal\JobWorker</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\JobSystem\Profile\ThreadProfiler.h">
-      <Filter>JobSystem\Profile</Filter>
+    <ClInclude Include="Source\Engine\JobSystem\Profiler\ThreadProfiler.h">
+      <Filter>JobSystem\Profiler</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Scene\SceneAudio\SceneAudio.h">
       <Filter>Scene\SceneAudio</Filter>
@@ -2039,8 +2012,8 @@
     <ClInclude Include="Source\Engine\Resource\Common\ScopedResourceBuild.h">
       <Filter>Resource\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Animation\Animation.h">
-      <Filter>Resource\Data\Animation</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Animation\Animation.h">
+      <Filter>Resource\Data\Model\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\UIMaterial\UIMaterial.h">
       <Filter>Resource\Data\UIMaterial</Filter>
@@ -2066,23 +2039,23 @@
     <ClInclude Include="Source\Engine\Resource\Data\Font\IO\FontIO.h">
       <Filter>Resource\Data\Font\IO</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Material\Material.h">
-      <Filter>Resource\Data\Material</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Material\Material.h">
+      <Filter>Resource\Data\Model\Material</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Material\MaterialTemplate.h">
-      <Filter>Resource\Data\Material</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Material\MaterialTemplate.h">
+      <Filter>Resource\Data\Model\Material</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\Mesh.h">
-      <Filter>Resource\Data\Mesh</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Mesh\Mesh.h">
+      <Filter>Resource\Data\Model\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshMetaData\MeshMetaData.h">
-      <Filter>Resource\Data\Mesh\MeshMetaData</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Mesh\MeshMetaData\MeshMetaData.h">
+      <Filter>Resource\Data\Model\Mesh\MeshMetaData</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\MeshShaderData\MeshShaderData.h">
-      <Filter>Resource\Data\Mesh\MeshShaderData</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Mesh\MeshShaderData\MeshShaderData.h">
+      <Filter>Resource\Data\Model\Mesh\MeshShaderData</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Mesh\RaytracingMesh\RaytracingMesh.h">
-      <Filter>Resource\Data\Mesh\RaytracingMesh</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Mesh\RaytracingMesh\RaytracingMesh.h">
+      <Filter>Resource\Data\Model\Mesh\RaytracingMesh</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Model\Model.h">
       <Filter>Resource\Data\Model</Filter>
@@ -2105,8 +2078,8 @@
     <ClInclude Include="Source\Engine\Resource\Data\Model\IO\Processor\ModelProcessor.h">
       <Filter>Resource\Data\Model\IO\Processor</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Resource\Data\Node\Node.h">
-      <Filter>Resource\Data\Node</Filter>
+    <ClInclude Include="Source\Engine\Resource\Data\Model\Node\Node.h">
+      <Filter>Resource\Data\Model\Node</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Data\Particles\ParticlesAsset.h">
       <Filter>Resource\Data\Particles</Filter>
@@ -2210,20 +2183,20 @@
     <ClInclude Include="Source\Engine\Time\HangWatchdog\HangWatchdog.h">
       <Filter>Time\HangWatchdog</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Utility\Pool\HandlePool\HandlePool.h">
-      <Filter>Utility\Pool\HandlePool</Filter>
+    <ClInclude Include="Source\Engine\Pool\HandlePool\HandlePool.h">
+      <Filter>Pool\HandlePool</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\AtomicItemPool.h">
-      <Filter>Utility\Pool\ItemPool</Filter>
+    <ClInclude Include="Source\Engine\Pool\ItemPool\AtomicItemPool.h">
+      <Filter>Pool\ItemPool</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\ItemPool.h">
-      <Filter>Utility\Pool\ItemPool</Filter>
+    <ClInclude Include="Source\Engine\Pool\ItemPool\ItemPool.h">
+      <Filter>Pool\ItemPool</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h">
-      <Filter>Utility\Pool\RangeAllocator</Filter>
+    <ClInclude Include="Source\Engine\Pool\RangeAllocator\RangeAllocator.h">
+      <Filter>Pool\RangeAllocator</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\Utility\Pool\RangePool\RangePool.h">
-      <Filter>Utility\Pool\RangePool</Filter>
+    <ClInclude Include="Source\Engine\Pool\RangePool\RangePool.h">
+      <Filter>Pool\RangePool</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Config\ConfigRegistry.h">
       <Filter>Config</Filter>
