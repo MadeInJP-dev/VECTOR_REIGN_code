@@ -3,11 +3,11 @@
 #include "Engine/ECS/Schedule/SystemContext.h"	// ObjectContext が運ぶサービス群
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/Object/ObjectPicker.h"
+#include "Application/Object/Core/ObjectPicker.h"
 #include "Application/Object/UI/Widget/UIButton/UIButton.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentPoint.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformation/AttachmentList.h"
-#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentPoint/AttachmentInformation/PerformanceView.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/AttachmentList/AttachmentList.h"
+#include "Application/Object/Sequence/Menu/GarageSequence/Attachment/PerformanceView/PerformanceView.h"
 #include "Application/Object/Sequence/Menu/GarageSequence/Common/GarageDecoration.h"
 
 //==========================================================================================

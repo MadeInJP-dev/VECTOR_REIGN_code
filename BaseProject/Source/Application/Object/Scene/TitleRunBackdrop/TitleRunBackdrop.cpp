@@ -6,8 +6,8 @@
 #include "Engine/Physics/PhysicsWorld.h"
 #include "Engine/EditorField/EditorField.h"
 
-#include "Application/Editor/CompEditHelper/CompEditHelper.h"
-#include "Application/Object/ObjectPicker.h"
+#include "Application/Utility/CompEditHelper.h"
+#include "Application/Object/Core/ObjectPicker.h"
 #include "Application/Object/Scene/PlayerSpawner/PlayerSpawner.h"
 
 #include "Application/Components/Transform/LocalTransformComponent.h"

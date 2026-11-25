@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Application/Editor/CompEditHelper/CompEditHelper.h"
+#include "Application/Utility/CompEditHelper.h"
 
 namespace App::WorldResource
 {

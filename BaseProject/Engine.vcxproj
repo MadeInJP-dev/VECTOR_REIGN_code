@@ -225,7 +225,7 @@
     <ClCompile Include="Source\Engine\JobSystem\Internal\JobQueue\JobQueue.cpp" />
     <ClCompile Include="Source\Engine\JobSystem\Internal\JobWorker\JobWorker.cpp" />
     <ClCompile Include="Source\Engine\JobSystem\JobSystem.cpp" />
-    <ClCompile Include="Source\Engine\JobSystem\Profile\ThreadProfiler.cpp" />
+    <ClCompile Include="Source\Engine\JobSystem\Profiler\ThreadProfiler.cpp" />
     <ClCompile Include="Source\Engine\MainEngine.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Frame\RenderContext\RenderContext.cpp" />
     <ClCompile Include="Source\Engine\Graphics\BackBuffer\BackBuffer.cpp" />
@@ -234,7 +234,7 @@
     <ClCompile Include="Source\Engine\Scene\SceneAudio\SceneAudio.cpp" />
     <ClCompile Include="Source\Engine\Scene\ScenePhysics\ScenePhysics.cpp" />
     <ClCompile Include="Source\Engine\Graphics\DebugDraw\DebugDraw.cpp" />
-    <ClCompile Include="Source\Engine\Graphics\Profile\GraphicsProfiler.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Profiler\GraphicsProfiler.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Particle\GPU\EmitterSlotPool\EmitterSlotPool.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Particle\GPU\GPUParticlePool\GPUParticlePool.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Particle\GPU\ParticleDrawTable\ParticleDrawTable.cpp" />
@@ -314,7 +314,7 @@
     <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneViewConfig.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\Engine\DevTool\IDevTool.h" />
+    <ClInclude Include="Source\Engine\Common\IDevTool.h" />
     <ClInclude Include="Source\Engine\EnginePCH.h" />
     <ClInclude Include="Source\Engine\Effect\EffectInstance.h" />
     <ClInclude Include="Source\Engine\Effect\EffectPlayer.h" />
@@ -446,7 +446,7 @@
     <ClInclude Include="Source\Engine\Graphics\Animation\Common\AnimatedMeshVertex.h" />
     <ClInclude Include="Source\Engine\Audio\AudioManager.h" />
     <ClInclude Include="Source\Engine\Audio\AudioConfig.h" />
-    <ClInclude Include="Source\Engine\Common\Color.h" />
+    <ClInclude Include="Source\Engine\Common\ColorConstants.h" />
     <ClInclude Include="Source\Engine\Common\EngineConfigTypes.h" />
     <ClInclude Include="Source\Engine\Common\Handle.h" />
     <ClInclude Include="Source\Engine\Common\Macros\ClassMacros.h" />
@@ -513,7 +513,7 @@
     <ClInclude Include="Source\Engine\GameObject\BaseObject\BaseObject.h" />
     <ClInclude Include="Source\Engine\GameObject\Objects\SpriteObject\SpriteObject.h" />
     <ClInclude Include="Source\Engine\Graphics\D3D12\GPUBuffer\StructuredBuffer\DynamicStructuredBuffer.h" />
-    <ClInclude Include="Source\Engine\Utility\Pool\RangeAllocator\RangeAllocator.h" />
+    <ClInclude Include="Source\Engine\Pool\RangeAllocator\RangeAllocator.h" />
     <ClInclude Include="Source\Engine\ECS\Components\Lifecycle\LifecycleTag.h" />
     <ClInclude Include="Source\Engine\GameObject\ObjectMetaRegistry\ObjectMetaRegistry.h" />
     <ClInclude Include="Source\Engine\Graphics\GraphicsEngine.h" />
@@ -542,7 +542,7 @@
     <ClInclude Include="Source\Engine\JobSystem\Internal\JobQueue\JobQueue.h" />
     <ClInclude Include="Source\Engine\JobSystem\Internal\JobWorker\JobWorker.h" />
     <ClInclude Include="Source\Engine\JobSystem\JobSystem.h" />
-    <ClInclude Include="Source\Engine\JobSystem\Profile\ThreadProfiler.h" />
+    <ClInclude Include="Source\Engine\JobSystem\Profiler\ThreadProfiler.h" />
     <ClInclude Include="Source\Engine\MainEngine.h" />
     <ClInclude Include="Source\Engine\EngineCommon.h" />
     <ClInclude Include="Source\Engine\Graphics\GraphicsCommon.h" />
@@ -555,7 +555,7 @@
     <ClInclude Include="Source\Engine\Scene\ScenePhysics\ScenePhysics.h" />
     <ClInclude Include="Source\Engine\Audio\SoundGroup.h" />
     <ClInclude Include="Source\Engine\Graphics\DebugDraw\DebugDraw.h" />
-    <ClInclude Include="Source\Engine\Graphics\Profile\GraphicsProfiler.h" />
+    <ClInclude Include="Source\Engine\Graphics\Profiler\GraphicsProfiler.h" />
     <ClInclude Include="Source\Engine\Graphics\Particle\Core\EmitterData.h" />
     <ClInclude Include="Source\Engine\Graphics\Particle\Core\ParticleData.h" />
     <ClInclude Include="Source\Engine\Graphics\Particle\GPU\EmitterSlotPool\EmitterSlotPool.h" />
@@ -650,10 +650,10 @@
     <ClInclude Include="Source\Engine\Time\HitchMonitor\HitchMonitor.h" />
     <ClInclude Include="Source\Engine\Time\HangWatchdog\HangWatchdog.h" />
     <ClInclude Include="Source\Engine\Time\TimeManager.h" />
-    <ClInclude Include="Source\Engine\Utility\Pool\HandlePool\HandlePool.h" />
-    <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\AtomicItemPool.h" />
-    <ClInclude Include="Source\Engine\Utility\Pool\ItemPool\ItemPool.h" />
-    <ClInclude Include="Source\Engine\Utility\Pool\RangePool\RangePool.h" />
+    <ClInclude Include="Source\Engine\Pool\HandlePool\HandlePool.h" />
+    <ClInclude Include="Source\Engine\Pool\ItemPool\AtomicItemPool.h" />
+    <ClInclude Include="Source\Engine\Pool\ItemPool\ItemPool.h" />
+    <ClInclude Include="Source\Engine\Pool\RangePool\RangePool.h" />
     <ClInclude Include="Source\Engine\Window\NativeWindow.h" />
     <ClInclude Include="Source\Engine\Config\ConfigRegistry.h" />
     <ClInclude Include="Source\Engine\Config\BuildConfig.h" />

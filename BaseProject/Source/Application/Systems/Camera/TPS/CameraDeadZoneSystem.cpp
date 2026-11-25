@@ -12,7 +12,7 @@
 #include "Application/Systems/Camera/CameraDamp.h"
 
 #include "Engine/Graphics/DebugDraw/DebugDraw.h"
-#include "Engine/Common/Color.h"
+#include "Engine/Common/ColorConstants.h"
 
 namespace App::System
 {

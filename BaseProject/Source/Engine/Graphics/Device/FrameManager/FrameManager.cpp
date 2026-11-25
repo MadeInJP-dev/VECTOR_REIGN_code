@@ -1,6 +1,6 @@
 ﻿#include "Engine/Graphics/Device/FrameManager/FrameManager.h"
 
-#include "Engine/JobSystem/Profile/ThreadProfiler.h"
+#include "Engine/JobSystem/Profiler/ThreadProfiler.h"
 
 namespace Engine::Graphics
 {

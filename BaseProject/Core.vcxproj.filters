@@ -13,15 +13,6 @@
     <Filter Include="Debug">
       <UniqueIdentifier>{ecf87967-71e1-43ce-aaaa-f16f61920153}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Debug\Profile">
-      <UniqueIdentifier>{a98a91ae-a354-486a-ac93-531d753cf2b7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Debug\Profile\Hitch">
-      <UniqueIdentifier>{fe27a16c-38ac-4555-843b-84841f208905}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Debug\Profile\Time">
-      <UniqueIdentifier>{403c67bb-f097-4644-9f10-f722577b30ff}</UniqueIdentifier>
-    </Filter>
     <Filter Include="EnumFlags">
       <UniqueIdentifier>{ec3a0b5f-323a-4e08-ae96-fa67e899534a}</UniqueIdentifier>
     </Filter>
@@ -48,6 +39,15 @@
     </Filter>
     <Filter Include="TypeInfo">
       <UniqueIdentifier>{d90c2301-28e5-455d-a3b3-ef234b36a8be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug\Profiler">
+      <UniqueIdentifier>{d3a4ea4d-ca8a-467a-ae26-f61c7cdc5fbd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug\Profiler\Hitch">
+      <UniqueIdentifier>{c0b29bc3-0002-4af9-99de-7deb11d2deb7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Debug\Profiler\Time">
+      <UniqueIdentifier>{c8a22390-e6c7-4b7f-b168-4e1a05bb380c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -89,11 +89,11 @@
     <ClInclude Include="Source\Core\Debug\DebugLog.h">
       <Filter>Debug</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Core\Debug\Profile\Time\TimeProfileScope.h">
-      <Filter>Debug\Profile\Time</Filter>
+    <ClInclude Include="Source\Core\Debug\Profiler\Time\TimeProfileScope.h">
+      <Filter>Debug\Profiler\Time</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Core\Debug\Profile\Hitch\HitchReport.h">
-      <Filter>Debug\Profile\Hitch</Filter>
+    <ClInclude Include="Source\Core\Debug\Profiler\Hitch\HitchReport.h">
+      <Filter>Debug\Profiler\Hitch</Filter>
     </ClInclude>
     <ClInclude Include="Source\Core\File\FileUtility.h">
       <Filter>File</Filter>

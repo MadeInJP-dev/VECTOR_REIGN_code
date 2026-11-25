@@ -66,7 +66,7 @@ namespace Editor
 	/// なので受け取りは「受け取り待ちへ積むだけ」にして、
 	/// 集計はフレーム末尾(EndFrame)にメインスレッドでまとめて行う
 	/// </remarks>
-	class Profiler
+	class ScopeTimerProfiler
 	{
 	public:
 

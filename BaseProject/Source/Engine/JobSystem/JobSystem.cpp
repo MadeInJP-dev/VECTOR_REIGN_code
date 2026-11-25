@@ -2,7 +2,7 @@
 
 #include "Internal/JobContext.h"
 #include "Internal/JobWorker/JobWorker.h"
-#include "Profile/ThreadProfiler.h"
+#include "Profiler/ThreadProfiler.h"
 
 namespace Engine::Thread
 {

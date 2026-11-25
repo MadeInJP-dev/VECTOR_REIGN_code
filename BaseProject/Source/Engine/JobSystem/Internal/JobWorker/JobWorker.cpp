@@ -1,7 +1,7 @@
 ﻿#include "JobWorker.h"
 
 #include "Engine/JobSystem/Internal/JobContext.h"
-#include "Engine/JobSystem/Profile/ThreadProfiler.h"
+#include "Engine/JobSystem/Profiler/ThreadProfiler.h"
 
 namespace Engine::Thread
 {

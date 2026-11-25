@@ -1,6 +1,6 @@
 ﻿#include "FPSController.h"
 
-#include "Engine/JobSystem/Profile/ThreadProfiler.h"
+#include "Engine/JobSystem/Profiler/ThreadProfiler.h"
 
 namespace Engine::Time
 {

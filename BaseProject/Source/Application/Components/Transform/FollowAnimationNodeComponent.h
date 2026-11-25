@@ -7,7 +7,7 @@
 #include "Application/Components/Render/ModelComponent.h"
 #include "Engine/ECS/Components/HierarchyComponent.h"
 
-#include "Application/Editor/CompEditHelper/CompEditHelper.h"
+#include "Application/Utility/CompEditHelper.h"
 
 namespace App::Component
 {

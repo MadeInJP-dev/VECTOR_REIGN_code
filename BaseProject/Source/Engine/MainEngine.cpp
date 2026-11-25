@@ -1,6 +1,6 @@
 ﻿#include "MainEngine.h"
 
-#include "Engine/DevTool/IDevTool.h"
+#include "Engine/Common/IDevTool.h"
 
 #include "Engine/Window/NativeWindow.h"
 #include "Engine/Time/TimeManager.h"
@@ -28,7 +28,7 @@
 #include "Input/InputManager/InputManager.h"
 
 #include "JobSystem/JobSystem.h"
-#include "JobSystem/Profile/ThreadProfiler.h"
+#include "JobSystem/Profiler/ThreadProfiler.h"
 
 #include "Physics/PhysicsEngine.h"
 

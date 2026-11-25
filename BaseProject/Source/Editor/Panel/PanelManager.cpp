@@ -19,7 +19,7 @@
 
 namespace Editor
 {
-	void PanelManager::Init(EditorCamera* a_pEditorCamera, EffectEditor* a_pEffectEditor, PrefabEditor* a_pPrefabEditor, Profiler* a_pProfiler, Engine::EngineServices* a_pServices)
+	void PanelManager::Init(EditorCamera* a_pEditorCamera, EffectEditor* a_pEffectEditor, PrefabEditor* a_pPrefabEditor, ScopeTimerProfiler* a_pProfiler, Engine::EngineServices* a_pServices)
 	{
 		// 並びは画面の左から右、上から下の順。
 		// 同じ場所に入るパネルは、ここで先に登録したものが前のタブになる(DockLayout)。

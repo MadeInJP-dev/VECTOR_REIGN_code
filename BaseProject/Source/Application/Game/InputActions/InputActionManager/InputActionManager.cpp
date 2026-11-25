@@ -1,7 +1,7 @@
 ﻿#include "InputActionManager.h"
 
 #include "Engine/MainEngine.h"
-#include "Engine/DevTool/IDevTool.h"
+#include "Engine/Common/IDevTool.h"
 
 #include "Application/Game/UserData/UserData.h"
 #include "Application/Game/DebugKeys/DebugKeys.h"

@@ -2,7 +2,7 @@
 
 #include "Engine/MainEngine.h"
 #include "Engine/JobSystem/JobSystem.h"
-#include "Engine/JobSystem/Profile/ThreadProfiler.h"
+#include "Engine/JobSystem/Profiler/ThreadProfiler.h"
 
 namespace Editor
 {

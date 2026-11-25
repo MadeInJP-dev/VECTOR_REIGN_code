@@ -4,7 +4,7 @@
 #include "Engine/EditorField/EditorField.inl"
 #include "Engine/Resource/Data/EffectAsset/EffectAsset.h"
 
-#include "Application/Editor/CompEditHelper/CompEditHelper.h"
+#include "Application/Utility/CompEditHelper.h"
 #include "Application/Components/Effect/EffectAssetComponent.h"
 
 namespace App::Component

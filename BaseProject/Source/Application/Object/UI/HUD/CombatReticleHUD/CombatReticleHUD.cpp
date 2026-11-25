@@ -5,7 +5,7 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Resource/Manager/ResourceManager/ResourceManager.h"
 #include "Engine/Resource/Manager/AssetDatabase/AssetDatabase.h"
-#include "Engine/Common/Color.h"
+#include "Engine/Common/ColorConstants.h"
 
 #include "Engine/ECS/World/World.h"
 

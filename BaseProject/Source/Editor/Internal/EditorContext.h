@@ -15,7 +15,7 @@ namespace Engine::GameObject
 namespace Editor
 {
 	class EditorCamera;
-	class Profiler;
+	class ScopeTimerProfiler;
 	class EffectEditor;
 	class PrefabEditor;
 
@@ -265,7 +265,7 @@ namespace Editor
 		Engine::EngineServices* pServices = nullptr;
 
 		// プロファイラポインタ : 計測はプロファイラ側が行い、パネルは結果を読むだけ
-		Profiler* pProfiler = nullptr;
+		ScopeTimerProfiler* pProfiler = nullptr;
 
 		//==============================================================================
 		// シーンに紐づくものを捨てる

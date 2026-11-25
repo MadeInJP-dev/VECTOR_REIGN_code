@@ -1,6 +1,6 @@
 ﻿#include "ScopeTimerProfilerView.h"
 
-#include "Editor/Profiler/Profiler.h"
+#include "Editor/Profiler/ScopeTimerProfiler.h"
 
 namespace Editor
 {
@@ -8,12 +8,12 @@ namespace Editor
 	// スコープごとの計測結果
 	//
 	// ENGINE_PROFILE_SCOPE が投げてくるのは「名前と1回ぶんの時間」だけで、
-	// 平均や最小最大の組み立てと並べ替えは Profiler が済ませている。
+	// 平均や最小最大の組み立てと並べ替えは ScopeTimerProfiler が済ませている。
 	// ここは受け取った順に並べるだけ
 	//======================================================================================
 	void ScopeTimerProfilerView::Draw(EditorContext& a_editContext)
 	{
-		Profiler* _pProfiler = a_editContext.pProfiler;
+		ScopeTimerProfiler* _pProfiler = a_editContext.pProfiler;
 
 		if (!_pProfiler)
 		{

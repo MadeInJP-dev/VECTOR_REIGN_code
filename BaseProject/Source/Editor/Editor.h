@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Editor/EditorCommon.h"
-#include "Engine/DevTool/IDevTool.h"
+#include "Engine/Common/IDevTool.h"
 
 namespace Engine { struct EngineServices; }
 
@@ -18,7 +18,7 @@ namespace Editor
 	class ImGuiContext;
 	class EditorCamera;
 	class PanelManager;
-	class Profiler;
+	class ScopeTimerProfiler;
 	class EffectEditor;
 	class PrefabEditor;
 	class IPreviewEditor;
@@ -104,7 +104,7 @@ namespace Editor
 		// 計測関連
 		//
 		// 計測そのものは ENGINE_PROFILE_SCOPE (Core::Debug::TimeProfileScope) が行い、
-		// 結果はコールバックで Profiler へ届く。
+		// 結果はコールバックで ScopeTimerProfiler へ届く。
 		// ここが持つのは、その結果をフレームごとにまとめる区切りだけ
 		//=======================================================================
 		// フレームの終わり : メインループの末尾で呼ぶ
@@ -168,7 +168,7 @@ namespace Editor
 		LogPanel* m_pLogPanel = nullptr;
 
 		// 計測機 : 計測と集計はここが持ち、パネルは結果を読むだけ
-		std::unique_ptr<Profiler> m_upProfiler = nullptr;
+		std::unique_ptr<ScopeTimerProfiler> m_upProfiler = nullptr;
 
 		// エディター用フリーカメラ
 		std::unique_ptr<EditorCamera> m_upEditorCamera = nullptr;
