@@ -7,7 +7,7 @@
 // ImGui をエディターディレクトリの外へ漏らさないためのもので、
 // 外側はここの関数だけで編集UIを組む(ImGui:: を直接書かない)。
 // そのためこのヘッダーは ImGui を知らず、引数には自前の数学型を使う。
-// 実装(Editor/Helper/EditorField.cpp)だけが ImGui を触る。
+// 実装(Editor/EditorField/EditorField.cpp)だけが ImGui を触る。
 //
 // 宣言は Engine に置き、実装はエディター側に置く。App / Engine は Editor を include せず、
 // この窓口だけを通して編集UIを組む(依存の向き Editor → App → Engine を崩さないため)。
