@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Engine/Resource/Data/Model/IO/Parser/ParserStruct.h"
 

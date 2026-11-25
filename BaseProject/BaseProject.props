@@ -36,9 +36,10 @@
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)..\Library\Include;$(ProjectDir)..\Library\Include\DirectXMesh-main;$(ProjectDir)..\Library\Include\DirectX12;$(ProjectDir)..\Library\Include\DirectXTK12</AdditionalIncludeDirectories>
       <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <!-- RTTI は使わない方針。型は Engine::TypeInfo で扱う(Utility/TypeInfo/TypeInfo.h) -->
+      <!-- RTTI は使わない方針。型は Core::TypeInfo で扱う(Core/TypeInfo/TypeInfo.h) -->
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
-      <TreatWarningAsError>false</TreatWarningAsError>
+      <!-- 警告は残さない : Debug / Release とも、警告が出たらビルドを止める -->
+      <TreatWarningAsError>true</TreatWarningAsError>
       <TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <DisableAnalyzeExternal>true</DisableAnalyzeExternal>

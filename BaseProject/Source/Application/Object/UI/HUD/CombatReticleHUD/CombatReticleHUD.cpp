@@ -16,7 +16,7 @@ namespace App::Object
 	namespace
 	{
 		// テスト用レティクルテクスチャのパス
-		constexpr const char* RETICLE_TEXTURE_PATH = "Asset/Texture/Test/uiTest.png";
+		constexpr const char* RETICLE_TEXTURE_PATH = "Asset/Texture/Reticle/CombatReticle.png";
 
 		// 溜めている間の回る速さ(度/秒。時計回り)
 		constexpr float CHARGE_SPIN_SPEED = 72.0f;
