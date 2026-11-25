@@ -41,7 +41,7 @@ namespace Engine::Graphics
 		float Zlayer = 0;							// Z順 : 大きいほど上に描画される
 
 		// 文字スタイル
-		Math::Color color = Math::Color::White();	// 文字色
+		Math::Color color = Engine::Color::WHITE;	// 文字色
 		Math::Vector2 pivot = { 0.0f, 0.0f };		// 基準点 : 文字列のブロック全体に対して効く
 		ETextAlign textAlign = ETextAlign::Left;	// 行揃え
 		float charSpacing = 0.0f;					// 字間へ足す量(px)

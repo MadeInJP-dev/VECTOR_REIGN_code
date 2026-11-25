@@ -15,9 +15,8 @@ namespace Editor::Build
 			// シーンの設定(先読み一覧・フェード・後ろのぼかし)は別のファイル
 			std::vector<std::string> GetCompanionExtensions() const override { return { ".obscncfg" }; }
 
-			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Convert(AssetConvertContext& /*a_context*/, std::string& a_outError) const override
 			{
-				(void)a_context;
 				a_outError = "シーンは開いてエディターで保存すると .obscene が書かれます";
 				return false;
 			}

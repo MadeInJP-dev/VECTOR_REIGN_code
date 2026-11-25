@@ -180,6 +180,13 @@ namespace App::Object
 		// ギズモの対象を外す(要素を消して添え字がずれたとき用)
 		void ClearGizmoTarget();
 
+		// インスペクターの見出しごと
+		void DrawResultInspector(Engine::GameObject::ObjectContext& a_context);
+		void DrawPauseInspector(Engine::GameObject::ObjectContext& a_context);
+		void DrawWavesInspector(Engine::GameObject::ObjectContext& a_context);
+		bool DrawWaveInspector(Engine::GameObject::ObjectContext& a_context, size_t a_index);
+		void DrawSpawnListInspector(Engine::GameObject::ObjectContext& a_context, Wave& a_wave, size_t a_index);
+
 	private:
 
 		// 敵の出現をつかさどる

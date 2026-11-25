@@ -86,7 +86,6 @@
   <ItemGroup>
     <ClInclude Include="Source\Core\CorePCH.h" />
     <ClInclude Include="Source\Core\Core.h" />
-    <ClInclude Include="Source\Core\Algorithm\Graph\GroupTopologicalSort.h" />
     <ClInclude Include="Source\Core\Algorithm\Graph\TopologicalSort.h" />
     <ClInclude Include="Source\Core\EnumFlags\EnumFlags.h" />
     <ClInclude Include="Source\Core\File\FileUtility.h" />

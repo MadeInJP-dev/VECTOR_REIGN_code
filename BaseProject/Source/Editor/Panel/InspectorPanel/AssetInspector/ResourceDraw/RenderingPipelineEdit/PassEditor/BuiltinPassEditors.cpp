@@ -94,9 +94,8 @@ namespace Editor::Inspector
 			{}
 
 		protected:
-			EPassEditResult OnDrawDetail(TPass& a_pass) override
+			EPassEditResult OnDrawDetail(TPass& /*a_pass*/) override
 			{
-				(void)a_pass;
 				for (const char* _pNote : m_notes) Engine::EditorField::HelpText("%s", _pNote);
 				return EPassEditResult::None;
 			}

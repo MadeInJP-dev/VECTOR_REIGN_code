@@ -244,6 +244,17 @@ namespace Engine
 
 	private:
 
+		//----------------------------------------------------------------------------------
+		// 初期化の段(Init が上から順に呼ぶ)。false なら起動を止める
+		//----------------------------------------------------------------------------------
+		void InitConfig();
+		bool InitPlatform();
+		bool InitGraphicsDevice();
+		void InitCoreSystems();
+		bool InitGraphics(Graphics::D3D12::GraphicsCommandList* a_pCmdList);
+		bool InitDevTool();
+		void InitHangWatchdog();
+
 		// アセットマネージャーの初期化
 		void InitializeAssetDatabase();
 

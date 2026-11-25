@@ -95,6 +95,7 @@
     <ClCompile Include="Source\Editor\Panel\BuildPanel\Converter\UIPresetConverter.cpp" />
     <ClCompile Include="Source\Editor\Widget\PopUp\Popup.cpp" />
     <ClCompile Include="Source\Editor\Helper\EditorField.cpp" />
+    <ClCompile Include="Source\Editor\Helper\EditorFieldAsset.cpp" />
     <ClCompile Include="Source\Editor\Editor.cpp" />
     <ClCompile Include="Source\Editor\Helper\EditorHelper.cpp" />
     <ClCompile Include="Source\Editor\ImGui\ImGuiContext.cpp" />
@@ -138,6 +139,7 @@
     <ClCompile Include="Source\Editor\Widget\ScenePreview\ScenePreview.cpp" />
     <ClCompile Include="Source\Editor\Panel\RenderGraphResourceViewPanel\RenderGraphResourceViewPanel.cpp" />
     <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.cpp" />
+    <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanelHUD.cpp" />
     <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerPanel.cpp" />
     <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\OverviewProfilerView\OverviewProfilerView.cpp" />
     <ClCompile Include="Source\Editor\Panel\ProfilerPanel\ProfilerView\ScopeTimerProfilerView\ScopeTimerProfilerView.cpp" />
@@ -167,6 +169,7 @@
     <ClInclude Include="Source\Editor\EditorPCH.h" />
     <ClInclude Include="Source\Editor\Editor.h" />
     <ClInclude Include="Source\Editor\Helper\EditorHelper.h" />
+    <ClInclude Include="Source\Editor\Helper\EditorFieldInternal.h" />
     <ClInclude Include="Source\Editor\ImGui\ImGuiContext.h" />
     <ClInclude Include="Source\Editor\Panel\LogPanel\LogPanel.h" />
     <ClInclude Include="Source\Editor\Internal\EditorContext.h" />

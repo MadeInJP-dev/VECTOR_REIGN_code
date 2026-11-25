@@ -45,9 +45,8 @@ namespace Engine::Graphics::Pipeline
 		_pOut->isTemporal = m_params.isTemporal;
 	}
 
-	void CopyPass::Compile(const PassContext& a_context)
+	void CopyPass::Compile(const PassContext& /*a_context*/)
 	{
-		(void)a_context;
 	}
 
 	void CopyPass::Update(const PassContext& a_context)

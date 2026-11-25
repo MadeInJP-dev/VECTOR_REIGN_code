@@ -78,8 +78,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void DebugLinePass::Archive(Engine::Persistence::Archive& a_arch)
+	void DebugLinePass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

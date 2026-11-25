@@ -106,9 +106,64 @@ namespace Editor
 			return;
 		}
 
-		// ------------------------------------------------------------------
 		// AddObject : クラスメタマネージャーに登録済みのクラスを選んでシーンへ追加する
-		// ------------------------------------------------------------------
+		DrawAddObjectPopup(a_editContext, _pManager);
+
+		const std::vector<GameObject::BaseObject*> _objects = _pManager->GetObjects();
+
+		Engine::EditorField::Value("ObjectNum", "%d", static_cast<int>(_objects.size()));
+		Engine::EditorField::Line();
+
+		// 名前でオブジェクトを探す。出しっぱなしの欄なので入力は消さない
+		const std::string& _search = EditorHelper::DrawSearchBox("##ObjectSearch", "Search object...", false);
+
+		Engine::EditorField::Line();
+
+		// 選択中ポインタがまだ生きているか検証(破棄やシーン切り替えでダングリング化するのを防ぐ)
+		// 絞り込みで一覧から外れただけの相手を「消えた」と誤判定しないよう、検証は絞り込みの前に行う
+		bool _selectedStillAlive = false;
+
+		for (GameObject::BaseObject* _pObject : _objects)
+		{
+			if (_pObject == a_editContext.pGameObject) _selectedStillAlive = true;
+		}
+
+		// 根(親の居ないもの)の写し。子はヒエラルキーから辿る
+		const std::vector<GameObject::ObjectHandle> _rootHandles = _pManager->GetHierarchy().GetRoots();
+
+		ImGui::BeginChild("GameObjectList");
+		{
+			if (_search.empty())
+			{
+				// 階層で出す
+				for (const GameObject::ObjectHandle& _rootHandle : _rootHandles)
+				{
+					DrawObjectNode(a_editContext, _pManager, _rootHandle, _selectedStillAlive);
+				}
+			}
+			else
+			{
+				// 検索中は平らに並べる。階層のままだと、一致した子が閉じた親の中に隠れてしまう
+				DrawSearchResult(a_editContext, _pManager, _objects, _search, _selectedStillAlive);
+			}
+
+			// 余白へ落とすと根へ戻す
+			DrawRootDropTarget(_pManager);
+		}
+		ImGui::EndChild();
+
+		// 選択中オブジェクトが一覧に無くなっていたら選択解除
+		if (a_editContext.pGameObject && !_selectedStillAlive)
+		{
+			a_editContext.pGameObject = nullptr;
+		}
+	}
+
+	//======================================================================================
+	// AddObject のポップアップ : 登録済みのクラスか、プレハブから選んで根へ置く
+	//======================================================================================
+	void GameObjectHierarchyPanel::DrawAddObjectPopup(EditorContext& a_editContext, GameObject::ObjectManager* a_pManager)
+	{
 		if (Engine::EditorField::CreateButton("AddObject"))
 		{
 			ImGui::OpenPopup("AddObjectPopup");
@@ -149,7 +204,7 @@ namespace Editor
 					if (ImGui::Selectable(_label.c_str()))
 					{
 						// 生成してそのまま選択状態にする
-						GameObject::BaseObject* _pNew = _pManager->RefObject(_pManager->AddObjectByTypeID(_id));
+						GameObject::BaseObject* _pNew = a_pManager->RefObject(a_pManager->AddObjectByTypeID(_id));
 						if (_pNew)
 						{
 							a_editContext.SelectGameObject(_pNew);
@@ -164,7 +219,7 @@ namespace Editor
 			Engine::EditorField::HelpText("From Prefab");
 			if (const auto* _pProp = DrawPrefabList(a_editContext, "##AddPrefabSearch"))
 			{
-				if (GameObject::BaseObject* _pNew = PlacePrefab(a_editContext, _pManager, *_pProp, {}))
+				if (GameObject::BaseObject* _pNew = PlacePrefab(a_editContext, a_pManager, *_pProp, {}))
 				{
 					a_editContext.SelectGameObject(_pNew);
 				}
@@ -172,89 +227,53 @@ namespace Editor
 			}
 			ImGui::EndPopup();
 		}
+	}
 
-		const std::vector<GameObject::BaseObject*> _objects = _pManager->GetObjects();
-
-		Engine::EditorField::Value("ObjectNum", "%d", static_cast<int>(_objects.size()));
-		Engine::EditorField::Line();
-
-		// 名前でオブジェクトを探す。出しっぱなしの欄なので入力は消さない
-		const std::string& _search = EditorHelper::DrawSearchBox("##ObjectSearch", "Search object...", false);
-
-		Engine::EditorField::Line();
-
-		// 選択中ポインタがまだ生きているか検証(破棄やシーン切り替えでダングリング化するのを防ぐ)
-		// 絞り込みで一覧から外れただけの相手を「消えた」と誤判定しないよう、検証は絞り込みの前に行う
-		bool _selectedStillAlive = false;
-
-		for (GameObject::BaseObject* _pObject : _objects)
+	// 検索中の一覧 : 一致したものを階層を無視して平らに並べる
+	void GameObjectHierarchyPanel::DrawSearchResult(
+		EditorContext& a_editContext,
+		GameObject::ObjectManager* a_pManager,
+		const std::vector<GameObject::BaseObject*>& a_objects,
+		const std::string& a_search,
+		bool& a_inoutIsSelectedAlive)
+	{
+		for (GameObject::BaseObject* _pObject : a_objects)
 		{
-			if (_pObject == a_editContext.pGameObject) _selectedStillAlive = true;
+			if (!IsMatchObject(a_search, _pObject)) continue;
+
+			ImGui::PushID(_pObject);
+
+			const bool _isSelected = (a_editContext.pGameObject == _pObject);
+			ImGui::Selectable(_pObject->GetDisplayName(), _isSelected);
+
+			HandleSelect(a_editContext, _pObject, a_inoutIsSelectedAlive);
+			HandleContextMenu(a_editContext, a_pManager, _pObject);
+
+			ImGui::PopID();
 		}
+	}
 
-		// 根(親の居ないもの)の写し。子はヒエラルキーから辿る
-		const std::vector<GameObject::ObjectHandle> _rootHandles = _pManager->GetHierarchy().GetRoots();
+	//======================================================================================
+	// 余白へ落とすと根へ戻す
+	//
+	// 親から外す手段が右クリックメニューだけだと、
+	// 深いところから引っ張り出すのに手間がかかる
+	//======================================================================================
+	void GameObjectHierarchyPanel::DrawRootDropTarget(GameObject::ObjectManager* a_pManager)
+	{
+		ImVec2 _rest = ImGui::GetContentRegionAvail();
+		_rest.y = std::max(_rest.y, ImGui::GetTextLineHeight());
+		ImGui::Dummy(_rest);
 
-		ImGui::BeginChild("GameObjectList");
+		if (ImGui::BeginDragDropTarget())
 		{
-			if (_search.empty())
+			if (const ImGuiPayload* _pPayload = ImGui::AcceptDragDropPayload(DRAG_PAYLOAD_NAME))
 			{
-				// 階層で出す
-				for (const GameObject::ObjectHandle& _rootHandle : _rootHandles)
-				{
-					DrawObjectNode(a_editContext, _pManager, _rootHandle, _selectedStillAlive);
-				}
+				const Core::GUID _childGUID = *static_cast<const Core::GUID*>(_pPayload->Data);
+
+				a_pManager->SetParent(a_pManager->FindHandleByGUID(_childGUID), {});
 			}
-			else
-			{
-				//------------------------------------------------------
-				// 検索中は平らに並べる
-				//
-				// 階層のままだと、一致した子が閉じた親の中に隠れてしまう
-				//------------------------------------------------------
-				for (GameObject::BaseObject* _pObject : _objects)
-				{
-					if (!IsMatchObject(_search, _pObject)) continue;
-
-					ImGui::PushID(_pObject);
-
-					const bool _isSelected = (a_editContext.pGameObject == _pObject);
-					ImGui::Selectable(_pObject->GetDisplayName(), _isSelected);
-
-					HandleSelect(a_editContext, _pObject, _selectedStillAlive);
-					HandleContextMenu(a_editContext, _pManager, _pObject);
-
-					ImGui::PopID();
-				}
-			}
-
-			//----------------------------------------------------------
-			// 余白へ落とすと根へ戻す
-			//
-			// 親から外す手段が右クリックメニューだけだと、
-			// 深いところから引っ張り出すのに手間がかかる
-			//----------------------------------------------------------
-			ImVec2 _rest = ImGui::GetContentRegionAvail();
-			_rest.y = std::max(_rest.y, ImGui::GetTextLineHeight());
-			ImGui::Dummy(_rest);
-
-			if (ImGui::BeginDragDropTarget())
-			{
-				if (const ImGuiPayload* _pPayload = ImGui::AcceptDragDropPayload(DRAG_PAYLOAD_NAME))
-				{
-					const Core::GUID _childGUID = *static_cast<const Core::GUID*>(_pPayload->Data);
-
-					_pManager->SetParent(_pManager->FindHandleByGUID(_childGUID), {});
-				}
-				ImGui::EndDragDropTarget();
-			}
-		}
-		ImGui::EndChild();
-
-		// 選択中オブジェクトが一覧に無くなっていたら選択解除
-		if (a_editContext.pGameObject && !_selectedStillAlive)
-		{
-			a_editContext.pGameObject = nullptr;
+			ImGui::EndDragDropTarget();
 		}
 	}
 

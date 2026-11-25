@@ -131,6 +131,21 @@ namespace Engine::Effect
 
 	private:
 
+		//------------------------------------------------------------------
+		// Update の段
+		//------------------------------------------------------------------
+		static void ReturnFinishedVoices(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst);
+		static void UpdateParticleEmission(const Resource::EffectAsset& a_asset, EffectInstance& a_inst, float a_dt);
+		static void UpdateSounds(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst, const float* a_pParams);
+		static void ApplySoundVolumes(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, const EffectInstance& a_inst, const float* a_pParams);
+		static void UpdateSoundPart(
+			const Resource::EffectAsset& a_asset,
+			Engine::Audio::AudioManager& a_audioManager,
+			EffectInstance& a_inst,
+			size_t a_index,
+			const float* a_pParams);
+		static void FinishStopping(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager* a_pAudioManager, EffectInstance& a_inst);
+
 		// 止めたあとに動くパーツ(OnStop)が、全部出し終わったか(止めている最中を終えてよいか)
 		static bool IsStopPartsDone(const Resource::EffectAsset& a_asset, const EffectInstance& a_inst);
 

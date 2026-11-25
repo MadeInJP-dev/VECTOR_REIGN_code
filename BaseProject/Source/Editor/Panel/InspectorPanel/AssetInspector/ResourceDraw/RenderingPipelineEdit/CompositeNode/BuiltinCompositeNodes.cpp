@@ -346,9 +346,8 @@ namespace Editor::Inspector
 
 			const char* GetDisplayName() const override { return TYPE_NAME; }
 
-			std::string MakeTitle(const CompositeGroup& a_group) const override
+			std::string MakeTitle(const CompositeGroup& /*a_group*/) const override
 			{
-				(void)a_group;
 				return "Bloom";
 			}
 
@@ -385,10 +384,8 @@ namespace Editor::Inspector
 				}
 			}
 
-			EPassEditResult DrawNode(const CompositeGroup& a_group, CompositeNodeRequest& a_outRequest) override
+			EPassEditResult DrawNode(const CompositeGroup& a_group, CompositeNodeRequest& /*a_outRequest*/) override
 			{
-				(void)a_outRequest;
-
 				Engine::EditorField::HelpText("Extract -> Blur x4 -> Kawase -> Composite");
 				Engine::EditorField::HelpText("段数は Kawase の入力が4本固定なので変えられません");
 
@@ -407,10 +404,8 @@ namespace Editor::Inspector
 			EPassEditResult DrawDetail(
 				const CompositeGroup& a_group,
 				PassEditorRegistry& a_passEditorRegistry,
-				CompositeNodeRequest& a_outRequest) override
+				CompositeNodeRequest& /*a_outRequest*/) override
 			{
-				(void)a_outRequest;
-
 				Engine::EditorField::HelpText("縮小率ごとにボケの広がりが変わり、重ねると");
 				Engine::EditorField::HelpText("芯は明るく外へゆるく広がる減衰になります");
 				Engine::EditorField::Line();

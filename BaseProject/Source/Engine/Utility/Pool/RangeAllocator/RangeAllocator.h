@@ -14,7 +14,9 @@ namespace Engine
 	};
 
 	/// <summary>
-	/// バッファと1対1で持つアロケータークラス
+	/// バッファと1対1で持つアロケータークラス。
+	/// 範囲(番号)だけを配り、中身はバッファ側が持つ。返した範囲は、GPU が使い終わった
+	/// (フェンスが進んだ)ときに ApplyReservedFrees で空きへ戻す。使い分けは HandlePool.h の頭
 	/// </summary>
 	template<typename T>
 	class RangeAllocator

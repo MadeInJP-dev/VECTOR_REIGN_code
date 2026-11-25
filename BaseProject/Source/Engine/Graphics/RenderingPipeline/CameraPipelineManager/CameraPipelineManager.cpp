@@ -305,104 +305,15 @@ namespace Engine::Graphics
 
 			if (_isRebuild)
 			{
-				//--------------------------------------------------------------
 				// ここから先は古いパスとGPUリソースを捨てにかかる。
-				//
-				// 途中で失敗して continue しても、捨てたことは取り消せない。
+				// 途中で失敗しても、捨てたことは取り消せない。
 				// 印は「組み直すと決めた時点」で立てて、
 				// パス番号の配り直しと一覧の作り直しを必ず通す
-				//--------------------------------------------------------------
 				_isAnyRebuilt = true;
-
-				// 最終出力テクスチャを作り直すか : 待つかどうかの判定にも使う
-				const bool _isFinalTexRebuild =
-					(!_pCamera->upFinalTex ||
-					 _pCamera->upFinalTex->GetDesc().Width != _pCamera->builtWidth ||
-					 _pCamera->upFinalTex->GetDesc().Height != _pCamera->builtHeight);
-
-				//--------------------------------------------------------------
-				// GPUが前のフレームを走らせ終わるのを待つ
-				//
-				// このあとテクスチャとディスクリプタをその場で解放して、
-				// すぐ同じ枠を取り直す。まだ実行中のコマンドリストが
-				// それらを参照していると、解放済みのリソースを読みに行ったり、
-				// 使用中のディスクリプタを上書きすることになる。
-				//
-				// 待つのは「捨てるものがあるとき」だけ。
-				// 初めて組むカメラは解放するものが何も無いので待たない。
-				// ここで無条件に待つと起動時に止まる : FrameManager::Init が
-				// 先頭フレームのフェンス値を 1 へ進めておく一方、実際に 1 が
-				// シグナルされるのは最初の EndFrame なので、それより前に
-				// WaitForAll を通すと永久に返ってこない
-				//--------------------------------------------------------------
-				const bool _isDestructive =
-					(_pCamera->upPipeline != nullptr) ||
-					(_pCamera->upFinalTex != nullptr && _isFinalTexRebuild);
-
-				if (_isDestructive && !_isGPUWaited)
-				{
-					m_pGraphicsEngine->RefRenderDevice()->WaitForFrame();
-					_isGPUWaited = true;
-				}
-
-				// ---- 最終出力テクスチャ ----
-				if (_isFinalTexRebuild)
-				{
-					if (_pCamera->upFinalTex) _pCamera->upFinalTex->Release();
-
-					_pCamera->upFinalTex = std::make_unique<Resource::Texture>();
-
-					Resource::TextureCreateDesc _texDesc = {};
-					_texDesc.name = "CameraFinal";
-					_texDesc.width = _pCamera->builtWidth;
-					_texDesc.height = _pCamera->builtHeight;
-					_texDesc.format = DXGI_FORMAT_R8G8B8A8_UNORM;
-					_texDesc.usage = Resource::ETextureUsage::RTV | Resource::ETextureUsage::SRV;
-					_texDesc.optClearValue = Math::Color(0.f, 0.f, 0.f, 1.f);
-					_pCamera->upFinalTex->Create(m_pGraphicsEngine->RefDescriptorHeapManager(), _texDesc);
-				}
-
-				// ---- 実行インスタンスを設計図から作る ----
-				if (!_pCamera->upPipeline)
-				{
-					_pCamera->upPipeline = std::make_unique<Pipeline::GraphicsPipeline>();
-				}
-
-				//--------------------------------------------------------------
-				// 組めなかったカメラは何も描かない(画面ならクリア色のまま)。
-				//
-				// 黙っていると「何も映らない」ようにしか見えないので、
-				// 版が変わるたびに1回だけ理由を知らせる
-				// (個々の理由は RenderGraph::Compile が並べて出す)
-				//--------------------------------------------------------------
-				auto _reportFail = [&]()
-					{
-						if (_pCamera->reportedFailVersion == _version) return;
-						_pCamera->reportedFailVersion = _version;
-
-						ENGINE_WARNING(
-							"[GraphicsEngine] パイプラインを組めませんでした。このカメラは描画されません : %s",
-							_pAsset->GetName().c_str());
-					};
-
-				if (!_pCamera->upPipeline->BuildFrom(*_pAsset, *m_pGraphicsEngine->RefPassMetaRegistry())) { _reportFail(); continue; }
-
-				_pCamera->upPipeline->SetViewportSize(_pCamera->builtWidth, _pCamera->builtHeight);
-
-				// このカメラの最終出力を、グラフの外から差し込む。
-				// パスはこの名前で出力スロットを宣言すれば画面ぶんへ描ける
-				_pCamera->upPipeline->ImportResource(
-					CAMERA_OUTPUT_NAME,
-					_pCamera->upFinalTex.get(),
-					D3D12_RESOURCE_STATE_RENDER_TARGET);
-
-				if (!_pCamera->upPipeline->Compile(m_pGraphicsEngine, _pDevice)) { _reportFail(); continue; }
-
-				_pCamera->builtStructureVersion = _version;
-				_pCamera->builtParamVersion = _pAsset->GetParamVersion();
 
 				// パス番号はカメラをまたいで一意でないといけないので、
 				// 全部組み終わってからまとめて配る(印は上で立てている)
+				RebuildCamera(*_pCamera, *_pAsset, _version, _pDevice, _isGPUWaited);
 			}
 		}
 
@@ -415,6 +326,104 @@ namespace Engine::Graphics
 			// 一覧が消えたパスを指したままにならないよう作り直す
 			RefreshGeometryPassCache();
 		}
+	}
+
+	// 1台ぶんの実行インスタンスを設計図から組み直す(最終出力テクスチャも要れば作り直す)
+	void CameraPipelineManager::RebuildCamera(
+		CameraPipelineData& a_camera,
+		Pipeline::RenderingPipelineAsset& a_asset,
+		uint32_t a_version,
+		D3D12::Device* a_pDevice,
+		bool& a_refIsGPUWaited)
+	{
+		// 最終出力テクスチャを作り直すか : 待つかどうかの判定にも使う
+		const bool _isFinalTexRebuild =
+			(!a_camera.upFinalTex ||
+			 a_camera.upFinalTex->GetDesc().Width != a_camera.builtWidth ||
+			 a_camera.upFinalTex->GetDesc().Height != a_camera.builtHeight);
+
+		//--------------------------------------------------------------
+		// GPUが前のフレームを走らせ終わるのを待つ
+		//
+		// このあとテクスチャとディスクリプタをその場で解放して、
+		// すぐ同じ枠を取り直す。まだ実行中のコマンドリストが
+		// それらを参照していると、解放済みのリソースを読みに行ったり、
+		// 使用中のディスクリプタを上書きすることになる。
+		//
+		// 待つのは「捨てるものがあるとき」だけ。
+		// 初めて組むカメラは解放するものが何も無いので待たない。
+		// ここで無条件に待つと起動時に止まる : FrameManager::Init が
+		// 先頭フレームのフェンス値を 1 へ進めておく一方、実際に 1 が
+		// シグナルされるのは最初の EndFrame なので、それより前に
+		// WaitForAll を通すと永久に返ってこない
+		//--------------------------------------------------------------
+		const bool _isDestructive =
+			(a_camera.upPipeline != nullptr) ||
+			(a_camera.upFinalTex != nullptr && _isFinalTexRebuild);
+
+		if (_isDestructive && !a_refIsGPUWaited)
+		{
+			m_pGraphicsEngine->RefRenderDevice()->WaitForFrame();
+			a_refIsGPUWaited = true;
+		}
+
+		// ---- 最終出力テクスチャ ----
+		if (_isFinalTexRebuild) RecreateFinalTexture(a_camera);
+
+		// ---- 実行インスタンスを設計図から作る ----
+		if (!a_camera.upPipeline)
+		{
+			a_camera.upPipeline = std::make_unique<Pipeline::GraphicsPipeline>();
+		}
+
+		//--------------------------------------------------------------
+		// 組めなかったカメラは何も描かない(画面ならクリア色のまま)。
+		//
+		// 黙っていると「何も映らない」ようにしか見えないので、
+		// 版が変わるたびに1回だけ理由を知らせる
+		// (個々の理由は RenderGraph::Compile が並べて出す)
+		//--------------------------------------------------------------
+		auto _reportFail = [&]()
+			{
+				if (a_camera.reportedFailVersion == a_version) return;
+				a_camera.reportedFailVersion = a_version;
+
+				ENGINE_WARNING(
+					"[GraphicsEngine] パイプラインを組めませんでした。このカメラは描画されません : %s",
+					a_asset.GetName().c_str());
+			};
+
+		if (!a_camera.upPipeline->BuildFrom(a_asset, *m_pGraphicsEngine->RefPassMetaRegistry())) { _reportFail(); return; }
+
+		a_camera.upPipeline->SetViewportSize(a_camera.builtWidth, a_camera.builtHeight);
+
+		// このカメラの最終出力を、グラフの外から差し込む。
+		// パスはこの名前で出力スロットを宣言すれば画面ぶんへ描ける
+		a_camera.upPipeline->ImportResource(
+			CAMERA_OUTPUT_NAME,
+			a_camera.upFinalTex.get(),
+			D3D12_RESOURCE_STATE_RENDER_TARGET);
+
+		if (!a_camera.upPipeline->Compile(m_pGraphicsEngine, a_pDevice)) { _reportFail(); return; }
+
+		a_camera.builtStructureVersion = a_version;
+		a_camera.builtParamVersion = a_asset.GetParamVersion();
+	}
+
+	void CameraPipelineManager::RecreateFinalTexture(CameraPipelineData& a_camera)
+	{
+		if (a_camera.upFinalTex) a_camera.upFinalTex->Release();
+
+		a_camera.upFinalTex = std::make_unique<Resource::Texture>();
+
+		Resource::TextureCreateDesc _texDesc = {};
+		_texDesc.name = "CameraFinal";
+		_texDesc.width = a_camera.builtWidth;
+		_texDesc.height = a_camera.builtHeight;
+		_texDesc.format = DXGI_FORMAT_R8G8B8A8_UNORM;
+		_texDesc.usage = Resource::ETextureUsage::RTV | Resource::ETextureUsage::SRV;
+		_texDesc.optClearValue = Math::Color(0.f, 0.f, 0.f, 1.f);
+		a_camera.upFinalTex->Create(m_pGraphicsEngine->RefDescriptorHeapManager(), _texDesc);
 	}
 
 	// 積まれたカメラの実行インスタンスを回す。

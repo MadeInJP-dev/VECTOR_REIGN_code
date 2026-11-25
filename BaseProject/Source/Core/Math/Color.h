@@ -7,8 +7,8 @@
 //
 // ・HDR のレンダーターゲットへ描くので 1 を超える値も入る。飽和はしない。
 // ・DXSM::Color は XMFLOAT4 の派生なので、変換演算子は DXSM 側にだけ用意する
-//   (詳しくは Vector3.h のコメント)。Engine::Color::WHITE 等の XMFLOAT4 定数も
-//   コンストラクタ経由でそのまま代入できる。
+//   (詳しくは Vector3.h のコメント)。
+// ・よく使う色の定数は Engine::Color::WHITE など(Engine/Common/Color.h)にまとめてある。
 //==========================================================================================
 namespace Core::Math
 {
@@ -68,11 +68,6 @@ namespace Core::Math
 			};
 		}
 
-		//-----------------------------------------------------------------------------------------------------
-		// Constants
-		static constexpr Color White()       noexcept { return { 1.0f, 1.0f, 1.0f, 1.0f }; }
-		static constexpr Color Black()       noexcept { return { 0.0f, 0.0f, 0.0f, 1.0f }; }
-		static constexpr Color Transparent() noexcept { return { 0.0f, 0.0f, 0.0f, 0.0f }; }
 	};
 
 	/// <summary>スカラーが左に来る形</summary>

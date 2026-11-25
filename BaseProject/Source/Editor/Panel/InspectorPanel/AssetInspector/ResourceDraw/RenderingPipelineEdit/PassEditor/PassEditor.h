@@ -74,7 +74,7 @@ namespace Editor::Inspector
 
 	protected:
 
-		virtual void OnDrawNode(TPass& a_pass) { (void)a_pass; }
+		virtual void OnDrawNode(TPass& /*a_pass*/) {}
 		virtual Graphics::Pipeline::EPassEditResult OnDrawDetail(TPass& a_pass) = 0;
 	};
 

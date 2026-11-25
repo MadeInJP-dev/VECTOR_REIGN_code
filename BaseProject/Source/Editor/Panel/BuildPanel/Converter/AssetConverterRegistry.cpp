@@ -48,10 +48,8 @@ namespace Editor::Build
 
 			Engine::Resource::EAssetType GetType() const override { return m_type; }
 			std::string GetOutputExtension() const override { return ""; }
-			bool Convert(AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Convert(AssetConvertContext& /*a_context*/, std::string& /*a_outError*/) const override
 			{
-				(void)a_context;
-				(void)a_outError;
 				return true;
 			}
 

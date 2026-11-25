@@ -217,8 +217,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void RaytracingGIPass::Archive(Engine::Persistence::Archive& a_arch)
+	void RaytracingGIPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

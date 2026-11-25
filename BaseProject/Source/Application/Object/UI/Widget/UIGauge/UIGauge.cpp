@@ -483,6 +483,14 @@ namespace App::Object
 	{
 		UIBase::DrawInspector(a_context);
 
+		DrawGaugeInspector();
+		DrawColorInspector();
+		DrawValueInspector();
+	}
+
+	// 値が無いときの見せ方とゲージの形
+	void UIGauge::DrawGaugeInspector()
+	{
 		//----------------------------------------------------------------------
 		// 値が無いとき・使えない間 : 値を入れるのは持ち主(BattleHUD など)
 		//----------------------------------------------------------------------
@@ -517,7 +525,11 @@ namespace App::Object
 
 		Engine::EditorField::Field("Anchor", m_fillAnchor);
 		Engine::EditorField::Tooltip("減っても動かない場所。Center は両側から均等に減る。Bottom / Top は縦に縮む");
+	}
 
+	// 色と、満タンになった瞬間の光
+	void UIGauge::DrawColorInspector()
+	{
 		//----------------------------------------------------------------------
 		// 色
 		//----------------------------------------------------------------------
@@ -585,7 +597,11 @@ namespace App::Object
 		{
 			Engine::EditorField::Field("UseFlashColor", m_useFlashColor);
 		}
+	}
 
+	// 数値の文字と値
+	void UIGauge::DrawValueInspector()
+	{
 		//----------------------------------------------------------------------
 		// 数値
 		//----------------------------------------------------------------------

@@ -784,6 +784,145 @@ namespace Editor::Inspector
 		}
 
 		// 選んだレイヤーのグラフ(ノードの追加・開始ノード・ImNodes のノードエディター)
+		// ノードエディターの表示の持ち物を用意し、読み込んだ位置を流し込む
+		GraphView& PrepareGraphView(Anim::AnimatorLayer& a_rLayer, EditorState& a_rState, Anim::AnimatorGraph& a_graph)
+		{
+			auto& _upView = a_rState.views[&a_rLayer];
+			if (!_upView) _upView = std::make_unique<GraphView>();
+			if (!_upView->pContext) _upView->pContext = ImNodes::EditorContextCreate();
+			ImNodes::EditorContextSet(_upView->pContext);
+
+			if (_upView->isApplyPositions)
+			{
+				for (const auto& _node : a_graph.GetNodes())
+				{
+					ImNodes::SetNodeEditorSpacePos(_upView->RequestNodeID(_node.guid), ImVec2(_node.editorPos.x, _node.editorPos.y));
+				}
+				_upView->isApplyPositions = false;
+			}
+
+			return *_upView;
+		}
+
+		// 矢印 : 毎フレーム ID を振り直して、(遷移元, 矢印の番号)と対応させる
+		void DrawGraphLinks(GraphView& a_view, const Anim::AnimatorGraph& a_graph)
+		{
+			a_view.links.clear();
+			for (const auto& _node : a_graph.GetNodes())
+			{
+				const int _srcID = a_view.RequestNodeID(_node.guid);
+				for (size_t _a = 0; _a < _node.outArrows.size(); ++_a)
+				{
+					const Anim::AnimatorNode* _pDst = a_graph.GetNode(_node.outArrows[_a].dstNodeIndex);
+					if (!_pDst) continue;
+
+					const int _linkID = LINK_ID_BASE + static_cast<int>(a_view.links.size());
+					a_view.links.push_back({ _node.guid, _a });
+					ImNodes::Link(_linkID, _srcID + 2, a_view.RequestNodeID(_pDst->guid) + 1);
+				}
+			}
+		}
+
+		// 今の位置をノードへ書き戻す(保存はこの値を書く)
+		void StoreNodePositions(GraphView& a_view, Anim::AnimatorGraph& a_graph)
+		{
+			for (uint32_t _i = 0; _i < a_graph.GetNodeCount(); ++_i)
+			{
+				Anim::AnimatorNode* _pNode = a_graph.RefNode(_i);
+				const ImVec2 _pos = ImNodes::GetNodeEditorSpacePos(a_view.RequestNodeID(_pNode->guid));
+				_pNode->editorPos = Math::Vector2(_pos.x, _pos.y);
+			}
+		}
+
+		// 矢印の追加 : Out → In(逆向きに引いても通す)
+		void HandleLinkCreated(GraphView& a_view, Anim::AnimatorGraph& a_graph)
+		{
+			// ピンの ID → ノードの GUID
+			auto _FindNodeByPin = [&](int a_pinID, int a_offset) -> Core::GUID
+				{
+					for (const auto& _node : a_graph.GetNodes())
+					{
+						if (a_view.RequestNodeID(_node.guid) + a_offset == a_pinID) return _node.guid;
+					}
+					return {};
+				};
+
+			int _startAttr = 0;
+			int _endAttr = 0;
+			if (ImNodes::IsLinkCreated(&_startAttr, &_endAttr))
+			{
+				Core::GUID _src = _FindNodeByPin(_startAttr, 2);
+				Core::GUID _dst = _FindNodeByPin(_endAttr, 1);
+				if (!_src.IsValid() || !_dst.IsValid())
+				{
+					_src = _FindNodeByPin(_endAttr, 2);
+					_dst = _FindNodeByPin(_startAttr, 1);
+				}
+				if (_src.IsValid() && _dst.IsValid()) a_graph.AddArrow(_src, _dst);
+			}
+		}
+
+		// 矢印のダブルクリックで編集のポップアップを開く
+		void HandleArrowDoubleClick(GraphView& a_view, EditorState& a_rState)
+		{
+			int _hoveredLink = 0;
+			if (ImNodes::IsLinkHovered(&_hoveredLink) && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				const int _linkIndex = _hoveredLink - LINK_ID_BASE;
+				if (_linkIndex >= 0 && static_cast<size_t>(_linkIndex) < a_view.links.size())
+				{
+					a_rState.editingSrcGUID = a_view.links[_linkIndex].srcGUID;
+					a_rState.editingArrowIndex = a_view.links[_linkIndex].arrowIndex;
+					ImGui::OpenPopup("EditArrowPopup");
+				}
+			}
+		}
+
+		// Delete キーで選んでいる矢印・ノードを消す。ノードを消したら true
+		bool HandleDeleteKey(GraphView& a_view, Anim::AnimatorGraph& a_graph)
+		{
+			if (!ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) || !ImGui::IsKeyPressed(ImGuiKey_Delete, false)) return false;
+
+			bool _isStructureChanged = false;
+			const int _linkCount = ImNodes::NumSelectedLinks();
+			if (_linkCount > 0)
+			{
+				std::vector<int> _ids(static_cast<size_t>(_linkCount));
+				ImNodes::GetSelectedLinks(_ids.data());
+
+				// 同じ遷移元の矢印は後ろから消す(前を消すと番号がずれる)
+				std::vector<GraphView::LinkRef> _refs;
+				for (int _id : _ids)
+				{
+					const int _index = _id - LINK_ID_BASE;
+					if (_index >= 0 && static_cast<size_t>(_index) < a_view.links.size()) _refs.push_back(a_view.links[_index]);
+				}
+				std::sort(_refs.begin(), _refs.end(), [](const auto& a_left, const auto& a_right) { return a_left.arrowIndex > a_right.arrowIndex; });
+				for (const auto& _ref : _refs) a_graph.RemoveArrow(_ref.srcGUID, _ref.arrowIndex);
+				ImNodes::ClearLinkSelection();
+			}
+
+			const int _nodeCount = ImNodes::NumSelectedNodes();
+			if (_nodeCount > 0)
+			{
+				std::vector<int> _ids(static_cast<size_t>(_nodeCount));
+				ImNodes::GetSelectedNodes(_ids.data());
+				for (int _id : _ids)
+				{
+					for (const auto& [_guid, _nodeID] : a_view.nodeIDs)
+					{
+						if (_nodeID != _id) continue;
+						a_graph.RemoveNode(_guid);
+						_isStructureChanged = true;
+						break;
+					}
+				}
+				ImNodes::ClearNodeSelection();
+			}
+
+			return _isStructureChanged;
+		}
+
 		void DrawGraph(const Engine::EngineServices& a_services, Anim::Animator& a_rAnimator, Anim::AnimatorLayer& a_rLayer, EditorState& a_rState)
 		{
 			Engine::EditorField::Header("Graph");
@@ -803,20 +942,7 @@ namespace Editor::Inspector
 			Engine::EditorField::HelpText("Drag Out -> In to add an arrow. Double-click an arrow to edit. Delete key removes the selection.");
 
 			// ノードエディター
-			auto& _upView = a_rState.views[&a_rLayer];
-			if (!_upView) _upView = std::make_unique<GraphView>();
-			GraphView& _view = *_upView;
-			if (!_view.pContext) _view.pContext = ImNodes::EditorContextCreate();
-			ImNodes::EditorContextSet(_view.pContext);
-
-			if (_view.isApplyPositions)
-			{
-				for (const auto& _node : _graph.GetNodes())
-				{
-					ImNodes::SetNodeEditorSpacePos(_view.RequestNodeID(_node.guid), ImVec2(_node.editorPos.x, _node.editorPos.y));
-				}
-				_view.isApplyPositions = false;
-			}
+			GraphView& _view = PrepareGraphView(a_rLayer, a_rState, _graph);
 
 			const Resource::Model* _pModel = GetModel(a_services, a_rAnimator);
 			Core::GUID _removeNodeGUID = {};
@@ -830,112 +956,23 @@ namespace Editor::Inspector
 				DrawNode(a_services, _pModel, _graph, *_pNode, _view.RequestNodeID(_pNode->guid), _removeNodeGUID);
 			}
 
-			// 矢印 : 毎フレーム ID を振り直して、(遷移元, 矢印の番号)と対応させる
-			_view.links.clear();
-			for (const auto& _node : _graph.GetNodes())
-			{
-				const int _srcID = _view.RequestNodeID(_node.guid);
-				for (size_t _a = 0; _a < _node.outArrows.size(); ++_a)
-				{
-					const Anim::AnimatorNode* _pDst = _graph.GetNode(_node.outArrows[_a].dstNodeIndex);
-					if (!_pDst) continue;
-
-					const int _linkID = LINK_ID_BASE + static_cast<int>(_view.links.size());
-					_view.links.push_back({ _node.guid, _a });
-					ImNodes::Link(_linkID, _srcID + 2, _view.RequestNodeID(_pDst->guid) + 1);
-				}
-			}
+			DrawGraphLinks(_view, _graph);
 
 			ImNodes::MiniMap(0.2f, ImNodesMiniMapLocation_BottomRight);
 			ImNodes::EndNodeEditor();
 			ImGui::EndChild();
 
-			// 今の位置をノードへ書き戻す(保存はこの値を書く)
-			for (uint32_t _i = 0; _i < _graph.GetNodeCount(); ++_i)
-			{
-				Anim::AnimatorNode* _pNode = _graph.RefNode(_i);
-				const ImVec2 _pos = ImNodes::GetNodeEditorSpacePos(_view.RequestNodeID(_pNode->guid));
-				_pNode->editorPos = Math::Vector2(_pos.x, _pos.y);
-			}
-
-			// ピンの ID → ノードの GUID
-			auto _FindNodeByPin = [&](int a_pinID, int a_offset) -> Core::GUID
-				{
-					for (const auto& _node : _graph.GetNodes())
-					{
-						if (_view.RequestNodeID(_node.guid) + a_offset == a_pinID) return _node.guid;
-					}
-					return {};
-				};
+			StoreNodePositions(_view, _graph);
 
 			// 矢印の追加 : Out → In
-			int _startAttr = 0;
-			int _endAttr = 0;
-			if (ImNodes::IsLinkCreated(&_startAttr, &_endAttr))
-			{
-				Core::GUID _src = _FindNodeByPin(_startAttr, 2);
-				Core::GUID _dst = _FindNodeByPin(_endAttr, 1);
-				if (!_src.IsValid() || !_dst.IsValid())
-				{
-					_src = _FindNodeByPin(_endAttr, 2);
-					_dst = _FindNodeByPin(_startAttr, 1);
-				}
-				if (_src.IsValid() && _dst.IsValid()) _graph.AddArrow(_src, _dst);
-			}
+			HandleLinkCreated(_view, _graph);
 
 			// 矢印のダブルクリックで編集
-			int _hoveredLink = 0;
-			if (ImNodes::IsLinkHovered(&_hoveredLink) && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-			{
-				const int _linkIndex = _hoveredLink - LINK_ID_BASE;
-				if (_linkIndex >= 0 && static_cast<size_t>(_linkIndex) < _view.links.size())
-				{
-					a_rState.editingSrcGUID = _view.links[_linkIndex].srcGUID;
-					a_rState.editingArrowIndex = _view.links[_linkIndex].arrowIndex;
-					ImGui::OpenPopup("EditArrowPopup");
-				}
-			}
+			HandleArrowDoubleClick(_view, a_rState);
 			DrawArrowPopup(a_rAnimator, _graph, a_rState);
 
 			// Delete キーで選んでいる矢印・ノードを消す
-			if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && ImGui::IsKeyPressed(ImGuiKey_Delete, false))
-			{
-				const int _linkCount = ImNodes::NumSelectedLinks();
-				if (_linkCount > 0)
-				{
-					std::vector<int> _ids(static_cast<size_t>(_linkCount));
-					ImNodes::GetSelectedLinks(_ids.data());
-
-					// 同じ遷移元の矢印は後ろから消す(前を消すと番号がずれる)
-					std::vector<GraphView::LinkRef> _refs;
-					for (int _id : _ids)
-					{
-						const int _index = _id - LINK_ID_BASE;
-						if (_index >= 0 && static_cast<size_t>(_index) < _view.links.size()) _refs.push_back(_view.links[_index]);
-					}
-					std::sort(_refs.begin(), _refs.end(), [](const auto& a_left, const auto& a_right) { return a_left.arrowIndex > a_right.arrowIndex; });
-					for (const auto& _ref : _refs) _graph.RemoveArrow(_ref.srcGUID, _ref.arrowIndex);
-					ImNodes::ClearLinkSelection();
-				}
-
-				const int _nodeCount = ImNodes::NumSelectedNodes();
-				if (_nodeCount > 0)
-				{
-					std::vector<int> _ids(static_cast<size_t>(_nodeCount));
-					ImNodes::GetSelectedNodes(_ids.data());
-					for (int _id : _ids)
-					{
-						for (const auto& [_guid, _nodeID] : _view.nodeIDs)
-						{
-							if (_nodeID != _id) continue;
-							_graph.RemoveNode(_guid);
-							_isStructureChanged = true;
-							break;
-						}
-					}
-					ImNodes::ClearNodeSelection();
-				}
-			}
+			if (HandleDeleteKey(_view, _graph)) _isStructureChanged = true;
 
 			if (_removeNodeGUID.IsValid())
 			{

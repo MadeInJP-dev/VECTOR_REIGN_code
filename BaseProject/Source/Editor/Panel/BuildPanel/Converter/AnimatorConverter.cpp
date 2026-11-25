@@ -15,9 +15,8 @@ namespace Editor::Build
 			AnimatorConverter() : ResourceSaveConverter(".obanim") {}
 
 		protected:
-			bool Save(Engine::Graphics::Animation::Animator& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Save(Engine::Graphics::Animation::Animator& a_resource, const AssetConvertContext& a_context, std::string& /*a_outError*/) const override
 			{
-				(void)a_outError;
 				Engine::Graphics::Animation::AnimatorIO::Write(a_context.filePath, a_resource, a_context.resourceManager);
 				return true;
 			}

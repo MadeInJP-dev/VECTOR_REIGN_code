@@ -313,127 +313,148 @@ namespace Engine::Graphics::Particle
 		//----------------------------------------------------------------------
 		m_frameEmitData.clear();
 		m_emitRanges.clear();
-
 		for (auto& [_handle, _emitDataVec] : m_emitRequests)
 		{
-			// リクエストがない、またはまだGPUバッファが生成中ならスキップ
-			if (_emitDataVec.empty() || !IsReady(_handle))
-			{
-				continue;
-			}
-
-			// 全体の上限を超えるぶんは、このフレームでは出さない
-			const size_t _room = static_cast<size_t>(EMIT_BUFFER_MAX_CAPACITY) - m_frameEmitData.size();
-			const size_t _num = (std::min)(_emitDataVec.size(), _room);
-
-			//----------------------------------------------------------------------
-			// あふれたことを知らせる
-			//
-			// 黙って捨てると、欠けているのか元からそういう絵なのかが見分けられない。
-			// 毎フレーム出すとログが埋まるので、アセットごとに1回だけ
-			//----------------------------------------------------------------------
-			if (_num < _emitDataVec.size() && !m_overflowWarned.contains(_handle))
-			{
-				m_overflowWarned.insert(_handle);
-
-				const auto* _pResourceManager = m_pGraphicsEngine ? m_pGraphicsEngine->RefResourceManager() : nullptr;
-				const auto* _pParticle = _pResourceManager ? _pResourceManager->Get(_handle) : nullptr;
-
-				ENGINE_WARNING(
-					"[Particle] 発生命令が1フレームの上限(全体で %u 件)を超えました : %s。あふれた分はこのフレームでは出ません",
-					EMIT_BUFFER_MAX_CAPACITY,
-					_pParticle ? _pParticle->GetName().c_str() : "(不明)");
-			}
-
-			if (_num == 0) continue;
-
-			EmitRange _range = {};
-			_range.offset = static_cast<uint32_t>(m_frameEmitData.size());
-			_range.count = static_cast<uint32_t>(_num);
-
-			m_frameEmitData.insert(m_frameEmitData.end(), _emitDataVec.begin(), _emitDataVec.begin() + _num);
-
-			//----------------------------------------------------------------------
-			// 粒ごとの開始位置を入れる(発生シェーダーは 1スレッド = 1粒)
-			//
-			// 各命令に「このプールの中で何粒目から始まるか」を持たせ、合計を数える。
-			// シェーダーはスレッド番号からこれを二分探索して「どの命令の何個目か」を引く。
-			// 合計はプールの容量で頭打ちにする。容量を超えた粒は空き番号が無くて出せないので、
-			// スレッドを立てるだけ無駄になる(後ろの命令の粒から出なくなる)
-			//----------------------------------------------------------------------
-			uint64_t _emitTotal = 0;
-			for (size_t _r = _range.offset; _r < m_frameEmitData.size(); ++_r)
-			{
-				m_frameEmitData[_r].emitStart = static_cast<UINT>((std::min)(_emitTotal, static_cast<uint64_t>(UINT32_MAX)));
-				_emitTotal += m_frameEmitData[_r].emitCount;
-			}
-
-			//----------------------------------------------------------------------
-			// 容量が足りるか
-			//
-			// 生きている粒の数は「直近の最大寿命の間に出した粒の合計」を超えない。
-			// それに今回出すぶんを足したものが今の容量を超えるなら、伸ばす先を決めておく
-			// (伸ばすのはこのあとのシミュレーション。発生の Dispatch より前)。
-			// 今回出す数は伸ばした後の容量で頭打ちにする
-			//----------------------------------------------------------------------
-			const auto _poolIt = m_pools.find(_handle);
-			const uint64_t _capacity = (_poolIt != m_pools.end() && _poolIt->second) ? _poolIt->second->GetMaxCapacity() : 0;
-
-			uint64_t _usable = _capacity;
-			if (auto _it = m_growTargets.find(_handle); _it != m_growTargets.end())
-			{
-				_usable = (std::max<uint64_t>)(_usable, _it->second);
-			}
-
-			const uint64_t _need = CountRecentEmits(_handle) + _emitTotal;
-			if (_capacity > 0 && _need > _usable)
-			{
-				const uint64_t _withHeadroom = static_cast<uint64_t>(std::ceil(static_cast<double>(_need) * (1.0 + PARTICLE_POOL_GROW_HEADROOM)));
-				const UINT _target = RoundUpToPoolBlock(_withHeadroom);
-				if (_target > _usable)
-				{
-					m_growTargets[_handle] = _target;
-					_usable = _target;
-				}
-
-				// 上限に届いた : 超えたぶんはこのフレームでは出ない(アセットごとに1回だけ知らせる)
-				if (_need > PARTICLE_POOL_HARD_LIMIT && !m_limitWarned.contains(_handle))
-				{
-					m_limitWarned.insert(_handle);
-
-					const auto* _pResourceManager = m_pGraphicsEngine ? m_pGraphicsEngine->RefResourceManager() : nullptr;
-					const auto* _pParticle = _pResourceManager ? _pResourceManager->Get(_handle) : nullptr;
-					ENGINE_WARNING(
-						"[Particle] プールの上限(%u 粒)に届きました : %s。超えたぶんは出ません(寿命か発生数を見直すこと)",
-						PARTICLE_POOL_HARD_LIMIT,
-						_pParticle ? _pParticle->GetName().c_str() : "(不明)");
-				}
-			}
-
-			_range.emitTotal = static_cast<uint32_t>((std::min)(_emitTotal, _usable));
-
-			// 発生の記録(頭打ちにした数。実際に出たのはこれ以下なので、見積もりは安全側になる)
-			if (_range.emitTotal > 0)
-			{
-				m_emitHistory[_handle].push_back({ m_elapsedTime, _range.emitTotal });
-			}
-
-			m_emitRanges[_handle] = _range;
-
-			// このフレームに粒が出る : ここから最大寿命ぶんは起こしておく
-			m_lastEmitTime[_handle] = m_elapsedTime;
+			AppendPoolEmits(_handle, _emitDataVec);
 		}
 
 		if (m_frameEmitData.empty() || !m_pGraphicsEngine) return;
 
-		//----------------------------------------------------------------------
-		// 足りなければ作り直す
-		//
-		// 2のべき乗で伸ばすので、作り直しはめったに起きない。
-		// 中身は毎フレーム全部送り直すので、古いバッファから写す必要はない。
-		// 古いバッファは前のフレームの発生がまだ読んでいるかもしれないので、
-		// GPU が使い終わるまで遅延させて捨てる(EmitterSlotPool と同じ)
-		//----------------------------------------------------------------------
+		EnsureEmitterBuffer(a_pCmdList);
+
+		// 毎フレーム書き換えるので、フレームごとの区画を経由してGPUへ送る
+		m_upEmitterBuffer->UploadFrame(
+			a_pCmdList,
+			m_frameEmitData.data(),
+			sizeof(EmitterData) * m_frameEmitData.size(),
+			a_frameIndex);
+	}
+
+	// 1プールぶんの命令を共通の1本へつなげ、そのプールの範囲と出す粒の数を決める
+	void ParticleBufferManager::AppendPoolEmits(const Handle<Resource::ParticlesAsset>& a_handle, const std::vector<EmitterData>& a_emitDataVec)
+	{
+		// リクエストがない、またはまだGPUバッファが生成中ならスキップ
+		if (a_emitDataVec.empty() || !IsReady(a_handle))
+		{
+			return;
+		}
+
+		// 全体の上限を超えるぶんは、このフレームでは出さない
+		const size_t _room = static_cast<size_t>(EMIT_BUFFER_MAX_CAPACITY) - m_frameEmitData.size();
+		const size_t _num = (std::min)(a_emitDataVec.size(), _room);
+
+		// あふれたことを知らせる。黙って捨てると、欠けているのか元からそういう絵なのかが見分けられない。
+		// 毎フレーム出すとログが埋まるので、アセットごとに1回だけ
+		if (_num < a_emitDataVec.size() && !m_overflowWarned.contains(a_handle))
+		{
+			m_overflowWarned.insert(a_handle);
+			ENGINE_WARNING(
+				"[Particle] 発生命令が1フレームの上限(全体で %u 件)を超えました : %s。あふれた分はこのフレームでは出ません",
+				EMIT_BUFFER_MAX_CAPACITY,
+				GetParticleName(a_handle).c_str());
+		}
+
+		if (_num == 0) return;
+
+		EmitRange _range = {};
+		_range.offset = static_cast<uint32_t>(m_frameEmitData.size());
+		_range.count = static_cast<uint32_t>(_num);
+
+		m_frameEmitData.insert(m_frameEmitData.end(), a_emitDataVec.begin(), a_emitDataVec.begin() + _num);
+
+		// 粒ごとの開始位置を入れて、今回出す粒の合計を数える
+		const uint64_t _emitTotal = AssignEmitStarts(_range.offset);
+
+		// 容量が足りるか。足りなければ伸ばす先を決め、今回出す数は伸ばした後の容量で頭打ちにする
+		const uint64_t _usable = ReserveCapacity(a_handle, _emitTotal);
+		_range.emitTotal = static_cast<uint32_t>((std::min)(_emitTotal, _usable));
+
+		// 発生の記録(頭打ちにした数。実際に出たのはこれ以下なので、見積もりは安全側になる)
+		if (_range.emitTotal > 0)
+		{
+			m_emitHistory[a_handle].push_back({ m_elapsedTime, _range.emitTotal });
+		}
+
+		m_emitRanges[a_handle] = _range;
+
+		// このフレームに粒が出る : ここから最大寿命ぶんは起こしておく
+		m_lastEmitTime[a_handle] = m_elapsedTime;
+	}
+
+	//======================================================================================
+	// 粒ごとの開始位置を入れる(発生シェーダーは 1スレッド = 1粒)
+	//
+	// 各命令に「このプールの中で何粒目から始まるか」を持たせ、合計を数える。
+	// シェーダーはスレッド番号からこれを二分探索して「どの命令の何個目か」を引く。
+	// 合計はプールの容量で頭打ちにする。容量を超えた粒は空き番号が無くて出せないので、
+	// スレッドを立てるだけ無駄になる(後ろの命令の粒から出なくなる)
+	//======================================================================================
+	uint64_t ParticleBufferManager::AssignEmitStarts(uint32_t a_offset)
+	{
+		uint64_t _emitTotal = 0;
+		for (size_t _r = a_offset; _r < m_frameEmitData.size(); ++_r)
+		{
+			m_frameEmitData[_r].emitStart = static_cast<UINT>((std::min)(_emitTotal, static_cast<uint64_t>(UINT32_MAX)));
+			_emitTotal += m_frameEmitData[_r].emitCount;
+		}
+		return _emitTotal;
+	}
+
+	//======================================================================================
+	// 容量が足りるか
+	//
+	// 生きている粒の数は「直近の最大寿命の間に出した粒の合計」を超えない。
+	// それに今回出すぶんを足したものが今の容量を超えるなら、伸ばす先を決めておく
+	// (伸ばすのはこのあとのシミュレーション。発生の Dispatch より前)。
+	// 今回出す数は伸ばした後の容量で頭打ちにする
+	//======================================================================================
+	uint64_t ParticleBufferManager::ReserveCapacity(const Handle<Resource::ParticlesAsset>& a_handle, uint64_t a_emitTotal)
+	{
+		const auto _poolIt = m_pools.find(a_handle);
+		const uint64_t _capacity = (_poolIt != m_pools.end() && _poolIt->second) ? _poolIt->second->GetMaxCapacity() : 0;
+
+		uint64_t _usable = _capacity;
+		if (auto _it = m_growTargets.find(a_handle); _it != m_growTargets.end())
+		{
+			_usable = (std::max<uint64_t>)(_usable, _it->second);
+		}
+
+		const uint64_t _need = CountRecentEmits(a_handle) + a_emitTotal;
+		if (_capacity > 0 && _need > _usable)
+		{
+			const uint64_t _withHeadroom = static_cast<uint64_t>(std::ceil(static_cast<double>(_need) * (1.0 + PARTICLE_POOL_GROW_HEADROOM)));
+			const UINT _target = RoundUpToPoolBlock(_withHeadroom);
+			if (_target > _usable)
+			{
+				m_growTargets[a_handle] = _target;
+				_usable = _target;
+			}
+
+			// 上限に届いた : 超えたぶんはこのフレームでは出ない(アセットごとに1回だけ知らせる)
+			if (_need > PARTICLE_POOL_HARD_LIMIT && !m_limitWarned.contains(a_handle))
+			{
+				m_limitWarned.insert(a_handle);
+
+				ENGINE_WARNING(
+					"[Particle] プールの上限(%u 粒)に届きました : %s。超えたぶんは出ません(寿命か発生数を見直すこと)",
+					PARTICLE_POOL_HARD_LIMIT,
+					GetParticleName(a_handle).c_str());
+			}
+		}
+
+		return _usable;
+	}
+
+	//======================================================================================
+	// 足りなければ作り直す
+	//
+	// 2のべき乗で伸ばすので、作り直しはめったに起きない。
+	// 中身は毎フレーム全部送り直すので、古いバッファから写す必要はない。
+	// 古いバッファは前のフレームの発生がまだ読んでいるかもしれないので、
+	// GPU が使い終わるまで遅延させて捨てる(EmitterSlotPool と同じ)
+	//======================================================================================
+	void ParticleBufferManager::EnsureEmitterBuffer(Graphics::D3D12::GraphicsCommandList* a_pCmdList)
+	{
 		const uint32_t _need = static_cast<uint32_t>(m_frameEmitData.size());
 		if (!m_upEmitterBuffer || m_emitBufferCapacity < _need)
 		{
@@ -457,13 +478,14 @@ namespace Engine::Graphics::Particle
 			m_upEmitterBuffer->SetMemoryCategory(Graphics::D3D12::EVideoMemoryCategory::Particle);
 			m_emitBufferCapacity = _newCapacity;
 		}
+	}
 
-		// 毎フレーム書き換えるので、フレームごとの区画を経由してGPUへ送る
-		m_upEmitterBuffer->UploadFrame(
-			a_pCmdList,
-			m_frameEmitData.data(),
-			sizeof(EmitterData) * m_frameEmitData.size(),
-			a_frameIndex);
+	// ログに出すアセットの名前(引けなければ "(不明)")
+	std::string ParticleBufferManager::GetParticleName(const Handle<Resource::ParticlesAsset>& a_handle) const
+	{
+		const auto* _pResourceManager = m_pGraphicsEngine ? m_pGraphicsEngine->RefResourceManager() : nullptr;
+		const auto* _pParticle = _pResourceManager ? _pResourceManager->Get(a_handle) : nullptr;
+		return _pParticle ? _pParticle->GetName() : std::string("(不明)");
 	}
 
 	//======================================================================================

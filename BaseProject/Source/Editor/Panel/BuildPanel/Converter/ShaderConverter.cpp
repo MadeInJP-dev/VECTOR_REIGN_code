@@ -13,10 +13,9 @@ namespace Editor::Build
 			ShaderConverter() : ResourceSaveConverter(".cso") {}
 
 		protected:
-			bool Save(Engine::Resource::Shader& a_resource, const AssetConvertContext& a_context, std::string& a_outError) const override
+			bool Save(Engine::Resource::Shader& /*a_resource*/, const AssetConvertContext& a_context, std::string& a_outError) const override
 			{
 				// 読み込んだ時点で .cso のキャッシュが書かれる。ここでは書き出されたかだけを見る
-				(void)a_resource;
 				std::error_code _ec = {};
 				if (!std::filesystem::exists(a_context.prop.filePath + ".cso", _ec))
 				{

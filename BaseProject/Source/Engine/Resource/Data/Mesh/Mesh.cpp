@@ -7,6 +7,133 @@
 #include "Engine/Graphics/GraphicsEngine.h"
 #include "Engine/Graphics/Frame/MeshBufferAllocator/MeshBufferAllocator.h"
 
+namespace
+{
+	// 全サブセットぶんのメッシュレットを1本ずつにまとめていく途中の値
+	struct MeshletBuildState
+	{
+		std::vector<Engine::Resource::Meshlet> meshlets;
+		std::vector<uint32_t> uniqueVertexIndices;
+		std::vector<DirectX::MeshletTriangle> primitives;
+		std::vector<Engine::Resource::SubsetMeshletData> subsetMeshlets;
+		std::vector<DirectX::CullData> cullData;
+
+		// 次のサブセットを置き始める位置
+		uint32_t meshletOffset = 0;
+		uint32_t vertexOffset = 0;
+		uint32_t primitiveOffset = 0;
+		uint32_t cullOffset = 0;
+	};
+
+	//======================================================================================
+	// サブセット1つぶんのメッシュレットと当たり判定(CullData)を作り、まとめに足す
+	//
+	// DirectXMesh は XMFLOAT3 の配列しか受け取らない。
+	// Math::Vector3 とはバイナリ配置が同じ(static_assert 済み)なので、
+	// 詰め替えずに先頭アドレスをそのまま渡す
+	//======================================================================================
+	bool AppendSubsetMeshlets(
+		const std::vector<Engine::Math::Vector3>& a_positions,
+		const Engine::Resource::MeshSubset& a_subset,
+		const std::vector<Engine::Resource::MeshFace>& a_face,
+		MeshletBuildState& a_state)
+	{
+		// メッシュレット生成用パラメーター
+		const size_t MAX_VERTS = 64;			// 最大頂点数
+		const size_t MAX_PRIMS = 126;			// 最大プリミティブ数
+
+		const DirectX::XMFLOAT3* _pPositions =
+			reinterpret_cast<const DirectX::XMFLOAT3*>(a_positions.data());
+
+		std::vector<uint32_t> _subsetIndices;
+		// このサブセットが持つ面だけを抽出
+		for (uint32_t i = 0; i < a_subset.faceCount; ++i)
+		{
+			auto& _f = a_face[a_subset.faceStart + i];
+			_subsetIndices.push_back(_f.idx[0]);
+			_subsetIndices.push_back(_f.idx[1]);
+			_subsetIndices.push_back(_f.idx[2]);
+		}
+
+		// サブセット単体で ComputeMeshlets を実行
+		std::vector<DirectX::Meshlet> _dxMeshlets;
+		std::vector<uint8_t> _uniqueVertexIB;
+		std::vector<DirectX::MeshletTriangle> _primitiveIndices;
+
+		// メッシュレット生成
+		auto _hr = DirectX::ComputeMeshlets(
+			_subsetIndices.data(),
+			_subsetIndices.size() / 3,
+			_pPositions,
+			a_positions.size(),
+			nullptr,
+			_dxMeshlets,
+			_uniqueVertexIB,
+			_primitiveIndices,
+			MAX_VERTS, MAX_PRIMS
+		);
+		if (FAILED(_hr))
+		{
+			ENGINE_ERRLOG(false, "Meshletの生成に失敗");
+			return false;
+		}
+
+		// 前回のサブセットまでのオフセットを足してマスター配列に追加
+		for (const auto& _dxm : _dxMeshlets)
+		{
+			Engine::Resource::Meshlet _m = {};
+			_m.vertexCount = _dxm.VertCount;
+			_m.vertexOffset = _dxm.VertOffset + a_state.vertexOffset;
+			_m.primitiveCount = _dxm.PrimCount;
+			_m.primitiveOffset = _dxm.PrimOffset + a_state.primitiveOffset;
+			a_state.meshlets.push_back(_m);
+		}
+
+		// uniqueVertexIndices : 最初から32bitで出力されているのでそのままコピー
+		const uint32_t* _p32 = reinterpret_cast<const uint32_t*>(_uniqueVertexIB.data());
+		const size_t _indexCount = _uniqueVertexIB.size() / sizeof(uint32_t);
+
+		// Meshlet単位で当たり判定を付与
+		std::vector<DirectX::CullData> _subsetCullData(_dxMeshlets.size());
+		_hr = DirectX::ComputeCullData(
+			_pPositions,				// 頂点座標の配列 : 全頂点
+			a_positions.size(),			// 頂点座標の総数
+			_dxMeshlets.data(),			// 生成されたサブセットのメッシュレット
+			_dxMeshlets.size(),			// メッシュレット数
+			_p32,						// 32bit化された UVI 配列
+			_indexCount,				// UVI の要素数
+			_primitiveIndices.data(),	// プリミティブ配列
+			_primitiveIndices.size(),	// プリミティブ数
+			_subsetCullData.data()		// 出力先
+		);
+		if (FAILED(_hr))
+		{
+			ENGINE_ERRLOG(false,"CullDataの生成に失敗");
+			return false;
+		}
+
+		// 生成したものをマスター配列の後ろに結合
+		a_state.cullData.insert(a_state.cullData.end(), _subsetCullData.begin(), _subsetCullData.end());
+		a_state.uniqueVertexIndices.insert(a_state.uniqueVertexIndices.end(), _p32, _p32 + _indexCount);
+		a_state.primitives.insert(a_state.primitives.end(), _primitiveIndices.begin(), _primitiveIndices.end());
+
+		// 描画システムに渡すためのサブセットごとのカタログ情報を記録
+		Engine::Resource::SubsetMeshletData _smd = {};
+		_smd.meshletOffset = a_state.meshletOffset;
+		_smd.meshletCount = static_cast<uint32_t>(_dxMeshlets.size());
+		_smd.cullOffset = a_state.cullOffset;
+		_smd.cullCount = static_cast<uint32_t>(_subsetCullData.size());
+		a_state.subsetMeshlets.push_back(_smd);
+
+		// 次のサブセットのためにオフセットを進める
+		a_state.meshletOffset += static_cast<uint32_t>(_dxMeshlets.size());
+		a_state.vertexOffset += static_cast<uint32_t>(_indexCount);
+		a_state.primitiveOffset += static_cast<uint32_t>(_primitiveIndices.size());
+		a_state.cullOffset += static_cast<uint32_t>(_subsetCullData.size());
+		return true;
+	}
+}
+
 bool Engine::Resource::Mesh::CreateFloat(
 	const ResourceBuildContext& a_ctx,
 	const std::vector<MeshVertexFloat>& a_vertices,
@@ -102,22 +229,6 @@ void Engine::Resource::Mesh::CreateMeshShaderData(
 	const std::vector<MeshFace>& a_face
 )
 {
-	// メッシュレット生成用パラメーター
-	const size_t MAX_VERTS = 64;			// 最大頂点数
-	const size_t MAX_PRIMS = 126;			// 最大プリミティブ数
-	uint32_t _currentMeshletOffset = 0;
-	uint32_t _currentVertexOffset = 0;
-	uint32_t _currentPrimitiveOffset = 0;
-
-	uint32_t _currentCullOffset = 0;
-
-	// 全サブセットのデータをまとめるマスター配列
-	std::vector<Engine::Resource::Meshlet> _masterMeshlets;
-	std::vector<uint32_t> _masterUVI;
-	std::vector<DirectX::MeshletTriangle> _masterPrimitives;
-	std::vector<SubsetMeshletData> _subsetMeshletData;
-	std::vector<DirectX::CullData> _cullData;
-
 	// 位置情報だけの配列を作成
 	std::vector<Math::Vector3> _positions;
 	_positions.reserve(a_vertices.size());
@@ -126,117 +237,20 @@ void Engine::Resource::Mesh::CreateMeshShaderData(
 		_positions.push_back(v.pos);
 	}
 
-	// DirectXMesh は XMFLOAT3 の配列しか受け取らない。
-	// Math::Vector3 とはバイナリ配置が同じ(static_assert 済み)なので、
-	// 詰め替えずに先頭アドレスをそのまま渡す
-	const DirectX::XMFLOAT3* _pPositions =
-		reinterpret_cast<const DirectX::XMFLOAT3*>(_positions.data());
-
+	// 全サブセットのデータをまとめていく
+	MeshletBuildState _state = {};
 	for (const auto& _subset : m_meshMetaData.subsets)
 	{
-		std::vector<uint32_t> _subsetIndices;
-		// このサブセットが持つ面だけを抽出
-		for (uint32_t i = 0; i < _subset.faceCount; ++i)
-		{
-			auto& _f = a_face[_subset.faceStart + i];
-			_subsetIndices.push_back(_f.idx[0]);
-			_subsetIndices.push_back(_f.idx[1]);
-			_subsetIndices.push_back(_f.idx[2]);
-		}
-
-		// サブセット単体で ComputeMeshlets を実行
-		std::vector<DirectX::Meshlet> _dxMeshlets;
-		std::vector<uint8_t> _uniqueVertexIB;
-		std::vector<DirectX::MeshletTriangle> _primitiveIndices;
-
-		// メッシュレット生成
-		auto _hr = DirectX::ComputeMeshlets(
-			_subsetIndices.data(), 
-			_subsetIndices.size() / 3,
-			_pPositions, 
-			_positions.size(),
-			nullptr,
-			_dxMeshlets, 
-			_uniqueVertexIB,
-			_primitiveIndices,
-			MAX_VERTS, MAX_PRIMS
-		);
-		if (FAILED(_hr))
-		{
-			ENGINE_ERRLOG(false, "Meshletの生成に失敗");
-			return;
-		}
-
-		// 前回のサブセットまでのオフセットを足してマスター配列に追加
-		for (const auto& _dxm : _dxMeshlets)
-		{
-			Engine::Resource::Meshlet _m = {};
-			_m.vertexCount = _dxm.VertCount;
-			_m.vertexOffset = _dxm.VertOffset + _currentVertexOffset;
-			_m.primitiveCount = _dxm.PrimCount;
-			_m.primitiveOffset = _dxm.PrimOffset + _currentPrimitiveOffset;
-			_masterMeshlets.push_back(_m);
-		}
-
-		// ---------------------------------------------------------
-		// uniqueVertexIndices を uint32_t に統一して変換
-		// ---------------------------------------------------------
-		std::vector<uint32_t> _convertedUVI;
-		// 最初から32bitで出力されているのでそのままコピー
-		const uint32_t* _p32 = reinterpret_cast<const uint32_t*>(_uniqueVertexIB.data());
-		size_t _indexCount = _uniqueVertexIB.size() / sizeof(uint32_t);
-
-		_convertedUVI.assign(_p32, _p32 + _indexCount);
-
-		// ---------------------------------------------------------
-		// Meshlet単位で当たり判定を付与
-		// ---------------------------------------------------------
-		std::vector<DirectX::CullData> _subsetCullData(_dxMeshlets.size());
-		_hr = DirectX::ComputeCullData(
-			_pPositions,				// 頂点座標の配列 : 全頂点
-			_positions.size(),			// 頂点座標の総数
-			_dxMeshlets.data(),			// 生成されたサブセットのメッシュレット
-			_dxMeshlets.size(),			// メッシュレット数
-			_p32,						// 32bit化された UVI 配列
-			_indexCount,				// UVI の要素数
-			_primitiveIndices.data(),	// プリミティブ配列
-			_primitiveIndices.size(),	// プリミティブ数
-			_subsetCullData.data()		// 出力先
-		);
-		if (FAILED(_hr))
-		{
-			ENGINE_ERRLOG(false,"CullDataの生成に失敗");
-			return;
-		}
-		// 生成した CullData をマスター配列に結合
-		_cullData.insert(_cullData.end(), _subsetCullData.begin(), _subsetCullData.end());
-
-		// 変換した配列をマスター配列の後ろに結合
-		_masterUVI.insert(_masterUVI.end(), _convertedUVI.begin(), _convertedUVI.end());
-		_masterPrimitives.insert(_masterPrimitives.end(), _primitiveIndices.begin(), _primitiveIndices.end());
-
-		// 描画システムに渡すためのサブセットごとのカタログ情報を記録
-		SubsetMeshletData _smd = {};
-		_smd.meshletOffset = _currentMeshletOffset;
-		_smd.meshletCount = static_cast<uint32_t>(_dxMeshlets.size());
-		_smd.cullOffset = _currentCullOffset;
-		_smd.cullCount = static_cast<uint32_t>(_subsetCullData.size());
-		_subsetMeshletData.push_back(_smd);
-
-		// 次のサブセットのためにオフセットを進める
-		_currentMeshletOffset += static_cast<uint32_t>(_dxMeshlets.size());
-		_currentVertexOffset += static_cast<uint32_t>(_convertedUVI.size());
-		_currentPrimitiveOffset += static_cast<uint32_t>(_primitiveIndices.size());
-		_currentCullOffset += static_cast<uint32_t>(_subsetCullData.size());
+		if (!AppendSubsetMeshlets(_positions, _subset, a_face, _state)) return;
 	}
 
 	// すべてのループが終わったら、構造体にマスター配列をムーブ
 	auto& _meshShaderData = m_opMeshShaderData.value();
-	_meshShaderData.meshlets = std::move(_masterMeshlets);
-	_meshShaderData.uniqueVertexIndices = std::move(_masterUVI);
-	_meshShaderData.primitiveIndices = std::move(_masterPrimitives);
-	_meshShaderData.subsetMeshlets = std::move(_subsetMeshletData);
-	_meshShaderData.cullData = std::move(_cullData);
+	_meshShaderData.meshlets = std::move(_state.meshlets);
+	_meshShaderData.uniqueVertexIndices = std::move(_state.uniqueVertexIndices);
+	_meshShaderData.primitiveIndices = std::move(_state.primitives);
+	_meshShaderData.subsetMeshlets = std::move(_state.subsetMeshlets);
+	_meshShaderData.cullData = std::move(_state.cullData);
 
 	// メガバッファへの転送コマンドを積む
 	auto* _pMeshBufferAllocator = a_ctx.pMeshBufferAllocator;

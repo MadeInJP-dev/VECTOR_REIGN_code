@@ -129,9 +129,9 @@ namespace Editor::Inspector
 
 		/// <summary>段数を変える。描き終わってから呼ばれる</summary>
 		virtual bool Resize(
-			Graphics::Pipeline::RenderingPipelineAsset& a_asset,
-			const CompositeGroup& a_group,
-			int a_count) { (void)a_asset; (void)a_group; (void)a_count; return false; }
+			Graphics::Pipeline::RenderingPipelineAsset& /*a_asset*/,
+			const CompositeGroup& /*a_group*/,
+			int /*a_count*/) { return false; }
 
 		//----------------------------------------------------------------------------------
 		// 中の配線を整える
@@ -140,7 +140,7 @@ namespace Editor::Inspector
 		// 段数を変えた直後にも通る
 		//----------------------------------------------------------------------------------
 		virtual void SyncInternalLinks(
-			Graphics::Pipeline::RenderGraph& a_graph, const CompositeGroup& a_group) { (void)a_graph; (void)a_group; }
+			Graphics::Pipeline::RenderGraph& /*a_graph*/, const CompositeGroup& /*a_group*/) {}
 
 		/// <summary>
 		/// 一式を新しく作る。

@@ -267,6 +267,24 @@ namespace Engine::Graphics::Pipeline
 
 	private:
 
+		//----------------------------------------------------------------------------------
+		// 検証の段(RenderGraphValidate.cpp)
+		//----------------------------------------------------------------------------------
+		using PassMap = std::unordered_map<Core::GUID, const Pass*>;
+		using InputLinkCountMap = std::unordered_map<uint64_t, int>;
+
+		void PushIssue(ValidationIssue::ELevel a_level, const Core::GUID& a_guid, std::string a_message) const;
+		void ValidateConnections(const PassMap& a_passMap, InputLinkCountMap& a_outInputLinkCountMap) const;
+		void ValidateInputLinks(InputLinkCountMap& a_inputLinkCountMap) const;
+		void ValidateCycles(const PassMap& a_passMap) const;
+
+		//----------------------------------------------------------------------------------
+		// 焼き込みの段(RenderGraphResolve.cpp)
+		//----------------------------------------------------------------------------------
+		D3D12::GPUResource* RefSlotResource(const Slot& a_slot, uint32_t a_parity) const;
+		void ResolveRenderTargets(CompiledPass& a_compiledPass, std::vector<DXGI_FORMAT>& a_outRtvFormatVec, DXGI_FORMAT& a_outDsvFormat);
+		void ResolveDescriptorIndices(CompiledPass& a_compiledPass);
+
 		// 型IDからパスを作り直して、アーカイブから中身を流し込む。
 		// 保存の読込と、設計図からの複製の両方がここを通る
 		std::unique_ptr<Pass> CreatePassFromArchive(

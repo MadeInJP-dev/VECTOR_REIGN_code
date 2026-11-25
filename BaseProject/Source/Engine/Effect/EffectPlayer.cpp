@@ -55,9 +55,9 @@ namespace Engine::Effect
 		}
 	}
 
-	void EffectPlayer::PrepareSounds(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst)
+	void EffectPlayer::PrepareSounds(const Resource::EffectAsset& /*a_asset*/, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst)
 	{
-		(void)a_asset;	// 声は鳴らす直前に借りるので、ここでは借りない
+		// 声は鳴らす直前に借りるので、ここでは借りない
 
 		// 作り直しでも漏らさないよう、持っているものを返して空にする
 		a_inst.ReleaseSounds(a_audioManager);
@@ -107,6 +107,21 @@ namespace Engine::Effect
 	//======================================================================================
 	namespace
 	{
+		// 連続発生 : 溜まった時間ぶんの発生回数を返し、端数は残す。暴走防止に上限を設ける
+		int ConsumeEmitRate(float& a_accum, float a_dt, float a_emitRate)
+		{
+			a_accum += a_dt;
+			const float _interval = 1.0f / a_emitRate;
+
+			int _bursts = 0;
+			while (a_accum >= _interval && _bursts < 64)
+			{
+				a_accum -= _interval;
+				++_bursts;
+			}
+			return _bursts;
+		}
+
 		// このパーツが今の状態で動く番か。動くなら、その時間軸での経過時間を返す
 		bool IsPartTurn(const Resource::EffectTiming& a_timing, const EffectInstance& a_inst, float& a_outElapsed)
 		{
@@ -120,10 +135,8 @@ namespace Engine::Effect
 		}
 	}
 
-	void EffectPlayer::Play(const Resource::EffectAsset& a_asset, EffectInstance& a_inst)
+	void EffectPlayer::Play(const Resource::EffectAsset& /*a_asset*/, EffectInstance& a_inst)
 	{
-		(void)a_asset;	// いまは見ない
-
 		// 止めている最中に再生し直されたら、止めたあとのパーツは打ち切って頭から。
 		// (OnStop のループ音が鳴っていれば、次の Update で止める)
 		a_inst.Reset();
@@ -180,44 +193,14 @@ namespace Engine::Effect
 
 	void EffectPlayer::Update(const Resource::EffectAsset& a_asset, EffectInstance& a_inst, float a_dt, Engine::Audio::AudioManager* a_pAudioManager, const float* a_pParams)
 	{
-		const auto& _particleParts = a_asset.GetParticleParts();
-		const auto& _soundParts = a_asset.GetSoundParts();
-
 		// 既定は今フレーム発生なし
 		for (size_t _i = 0; _i < Resource::EFFECT_PARTICLE_MAX; ++_i)
 		{
 			a_inst.pendingEmit[_i] = 0;
 		}
 
-		//------------------------------------------------------------------
-		// 鳴り終わった単発音の声を返す
-		//
-		// 止めた後(止まりきった後)でも単発音は鳴りきらせるので、ここは止まっていても回す。
-		// 返しても「鳴らした」印は残すので、同じ再生の中で鳴り直すことはない
-		//------------------------------------------------------------------
-		if (a_pAudioManager)
-		{
-			for (size_t _i = 0; _i < Resource::EFFECT_SOUND_MAX; ++_i)
-			{
-				if (!a_inst.soundHandles[_i].IsValid()) continue;
-
-				auto* _pInstance = a_pAudioManager->RefInstance(a_inst.soundHandles[_i]);
-				if (!_pInstance)
-				{
-					a_inst.soundHandles[_i] = {};
-					continue;
-				}
-
-				// ループ音は止めるまで返さない(止めるときに返す)
-				const bool _isLoop = (_i < _soundParts.size()) && _soundParts[_i].isLoop;
-				if (_isLoop && _pInstance->IsPlay()) continue;
-
-				if (!_pInstance->IsPlay())
-				{
-					ReturnVoice(*a_pAudioManager, a_inst, _i);
-				}
-			}
-		}
+		// 止めた後(止まりきった後)でも単発音は鳴りきらせるので、ここは止まっていても回す
+		if (a_pAudioManager) ReturnFinishedVoices(a_asset, *a_pAudioManager, a_inst);
 
 		if (!a_inst.IsActive()) return;
 
@@ -232,6 +215,54 @@ namespace Engine::Effect
 		{
 			a_inst.stopElapsed += a_dt;
 		}
+
+		UpdateParticleEmission(a_asset, a_inst, a_dt);
+
+		if (a_pAudioManager) UpdateSounds(a_asset, *a_pAudioManager, a_inst, a_pParams);
+
+		// OnStop のパーツが全部出し終わったら止まりきる
+		if (a_inst.isStopping && IsStopPartsDone(a_asset, a_inst))
+		{
+			FinishStopping(a_asset, a_pAudioManager, a_inst);
+		}
+	}
+
+	//======================================================================================
+	// 鳴り終わった単発音の声を返す
+	//
+	// 止めた後(止まりきった後)でも単発音は鳴りきらせるので、ここは止まっていても回す。
+	// 返しても「鳴らした」印は残すので、同じ再生の中で鳴り直すことはない
+	//======================================================================================
+	void EffectPlayer::ReturnFinishedVoices(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst)
+	{
+		const auto& _soundParts = a_asset.GetSoundParts();
+
+		for (size_t _i = 0; _i < Resource::EFFECT_SOUND_MAX; ++_i)
+		{
+			if (!a_inst.soundHandles[_i].IsValid()) continue;
+
+			auto* _pInstance = a_audioManager.RefInstance(a_inst.soundHandles[_i]);
+			if (!_pInstance)
+			{
+				a_inst.soundHandles[_i] = {};
+				continue;
+			}
+
+			// ループ音は止めるまで返さない(止めるときに返す)
+			const bool _isLoop = (_i < _soundParts.size()) && _soundParts[_i].isLoop;
+			if (_isLoop && _pInstance->IsPlay()) continue;
+
+			if (!_pInstance->IsPlay())
+			{
+				ReturnVoice(a_audioManager, a_inst, _i);
+			}
+		}
+	}
+
+	// 粒のパーツごとに、このフレームに出す数(pendingEmit)を決める
+	void EffectPlayer::UpdateParticleEmission(const Resource::EffectAsset& a_asset, EffectInstance& a_inst, float a_dt)
+	{
+		const auto& _particleParts = a_asset.GetParticleParts();
 
 		const size_t _count = std::min<size_t>(_particleParts.size(), Resource::EFFECT_PARTICLE_MAX);
 		for (size_t _i = 0; _i < _count; ++_i)
@@ -251,35 +282,14 @@ namespace Engine::Effect
 				continue;
 			}
 
-			if (_part.emitRate > 0.0f && !_part.timing.IsStopTrigger())
+			// ---- 連続発生 : 毎秒 emitRate 回 ----
+			// 止めたあと(OnStop)は Duration のあいだだけ。
+			// (duration 0 の OnStop は一度きりなので、下のバーストとして扱う)
+			const bool _isContinuous = _part.emitRate > 0.0f &&
+				(!_part.timing.IsStopTrigger() || _part.timing.duration > 0.0f);
+			if (_isContinuous)
 			{
-				// ---- 連続発生 : 毎秒 emitRate 回 ----
-				a_inst.rateAccum[_i] += a_dt;
-				const float _interval = 1.0f / _part.emitRate;
-
-				int _bursts = 0;
-				// 溜まった分だけ発生させ、端数は残す。暴走防止に上限を設ける
-				while (a_inst.rateAccum[_i] >= _interval && _bursts < 64)
-				{
-					a_inst.rateAccum[_i] -= _interval;
-					++_bursts;
-				}
-				a_inst.pendingEmit[_i] = _bursts * _part.emitCount;
-			}
-			else if (_part.emitRate > 0.0f && _part.timing.duration > 0.0f)
-			{
-				// ---- 止めたあとの連続発生 : Duration のあいだだけ ----
-				// (duration 0 の OnStop は一度きりなので、下のバーストとして扱う)
-				a_inst.rateAccum[_i] += a_dt;
-				const float _interval = 1.0f / _part.emitRate;
-
-				int _bursts = 0;
-				while (a_inst.rateAccum[_i] >= _interval && _bursts < 64)
-				{
-					a_inst.rateAccum[_i] -= _interval;
-					++_bursts;
-				}
-				a_inst.pendingEmit[_i] = _bursts * _part.emitCount;
+				a_inst.pendingEmit[_i] = ConsumeEmitRate(a_inst.rateAccum[_i], a_dt, _part.emitRate) * _part.emitCount;
 			}
 			else
 			{
@@ -292,154 +302,177 @@ namespace Engine::Effect
 
 			a_inst.wasEmitting[_i] = true;
 		}
+	}
 
-		//------------------------------------------------------------------
-		// サウンド
+	//======================================================================================
+	// サウンド
+	//
+	// パーティクルと同じ時間軸で、StartDelay が来たものから鳴らす。
+	// 「絵と音を1枚のアセットにまとめる」のが狙いなので、
+	// 鳴らす側は再生を伝えるだけでよく、音を別に鳴らしに行かなくてよい。
+	//
+	// 単発音は1回鳴らすだけ。毎フレーム Play を呼ぶと頭出しが繰り返されて
+	// 音が伸びないので、鳴らした印(soundTriggered)で1回に抑える
+	//======================================================================================
+	void EffectPlayer::UpdateSounds(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, EffectInstance& a_inst, const float* a_pParams)
+	{
+		const auto& _soundParts = a_asset.GetSoundParts();
+
+		// エディターで音を差し替えたぶんをここで拾う。
+		// 食い違っているスロットだけ作り直すので、毎フレーム通してよい
+		SyncSoundInstances(a_asset, a_audioManager, a_inst);
+
+		// 鳴っている音の音量を、個体ごとのパラメータに追わせる(結び付けが無いアセットでは何もしない)
+		if (a_asset.HasParamBinding(Resource::EEffectParamTarget::SoundVolume))
+		{
+			ApplySoundVolumes(a_asset, a_audioManager, a_inst, a_pParams);
+		}
+
+		const size_t _soundCount = std::min<size_t>(_soundParts.size(), Resource::EFFECT_SOUND_MAX);
+		for (size_t _i = 0; _i < _soundCount; ++_i)
+		{
+			if (!_soundParts[_i].IsValid()) continue;
+			UpdateSoundPart(a_asset, a_audioManager, a_inst, _i, a_pParams);
+		}
+	}
+
+	//======================================================================================
+	// 鳴っている音の音量を、個体ごとのパラメータに追わせる
+	// (ブーストの強さで噴射音を大きくする、など)。
+	// 結び付けが無いアセットでは何もしない
+	//======================================================================================
+	void EffectPlayer::ApplySoundVolumes(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager& a_audioManager, const EffectInstance& a_inst, const float* a_pParams)
+	{
+		const auto& _soundParts = a_asset.GetSoundParts();
+
+		const size_t _volumeCount = std::min<size_t>(_soundParts.size(), Resource::EFFECT_SOUND_MAX);
+		for (size_t _i = 0; _i < _volumeCount; ++_i)
+		{
+			if (!_soundParts[_i].IsValid() || !a_inst.soundTriggered[_i]) continue;
+			if (auto* _pInstance = a_audioManager.RefInstance(a_inst.soundHandles[_i]))
+			{
+				_pInstance->SetVolume(_soundParts[_i].vol *
+					a_asset.EvaluateParamScale(Resource::EEffectParamTarget::SoundVolume, _i, a_pParams));
+			}
+		}
+	}
+
+	// 1つの音のパーツ : 鳴らす番か・止める番かを見て、鳴らすなら声を借りて鳴らす
+	void EffectPlayer::UpdateSoundPart(
+		const Resource::EffectAsset& a_asset,
+		Engine::Audio::AudioManager& a_audioManager,
+		EffectInstance& a_inst,
+		size_t a_index,
+		const float* a_pParams)
+	{
+		const Resource::EffectSoundPart& _part = a_asset.GetSoundParts()[a_index];
+
+		// 今の状態で動く番でない音。
+		// 止めている最中に再生し直されたとき、OnStop のループ音が残っていたらここで止めて返す
+		float _elapsed = 0.0f;
+		if (!IsPartTurn(_part.timing, a_inst, _elapsed))
+		{
+			if (_part.isLoop && a_inst.soundTriggered[a_index])
+			{
+				ReturnVoice(a_audioManager, a_inst, a_index);
+				a_inst.soundTriggered[a_index] = false;
+			}
+			return;
+		}
+
+		// まだ鳴らす時間になっていない
+		if (_elapsed < _part.timing.startDelay) return;
+
+		// ループ音は Duration で止めて返す(0 なら止めるまで鳴りっぱなし)。
+		// 単発音は自分で鳴り終わるので、長さの指定は見ない
+		if (_part.isLoop && _part.timing.IsFinishedAt(_elapsed))
+		{
+			if (a_inst.soundTriggered[a_index])
+			{
+				ReturnVoice(a_audioManager, a_inst, a_index);
+			}
+			return;
+		}
+
+		if (a_inst.soundTriggered[a_index]) return;
+		a_inst.soundTriggered[a_index] = true;
+
+		// 同じ音を鳴らしすぎていないか(エフェクトをまたいで数える)。
+		// 間引かれたら鳴らさずに「鳴らした」扱いにする(後から遅れて鳴らない)
+		if (!a_audioManager.CanPlaySound(
+				_part.soundGUID,
+				_part.minInterval,
+				static_cast<uint32_t>((std::max)(_part.maxConcurrent, 0))))
+		{
+			return;
+		}
+
+		//----------------------------------------------------------
+		// 単発音で、前の再生で鳴らした声がまだ鳴っているなら手放して鳴りきらせる。
 		//
-		// パーティクルと同じ時間軸で、StartDelay が来たものから鳴らす。
-		// 「絵と音を1枚のアセットにまとめる」のが狙いなので、
-		// 鳴らす側は再生を伝えるだけでよく、音を別に鳴らしに行かなくてよい。
-		//
-		// 単発音は1回鳴らすだけ。毎フレーム Play を呼ぶと頭出しが繰り返されて
-		// 音が伸びないので、鳴らした印(soundTriggered)で1回に抑える
-		//------------------------------------------------------------------
+		// 同じ声を鳴らし直すと頭から出し直す(止めてから鳴らす)ので、
+		// 連射の発砲音のように Play を重ねると、前の音の余韻が毎回切られていた。
+		// 手放した声は AudioManager が鳴り終わってから返す
+		//----------------------------------------------------------
+		if (!_part.isLoop)
+		{
+			auto* _pPrev = a_audioManager.RefInstance(a_inst.soundHandles[a_index]);
+			if (_pPrev && _pPrev->IsPlay())
+			{
+				a_audioManager.ReleaseSoundInstanceOnFinish(a_inst.soundHandles[a_index]);
+				a_inst.soundHandles[a_index] = {};
+				a_inst.soundSourceGUID[a_index] = Core::DEFAULT_GUID;
+				a_inst.soundSource3D[a_index] = false;
+			}
+		}
+
+		// 鳴らす直前に声を借りる
+		auto* _pInstance = BorrowVoice(a_audioManager, a_inst, a_index, _part);
+		if (!_pInstance) return;
+
+		// 3D 指定でも、発行が2Dだったなら2Dで鳴らす
+		// (3D かどうかは発行時にしか決められないため。CreateSoundInstances 参照)
+		if (_part.is3DSound && _pInstance->Is3D())
+		{
+			_pInstance->SetCurveDistanceScaler(_part.distanceScaler);
+			_pInstance->Play3D(a_inst.soundPos, _part.isLoop);
+		}
+		else
+		{
+			_pInstance->Play(_part.isLoop);
+		}
+
+		// Play3D は音量を 1 に戻すので、鳴らした後に入れ直す。
+		// エディターで音量をいじったぶんと、個体ごとのパラメータの倍率もここで乗る
+		_pInstance->SetVolume(_part.vol * a_asset.EvaluateParamScale(Resource::EEffectParamTarget::SoundVolume, a_index, a_pParams));
+
+		// 関所に知らせる(最後に鳴らした時刻と、鳴っている声)
+		a_audioManager.NotifySoundPlayed(_part.soundGUID, a_inst.soundHandles[a_index]);
+	}
+
+	//======================================================================================
+	// 止めている最中の終わり
+	//
+	// OnStop のパーツが全部出し終わったら止まりきる。
+	// 単発音は鳴りきらせ(止めない)、ループ音は Duration 0 なら止まりきるところで止める
+	//======================================================================================
+	void EffectPlayer::FinishStopping(const Resource::EffectAsset& a_asset, Engine::Audio::AudioManager* a_pAudioManager, EffectInstance& a_inst)
+	{
+		const auto& _soundParts = a_asset.GetSoundParts();
+
+		a_inst.isStopping = false;
+
 		if (a_pAudioManager)
 		{
-			// エディターで音を差し替えたぶんをここで拾う。
-			// 食い違っているスロットだけ作り直すので、毎フレーム通してよい
-			SyncSoundInstances(a_asset, *a_pAudioManager, a_inst);
-
-			//----------------------------------------------------------
-			// 鳴っている音の音量を、個体ごとのパラメータに追わせる
-			// (ブーストの強さで噴射音を大きくする、など)。
-			// 結び付けが無いアセットでは何もしない
-			//----------------------------------------------------------
-			if (a_asset.HasParamBinding(Resource::EEffectParamTarget::SoundVolume))
-			{
-				const size_t _volumeCount = std::min<size_t>(_soundParts.size(), Resource::EFFECT_SOUND_MAX);
-				for (size_t _i = 0; _i < _volumeCount; ++_i)
-				{
-					if (!_soundParts[_i].IsValid() || !a_inst.soundTriggered[_i]) continue;
-					if (auto* _pInstance = a_pAudioManager->RefInstance(a_inst.soundHandles[_i]))
-					{
-						_pInstance->SetVolume(_soundParts[_i].vol *
-							a_asset.EvaluateParamScale(Resource::EEffectParamTarget::SoundVolume, _i, a_pParams));
-					}
-				}
-			}
-
 			const size_t _soundCount = std::min<size_t>(_soundParts.size(), Resource::EFFECT_SOUND_MAX);
 			for (size_t _i = 0; _i < _soundCount; ++_i)
 			{
 				const Resource::EffectSoundPart& _part = _soundParts[_i];
-				if (!_part.IsValid()) continue;
+				if (!_part.IsValid() || !_part.timing.IsStopTrigger() || !_part.isLoop) continue;
+				if (!a_inst.soundTriggered[_i]) continue;
 
-				// 今の状態で動く番でない音。
-				// 止めている最中に再生し直されたとき、OnStop のループ音が残っていたらここで止めて返す
-				float _elapsed = 0.0f;
-				if (!IsPartTurn(_part.timing, a_inst, _elapsed))
-				{
-					if (_part.isLoop && a_inst.soundTriggered[_i])
-					{
-						ReturnVoice(*a_pAudioManager, a_inst, _i);
-						a_inst.soundTriggered[_i] = false;
-					}
-					continue;
-				}
-
-				// まだ鳴らす時間になっていない
-				if (_elapsed < _part.timing.startDelay) continue;
-
-				// ループ音は Duration で止めて返す(0 なら止めるまで鳴りっぱなし)。
-				// 単発音は自分で鳴り終わるので、長さの指定は見ない
-				if (_part.isLoop && _part.timing.IsFinishedAt(_elapsed))
-				{
-					if (a_inst.soundTriggered[_i])
-					{
-						ReturnVoice(*a_pAudioManager, a_inst, _i);
-					}
-					continue;
-				}
-
-				if (a_inst.soundTriggered[_i]) continue;
-				a_inst.soundTriggered[_i] = true;
-
-				// 同じ音を鳴らしすぎていないか(エフェクトをまたいで数える)。
-				// 間引かれたら鳴らさずに「鳴らした」扱いにする(後から遅れて鳴らない)
-				if (!a_pAudioManager->CanPlaySound(
-						_part.soundGUID,
-						_part.minInterval,
-						static_cast<uint32_t>((std::max)(_part.maxConcurrent, 0))))
-				{
-					continue;
-				}
-
-				//----------------------------------------------------------
-				// 単発音で、前の再生で鳴らした声がまだ鳴っているなら手放して鳴りきらせる。
-				//
-				// 同じ声を鳴らし直すと頭から出し直す(止めてから鳴らす)ので、
-				// 連射の発砲音のように Play を重ねると、前の音の余韻が毎回切られていた。
-				// 手放した声は AudioManager が鳴り終わってから返す
-				//----------------------------------------------------------
-				if (!_part.isLoop)
-				{
-					auto* _pPrev = a_pAudioManager->RefInstance(a_inst.soundHandles[_i]);
-					if (_pPrev && _pPrev->IsPlay())
-					{
-						a_pAudioManager->ReleaseSoundInstanceOnFinish(a_inst.soundHandles[_i]);
-						a_inst.soundHandles[_i] = {};
-						a_inst.soundSourceGUID[_i] = Core::DEFAULT_GUID;
-						a_inst.soundSource3D[_i] = false;
-					}
-				}
-
-				// 鳴らす直前に声を借りる
-				auto* _pInstance = BorrowVoice(*a_pAudioManager, a_inst, _i, _part);
-				if (!_pInstance) continue;
-
-				// 3D 指定でも、発行が2Dだったなら2Dで鳴らす
-				// (3D かどうかは発行時にしか決められないため。CreateSoundInstances 参照)
-				if (_part.is3DSound && _pInstance->Is3D())
-				{
-					_pInstance->SetCurveDistanceScaler(_part.distanceScaler);
-					_pInstance->Play3D(a_inst.soundPos, _part.isLoop);
-				}
-				else
-				{
-					_pInstance->Play(_part.isLoop);
-				}
-
-				// Play3D は音量を 1 に戻すので、鳴らした後に入れ直す。
-				// エディターで音量をいじったぶんと、個体ごとのパラメータの倍率もここで乗る
-				_pInstance->SetVolume(_part.vol * a_asset.EvaluateParamScale(Resource::EEffectParamTarget::SoundVolume, _i, a_pParams));
-
-				// 関所に知らせる(最後に鳴らした時刻と、鳴っている声)
-				a_pAudioManager->NotifySoundPlayed(_part.soundGUID, a_inst.soundHandles[_i]);
-			}
-		}
-
-		//------------------------------------------------------------------
-		// 止めている最中の終わり
-		//
-		// OnStop のパーツが全部出し終わったら止まりきる。
-		// 単発音は鳴りきらせ(止めない)、ループ音は Duration 0 なら止まりきるところで止める
-		//------------------------------------------------------------------
-		if (a_inst.isStopping && IsStopPartsDone(a_asset, a_inst))
-		{
-			a_inst.isStopping = false;
-
-			if (a_pAudioManager)
-			{
-				const size_t _soundCount = std::min<size_t>(_soundParts.size(), Resource::EFFECT_SOUND_MAX);
-				for (size_t _i = 0; _i < _soundCount; ++_i)
-				{
-					const Resource::EffectSoundPart& _part = _soundParts[_i];
-					if (!_part.IsValid() || !_part.timing.IsStopTrigger() || !_part.isLoop) continue;
-					if (!a_inst.soundTriggered[_i]) continue;
-
-					ReturnVoice(*a_pAudioManager, a_inst, _i);
-					a_inst.soundTriggered[_i] = false;
-				}
+				ReturnVoice(*a_pAudioManager, a_inst, _i);
+				a_inst.soundTriggered[_i] = false;
 			}
 		}
 	}

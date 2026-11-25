@@ -30,8 +30,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void KawaseBlurPass::Archive(Engine::Persistence::Archive& a_arch)
+	void KawaseBlurPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

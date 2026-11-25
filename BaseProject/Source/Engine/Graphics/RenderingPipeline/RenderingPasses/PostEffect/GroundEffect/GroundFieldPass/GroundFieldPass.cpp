@@ -72,8 +72,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void GroundFieldPass::Archive(Engine::Persistence::Archive& a_arch)
+	void GroundFieldPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

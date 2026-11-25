@@ -197,6 +197,15 @@ namespace Engine::Graphics::Particle
 
 	private:
 
+		//------------------------------------------------------------------
+		// UploadEmitData の段
+		//------------------------------------------------------------------
+		void AppendPoolEmits(const Handle<Resource::ParticlesAsset>& a_handle, const std::vector<EmitterData>& a_emitDataVec);
+		uint64_t AssignEmitStarts(uint32_t a_offset);
+		uint64_t ReserveCapacity(const Handle<Resource::ParticlesAsset>& a_handle, uint64_t a_emitTotal);
+		void EnsureEmitterBuffer(Graphics::D3D12::GraphicsCommandList* a_pCmdList);
+		std::string GetParticleName(const Handle<Resource::ParticlesAsset>& a_handle) const;
+
 		// 使われなくなったプールを捨てる(BeginFrame から呼ぶ)。
 		// アセットが破棄されて取り残されたプールと、眠ったまま大きく伸びているプール(後者は小さく作り直す)。
 		// アセットの Capacity(最初に用意する数)が今の容量より大きくなっていたら伸ばす

@@ -2,7 +2,8 @@
 namespace Engine
 {
 	/// <summary>
-	/// ハンドル : 型安全でインデックスを管理するための構造体
+	/// ハンドル : 型安全でインデックスを管理するための構造体。
+	/// 上位 16 bit が世代、下位 16 bit が位置(ID / Index との使い分けは ID.h の頭)
 	/// </summary>
 	/// <typeparam name="T">任意の型</typeparam>
 	template<typename T>

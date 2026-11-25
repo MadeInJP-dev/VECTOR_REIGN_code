@@ -169,6 +169,11 @@ namespace Engine::Scene
 		// 保存の対象に登録されたワールドのリソースを読み書きする
 		void ArchiveWorldResources(Persistence::Archive& a_ar);
 
+		// Archive の段 : 保存するエンティティを集める / エンティティ1つ / シーンの設定
+		std::vector<ECS::Entity> CollectSavedEntities();
+		void ArchiveEntity(Persistence::Archive& a_ar, ECS::Entity a_saveEntity);
+		void ArchiveSceneSettings(Persistence::Archive& a_ar);
+
 	private:
 
 		//-------------------------------------------------------------------

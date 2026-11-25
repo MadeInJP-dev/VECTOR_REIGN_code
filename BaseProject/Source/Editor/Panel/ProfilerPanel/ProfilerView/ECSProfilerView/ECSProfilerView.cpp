@@ -62,6 +62,182 @@ namespace Editor
 		// 表のフラグ
 		constexpr ImGuiTableFlags TABLE_FLAGS =
 			ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp;
+
+		// フェーズ1つぶんのタスクの表 [a_begin, a_end)
+		void DrawTaskTable(const std::vector<ECS::ECSSystemTaskProfile>& a_taskVec, size_t a_begin, size_t a_end)
+		{
+			if (ImGui::BeginTable("TaskTable", 10, TABLE_FLAGS))
+			{
+				ImGui::TableSetupColumn("#");
+				ImGui::TableSetupColumn("Task");
+				ImGui::TableSetupColumn("Exec");
+				ImGui::TableSetupColumn("Waits");
+				ImGui::TableSetupColumn("Last(ms)");
+				ImGui::TableSetupColumn("Avg(ms)");
+				ImGui::TableSetupColumn("Max(ms)");
+				ImGui::TableSetupColumn("Chunks");
+				ImGui::TableSetupColumn("Entities");
+				ImGui::TableSetupColumn("R / W");
+				ImGui::TableHeadersRow();
+
+				for (size_t _i = a_begin; _i < a_end; ++_i)
+				{
+					const ECS::ECSSystemTaskProfile& _task = a_taskVec[_i];
+
+					ImGui::TableNextRow();
+					ImGui::TableSetColumnIndex(0); ImGui::Text("%u", _task.order);
+
+					// 循環に巻き込まれたもの / 前後が依存で決まっていないものは目立たせる
+					ImGui::TableSetColumnIndex(1);
+					if (_task.isCyclic)
+					{
+						Engine::EditorField::ErrorText("%s (cycle)", _task.name.c_str());
+					}
+					else if (_task.ambiguityCount > 0)
+					{
+						Engine::EditorField::WarningText("%s (ambiguous %u)", _task.name.c_str(), _task.ambiguityCount);
+					}
+					else
+					{
+						ImGui::Text("%s", _task.name.c_str());
+					}
+
+					// 実行のされ方 : 待つ相手は数だけ出して中身はツールチップ
+					ImGui::TableSetColumnIndex(2);
+					if (_task.isJob) ImGui::Text("Job"); else ImGui::TextDisabled("Main");
+					ImGui::TableSetColumnIndex(3);
+					if (_task.waitNames.empty())
+					{
+						ImGui::TextDisabled("-");
+					}
+					else
+					{
+						// アーキタイプが重ならず待たなかったものは差し引いて出す
+						if (_task.skippedWaitNames.empty())
+						{
+							ImGui::Text("%zu", _task.waitNames.size());
+						}
+						else
+						{
+							ImGui::Text("%zu (-%zu)", _task.waitNames.size(), _task.skippedWaitNames.size());
+						}
+						if (ImGui::IsItemHovered())
+						{
+							ImGui::BeginTooltip();
+							Engine::EditorField::Value("Wait for", "%s", JoinNames(_task.waitNames).c_str());
+							if (!_task.perArchetypeWaitNames.empty())
+							{
+								Engine::EditorField::Value("Per archetype", "%s", JoinNames(_task.perArchetypeWaitNames).c_str());
+							}
+							if (!_task.skippedWaitNames.empty())
+							{
+								Engine::EditorField::Value("Skipped (no shared archetype)", "%s", JoinNames(_task.skippedWaitNames).c_str());
+							}
+							ImGui::EndTooltip();
+						}
+					}
+
+					// 1度も回っていないものは時間を出しても意味が無い
+					ImGui::TableSetColumnIndex(4);
+					if (_task.callCount > 0) ImGui::Text("%.3f", _task.lastMs); else ImGui::TextDisabled("-");
+					ImGui::TableSetColumnIndex(5);
+					if (_task.callCount > 0) ImGui::Text("%.3f", _task.averageMs); else ImGui::TextDisabled("-");
+					ImGui::TableSetColumnIndex(6);
+					if (_task.callCount > 0) ImGui::Text("%.3f", _task.maxMs); else ImGui::TextDisabled("-");
+
+					// クエリを持たないもの(カスタムタスク・未実行)は伏せる
+					ImGui::TableSetColumnIndex(7);
+					if (_task.hasQuery) ImGui::Text("%zu", _task.matchedChunkCount); else ImGui::TextDisabled("-");
+					ImGui::TableSetColumnIndex(8);
+					if (!_task.hasQuery)			ImGui::TextDisabled("-");
+					else if (_task.isQueryStale)	ImGui::TextDisabled("(stale)");
+					else							ImGui::Text("%u", _task.matchedEntityCount);
+
+					// 依存 : 数だけ出して中身はツールチップ
+					ImGui::TableSetColumnIndex(9);
+					ImGui::Text("%zu / %zu", _task.readNames.size() + _task.readResourceNames.size(),
+						_task.writeNames.size() + _task.writeResourceNames.size());
+					if (ImGui::IsItemHovered())
+					{
+						ImGui::BeginTooltip();
+						Engine::EditorField::Value("Read", "%s", _task.readNames.empty() ? "-" : JoinNames(_task.readNames).c_str());
+						Engine::EditorField::Value("Write", "%s", _task.writeNames.empty() ? "-" : JoinNames(_task.writeNames).c_str());
+						Engine::EditorField::Value("Read Res", "%s", _task.readResourceNames.empty() ? "-" : JoinNames(_task.readResourceNames).c_str());
+						Engine::EditorField::Value("Write Res", "%s", _task.writeResourceNames.empty() ? "-" : JoinNames(_task.writeResourceNames).c_str());
+						Engine::EditorField::Value("After", "%s", _task.afterNames.empty() ? "-" : JoinNames(_task.afterNames).c_str());
+						Engine::EditorField::Value("Before", "%s", _task.beforeNames.empty() ? "-" : JoinNames(_task.beforeNames).c_str());
+						ImGui::EndTooltip();
+					}
+				}
+				ImGui::EndTable();
+			}
+		}
+
+		// フェーズの並びの診断 : 見つからなかった順序の宣言・打ち消した RAW・前後が決まっていない衝突
+		void DrawScheduleDiagnostics(const ECS::ECSPhaseScheduleProfile* a_pSchedule)
+		{
+			if (!a_pSchedule) return;
+
+			// 見つからなかった順序の宣言(名前の書き間違い)
+			for (const std::string& _unknown : a_pSchedule->unknownOrders)
+			{
+				Engine::EditorField::ErrorText("Unknown order: %s", _unknown.c_str());
+			}
+
+			//----------------------------------------------------------
+			// 明示の順序で打ち消した RAW
+			//
+			// 読み書きが往復する組を、After / Before で向きを決めたもの。
+			// 「読む側 <- 書く側」の読む側が先に走る(書かれる前の値を読む)
+			//----------------------------------------------------------
+			if (!a_pSchedule->overriddenRaws.empty())
+			{
+				if (ImGui::TreeNodeEx("##Overridden", ImGuiTreeNodeFlags_SpanAvailWidth,
+					"Overridden read-after-write (%zu)", a_pSchedule->overriddenRaws.size()))
+				{
+					Engine::EditorField::HelpText("Reader runs first because of an explicit After / Before (reads the value before the writer).");
+					for (const std::string& _text : a_pSchedule->overriddenRaws)
+					{
+						ImGui::BulletText("%s", _text.c_str());
+					}
+					ImGui::TreePop();
+				}
+			}
+
+			//----------------------------------------------------------
+			// 前後が依存で決まっていない衝突
+			//
+			// 衝突しているのに RAW の経路でつながっていない組。
+			// 今の並びは Kahn法の段と登録順で決まっているだけなので、
+			// 登録位置やシステムの追加で黙って入れ替わりうる
+			//----------------------------------------------------------
+			if (!a_pSchedule->ambiguities.empty())
+			{
+				if (ImGui::TreeNodeEx("##Ambiguity", ImGuiTreeNodeFlags_SpanAvailWidth,
+					"Ambiguous order (%zu)", a_pSchedule->ambiguities.size()))
+				{
+					Engine::EditorField::HelpText("Conflicting pairs ordered only by level / registration order (not by a read-after-write path).");
+
+					if (ImGui::BeginTable("AmbiguityTable", 3, TABLE_FLAGS))
+					{
+						ImGui::TableSetupColumn("Runs first");
+						ImGui::TableSetupColumn("Runs later");
+						ImGui::TableSetupColumn("Conflict");
+						ImGui::TableHeadersRow();
+
+						for (const auto& _amb : a_pSchedule->ambiguities)
+						{
+							ImGui::TableNextRow();
+							ImGui::TableSetColumnIndex(0); ImGui::Text("%s", _amb.earlierName.c_str());
+							ImGui::TableSetColumnIndex(1); ImGui::Text("%s", _amb.laterName.c_str());
+							ImGui::TableSetColumnIndex(2); ImGui::TextWrapped("%s", JoinNames(_amb.conflictNames).c_str());
+						}
+						ImGui::EndTable();
+					}
+					ImGui::TreePop();
+				}
+			}
+		}
 	}
 
 	//======================================================================================
@@ -467,176 +643,9 @@ namespace Editor
 					Engine::EditorField::ErrorText("Sort failed: dependency cycle. Tasks below marked (cycle) run in registration order.");
 				}
 
-				if (ImGui::BeginTable("TaskTable", 10, TABLE_FLAGS))
-				{
-					ImGui::TableSetupColumn("#");
-					ImGui::TableSetupColumn("Task");
-					ImGui::TableSetupColumn("Exec");
-					ImGui::TableSetupColumn("Waits");
-					ImGui::TableSetupColumn("Last(ms)");
-					ImGui::TableSetupColumn("Avg(ms)");
-					ImGui::TableSetupColumn("Max(ms)");
-					ImGui::TableSetupColumn("Chunks");
-					ImGui::TableSetupColumn("Entities");
-					ImGui::TableSetupColumn("R / W");
-					ImGui::TableHeadersRow();
+				DrawTaskTable(_taskVec, _begin, _end);
 
-					for (size_t _i = _begin; _i < _end; ++_i)
-					{
-						const ECS::ECSSystemTaskProfile& _task = _taskVec[_i];
-
-						ImGui::TableNextRow();
-						ImGui::TableSetColumnIndex(0); ImGui::Text("%u", _task.order);
-
-						// 循環に巻き込まれたもの / 前後が依存で決まっていないものは目立たせる
-						ImGui::TableSetColumnIndex(1);
-						if (_task.isCyclic)
-						{
-							Engine::EditorField::ErrorText("%s (cycle)", _task.name.c_str());
-						}
-						else if (_task.ambiguityCount > 0)
-						{
-							Engine::EditorField::WarningText("%s (ambiguous %u)", _task.name.c_str(), _task.ambiguityCount);
-						}
-						else
-						{
-							ImGui::Text("%s", _task.name.c_str());
-						}
-
-						// 実行のされ方 : 待つ相手は数だけ出して中身はツールチップ
-						ImGui::TableSetColumnIndex(2);
-						if (_task.isJob) ImGui::Text("Job"); else ImGui::TextDisabled("Main");
-						ImGui::TableSetColumnIndex(3);
-						if (_task.waitNames.empty())
-						{
-							ImGui::TextDisabled("-");
-						}
-						else
-						{
-							// アーキタイプが重ならず待たなかったものは差し引いて出す
-							if (_task.skippedWaitNames.empty())
-							{
-								ImGui::Text("%zu", _task.waitNames.size());
-							}
-							else
-							{
-								ImGui::Text("%zu (-%zu)", _task.waitNames.size(), _task.skippedWaitNames.size());
-							}
-							if (ImGui::IsItemHovered())
-							{
-								ImGui::BeginTooltip();
-								Engine::EditorField::Value("Wait for", "%s", JoinNames(_task.waitNames).c_str());
-								if (!_task.perArchetypeWaitNames.empty())
-								{
-									Engine::EditorField::Value("Per archetype", "%s", JoinNames(_task.perArchetypeWaitNames).c_str());
-								}
-								if (!_task.skippedWaitNames.empty())
-								{
-									Engine::EditorField::Value("Skipped (no shared archetype)", "%s", JoinNames(_task.skippedWaitNames).c_str());
-								}
-								ImGui::EndTooltip();
-							}
-						}
-
-						// 1度も回っていないものは時間を出しても意味が無い
-						ImGui::TableSetColumnIndex(4);
-						if (_task.callCount > 0) ImGui::Text("%.3f", _task.lastMs); else ImGui::TextDisabled("-");
-						ImGui::TableSetColumnIndex(5);
-						if (_task.callCount > 0) ImGui::Text("%.3f", _task.averageMs); else ImGui::TextDisabled("-");
-						ImGui::TableSetColumnIndex(6);
-						if (_task.callCount > 0) ImGui::Text("%.3f", _task.maxMs); else ImGui::TextDisabled("-");
-
-						// クエリを持たないもの(カスタムタスク・未実行)は伏せる
-						ImGui::TableSetColumnIndex(7);
-						if (_task.hasQuery) ImGui::Text("%zu", _task.matchedChunkCount); else ImGui::TextDisabled("-");
-						ImGui::TableSetColumnIndex(8);
-						if (!_task.hasQuery)			ImGui::TextDisabled("-");
-						else if (_task.isQueryStale)	ImGui::TextDisabled("(stale)");
-						else							ImGui::Text("%u", _task.matchedEntityCount);
-
-						// 依存 : 数だけ出して中身はツールチップ
-						ImGui::TableSetColumnIndex(9);
-						ImGui::Text("%zu / %zu", _task.readNames.size() + _task.readResourceNames.size(),
-							_task.writeNames.size() + _task.writeResourceNames.size());
-						if (ImGui::IsItemHovered())
-						{
-							ImGui::BeginTooltip();
-							Engine::EditorField::Value("Read", "%s", _task.readNames.empty() ? "-" : JoinNames(_task.readNames).c_str());
-							Engine::EditorField::Value("Write", "%s", _task.writeNames.empty() ? "-" : JoinNames(_task.writeNames).c_str());
-							Engine::EditorField::Value("Read Res", "%s", _task.readResourceNames.empty() ? "-" : JoinNames(_task.readResourceNames).c_str());
-							Engine::EditorField::Value("Write Res", "%s", _task.writeResourceNames.empty() ? "-" : JoinNames(_task.writeResourceNames).c_str());
-							Engine::EditorField::Value("After", "%s", _task.afterNames.empty() ? "-" : JoinNames(_task.afterNames).c_str());
-							Engine::EditorField::Value("Before", "%s", _task.beforeNames.empty() ? "-" : JoinNames(_task.beforeNames).c_str());
-							ImGui::EndTooltip();
-						}
-					}
-					ImGui::EndTable();
-				}
-
-				//----------------------------------------------------------
-				// 前後が依存で決まっていない衝突
-				//
-				// 衝突しているのに RAW の経路でつながっていない組。
-				// 今の並びは Kahn法の段と登録順で決まっているだけなので、
-				// 登録位置やシステムの追加で黙って入れ替わりうる
-				//----------------------------------------------------------
-				//----------------------------------------------------------
-				// 見つからなかった順序の宣言(名前の書き間違い)
-				//----------------------------------------------------------
-				if (_pSchedule)
-				{
-					for (const std::string& _unknown : _pSchedule->unknownOrders)
-					{
-						Engine::EditorField::ErrorText("Unknown order: %s", _unknown.c_str());
-					}
-				}
-
-				//----------------------------------------------------------
-				// 明示の順序で打ち消した RAW
-				//
-				// 読み書きが往復する組を、After / Before で向きを決めたもの。
-				// 「読む側 <- 書く側」の読む側が先に走る(書かれる前の値を読む)
-				//----------------------------------------------------------
-				if (_pSchedule && !_pSchedule->overriddenRaws.empty())
-				{
-					if (ImGui::TreeNodeEx("##Overridden", ImGuiTreeNodeFlags_SpanAvailWidth,
-						"Overridden read-after-write (%zu)", _pSchedule->overriddenRaws.size()))
-					{
-						Engine::EditorField::HelpText("Reader runs first because of an explicit After / Before (reads the value before the writer).");
-						for (const std::string& _text : _pSchedule->overriddenRaws)
-						{
-							ImGui::BulletText("%s", _text.c_str());
-						}
-						ImGui::TreePop();
-					}
-				}
-
-				if (_pSchedule && !_pSchedule->ambiguities.empty())
-				{
-					if (ImGui::TreeNodeEx("##Ambiguity", ImGuiTreeNodeFlags_SpanAvailWidth,
-						"Ambiguous order (%zu)", _pSchedule->ambiguities.size()))
-					{
-						Engine::EditorField::HelpText("Conflicting pairs ordered only by level / registration order (not by a read-after-write path).");
-
-						if (ImGui::BeginTable("AmbiguityTable", 3, TABLE_FLAGS))
-						{
-							ImGui::TableSetupColumn("Runs first");
-							ImGui::TableSetupColumn("Runs later");
-							ImGui::TableSetupColumn("Conflict");
-							ImGui::TableHeadersRow();
-
-							for (const auto& _amb : _pSchedule->ambiguities)
-							{
-								ImGui::TableNextRow();
-								ImGui::TableSetColumnIndex(0); ImGui::Text("%s", _amb.earlierName.c_str());
-								ImGui::TableSetColumnIndex(1); ImGui::Text("%s", _amb.laterName.c_str());
-								ImGui::TableSetColumnIndex(2); ImGui::TextWrapped("%s", JoinNames(_amb.conflictNames).c_str());
-							}
-							ImGui::EndTable();
-						}
-						ImGui::TreePop();
-					}
-				}
+				DrawScheduleDiagnostics(_pSchedule);
 
 				ImGui::TreePop();
 			}

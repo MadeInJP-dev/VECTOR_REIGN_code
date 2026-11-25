@@ -583,33 +583,10 @@ namespace Engine::Scene
 		// 読み込み(エディターでの開き直しなど)で読むものも、このシーンの持ち物
 		Resource::ScopedLoadScope _loadScope(m_loadScope);
 
-		size_t _entityCount = 0;
+		// セーブ時のみ : 保存対象のエンティティを事前収集
 		std::vector<ECS::Entity> _entityVec = {};
-
-		// ---------------------------------------------------------
-		// セーブ時のみ：保存対象のエンティティを事前収集
-		//
-		// 実行中にプレハブから出したもの(TransientTag)は飛ばす。
-		// 書き込むと、次に開いたときにスポナーが出し直すぶんと二重になる
-		// ---------------------------------------------------------
-		if (a_ar.GetMode() == Persistence::Archive::EMode::Save)
-		{
-			const ECS::ComponentTypeID _transientTypeID = m_upWorld->GetCompTypeID<Engine::ECS::TransientTag>();
-
-			m_upWorld->ForEach<Engine::ECS::GUIDComponent>(
-				[this, &_entityVec, _transientTypeID](ECS::Chunk* a_pChunk, uint32_t a_count, Engine::ECS::GUIDComponent* /*a_guidArray*/)
-				{
-					for (size_t _i = 0; _i < a_count; ++_i)
-					{
-						const ECS::Entity _entity = a_pChunk->entityData[_i];
-						if (m_upWorld->HasComponent(_entity, _transientTypeID)) continue;
-
-						_entityVec.push_back(_entity);
-					}
-				}
-			);
-			_entityCount = _entityVec.size();
-		}
+		if (a_ar.GetMode() == Persistence::Archive::EMode::Save) _entityVec = CollectSavedEntities();
+		size_t _entityCount = _entityVec.size();
 
 		// ---------------------------------------------------------
 		// 配列の処理（セーブ時はサイズを書き込み、ロード時は読み込んで_entityCountに入る）
@@ -620,55 +597,7 @@ namespace Engine::Scene
 			{
 				if (a_ar.BeginObject(_i))
 				{
-					std::vector<std::string> _compNames;
-					ECS::Entity _entity;
-
-					// 【セーブ時のみ】エンティティからコンポーネント名リストを作成
-					if (a_ar.GetMode() == Persistence::Archive::EMode::Save)
-					{
-						_entity = _entityVec[_i];
-						_compNames = m_upWorld->GetComponentNames(m_upWorld->GetSignature(_entity));
-					}
-
-					// コンポーネント名のリストを保存 or 読み込み
-					// セーブなら書き込まれ、ロードなら _compNames にデータが入る
-					a_ar.VectorField("ComponentNames", _compNames);
-
-					// 【ロード時のみ】読み込んだリストからシグネチャを作り、エンティティを生成
-					if (a_ar.GetMode() == Persistence::Archive::EMode::Load)
-					{
-						ECS::Signature _sig = {};
-						for (const std::string& _name : _compNames)
-						{
-							ECS::ComponentTypeID _typeID = m_upWorld->GetCompTypeID(_name);
-							if (_typeID != ECS::Limits::INVALID_COMPONENTTYPEID)
-							{
-								_sig.set(_typeID);
-							}
-						}
-						_entity = m_upWorld->CreateEntity(_sig);
-					}
-
-					// ---------------------------------------------------------
-					// 各コンポーネントデータのシリアライズ
-					// ---------------------------------------------------------
-					for (const std::string& _name : _compNames)
-					{
-						ECS::ComponentTypeID _typeID = m_upWorld->GetCompTypeID(_name);
-						if (_typeID == ECS::Limits::INVALID_COMPONENTTYPEID) continue;
-
-						auto _func = m_upWorld->GetCompFunc(_typeID).archive;
-						if (_func)
-						{
-							// セーブもロードも同じグループ構造で実行
-							if (a_ar.BeginGroup(_name))
-							{
-								void* _data = m_upWorld->NRefData(_entity, _typeID);
-								_func(a_ar, _data);
-								a_ar.EndGroup();
-							}
-						}
-					}
+					ArchiveEntity(a_ar, (_i < _entityVec.size()) ? _entityVec[_i] : ECS::Entity{});
 					a_ar.EndObject(); // エンティティオブジェクトの終了
 				}
 			}
@@ -684,6 +613,94 @@ namespace Engine::Scene
 			m_upObjectManager->Archive(a_ar);
 		}
 
+		ArchiveSceneSettings(a_ar);
+	}
+
+	//======================================================================================
+	// セーブ時のみ：保存対象のエンティティを事前収集
+	//
+	// 実行中にプレハブから出したもの(TransientTag)は飛ばす。
+	// 書き込むと、次に開いたときにスポナーが出し直すぶんと二重になる
+	//======================================================================================
+	std::vector<ECS::Entity> BaseScene::CollectSavedEntities()
+	{
+		std::vector<ECS::Entity> _entityVec = {};
+		const ECS::ComponentTypeID _transientTypeID = m_upWorld->GetCompTypeID<Engine::ECS::TransientTag>();
+
+		m_upWorld->ForEach<Engine::ECS::GUIDComponent>(
+			[this, &_entityVec, _transientTypeID](ECS::Chunk* a_pChunk, uint32_t a_count, Engine::ECS::GUIDComponent* /*a_guidArray*/)
+			{
+				for (size_t _i = 0; _i < a_count; ++_i)
+				{
+					const ECS::Entity _entity = a_pChunk->entityData[_i];
+					if (m_upWorld->HasComponent(_entity, _transientTypeID)) continue;
+
+					_entityVec.push_back(_entity);
+				}
+			}
+		);
+
+		return _entityVec;
+	}
+
+	// エンティティ1つ : コンポーネント名の一覧と、各コンポーネントの中身。
+	// ロード時は名前の一覧からエンティティを作る(a_saveEntity はセーブ時だけ使う)
+	void BaseScene::ArchiveEntity(Persistence::Archive& a_ar, ECS::Entity a_saveEntity)
+	{
+		std::vector<std::string> _compNames;
+		ECS::Entity _entity;
+
+		// 【セーブ時のみ】エンティティからコンポーネント名リストを作成
+		if (a_ar.GetMode() == Persistence::Archive::EMode::Save)
+		{
+			_entity = a_saveEntity;
+			_compNames = m_upWorld->GetComponentNames(m_upWorld->GetSignature(_entity));
+		}
+
+		// コンポーネント名のリストを保存 or 読み込み
+		// セーブなら書き込まれ、ロードなら _compNames にデータが入る
+		a_ar.VectorField("ComponentNames", _compNames);
+
+		// 【ロード時のみ】読み込んだリストからシグネチャを作り、エンティティを生成
+		if (a_ar.GetMode() == Persistence::Archive::EMode::Load)
+		{
+			ECS::Signature _sig = {};
+			for (const std::string& _name : _compNames)
+			{
+				ECS::ComponentTypeID _typeID = m_upWorld->GetCompTypeID(_name);
+				if (_typeID != ECS::Limits::INVALID_COMPONENTTYPEID)
+				{
+					_sig.set(_typeID);
+				}
+			}
+			_entity = m_upWorld->CreateEntity(_sig);
+		}
+
+		// ---------------------------------------------------------
+		// 各コンポーネントデータのシリアライズ
+		// ---------------------------------------------------------
+		for (const std::string& _name : _compNames)
+		{
+			ECS::ComponentTypeID _typeID = m_upWorld->GetCompTypeID(_name);
+			if (_typeID == ECS::Limits::INVALID_COMPONENTTYPEID) continue;
+
+			auto _func = m_upWorld->GetCompFunc(_typeID).archive;
+			if (_func)
+			{
+				// セーブもロードも同じグループ構造で実行
+				if (a_ar.BeginGroup(_name))
+				{
+					void* _data = m_upWorld->NRefData(_entity, _typeID);
+					_func(a_ar, _data);
+					a_ar.EndGroup();
+				}
+			}
+		}
+	}
+
+	// シーンの環境設定・音量・物理・ワールドのリソース
+	void BaseScene::ArchiveSceneSettings(Persistence::Archive& a_ar)
+	{
 		// ---------------------------------------------------------
 		// シーンの環境設定
 		// 読み込み後はテクスチャ(空・フォグのノイズ)の読み込みを始めさせる

@@ -126,8 +126,7 @@ namespace Engine::Graphics::Pipeline
 
 
 
-	void GBufferPass::Archive(Engine::Persistence::Archive& a_arch)
+	void GBufferPass::Archive(Engine::Persistence::Archive& /*a_arch*/)
 	{
-		(void)a_arch;
 	}
 }

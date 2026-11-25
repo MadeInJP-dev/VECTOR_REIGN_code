@@ -4,6 +4,10 @@
 
 namespace Engine::Pool
 {
+	/// <summary>
+	/// 実体を 1 つずつ入れて、世代つきハンドルで引くプール(1 スレッド用)。
+	/// 複数スレッドから足すなら AtomicItemPool。使い分けは HandlePool.h の頭
+	/// </summary>
 	template<typename T,typename THandle = Handle<T>>
 	class ItemPool
 	{

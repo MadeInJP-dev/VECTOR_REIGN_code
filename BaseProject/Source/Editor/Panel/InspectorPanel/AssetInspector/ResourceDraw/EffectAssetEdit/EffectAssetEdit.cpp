@@ -415,6 +415,117 @@ namespace Editor::Inspector
 
 			return _isChanged;
 		}
+
+		//======================================================================================
+		// パーツの一覧 : 数と上限、足すボタン、パーツごとの畳める欄と消すボタン
+		//
+		// 上限まで来たら足せない(実体側の進行状態が固定長のため)。
+		// 反復中に消すと崩れるので、削除は予約して最後に行う。
+		// 種類ごとに ImGui の ID の土台(a_idBase)をずらして、番号が被らないようにする
+		//======================================================================================
+		template<typename TPart, typename TAdd, typename TRemove, typename TEdit>
+		bool DrawPartList(
+			const char* a_kindName,
+			const char* a_labelPrefix,
+			std::vector<TPart>& a_parts,
+			size_t a_max,
+			int a_idBase,
+			TAdd&& a_add,
+			TRemove&& a_remove,
+			TEdit&& a_edit)
+		{
+			bool _isChanged = false;
+
+			Engine::EditorField::Header(a_kindName);
+			Engine::EditorField::Text("%d / %d", static_cast<int>(a_parts.size()), static_cast<int>(a_max));
+
+			const std::string _addLabel = std::string("Add ") + a_labelPrefix + " Part";
+			ImGui::BeginDisabled(a_parts.size() >= a_max);
+			if (EditorField::CreateButton(_addLabel.c_str()))
+			{
+				a_add();
+			}
+			ImGui::EndDisabled();
+
+			int _removeIndex = -1;
+			for (size_t _i = 0; _i < a_parts.size(); ++_i)
+			{
+				ImGui::PushID(static_cast<int>(_i) + a_idBase);
+
+				const std::string _label = std::string(a_labelPrefix) + " " + std::to_string(_i);
+				if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
+				{
+					if (EditorField::DeleteButton("Remove Part"))
+					{
+						_removeIndex = static_cast<int>(_i);
+					}
+
+					if (a_edit(a_parts[_i])) _isChanged = true;
+
+					ImGui::TreePop();
+				}
+
+				ImGui::PopID();
+			}
+
+			if (_removeIndex >= 0)
+			{
+				a_remove(static_cast<size_t>(_removeIndex));
+			}
+			return _isChanged;
+		}
+
+		// 個体ごとのパラメータの結び付けの一覧
+		void DrawParamBindings(Resource::EffectAsset& a_effect)
+		{
+			auto& _bindings = a_effect.RefParamBindings();
+
+			Engine::EditorField::Header("Parameters");
+			Engine::EditorField::HelpText("出す側が書いた値(0〜1)で、パーツの量や大きさを変える");
+			Engine::EditorField::Text("%d / %d", static_cast<int>(_bindings.size()), static_cast<int>(Resource::EFFECT_PARAM_BINDING_MAX));
+
+			ImGui::BeginDisabled(_bindings.size() >= Resource::EFFECT_PARAM_BINDING_MAX);
+			if (EditorField::CreateButton("Add Binding"))
+			{
+				a_effect.AddParamBinding();
+			}
+			ImGui::EndDisabled();
+
+			int _removeBindingIndex = -1;
+
+			for (size_t _i = 0; _i < _bindings.size(); ++_i)
+			{
+				// 上のパーツと番号が被らないように、IDの土台をずらしておく
+				ImGui::PushID(static_cast<int>(_i + Resource::EFFECT_PARTICLE_MAX + Resource::EFFECT_MESH_MAX + Resource::EFFECT_SOUND_MAX));
+
+				Resource::EffectParamBinding& _binding = _bindings[_i];
+				const std::string _label = "Binding " + std::to_string(_i) + " : Param " + std::to_string(_binding.paramIndex) + " -> " + Resource::ToString(_binding.target);
+				if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
+				{
+					if (EditorField::DeleteButton("Remove Binding"))
+					{
+						_removeBindingIndex = static_cast<int>(_i);
+					}
+
+					Engine::EditorField::Field("Param", _binding.paramIndex, 1.0f, 0, static_cast<int>(Resource::EFFECT_PARAM_MAX) - 1);
+					Engine::EditorField::Tooltip("EffectOverrideComponent::params の何番を使うか");
+					Engine::EditorField::Field("Target", _binding.target);
+					Engine::EditorField::Field("PartIndex (-1=all)", _binding.partIndex, 1.0f, -1, 15);
+					Engine::EditorField::Tooltip("効かせるパーツの番号。-1 でその種類のパーツ全部");
+					Engine::EditorField::Field("ScaleAtZero", _binding.scaleAtZero, 0.01f);
+					Engine::EditorField::Field("ScaleAtOne", _binding.scaleAtOne, 0.01f);
+
+					ImGui::TreePop();
+				}
+
+				ImGui::PopID();
+			}
+
+			if (_removeBindingIndex >= 0)
+			{
+				a_effect.RemoveParamBinding(static_cast<size_t>(_removeBindingIndex));
+			}
+		}
 	}
 
 	//-----------------------------------------------------------------------------------------
@@ -463,89 +574,18 @@ namespace Editor::Inspector
 		//------------------------------------------------------------------
 		// パーティクルパーツ
 		//------------------------------------------------------------------
-		auto& _particleParts = a_pEffect->RefParticleParts();
-
-		Engine::EditorField::Header("Particle Parts");
-		Engine::EditorField::Text("%d / %d", static_cast<int>(_particleParts.size()), static_cast<int>(Resource::EFFECT_PARTICLE_MAX));
-
-		// 上限まで来たら足せない(実体側の進行状態が固定長のため)
-		ImGui::BeginDisabled(_particleParts.size() >= Resource::EFFECT_PARTICLE_MAX);
-		if (EditorField::CreateButton("Add Particle Part"))
-		{
-			a_pEffect->AddParticlePart();
-		}
-		ImGui::EndDisabled();
-
-		// 反復中に消すと崩れるので削除は予約する
-		int _removeParticleIndex = -1;
-
-		for (size_t _i = 0; _i < _particleParts.size(); ++_i)
-		{
-			ImGui::PushID(static_cast<int>(_i));
-
-			const std::string _label = "Particle " + std::to_string(_i);
-			if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
-			{
-				if (EditorField::DeleteButton("Remove Part"))
-				{
-					_removeParticleIndex = static_cast<int>(_i);
-				}
-
-				if (ParticlePartEdit(a_services, a_pEditContext, _particleParts[_i])) _isChanged = true;
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
-		}
-
-		if (_removeParticleIndex >= 0)
-		{
-			a_pEffect->RemoveParticlePart(static_cast<size_t>(_removeParticleIndex));
-		}
+		if (DrawPartList("Particle Parts", "Particle", a_pEffect->RefParticleParts(), Resource::EFFECT_PARTICLE_MAX, 0,
+			[a_pEffect]() { a_pEffect->AddParticlePart(); },
+			[a_pEffect](size_t a_index) { a_pEffect->RemoveParticlePart(a_index); },
+			[&](Resource::EffectParticlePart& a_part) { return ParticlePartEdit(a_services, a_pEditContext, a_part); })) _isChanged = true;
 
 		//------------------------------------------------------------------
 		// メッシュパーツ
 		//------------------------------------------------------------------
-		auto& _meshParts = a_pEffect->RefMeshParts();
-
-		Engine::EditorField::Header("Mesh Parts");
-		Engine::EditorField::Text("%d / %d", static_cast<int>(_meshParts.size()), static_cast<int>(Resource::EFFECT_MESH_MAX));
-
-		ImGui::BeginDisabled(_meshParts.size() >= Resource::EFFECT_MESH_MAX);
-		if (EditorField::CreateButton("Add Mesh Part"))
-		{
-			a_pEffect->AddMeshPart();
-		}
-		ImGui::EndDisabled();
-
-		int _removeMeshIndex = -1;
-
-		for (size_t _i = 0; _i < _meshParts.size(); ++_i)
-		{
-			// パーティクル側と番号が被るので、IDの土台をずらしておく
-			ImGui::PushID(static_cast<int>(_i + Resource::EFFECT_PARTICLE_MAX));
-
-			const std::string _label = "Mesh " + std::to_string(_i);
-			if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
-			{
-				if (EditorField::DeleteButton("Remove Part"))
-				{
-					_removeMeshIndex = static_cast<int>(_i);
-				}
-
-				if (MeshPartEdit(a_services, a_pEditContext, _meshParts[_i])) _isChanged = true;
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
-		}
-
-		if (_removeMeshIndex >= 0)
-		{
-			a_pEffect->RemoveMeshPart(static_cast<size_t>(_removeMeshIndex));
-		}
+		if (DrawPartList("Mesh Parts", "Mesh", a_pEffect->RefMeshParts(), Resource::EFFECT_MESH_MAX, static_cast<int>(Resource::EFFECT_PARTICLE_MAX),
+			[a_pEffect]() { a_pEffect->AddMeshPart(); },
+			[a_pEffect](size_t a_index) { a_pEffect->RemoveMeshPart(a_index); },
+			[&](Resource::EffectMeshPart& a_part) { return MeshPartEdit(a_services, a_pEditContext, a_part); })) _isChanged = true;
 
 		//------------------------------------------------------------------
 		// サウンドパーツ
@@ -553,138 +593,30 @@ namespace Editor::Inspector
 		// 絵と音がいつも一緒に出るものを1枚にまとめるための欄。
 		// 出す側は再生を伝えるだけでよく、音を別に鳴らしに行かなくてよくなる
 		//------------------------------------------------------------------
-		auto& _soundParts = a_pEffect->RefSoundParts();
-
-		Engine::EditorField::Header("Sound Parts");
-		Engine::EditorField::Text("%d / %d", static_cast<int>(_soundParts.size()), static_cast<int>(Resource::EFFECT_SOUND_MAX));
-
-		// 上限まで来たら足せない(実体側の声の席が固定長のため)
-		ImGui::BeginDisabled(_soundParts.size() >= Resource::EFFECT_SOUND_MAX);
-		if (EditorField::CreateButton("Add Sound Part"))
-		{
-			a_pEffect->AddSoundPart();
-		}
-		ImGui::EndDisabled();
-
-		int _removeSoundIndex = -1;
-
-		for (size_t _i = 0; _i < _soundParts.size(); ++_i)
-		{
-			// 上2つと番号が被らないように、IDの土台をずらしておく
-			ImGui::PushID(static_cast<int>(_i + Resource::EFFECT_PARTICLE_MAX + Resource::EFFECT_MESH_MAX));
-
-			const std::string _label = "Sound " + std::to_string(_i);
-			if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
-			{
-				if (EditorField::DeleteButton("Remove Part"))
-				{
-					_removeSoundIndex = static_cast<int>(_i);
-				}
-
-				if (SoundPartEdit(a_services, a_pEditContext, _soundParts[_i])) _isChanged = true;
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
-		}
-
-		if (_removeSoundIndex >= 0)
-		{
-			a_pEffect->RemoveSoundPart(static_cast<size_t>(_removeSoundIndex));
-		}
+		if (DrawPartList("Sound Parts", "Sound", a_pEffect->RefSoundParts(), Resource::EFFECT_SOUND_MAX, static_cast<int>(Resource::EFFECT_PARTICLE_MAX + Resource::EFFECT_MESH_MAX),
+			[a_pEffect]() { a_pEffect->AddSoundPart(); },
+			[a_pEffect](size_t a_index) { a_pEffect->RemoveSoundPart(a_index); },
+			[&](Resource::EffectSoundPart& a_part) { return SoundPartEdit(a_services, a_pEditContext, a_part); })) _isChanged = true;
 
 		//------------------------------------------------------------------
 		// ライトパーツ
 		//
 		// 爆発の閃光・噴射の照り返しなど。出している間だけポイントライトを借りる
 		//------------------------------------------------------------------
-		auto& _lightParts = a_pEffect->RefLightParts();
-
-		Engine::EditorField::Header("Light Parts");
-		Engine::EditorField::Text("%d / %d", static_cast<int>(_lightParts.size()), static_cast<int>(Resource::EFFECT_POINTLIGHT_MAX));
-
-		// 上限まで来たら足せない(実体側のライトの席が固定長のため)
-		ImGui::BeginDisabled(_lightParts.size() >= Resource::EFFECT_POINTLIGHT_MAX);
-		if (EditorField::CreateButton("Add Light Part"))
-		{
-			a_pEffect->AddLightPart();
-		}
-		ImGui::EndDisabled();
-
-		int _removeLightIndex = -1;
-
-		for (size_t _i = 0; _i < _lightParts.size(); ++_i)
-		{
-			// 上のパーツと番号が被らないように、IDの土台をずらしておく
-			ImGui::PushID(static_cast<int>(_i + 1000));
-
-			const std::string _label = "Light " + std::to_string(_i);
-			if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
-			{
-				if (EditorField::DeleteButton("Remove Part"))
-				{
-					_removeLightIndex = static_cast<int>(_i);
-				}
-
-				LightPartEdit(_lightParts[_i]);
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
-		}
-
-		if (_removeLightIndex >= 0)
-		{
-			a_pEffect->RemoveLightPart(static_cast<size_t>(_removeLightIndex));
-		}
+		if (DrawPartList("Light Parts", "Light", a_pEffect->RefLightParts(), Resource::EFFECT_POINTLIGHT_MAX, 1000,
+			[a_pEffect]() { a_pEffect->AddLightPart(); },
+			[a_pEffect](size_t a_index) { a_pEffect->RemoveLightPart(a_index); },
+			[](Resource::EffectLightPart& a_part) { LightPartEdit(a_part); return false; })) _isChanged = true;
 
 		//------------------------------------------------------------------
 		// トレイルパーツ
 		//
 		// 動いた跡に残る帯(剣筋・ミサイルの光跡など)。点の履歴は実行中に TrailNode が持つ
 		//------------------------------------------------------------------
-		auto& _trailParts = a_pEffect->RefTrailParts();
-
-		Engine::EditorField::Header("Trail Parts");
-		Engine::EditorField::Text("%d / %d", static_cast<int>(_trailParts.size()), static_cast<int>(Resource::EFFECT_TRAIL_MAX));
-
-		// 上限まで来たら足せない(実体側のトレイルの席が固定長のため)
-		ImGui::BeginDisabled(_trailParts.size() >= Resource::EFFECT_TRAIL_MAX);
-		if (EditorField::CreateButton("Add Trail Part"))
-		{
-			a_pEffect->AddTrailPart();
-		}
-		ImGui::EndDisabled();
-
-		int _removeTrailIndex = -1;
-
-		for (size_t _i = 0; _i < _trailParts.size(); ++_i)
-		{
-			// 上のパーツと番号が被らないように、IDの土台をずらしておく
-			ImGui::PushID(static_cast<int>(_i + 2000));
-
-			const std::string _label = "Trail " + std::to_string(_i);
-			if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
-			{
-				if (EditorField::DeleteButton("Remove Part"))
-				{
-					_removeTrailIndex = static_cast<int>(_i);
-				}
-
-				if (TrailPartEdit(a_services, a_pEditContext, _trailParts[_i])) _isChanged = true;
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
-		}
-
-		if (_removeTrailIndex >= 0)
-		{
-			a_pEffect->RemoveTrailPart(static_cast<size_t>(_removeTrailIndex));
-		}
+		if (DrawPartList("Trail Parts", "Trail", a_pEffect->RefTrailParts(), Resource::EFFECT_TRAIL_MAX, 2000,
+			[a_pEffect]() { a_pEffect->AddTrailPart(); },
+			[a_pEffect](size_t a_index) { a_pEffect->RemoveTrailPart(a_index); },
+			[&](Resource::EffectTrailPart& a_part) { return TrailPartEdit(a_services, a_pEditContext, a_part); })) _isChanged = true;
 
 		//------------------------------------------------------------------
 		// 個体ごとのパラメータの結び付け
@@ -692,53 +624,7 @@ namespace Editor::Inspector
 		// 出す側(EffectOverrideComponent::params)が書いた値を、どこにどれだけ効かせるか。
 		// 倍率 = lerp(ScaleAtZero, ScaleAtOne, params[Param])。同じ先へ複数あれば掛け合わせる
 		//------------------------------------------------------------------
-		auto& _bindings = a_pEffect->RefParamBindings();
-
-		Engine::EditorField::Header("Parameters");
-		Engine::EditorField::HelpText("出す側が書いた値(0〜1)で、パーツの量や大きさを変える");
-		Engine::EditorField::Text("%d / %d", static_cast<int>(_bindings.size()), static_cast<int>(Resource::EFFECT_PARAM_BINDING_MAX));
-
-		ImGui::BeginDisabled(_bindings.size() >= Resource::EFFECT_PARAM_BINDING_MAX);
-		if (EditorField::CreateButton("Add Binding"))
-		{
-			a_pEffect->AddParamBinding();
-		}
-		ImGui::EndDisabled();
-
-		int _removeBindingIndex = -1;
-
-		for (size_t _i = 0; _i < _bindings.size(); ++_i)
-		{
-			// 上のパーツと番号が被らないように、IDの土台をずらしておく
-			ImGui::PushID(static_cast<int>(_i + Resource::EFFECT_PARTICLE_MAX + Resource::EFFECT_MESH_MAX + Resource::EFFECT_SOUND_MAX));
-
-			Resource::EffectParamBinding& _binding = _bindings[_i];
-			const std::string _label = "Binding " + std::to_string(_i) + " : Param " + std::to_string(_binding.paramIndex) + " -> " + Resource::ToString(_binding.target);
-			if (ImGui::TreeNodeEx(_label.c_str(), ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_Framed))
-			{
-				if (EditorField::DeleteButton("Remove Binding"))
-				{
-					_removeBindingIndex = static_cast<int>(_i);
-				}
-
-				Engine::EditorField::Field("Param", _binding.paramIndex, 1.0f, 0, static_cast<int>(Resource::EFFECT_PARAM_MAX) - 1);
-				Engine::EditorField::Tooltip("EffectOverrideComponent::params の何番を使うか");
-				Engine::EditorField::Field("Target", _binding.target);
-				Engine::EditorField::Field("PartIndex (-1=all)", _binding.partIndex, 1.0f, -1, 15);
-				Engine::EditorField::Tooltip("効かせるパーツの番号。-1 でその種類のパーツ全部");
-				Engine::EditorField::Field("ScaleAtZero", _binding.scaleAtZero, 0.01f);
-				Engine::EditorField::Field("ScaleAtOne", _binding.scaleAtOne, 0.01f);
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
-		}
-
-		if (_removeBindingIndex >= 0)
-		{
-			a_pEffect->RemoveParamBinding(static_cast<size_t>(_removeBindingIndex));
-		}
+		DrawParamBindings(*a_pEffect);
 
 		// 参照を差し替えたらハンドルを引き直す。
 		// 保存前でもエディター上ですぐ確認できるようにしておく

@@ -25,8 +25,6 @@ namespace Editor::Inspector
 	//======================================================================================
 	bool RenderingPipelineEditor::OnBeginDraw(EditorContext& a_editContext)
 	{
-		(void)a_editContext;
-
 		m_pAsset = nullptr;
 
 		auto& _manager = *a_editContext.pServices->pResourceManager;
@@ -476,10 +474,8 @@ namespace Editor::Inspector
 	// グラフの中
 	//
 	//======================================================================================
-	void RenderingPipelineEditor::OnDrawNodes(EditorContext& a_editContext)
+	void RenderingPipelineEditor::OnDrawNodes(EditorContext& /*a_editContext*/)
 	{
-		(void)a_editContext;
-
 		RenderGraph* _pGraph = m_pAsset->RefRenderGraph();
 
 		// まとまりは OnBeginDraw で組んである。ここは出したピンの印だけ
@@ -682,10 +678,8 @@ namespace Editor::Inspector
 	// 操作(EndNodeEditor の後でないと拾えないもの)
 	//
 	//======================================================================================
-	void RenderingPipelineEditor::OnPostDraw(EditorContext& a_editContext)
+	void RenderingPipelineEditor::OnPostDraw(EditorContext& /*a_editContext*/)
 	{
-		(void)a_editContext;
-
 		HandleDeleteSelection();
 		HandlePendingDeletePass();
 		HandleCreateLink();

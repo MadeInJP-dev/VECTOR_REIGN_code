@@ -886,6 +886,9 @@
     <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitter.cpp">
       <Filter>Graphics\Frame\DrawSubmitter</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\Frame\DrawSubmitter\DrawSubmitterUI.cpp">
+      <Filter>Graphics\Frame\DrawSubmitter</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\Frame\SceneView\SceneView.cpp">
       <Filter>Graphics\Frame\SceneView</Filter>
     </ClCompile>
@@ -1244,6 +1247,9 @@
     <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.cpp">
       <Filter>Resource\Manager\AssetDatabase</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabaseWatch.cpp">
+      <Filter>Resource\Manager\AssetDatabase</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.cpp">
       <Filter>Resource\Manager\AssetDatabase</Filter>
     </ClCompile>
@@ -1260,6 +1266,9 @@
       <Filter>Scene\SceneConfig</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManager.cpp">
+      <Filter>Scene\SceneManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Scene\SceneManager\SceneManagerPreLoad.cpp">
       <Filter>Scene\SceneManager</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Time\TimeManager.cpp">
@@ -1448,6 +1457,12 @@
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraph.cpp">
       <Filter>Graphics\RenderingPipeline\RenderGraph</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphValidate.cpp">
+      <Filter>Graphics\RenderingPipeline\RenderGraph</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\RenderGraphResolve.cpp">
+      <Filter>Graphics\RenderingPipeline\RenderGraph</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Engine\Graphics\RenderingPipeline\RenderGraph\Resource\ResourceRegistry.cpp">
       <Filter>Graphics\RenderingPipeline\RenderGraph\Resource</Filter>
     </ClCompile>
@@ -1476,6 +1491,9 @@
       <Filter>Graphics\RenderingPipeline\RenderGraph\RenderGraphCompiler</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Physics\PhysicsWorld.cpp">
+      <Filter>Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Physics\PhysicsWorldQuery.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Physics\PhysicsEngine.cpp">
@@ -2144,6 +2162,9 @@
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabase.h">
       <Filter>Resource\Manager\AssetDatabase</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetDatabaseInternal.h">
+      <Filter>Resource\Manager\AssetDatabase</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\AssetDatabase\AssetMetaIO.h">
       <Filter>Resource\Manager\AssetDatabase</Filter>
     </ClInclude>
@@ -2151,6 +2172,9 @@
       <Filter>Resource\Manager\AssetDatabase</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.h">
+      <Filter>Resource\Manager\ResourceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceManager.inl">
       <Filter>Resource\Manager\ResourceManager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Resource\Manager\ResourceManager\ResourceTypeList.h">
@@ -2448,6 +2472,9 @@
       <Filter>Physics\Core\PhysicsObjectLayerPairFilter</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Physics\Internal\JoltMath.h">
+      <Filter>Physics\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Physics\Internal\JoltShapeUtil.h">
       <Filter>Physics\Internal</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Physics\Core\ColliderShapeType.h">

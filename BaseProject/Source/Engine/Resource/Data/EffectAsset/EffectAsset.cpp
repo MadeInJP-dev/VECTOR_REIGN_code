@@ -319,193 +319,56 @@ namespace Engine::Resource
 	//======================================================================================
 	// EffectAsset : 保存・読み込み
 	//======================================================================================
+	namespace
+	{
+		//==================================================================================
+		// パーツの並びを1つ読み書きする
+		//
+		// ファイルに入っている数はそのまま読み切ってから、上限で切り捨てる。
+		// 途中で打ち切るとバイナリの読み位置がずれて、後ろに続く並びまで壊れる
+		//==================================================================================
+		template<typename TPart>
+		void ArchivePartArray(Persistence::Archive& a_ar, const char* a_name, std::vector<TPart>& a_parts, size_t a_max)
+		{
+			size_t _count = a_parts.size();
+			if (!a_ar.BeginArray(a_name, _count)) return;
+
+			if (a_ar.IsLoading())
+			{
+				a_parts.assign(_count, TPart{});
+			}
+
+			for (size_t _i = 0; _i < _count; ++_i)
+			{
+				if (a_ar.BeginObject(_i))
+				{
+					a_parts[_i].Archive(a_ar);
+					a_ar.EndObject();
+				}
+			}
+			a_ar.EndArray();
+
+			if (a_ar.IsLoading() && a_parts.size() > a_max)
+			{
+				a_parts.resize(a_max);
+			}
+		}
+	}
+
 	void EffectAsset::Archive(Persistence::Archive& a_ar)
 	{
 		a_ar.StringField("Name", m_name);
 
-		//------------------------------------------------------------------
-		// パーティクル
-		//
-		// 個数から書くので、パーツを増やしても既存のファイルは読める
-		// (中身の並びを変えた場合はバイナリが崩れるので作り直しが要る)
-		//------------------------------------------------------------------
-		size_t _particleCount = m_particleParts.size();
-		if (a_ar.BeginArray("ParticleParts", _particleCount))
-		{
-			// ファイルに入っている数はそのまま読み切る。
-			// 上限超過をここで打ち切るとバイナリの読み位置がずれて、
-			// 後ろに続くメッシュパーツまで壊れる
-			if (a_ar.IsLoading())
-			{
-				m_particleParts.assign(_particleCount, EffectParticlePart{});
-			}
-
-			for (size_t _i = 0; _i < _particleCount; ++_i)
-			{
-				if (a_ar.BeginObject(_i))
-				{
-					m_particleParts[_i].Archive(a_ar);
-					a_ar.EndObject();
-				}
-			}
-			a_ar.EndArray();
-
-			// 読み切ってから切り捨てる。
-			// 実体側(EffectInstance)の進行状態が固定長なので、上限を超えたぶんは動かせない
-			if (a_ar.IsLoading() && m_particleParts.size() > EFFECT_PARTICLE_MAX)
-			{
-				m_particleParts.resize(EFFECT_PARTICLE_MAX);
-			}
-		}
-
-		//------------------------------------------------------------------
-		// メッシュ
-		//------------------------------------------------------------------
-		size_t _meshCount = m_meshParts.size();
-		if (a_ar.BeginArray("MeshParts", _meshCount))
-		{
-			if (a_ar.IsLoading())
-			{
-				m_meshParts.assign(_meshCount, EffectMeshPart{});
-			}
-
-			for (size_t _i = 0; _i < _meshCount; ++_i)
-			{
-				if (a_ar.BeginObject(_i))
-				{
-					m_meshParts[_i].Archive(a_ar);
-					a_ar.EndObject();
-				}
-			}
-			a_ar.EndArray();
-
-			if (a_ar.IsLoading() && m_meshParts.size() > EFFECT_MESH_MAX)
-			{
-				m_meshParts.resize(EFFECT_MESH_MAX);
-			}
-		}
-
-		//------------------------------------------------------------------
-		// サウンド
-		//
-		// 後から足した並びなので、必ず末尾に置くこと。
-		// JSON は「SoundParts が無ければ音なし」で素通しできるが、
-		// バイナリはキーを持たない順次読みなので、途中に挿すと
-		// 保存済みの .obeffect が全部ずれる
-		//------------------------------------------------------------------
-		size_t _soundCount = m_soundParts.size();
-		if (a_ar.BeginArray("SoundParts", _soundCount))
-		{
-			if (a_ar.IsLoading())
-			{
-				m_soundParts.assign(_soundCount, EffectSoundPart{});
-			}
-
-			for (size_t _i = 0; _i < _soundCount; ++_i)
-			{
-				if (a_ar.BeginObject(_i))
-				{
-					m_soundParts[_i].Archive(a_ar);
-					a_ar.EndObject();
-				}
-			}
-			a_ar.EndArray();
-
-			// 実体側(EffectInstance)の声の席が固定長なので、超えたぶんは鳴らせない
-			if (a_ar.IsLoading() && m_soundParts.size() > EFFECT_SOUND_MAX)
-			{
-				m_soundParts.resize(EFFECT_SOUND_MAX);
-			}
-		}
-
-		//------------------------------------------------------------------
-		// 個体ごとのパラメータの結び付け
-		//
-		// 後から足した並びなので、必ず末尾に置くこと(サウンドと同じ理由)
-		//------------------------------------------------------------------
-		size_t _bindingCount = m_paramBindings.size();
-		if (a_ar.BeginArray("ParamBindings", _bindingCount))
-		{
-			if (a_ar.IsLoading())
-			{
-				m_paramBindings.assign(_bindingCount, EffectParamBinding{});
-			}
-
-			for (size_t _i = 0; _i < _bindingCount; ++_i)
-			{
-				if (a_ar.BeginObject(_i))
-				{
-					m_paramBindings[_i].Archive(a_ar);
-					a_ar.EndObject();
-				}
-			}
-			a_ar.EndArray();
-
-			if (a_ar.IsLoading() && m_paramBindings.size() > EFFECT_PARAM_BINDING_MAX)
-			{
-				m_paramBindings.resize(EFFECT_PARAM_BINDING_MAX);
-			}
-		}
-
-		//------------------------------------------------------------------
-		// ライト
-		//
-		// 後から足した並びなので、必ず末尾に置くこと(サウンドと同じ理由)
-		//------------------------------------------------------------------
-		size_t _lightCount = m_lightParts.size();
-		if (a_ar.BeginArray("LightParts", _lightCount))
-		{
-			if (a_ar.IsLoading())
-			{
-				m_lightParts.assign(_lightCount, EffectLightPart{});
-			}
-
-			for (size_t _i = 0; _i < _lightCount; ++_i)
-			{
-				if (a_ar.BeginObject(_i))
-				{
-					m_lightParts[_i].Archive(a_ar);
-					a_ar.EndObject();
-				}
-			}
-			a_ar.EndArray();
-
-			// 実体側(EffectInstance)のライトの席が固定長なので、超えたぶんは出せない
-			if (a_ar.IsLoading() && m_lightParts.size() > EFFECT_POINTLIGHT_MAX)
-			{
-				m_lightParts.resize(EFFECT_POINTLIGHT_MAX);
-			}
-		}
-
-		//------------------------------------------------------------------
-		// トレイル
-		//
-		// 後から足した並びなので、必ず末尾に置くこと(サウンドと同じ理由)
-		//------------------------------------------------------------------
-		size_t _trailCount = m_trailParts.size();
-		if (a_ar.BeginArray("TrailParts", _trailCount))
-		{
-			if (a_ar.IsLoading())
-			{
-				m_trailParts.assign(_trailCount, EffectTrailPart{});
-			}
-
-			for (size_t _i = 0; _i < _trailCount; ++_i)
-			{
-				if (a_ar.BeginObject(_i))
-				{
-					m_trailParts[_i].Archive(a_ar);
-					a_ar.EndObject();
-				}
-			}
-			a_ar.EndArray();
-
-			// 実体側(EffectInstance)のトレイルの席が固定長なので、超えたぶんは引けない
-			if (a_ar.IsLoading() && m_trailParts.size() > EFFECT_TRAIL_MAX)
-			{
-				m_trailParts.resize(EFFECT_TRAIL_MAX);
-			}
-		}
+		// 並びは個数から書くので、パーツを増やしても既存のファイルは読める。
+		// バイナリはキーを持たない順次読みなので、並びを足すときは必ず末尾へ
+		// (中身の並びを変えた場合はバイナリが崩れるので作り直しが要る)。
+		// 上限はどれも実体側(EffectInstance)の進行状態が固定長だから
+		ArchivePartArray(a_ar, "ParticleParts", m_particleParts, EFFECT_PARTICLE_MAX);
+		ArchivePartArray(a_ar, "MeshParts", m_meshParts, EFFECT_MESH_MAX);
+		ArchivePartArray(a_ar, "SoundParts", m_soundParts, EFFECT_SOUND_MAX);
+		ArchivePartArray(a_ar, "ParamBindings", m_paramBindings, EFFECT_PARAM_BINDING_MAX);
+		ArchivePartArray(a_ar, "LightParts", m_lightParts, EFFECT_POINTLIGHT_MAX);
+		ArchivePartArray(a_ar, "TrailParts", m_trailParts, EFFECT_TRAIL_MAX);
 
 		//------------------------------------------------------------------
 		// パーティクルパーツの、動きに合わせて出す設定

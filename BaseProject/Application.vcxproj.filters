@@ -533,6 +533,9 @@
     <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.cpp">
       <Filter>Object\Sequence\Stage\SceneSequence</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequenceEditor.cpp">
+      <Filter>Object\Sequence\Stage\SceneSequence</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Application\Object\Sequence\Menu\TitleSequence\TitleSequence.cpp">
       <Filter>Object\Sequence\Menu\TitleSequence</Filter>
     </ClCompile>
@@ -1002,6 +1005,18 @@
       <Filter>Systems\Boid</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerDeath.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerBody.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerSpawn.cpp">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerEditor.cpp">
       <Filter>Object\Controller\SwarmBossController</Filter>
     </ClCompile>
     <ClCompile Include="Source\Application\Systems\Boid\PlatoonFollowSystem.cpp">
@@ -2027,6 +2042,9 @@
       <Filter>Components\Boid</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.h">
+      <Filter>Object\Controller\SwarmBossController</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerShared.h">
       <Filter>Object\Controller\SwarmBossController</Filter>
     </ClInclude>
     <ClInclude Include="Source\Application\Systems\Boid\PlatoonFollowSystem.h">

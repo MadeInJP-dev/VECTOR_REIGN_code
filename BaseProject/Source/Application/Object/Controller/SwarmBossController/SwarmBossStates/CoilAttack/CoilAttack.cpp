@@ -139,103 +139,20 @@ namespace App::Object
 
 		switch (m_phase)
 		{
-		//--------------------------------------------------------------
-		// 輪に入る : 輪の上で一番近い点(中心から見て今の自分側)へ向かう。
-		// 輪に入るまでは中心をプレイヤーにぴったり付ける
-		//--------------------------------------------------------------
 		case EPhase::Approach:
-		{
-			m_center = m_playerPos;
-
-			Math::Vector3 _out = _pos - m_center;
-			_out.y = 0.0f;
-			if (_out.LengthSquared() <= 1e-6f) _out = Math::Vector3(1.0f, 0.0f, 0.0f);
-			_out.Normalize();
-
-			Math::Vector3 _entry = m_center + _out * m_radius;
-			_entry.y = m_groundHeight + CalcHeight(0.0f);
-
-			const Math::Vector3 _toEntry = _entry - _pos;
-			_intent = ScaledDir(_toEntry, std::max(m_approachSpeedScale, 0.0f));
-
-			if (_toEntry.Length() <= m_arriveDistance || m_phaseTime >= m_approachMaxTime)
-			{
-				// 輪の上の、今の自分に一番近い角度から回り始める
-				m_angle = std::atan2(_out.z, _out.x);
-
-				// 回る向きは今進んでいる向きに近い方(急に折り返さないように)
-				m_turnSign = (Math::Random::Float(0.0f, 1.0f) < 0.5f) ? 1.0f : -1.0f;
-				if (_world.HasComponent<Component::ActualVelocityComponent>(_leader))
-				{
-					const Math::Vector3 _vel = _world.RefData<Component::ActualVelocityComponent>(_leader)->value;
-					const Math::Vector3 _tangent(-std::sin(m_angle), 0.0f, std::cos(m_angle));
-					const float _side = _vel.Dot(_tangent);
-					if (std::fabs(_side) > 1e-3f) m_turnSign = (_side >= 0.0f) ? 1.0f : -1.0f;
-				}
-
-				// 巻き始めてから切り離しを始めるまでの時間。以降は間隔ごと
-				m_launchTimer = std::max(m_launchStartDelay, 0.0f);
-
-				// 巻き始めた瞬間に鳴く
-				a_context.cry = ESwarmBossCry::Attack;
-
-				ChangePhase(EPhase::Coil);
-			}
+			_intent = UpdateApproach(a_context, _world, _leader, _pos);
 			break;
-		}
-
-		//--------------------------------------------------------------
-		// 巻く : 輪の上を進む目標点を追う
-		//
-		//   入力 = 目標点の速度 / moveSpeed  +  目標点とのずれ × 詰める強さ / moveSpeed
-		//
-		// 目標点は水平にはリーダーの速さで輪を回り、高さは正弦波で地面と上を行き来する
-		//--------------------------------------------------------------
 		case EPhase::Coil:
 		{
-			// 中心をプレイヤーへゆっくり寄せる(高さは使わない)
-			const float _follow = std::clamp(m_centerFollowGain * _dt, 0.0f, 1.0f);
-			m_center.x += (m_playerPos.x - m_center.x) * _follow;
-			m_center.z += (m_playerPos.z - m_center.z) * _follow;
-
-			const float _speed = _moveSpeed * std::max(m_coilSpeedScale, 0.0f);
-			if (m_radius > 1e-3f)
-			{
-				m_angle += m_turnSign * (_speed / m_radius) * _dt;
-				m_angle  = std::remainder(m_angle, DirectX::XM_2PI);	// 長く回っても精度が落ちないように畳む
-			}
-
-			const float _cos = std::cos(m_angle);
-			const float _sin = std::sin(m_angle);
-
-			Math::Vector3 _target = m_center + Math::Vector3(_cos, 0.0f, _sin) * m_radius;
-			_target.y = m_groundHeight + CalcHeight(m_phaseTime);
-
-			const Math::Vector3 _targetVel =
-				Math::Vector3(-_sin, 0.0f, _cos) * (m_turnSign * _speed) +
-				Math::Vector3(0.0f, CalcHeightSpeed(m_phaseTime), 0.0f);
-
-			if (_moveSpeed > 0.0f)
-			{
-				_intent = _targetVel / _moveSpeed + (_target - _pos) * (m_followGain / _moveSpeed);
-			}
-
-			// 頭の小隊長から尾へ順番に、1体ずつ切り離す
-			m_launchTimer -= _dt;
-			while (m_launchTimer <= 0.0f)
-			{
-				ReserveLaunch(a_context);
-				m_launchTimer += std::max(m_launchInterval, 0.01f);	// 0だと止まらないので下限を入れる
-			}
-
-			if (m_phaseTime >= m_coilTime)
+			bool _isFinished = false;
+			_intent = UpdateCoil(a_context, _pos, _moveSpeed, _dt, _isFinished);
+			if (_isFinished)
 			{
 				Finish(a_context);
 				return;
 			}
 			break;
 		}
-
 		default:
 			break;
 		}
@@ -244,6 +161,104 @@ namespace App::Object
 
 		WriteMissileResource(a_context);
 		DrawRing(a_context);
+	}
+
+	//======================================================================================
+	// 輪に入る : 輪の上で一番近い点(中心から見て今の自分側)へ向かう。
+	// 輪に入るまでは中心をプレイヤーにぴったり付ける
+	//======================================================================================
+	Math::Vector3 SwarmBossCoilAttackState::UpdateApproach(SwarmBossStateContext& a_context, Engine::ECS::World& a_world, Engine::ECS::Entity a_leader, const Math::Vector3& a_pos)
+	{
+		m_center = m_playerPos;
+
+		Math::Vector3 _out = a_pos - m_center;
+		_out.y = 0.0f;
+		if (_out.LengthSquared() <= 1e-6f) _out = Math::Vector3(1.0f, 0.0f, 0.0f);
+		_out.Normalize();
+
+		Math::Vector3 _entry = m_center + _out * m_radius;
+		_entry.y = m_groundHeight + CalcHeight(0.0f);
+
+		const Math::Vector3 _toEntry = _entry - a_pos;
+		const Math::Vector3 _intent = ScaledDir(_toEntry, std::max(m_approachSpeedScale, 0.0f));
+
+		if (_toEntry.Length() <= m_arriveDistance || m_phaseTime >= m_approachMaxTime)
+		{
+			// 輪の上の、今の自分に一番近い角度から回り始める
+			m_angle = std::atan2(_out.z, _out.x);
+
+			// 回る向きは今進んでいる向きに近い方(急に折り返さないように)
+			m_turnSign = (Math::Random::Float(0.0f, 1.0f) < 0.5f) ? 1.0f : -1.0f;
+			if (a_world.HasComponent<Component::ActualVelocityComponent>(a_leader))
+			{
+				const Math::Vector3 _vel = a_world.RefData<Component::ActualVelocityComponent>(a_leader)->value;
+				const Math::Vector3 _tangent(-std::sin(m_angle), 0.0f, std::cos(m_angle));
+				const float _side = _vel.Dot(_tangent);
+				if (std::fabs(_side) > 1e-3f) m_turnSign = (_side >= 0.0f) ? 1.0f : -1.0f;
+			}
+
+			// 巻き始めてから切り離しを始めるまでの時間。以降は間隔ごと
+			m_launchTimer = std::max(m_launchStartDelay, 0.0f);
+
+			// 巻き始めた瞬間に鳴く
+			a_context.cry = ESwarmBossCry::Attack;
+
+			ChangePhase(EPhase::Coil);
+		}
+		return _intent;
+	}
+
+	//======================================================================================
+	// 巻く : 輪の上を進む目標点を追う
+	//
+	//   入力 = 目標点の速度 / moveSpeed  +  目標点とのずれ × 詰める強さ / moveSpeed
+	//
+	// 目標点は水平にはリーダーの速さで輪を回り、高さは正弦波で地面と上を行き来する
+	//======================================================================================
+	Math::Vector3 SwarmBossCoilAttackState::UpdateCoil(SwarmBossStateContext& a_context, const Math::Vector3& a_pos, float a_moveSpeed, float a_dt, bool& a_refIsFinished)
+	{
+		Math::Vector3 _intent = {};
+
+		// 中心をプレイヤーへゆっくり寄せる(高さは使わない)
+		const float _follow = std::clamp(m_centerFollowGain * a_dt, 0.0f, 1.0f);
+		m_center.x += (m_playerPos.x - m_center.x) * _follow;
+		m_center.z += (m_playerPos.z - m_center.z) * _follow;
+
+		const float _speed = a_moveSpeed * std::max(m_coilSpeedScale, 0.0f);
+		if (m_radius > 1e-3f)
+		{
+			m_angle += m_turnSign * (_speed / m_radius) * a_dt;
+			m_angle  = std::remainder(m_angle, DirectX::XM_2PI);	// 長く回っても精度が落ちないように畳む
+		}
+
+		const float _cos = std::cos(m_angle);
+		const float _sin = std::sin(m_angle);
+
+		Math::Vector3 _target = m_center + Math::Vector3(_cos, 0.0f, _sin) * m_radius;
+		_target.y = m_groundHeight + CalcHeight(m_phaseTime);
+
+		const Math::Vector3 _targetVel =
+			Math::Vector3(-_sin, 0.0f, _cos) * (m_turnSign * _speed) +
+			Math::Vector3(0.0f, CalcHeightSpeed(m_phaseTime), 0.0f);
+
+		if (a_moveSpeed > 0.0f)
+		{
+			_intent = _targetVel / a_moveSpeed + (_target - a_pos) * (m_followGain / a_moveSpeed);
+		}
+
+		// 頭の小隊長から尾へ順番に、1体ずつ切り離す
+		m_launchTimer -= a_dt;
+		while (m_launchTimer <= 0.0f)
+		{
+			ReserveLaunch(a_context);
+			m_launchTimer += std::max(m_launchInterval, 0.01f);	// 0だと止まらないので下限を入れる
+		}
+
+		if (m_phaseTime >= m_coilTime)
+		{
+			a_refIsFinished = true;
+		}
+		return _intent;
 	}
 
 	void SwarmBossCoilAttackState::Exit(SwarmBossStateContext& a_context)

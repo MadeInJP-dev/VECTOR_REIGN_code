@@ -94,6 +94,10 @@
     <ClCompile Include="Source\Application\Game\InputActions\InputManager\InputActionManager.cpp" />
     <ClCompile Include="Source\Application\Game\UserData\UserData.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerDeath.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerBody.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerSpawn.cpp" />
+    <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerEditor.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack\DiveAttack.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\CoilAttack\CoilAttack.cpp" />
     <ClCompile Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Reorganize\Reorganize.cpp" />
@@ -122,6 +126,7 @@
     <ClCompile Include="Source\Application\Object\UI\HUD\HitEffectHUD\HitEffectHUD.cpp" />
     <ClCompile Include="Source\Application\Object\UI\HUD\BattleHUD\BattleHUD.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequence.cpp" />
+    <ClCompile Include="Source\Application\Object\Sequence\Stage\SceneSequence\SceneSequenceEditor.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBase.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseInspector.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIBaseMerge.cpp" />
@@ -373,6 +378,7 @@
     <ClInclude Include="Source\Application\Game\InputActions\InputManager\InputActionManager.h" />
     <ClInclude Include="Source\Application\Game\UserData\UserData.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossController.h" />
+    <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossControllerShared.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\DiveAttack\DiveAttack.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\CoilAttack\CoilAttack.h" />
     <ClInclude Include="Source\Application\Object\Controller\SwarmBossController\SwarmBossStates\Reorganize\Reorganize.h" />

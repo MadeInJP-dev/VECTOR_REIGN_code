@@ -221,6 +221,9 @@
     <ClCompile Include="Source\Editor\Helper\EditorField.cpp">
       <Filter>Helper</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Editor\Helper\EditorFieldAsset.cpp">
+      <Filter>Helper</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Editor\ImGui\ImGuiContext.cpp">
       <Filter>ImGui</Filter>
     </ClCompile>
@@ -338,6 +341,9 @@
     <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanel.cpp">
       <Filter>Panel\SceneViewPanel</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Editor\Panel\SceneViewPanel\SceneViewPanelHUD.cpp">
+      <Filter>Panel\SceneViewPanel</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Editor\Profiler\Profiler.cpp">
       <Filter>Profiler</Filter>
     </ClCompile>
@@ -428,6 +434,9 @@
     </ClInclude>
     <ClInclude Include="Source\Editor\EditorPCH.h" />
     <ClInclude Include="Source\Editor\Helper\EditorHelper.h">
+      <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Editor\Helper\EditorFieldInternal.h">
       <Filter>Helper</Filter>
     </ClInclude>
     <ClInclude Include="Source\Editor\ImGui\ImGuiContext.h">
