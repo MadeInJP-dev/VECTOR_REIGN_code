@@ -128,6 +128,8 @@
 #include "Application/Systems/Effect/GroundImpulseEmitSystem.h"
 #include "Application/Systems/Effect/GroundDustEmitterSystem.h"
 #include "Application/Systems/UI/HUDGatherSystem.h"
+#include "Application/Systems/Boid/Spatial/BoidRegisterSpatialSystem.h"
+#include "Application/Systems/Boid/Spatial/BoidSpatialSteeringSystem.h"
 
 namespace App::GameModule
 {
@@ -385,6 +387,10 @@ namespace App::GameModule
 			a_world.RegisterSystem<System::SearchGroundSystem>();
 			// ワームの体(ボイド)から上下にレイを打ち、地表へ砂埃を炊く(設定は SwarmBossController)
 			a_world.RegisterSystem<System::BoidGroundEffectSystem>();
+
+			// 空間分割系
+			a_world.RegisterSystem<System::BoidRegisterSpatialSystem>();		// ボイド空間に登録
+			a_world.RegisterSystem<System::BoidSpatialSteeringSystem>();		// ボイドの移動ベクトルを求める
 		}
 
 		// 砂埃・破片・死亡モーション・単発エフェクト

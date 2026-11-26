@@ -412,6 +412,18 @@
     <Filter Include="Systems\Camera\TPS">
       <UniqueIdentifier>{ffca7971-c4a4-4d46-bf5f-4ffde1105f92}</UniqueIdentifier>
     </Filter>
+    <Filter Include="WorldResource\Boid">
+      <UniqueIdentifier>{482797d5-6cc2-4caa-805f-66d5ccf67af4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components\Boid\Tag">
+      <UniqueIdentifier>{7eeb137d-57e5-4d62-8b82-bc899132e6ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Systems\Boid\Spatial">
+      <UniqueIdentifier>{8d034319-71e3-4e2c-a0e8-b1f6393dd442}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components\Boid\Spatial">
+      <UniqueIdentifier>{f46d3ab0-22ad-4be5-9a2d-06bf8ecfa741}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Application\AppPCH.cpp" />
@@ -1135,6 +1147,15 @@
     </ClCompile>
     <ClCompile Include="Source\Application\Object\Core\EmptyObject\EmptyObject.cpp">
       <Filter>Object\Core\EmptyObject</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\WorldResource\Boid\BoidSpatialPartitioning.cpp">
+      <Filter>WorldResource\Boid</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Boid\Spatial\BoidRegisterSpatialSystem.cpp">
+      <Filter>Systems\Boid\Spatial</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Application\Systems\Boid\Spatial\BoidSpatialSteeringSystem.cpp">
+      <Filter>Systems\Boid\Spatial</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2283,6 +2304,24 @@
     </ClInclude>
     <ClInclude Include="Source\Application\Object\Core\EmptyObject\EmptyObject.h">
       <Filter>Object\Core\EmptyObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\WorldResource\Boid\BoidSpatialPartitioning.h">
+      <Filter>WorldResource\Boid</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Boid\Tag\FishTestTag.h">
+      <Filter>Components\Boid\Tag</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Boid\Spatial\BoidRegisterSpatialSystem.h">
+      <Filter>Systems\Boid\Spatial</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Boid\Spatial\BoidSpatialComponent.h">
+      <Filter>Components\Boid\Spatial</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Systems\Boid\Spatial\BoidSpatialSteeringSystem.h">
+      <Filter>Systems\Boid\Spatial</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Application\Components\Boid\Spatial\BoidSpatialSteeringParamsComponent.h">
+      <Filter>Components\Boid\Spatial</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -20,6 +20,8 @@
 #include "Application/WorldResource/RadialBlurShakeResource.h"
 #include "Application/WorldResource/CameraShakeResource.h"
 
+#include "Application/WorldResource/Boid/BoidSpatialPartitioning.h"
+
 #include "../../Engine/Graphics/Animation/AnimatorInstance/AnimatorInstance.h"
 
 namespace App::GameModule
@@ -64,8 +66,11 @@ namespace App::GameModule
 		// 単発エフェクトのイベント(SimpleDeathMotionSystem などが積み、OneShotEffectSystem が出す)
 		a_world.AddResource<WorldResource::OneShotEffectEventResource>();
 
-		// 初期化
+		a_world.AddResource<WorldResource::BoidSpatialPartitioning>();
 
+		//-----------------------------------------------------------------------------------------------------
+		// 初期化
+		//-----------------------------------------------------------------------------------------------------
 		a_world.RefResource<Engine::ECS::HierarchyResource>().isDirty = true;
 
 		// 1フレーム分のヒット数はたかが知れているので少なめに確保
@@ -77,5 +82,8 @@ namespace App::GameModule
 		a_world.RefResource<WorldResource::WormWaveResource>().Reserve(16);
 		// 切り離しの要求は1フレームに数件
 		a_world.RefResource<WorldResource::SwarmMissileResource>().Reserve(16);
+
+		// ボイド空間構築
+		a_world.RefResource<WorldResource::BoidSpatialPartitioning>().Init({ 0,0,0 }, 10);
 	}
 }

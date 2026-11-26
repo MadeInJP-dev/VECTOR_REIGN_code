@@ -78,6 +78,8 @@
     <ClCompile Include="Source\Application\Object\Core\EmptyObject\EmptyObject.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\NumericMutate.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Widget\VariableMutate\ScrollBar\ScrollBar.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\Spatial\BoidRegisterSpatialSystem.cpp" />
+    <ClCompile Include="Source\Application\Systems\Boid\Spatial\BoidSpatialSteeringSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Effect\EffectEventSystem.cpp" />
     <ClCompile Include="Source\Application\Systems\Render\GroundEffectSetSystem.cpp" />
     <ClCompile Include="Source\Application\App.cpp" />
@@ -316,8 +318,12 @@
     <ClCompile Include="Source\Application\Object\UI\Widget\UIScrollHandle\UIScrollHandle.cpp" />
     <ClCompile Include="Source\Application\Object\UI\Core\UIScreen.cpp" />
     <ClCompile Include="Source\Application\Object\Sequence\Core\SequenceBase.cpp" />
+    <ClCompile Include="Source\Application\WorldResource\Boid\BoidSpatialPartitioning.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Application\Components\Boid\Spatial\BoidSpatialComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\Spatial\BoidSpatialSteeringParamsComponent.h" />
+    <ClInclude Include="Source\Application\Components\Boid\Tag\FishTestTag.h" />
     <ClInclude Include="Source\Application\Object\Core\EmptyObject\EmptyObject.h" />
     <ClInclude Include="Source\Application\Object\UI\Decoration\UIDecorationDrawContext.h" />
     <ClInclude Include="Source\Application\Object\UI\Widget\VariableMutate\NumericMutate.h" />
@@ -325,6 +331,8 @@
     <ClInclude Include="Source\Application\AppPCH.h" />
     <ClInclude Include="Source\Application\AppCommon.h" />
     <ClInclude Include="Source\Application\Components\Effect\EffectEventsComponent.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\Spatial\BoidRegisterSpatialSystem.h" />
+    <ClInclude Include="Source\Application\Systems\Boid\Spatial\BoidSpatialSteeringSystem.h" />
     <ClInclude Include="Source\Application\Systems\Effect\EffectEventSystem.h" />
     <ClInclude Include="Source\Application\Components\Effect\GroundEffectTag.h" />
     <ClInclude Include="Source\Application\Systems\Render\GroundEffectSetSystem.h" />
@@ -336,6 +344,7 @@
     <ClInclude Include="Source\Application\Components\Character\SimpleDeathMotionComponent.h" />
     <ClInclude Include="Source\Application\Components\Character\DeathMotionComponent.h" />
     <ClInclude Include="Source\Application\Components\Character\DeathSmokeTag.h" />
+    <ClInclude Include="Source\Application\WorldResource\Boid\BoidSpatialPartitioning.h" />
     <ClInclude Include="Source\Application\WorldResource\OneShotEffectEventResource.h" />
     <ClInclude Include="Source\Application\Systems\Character\SimpleDeathMotionSystem.h" />
     <ClInclude Include="Source\Application\Components\Character\HPScaleEffectComponent.h" />

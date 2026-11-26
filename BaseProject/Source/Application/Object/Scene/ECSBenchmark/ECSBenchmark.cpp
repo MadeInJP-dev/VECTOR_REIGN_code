@@ -20,6 +20,9 @@
 #include "Application/Components/Boid/BoidMembershipComponent.h"
 #include "Application/Components/Boid/BoidTargetComponent.h"
 
+#include "Application/Components/Boid/Spatial/BoidSpatialComponent.h"
+#include "Application/Components/Boid/Spatial/BoidSpatialSteeringParamsComponent.h"
+
 #include <ctime>
 #include <format>
 
@@ -214,7 +217,8 @@ namespace App::Object
 		while (m_fishNum < _targetNum)
 		{
 			const uint32_t _num = (std::min)(_fishPerSchool, _targetNum - m_fishNum);
-			AddSchool(_world, _num);
+			//AddSchool(_world, _num);
+			AddSpatialBoids(_world, _num);
 		}
 		const auto _end = std::chrono::steady_clock::now();
 
@@ -717,6 +721,59 @@ namespace App::Object
 
 		_file << _out;
 		m_isReportWritten = (m_state == EState::Done);
+	}
+
+	void ECSBenchmark::AddSpatialBoids(Engine::ECS::World& a_world, uint32_t a_fishNum)
+	{
+		using namespace App::Component;
+
+		Math::Vector3 _center = {};
+
+		// ボイド単体
+		const Engine::ECS::Signature _fishSig = MakeSignature<
+			LocalTransformComponent,
+			WorldMatrixComponent,
+			ModelComponent,
+			DesiredVelocityComponent,
+			AlignToVelocityComponent,
+			BoidSpatialComponent,
+			BoidSpatialSteeringParamsComponent,
+			Engine::ECS::TransientTag>(a_world);
+
+		// 群れごとにカラー分け
+		const Math::Color _color = HueToColor(Random01(m_randomState));
+
+		for (uint32_t _i = 0; _i < a_fishNum; ++_i)
+		{
+			const Engine::ECS::Entity _fish = a_world.CreateEntity(_fishSig);
+			m_fishNum++;
+			if (_fish == Engine::ECS::Limits::INVALID_ENTITY) continue;
+
+			LocalTransformComponent& _trs = *a_world.RefData<LocalTransformComponent>(_fish);
+			_trs.pos = _center + RandomInSphere(m_randomState, m_spawnRadius);
+			_trs.scale = Math::Vector3(m_fishScale, m_fishScale * 0.5f, m_fishScale * 1.6f);	// 進む向き(Z)へ細長く
+			_trs.isDirty = true;
+
+			ModelComponent& _model = *a_world.RefData<ModelComponent>(_fish);
+			_model.modelGUID = m_fishModelGUID;
+			_model.colorScale = _color;
+			a_world.RefData<DesiredVelocityComponent>(_fish)->value = RandomInSphere(m_randomState, m_fishSpeed * 0.5f);
+
+			// ボイドパラメーター設定
+			BoidSpatialSteeringParamsComponent& _params = *a_world.RefData<BoidSpatialSteeringParamsComponent>(_fish);
+			_params.maxSpeed = 30;
+
+			_params.gridRadius = 1;
+			_params.maxSteeringForce = m_fishSpeed * 2.0f;
+
+			// 近傍判定
+			_params.separationDistance = 5.0f;
+			_params.separationWeight = 80.0f;
+
+			_params.neighborDistance = 10.0f;
+			_params.alignmentWeight = 5.0f;
+			_params.cohesionWeight = 1.0f;
+		}
 	}
 
 	//======================================================================================

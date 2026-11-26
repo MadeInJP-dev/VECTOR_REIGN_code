@@ -121,6 +121,8 @@
 #include "Application/Components/Effect/EffectEventsComponent.h"
 #include "Engine/Graphics/Raytracing/DynamicRaytracingData.h"
 #include "Application/Systems/Weapon/WeaponMuzzleSystem.h"
+#include "Application/Components/Boid/Spatial/BoidSpatialComponent.h"
+#include "Application/Components/Boid/Spatial/BoidSpatialSteeringParamsComponent.h"
 
 namespace App::GameModule
 {
@@ -305,6 +307,10 @@ namespace App::GameModule
 			a_registry.RegisterType<Component::SearchGroundComponent>("SearchGroundComponent");
 			// ワームの体(ボイド)が砂埃を炊く番を待つ時間。付けるのは SwarmBossController
 			a_registry.RegisterType<Component::WarmGroundEffectComponent>("WarmGroundEffectComponent");
+			
+			// 空間分割系
+			a_registry.RegisterType<Component::BoidSpatialComponent>("BoidSpatialComponent");
+			a_registry.RegisterType<Component::BoidSpatialSteeringParamsComponent>("BoidSpatialSteeringParamsComponent");
 		}
 
 		// 破片・死亡モーション・地面の演出ほか

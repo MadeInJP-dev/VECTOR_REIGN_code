@@ -151,6 +151,10 @@ namespace App::Object
 		// 結果を ECSBenchmarkReport.txt へ書き出す(全段ぶんを書き直す)
 		void WriteReport(const Engine::GameObject::ObjectContext& a_context);
 
+
+		// ボイドの追加 : 空間分割用ボイド出現
+		void AddSpatialBoids(Engine::ECS::World& a_world, uint32_t a_fishNum);
+
 	private:
 
 		//-------------------------------------------------------------------
