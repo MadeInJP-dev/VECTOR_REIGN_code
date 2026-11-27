@@ -84,6 +84,8 @@ namespace App::GameModule
 		a_world.RefResource<WorldResource::SwarmMissileResource>().Reserve(16);
 
 		// ボイド空間構築
-		a_world.RefResource<WorldResource::BoidSpatialPartitioning>().Init({ 0,0,0 }, 10);
+		// セルの一辺はボイドの neighborDistance(4m)に合わせる。
+		// セルの数は境界(BoidSpatialSteeringSystem の CalcBoundaryForce が ±100m)を覆う分だけ : 52 × 4m = ±104m
+		a_world.RefResource<WorldResource::BoidSpatialPartitioning>().Init({ 0,0,0 }, 4.0f, { 52, 52, 52 });
 	}
 }

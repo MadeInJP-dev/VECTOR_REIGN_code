@@ -15,6 +15,8 @@ namespace App::WorldResource
 		{
 			Math::Vector3 pos;
 			Math::Vector3 velocity;
+
+			size_t gridIndex;
 		};
 
 		/// <summary>
@@ -22,8 +24,8 @@ namespace App::WorldResource
 		/// </summary>
 		struct Grid
 		{
-			// グリッド内のボイド情報
-			std::vector<Entry> entries;
+			size_t startIndex = 0;
+			size_t count = 0;
 		};
 
 	public:
@@ -41,38 +43,6 @@ namespace App::WorldResource
 		);
 
 		/// <summary>
-		/// 各グリッド内の配列を消去 : メモリは確保しておく
-		/// </summary>
-		void EntriesClear(size_t a_size);
-
-		/// <summary>
-		/// グリッド空間内に登録
-		/// </summary>
-		/// <param name="a_worldPos">ワールド座標</param>
-		/// <param name="a_velocity">移動方向ベクトル</param>
-		/// <returns>縦横奥の座標を返す : 各配列の添え字</returns>
-		Math::Vector3 Register(const Math::Vector3& a_worldPos, const Math::Vector3& a_velocity);
-
-
-		uint32_t RegisterToGrid(const Math::Vector3& a_worldPos, const Math::Vector3& a_velocity);
-
-		void PrefixSum();
-
-
-		const Math::Vector3& GetOrigin()const { return m_centerPos; }
-
-		const std::vector<Entry>& GetGridEntries(const Math::Vector3& a_gridPos) const
-		{
-
-			if (a_gridPos.x < 0 || a_gridPos.y < 0 || a_gridPos.z < 0) 
-			{
-				static std::vector<Entry> _sEntries;
-				return _sEntries;
-			};
-			return m_spatial[a_gridPos.x][a_gridPos.y][a_gridPos.z].entries;
-		}
-
-		/// <summary>
 		/// 登録用のバッファをクリア
 		/// </summary>
 		void EntriesClear(size_t a_size);
@@ -82,46 +52,86 @@ namespace App::WorldResource
 		/// </summary>
 		/// <param name="a_worldPos">ワールド座標</param>
 		/// <param name="a_velocity">現在のベクトル</param>
-		void RegisterBoid(const Math::Vector3& a_worldPos, const Math::Vector3& a_velocity);
+		size_t Register(const Math::Vector3& a_worldPos, const Math::Vector3& a_velocity);
 
 		/// <summary>
 		/// グリッドごとにエントリーを再配置する
 		/// </summary>
 		void Build();
 
+		/// <summary>
+		/// 指定グリッドのEntry配列を取得
+		/// </summary>
+		std::span<const Entry> GetGridEntries(size_t a_gridIndex) const;
+
+		/// <summary>
+		/// 中心グリッドから指定した半径分の配列を取得
+		/// </summary>
+		void GetNeighborEntries(size_t a_girdIndex,int a_radius,std::vector<std::span<const Entry>>& a_outEntries) const;
+
+		/// <summary>
+		/// グリッドインデックスから特定のずれ分グリッド上でずれた位置のインデックスを返す
+		/// </summary>
+		bool GetNeighborIndex(
+			uint32_t a_gridIndex,
+			int a_radiusX,
+			int a_radiusY,
+			int a_radiusZ,
+			size_t& a_outIndex
+		) const;
+
+		/// <summary>
+		/// グリッドインデックスから三次元場の座標を出す
+		/// </summary>
+		void GetGridCoord(
+			size_t a_gridIndex,
+			size_t& a_outX,
+			size_t& a_outY,
+			size_t& a_outZ) const;
+
+		/// <summary>
+		/// 三次元のグリッド座標から一次元のインデックスを求める。範囲外なら false
+		/// </summary>
+		bool GetGridIndexFromCoord(int a_x, int a_y, int a_z, size_t& a_outIndex) const;
+
+
+	private:
+		/// <summary>
+		/// ワールド座標から一次元グリッドインデックスを取得
+		/// </summary>
+		size_t GetGridIndex(const Math::Vector3& a_worldPos) const;
+
+		/// <summary>
+		/// 各グリッドの個体数をカウント
+		/// </summary>
+		void CountEntries();
+
+		/// <summary>
+		/// Prefix Sumによって各グリッドの開始位置を計算
+		/// </summary>
+		void CalculateOffsets();
+
+		/// <summary>
+		/// Entryを各グリッドの領域に配置
+		/// </summary>
+		void ScatterEntries();
+
 	private:
 
-		// 空間の中心座標
-		Math::Vector3 m_centerPos = {};
 
-		// グリッド全体のXYZ軸の長さ
-		Math::Vector3 m_gridSize = {};
+		// バッファ
+		std::vector<Entry> m_inputEntries;			// 全Boid情報 : 入力状態
+		std::vector<Entry> m_entries;				// 全Boid情報 : 整理後
+		std::vector<Grid> m_grids;					// 全グリッド情報
 
-		// 一辺の長さ : グリッドは正方形
-		float m_girdSideLength = 0.0f;
-
-		// グリッド空間
-		std::vector<std::vector<std::vector<Grid>>> m_spatial = {};
-
-		// プレフィックスサムとスキャッター方式
-		struct Sell
-		{
-			size_t startIndex = 0;
-			size_t count = 0;
-		};
-
-		
-		std::vector<Entry> m_entries;		// 全Boid情報
-		std::vector<Grid> m_grids;			// 全グリッド情報
-		std::vector<size_t> m_gridCounts;	// グリッドごとの個体数
-		std::vector<size_t> m_gridOffsets;	// グリッドごとの書き込み開始位置
-		std::vector<size_t> m_gridWriteOffsets;	// Scatter時の書き込み位置
+		std::vector<size_t> m_gridCounts;			// グリッドごとの個体数
+		std::vector<size_t> m_gridOffsets;			// グリッドごとの書き込み開始位置
+		std::vector<size_t> m_gridWriteOffsets;		// Scatter時の書き込み位置
 
 		// 空間情報
-		//Math::Vector3 m_centerPos = {};
-		//Math::Vector3 m_gridSize = {};
+		Math::Vector3 m_centerPos = {};
 		Math::Vector3 m_gridCount = {};
 
-		//float m_gridSideLength = 0.0f;
+		float m_gridSideLength = 0.0f;
 	};
 }

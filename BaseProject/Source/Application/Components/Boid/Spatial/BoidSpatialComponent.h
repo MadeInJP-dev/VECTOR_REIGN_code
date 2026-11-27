@@ -7,6 +7,7 @@ namespace App::Component
 	/// </summary>
 	struct BoidSpatialComponent 
 	{
-		Math::Vector3 gridPos = {};
+		uint32_t gridIndex = -1;
+		uint32_t maxEntryCount = 100;		// 一つの周囲のセルにエンティティが集まりすぎたとき用の対策
 	};
 }

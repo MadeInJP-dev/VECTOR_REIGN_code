@@ -173,7 +173,7 @@ namespace App::Object
 
 		// 泳ぐ範囲と魚
 		float m_areaRadius = 60.0f;			// リーダーが動く範囲の半径(m)。高さはこの 0.3 倍
-		float m_spawnRadius = 6.0f;			// 魚をリーダーのまわりへばらまく半径(m)
+		float m_spawnRadius = 56.0f;			// 魚をリーダーのまわりへばらまく半径(m)
 		float m_fishScale = 0.25f;			// 魚の大きさ(Cube は 2m 角なので 0.25 で 0.5m)
 		float m_fishSpeed = 10.0f;			// 魚の最高速度(m/秒)
 		float m_leaderSpeed = 0.15f;		// リーダーの進む速さ(リサージュの位相/秒)

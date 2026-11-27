@@ -25,8 +25,10 @@ namespace App::System
 
 				WorldResource::BoidSpatialPartitioning& _spatial = a_ctx.pWorld->RefResource<WorldResource::BoidSpatialPartitioning>();
 
-				_spatial.EntriesClear(100);
+				// ボイド空間内のバッファをクリア
+				_spatial.EntriesClear(100000);
 
+				// 全ボイドを登録
 				a_ctx.pWorld->ForEach<
 					const Engine::ECS::ActiveTag,
 					const Component::LocalTransformComponent,
@@ -43,15 +45,17 @@ namespace App::System
 						{
 							for (uint32_t _i = 0; _i < a_count; ++_i)
 							{
-								a_spatialArray[_i].gridPos = _spatial.Register(
+								a_spatialArray[_i].gridIndex = _spatial.Register(
 									a_trsArray[_i].pos, 
 									a_velArray[_i].value
 								);
 							}
 						}
 					);
+
+				// 全登録が終わった際に空間をソート
+				_spatial.Build();
 			}
-		)
-			.WritesResource<WorldResource::BoidSpatialPartitioning>();
+		).WritesResource<WorldResource::BoidSpatialPartitioning>();
 	}
 }

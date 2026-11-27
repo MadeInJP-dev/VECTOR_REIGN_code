@@ -12,7 +12,64 @@
 
 namespace App::System
 {
+	// 目標速度を作る
+	Math::Vector3 CalculateDesiredVelocity(
+		const Math::Vector3& a_dir,					// 方向
+		float a_maxSpeed,							// 最大スピード
+		const Math::Vector3& a_currentVelocity		// 現在の移動ベクトル
+	)
+	{
+		if (a_dir.LengthSquared() <= 0.000001f) return {};
+		
+		Math::Vector3 _desiredVelocity = a_dir;
+		_desiredVelocity.Normalize();
+		_desiredVelocity *= a_maxSpeed;
 
+		return _desiredVelocity - a_currentVelocity;
+	}
+
+	// 境界線反発力を作成
+	Math::Vector3 CalcBoundaryForce(
+		float a_margin,					// 境界線ととっておきたい距離
+		const Math::Vector3& a_pos		// 自身の座標
+	)
+	{
+		Math::Vector3 _boundary = {};
+
+		static float _boxSize = 100.0f;
+		const Math::Vector3 _min = {-_boxSize,-_boxSize,-_boxSize };
+		const Math::Vector3 _max = { _boxSize,_boxSize,_boxSize };
+
+		// X軸
+		if (a_pos.x < _min.x + a_margin)
+		{
+			_boundary.x += 1.0f - (a_pos.x - _min.x) / a_margin;
+		}
+		else if (a_pos.x > _max.x - a_margin)
+		{
+			_boundary.x -= 1.0f - (_max.x - a_pos.x) / a_margin;
+		}
+		// X軸
+		if (a_pos.y < _min.y + a_margin)
+		{
+			_boundary.y += 1.0f - (a_pos.y - _min.y) / a_margin;
+		}
+		else if (a_pos.y > _max.y - a_margin)
+		{
+			_boundary.y -= 1.0f - (_max.y - a_pos.y) / a_margin;
+		}
+		// Z軸
+		if (a_pos.z < _min.z + a_margin)
+		{
+			_boundary.z += 1.0f - (a_pos.z - _min.z) / a_margin;
+		}
+		else if (a_pos.z > _max.z - a_margin)
+		{
+			_boundary.z -= 1.0f - (_max.z - a_pos.z) / a_margin;
+		}
+
+		return _boundary;
+	}
 	
 
 	// 群れの操舵(分離・整列・結合・目標への追従)から目標速度を作る
@@ -42,26 +99,40 @@ namespace App::System
 			uint32_t _neighborCount = 0;
 			uint32_t _separationCount = 0;
 
-			int _radius = _params.gridRadius;
-			auto _centerGrid = _spatialComp.gridPos;
+			const int _radius = static_cast<int>(_params.gridRadius);
 
-			for (int _x = -_radius; _x <= _radius; ++_x)
+			// 自分のいるセルの座標は1体につき1回だけ求める(割り算が重いため)
+			size_t _centerX, _centerY, _centerZ;
+			_spatial.GetGridCoord(_spatialComp.gridIndex, _centerX, _centerY, _centerZ);
+			const int _cellX = static_cast<int>(_centerX);
+			const int _cellY = static_cast<int>(_centerY);
+			const int _cellZ = static_cast<int>(_centerZ);
+
+			// 分離・近傍のうち広いほうの距離の2乗。これより遠い相手は計算しない
+			const float _searchDistance = (std::max)(_params.separationDistance, _params.neighborDistance);
+			const float _searchDistanceSq = _searchDistance * _searchDistance;
+
+			// 近傍探査
+			for (int _z = -_radius; _z <= _radius; ++_z)
 			{
 				for (int _y = -_radius; _y <= _radius; ++_y)
 				{
-					for (int _z = -_radius; _z <= _radius; ++_z)
+					for (int _x = -_radius; _x <= _radius; ++_x)
 					{
-						const auto _gridPos = _centerGrid + Math::Vector3(_x, _y, _z);
+						// グリッドのインデックスを求める(範囲外のセルは飛ばす)
+						size_t _neighborIndex = 0;
+						if (!_spatial.GetGridIndexFromCoord(_cellX + _x, _cellY + _y, _cellZ + _z, _neighborIndex)) continue;
 
-						const auto& _entries = _spatial.GetGridEntries(_gridPos);
-
-						for (const auto& _entry : _entries)
+						// グリッド内のエントリを取得
+						for (auto& _entry : _spatial.GetGridEntries(_neighborIndex))
 						{
 							// 近傍探索
 							const Math::Vector3 _offset = _trsComp.pos - _entry.pos;
 							const float _distanceSq = _offset.LengthSquared();
 							// 同一座標(自分自身を含む)は方向を求められないので無視
 							if (_distanceSq <= 0.000001f) continue;
+							// どちらの範囲にも入らない相手は sqrt の前に弾く(27 セルの候補の大半はここで落ちる)
+							if (_distanceSq >= _searchDistanceSq) continue;
 							const float _distance = std::sqrt(_distanceSq);
 
 							// 近すぎるボイドを押し返す
@@ -85,32 +156,43 @@ namespace App::System
 				}
 			}
 
-			if (_separationCount > 0)
-			{
-				_separation /= static_cast<float>(_separationCount);
-			}
+			// 近傍探査結果のベクトルを求める
+			_separation = CalculateDesiredVelocity(
+				_separation,
+				_params.maxSpeed,
+				_velComp.value
+			);
 
-			// グリッド内に自分以外の情報があるのなら Alignment / Cohesion を平均化
+			_alignment = CalculateDesiredVelocity(
+				_alignment,
+				_params.maxSpeed,
+				_velComp.value
+			);
+
+			// Cohesion : 周囲の平均位置へ向かう向き。目標速度にする前に「平均 − 自分」にする
 			if (_neighborCount > 0)
 			{
-				const float _neighborInv = 1.0f / static_cast<float>(_neighborCount);
-
-				// Alignment : 周囲の平均速度との差
-				_alignment *= _neighborInv;
-				_alignment -= _velComp.value;
-
-				// Cohesion : 周囲の平均位置へ向かう方向
-				_cohesion *= _neighborInv;
-				_cohesion -= _trsComp.pos;
+				_cohesion = _cohesion / static_cast<float>(_neighborCount) - _trsComp.pos;
 			}
+			_cohesion = CalculateDesiredVelocity(
+				_cohesion,
+				_params.maxSpeed,
+				_velComp.value
+			);
 
-
+			// 境界線からの反発力を求める
+			auto _boundary = CalculateDesiredVelocity(
+				CalcBoundaryForce(_params.margin, _trsComp.pos),
+				_params.maxSpeed,
+				_velComp.value
+			);
 
 			// Steering を合成
 			Math::Vector3 _steering = {};
 			_steering += _separation * _params.separationWeight;
 			_steering += _alignment * _params.alignmentWeight;
 			_steering += _cohesion * _params.cohesionWeight;
+			_steering += _boundary * _params.boundaryWeight;
 
 			// Steering の最大値を制限する(分離・結合・Seek で吹き飛ぶのを防ぐ)
 			if (_steering.LengthSquared() > _params.maxSteeringForce * _params.maxSteeringForce)
@@ -122,9 +204,16 @@ namespace App::System
 			// 速度の更新
 			_velComp.value += _steering * a_ctx.dt;
 
-			// 最大速度制限 : Seek 以外の力でも速度は上がるので、最終的な速度にも掛ける
-			if (_velComp.value.LengthSquared() > _params.maxSpeed * _params.maxSpeed)
+			// 速度制限
+			if (_velComp.value.LengthSquared() < _params.minSpeed * _params.minSpeed)
 			{
+				// 下限
+				_velComp.value.Normalize();
+				_velComp.value *= _params.minSpeed;
+			}
+			else if (_velComp.value.LengthSquared() > _params.maxSpeed * _params.maxSpeed)
+			{
+				// 上限
 				_velComp.value.Normalize();
 				_velComp.value *= _params.maxSpeed;
 			}

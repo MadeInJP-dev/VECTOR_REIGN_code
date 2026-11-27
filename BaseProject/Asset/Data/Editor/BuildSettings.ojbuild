@@ -34,7 +34,7 @@
     "isConvertBeforeBuild": true,
     "isCopyDll": true,
     "isCopyRuntimeDll": true,
-    "isIncludeAllScenes": false,
+    "isIncludeAllScenes": true,
     "isIncludeRecordedAssets": true,
     "isOverrideBuildConfig": true,
     "isScanSourceReferences": true,
@@ -51,7 +51,7 @@
         "_Backup"
     ],
     "outputDirectory": "C:\\_Development\\Project\\提出パッケージ",
-    "packageName": "1401004乾斗弥",
+    "packageName": "2026_11_27_実行のみ",
     "projectFiles": [
         "BaseProject.sln",
         "BaseProject.props",

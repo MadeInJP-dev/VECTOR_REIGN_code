@@ -25,7 +25,13 @@ namespace App::Component
 
 		float maxSteeringForce = 1.0f;			// 力の最大値
 
-		float maxSpeed = 0.0f;					// ムーブメントに依存してもいいかも
+		// 移動スピード
+		float minSpeed = 0.0f;					// 最低限維持するスピード
+		float maxSpeed = 0.0f;					// 最大スピード
+
+		// 境界線
+		float margin = 0.0f;
+		float boundaryWeight = 1.0f;
 	};
 }
 
@@ -46,6 +52,14 @@ struct Engine::ECS::ComponentTraits<App::Component::BoidSpatialSteeringParamsCom
 		a_ar.Field("cohesionWeight", _comp.cohesionWeight);
 
 		a_ar.Field("maxSteeringForce", _comp.maxSteeringForce);
+
+		a_ar.Field("minSpeed", _comp.minSpeed);
+		a_ar.Field("maxSpeed", _comp.maxSpeed);
+
+		// 後から足した値は末尾へ(バイナリの並びを崩さないため)
+		a_ar.Field("neighborDistance", _comp.neighborDistance);
+		a_ar.Field("margin", _comp.margin);
+		a_ar.Field("boundaryWeight", _comp.boundaryWeight);
 	}
 
 	static void Edit(CompEditContext& a_context)
@@ -55,11 +69,16 @@ struct Engine::ECS::ComponentTraits<App::Component::BoidSpatialSteeringParamsCom
 		Engine::EditorField::Field("separationDistance", _comp.separationDistance);
 		Engine::EditorField::Field("separationWeight", _comp.separationWeight);
 		Engine::EditorField::Line();
+		Engine::EditorField::Field("neighborDistance", _comp.neighborDistance);
 		Engine::EditorField::Field("alignmentWeight", _comp.alignmentWeight);
 		Engine::EditorField::Field("cohesionWeight", _comp.cohesionWeight);
 		Engine::EditorField::Line();
 		Engine::EditorField::Field("maxSteeringForce", _comp.maxSteeringForce);
 
+		Engine::EditorField::Field("minSpeed", _comp.minSpeed);
 		Engine::EditorField::Field("maxSpeed", _comp.maxSpeed);
+		Engine::EditorField::Line();
+		Engine::EditorField::Field("margin", _comp.margin);
+		Engine::EditorField::Field("boundaryWeight", _comp.boundaryWeight);
 	}
 };

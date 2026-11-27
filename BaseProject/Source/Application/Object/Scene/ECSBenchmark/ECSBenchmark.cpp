@@ -14,6 +14,7 @@
 #include "Application/Components/Transform/WorldMatrixComponent.h"
 #include "Application/Components/Render/ModelComponent.h"
 #include "Application/Components/Movement/DesiredVelocityComponent.h"
+#include "Application/Components/Movement/MovementParamsComponent.h"
 #include "Application/Components/Camera/FollowTargetComponent.h"
 #include "Application/Components/Weapon/Projectile/AlignToVelocityComponent.h"
 #include "Application/Components/Boid/BoidSteeringParamsComponent.h"
@@ -727,7 +728,13 @@ namespace App::Object
 	{
 		using namespace App::Component;
 
-		Math::Vector3 _center = {};
+		// 群れの中心 : リーダーが動く範囲(MoveLeaders と同じ横 ±m_areaRadius・高さ 2〜2+0.6倍)へ散らす。
+		// m_spawnRadius はシーンに保存された値(TestECS は 6m)が使われるので、中心を散らすのには使わない
+		const float _height = m_areaRadius * 0.3f;
+		const Math::Vector3 _center(
+			(Random01(m_randomState) * 2.0f - 1.0f) * m_areaRadius,
+			(Random01(m_randomState) * 2.0f - 1.0f) * _height + _height + 2.0f,
+			(Random01(m_randomState) * 2.0f - 1.0f) * m_areaRadius);
 
 		// ボイド単体
 		const Engine::ECS::Signature _fishSig = MakeSignature<
@@ -759,20 +766,29 @@ namespace App::Object
 			_model.colorScale = _color;
 			a_world.RefData<DesiredVelocityComponent>(_fish)->value = RandomInSphere(m_randomState, m_fishSpeed * 0.5f);
 
+
 			// ボイドパラメーター設定
 			BoidSpatialSteeringParamsComponent& _params = *a_world.RefData<BoidSpatialSteeringParamsComponent>(_fish);
-			_params.maxSpeed = 30;
+			_params.minSpeed = 2;
+			_params.maxSpeed = 5;
 
+			// セルの一辺(SetupWorldResources の Init で 4m)= neighborDistance なので、まわり1セルで足りる
 			_params.gridRadius = 1;
-			_params.maxSteeringForce = m_fishSpeed * 2.0f;
+			_params.maxSteeringForce = 5;
 
-			// 近傍判定
-			_params.separationDistance = 5.0f;
-			_params.separationWeight = 80.0f;
+			// 近傍判定 : 魚は体長 0.8m(FishScale 0.25)。分離は体長の1〜2倍、近傍は3〜5倍
+			_params.separationDistance = 2.0f;
+			_params.separationWeight = 2.5f;
 
-			_params.neighborDistance = 10.0f;
-			_params.alignmentWeight = 5.0f;
+			_params.neighborDistance = 4.0f;
+			_params.alignmentWeight = 1.0f;
+
 			_params.cohesionWeight = 1.0f;
+
+			// 境界の手前 15m から曲げ始めて、壁でいきなり折り返さないようにする
+			_params.margin = 15.0f;
+			_params.boundaryWeight = 10.0f;
+
 		}
 	}
 
