@@ -12,6 +12,8 @@
 
 #include <charconv>
 #include <chrono>
+#include <map>
+#include <optional>
 #include <sstream>
 
 // .assetmeta とエンジン設定を書き換えるので JSON の実体を触る
@@ -214,6 +216,102 @@ namespace Editor::Build
 			}
 			return _newestDir;
 		}
+
+		// ファイルの中身の a_offset から T を読む。はみ出すなら false
+		template <class T>
+		bool ReadAt(const std::vector<char>& a_image, size_t a_offset, T& a_out)
+		{
+			if (a_offset > a_image.size() || a_image.size() - a_offset < sizeof(T)) return false;
+			std::memcpy(&a_out, a_image.data() + a_offset, sizeof(T));
+			return true;
+		}
+
+		//==================================================================================
+		// x64 の exe / dll が読む dll の名前(小文字)
+		//
+		// PE の import テーブルと遅延読み込みのテーブルを読む。
+		// LoadLibrary で読むもの(dxcompiler が読む dxil など)はここに出てこない。
+		// 読めない・x64 でないときは std::nullopt
+		//==================================================================================
+		std::optional<std::vector<std::string>> ReadImportedDllNames(const std::filesystem::path& a_path)
+		{
+			std::ifstream _ifs(a_path, std::ios::binary);
+			if (!_ifs.is_open()) return std::nullopt;
+			const std::vector<char> _image((std::istreambuf_iterator<char>(_ifs)), std::istreambuf_iterator<char>());
+
+			IMAGE_DOS_HEADER _dos = {};
+			if (!ReadAt(_image, 0, _dos) || _dos.e_magic != IMAGE_DOS_SIGNATURE || _dos.e_lfanew < 0) return std::nullopt;
+
+			const size_t _ntOffset = static_cast<size_t>(_dos.e_lfanew);
+			IMAGE_NT_HEADERS64 _nt = {};
+			if (!ReadAt(_image, _ntOffset, _nt)
+				|| _nt.Signature != IMAGE_NT_SIGNATURE
+				|| _nt.OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC)
+			{
+				return std::nullopt;
+			}
+
+			// 区画の表 : RVA をファイルの位置に直すのに使う
+			std::vector<IMAGE_SECTION_HEADER> _sectionVec(_nt.FileHeader.NumberOfSections);
+			const size_t _sectionOffset = _ntOffset + offsetof(IMAGE_NT_HEADERS64, OptionalHeader) + _nt.FileHeader.SizeOfOptionalHeader;
+			for (size_t i = 0; i < _sectionVec.size(); ++i)
+			{
+				if (!ReadAt(_image, _sectionOffset + i * sizeof(IMAGE_SECTION_HEADER), _sectionVec[i])) return std::nullopt;
+			}
+
+			// どの区画にも入らない RVA は 0(ヘッダーの中を指すことは無い)
+			const auto _toFileOffset = [&_sectionVec](DWORD a_rva) -> size_t
+			{
+				for (const auto& _section : _sectionVec)
+				{
+					const DWORD _size = (std::max)(_section.Misc.VirtualSize, _section.SizeOfRawData);
+					if (a_rva >= _section.VirtualAddress && a_rva - _section.VirtualAddress < _size)
+					{
+						return static_cast<size_t>(a_rva - _section.VirtualAddress) + _section.PointerToRawData;
+					}
+				}
+				return 0;
+			};
+
+			const auto _readName = [&_image, &_toFileOffset](DWORD a_rva) -> std::string
+			{
+				const size_t _offset = _toFileOffset(a_rva);
+				if (_offset == 0 || _offset >= _image.size()) return {};
+
+				const auto _begin = _image.begin() + static_cast<std::ptrdiff_t>(_offset);
+				return ToLower(std::string(_begin, std::find(_begin, _image.end(), '\0')));
+			};
+
+			std::vector<std::string> _nameVec = {};
+			const auto& _directories = _nt.OptionalHeader.DataDirectory;
+
+			// 起動時に読むもの
+			if (const DWORD _rva = _directories[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress; _rva != 0)
+			{
+				size_t _offset = _toFileOffset(_rva);
+				IMAGE_IMPORT_DESCRIPTOR _desc = {};
+				while (_offset != 0 && ReadAt(_image, _offset, _desc) && _desc.Name != 0)
+				{
+					_nameVec.push_back(_readName(_desc.Name));
+					_offset += sizeof(IMAGE_IMPORT_DESCRIPTOR);
+				}
+			}
+
+			// 初めて呼んだときに読むもの(/DELAYLOAD)
+			if (const DWORD _rva = _directories[IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT].VirtualAddress; _rva != 0)
+			{
+				size_t _offset = _toFileOffset(_rva);
+				IMAGE_DELAYLOAD_DESCRIPTOR _desc = {};
+				while (_offset != 0 && ReadAt(_image, _offset, _desc) && _desc.DllNameRVA != 0)
+				{
+					_nameVec.push_back(_readName(_desc.DllNameRVA));
+					_offset += sizeof(IMAGE_DELAYLOAD_DESCRIPTOR);
+				}
+			}
+
+			std::erase_if(_nameVec, [](const std::string& a_name) { return a_name.empty(); });
+			return _nameVec;
+		}
 	}
 
 	bool ExecuteDirectoryWrite::Build(const BuildContext& a_context, BuildPlan& a_plan)
@@ -300,11 +398,10 @@ namespace Editor::Build
 		}
 
 		//------------------------------------------------------------------
-		// exe が読むのは CRT(vcruntime140 / msvcp140)と OpenMP(vcomp140)。
-		// フォルダ名は VS の版で変わる(Microsoft.VC145.CRT など)ので末尾で見る。
-		// exe の横の dll を先に積んでいるので、同じ名前があればそちらが残る
+		// 置ける dll : CRT(vcruntime140 / msvcp140 など)と OpenMP(vcomp140)。
+		// フォルダ名は VS の版で変わる(Microsoft.VC145.CRT など)ので末尾で見る
 		//------------------------------------------------------------------
-		size_t _dllCount = 0;
+		std::map<std::string, std::filesystem::path> _redistDllMap = {};
 		std::error_code _ec;
 		for (const auto& _dirEntry : std::filesystem::directory_iterator(_redistDir, _ec))
 		{
@@ -318,14 +415,51 @@ namespace Editor::Build
 				if (!_fileEntry.is_regular_file(_ec)) continue;
 				if (ToLower(_fileEntry.path().extension().string()) != ".dll") continue;
 
-				a_plan.AddCopyFile(_fileEntry.path(), a_context.executeDirectory / _fileEntry.path().filename());
-				++_dllCount;
+				_redistDllMap.emplace(ToLower(_fileEntry.path().filename().string()), _fileEntry.path());
 			}
 		}
 
-		if (_dllCount == 0)
+		if (_redistDllMap.empty())
 		{
 			a_plan.AddWarning(std::string(NOT_FOUND_MESSAGE) + " : " + Core::File::ToUTF8(_redistDir));
+			return;
+		}
+
+		// exe の横の dll を先に積んでいるので、同じ名前があればそちらが残る
+		const auto _addCopy = [&](const std::filesystem::path& a_src)
+		{
+			a_plan.AddCopyFile(a_src, a_context.executeDirectory / a_src.filename());
+		};
+
+		// exe が読む dll が分からなければ、置ける dll を全部置く(足りないよりはよい)
+		const std::optional<std::vector<std::string>> _exeImportVec = ReadImportedDllNames(a_context.srcExePath);
+		if (!_exeImportVec)
+		{
+			a_plan.AddWarning("実行ファイルが読む dll を調べられないので、C++ ランタイムの dll を全部置きます : " + Core::File::ToUTF8(a_context.srcExePath));
+			for (const auto& [_name, _path] : _redistDllMap) _addCopy(_path);
+			return;
+		}
+
+		//------------------------------------------------------------------
+		// exe が読むものだけ置く。置いた dll が読む Redist の dll もたどる
+		// (msvcp140 が vcruntime140 を読む、など)
+		//------------------------------------------------------------------
+		std::vector<std::string> _pendingVec = *_exeImportVec;
+		std::unordered_set<std::string> _placedSet = {};
+		while (!_pendingVec.empty())
+		{
+			const std::string _name = std::move(_pendingVec.back());
+			_pendingVec.pop_back();
+
+			const auto _it = _redistDllMap.find(_name);
+			if (_it == _redistDllMap.end() || !_placedSet.insert(_name).second) continue;
+
+			_addCopy(_it->second);
+
+			if (auto _importVec = ReadImportedDllNames(_it->second))
+			{
+				_pendingVec.insert(_pendingVec.end(), _importVec->begin(), _importVec->end());
+			}
 		}
 	}
 
