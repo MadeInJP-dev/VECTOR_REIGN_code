@@ -23,6 +23,11 @@ namespace App::System
 	// 出たぶんだけカメラ空間で平行移動させて枠の内側へ押し戻す。
 	// 向きは触らないので、追従中も照準はブレない。
 	//
+	// 枠の中心は画面の中心ではなく、構図オフセット(CameraFocusTargetComponent::offsetPos)で
+	// 決まる自機の既定の位置。画面の中心に置くと、構図で寄せた側の縁に自機が張り付き、
+	// 反対側だけ遊びが大きくなって、端に着いたところで急に追従が始まる。
+	// 画面の外へ出さない判定(screenHalf)だけは画面の中心から測る。
+	//
 	// 結果はピボットの自機からのずれ(TPSCameraStateComponent::currentFramingOffset)として
 	// カメラ空間で持ち、その後に回る TPSCameraFollowSystem が今のフレームの向きでワールドへ戻す。
 	// ずれをワールドで持つと、視点を回したときに横や縦のずれが前後のずれに化け、
@@ -59,6 +64,7 @@ namespace App::System
 		{
 			Math::Vector3 targetCam = {};		// カメラ原点から見た自機(カメラ空間)
 			Math::Vector2 ndc = { 0.0f, 0.0f };
+			Math::Vector2 restNdc = { 0.0f, 0.0f };	// 構図どおりの位置(デッドゾーンの中心)。自機と同じ奥行きで求める
 			float tanX = 0.0f;					// 画角の半分の tan
 			float tanY = 0.0f;
 			bool isFront = false;				// 自機がカメラの前に居て、NDC を求められたか
@@ -95,32 +101,38 @@ namespace App::System
 			{
 				_proj.ndc.x = (_proj.targetCam.x / _proj.targetCam.z) / _proj.tanX;
 				_proj.ndc.y = (_proj.targetCam.y / _proj.targetCam.z) / _proj.tanY;
+
+				// 構図どおりの位置 : ピボットが自機に重なっていれば(ずれ 0)、自機はカメラ空間で
+				// (-構図オフセット.x, -構図オフセット.y) に映る。奥行きは今の自機に合わせる
+				_proj.restNdc.x = (-a_stat.currentLookAtPos.x / _proj.targetCam.z) / _proj.tanX;
+				_proj.restNdc.y = (-a_stat.currentLookAtPos.y / _proj.targetCam.z) / _proj.tanY;
 			}
 			return _proj;
 		}
 
-		// 1軸ぶん : 枠(半径 a_half)からはみ出した NDC を、カメラ空間の距離に直す。はみ出していなければ 0
-		float OverflowAxis(float a_ndc, float a_half, float a_tan, float a_depth, bool& a_refIsOutside)
+		// 1軸ぶん : 中心 a_center・半径 a_half の枠からはみ出した NDC を、カメラ空間の距離に直す。はみ出していなければ 0
+		float OverflowAxis(float a_ndc, float a_center, float a_half, float a_tan, float a_depth, bool& a_refIsOutside)
 		{
-			if (a_ndc > a_half)
+			const float _diff = a_ndc - a_center;
+			if (_diff > a_half)
 			{
 				a_refIsOutside = true;
-				return (a_ndc - a_half) * a_tan * a_depth;
+				return (_diff - a_half) * a_tan * a_depth;
 			}
-			if (a_ndc < -a_half)
+			if (_diff < -a_half)
 			{
 				a_refIsOutside = true;
-				return (a_ndc + a_half) * a_tan * a_depth;
+				return (_diff + a_half) * a_tan * a_depth;
 			}
 			return 0.0f;
 		}
 
-		// 枠(半径 a_half)からはみ出したぶんを、カメラ空間の移動量(x, y)に直す。カメラの前に居るときだけ使う
-		Math::Vector3 CalcOverflow(const TargetProjection& a_proj, const Math::Vector2& a_half, bool& a_refIsOutside)
+		// 中心 a_center・半径 a_half の枠からはみ出したぶんを、カメラ空間の移動量(x, y)に直す。カメラの前に居るときだけ使う
+		Math::Vector3 CalcOverflow(const TargetProjection& a_proj, const Math::Vector2& a_center, const Math::Vector2& a_half, bool& a_refIsOutside)
 		{
 			Math::Vector3 _push = {};
-			_push.x = OverflowAxis(a_proj.ndc.x, a_half.x, a_proj.tanX, a_proj.targetCam.z, a_refIsOutside);
-			_push.y = OverflowAxis(a_proj.ndc.y, a_half.y, a_proj.tanY, a_proj.targetCam.z, a_refIsOutside);
+			_push.x = OverflowAxis(a_proj.ndc.x, a_center.x, a_half.x, a_proj.tanX, a_proj.targetCam.z, a_refIsOutside);
+			_push.y = OverflowAxis(a_proj.ndc.y, a_center.y, a_half.y, a_proj.tanY, a_proj.targetCam.z, a_refIsOutside);
 			return _push;
 		}
 
@@ -154,7 +166,8 @@ namespace App::System
 			bool _isOutside = false;
 			if (_proj.isFront)
 			{
-				_pushCam = CalcOverflow(_proj, a_framing.GetSafeHalfExtents(), _isOutside);
+				// デッドゾーンは構図どおりの位置を中心にする(画面の中心ではない)
+				_pushCam = CalcOverflow(_proj, _proj.restNdc, a_framing.GetSafeHalfExtents(), _isOutside);
 			}
 			else
 			{
@@ -186,7 +199,8 @@ namespace App::System
 			if (_proj.isFront)
 			{
 				bool _isOutsideScreen = false;
-				const Math::Vector3 _limitPushCam = CalcOverflow(_proj, a_framing.GetScreenHalfExtents(), _isOutsideScreen);
+				// こちらは画面そのものの範囲なので、画面の中心から測る
+				const Math::Vector3 _limitPushCam = CalcOverflow(_proj, Math::Vector2(0.0f, 0.0f), a_framing.GetScreenHalfExtents(), _isOutsideScreen);
 				_push.x = KeepInsideScreen(_push.x, _limitPushCam.x);
 				_push.y = KeepInsideScreen(_push.y, _limitPushCam.y);
 			}
@@ -256,8 +270,11 @@ namespace App::System
 			const float _tanX = _tanY * std::max(a_camParam.aspectRatio, MIN_ASPECT_RATIO);
 			const Math::Vector2 _half = a_framing.GetSafeHalfExtents();
 
-			// 枠の中心は画面の中心(判定と同じ)
-			const Math::Vector3 _center = _camPos + _camForward * _depth;
+			// 枠の中心は構図どおりの位置(判定と同じ)。カメラは構図オフセットぶんずれているので、
+			// 自機の奥行きの面で、その逆へ同じ距離だけ戻した点になる
+			const Math::Vector3 _center = _camPos + _camForward * _depth
+				- _camRight * a_stat.currentLookAtPos.x
+				- _camUp * a_stat.currentLookAtPos.y;
 			const Math::Vector3 _right  = _camRight * (_half.x * _tanX * _depth);
 			const Math::Vector3 _up     = _camUp * (_half.y * _tanY * _depth);
 
