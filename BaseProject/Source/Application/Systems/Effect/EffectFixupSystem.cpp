@@ -113,6 +113,7 @@ namespace App::System
 				_boosterComp.wasPlaying = false;
 				_boosterComp.isBoosting = false;
 				_boosterComp.wasBoosting = false;
+				_boosterComp.isThrustStart = false;
 				_boosterComp.boostBlend = 0.0f;
 
 				if (_boosterComp.sparkEffectGUID == Core::DEFAULT_GUID)

@@ -110,6 +110,8 @@ namespace App::Component
 
 		bool  isBoosting = false;	// ブーストダッシュ中か(ThrusterEffectSystem が毎フレーム書く)
 		bool  wasBoosting = false;	// 踏み込みの立ち上がりを見るための前フレームの状態
+		bool  isThrustStart = false;	// ブーストボタンで吹かし始めたフレームか(ThrusterEffectSystem が毎フレーム書く)。
+										// 上昇中は isBoosting が立ったままなので、踏み込みはこちらでも拾う
 		float boostBlend = 0.0f;	// 0 = 通常 / 1 = ブースト中。boostBlendTime で行き来する
 
 		float chargeRate = 0.0f;	// チャージの溜まり具合 0〜1(ThrusterEffectSystem が毎フレーム書く)

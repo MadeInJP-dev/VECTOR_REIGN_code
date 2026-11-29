@@ -85,6 +85,13 @@ namespace App::System
 					{
 						Engine::Effect::EffectPlayer::Play(*_pEffect, _runtime.instance);
 					}
+					else if (_request.isPlay && _request.isRestart && _runtime.instance.isPlaying)
+					{
+						// 再生中のまま頭からやり直す。Stop でループ音を返してから Play で頭へ戻す。
+						// Play が止めている最中の状態を打ち切るので、OnStop の終了音は鳴らない
+						Engine::Effect::EffectPlayer::Stop(*_pEffect, _runtime.instance, _pAudioManager);
+						Engine::Effect::EffectPlayer::Play(*_pEffect, _runtime.instance);
+					}
 					else if (!_request.isPlay && _runtime.instance.isPlaying)
 					{
 						// 音も一緒に止める(止めるのはループを掛けたものだけ)

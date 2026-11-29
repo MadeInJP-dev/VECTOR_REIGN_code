@@ -14,6 +14,8 @@ namespace App::Component
 	struct EffectPlayRequestComponent
 	{
 		bool isPlay = false;	// 再生させたいか
+		bool isRestart = false;	// 再生中なら頭からやり直したいか(OnStop は鳴らさない)。
+								// 立てたフレームだけ効くので、書く側は毎フレーム書き直す
 	};
 }
 

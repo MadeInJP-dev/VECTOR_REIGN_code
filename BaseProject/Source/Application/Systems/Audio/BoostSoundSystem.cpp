@@ -20,6 +20,7 @@ namespace App::System
 	//   噴射に入った瞬間 -> OnPlay の単発(始動音)と OnPlay のループ(継続音)
 	//   噴射している間   -> ループが鳴り続ける
 	//   噴射が終わった後 -> ループが止まり、OnStop の単発(終了音)が1回鳴る
+	//   上昇中に吹かした -> 頭から鳴らし直す(始動音から。終了音は鳴らない)
 	//
 	// 起動・終了の判定は「推力が出ているか」の立ち上がり/立ち下がりだけで決める。
 	// 入力の押下フラグを見ないので、プレイヤーでもボスでも、
@@ -59,6 +60,10 @@ namespace App::System
 
 					// 立ち上がり / 立ち下がりは EffectUpdateSystem が見て Play / Stop する
 					a_requestArray[_i].isPlay = _boosting;
+
+					// 上昇中は _boosting が立ったままで立ち上がりが起きず、ブーストを吹かしても
+					// 始動音が鳴らなかった。ブーストボタンで吹かし始めた瞬間は頭から鳴らし直す
+					a_requestArray[_i].isRestart = a_boostStateArray[_i].isThrustStart;
 				}
 			}
 		);
