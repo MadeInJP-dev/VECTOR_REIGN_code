@@ -37,7 +37,8 @@ namespace Editor::Build
 		// 実行ファイルと dll、一緒に置くファイル
 		bool CopyExe(const BuildContext& a_context, BuildPlan& a_plan);
 
-		// C++ ランタイムと OpenMP の dll を Visual Studio の Redist から置く(VC++ 再頒布パッケージの無い PC 用)
+		// C++ ランタイムと OpenMP の dll を Visual Studio の Redist から置く(VC++ 再頒布パッケージの無い PC 用)。
+		// 置くのは exe の import テーブルに載っているものと、それらが読むものだけ
 		void CopyRuntimeDll(const BuildContext& a_context, BuildPlan& a_plan);
 
 		// アセットの書き出し : バイナリとメタデータのみ。置いたアセットは m_placedAssetSet に記録する
