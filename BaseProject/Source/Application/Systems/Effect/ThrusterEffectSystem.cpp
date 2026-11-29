@@ -66,7 +66,7 @@ namespace App::System
 			// BoosterEffectComponent を付けていないブースターもあり得るので、
 			// 2つは別々に確かめる(付いていない側は黙って飛ばす)
 			auto _driveBooster = [&a_ctx](Engine::ECS::Entity a_e, bool a_on, bool a_isBoosting,
-				float a_chargeRate, bool a_isChargeDashing)
+				bool a_isThrustStart, float a_chargeRate, bool a_isChargeDashing)
 			{
 				if (a_e == Engine::ECS::Limits::INVALID_ENTITY) return;
 
@@ -83,6 +83,7 @@ namespace App::System
 					if (auto* _pBooster = a_ctx.pWorld->RefData<Component::BoosterEffectComponent>(a_e))
 					{
 						_pBooster->isBoosting = a_isBoosting;
+						_pBooster->isThrustStart = a_isThrustStart;
 						_pBooster->chargeRate = a_chargeRate;
 						_pBooster->isChargeDashing = a_isChargeDashing;
 					}
@@ -111,6 +112,10 @@ namespace App::System
 				// ブースト中か : RobotBoostSystem が決めた「実際に推力が出ているか」をそのまま使う。
 				// 移動の入力が無くてブーストが効かないときは点けない。上昇ボタンで上がっている間は含む
 				bool _boosting = a_boostStateArray[_i].isBoosting;
+
+				// ブーストボタンで吹かし始めた瞬間。上昇中は _boosting が立ちっぱなしで
+				// 立ち上がりが起きないので、踏み込みの演出を出すために別に渡す
+				const bool _thrustStart = a_boostStateArray[_i].isThrustStart;
 
 				//--------------------------------------------------------------
 				// チャージダッシュの溜め具合と、撃ち出し中か
@@ -164,10 +169,10 @@ namespace App::System
 				bool _fatJet = _boosting || _chargeDashing;
 
 				// ---- ブースタースロットへ配信 ----
-				_driveBooster(_slots.rightLegBoost.id, _boostOn, _fatJet, _chargeRate, _chargeDashing);
-				_driveBooster(_slots.leftLegBoost.id, _boostOn, _fatJet, _chargeRate, _chargeDashing);
-				_driveBooster(_slots.rightShoulderBoost.id, _boostOn, _fatJet, _chargeRate, _chargeDashing);
-				_driveBooster(_slots.leftShoulderBoost.id, _boostOn, _fatJet, _chargeRate, _chargeDashing);
+				_driveBooster(_slots.rightLegBoost.id, _boostOn, _fatJet, _thrustStart, _chargeRate, _chargeDashing);
+				_driveBooster(_slots.leftLegBoost.id, _boostOn, _fatJet, _thrustStart, _chargeRate, _chargeDashing);
+				_driveBooster(_slots.rightShoulderBoost.id, _boostOn, _fatJet, _thrustStart, _chargeRate, _chargeDashing);
+				_driveBooster(_slots.leftShoulderBoost.id, _boostOn, _fatJet, _thrustStart, _chargeRate, _chargeDashing);
 			}
 		}
 	}

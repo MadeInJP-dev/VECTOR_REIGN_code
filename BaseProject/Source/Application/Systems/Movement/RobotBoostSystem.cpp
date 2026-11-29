@@ -290,7 +290,11 @@ namespace App::System
 					const Component::LookAngleComponent&    _lookComp   = a_lookArray[_i];
 
 					// 実際に飛べたかどうかは毎フレームここで決め直す
+					// (下の continue で抜けても前のフレームの値が残らないよう、先に落としておく)
+					const bool _wasThrusting = _state.isThrusting;
 					_state.isBoosting = false;
+					_state.isThrusting = false;
+					_state.isThrustStart = false;
 
 					RegenerateFuel(_intent, _boostComp, _state, a_ctx.dt);
 
@@ -360,6 +364,11 @@ namespace App::System
 					// 噴射の演出と音はここを見ている(上昇もブーストの噴射として見せる)。
 					// 踏み込みの余韻だけのフレームと、向きが無くて吹かしていないフレームは含めない
 					_state.isBoosting = (_isAscending || _isThrust);
+
+					// 上昇中は isBoosting が立ちっぱなしなので、ブーストボタンの推力は別に立ち上がりを渡す。
+					// これが無いと、上昇中に吹かしてもスパーク・炎・始動音が出なかった
+					_state.isThrusting = _isThrust;
+					_state.isThrustStart = (_isThrust && !_wasThrusting);
 				}
 			}
 		)

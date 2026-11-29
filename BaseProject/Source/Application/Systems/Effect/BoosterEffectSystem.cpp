@@ -100,7 +100,8 @@ namespace App::System
 			// 「歩き出し」と「踏み込み」のどちらでも同じ手応えが出る
 			//--------------------------------------------------------------
 			const bool _isBoosting = a_booster.isBoosting;
-			const bool _justBoosted = _isBoosting && !a_booster.wasBoosting;
+			// 上昇中は isBoosting が立ったままなので、ブーストボタンで吹かし始めた瞬間(isThrustStart)も拾う
+			const bool _justBoosted = (_isBoosting && !a_booster.wasBoosting) || a_booster.isThrustStart;
 			a_booster.wasBoosting = _isBoosting;
 
 			if (_justBoosted)
