@@ -9,6 +9,27 @@ DirectX 12 の自作エンジンで動く、3D 高速メカアクションです
 - メッシュシェーダー・レイトレーシング(DXR / RayQuery)・バインドレス描画・GPU パーティクルを使います。
 - 描画の流れはレンダーグラフとしてデータで持ち、エディターのノードで組み替えられます。
 
+> **このリポジトリはソースコードを読んでいただくためのものです。**
+> 外部ライブラリとゲームの素材(モデル・テクスチャ・音・フォントなど)は、容量とライセンスの都合で含めていません。
+> そのため、このリポジトリだけではビルド・起動はできません。
+
+<!-- プレイ動画とスクリーンショットをここに置く
+[![プレイ動画](https://img.youtube.com/vi/動画ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=動画ID)
+-->
+
+## 見どころのコード
+
+| 内容 | 場所 |
+|---|---|
+| ECS(アーキタイプ・チャンク・クエリ・依存の自動解決と並列実行) | [BaseProject/Source/Engine/ECS/](BaseProject/Source/Engine/ECS/) |
+| ジョブシステム(ワークスティーリング・依存つきジョブ) | [BaseProject/Source/Engine/JobSystem/](BaseProject/Source/Engine/JobSystem/) |
+| レンダーグラフ(パスの並べ替え・バリアの自動化・メモリエイリアシング) | [BaseProject/Source/Engine/Graphics/RenderingPipeline/RenderGraph/](BaseProject/Source/Engine/Graphics/RenderingPipeline/RenderGraph/) |
+| レイトレーシング(DXR / RayQuery) | [BaseProject/Source/Engine/Graphics/Raytracing/](BaseProject/Source/Engine/Graphics/Raytracing/) |
+| GPU パーティクル | [BaseProject/Source/Engine/Graphics/Particle/](BaseProject/Source/Engine/Graphics/Particle/) |
+| シェーダー(メッシュシェーダー・GI・TAA ほか) | [BaseProject/Asset/Shader/](BaseProject/Asset/Shader/) |
+| ゲームの ECS コンポーネントとシステム | [BaseProject/Source/Application/](BaseProject/Source/Application/) |
+| エディター(ImGui) | [BaseProject/Source/Editor/](BaseProject/Source/Editor/) |
+
 ## 動作環境
 
 | 項目 | 条件 |
@@ -23,15 +44,14 @@ DirectX 12 の自作エンジンで動く、3D 高速メカアクションです
 1. `BaseProject/BaseProject.sln` を開き、構成を `Release`(または `Debug`)・`x64` にしてビルドします。
 2. 作業ディレクトリは `BaseProject/` です(アセットのパスがここからの相対のため)。
 
-外部ライブラリ(`Library/`)と、シェーダー・設定以外のアセット(`BaseProject/Asset/`)は容量が大きいため git で管理していません。
-ビルドと起動には、提出パッケージに同梱した `Library/` と `Asset/` が必要です。
+外部ライブラリ(`Library/`)と、シェーダー・設定以外のアセット(`BaseProject/Asset/`)はこのリポジトリに含めていません。
+ビルドと起動にはこの2つが必要です。
 
 ## フォルダ
 
 ```text
 VECTOR_REIGN/
 ├─ README.md
-├─ CLAUDE.md                 開発の決まり(地図)
 ├─ 資料/配布/                同梱するライセンスとクレジット
 └─ BaseProject/
    ├─ BaseProject.sln        ソリューション(層ごとの5プロジェクト)
