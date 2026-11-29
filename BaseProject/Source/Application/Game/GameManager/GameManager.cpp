@@ -127,7 +127,7 @@ namespace App::Game
 			a_registry.RegisterType<App::Object::Boundary>("Boundary");						// 行ける範囲の境界。近づいた面だけが見えてくる壁を描く(外へ出さないのはシステム側)
 			a_registry.RegisterType<App::Object::SideMenu>("SideMenu");						// カーソルを乗せると開く横のメニュー(ホームの左上)。開閉だけを持ち、中のボタンは進行役が差し込む
 			a_registry.RegisterType<App::Object::TitleRunBackdrop>("TitleRunBackdrop");		// タイトルの背景。出した機体を床の上でブーストさせ続け、板1枚の床を足元へ寄せてカメラで追う
-			a_registry.RegisterType<App::Object::ECSBenchmark>("ECSBenchmark");						// ECS の負荷テスト(TestECS シーン)。四角い魚を群れで泳がせ、匹数を増やしながら時間を測って ECSBenchmarkReport.txt へ書く
+			a_registry.RegisterType<App::Object::ECSBenchmark>("ECSBenchmark");						// ECS の負荷テスト(TestECS シーン)。四角い魚を空間分割のボイドで泳がせ、匹数を手で増減して時間を測り ECSBenchmarkReport.txt へ書く
 			a_registry.RegisterType<App::Object::UINavigationGroup>("UINavigationGroup");		// キー・パッドで UI を順に選ぶ。最初の UI だけを持ち、各 UI の前・次をたどる
 			a_registry.RegisterType<App::Object::ControlNavigation>("ControlNavigation");	// 画面下部の操作説明(Enter で決定など)。今できる操作の項目だけを帯の左端から詰めて並べる
 			a_registry.RegisterType<App::Object::InputGuide>("InputGuide");					// 戦闘中の左下の操作説明。最初は一定時間出し、その後は Tab で板と札を入れ替える(ユーザー設定で切れる)
